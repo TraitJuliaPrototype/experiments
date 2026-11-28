@@ -83,3 +83,129 @@ twice; the drops are collected only where it is given). The audit's merges into 
 **The C++ files** (`codegen.cpp` with `cgutils.cpp`, `engine.cpp`, `runtime_ccall.cpp`; `logs/l-sagc-cpp.log`):
 `engine.cpp` and `runtime_ccall.cpp` 0. `codegen.cpp` 107 findings on `next` and 107 on vanilla with the same
 analyzer, 104 equal by file, message and source line and the other 3 the same calls on lines the design rewrote.
+
+## 4. The lookup past the counter in T5 (found by building T5 alone)
+
+Built alone, T5 failed the ambiguity report's testset of T4: the report was silent. Row 203 runs the report at a
+declaration in the entry's world before the counter advances, and T5's lookup (`ml_matches`, v1.13.2's) answers
+nothing past the counter; the series gave the report a lookup past the counter only in T9c (`ml_matches_i`), and T8's
+activation (row 204) would have been silent the same way. **The part that first asks past the counter carries the
+lookup that can:** T5 splits `ml_matches` into the guarded entry and `ml_matches_i`, the lookup at any world, and the
+report asks the second (`l/split-ml-matches.py`, applied to T5 to T9b: each of those commits is its earlier tree with
+the split; from T9c on the trees are unchanged, T7 makes the split with its query world as before). T5 to T9b were
+built again (`T5n` … `T9bn` below); T5's report testset passes.
+
+## 5. Every part built alone
+
+Each part from T2d on carries rows of this part, so each was built again; F4a, F4b, T2a, T2b and `up/27` had never
+been built alone. Three lanes in `wt/w171-julia`, `wt/w19-check` and `wt/w19-julia`, `-j4` each (`l-queue.sh`,
+`l-parts.sh`; logs `logs/l-part-<label>.log`, `logs/l-build<n>-<label>.tw-build.log`). A gate fails at a part that
+lacks what it tests; the count grows with the parts. F4a and F4b ran `core worlds Compiler/inference` (the first run
+named `facts`, a test file F9 makes: `logs/l-part-F4a.log`). The commits of T9c to T16b were built before §4's
+rewrite: each tree is equal to the final commit's (T9c 469ff91bc7, T10 10e8e2cea8, T15 15ce8e66a7, T11 26cf195b50,
+T12 e61769c172, T13 04b4adb7b7, T14 d84d7a1467, T17 c236f2fb7c, S3 86419d1582, T16a 03133014c0, T16b 8eb1dfd7c5;
+the head ad99d1d2ae is 1be9309da2's tree).
+
+| Part | Commit | Load at start | Wall | `sys.so` (bytes) | Base's tests | Gates (pass/all), stage gates | Library |
+|---|---|---|---|---|---|---|---|
+| F4a2 | 84fb1dfa1f | 6.15 | 768 s | 197,147,096 | `core worlds Compiler/inference`: 7,356,058 pass | 3/97, 0/9 | — |
+| F4b2 | 5d857cb79a | 6.15 | 768 s | 196,817,464 | `core worlds Compiler/inference`: 7,356,058 pass | 3/97, 0/9 | — |
+| T2a | 28697f3483 | 6.12 | 779 s | 197,862,768 | `subtype core`: 7,671,619 pass | 9/97, 1/9 | — |
+| T2b | 8221ea5251 | 10.46 | 768 s | 197,958,528 | `subtype core`: 7,671,619 pass | 16/97, 1/9 | — |
+| T2d | 79cb59c098 | 12.92 | 779 s | 198,362,040 | `subtype core worlds`: 7,671,856 pass | 24/97, 1/9 | — |
+| T3 | 7b9c3bb3cf | 13.33 | 778 s | 198,361,208 | `subtype core`: 7,671,706 pass | 26/97, 1/9 | — |
+| T4 | cefb93b6d1 | 5.75 | 778 s | 198,449,736 | `subtype core worlds`: 7,671,896 pass | 37/97, 1/9 | — |
+| T5n | 0f7cc6d575 | 4.81 | 789 s | 198,359,024 | `subtype core worlds`: 7,671,939 pass | 55/97, 1/9 | — |
+| T6n | aff10f4025 | 4.99 | 789 s | 198,587,560 | `subtype core worlds`: 7,671,977 pass | 57/97, 1/9 | — |
+| T7n | d12fa2b00e | 6.32 | 779 s | 198,984,696 | `subtype core worlds`: 7,672,009 pass | 63/97, 1/9 | — |
+| T8n | 879524f96b | 4.61 | 778 s | 199,073,576 | `subtype core worlds precompile`: 7,672,446 pass, FAILURE | 68/97, 1/9 | — |
+| T9an | 783ab263ab | 5.79 | 789 s | 198,957,696 | `subtype core worlds`: 7,672,017 pass | 68/97, 1/9 | — |
+| T9bn | 421278468a | 6.78 | 788 s | 198,792,096 | `subtype core worlds`: 7,672,021 pass | 69/97, 1/9 | — |
+| T9c | 8f77e15f24 | 5.63 | 789 s | 198,666,704 | `subtype core worlds`: 7,672,026 pass | 72/97, 1/9 | — |
+| T10 | 6158c4cd46 | 5.63 | 789 s | 199,178,232 | `subtype core Compiler/inference Compiler/effects`: 7,674,311 pass | 73/97, 1/9 | — |
+| T15 | 1be62448fe | 5.63 | 789 s | 199,433,272 | `subtype core Compiler/inference Compiler/effects`: 7,674,316 pass | 73/97, 1/9 | — |
+| T11 | 54ea35bbcb | 5.93 | 799 s | 199,938,064 | `subtype core`: 7,671,877 pass | 74/97, 1/9 | — |
+| T12 | 5371806eb5 | 6.98 | 799 s | 200,099,352 | `subtype core`: 7,671,885 pass | 76/97, 1/9 | — |
+| T13 | 8c7382fec8 | 6.98 | 799 s | 200,372,600 | `subtype core show`: 7,825,181 pass | 78/97, 1/9 | — |
+| T14 | d500530dbb | 5.53 | 799 s | 200,640,200 | `subtype core show`: 7,825,195 pass | 82/97, 2/9 | — |
+| T17 | 53dfb629c7 | 7.33 | 850 s | 209,777,248 | `subtype core Compiler/inference`: 7,673,761 pass | 82/97, 2/9 | exit 1 |
+| S3 | 7775d4cb40 | 7.52 | 860 s | 209,722,680 | `subtype core`: 7,671,899 pass | 93/97, 9/9 | exit 1 |
+| T16a | 6c1be1b453 | 6.72 | 860 s | 210,718,504 | `subtype core Compiler/inference Compiler/verifytrim`: 7,673,809 pass | 93/97, 9/9 | — |
+| T16b | 8dc40fc4f1 | 5.91 | 861 s | 212,418,056 | `subtype core Compiler/inference Compiler/verifytrim`: 7,673,809 pass | 93/97, 9/9 | — |
+| up27 | 05a669aa46 | 5.17 | 748 s | 194,272,424 | `core reflection`: 7,354,660 pass | 0/97, 0/9 | — |
+
+- **T8's `precompile`:** in one call after `subtype`, `core` and `worlds` it raises at `UseBaz`
+  (`!(haskey(Base.loaded_modules, Base.PkgId("Baz")))`); alone it passes, 469 of 469
+  (`logs/l-T8n-precompile-alone.log`). Vanilla v1.13.2 raises the same way in the same call
+  (`logs/l-vanilla-tests-together.log`): the test needs a process of its own, as the head's run gives it.
+- **The library** loads from S3 on: at T17 it calls S3's `jl_get_module_trait_options`; at S3 its suite stops at
+  `closed_check` (T16c), as in the seventh part. The suite passes at the head.
+- **Every part compiles** (`make -C src`, 21 parts from T2d, no error or warning: `logs/l-compile-checks.log`), and
+  every changed Julia file of every part parses.
+
+## 6. The head
+
+`w19-traits-v4-head` ad99d1d2ae (built as 1be9309da2, the same tree), 68 commits on v1.13.2.
+
+- **The gates** (`logs/k-gates-v5.log`): 94 of 97 and the 9 stage gates. The three that fail (`n16`, `n18`, `n20`)
+  call what the series does not make; their copies pass (`logs/l-gates-copies-v5.log`). Every gate of the audit,
+  `n37` to `n58`, passes.
+- **Base's tests** (`logs/k-tests-v5t.log`): `subtype`, `core`, `worlds`, `reflection`, `Compiler/inference`,
+  `Compiler/invalidation`, `Compiler/effects`, `Compiler/verifytrim`, `facts`, `show`: 7,828,667 pass, 78 broken;
+  `precompile` alone 469 pass.
+- **The library's suite** 120 testsets; **the examples** 33, 129 and 10 checks (`logs/k-traitworld-v5f.log`,
+  `logs/k-examples-v5f.log`).
+- **The set-folds report** in its five modes finds nothing: the first 0 of 189,704 checks, the library's 0 of 185,352,
+  images 0 of 1,409, a closed build 0 of 709 answers, threads 0 wrong in three runs; negative sites 53, 12 gated, 3
+  open, as on `next` (`logs/k-folds-*-v5f.log`, `logs/l-folds-closed-threads-sites-v5.log`). The seventh part's head
+  had 7,982 mismatches in the first mode: the audit's open shapes, now fixed in the series.
+- **The four trimmed programs** (`logs/k-mbuilds-v5.log`): 0 errors each, each output equal to a session's, the PNGs
+  equal.
+- **The static check of the collectors' roots** (§3): 0 findings in 15 files.
+
+**What plain code pays on the head (E-546;** no set declared, one thread, load 2.3–6.4):
+- **Micro-timings** (`motiv/h-micro.jl`, minimum of 7 rounds, two rounds; `logs/k-micro-v6.log`,
+  `logs/l-micro-three-v6.log`): `jl_subtype` 238.0–239.7 ns on vanilla, 263.3–266.4 on the head (+11 %),
+  273.4–275.9 on `next` 7fdfa7e0f8; an intersection 278.2–279.9, 311.1–317.2 (+12 %), 324.6–326.2; the type cache
+  77.9–78.1 and 77.9–79.9.
+- **Method matching varies by build:** the head's first build 229.3–239.1 ns, two more builds of the same source
+  197.6–198.6 and 207.6–208.3 (`logs/l-micro-rebuild-head.log`); `next` 200.5–217.3; vanilla 177.0–184.6. A
+  bisection over the parts' builds put 196.6–207 ns at T8, T9a, T10, T12, T14, T17, S3 and T16b and the first head
+  build's 235 ns at T16c, which changes only the compiler's Julia code (`logs/l-micro-bisect-*.log`,
+  `logs/l-micro-parts-v6.log`). The profile of the lookup (`l/prof-matching.jl`, `logs/l-prof-matching-*.tsv`) put
+  the first build's extra time in the method cache's hash probes (`jl_table_peek_bp`, a structural `jl_egal` per
+  collision). A TypeName's hash mixes its module's build id, a time taken when the image is built: the tables' collisions
+  differ from build to build. **Method matching costs plain code +10 to +18 % on the head, as on `next`;** a single
+  build's timing is not a measurement of it. The seventh part's "+21 %" was one build.
+- **The plain session** (`logs/k-plain-v6.log`, a warm-up and 3 runs interleaved): `using CSV, DataFrames` 666–737 ms
+  against vanilla's 644–648 (one vanilla run 1,071 ms, the file system); the first work 4.48–4.50 s against
+  4.43–4.44 s (+1 %); digests equal.
+- **The nine loads** (`logs/k-loads-v6.log`, a warm-up and 2 runs): by facts 14 of 3,490 own image instances lost (G2
+  2,799), plainly 426 of 4,694 (G2 2,673); the work after the loads 1.40–1.41 s by facts against 5.27–5.42 s; order B
+  2.48 s against 6.27–6.29 s. As at the seventh part.
+
+## 7. The standalone branches
+
+`up/20` to `up/25` as single commits on v1.13.2 with the stack's messages: `up/20-noteq-once-v3` 645d97f620 (with
+the test line that asks `which(!==, Tuple{Any, Any})`), `up/21-…-v3` 484de6cdd9 and `up/24-…-v3` 2007f51010 (the
+stack's commits picked onto v1.13.2), `up/22-…-v3` 79074d7678, `up/23-…-v3` 11580f8ab3, `up/25-…-v3` d3b27afdea (the
+old trees, whose stack commits need an earlier patch, with the stack's messages). `up/27` alone: built, `core` and
+`reflection` pass (§5).
+
+## 8. Where the plan was wrong or incomplete (eighth part)
+
+- **Row 197 needs row 195**, a part later (T14): its drop at a member of a pattern bounded by a set reads
+  `jl_chain_has_set_bounded_pattern`. The clause is T14's.
+- **Row 200 reaches T12's code** (`Callable`'s argument test): its `may_intersect` there is T12's.
+- **Row 203 needs a lookup past the counter at T5** (§4), which the series made only at T9c.
+- **Row 206's mark has no field in the series**: `Method.sig_lower_bound`, a field of its own, where `next` uses a
+  bit of `declared_covers` (which the plan removes as unread).
+- **The audit's merges ran no static check of GC roots** (§3).
+
+## 9. Not done, not verified (eighth part)
+
+- **`test/trimming`** not run: its first step is `Pkg.instantiate()` with a registry, and the machine is offline.
+- **The `.cpp` files' check** compared with vanilla by the same analyzer, not with Julia's CI's exceptions.
+- **The thread races of rows 203 and 204** (`n55`, `n56`) are gates, not Julia testsets.
+- **The remote branch `w19-traits-v2-cut`** (work-in-progress trees, commits without the co-author line) is kept:
+  its deletion waits for the user's word.

@@ -2,7 +2,7 @@
 # W-19 eighth part: the table of the parts built alone, from logs/l-part-<label>.log
 import re, glob, os
 H = os.path.dirname(os.path.abspath(__file__)) + '/../logs/'
-order = ['F4a2', 'F4b2', 'T2a', 'T2b', 'T2d', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9a', 'T9b', 'T9c', 'T10', 'T15',
+order = ['F4a2', 'F4b2', 'T2a', 'T2b', 'T2d', 'T3', 'T4', 'T5n', 'T6n', 'T7n', 'T8n', 'T9an', 'T9bn', 'T9c', 'T10', 'T15',
          'T11', 'T12', 'T13', 'T14', 'T17', 'S3', 'T16a', 'T16b', 'up27']
 print('| Part | Commit | Load at start | Wall | `sys.so` (bytes) | Base\'s tests | Gates (pass/all), stage gates | Library |')
 print('|---|---|---|---|---|---|---|---|')
