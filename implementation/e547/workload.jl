@@ -88,6 +88,8 @@ println("e547 workload: ", Base.GIT_VERSION_INFO.commit_short, " setting ", sett
 tw = @elapsed (w = run_batch("warm"))
 println("warm: ", round(tw; digits = 2), " s (calls ", round(w[1]; digits = 1), " ms, compile ", round(w[2]; digits = 1), " ms)")
 before = get(ENV, "E547_G2", "0") == "1" ? native_cis() : nothing
+# E-548: with the dispatch profiler on, count the timed batches only
+get(ENV, "JULIA_DISPATCH_PROFILE", "0") == "1" && ccall(:jl_dispatch_profile_reset, Cvoid, ())
 for tag in ("b1", "b2")
     t, c, h = run_batch(tag)
     println(tag, ": ", round(t; digits = 1), " ms, compile ", round(c; digits = 1), " ms, digest ", string(h % UInt32; base = 16))

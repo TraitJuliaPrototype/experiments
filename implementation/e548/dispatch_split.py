@@ -1,12 +1,12 @@
 # E-548: the dispatch samples of a profile (<out>.folded), by the innermost C function and by the C
 # function just below the dispatch entry. Usage: python3 dispatch_split.py logs/C3.folded
-import sys, collections
+import sys, collections, gzip
 ENTRY = {"jl_apply_generic","ijl_apply_generic","apply_generic_reach","jl_apply_generic_plain","jl_apply_generic_facts",
          "jl_apply_generic_reach","ijl_apply_generic_reach","ijl_invoke","jl_invoke","_jl_invoke","jl_f__apply_iterate","jl_f_invoke",
          "jl_lookup_generic_","ijl_invokelatest"}
 def isjulia(f): return "." in f and "::" not in f and not f.startswith("_")
 leaf = collections.Counter(); below = collections.Counter(); n = 0
-for line in open(sys.argv[1]):
+for line in (gzip.open(sys.argv[1], "rt") if sys.argv[1].endswith(".gz") else open(sys.argv[1])):
     st, c = line.rsplit(" ", 1); c = int(c); fr = st.split(";")
     # walk from the leaf outward through C frames
     cs = []
