@@ -62,6 +62,17 @@ One source line (`abstract_eval_partition_load`, `Const(partition_restriction(pa
 - An empty compiler-by-facts session compiled 20 signatures at start (534–563 ms), against 4 (71–133 ms) for A1.
 - Among them, one compiler method instance (`abstract_eval_basic_statement`, 240 ms) whose facts code the image held without machine code. The rest were small Base specializations, plus `TextDisplay(IOStream)` (243 ms against A1's 52 ms: the facts compiler compiling new code).
 
+**5. Code generation is mostly LLVM's optimization passes** (`codegen_split.py`, classed by frame names, so approximate; A1):
+
+| Level | Codegen samples | Of them, LLVM optimization | Julia emits LLVM IR | Machine code | Total compiling |
+|---|---|---|---|---|---|
+| `-O2` (default) | 2,461 | 84 % | 7 % | 6 % | 3,332 |
+| `-O1` | 1,340 | 70 % | 13 % | — | 2,197 |
+| `-O0` | 818 | 59 % (Julia's lowering passes still run) | 21 % | — | 1,659 |
+
+- Inference and optimization stay at about 860 samples at every level.
+- The levels change the speed of the generated code, which is not measured here.
+
 ## The changes, each judged by the profile
 
 - **(a) taken.** The compiler's IR and lattice types that live in Core are declared owner-only:
