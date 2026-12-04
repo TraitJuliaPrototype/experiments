@@ -5,7 +5,10 @@
 #   P  the tree, product setting, its sys.so
 #   A0 the tree, the test bed, sys.so (no image of its own: E-275's case)
 #   A1 the tree, the test bed, sysfacts.so (image.sh <tree> sysfacts)
-#   C1 the tree, the test bed and the compiler by facts, syscbf.so (image.sh <tree> syscbf cbf)
+#   C1 the tree, the test bed and the compiler by facts, syscbf.so (image.sh <tree> syscbf cbf); on a tree
+#      whose compiler is owner-only (974eab6be7 and later) this is C2
+#   C3 as C1, with constructors of the compiler's own types owner-only too: syscbf3.so
+#      (E547_OWNER_ONLY_TYPES=1 image.sh <tree> syscbf3 cbf)
 # Logs: logs/<label>-start.log, logs/<label>-work.log
 set -u
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); T=$(cd "$1" && pwd); L=$2; N=${3:-3}
@@ -18,6 +21,7 @@ cfg() {  # $1 = setting: prints the command prefix
     A0) echo "env JULIA_COMPILE_BY_FACTS=1 $T/julia -J $D/sys.so";;
     A1) echo "env JULIA_COMPILE_BY_FACTS=1 $T/julia -J $D/sysfacts.so";;
     C1) echo "env JULIA_COMPILE_BY_FACTS=1 JULIA_COMPILER_BY_FACTS=1 $T/julia -J $D/syscbf.so";;
+    C3) echo "env JULIA_COMPILE_BY_FACTS=1 JULIA_COMPILER_BY_FACTS=1 E547_OWNER_ONLY_TYPES=1 $T/julia -J $D/syscbf3.so";;
   esac
 }
 SETS=${SETS:-"V P A0 A1 C1"}
