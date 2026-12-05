@@ -41,10 +41,25 @@ inner(v::Vector{Any}) = sink(v[1])          # plain, not in the mode
 eval(Base.pushmeta!(:(outer(v::Vector{Any}) = inner(v)), :fully_typed_enforce))
 eval(Base.pushmeta!(:(outer2(v::Vector{Int}) = inner2(v)), :fully_typed_enforce))
 inner2(v::Vector{Int}) = v[1]
-# traits T-100 (expected failure, W-142): `inner` is plain code, and a plain callee's run-time site is not
-# seen. Until 2026-11-12 this case raised through the abstract result of `outer`, which is no fault now.
+# traits T-100 (expected failure, W-142): `inner` is plain code that plain inference resolves (one method at
+# `Any`), and a call that is a run-time site only under facts is not seen in plain code.
 @assert outer(Any[1]) == 1 "T-100: a run-time site in plain code it calls is not seen"
 @assert outer2([3]) == 3 && !checked(outer2, (Vector{Int},))
+# a call that plain code it calls leaves to dispatch is seen (the effect `nodyncall`, compiler §2.7)
+dyn3(x::Int) = 1; dyn3(x::Float64) = 2; dyn3(x::String) = 3; dyn3(x::Char) = 4; dyn3(x::Symbol) = 5
+inner3(v::Vector{Any}) = dyn3(v[1])        # plain: more methods than Julia's few, dispatched when it runs
+eval(Base.pushmeta!(:(outer3(v::Vector{Any}) = inner3(v)), :fully_typed_enforce))
+@assert checked(outer3, (Vector{Any},)) "a dynamic call in a plain callee: the check"
+@assert try outer3(Any[1]); false catch e; e isa NotFT end
+# a plain caller that propagates constants into the method runs it with its check (compiler §2.4, C-45; T-104)
+eval(Base.pushmeta!(:(kbad(v::Vector{Any}, k::Int) = k == 1 ? sink(v[1]) : 0), :fully_typed_enforce))
+kcall(v::Vector{Any}) = kbad(v, 1)
+@assert try kcall(Any[1]); false catch e; e isa NotFT end "a plain caller's constants: the check runs"
+# a plain caller that inlines it runs the check too: the inlined code carries it (T-104)
+eval(Base.pushmeta!(:(@inline ibad(v::Vector{Any}) = sink(v[1])), :fully_typed_enforce))
+icall(v::Vector{Any}) = ibad(v)
+@assert !any(st -> Meta.isexpr(st, :invoke) && occursin("ibad", string(st.args[1])), Base.code_typed(icall, (Vector{Any},))[1][1].code) "inlined"
+@assert try icall(Any[1]); false catch e; e isa NotFT end "an inlining plain caller: the check runs"
 
 # (3) warn: the hook once per signature, and the code runs
 empty!(SEEN)

@@ -4,8 +4,8 @@
 # declares for its own parameter (`struct Cell{C<:X}`: no `Cell` at the member could be made before).
 # It reaches the callers at the new member and keeps every instance and caller at the other members.
 # A bound that the signature sets (`Box{<:X}`: `Box{Union{Old, New}}` was made before) and the set in
-# several places below a position's top (two parameters) replay at the method's own signature (W-160,
-# E-444); a `Vararg` stays on the conservative path. All are correct.
+# several places below a position's top (two parameters) and a `Vararg` whose element names the set replay at
+# the method's own signature (W-160, E-444; C-88 (c)): the instances and callers at the other members stay.
 using Traits
 const All = Core.All
 include("util.jl")
@@ -70,8 +70,8 @@ o, n = Old(), New()
 @assert c7a(Box(n), Box(o)) === :any && c7b(Box(o), Box(n)) === :any
 @assert c8o(Cell(o)) == 1 && c8a(Cell(o)) == 1 && c9o() === :cell
 @assert dyn(g1, Box(n)) === :any && dyn(g3, n) === :any && dyn(g4, n) === :any && dyn(g6, n) === :any
-old = reduce(vcat, valid.((c3o, c5o, c6o, c8o, c8a, c9o, size1, kind)))
-olds = [c for g in (g3, g5, g6) for c in valid(g) if occursin("Old", string(c.def.specTypes))]
+old = reduce(vcat, valid.((c3o, c4o, c5o, c6o, c8o, c8a, c9o, size1, kind)))
+olds = [c for g in (g3, g4, g5, g6) for c in valid(g) if occursin("Old", string(c.def.specTypes)) && !occursin("New", string(c.def.specTypes))]
 new = reduce(vcat, valid.((c1n, c1u, c2n, c3n, c4n, c5n, c6n, c7a, c7b)))
 @assert length(old) >= 8 && !isempty(olds) && length(new) == 9
 

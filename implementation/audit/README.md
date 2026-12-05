@@ -235,3 +235,14 @@ under a `Vararg` in a method's signature (the walk's conservative path, C-88); i
 | 2026-11-28 | `w171d` ba98f879c5 (merged into `next`) | 557 | 0 (0) | — | 0 | 299 s; library mode 0 of 185,352 (368 s); image 0 of 1,409; closed 0 of 709; threads 0 wrong in 3 runs; negative sites 53, 12 gated, 3 open (the opaque closure's site gated: C-170) |
 
 Logs: `../w171/logs/set-folds-<build>.log`; the patterns, their probes and fixes: `../w171/README.md`.
+
+## Positional reads of a call's argument types (W-187's finding, gate `n66_vararg_builtins`)
+
+`vararg_argtypes.py [julia tree] [vanilla commit]` lists each positional read of `argtypes` in the code the design added
+to `Compiler/src`, and whether its function guards against a `Vararg` tail (a call through `_apply`). Revise's
+`watch_manifest` met three readers that widened the tail, an internal error of inference (julia `next` cb2b43514a fixed
+them).
+
+| Date | julia `next` | reads | guarded | open (each looked at) |
+|---|---|---|---|---|
+| 2026-12-05 | cb2b43514a | 26 | 23 | 3: `rtsite_target`'s list it builds itself; `early_consteval_world_sensitive` skips all but a `Const`; `names_open_set` takes a `Vararg` |
