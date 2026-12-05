@@ -19,8 +19,8 @@ asserts. One Julia process per gate, niced, 4 cores (`source env.sh` first).
 
 ## What is in force
 
-- **The gates in force** are the files `*.jl` in this directory, but `util.jl` (shared probes): 75 files, `m1_*` and
-  `m2_*` (the type system and dispatch, 30), `n*` (38) and `f*` (7). The list is below.
+- **The gates in force** are the files `*.jl` in this directory, but `util.jl` (shared probes): 104 files, `m1_*` and
+  `m2_*` (the type system and dispatch, 30), `n*` (67) and `f*` (7). The list is below.
 - **The project.** A gate runs with the stub library of `../src/Traits.jl` (`--project=experiments/implementation`:
   `@trait X`, `@implement X S`, `declare_membership`; no contract checks, no fields, no operations as entries). A gate
   whose header has the line `# project: TraitWorld` runs with the library's tree (`--project=TraitWorld`), since its
@@ -67,6 +67,7 @@ asserts. One Julia process per gate, niced, 4 cores (`source env.sh` first).
 
 | Date | Build | What | Result |
 |---|---|---|---|
+| 2026-12-05 | `next` cb2b43514a, TraitWorld `unified` ac5a949; a compute node | `run_all.sh julia-next` (W-179 to W-189): `n65_owner_only_public`, `n66_vararg_builtins`, `n67_strict_image_family` new; `n9`, `n32` widened | gates in force 104 of 104; stage gates 9 of 9 (`../w179/logs/gates-build3.log`) |
 | 2026-11-18 | `w156` 4bf381040c (the attribute's machinery gone, the wrapper in Core: compiler C-112, C-113, C-114), TraitWorld `w156` 6ad7098; load 6 to 9 of 128 | `run_all.sh wt/w156-julia` (W-156, third part): `n6_attribute` not in force, `n33_compiled_as_julia` new; `n13`, `n14`, `n20`, `n21`, `n30`, `f2`, `m1_no_wrappers` rewritten to the rule in force; the stub imports no cast | gates in force 72 of 72; stage gates 9 of 9 (`../w156/logs/c-s3-gates.log`) |
 | 2026-11-18 | `next` 02139b2168, TraitWorld `w156` ea72682 (the attribute's surface removed: traits T-126, T-127); load 17 to 19 of 128 | `run_all.sh julia-next` (W-156): `n8_callable_box`, `w161/d2/gate.jl` take the library's `compiled_for`; `w160/check/new_fold.jl`, `stores.jl`, `mistakes.jl` write `@trait_module` without `first_seen = false` | gates in force 72 of 72; stage gates 9 of 9; 124 s (`logs/w156b-julia-next.log`) |
 | 2026-11-18 | `next` a5bd871cce (the binary reports `a5bd871cce*`), TraitWorld `unified` 51e3a86; load 4 to 13 of 128 | `run_all.sh julia-next` (W-164) | gates in force 72 of 72; stage gates 9 of 9; 120 s (`logs/w164-julia-next.log`) |
