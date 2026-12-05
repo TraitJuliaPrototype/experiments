@@ -19,7 +19,7 @@ Built in julia `next` 0561dbcddb and TraitWorld `unified` cc205e3. The binary wa
 | the forks' session check | `check-session-next.log` | digests equal at 26 steps; 20 of 20 marks; no error |
 | the forks' session, 3 runs | `session-next.log` | 2.37–2.39 s |
 
-**The regression control** (`../w159/logs/g1-loads-w175h.log`, `ALLOW_BINARY_MISMATCH=H` for the version string above): the forks after nine unrelated loads, against E-550's row on 7fdfa7e0f8 (`../w159/logs/g1-loads-w176h.log`):
+**The regression control** (E-552; `../w159/logs/g1-loads-w175h.log`, `ALLOW_BINARY_MISMATCH=H` for the version string above): the forks after nine unrelated loads, against E-550's row on 7fdfa7e0f8 (`../w159/logs/g1-loads-w176h.log`):
 
 | | 7fdfa7e0f8 | 0561dbcddb |
 |---|---|---|
