@@ -22,3 +22,13 @@ The page [`TRY.md`](../../../TRY.md) and the script [`try/try.sh`](../../../try/
 
 - Building Julia from the clone: `make` on a machine with Julia's build tools.
 - Another machine or distribution, and macOS (the script says Linux on x86-64).
+
+## The build from a fresh clone, on another machine (2026-12-06)
+
+The step W-177 had not tested. The branch `next` cloned from GitHub (`--filter=blob:none`) into `wt/w177-clone`
+(cb2b43514a); its dependencies fetched on the login node (`make -C deps getall`, `make -C stdlib getall`; the
+compute nodes reach no network), then `make -j32` on a compute node (EPYC 9554): the build passes with
+`sysfacts` (`build-clone-2026-12-06.tail.log`). On that build every gate (104 and 9) and the library's suite pass
+(`gates-clone-2026-12-06.log`, `lib-clone-2026-12-06.log`). Not tested: `try.sh`'s other steps on a machine
+without the workspace's depot, which need the network for packages and Python.
+
