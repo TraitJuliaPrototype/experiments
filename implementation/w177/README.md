@@ -32,3 +32,19 @@ compute nodes reach no network), then `make -j32` on a compute node (EPYC 9554):
 (`gates-clone-2026-12-06.log`, `lib-clone-2026-12-06.log`). Not tested: `try.sh`'s other steps on a machine
 without the workspace's depot, which need the network for packages and Python.
 
+## The binary (2026-12-06)
+
+The user (2026-12-06): "One addendum: Trying the prototype should be around downloading a binary rather than compiling
+one from scratch." `try.sh` downloads the release's binary, checks its SHA-256 and unpacks it; `BUILD=1` builds from source.
+
+- **The binary:** `make binary-dist` of the clone (julia `next` cb2b43514a, the tag `trait-julia-2026-12-06`) with
+  Julia's release CPU targets (`Make.user`: `JULIA_CPU_TARGET=generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1);x86-64-v4,-rdrnd,base(1)`),
+  both system images (`sys`, `sysfacts`), on a compute node. The HTML manual is a placeholder page (its build needs
+  the network). `julia-trait-bound-cb2b43514a-linux-x86_64.tar.gz`, 413 MB, SHA-256
+  `040ad92f1e4fad40a2674eb7151e514b1db2364560d090c43f4e0aa0deffced6`; kept in `wt/w177-release/` until it is uploaded.
+- **`try.sh` from the download** (`try-download-2026-12-06.log`): on a compute node, the release URL served from a local
+  mirror (`GH=file://…`), `PLAIN` vanilla v1.13.2, no Python, `RUNS=1`, load 90 of 128: the download, its checksum and
+  the unpacking pass; the session one run each: plain Julia 12.07 s, `up-all` 7.23 s (the store's first session), the
+  forks 2.71 s.
+- **Not done:** the release on GitHub (no tool here publishes one); a run on a machine without the workspace's depot.
+
