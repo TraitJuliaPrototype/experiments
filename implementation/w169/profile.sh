@@ -20,7 +20,9 @@
 #                     a demonstrator's program as E-521's session runs it, and its plain twin on the same build
 #   nd (H)            NetworkDynamics' workload (ndport/scripts/workload.jl)
 #   repl-up, repl-forks (H)  the forks' interactive session (sessions/repl.jl) in forks/env_upstream, env_forks
-# W169_JFLAGS: Julia flags added to the run (E-554: --compile-by-facts=all); W169_NINE: the loads, in place of the nine
+# W169_JFLAGS: Julia flags added to the run (E-554: --compile-by-facts=all); W169_NINE: the loads, in place of the nine;
+# W169_STORE=1: the store across sessions on (E-555; its writer's images are .so files in the depot, so a run that
+# fills the store fails the harness's check of caches written)
 source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 ses=$1; S=$2; kind=$3; run=${4:-1}; label=${LABEL:-r1}
 D=$LOGS/$label; mkdir -p "$D"
@@ -55,6 +57,7 @@ case $ses in   # E-554: the REPL session runs in the forks' own environments, as
   *) E=$(envof "$S" "$envname") || exit 1 ;;
 esac
 flags=(${W169_JFLAGS:-}); mode=$kind
+[ -n "${W169_STORE:-}" ] && vars+=(JULIA_SESSION_STORE=$W169_STORE)   # E-555: the store across sessions on (env.sh turns it off)
 case $kind in
   time|prof|inval) ;;
   trace) mode=time; flags+=(--trace-compile="$D/$ses-$S-trace-$run.trace" --trace-compile-timing)
