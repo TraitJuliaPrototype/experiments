@@ -1,0 +1,163 @@
+e548 profile: b5af4340ea* setting all, compiler by facts, image syscbf3c.so, N 40
+b1+b2: 13274.4 ms wall, 4897 samples every 2000 µs; digests 45c817f6 45c817f6
+
+-- by innermost frame
+codegen      2518   51.4 %
+dispatch      907   18.5 %
+otherC        407    8.3 %
+compiler      397    8.1 %
+base          204    4.2 %
+typesys       180    3.7 %
+gc            163    3.3 %
+alloc         121    2.5 %
+
+-- by phase
+codegen      2518   51.4 %
+optimize     1434   29.3 %
+inference     938   19.2 %
+run             7    0.1 %
+
+-- phase x innermost frame
+codegen   codegen      2518   51.4 %
+optimize  dispatch      466    9.5 %
+inference dispatch      437    8.9 %
+optimize  compiler      293    6.0 %
+optimize  otherC        236    4.8 %
+inference otherC        169    3.5 %
+optimize  base          156    3.2 %
+optimize  gc            119    2.4 %
+inference typesys       106    2.2 %
+inference compiler      104    2.1 %
+optimize  alloc          90    1.8 %
+optimize  typesys        74    1.5 %
+inference base           48    1.0 %
+inference gc             44    0.9 %
+inference alloc          30    0.6 %
+
+-- dispatch samples by the Julia frame that made the call (top 30)
+    144    2.9 %  Base.in
+    127    2.6 %  Compiler.setindex!
+     56    1.1 %  Compiler.iterate
+     47    1.0 %  Compiler.⊑
+     37    0.8 %  Compiler.ir_inline_item!
+     25    0.5 %  Compiler._useref_setindex!
+     24    0.5 %  Base.isType
+     23    0.5 %  Compiler.renumber_ssa2!
+     20    0.4 %  Compiler.sroa_pass!
+     15    0.3 %  Compiler.widen_all_consts!
+     14    0.3 %  Compiler.most_general_argtypes
+     13    0.3 %  Compiler.construct_ssa!
+     13    0.3 %  Base.datatype_min_ninitialized
+     12    0.2 %  Compiler.builtin_tfunction
+     12    0.2 %  Compiler.store_backedges
+     12    0.2 %  Base.copy_exprargs
+     11    0.2 %  Compiler.type_annotate!
+     11    0.2 %  Compiler.statement_cost
+      9    0.2 %  Compiler.invalidate_slotwrapper
+      8    0.2 %  Compiler.batch_inline!
+      8    0.2 %  Base.getindex
+      7    0.1 %  Compiler.handle1
+      7    0.1 %  Compiler.#argtypes_to_type##0
+      7    0.1 %  Compiler.is_mutation_free_argtype
+      7    0.1 %  Compiler.finishinfer!
+      7    0.1 %  Compiler.find_simple_method_matches
+      7    0.1 %  Compiler.adce_pass!
+      6    0.1 %  Compiler.recompute_effects_flags
+      6    0.1 %  Compiler.iscall_with_boundscheck
+      5    0.1 %  Compiler.fixemup!
+
+-- compiler samples by function (self) (top 30)
+     32    0.7 %  Compiler._useref_getindex
+     27    0.6 %  Compiler._advance
+     22    0.4 %  Compiler.setindex!
+     21    0.4 %  Compiler.scan_specified_partitions
+     18    0.4 %  Compiler.iterate_compact
+      9    0.2 %  Compiler.process_node!
+      9    0.2 %  Compiler.last
+      7    0.1 %  Compiler.argextype
+      7    0.1 %  Compiler.construct_ssa!
+      6    0.1 %  Compiler.⊑
+      6    0.1 %  Compiler.sroa_pass!
+      6    0.1 %  Compiler.ssa_substitute_op!
+      5    0.1 %  Compiler.userefs
+      5    0.1 %  Compiler.iterate
+      5    0.1 %  Compiler.typeinf_local
+      5    0.1 %  Compiler.ir_inline_item!
+      5    0.1 %  Compiler._useref_setindex!
+      5    0.1 %  Compiler.builtin_effects
+      4    0.1 %  Compiler.infercalls
+      4    0.1 %  Compiler.ssamap
+      4    0.1 %  Compiler.tmerge
+      4    0.1 %  Compiler.lift_leaves
+      3    0.1 %  Compiler.walk_binding_partition
+      3    0.1 %  Compiler.singleton_type
+      3    0.1 %  Compiler.renumber_ssa2!
+      3    0.1 %  Compiler.scan_inconsistency!
+      3    0.1 %  Compiler.contains_is
+      3    0.1 %  Compiler.abstract_eval_special_value
+      3    0.1 %  Compiler.abstract_call_builtin
+      3    0.1 %  Compiler.getindex
+
+-- Base samples by function (self) (top 30)
+     26    0.5 %  Base.getindex
+     14    0.3 %  Base.checkbounds
+     13    0.3 %  Base.setindex!
+     12    0.2 %  Base.==
+     11    0.2 %  Base.indexed_iterate
+     10    0.2 %  Base.<=
+      9    0.2 %  Base.sym_in
+      8    0.2 %  Base.getproperty
+      7    0.1 %  Base.<
+      6    0.1 %  Base._setindex!
+      6    0.1 %  Base.Array
+      6    0.1 %  Base._growend_internal!
+      5    0.1 %  Base.+
+      5    0.1 %  Base.-
+      4    0.1 %  Base.iterate
+      4    0.1 %  Base._growend!
+      4    0.1 %  Base.memoryref
+      4    0.1 %  Base.GenericMemory
+      4    0.1 %  Base.size
+      3    0.1 %  Base.in
+      3    0.1 %  Base._iterate_abstractarray
+      3    0.1 %  Base.&
+      2    0.0 %  Core.Pair
+      2    0.0 %  Base.isassigned
+      2    0.0 %  Base.BitSet
+      2    0.0 %  Base.isexpr
+      2    0.0 %  Base.Iterators.iterate
+      2    0.0 %  Base._deletebeg!
+      2    0.0 %  Base.resize!
+      2    0.0 %  Base.copy_exprs
+
+-- otherC and typesys samples by innermost C function (top 30)
+     34    0.7 %  typesys: int64hash
+     30    0.6 %  otherC: jl_field_isptr
+     29    0.6 %  otherC: ijl_get_nth_field
+     20    0.4 %  typesys: lookup_type_setvalue
+     18    0.4 %  otherC: jl_is_layout_opaque
+     15    0.3 %  otherC: ijl_new_bits
+     14    0.3 %  otherC: set_nth_field
+     14    0.3 %  otherC: ijl_field_index
+     14    0.3 %  otherC: jl_datatype_layout
+     12    0.2 %  otherC: ijl_apply_generic_facts
+     12    0.2 %  typesys: obvious_subtype
+     11    0.2 %  otherC: 
+     11    0.2 %  typesys: typekeyvalue_hash
+     10    0.2 %  otherC: jfptr_setindexNOT._17066
+      8    0.2 %  otherC: jl_f_getfield
+      8    0.2 %  otherC: symtab_lookup
+      7    0.1 %  otherC: jfptr_setindexNOT._44158
+      7    0.1 %  otherC: __memset_avx512_unaligned_erms
+      7    0.1 %  otherC: arg_tuple
+      6    0.1 %  typesys: subtype_tuple_tail
+      6    0.1 %  typesys: has_free_typevars
+      6    0.1 %  otherC: __memmove_avx512_unaligned_erms
+      6    0.1 %  otherC: jl_egal_
+      5    0.1 %  otherC: jl_decode_value
+      5    0.1 %  typesys: ijl_unwrap_unionall
+      5    0.1 %  typesys: jl_egal_
+      5    0.1 %  otherC: get_checked_fieldindex
+      4    0.1 %  otherC: jfptr_indexed_iterate_51480
+      4    0.1 %  otherC: bindingkey_eq
+      4    0.1 %  typesys: jl_table_peek_bp
