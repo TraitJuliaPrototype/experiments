@@ -1,0 +1,117 @@
+M	before	TraitIndexing	Dynamic{Z} where {I, Z<:IndexProvider{I}}	IndexProvider{I}
+M	before	TraitIndexing	Compiled{Z} where {I, Z<:IndexProvider{I}}	IndexProvider{I}
+M	before	TraitIndexing	Dynamic{Z} where Z<:HasSystem	HasSystem
+M	before	TraitIndexing	Compiled{Z} where Z<:HasSystem	HasSystem
+M	before	TraitIndexing	Dynamic{Z} where {U, P, Z<:ValueProvider{U, P}}	ValueProvider{U, P}
+M	before	TraitIndexing	Compiled{Z} where {U, P, Z<:ValueProvider{U, P}}	ValueProvider{U, P}
+M	before	TraitIndexing	Dynamic{Z} where {U, P, Z<:SeriesProvider{U, P}}	SeriesProvider{U, P}
+M	before	TraitIndexing	Compiled{Z} where {U, P, Z<:SeriesProvider{U, P}}	SeriesProvider{U, P}
+M	own	TraitIndexing	SymbolCache	IndexProvider{Symbol}
+M	own	TraitIndexing	TraitIndexing.StateGetter	Callable
+M	own	TraitIndexing	TraitIndexing.ParamGetter	Callable
+M	own	TraitIndexing	TraitIndexing.VectorGetter	Callable
+M	before	TraitArrayTools	Dynamic{Z} where {U, T, Z<:Trajectory{U, T}}	Trajectory{U, T}
+M	before	TraitArrayTools	Compiled{Z} where {U, T, Z<:Trajectory{U, T}}	Trajectory{U, T}
+M	own	TraitArrayTools	DiffEqArray	Trajectory{Array{E, 1}, Float64}
+M	before	ODECore	Dynamic{Z} where {T, P, Z<:ODEProblemTrait{T, P}}	ODEProblemTrait{T, P}
+M	before	ODECore	Compiled{Z} where {T, P, Z<:ODEProblemTrait{T, P}}	ODEProblemTrait{T, P}
+M	own	ODECore	IntegratorView	HasProperty{:ps, TraitIndexing.ParameterView{P}}
+M	own	ODECore	IntegratorView	HasSystem
+M	own	ODECore	IntegratorView	ValueProvider{U, P}
+M	own	ODECore	IntegratorView	IndexProvider{Symbol}
+M	before	ODECore	Dynamic{Z} where {U, T, P, Z<:IntegratorView{U, T, P}}	IntegratorView{U, T, P}
+M	before	ODECore	Compiled{Z} where {U, T, P, Z<:IntegratorView{U, T, P}}	IntegratorView{U, T, P}
+M	before	ODECore	Dynamic{Z} where {U, T, P, Z<:Callback{U, T, P}}	Callback{U, T, P}
+M	before	ODECore	Compiled{Z} where {U, T, P, Z<:Callback{U, T, P}}	Callback{U, T, P}
+M	before	ODECore	Dynamic{Z} where {U, T, P, Z<:EventCallback{U, T, P}}	EventCallback{U, T, P}
+M	before	ODECore	Compiled{Z} where {U, T, P, Z<:EventCallback{U, T, P}}	EventCallback{U, T, P}
+M	before	ODECore	Dynamic{Z} where {U, T, P, Z<:VectorEventCallback{U, T, P}}	VectorEventCallback{U, T, P}
+M	before	ODECore	Compiled{Z} where {U, T, P, Z<:VectorEventCallback{U, T, P}}	VectorEventCallback{U, T, P}
+M	before	ODECore	Dynamic{Z} where {U, T, Z<:ODECore.StepView{U, T}}	ODECore.StepView{U, T}
+M	before	ODECore	Compiled{Z} where {U, T, Z<:ODECore.StepView{U, T}}	ODECore.StepView{U, T}
+M	before	ODECore	Dynamic{Z} where {U, T, Z<:ODECore.StepCallback{U, T}}	ODECore.StepCallback{U, T}
+M	before	ODECore	Compiled{Z} where {U, T, Z<:ODECore.StepCallback{U, T}}	ODECore.StepCallback{U, T}
+M	before	ODECore	Dynamic{Z} where {U, T, Z<:ODECore.StepEvent{U, T}}	ODECore.StepEvent{U, T}
+M	before	ODECore	Compiled{Z} where {U, T, Z<:ODECore.StepEvent{U, T}}	ODECore.StepEvent{U, T}
+M	before	ODECore	Dynamic{Z} where {U, T, Z<:ODECore.Interpolant{U, T}}	ODECore.Interpolant{U, T}
+M	before	ODECore	Compiled{Z} where {U, T, Z<:ODECore.Interpolant{U, T}}	ODECore.Interpolant{U, T}
+M	before	ODECore	Dynamic{Z} where {U, T, Z<:ODECore.CoreIntegrator{U, T}}	ODECore.CoreIntegrator{U, T}
+M	before	ODECore	Compiled{Z} where {U, T, Z<:ODECore.CoreIntegrator{U, T}}	ODECore.CoreIntegrator{U, T}
+M	before	ODECore	Dynamic{Z} where Z<:HasMassMatrix	HasMassMatrix
+M	before	ODECore	Compiled{Z} where Z<:HasMassMatrix	HasMassMatrix
+M	before	ODECore	Dynamic{Z} where Z<:HasJacobianPrototype	HasJacobianPrototype
+M	before	ODECore	Compiled{Z} where Z<:HasJacobianPrototype	HasJacobianPrototype
+M	before	ODECore	Dynamic{Z} where Z<:HasCallbacks	HasCallbacks
+M	before	ODECore	Compiled{Z} where Z<:HasCallbacks	HasCallbacks
+M	own	ODECore	ODECore.PartialFn	Callable
+M	own	ODECore	ODECore.ProblemRHS	Callable
+M	own	ODECore	ODECore.ProblemJac	Callable
+M	own	ODECore	ODEProblem{T, P, F, J} where {T, P, F, J}	ODEProblemTrait{T, P}
+M	own	ODECore	ODEProblem{T, P, F, J} where {T, P, F, J}	HasSystem
+M	own	ODECore	ODEProblem{T, P, F, J} where {T, P, F, J}	HasMassMatrix
+M	own	ODECore	ODEProblem{T, P, F, J} where {T, P, F, J}	HasJacobianPrototype
+M	own	ODECore	ODEProblem{T, P, F, J} where {T, P, F, J}	HasCallbacks
+M	own	ODECore	ODECore.FunctionCallback{U, T, P, C, A, I} where {U, T, P, C, A, I}	Callback{U, T, P}
+M	own	ODECore	ODECore.FunctionEventCallback{U, T, P, C, A, N, I} where {U, T, P, C, A, N, I}	EventCallback{U, T, P}
+M	own	ODECore	ODECore.FunctionVectorEventCallback{U, T, P, C, A, I} where {U, T, P, C, A, I}	VectorEventCallback{U, T, P}
+M	own	ODECore	ODECore.ParamIntegrator	HasProperty{:ps, TraitIndexing.ParameterView{P}}
+M	own	ODECore	ODECore.ParamIntegrator	IntegratorView{U, T, P}
+M	own	ODECore	ODECore.ParamIntegrator	IndexProvider{Symbol}
+M	own	ODECore	ODECore.ParamIntegrator	ValueProvider{U, P}
+M	own	ODECore	ODECore.ParamIntegrator	HasSystem
+M	own	ODECore	ODECore.ParamCallback	ODECore.StepCallback{U, T}
+M	own	ODECore	ODECore.ParamEvent	ODECore.StepEvent{U, T}
+M	own	ODECore	ODECore.ParamVectorEvent	ODECore.StepEvent{U, T}
+M	own	ODECore	ODESolution	Trajectory{Array{T, 1}, Float64}
+M	own	ODECore	ODESolution	IndexProvider{Symbol}
+M	own	ODECore	ODESolution	HasSystem
+M	own	ODECore	ODESolution	ValueProvider{Array{T, 1}, P}
+M	own	ODECore	ODESolution	SeriesProvider{Array{T, 1}, P}
+M	before	ODECore	Dynamic{Z} where Z<:ODEAlgorithm	ODEAlgorithm
+M	before	ODECore	Compiled{Z} where Z<:ODEAlgorithm	ODEAlgorithm
+M	own	ODECore	ODEStepper	ODEAlgorithm
+M	before	ODECore	Dynamic{Z} where Z<:ODEStepper	ODEStepper
+M	before	ODECore	Compiled{Z} where Z<:ODEStepper	ODEStepper
+M	before	ODECore	Dynamic{Z} where Z<:LinearSolver	LinearSolver
+M	before	ODECore	Compiled{Z} where Z<:LinearSolver	LinearSolver
+M	own	ODECore	DenseLU	LinearSolver
+M	before	ODECore	Dynamic{Z} where Z<:ODECore.NLCache	ODECore.NLCache
+M	before	ODECore	Compiled{Z} where Z<:ODECore.NLCache	ODECore.NLCache
+M	before	ODECore	Dynamic{Z} where Z<:ODECore.NonlinearSolver	ODECore.NonlinearSolver
+M	before	ODECore	Compiled{Z} where Z<:ODECore.NonlinearSolver	ODECore.NonlinearSolver
+M	own	ODECore	ODECore.NewtonCache	ODECore.NLCache
+M	own	ODECore	ODECore.Newton{L} where L	ODECore.NonlinearSolver
+M	own	ODECore	ODECore.Tsit5Integrator	ODECore.StepView{Array{T, 1}, Float64}
+M	own	ODECore	ODECore.Tsit5Integrator	ODECore.CoreIntegrator{Array{T, 1}, Float64}
+M	own	ODECore	ODECore.Tsit5Steps	ODECore.Interpolant{Array{T, 1}, Float64}
+M	own	ODECore	Tsit5	ODEAlgorithm
+M	own	ODECore	Tsit5	ODEStepper
+M	own	ODECore	ODEFunction	Callable
+M	own	ODECore	ODEFunction	HasMassMatrix
+M	own	ODECore	ODEFunction	HasSystem
+M	own	ODECore	ODEFunction	HasJacobianPrototype
+M	own	TraitRodas	TraitRodas.Rodas5Integrator	ODECore.StepView{Vector{Float64}, Float64}
+M	own	TraitRodas	TraitRodas.Rodas5Integrator	ODECore.CoreIntegrator{Vector{Float64}, Float64}
+M	own	TraitRodas	TraitRodas.Rodas5Steps	ODECore.Interpolant{Vector{Float64}, Float64}
+M	own	TraitRodas	Rodas5{L} where L	ODEAlgorithm
+M	own	TraitRodas	Rodas5{L} where L	ODEStepper
+M	before	TraitNonlinearSolve	Dynamic{Z} where {T, P, Z<:NonlinearProblemTrait{T, P}}	NonlinearProblemTrait{T, P}
+M	before	TraitNonlinearSolve	Compiled{Z} where {T, P, Z<:NonlinearProblemTrait{T, P}}	NonlinearProblemTrait{T, P}
+M	own	TraitNonlinearSolve	NonlinearFunction	Callable
+M	own	TraitNonlinearSolve	NonlinearFunction	HasSystem
+M	own	TraitNonlinearSolve	NonlinearFunction	HasJacobianPrototype
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.NLPartial	Callable
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.AtTime	Callable
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.ProblemAtTime	Callable
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.ProblemJacAtTime	Callable
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.ProblemResidual	Callable
+M	own	TraitNonlinearSolve	TraitNonlinearSolve.ProblemNLJac	Callable
+M	own	TraitNonlinearSolve	NonlinearProblem{T, P, F, J} where {T, P, F, J}	NonlinearProblemTrait{T, P}
+M	own	TraitNonlinearSolve	NonlinearProblem{T, P, F, J} where {T, P, F, J}	HasSystem
+M	own	TraitNonlinearSolve	NonlinearProblem{T, P, F, J} where {T, P, F, J}	HasJacobianPrototype
+M	own	TraitNonlinearSolve	NonlinearSolution	HasSystem
+M	before	TraitNonlinearSolve	Dynamic{Z} where Z<:NonlinearAlgorithm	NonlinearAlgorithm
+M	before	TraitNonlinearSolve	Compiled{Z} where Z<:NonlinearAlgorithm	NonlinearAlgorithm
+M	own	TraitNonlinearSolve	NewtonRaphson{L} where L	NonlinearAlgorithm
+M	own	TraitNonlinearSolve	TrustRegion{L} where L	NonlinearAlgorithm
+M	own	TraitNonlinearSolve	NonlinearPolyalg	NonlinearAlgorithm
