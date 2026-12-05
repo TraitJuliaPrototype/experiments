@@ -26,7 +26,7 @@ while i <= length(data)
         any(f -> occursin("jl_activate_memberships", f), fl) && (n_act += 1)
         k === nothing && continue
         n_walk += 1
-        b = k > 1 ? fl[k-1] : "(self)"
+        b = k > 2 ? fl[k-2] * " <- " * fl[k-1] : (k > 1 ? fl[k-1] : "(self)")
         below[b] = get(below, b, 0) + 1
         inner[fl[1]] = get(inner, fl[1], 0) + 1
         continue
