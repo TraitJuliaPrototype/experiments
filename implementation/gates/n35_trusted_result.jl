@@ -134,8 +134,8 @@ below_op(v, x) = yes(apply1(obop, OBelow[OBA()][1]), Float64)
 end
 struct OKA end
 okop(::OKA) = 2.0
+okop(::Compiled{OKA}) = 1           # before the membership: after it the wrapper's forwarding is fixed (traits §5.11)
 @implement OKept OKA
-okop(::Compiled{OKA}) = 1
 kept_op(v, x) = yes(apply1(okop, OKept[compiled_for(OKA())][1]), Float64)
 # a constant read at the signature through `Core.invoke` (the builtin specializes at the values' types)
 const CBo = Callable{Tuple{Float64}, Bool}
