@@ -53,7 +53,7 @@ case $ses in
   *) die "session $ses" ;;
 esac
 case $ses in   # E-554: the REPL session runs in the forks' own environments, as forks/scripts/measure_session.sh does
-  repl-up) E=$R/forks/env_upstream ;; repl-forks) E=$R/forks/env_forks ;;
+  repl-up) E=${W169_PROJECT:-$R/forks/env_upstream} ;; repl-forks) E=$R/forks/env_forks ;;   # W169_PROJECT: E-556's environment
   *) E=$(envof "$S" "$envname") || exit 1 ;;
 esac
 flags=(${W169_JFLAGS:-}); mode=$kind

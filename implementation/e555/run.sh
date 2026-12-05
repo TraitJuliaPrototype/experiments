@@ -17,9 +17,10 @@ set -u
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd)
 source "$R/env.sh" > /dev/null 2>&1
 J=${PATCHED:-$R/julia-next/julia}
-DEPOT=$R/.julia-depot/agent-depots/e555; mkdir -p "$DEPOT"
+DEPOT=${E555_DEPOT:-$R/.julia-depot/agent-depots/e555}; mkdir -p "$DEPOT"
+PROJ=${E555_PROJECT:-env_upstream}   # E-556: another environment
 export JULIA_DEPOT_PATH=$DEPOT:$R/.julia-depot JULIA_PKG_OFFLINE=true DATA=$R/forks/data LINES=40 COLUMNS=120 TERM=dumb
-ARM=$1; RUNS=${2:-3}; L=$H/logs; mkdir -p "$L"
+ARM=$1; RUNS=${2:-3}; L=${E555_LOGS:-$H/logs}; mkdir -p "$L"
 S=$L/session_c.jl
 sed 's/^_m(s) = println("T ", s, " ", time())$/Base.cumulative_compile_timing(true); _m(s) = println("T ", s, " ", time(), " C ", Base.cumulative_compile_time_ns()[1] \/ 1e9)/' \
     "$R/forks/scripts/session.jl" > "$S"
@@ -36,7 +37,7 @@ run_session() {   # $1 label, $2 i, $3 store
     load=$(cut -d' ' -f1 /proc/loadavg)
     s=$(date +%s.%N)
     (cd "$R/forks" && JULIA_SESSION_STORE=$3 nice -n 10 script -qec \
-        "$J --compile-by-facts=all --startup-file=no -i --banner=no --project=env_upstream" /dev/null < "$S" > "$out" 2>&1)
+        "$J --compile-by-facts=all --startup-file=no -i --banner=no --project=$PROJ" /dev/null < "$S" > "$out" 2>&1)
     e=$(date +%s.%N)
     echo "$1 $2 load $load | $(marks "$s" "$e" < "$out")"
     [ "$3" = 1 ] && JULIA_SESSION_STORE=0 $J --compile-by-facts=all --startup-file=no -e 'Base.SessionStore.wait() || println("writer still running")'
@@ -44,7 +45,7 @@ run_session() {   # $1 label, $2 i, $3 store
 FRAMES='using CSV, DataFrames; t0 = time(); df = CSV.read(ARGS[1], DataFrame); d = describe(df); c = names(df)[1]; s = sort(df, c); g = combine(groupby(df, names(df)[end]), c => sum); println("work ", time() - t0)'
 case $ARM in
 precompile)
-    { hdr; (cd "$R/forks" && JULIA_SESSION_STORE=0 $J --compile-by-facts=all --startup-file=no --project=env_upstream -e 'using Pkg; Pkg.precompile(); using CSV, DataFrames, Statistics, Dates, InlineStrings')
+    { hdr; (cd "$R/forks" && JULIA_SESSION_STORE=0 $J --compile-by-facts=all --startup-file=no --project=$PROJ -e 'using Pkg; @time Pkg.precompile(); using CSV, DataFrames, Statistics, Dates, InlineStrings'; du -sh "$DEPOT/compiled/v1.13-facts")
       JULIA_SESSION_STORE=0 $J --compile-by-facts=all --startup-file=no -e 'Base.SessionStore.clear(); Base.SessionStore.info()'; } > "$L/precompile.log" 2>&1 ;;
 first) { hdr; run_session first 1 1; cat "$DEPOT/compiled/v1.13-facts/sessionstore/writer.log"; } > "$L/first.log" 2>&1 ;;
 again) { hdr; for i in $(seq "$RUNS"); do run_session again "$i" 1; done; } > "$L/again.log" 2>&1 ;;
