@@ -11,7 +11,7 @@
 # The census's own code: `census(devnull_path; label = "CENSUS0")` is called once before the session (prof.jl, at its
 # start), so that its code is compiled there; what that first call sees is left out at the end (`exclude`).
 # Writes one line per such instance (to the file W169_CENSUS names) and a summary to stdout:
-#   CI <infer ms> <compile ms> <image|session> <again|first> <valid|ended> <facts> <specTypes>
+#   CI <infer ms> <compile ms> <image|session> <again|first> <valid|ended> <facts> <specTypes> <g2|nog2>  (E-554: the G2 bit, 0x10)
 const _FACTS = 0x20
 h2f(x::UInt16) = Float64(reinterpret(Float16, x))
 h2f(x::Real) = Float64(x)
@@ -47,7 +47,7 @@ function census(path; exclude = nothing, label = "CENSUS")
                     n += 1; tinf += inf; tgen += gen
                     st = try replace(sprint(show, mi.specTypes; context = :module => Core), '\n' => ' ', '\t' => ' ') catch; "?" end
                     println(io, "CI\t", round(inf; digits = 2), "\t", round(gen; digits = 2), "\t", img ? "image" : "session", "\t",
-                            again ? "again" : "first", "\t", valid ? "valid" : "ended", "\t", (fl & _FACTS) != 0 ? "facts" : "plain", "\t", st)
+                            again ? "again" : "first", "\t", valid ? "valid" : "ended", "\t", (fl & _FACTS) != 0 ? "facts" : "plain", "\t", st, "\t", (fl & 0x10) != 0 ? "g2" : "nog2")
                 end
             end
         end

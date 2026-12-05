@@ -185,3 +185,15 @@ The REPL session, the census (each instance's own inference and code generation,
 
 In the REPL session under `all` every step is almost all compiling (the compile counter 9.8 s against 7.2 s of the steps' wall, `repl-all-compile.txt`). The frames work's table (`experiments/interfaces/App/data/sample.csv`) has the column types upstream's workloads compile; the REPL session's (`forks/data`) has columns of `Float64` and `Int64` with missings, dates and `DataStrings` strings, which no workload reached.
 
+**What a store keyed by content could hold** (`tools/g2share.py logs/e554/repl-all-H-trace-2.census`; the census now writes the G2 bit as its ninth column): of what the REPL session compiles under `all`, by class, deep G2 against not:
+
+| class | deep G2: instances, ms | not: instances, ms |
+|---|---|---|
+| composition | 315, 1,546 | 7, 36 |
+| julia | 1,581, 1,662 | 17, 75 |
+| own image | 934, 2,390 | 61, 701 |
+| session | 94, 198 | 0, 0 |
+| all | 2,924, 5,796 | 85, 812 |
+
+The largest outside the class: Downloads' `download` (CSV's reader reaches it), DataFrames' `_show` and `Aggregate{typeof(length)}`, `ordering`.
+
