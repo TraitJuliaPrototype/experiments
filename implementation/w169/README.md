@@ -161,3 +161,27 @@ In every session most dynamic calls are the Compiler's own (`simple_dce!` → `m
 - **The census's "inferred in the session"** is "outside every image" (`jl_object_in_image`); its times are each instance's own (`time_infer_self`, `time_compile`, Float16); the trace's times are inclusive. The two are not summed.
 - **The dispatch profiler** counts the whole process, inference's dynamic calls included; it gives counts, not times.
 - **Not measured:** NetworkDynamics' plain run (upstream's packages are missing offline, as for E-514); a profile of each of NetworkDynamics' passes (one phase); the steady state (E-537, `stiff/`); strict mode; the ODE port's load with the library loaded first (E-531 has it); the savings of A1 to A4 and C1 to C4 (bounded or read from shares, none built); which method ends `setindex!(::IdDict{Any,Vector{Any}}, ::Any, ::Any)` at the ODE port's load.
+
+## E-554: why the setting `all` is not much faster on the REPL session (2026-12-05, julia `next` 6555e72160)
+
+The registry row: E-554. `W169_JFLAGS=--compile-by-facts=all` runs a session under the setting; `W169_NINE=""` leaves the nine loads out; `sessions/repl.jl` is the forks' REPL session as phases (sessions `repl-up`, `repl-forks`, in `forks/env_upstream` and `env_forks`). Logs: `logs/e554/` (`frames-<setting>-H-*`, `repl-<setting>-H-*`; `repl-*-compile.txt` and `repl-*-trace.txt` the REPL sessions themselves with the compile counter and the trace).
+
+| frames work (2 runs) | load | first work | again | wall |
+|---|---|---|---|---|
+| upstream plainly | 1.04–1.25 s | 4.45–4.49 s | 1.8–2.0 ms | 6.0–6.3 s |
+| upstream by facts, one line per module | 0.95–0.97 s | 1.75–1.76 s | 1.9–2.1 ms | 3.2–3.4 s |
+| upstream under `all` | 0.70–0.75 s | 0.92 s | 2.7 ms | 2.1–2.2 s |
+| the forks | 1.31–1.39 s | 0.15 s | 2.2 ms | 1.9–2.1 s |
+
+The REPL session, the census (each instance's own inference and code generation, ms):
+
+| class | upstream plainly | `all` | the forks |
+|---|---|---|---|
+| compiled again | 223, 4,950 | 0 | 1, 3 |
+| own image | 1,455, 3,731 | 995, 3,041 | 29, 97 |
+| composition | 422, 1,684 | 322, 1,556 | 6, 16 |
+| julia | 2,453, 2,162 | 1,598, 1,667 | 87, 206 |
+| session | 68, 106 | 94, 173 | 67, 142 |
+
+In the REPL session under `all` every step is almost all compiling (the compile counter 9.8 s against 7.2 s of the steps' wall, `repl-all-compile.txt`). The frames work's table (`experiments/interfaces/App/data/sample.csv`) has the column types upstream's workloads compile; the REPL session's (`forks/data`) has columns of `Float64` and `Int64` with missings, dates and `DataStrings` strings, which no workload reached.
+

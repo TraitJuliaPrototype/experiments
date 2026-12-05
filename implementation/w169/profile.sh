@@ -19,12 +19,14 @@
 #   table, table-plain, ode, ode-plain, odecb, odecb-plain, plot, plot-plain, report, report-plain (H)
 #                     a demonstrator's program as E-521's session runs it, and its plain twin on the same build
 #   nd (H)            NetworkDynamics' workload (ndport/scripts/workload.jl)
+#   repl-up, repl-forks (H)  the forks' interactive session (sessions/repl.jl) in forks/env_upstream, env_forks
+# W169_JFLAGS: Julia flags added to the run (E-554: --compile-by-facts=all); W169_NINE: the loads, in place of the nine
 source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 ses=$1; S=$2; kind=$3; run=${4:-1}; label=${LABEL:-r1}
 D=$LOGS/$label; mkdir -p "$D"
 out=$D/$ses-$S-$kind-$run.out
 CSV=$R/experiments/interfaces/App/data/sample.csv
-NINE="OffsetArrays StatsBase Unitful IntervalArithmetic Distributions Interpolations StaticArrays CairoMakie REPL"
+NINE=${W169_NINE-"OffsetArrays StatsBase Unitful IntervalArithmetic Distributions Interpolations StaticArrays CairoMakie REPL"}
 APPS=$IMPL/w135/apps
 SCR=$(mktemp -d)
 vars=(); sesfile=$W169/sessions/app.jl; envname=demo; cwd=$W169
@@ -42,15 +44,20 @@ case $ses in
   plot-plain)   vars=(W169_APP=$APPS/plot_plain.jl W169_ARGS=$SCR/plot.png) ;;
   report)       vars=(W169_APP=$APPS/report.jl "W169_ARGS=$R/TraitReport/data/sensors.csv $SCR/report.png" REPORT_PLAIN=0) ;;
   report-plain) vars=(W169_APP=$APPS/report.jl "W169_ARGS=$R/TraitReport/data/sensors.csv $SCR/report.png" REPORT_PLAIN=1) ;;
+  repl-up)      envname=none; sesfile=$W169/sessions/repl.jl; vars=(W169_DATA=$R/forks/data JULIA_PKG_OFFLINE=true LINES=40 COLUMNS=120) ;;
+  repl-forks)   envname=none; sesfile=$W169/sessions/repl.jl; vars=(W169_DATA=$R/forks/data JULIA_PKG_OFFLINE=true LINES=40 COLUMNS=120) ;;
   nd)           envname=nd; sesfile=$W169/sessions/nd.jl; cwd=$R/ndport
                 vars=(W169_STDOUT=1 NDROOT=$R/ndport NDW_API=ports NDW_STACK=ports NDW_PASSES=first,again,params,changed,graphtype) ;;
   *) die "session $ses" ;;
 esac
-E=$(envof "$S" "$envname") || exit 1
-flags=(); mode=$kind
+case $ses in   # E-554: the REPL session runs in the forks' own environments, as forks/scripts/measure_session.sh does
+  repl-up) E=$R/forks/env_upstream ;; repl-forks) E=$R/forks/env_forks ;;
+  *) E=$(envof "$S" "$envname") || exit 1 ;;
+esac
+flags=(${W169_JFLAGS:-}); mode=$kind
 case $kind in
   time|prof|inval) ;;
-  trace) mode=time; flags=(--trace-compile="$D/$ses-$S-trace-$run.trace" --trace-compile-timing)
+  trace) mode=time; flags+=(--trace-compile="$D/$ses-$S-trace-$run.trace" --trace-compile-timing)
          vars+=(W169_LLVM=$D/$ses-$S-trace-$run.llvm W169_CENSUS=$D/$ses-$S-trace-$run.census) ;;
   dispatch) [ "$S" = V ] && die "the dispatch profiler is the head's"; mode=time; vars+=(JULIA_DISPATCH_PROFILE=1) ;;
   *) die "kind $kind" ;;
