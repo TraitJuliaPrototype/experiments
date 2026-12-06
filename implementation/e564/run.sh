@@ -15,10 +15,12 @@ H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd)
 source "$R/env.sh" > /dev/null 2>&1
 PATCHED=${PATCHED:-$R/julia-next/julia}; STOCK=${STOCK:-$R/julia-vanilla/julia}; PYENV=${PYENV:-$R/.venvs/pandas}
 PART=$1; RUNS=${2:-5}; mkdir -p "$H/logs"
+# threads: env.sh sets 4; the sessions of E-550 ran with one. TAG names the logs (the first run, 4 threads: TAG=-t4)
+export JULIA_NUM_THREADS=${THREADS:-1}; TAG=${TAG:-}
 rev() { git -C "$R/$1" rev-parse --short=10 HEAD; }
-hdr() { echo "# E-564 $1: next $(rev julia-next), vanilla $(rev julia-vanilla), TraitWorld $(rev TraitWorld), forks $(rev forks); $(date -Iseconds); $(hostname); load $(cut -d' ' -f1 /proc/loadavg); nproc $(nproc)"; }
+hdr() { echo "# E-564 $1: next $(rev julia-next), vanilla $(rev julia-vanilla), TraitWorld $(rev TraitWorld), forks $(rev forks); $(date -Iseconds); $(hostname); load $(cut -d' ' -f1 /proc/loadavg); threads $JULIA_NUM_THREADS; cores $(taskset -c -p $$ | sed 's/.*: //')"; }
 session() {
-    local L=$H/logs/session.log
+    local L=$H/logs/session$TAG.log
     { hdr session; cd "$R/forks"
       export JULIA_LOCK=$H/logs/.lock JULIA_GATE=$H/logs/.gate STOCK PATCHED PYENV JULIA_SESSION_STORE=0
       bash scripts/measure_session.sh 1 "py up-stock up-all fk-patched" | sed 's/^/warm-up /'
@@ -28,7 +30,7 @@ session() {
     tail -30 "$L"
 }
 store() {   # $1 label, $2 environment
-    local D=$R/.julia-depot/agent-depots/e564-$1 L=$H/logs/store-$1
+    local D=$R/.julia-depot/agent-depots/e564-$1 L=$H/logs/store-$1$TAG
     rm -rf "$D"; mkdir -p "$L"
     export E555_DEPOT=$D E555_PROJECT=$2 E555_LOGS=$L
     { hdr "store-$1 ($2)"; } > "$L/header.log"

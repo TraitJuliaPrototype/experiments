@@ -15,6 +15,13 @@ const CLASSES0 = [
     ("inference/compile", ["typeinf_ext", "jl_type_infer", "jl_compile_method_internal", "jl_compile_codeinst", "jl_emit_codeinst"]),
     ("image restore", ["jl_restore_package_image", "jl_restore_incremental", "ijl_restore_package_image_from_file"]),
 ]
+# W121_LIBRARY=1 (E-564): the library's work at a load first: its check instances (W-190) and its image records
+const LIBRARY = [
+    ("library: check instances", ["_check_at_load!", "_ensure_check_instances!", "_check_instance", "_judge_check_endings!", "_take_loaded_check_instances!", "_valid_check_instance"]),
+    ("library: image records", ["_sync_image_records!"]),
+    ("library: strict mode at the load", ["_strict_at_load!"]),
+]
+get(ENV, "W121_LIBRARY", "0") == "1" && prepend!(CLASSES0, LIBRARY)
 const CLASSES = get(ENV, "W121_CALLBACKS_LAST", "0") == "1" ? [filter(c -> c[1] != "package callbacks", CLASSES0); filter(c -> c[1] == "package callbacks", CLASSES0)] : CLASSES0
 function classify_samples()
     data, lidict = Profile.retrieve()
