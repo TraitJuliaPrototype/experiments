@@ -1,0 +1,28 @@
+M3 tag(DEFAULT), tag(s); m's result a union check before: Int64    judge: Union{Int64, String}   Julia after: Int64    runs: 2   judge REFUSES; Julia after is within the declared Int64
+judge, unoptimized:
+1-element Vector{Any}:
+ CodeInfo(
+1 ─ %1 = Main.combine1::Core.Const(Main.combine1)
+│   %2 = Main.tag1::Core.Const(Main.tag1)
+│   %3 = Main.DEFAULT1::Core.Const(S1(0))
+│   %4 =   dynamic (%2)(%3)::Core.Const(1)
+│   %5 = Main.tag1::Core.Const(Main.tag1)
+│   %6 =   dynamic (%5)(s)::Union{Float64, Int64}
+│   %7 =   dynamic (%1)(%4, %6)::Union{Int64, String}
+└──      return %7
+) => Union{Int64, String}
+
+Julia after, unoptimized:
+1-element Vector{Any}:
+ CodeInfo(
+1 ─ %1 = Main.combine1::Core.Const(Main.combine1)
+│   %2 = Main.tag1::Core.Const(Main.tag1)
+│   %3 = Main.DEFAULT1::Core.Const(S1(0))
+│   %4 =   dynamic (%2)(%3)::Core.Const(0.5)
+│   %5 = Main.tag1::Core.Const(Main.tag1)
+│   %6 =   dynamic (%5)(s)::Union{Float64, Int64}
+│   %7 =   dynamic (%1)(%4, %6)::Core.Const(2)
+└──      return %7
+) => Int64
+
+M4 tag(DEFAULT), tag(s); m's result Real check before: Int64    judge: Union{Int64, String}   Julia after: Int64    runs: 2   judge REFUSES; Julia after is within the declared Int64

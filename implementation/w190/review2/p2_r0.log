@@ -1,0 +1,20 @@
+method policy (1 = facts): 1
+  start: no instance
+infers_other_policy(plain interp, mi) = true
+1. typeinf_ext(plain interp): Core.CodeInstance flags=0x8 rettype=Int64
+  after 1: CI#1 owner=nothing flags=0x8 facts=false invoke=false worlds=39984:inf rettype=Int64 nedges=9
+  its edges: svec(CodeInstance for MethodInstance for getproperty(::Module, ::Symbol), CodeInstance for MethodInstance for getproperty(::Main.TM.T4, ::Symbol), CodeInstance for MethodInstance for getindex(::Vector{Any}, ::Int64), Tuple{typeof(Main.Lib2.inner), Any}, Core.methodtable is a Core.MethodTable with 25049 methods., -2, Tuple{typeof(Main.Lib2.inner), Any}, CodeInstance for MethodInstance for Main.Lib2.inner(::Float64), CodeInstance for MethodInstance for Main.Lib2.inner(::Int64))
+2. TM.sz4(T4(Any[1])) = 1
+  after a call: CI#1 owner=nothing flags=0x8 facts=false invoke=false worlds=39984:inf rettype=Int64 nedges=9
+  after a call: CI#2 owner=nothing flags=0x3b facts=true invoke=true worlds=39984:inf rettype=Any nedges=3
+3. infer plaincaller: Any
+  plaincaller's edge: CI of getproperty flags=0x10 facts=false rettype=Any is the plain instance: false
+  plaincaller's edge: CI of sz4 flags=0x3b facts=true rettype=Any is the plain instance: false
+   Base.infer_return_type(TM.sz4, (T4,)) = Int64
+4. typeinf_ext(plain interp) again returns: flags=0x3b facts=true rettype=Any  is the plain instance: false
+   jl_rettype_inferred_policy(nothing, mi, w, w, 0 = plain) returns the plain instance: false
+5. holds_plain_code(mi) = true
+   enqueue_specialization!(all = false) queues the instance: true
+  after Lib2.inner(::String) = "s": CI#1 owner=nothing flags=0x8 facts=false invoke=false worlds=39984:40002 rettype=Int64 nedges=9
+  after Lib2.inner(::String) = "s": CI#2 owner=nothing flags=0x3b facts=true invoke=true worlds=39984:inf rettype=Any nedges=3
+6. TM.sz4(T4(Any["a"])) = "s"

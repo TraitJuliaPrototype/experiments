@@ -1,0 +1,40 @@
+judge, unoptimized:
+1-element Vector{Any}:
+ CodeInfo(
+1 ─ %1 = Main.combine1::Core.Const(Main.combine1)
+│   %2 = Main.tag1::Core.Const(Main.tag1)
+│   %3 = Main.DEFAULT1::Core.Const(S1(0))
+│   %4 =   dynamic (%2)(%3)::Float64
+│   %5 = Main.tag1::Core.Const(Main.tag1)
+│   %6 =   dynamic (%5)(s)::Float64
+│   %7 =   dynamic (%1)(%4, %6)::Core.Const(2)
+└──      return %7
+) => Int64
+
+Julia after, unoptimized:
+1-element Vector{Any}:
+ CodeInfo(
+1 ─ %1 = Main.combine1::Core.Const(Main.combine1)
+│   %2 = Main.tag1::Core.Const(Main.tag1)
+│   %3 = Main.DEFAULT1::Core.Const(S1(0))
+│   %4 =   dynamic (%2)(%3)::Core.Const(0.5)
+│   %5 = Main.tag1::Core.Const(Main.tag1)
+│   %6 =   dynamic (%5)(s)::Float64
+│   %7 =   dynamic (%1)(%4, %6)::Core.Const(2)
+└──      return %7
+) => Int64
+
+effects of tag1(::S1) after: (+c,+e,+n,+t,+s,+m,+u,+o,+r)
+before (world w1), unoptimized:
+1-element Vector{Any}:
+ CodeInfo(
+1 ─ %1 = Main.combine1::Core.Const(Main.combine1)
+│   %2 = Main.tag1::Core.Const(Main.tag1)
+│   %3 = Main.DEFAULT1::Core.Const(S1(0))
+│   %4 =   dynamic (%2)(%3)::Core.Const(1)
+│   %5 = Main.tag1::Core.Const(Main.tag1)
+│   %6 =   dynamic (%5)(s)::Core.Const(1)
+│   %7 =   dynamic (%1)(%4, %6)::Core.Const(2)
+└──      return %7
+) => Int64
+

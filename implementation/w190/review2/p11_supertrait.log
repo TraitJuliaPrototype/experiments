@@ -1,0 +1,17 @@
+@implement Sub M: nothing
+  record: Tuple{typeof(setindex!), BitVector, Bool, Int64} trait MutableIndexable declared result now: Any
+  record: Tuple{typeof(getindex), BitVector, Int64} trait MutableIndexable declared result now: nothing
+  record: Tuple{typeof(firstindex), BitVector} trait MutableIndexable declared result now: nothing
+  record: Tuple{typeof(length), BitVector} trait MutableIndexable declared result now: nothing
+  record: Tuple{typeof(length), BitVector} trait Resizable declared result now: nothing
+  record: Tuple{typeof(resize!), BitVector, Int64} trait Resizable declared result now: Any
+  record: Tuple{typeof(push!), BitVector, Bool} trait Resizable declared result now: Any
+  record: Tuple{typeof(textbound), Symbol} trait BoundedText declared result now: Int64
+  record: Tuple{typeof(textbound), Dates.CompoundPeriod} trait BoundedText declared result now: Int64
+  record: Tuple{typeof(subop), M} trait Sub declared result now: Int64
+  record: Tuple{typeof(supop), M} trait Sub declared result now: nothing
+subop(::M) = "sub" (the trait's own operation):  refused: ImplementError
+supop(::M) = "sup" (the supertrait's operation): ACCEPTED
+supop(M()) = "sup"   infer: String   (declared Int)
+@implement Sup M2: nothing
+supop(::M2) = "sup" (a member of Sup directly):  refused: ImplementError

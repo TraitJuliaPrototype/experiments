@@ -1,0 +1,8 @@
+  record: Tuple{typeof(textbound), Dates.CompoundPeriod} trait BoundedText declared result now: Int64
+  record: Tuple{typeof(subop), M} trait Sub declared result now: Int64
+  record: Tuple{typeof(supop), M} trait Sub declared result now: Int64
+subop(::M) = "sub" (the trait's own operation):  refused: ImplementError
+supop(::M) = "sup" (the supertrait's operation): refused: ImplementError
+supop(M()) = 1   infer: Int64   (declared Int)
+@implement Sup M2: nothing
+supop(::M2) = "sup" (a member of Sup directly):  refused: ImplementError

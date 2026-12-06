@@ -6,7 +6,7 @@ R=$(cd "$(dirname "$0")/../../.." && pwd)
 ENV=$R/experiments/implementation/w159/envs/H/demo
 export JULIA_DEPOT_PATH=$R/.julia-depot/agent-depots/e558:$R/.julia-depot:
 J="$R/julia-next/julia --startup-file=no --history-file=no -t 1 --project=$ENV"
-LOG=$R/experiments/implementation/w190/logs/e558.log; mkdir -p "$(dirname "$LOG")"
+LOG=$R/experiments/implementation/w190/logs/e558${E558_TAG:+-$E558_TAG}.log; mkdir -p "$(dirname "$LOG")"
 echo "# E-558 | julia $($R/julia-next/julia --startup-file=no -e 'print(Base.GIT_VERSION_INFO.commit_short)') | TraitWorld $(git -C $R/TraitWorld rev-parse --short HEAD)$([ -z "$(git -C $R/TraitWorld status --porcelain --untracked-files=no)" ] || echo '*') | $(hostname) | load $(cut -d' ' -f1-3 /proc/loadavg)" > "$LOG"
 $J -e 'using TraitTables, TraitCSV' > /dev/null 2>&1          # precompile
 for mode in plain strict; do

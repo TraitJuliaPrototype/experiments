@@ -12,7 +12,7 @@ echo "# E-364 $app $(date -Is) load $(cut -d' ' -f1-3 /proc/loadavg) | $T $(rev 
 start=$(date +%s)
 setsid nice -n 10 env JULIA_PKG_OFFLINE=true JULIA_NUM_PRECOMPILE_TASKS=4 ${AOT_LOAD_PATH:+JULIA_LOAD_PATH=$AOT_LOAD_PATH} \
   $J -t 1 -J $LIB/julia/sys.so --startup-file=no --history-file=no --project=$proj --output-o $O/$name-o.a --output-incremental=no \
-  --strip-ir --strip-metadata --experimental --trim=${TRIM:-safe} $TR/juliac-buildscript.jl $H/apps/$app.jl --output-exe true >> "$LOG" 2>&1 &
+  --strip-ir --strip-metadata --experimental --trim=${TRIM:-safe} $TR/juliac-buildscript.jl ${APP_DIR:-$H/apps}/$app.jl --output-exe true >> "$LOG" 2>&1 &
 pid=$!
 while kill -0 $pid 2>/dev/null; do
   avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)

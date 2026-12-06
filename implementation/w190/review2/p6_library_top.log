@@ -1,0 +1,12 @@
+c: @implement: nothing
+  c before: Tuple{typeof(szc), Sc} CI#1 flags=0x18 worlds=1:inf rettype=Int64
+c: delete_method(szc(::Sc)): nothing
+  c after the deletion: Tuple{typeof(szc), Sc} CI#1 flags=0x18 worlds=1:inf rettype=Int64
+c: szc(Sc()) now = "any"   infer: String   (declared Int)
+m: @implement SzM Sm: nothing
+  m before: Tuple{typeof(szm), Any} CI#1 flags=0x18 worlds=1:inf rettype=Int64
+m: @implement Lab Sm: nothing
+  m after the membership (the method that served before): Tuple{typeof(szm), Any} CI#1 flags=0x18 worlds=1:40028 rettype=Int64
+m: szm(Sm()) now = "lab"   infer: String   (declared Int)
+a: @implement: nothing
+a: sza(::Sa) = "one": refused: ImplementError
