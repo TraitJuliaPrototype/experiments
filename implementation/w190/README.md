@@ -53,3 +53,26 @@ typed, a loop for a closure in `_declared_result`, `_kept_check_result` without 
 - C-31's threads: the gate `gates/n70_member_threads.jl` (two shapes, one and three threads) and the probes
   `n70b.jl` (closures spawned at top level) and `n70c.jl` (a function whose inferred result is a constant,
   run by two tasks). The chain of causes found, each by a trace: the session notes of the day.
+
+## The kept check: E-562 and E-563 (2026-12-06, evening)
+
+Open issue 258: the closed check kept per entry signature between calls (julia `next` 53e2c4e372 to 7abef35434,
+TraitWorld f93f646, 313c7bd). The numbers: the registry's E-562 and [the evidence](../../../writeup/design/evidence.md), G-6.
+- `check-keep/run.sh <label> 1` (a node): E-532's probe with a third call after the program's file is evaluated
+  again; `check-keep-build<n>.log`. Build 28: trees not kept; build 29: kept by the entry's instance; build 30:
+  the head.
+
+  | build | ODE `fully_typed`: first, second, edited | table `fully_typed` |
+  |---|---|---|
+  | 28 (1e5d7daa3a) | 11.4 s, 1.14 s, 3.4 s | 2.51 s, 0.43 s, 0.70 s |
+  | 29 (4de01164ed) | 11.6 s, 80 ms, 3.1 s | 2.96 s, 0.17 s, 0.73 s |
+  | 30 (7abef35434) | 10.9 s, 55 ms, 0.38 s | 2.52 s, 0.17 s, 0.18 s |
+- `check-keep/second_profile.jl`: the profile that showed build 28's second call inferring again (no tree).
+- `check-keep/edited_profile.sh` (a node): the call after the edit profiled, and the kept check's instances it
+  inferred again, by module (`edited_profile.log`; build 29: 6,795 of 6,795, a new check; build 30: 218 of 6,812).
+- `odecb/g10_probe.sh`: the library suite's failure on build 29 (a fresh check's last round lost the members of a
+  split met in a constant's inference), with `VARIANT=old` (trees discarded) and `trace` (each round's counts),
+  and `PATCH=<typeinfer.jl>` to evaluate the fix from source before a build (`g10_probe*.log`).
+- `odecb/session_check.sh`: the session's check of the ODE program with callbacks (open issue 268): the same two
+  statements as its build's 4 errors (`session_check*.log`; `-tde38fc6e6`: the port before its vector callback).
+- The agreement of E-561 (`agree/compare.sh`): 13 of 13 on builds 29 and 30.
