@@ -26,6 +26,9 @@ const EXCEPTIONS = Dict{String,String}(
                 "the macro expands (a package's build, the prompt), never at a load or at a method's definition",
     "_equation_value_method" => "a part of `@trait`'s expansion (`_trait`), as above",
     "_check_inputs_fixed" => "a part of `@trait`'s expansion (`_trait`), as above: the check of an operation's inputs",
+    "_check_instance" => "makes a member's check instance (traits §5.10): it calls Julia's compiler (an interpreter of the " *
+                         "method's policy, inference) at any call signature; every caller reaches it through `_runtime_site`, " *
+                         "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
 for p in ARGS
     @eval using $(Symbol(p))

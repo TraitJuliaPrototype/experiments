@@ -6,7 +6,7 @@
 # result two levels up, the function in a field, a tuple or a closure, a splat, `Core.invoke`, a method that does not
 # specialize. The same for every declared result read at a set: an operation's result (at an argument the members' check
 # does not infer at, an operation's own `where` variable, a member of a pattern before its first use, a forwarding
-# member's abstract field, a method below a serving method's body defined later, a method at a member's wrapper) and
+# member's abstract field, a method at a member's wrapper; a method below a serving method's body defined later is refused) and
 # a declared field's type; and a constant read at the signature is not taken through `Core.invoke`. The check of
 # a `Callable`'s result raises the box's `TypeError` ("in Callable", with its addition for `Nothing`): one check, one
 # message. Controls: a box checks its result where it is called; a wrapper is the function (GT-24): passed on as an
@@ -126,7 +126,8 @@ struct OBA end
 obhelp(x) = 2.0
 obop(a::OBA) = obhelp(a)
 @implement OBelow OBA
-obhelp(::OBA) = 1
+# defined later, outside the declared result: refused, found after its definition (traits §5.10, W-190's R1)
+const OBHELP_REFUSED = try; Core.eval(@__MODULE__, :(obhelp(::OBA) = 1)); false; catch e; e isa TraitWorld.ImplementError || rethrow(); true; end
 below_op(v, x) = yes(apply1(obop, OBelow[OBA()][1]), Float64)
 # a method at a member's wrapper
 @trait OKept begin
@@ -192,7 +193,8 @@ end
 expect("wrapper", Traits, :wrap_own, :vf, :Callable, (:own,))
 expect("operation", Traits, :op_direct, :vm, :typeassert, (:checked,))
 expect("operation", Traits, :op_passed, :vm, :typeassert, (:checked,))
-for f in (:where_op, :family_op, :abstract_op, :forward_op, :field_op, :below_op, :kept_op)
+Base.invokelatest(getglobal, Ops, :OBHELP_REFUSED) || (println("Ops: a method below the body outside the declared result was not refused"); global nfail += 1)
+for f in (:where_op, :family_op, :abstract_op, :forward_op, :field_op, :kept_op)
     r = run1(Ops, f, :vbo)
     ok = r isa TypeError && r.func === :typeassert
     println(rpad("Ops declared result $f", 44), ok ? :checked : r == "yes" ? :hole : :other, " ", r isa Exception ? sprint(showerror, r) : repr(r))
