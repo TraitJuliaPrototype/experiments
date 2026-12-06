@@ -76,6 +76,13 @@ lcall24(x) = luse24(W24(x))
 INSIDE24[] = nothing
 @assert lcall24(Int32(1)) === 10
 
+# (6) `invoke` at the set's method asks the hook as a call does, compiled and at run time (C-31)
+sz24(w::W24{Int64}) = 1
+iuse24(w) = invoke(twice24, Tuple{Sized24}, w)
+@assert try iuse24(W24(2.0f0)); false catch err; err isa CheckFailed24 && err.T === W24{Float32} end "a compiled invoke at a failing member raises"
+@assert try Base.invokelatest(invoke, twice24, Tuple{Sized24}, W24(UInt16(1))); false catch err; err isa CheckFailed24 end "invoke at run time raises"
+@assert iuse24(W24(1)) === 2 "a passing member through invoke"
+
 # (5) no hook: nothing is noted
 ccall(:jl_set_member_hook, Cvoid, (Any,), nothing)
 nuse24(w) = twice24(w)
