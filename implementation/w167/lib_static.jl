@@ -25,6 +25,7 @@ const EXCEPTIONS = Dict{String,String}(
     "_trait" => "the expansion of `@trait`: it builds syntax from the user's expressions (values of any type), where " *
                 "the macro expands (a package's build, the prompt), never at a load or at a method's definition",
     "_equation_value_method" => "a part of `@trait`'s expansion (`_trait`), as above",
+    "_check_inputs_fixed" => "a part of `@trait`'s expansion (`_trait`), as above: the check of an operation's inputs",
 )
 for p in ARGS
     @eval using $(Symbol(p))

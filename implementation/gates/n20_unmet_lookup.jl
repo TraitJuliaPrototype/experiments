@@ -1,8 +1,8 @@
 # Gate (E-331, E-334, C-82; compiler §4.8, §4.9, §5.4): a match met only at an intersection that no type
-# of the world is in. At a final pair (a set closed after load) dispatch's lookup drops it, whatever its
+# of the world is in. At a final pair dispatch's lookup drops it, whatever its
 # specificity and however many matches there are, and reports the pair's final cell, which the caller
 # records: a membership that meets the intersection invalidates it. Every set is such a set, and a
-# pair of Main is settled as a loaded package's is (W-140).
+# pair of Main is settled as a package's is (W-140).
 # A `Callable` component is a set as any (compiler §7.4, W-164): met only by a type declared in both, never by
 # a call method; and a `Vararg` tail is met by its empty tail.
 # Reflection (`Base.isambiguous`) reports no ambiguity over an intersection with no value.
@@ -22,7 +22,7 @@ latest(f, T...) = only([c for c in all_cis(f) if c.owner === nothing && c.max_wo
                                                 c.def.specTypes === Tuple{typeof(f), T...}])
 finalcells(ci) = absences(ci)
 
-# a set closed after load, its module loaded, with a member of its own; and an open set
+# a set with a member of its own; and another set
 module P20
 using Traits
 @trait X20
@@ -33,9 +33,7 @@ w1(s::AbstractString, xs...) = "two"                      # ties with w1(::X20, 
 w2(x::X20, a::UInt8) = 1
 w2(s::AbstractString, a::UInt8) = 2                    # ranks above w2(::X20, …): AbstractString is closed
 end
-ccall(:jl_set_closed_after_load, Cvoid, (Any,), P20.X20)
 Traits.declare_membership(P20.M20, P20.X20, P20)
-ccall(:jl_module_set_loaded, Cvoid, (Any,), P20)
 @trait X9
 
 # (1) the intersection with no member is unmet; the lookup is one match, unambiguous; the call static
@@ -86,7 +84,7 @@ r = lookup(Tuple{typeof(k9), X9, Char})
 @assert r.ambig && length(r.matches) >= 1 "the ambiguity returns: $(r.ambig) $(r.matches)"
 @assert Base.isambiguous(mk, mq) "reflection reports it once a value exists"
 
-# (4) E-334, open issue 169: at a set closed after load, an intersection no type is in is a final negative
+# (4) E-334, open issue 169: at a set, an intersection no type is in is a final negative
 # with a cell (`AbstractString`, `X20`): `isa` folds to false, a match there is dropped even where it would
 # win (`w2(::AbstractString, …)` ranks above `w2(::X20, …)`), no instance is compiled there; a membership
 # that meets the intersection opens the cell and invalidates what relied on it
@@ -131,7 +129,7 @@ const AC20 = Tuple{typeof(f20), Core.All{Tuple{AbstractString, Core.Callable}}, 
 @assert unmet(AC20) "All{AbstractString, Callable} is unmet before a declaration"
 let r = lookup(Tuple{typeof(f20), Core.Callable, Int})
     @assert length(r.matches) == 1 && only(r.matches).method === which(f20, (Core.Callable, Int)) "the match at AbstractString dropped: $(r.matches)"
-    # the lookup that dropped the match drops its ambiguity with it (C-148, W-165): `Callable` is closed after load as
+    # the lookup that dropped the match drops its ambiguity with it (C-148, W-165): `Callable` is a set as
     # every set, and a set component with free variables names its pair by the set
     @assert !r.ambig "the lookup at (Callable, Int) is unambiguous: $(r.ambig)"
     @assert !lookup(Tuple{typeof(f20), Core.Callable{Tuple{Int}, Int}, Int}).ambig "and at an instance"
