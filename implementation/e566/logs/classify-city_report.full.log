@@ -1,0 +1,57 @@
+ERROR: LoadError: TypeError: in typeassert, expected DataType, got a value of type TypeVar
+Stacktrace:
+  [1] operation_entries!(out::Vector{Any}, ft::Any, p::Any, depth::Int64)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:219
+  [2] declared_operation_result(interp::Compiler.NativeInterpreter, argtypes::Vector{Any}, atype::Any)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:175
+  [3] abstract_call_gf_by_type(interp::Compiler.NativeInterpreter, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, atype::Any, sv::Compiler.InferenceState, max_methods::Int64; max_union_splitting::Int64, operation::Bool, member_split::Bool, closed_bound::Any)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:1153
+  [4] abstract_call_gf_by_type
+    @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:1133 [inlined]
+  [5] abstract_call_known(interp::Compiler.NativeInterpreter, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4117
+  [6] abstract_call(interp::Compiler.NativeInterpreter, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4384
+  [7] abstract_call
+    @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4377 [inlined]
+  [8] abstract_call(interp::Compiler.NativeInterpreter, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4537
+  [9] abstract_eval_call
+    @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4555 [inlined]
+ [10] abstract_eval_statement_expr(interp::Compiler.NativeInterpreter, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4919
+ [11] abstract_eval_basic_statement
+    @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5316 [inlined]
+ [12] abstract_eval_basic_statement
+    @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5273 [inlined]
+ [13] typeinf_local(interp::Compiler.NativeInterpreter, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5822
+ [14] typeinf(interp::Compiler.NativeInterpreter, frame::Compiler.InferenceState)
+    @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5983
+ [15] typeinf_ext(interp::Compiler.NativeInterpreter, mi::Core.MethodInstance, source_mode::UInt8)
+    @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1523
+ [16] compile!(codeinfos::Vector{Any}, workqueue::Compiler.CompilationQueue; invokelatest_queue::Compiler.CompilationQueue, external_linkage::Bool)
+    @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1829
+ [17] compile!
+    @ ./../usr/share/julia/Compiler/src/typeinfer.jl:1809 [inlined]
+ [18] closed_check(mis::Vector{Any}, world::UInt64, overlay::Core.MethodTable; keep::Compiler.ClosedCheck)
+    @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:2298
+ [19] closed_check
+    @ ./../usr/share/julia/Compiler/src/typeinfer.jl:2260 [inlined]
+ [20] #_build_sites##2
+    @ /p/projects/coen/julia-trait-bound/TraitWorld/src/fullytyped.jl:108 [inlined]
+ [21] _with_build_settings(f::TraitWorld.var"#_build_sites##2#_build_sites##3"{UInt64, Compiler.ClosedCheck, Core.MethodTable, Core.MethodInstance})
+    @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/buildbase.jl:106
+ [22] _build_sites(sig::Any, world::UInt64, known::Vector{TraitWorld.RuntimeSite})
+    @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/fullytyped.jl:108
+ [23] verify_main(main::Any, argtypes::Tuple; entrypoints::Bool, bound::Int64, world::Nothing)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/fullytyped.jl:921
+ [24] top-level scope
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/e566/classify.jl:9
+ [25] include(mod::Module, _path::String)
+    @ Base ./Base.jl:319
+ [26] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [27] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/e566/classify.jl:9

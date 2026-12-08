@@ -1,0 +1,172 @@
+# W-191 round r1: next 63f886b079, TraitWorld 209da1e998, forks 2e48be9326 +changes; 2026-12-08T21:00:36+01:00; csp14c01
+  15.1 s  ✓ PrettyTables
+  32.6 s  ✓ DataFrames
+   4.9 s  ✓ CSV → CSVDataFramesExt
+   2.5 s  ✓ CSV → CSVDataFramesInlineStringsExt
+  41 dependencies successfully precompiled in 84 seconds. 20 already precompiled.
+images: 141 s
+verify_main csvdf: 6618 targets, 46 run-time sites, complete true, 24.9 s
+verify_main city_report: 6576 targets, 106 run-time sites, complete true, 28.2 s
+== sites-city_report.tsv: 106 sites
+     26 DataFrames splitapplycombine.jl
+     25 DataFrames dataframe.jl
+     13 DataFrames metadata.jl
+     13 CSV api.jl
+      9 Base array.jl
+      5 program city_report.jl
+      3 DataFrames utils.jl
+      2 CSV core.jl
+      2 Base anyall.jl
+      1 DataFrames selection.jl
+      1 DataFrames groupeddataframe.jl
+      1 DataFrames abstractdataframe.jl
+      1 Base util.jl
+      1 Base task.jl
+      1 Base reduce.jl
+      1 Base arrayshow.jl
+      1 Base ArgTools.jl
+-- outside Base
+      1   CSV api.jl:1094 | merge(::@NamedTuple{parallel::Bool, ntasks::Nothing, maxproblems::Int64, validate::Bool}, ::NamedTup | a value of type NamedTuple{(:delim, :ignorerepeated, :lenient), <:Tuple{Union{Ch
+      1   CSV api.jl:1135 | _parse( (…)::Vector{UInt8}, (…)::CSV.Dialect, (…)::CSV.ValueOpts, (…)::Symbol, (…)::Union{ | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:1341 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:1640 | _transposedtyped( :(φ (%336 => %326, %64 => CSV.Missing))::Type, buf::Any, ci::Any, lr::Any, startf | reached from _transposedfile at /p/projects/coen/julia-trait-bound/forks/CSV/src
+      1   CSV api.jl:1640 | _transposedtyped( T0::Any, buf::Any, ci::Any, lr::Any, startf::Any, n::Any, true::Bool, opts::Any, l | reached from _transposedfile at /p/projects/coen/julia-trait-bound/forks/CSV/src
+      1   CSV api.jl:2001 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:2009 | getindex(::Any, ::Any) | the result of a call dispatched when it runs: `Vector{Any}(…)` is Any
+      1   CSV api.jl:2046 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:2060 | eltype(::Any) | the result of a call dispatched when it runs: `getindex(…)` is Any
+      1   CSV api.jl:2061 | setindex!(::Any, ::Any, ::Int64) | `_apply_iterate` returns Any
+      1   CSV api.jl:2142 | convert(::Type{Vector{T}} where T, ::Vector{Int64}) | the result of a call dispatched when it runs: `apply_type(…)` is Type{Vector{T
+      1   CSV api.jl:2155 | convert(::Type{Vector{T}} where T, ::Vector{Union{Missing, Int64}}) | the result of a call dispatched when it runs: `apply_type(…)` is Type{Vector{T
+      1   CSV api.jl:2194 | setindex!(::Vector{AbstractVector}, ::Any, ::Int64) | a variable whose type differs between paths: Any, AbstractVector
+      1   CSV core.jl:2694 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from foreach at abstractarray.jl:3212
+      1   CSV core.jl:3612 | length(::Any) | the argument `items` is Any
+      1   DataFrames abstractdataframe.jl:476 | similar( getfield( :(φ (%18 => %15, %54 => %50))::Tuple{AbstractVector, Int64}, 1::Int64 )::Abstrac | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames dataframe.jl:1248 | setindex!( df1::DataFrame, :(φ (%28 => %27, %68 => %65))::Any, !::typeof(!), (…)::Symbol )::Any | reached from combine at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/
+      1   DataFrames dataframe.jl:208 | ==(::Any, ::Int64) | a variable whose type differs between paths: Int64, Any
+      1   DataFrames dataframe.jl:209 | length(::AbstractVector) | a value of type AbstractVector
+      1   DataFrames dataframe.jl:211 | length(::AbstractVector) | a value of type AbstractVector
+      1   DataFrames dataframe.jl:214 | length( :(φ (%97 => %92, %207 => %202))::AbstractVector )::Any | reached from #_combine_prepare#776 at /p/projects/coen/julia-trait-bound/forks/D
+      1   DataFrames dataframe.jl:214 | string( ":"::String, (…)::Symbol, " has length "::String, length( :(φ (%97 => %92, %207 => %202)) | reached from #_combine_prepare#776 at /p/projects/coen/julia-trait-bound/forks/D
+      1   DataFrames dataframe.jl:214 | string( "column :"::String, (…)::Symbol, " has length "::String, :(φ (%97 => -1, %207 => %161)):: | reached from #_combine_prepare#776 at /p/projects/coen/julia-trait-bound/forks/D
+      1   DataFrames dataframe.jl:219 | ==(::Any, ::Int64) | a variable whose type differs between paths: Any, Int64
+      1   DataFrames dataframe.jl:225 | >=(::Any, ::Int64) | a variable whose type differs between paths: Int64, Any
+      1   DataFrames dataframe.jl:231 | setindex!(::Vector{AbstractVector}, ::Any, ::Int64) | the result of a call dispatched when it runs: `collect(…)` is Any
+      1   DataFrames dataframe.jl:236 | firstindex(::Any) | a field of Any, read by a name not known when compiled
+      1   DataFrames dataframe.jl:506 | length(::AbstractVector) | an element of ColumnVectors, whose element type is AbstractVector
+      1   DataFrames dataframe.jl:514 | length( Tables.ColumnCore.vector( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column}, :not_atom | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames dataframe.jl:514 | string( ":"::String, (…)::Symbol, " ("::String, length( Tables.ColumnCore.vector( memoryrefget((� | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames dataframe.jl:514 | string( "does not match length of column 1 ("::String, length( Tables.ColumnCore.vector( memoryrefge | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames dataframe.jl:525 | firstindex(::Any) | a field of Any, read by a name not known when compiled
+      1   DataFrames dataframe.jl:531 | length(::AbstractVector) | an element of ColumnVectors, whose element type is AbstractVector
+      1   DataFrames dataframe.jl:533 | length(::AbstractVector) | an element of ColumnVectors, whose element type is AbstractVector
+      1   DataFrames dataframe.jl:585 | copy( Tables.ColumnCore.vector( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column}, :not_atomic | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      2   DataFrames dataframe.jl:611 | getindex( Tables.ColumnCore.vector( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column}, :not_at | unresolved call
+      2   DataFrames dataframe.jl:616 | Tables.ColumnCore.take( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column}, :not_atomic::Symbol | reached from combine at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/
+      2   DataFrames dataframe.jl:638 | getindex( Tables.ColumnCore.vector( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column}, :not_at | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames groupeddataframe.jl:315 | genkeymap( (…)::GroupedDataFrame{DataFrame}, :(φ (%15 => (), %1166 => %1166))::Tuple )::Dict{Any, | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      2   DataFrames metadata.jl:701 | indexed_iterate( #colmetadata#931( true::Bool, colmetadata::typeof(colmetadata), src::Any, src_col:: | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      2   DataFrames metadata.jl:701 | indexed_iterate( #colmetadata#931( true::Bool, colmetadata::typeof(colmetadata), src::Any, src_col:: | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames metadata.jl:702 | kwcall( (style = :note,)::@NamedTuple{style::Symbol}, colmetadata!::typeof(colmetadata!), dst::Any,  | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      1   DataFrames metadata.jl:702 | kwcall( (style = :note,)::@NamedTuple{style::Symbol}, colmetadata!::typeof(colmetadata!), dst::Any,  | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      2   DataFrames metadata.jl:754 | indexed_iterate( #metadata#923( true::Bool, metadata::typeof(metadata), df::Any, :(φ (%125 => %122, | reached from _combine_prepare at /p/projects/coen/julia-trait-bound/forks/DataFr
+      2   DataFrames metadata.jl:766 | indexed_iterate( #colmetadata#931( true::Bool, colmetadata::typeof(colmetadata), df::Any, :(φ (%171 | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      2   DataFrames metadata.jl:821 | indexed_iterate( #metadata#923( true::Bool, metadata::typeof(metadata), src::Any, :(φ (%138 => %135 | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      1   DataFrames metadata.jl:823 | isequal( #metadata#923( false::Bool, metadata::typeof(metadata), dst::Any, :(φ (%138 => %135, %445  | reached from #combine#807 at /p/projects/coen/julia-trait-bound/forks/DataFrames
+      1   DataFrames selection.jl:336 | =>( :(φ (%6 => %5, %8 => %1))::Any, :(φ (%15 => %14, %17 => %10))::Any )::Pair | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      2   DataFrames splitapplycombine.jl:102 | isequal( getindex((…)::DataFrame, !::typeof(!), :(φ (%465 => %460, %632 => %626))::Symbol)::Abstr | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:102 | view( getindex((…)::DataFrame, !::typeof(!), :(φ (%465 => %460, %632 => %626))::Symbol)::Abstract | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:31 | iterate( getfield(::Base.RefValue{Any}, :x::Symbol)::Any )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:32 | !( :(φ (%13 => %12, %14 => false))::Any )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:32 | isempty( getfield( :(φ (%5 => %2, %32 => %28))::Any, 1::Int64 )::AbstractMatrix )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:37 | iterate( getfield(::Base.RefValue{Any}, :x::Symbol)::Any, getfield( :(φ (%5 => %2, %32 => %28))::An | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:43 | iterate( getfield(::Base.RefValue{Any}, :x::Symbol)::Any )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:47 | append!( (…)::Vector{Any}, getfield( :(φ (%46 => %43, %115 => %111))::Any, 1::Int64 )::AbstractVe | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:48 | !( :(φ (%85 => %84, %86 => false))::Any )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:48 | isempty( getfield( :(φ (%46 => %43, %115 => %111))::Any, 1::Int64 )::AbstractMatrix )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:51 | iterate( getfield(::Base.RefValue{Any}, :x::Symbol)::Any, getfield( :(φ (%46 => %43, %115 => %111)) | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:64 | collect( first( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any ): | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:64 | first( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:64 | string( "passing a Tuple "::String, first( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol,  | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:64 | string( "supported, use a vector "::String, collect( first( memoryrefget((…)::MemoryRef{Any}, :not | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:71 | normalize_selection( (…)::DataFrames.Index, :(φ (%172 => %171, %174 => %164))::Any, renamecols::B | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:73 | iterate( normalize_selection( (…)::DataFrames.Index, :(φ (%172 => %171, %174 => %164))::Any, rena | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:74 | =>( getfield( :(φ (%183 => %180, %238 => %234))::Any, 1::Int64 )::Any, =>( identity::typeof(identit | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:74 | =>( identity::typeof(identity), getindex( (…)::Vector{Symbol}, getfield( :(φ (%183 => %180, %238  | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:74 | getindex( (…)::Vector{Symbol}, getfield( :(φ (%183 => %180, %238 => %234))::Any, 1::Int64 )::Any  | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:76 | iterate( normalize_selection( (…)::DataFrames.Index, :(φ (%172 => %171, %174 => %164))::Any, rena | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:772 | (:(Base.getfield(%812, :result))::Any)()::Any | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:793 | TransformationResult( (…)::Vector{Int64}, getindex( getfield((…)::DataFrames.TransformationResul | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:793 | getindex( getfield((…)::DataFrames.TransformationResult, :col::Symbol)::AbstractVector, :(φ (%104 | reached from city_report at /p/projects/coen/julia-trait-bound/experiments/imple
+      1   DataFrames splitapplycombine.jl:813 | reorder_cols!( (…)::Vector{DataFrames.TransformationResult}, (…)::Int64, getfield((…)::DataFra | reached from #_combine_prepare#776 at /p/projects/coen/julia-trait-bound/forks/D
+      1   DataFrames utils.jl:238 | (:(%new(%488, _2, _5, _6, %468, %336, %328, %320, %278, %277, %428, %410))::DataFrames.var"#_combine | reached from combine at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/
+      1   DataFrames utils.jl:521 | setindex!(::Vector{Union{Nothing, Tuple{Vector{Int64}, Int64, Bool}}}, ::Any, ::Int64) | the result of a call dispatched when it runs: `refcodes(…)` is Any
+      1   DataFrames utils.jl:565 | setindex!(::Vector{Int64}, ::Any, ::Int64) | the result of a call dispatched when it runs: `firstcodes!(…)` is Any
+      1   program city_report.jl:5 | Core.kwcall(::@NamedTuple{rev::Bool}, ::typeof(sort), ::Any, ::Symbol) | `_apply_iterate` returns Any
+      1   program city_report.jl:6 | DataAPI.nrow(::Any) | the result of a call dispatched when it runs: `kwcall(…)` is Any
+      1   program city_report.jl:7 | DataAPI.nrow(::Any) | the result of a call dispatched when it runs: `kwcall(…)` is Any
+      1   program city_report.jl:8 | getindex(::Any, ::Any, ::Symbol) | the result of a call dispatched when it runs: `kwcall(…)` is Any
+      1   program city_report.jl:9 | iterate(::Any, ::Any) | the result of a call dispatched when it runs: `Colon()(…)` is Any
+-- in Base, by the step in the packages' code
+      9 
+      2 reached from getindex at forks/DataFrames/src/dataframe/dataframe.jl:638
+      2 reached from #_threaded_getindex##0 at forks/DataFrames/src/dataframe/dataframe.jl:611
+      1 reached from similar at forks/DataFrames/src/abstractdataframe/abstractdataframe.jl:476
+      1 reached from #resolvesource#101 at forks/CSV/src/api.jl:176
+      1 reached from #165 at forks/CSV/src/api.jl:1822
+== sites-csvdf.tsv: 46 sites
+     13 CSV api.jl
+     12 DataFrames dataframe.jl
+      6 DataFrames metadata.jl
+      5 DataFrames sort.jl
+      3 Base array.jl
+      2 CSV core.jl
+      1 program csvdf.jl
+      1 TraitWorld compiled.jl
+      1 DataFrames unique.jl
+      1 Base task.jl
+      1 Base ArgTools.jl
+-- outside Base
+      1   CSV api.jl:1094 | merge(::@NamedTuple{parallel::Bool, ntasks::Nothing, maxproblems::Int64, validate::Bool}, ::NamedTup | a value of type NamedTuple{(:delim, :ignorerepeated, :lenient), <:Tuple{Union{Ch
+      1   CSV api.jl:1135 | _parse( (…)::Vector{UInt8}, (…)::CSV.Dialect, (…)::CSV.ValueOpts, (…)::Symbol, (…)::Union{ | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:1341 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:1640 | _transposedtyped( :(φ (%336 => %326, %64 => CSV.Missing))::Type, buf::Any, ci::Any, lr::Any, startf | reached from _transposedfile at /p/projects/coen/julia-trait-bound/forks/CSV/src
+      1   CSV api.jl:1640 | _transposedtyped( T0::Any, buf::Any, ci::Any, lr::Any, startf::Any, n::Any, true::Bool, opts::Any, l | reached from _transposedfile at /p/projects/coen/julia-trait-bound/forks/CSV/src
+      1   CSV api.jl:2001 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:2009 | getindex(::Any, ::Any) | the result of a call dispatched when it runs: `Vector{Any}(…)` is Any
+      1   CSV api.jl:2046 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from File at /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:117
+      1   CSV api.jl:2060 | eltype(::Any) | the result of a call dispatched when it runs: `getindex(…)` is Any
+      1   CSV api.jl:2061 | setindex!(::Any, ::Any, ::Int64) | `_apply_iterate` returns Any
+      1   CSV api.jl:2142 | convert(::Type{Vector{T}} where T, ::Vector{Int64}) | the result of a call dispatched when it runs: `apply_type(…)` is Type{Vector{T
+      1   CSV api.jl:2155 | convert(::Type{Vector{T}} where T, ::Vector{Union{Missing, Int64}}) | the result of a call dispatched when it runs: `apply_type(…)` is Type{Vector{T
+      1   CSV api.jl:2194 | setindex!(::Vector{AbstractVector}, ::Any, ::Int64) | a variable whose type differs between paths: Any, AbstractVector
+      1   CSV core.jl:2694 | _apply_iterate(iterate::typeof(iterate), getindex::typeof(getindex), (…)::Core.SimpleVector, (…) | reached from foreach at abstractarray.jl:3212
+      1   CSV core.jl:3612 | length(::Any) | the argument `items` is Any
+      1   DataFrames dataframe.jl:208 | ==(::Any, ::Int64) | a variable whose type differs between paths: Int64, Any
+      1   DataFrames dataframe.jl:209 | length(::AbstractVector) | a value of type AbstractVector
+      1   DataFrames dataframe.jl:211 | length(::AbstractVector) | a value of type AbstractVector
+      1   DataFrames dataframe.jl:214 | length( :(φ (%97 => %92, %202 => %197))::AbstractVector )::Any | reached from #select#617 at /p/projects/coen/julia-trait-bound/forks/DataFrames/
+      1   DataFrames dataframe.jl:214 | string( ":"::String, (…)::Symbol, " has length "::String, length( :(φ (%97 => %92, %202 => %197)) | reached from #select#617 at /p/projects/coen/julia-trait-bound/forks/DataFrames/
+      1   DataFrames dataframe.jl:214 | string( "column :"::String, (…)::Symbol, " has length "::String, :(φ (%97 => -1, %202 => %156)):: | reached from #select#617 at /p/projects/coen/julia-trait-bound/forks/DataFrames/
+      1   DataFrames dataframe.jl:219 | ==(::Any, ::Int64) | a variable whose type differs between paths: Any, Int64
+      1   DataFrames dataframe.jl:225 | >=(::Any, ::Int64) | a variable whose type differs between paths: Int64, Any
+      1   DataFrames dataframe.jl:231 | setindex!(::Vector{AbstractVector}, ::Any, ::Int64) | the result of a call dispatched when it runs: `collect(…)` is Any
+      1   DataFrames dataframe.jl:236 | firstindex(::Any) | a field of Any, read by a name not known when compiled
+      1   DataFrames dataframe.jl:465 | Tables.ColumnCore.vector( :(φ (%276 => %271, %336 => %330))::Tables.ColumnCore.Column )::Any | reached from select at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/a
+      1   DataFrames dataframe.jl:506 | length(::AbstractVector) | an element of ColumnVectors, whose element type is AbstractVector
+      2   DataFrames metadata.jl:687 | indexed_iterate( #metadata#923( true::Bool, metadata::typeof(metadata), src::Any, :(φ (%123 => %120 | reached from #select#617 at /p/projects/coen/julia-trait-bound/forks/DataFrames/
+      1   DataFrames metadata.jl:688 | kwcall( (style = :note,)::@NamedTuple{style::Symbol}, metadata!::typeof(metadata!), dst::Any, :(φ ( | reached from #select#617 at /p/projects/coen/julia-trait-bound/forks/DataFrames/
+      2   DataFrames metadata.jl:717 | indexed_iterate( #colmetadata#931( true::Bool, colmetadata::typeof(colmetadata), src::Any, :(φ (%16 | reached from select at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/a
+      1   DataFrames metadata.jl:718 | kwcall( (style = :note,)::@NamedTuple{style::Symbol}, colmetadata!::typeof(colmetadata!), dst::Any,  | reached from select at /p/projects/coen/julia-trait-bound/forks/DataFrames/src/a
+      1   DataFrames sort.jl:195 | Base.Order.Perm(::Base.Order.DirectOrdering, ::AbstractVector) | an element of ColumnVectors, whose element type is AbstractVector
+      1   DataFrames sort.jl:529 | view(::DataFrame, ::Any, ::Colon) | `_sortperm` returns Any
+      1   DataFrames sort.jl:612 | Core.kwcall(::@NamedTuple{alg::Nothing, cols::Int64}, ::typeof(Base.Sort.defalg), ::DataFrame, ::Any | the result of a call dispatched when it runs: `Base.Order.Perm(…)` is Any
+      1   DataFrames sort.jl:614 | _sortperm( df::DataFrame, kwcall( (…)::@NamedTuple{alg::Nothing, cols::Int64}, Base.Sort.defalg::t | reached from csvdf at /p/projects/coen/julia-trait-bound/experiments/implementat
+      1   DataFrames sort.jl:634 | refine!( (…)::Vector{Int64}, compiled_for( memoryrefget((…)::MemoryRef{Tables.ColumnCore.Column} | reached from csvdf at /p/projects/coen/julia-trait-bound/experiments/implementat
+      1   DataFrames unique.jl:206 | row_group_slots!( :(φ (%36 => (), %142 => %142))::Tuple, Val{false}()::Val{false}, nothing::Nothing | reached from csvdf at /p/projects/coen/julia-trait-bound/experiments/implementat
+      1   TraitWorld compiled.jl:27 | Compiled( x::Tables.ColumnCore.Column )::Compiled | reached from csvdf at /p/projects/coen/julia-trait-bound/experiments/implementat
+      1   program csvdf.jl:7 | getindex(::Any, ::Int64, ::Int64) | the result of a call dispatched when it runs: `view(…)` is Any
+-- in Base, by the step in the packages' code
+      3 
+      1 reached from #resolvesource#101 at forks/CSV/src/api.jl:176
+      1 reached from #165 at forks/CSV/src/api.jl:1822

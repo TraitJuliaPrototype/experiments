@@ -15,8 +15,11 @@ pkg(file) = (m = match(r"forks/(\w+)/src", file); m !== nothing ? m.captures[1] 
 clean(s) = replace(s, r"\s+" => " ", '\t' => ' ')
 open(out, "w") do io
     for h in r.holes
+        # the nearest step of the cause in the packages' or the program's code: where a site in Base is reached from
+        entry = something(findfirst(c -> occursin(r"forks/|/prog/|REPL", c), h.cause), 0)
         println(io, join((name, h.kind, pkg(string(h.file)), string(h.file, ":", h.line), clean(first(h.call, 200)),
-                          clean(isempty(h.cause) ? "" : first(last(h.cause), 200))), '\t'))
+                          clean(isempty(h.cause) ? "" : first(last(h.cause), 200)),
+                          entry == 0 ? "" : clean(first(replace(h.cause[entry], r"/\S*/forks/" => "forks/"), 200))), '\t'))
     end
 end
 exit(0)   # the programs define `(@main)`: a script would run it at its end
