@@ -172,3 +172,13 @@ session, with 62 standard libraries, then the demonstrators' session's other pac
 
 Base's five disjoint methods of `==` are `Missing`'s (`==(::Missing, ::Any)` and the like). Base's `string(s::AbstractString)`
 is wider (`AbstractString`), not disjoint. The ports' own methods: TraitTables' `show(io::IO, ::Table)` only throws (above).
+
+### 2026-12-09: with the library's stand-in (FT-2, `ft2{lib,tool}-r4`)
+
+The tool takes the library's `TraitWorld.Opaque`, `opaque_under` and `_family_member` where the library has them
+(`FT_LIB_STANDIN=0` keeps its own), and reads the check kept under FT-1's key. Run by `../ft2/controls.sh report r4` on
+julia `ft2` 579db69f00, TraitWorld `ft2` 01be0c8, TraitTables and ODECore through `../ft2/env-*`; node csp14c01, load
+about 42; one run each. The two stand-ins give the same items 1 to 6 on both packages but ODECore's "in a session" (5
+against 68 of 133) and its boxes with no member (32 against 57): the library's `_family_member` reads the family
+patterns, so two more stand-in members are planted. The differences from `r2` are the build's (FT-1's "no method"
+kind): see `../ft2/README.md`.

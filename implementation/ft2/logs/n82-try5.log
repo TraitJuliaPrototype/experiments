@@ -1,0 +1,19 @@
+x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}
+total2 at Tuple{typeof(Main.G.total2), Dynamic{Main.G.Col2{Opaque{1}}}}: Dict(2 => :bounded, 1 => :fault) ["+(::Opaque{1}, ::Opaque{1}) has no method"]
+mymap at Tuple{typeof(Main.G.mymap), Dynamic{Callable{Tuple{Opaque{1}}, Opaque{2}}}, Vector{Opaque{1}}}: Dict(3 => :bounded, 2 => :parametric, 1 => :parametric) result Vector{Opaque{2}} String[]
+swap! at Tuple{typeof(Main.G.swap!), Vector{Opaque{1}}, Int64, Int64}: Dict(1 => :parametric) String[]
+dn: ["+(::Nothing, ::Int64) has no method"] narrowed ["isnothing: x === nothing at dn (n82_opaque_stand_in.jl:43) → Nothing: 1 fault"]
+dm: String[] narrowed ["ismissing: x === missing at dm (n82_opaque_stand_in.jl:44) → Missing: 0 faults"]
+dnum: ["+(::Opaque_100001_under_Number, ::Int64) only raises at the open value, in dnum (n82_opaque_stand_in.jl:45)"] narrowed ["isa(Opaque{1}, Number) at dnum (n82_opaque_stand_in.jl:45) → Opaque_100001_under_Number: 1 fault"]
+wider: String[] narrowed ["x::Float64 in wider (n82_opaque_stand_in.jl:46) → Float64: 0 faults"] notes ["the assertion x::Float64 in wider (n82_opaque_stand_in.jl:46) leaves the rest of the method to `Float64`: its signature is wider than its body"]
+a test by methods and a generated function at an open value: faults
+mix3! (two values read from Tab3.cols): ["Main.G.put3!(::Col3, ::Any) (the result of `get3`, an operation declared to return Any)"] vars Tuple{String, Any}[]
+Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:129
+  Expression: any((v->begin
+            #= /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:129 =#
+            v.kind === :place && c.verdicts[v.k] === :fault
+        end), c.vars)
+   Evaluated: any(var"#65#66"(), TraitWorld.StandInVar[])
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:129
+srun: error: csp14c01: task 0: Exited with exit code 1

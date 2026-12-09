@@ -15,12 +15,13 @@ si = findfirst(==("--slice"), rest)
 slice = si === nothing ? (1, 1) : Tuple(parse.(Int, split(rest[si + 1], "/")))
 top = Symbol(split(modpath, ".")[1])
 t0 = time()
-const TWCOMMIT = readchomp(`git -C $(joinpath(@__DIR__, "..", "..", "..", "TraitWorld")) rev-parse --short HEAD`)   # at the start
+const TWCOMMIT = readchomp(`git -C $(get(ENV, "TW_TREE", joinpath(@__DIR__, "..", "..", "..", "TraitWorld"))) rev-parse --short HEAD`)   # at the start
 @eval using $top
 root = Core.eval(Main, Meta.parse(modpath))::Module
 println("loaded ", modpath, " in ", round(time() - t0; digits = 1), " s; julia ", Base.GIT_VERSION_INFO.commit_short,
         "; TraitWorld ", TWCOMMIT, " (", pkgdir(TraitWorld), ")",
-        "; node ", gethostname(), "; load ", read("/proc/loadavg", String))
+        "; node ", gethostname(), "; load ", read("/proc/loadavg", String),
+        "the stand-in: ", FTAudit.LIBSTANDIN ? "the library's (TraitWorld.Opaque)" : "the tool's")
 flush(stdout)
 FTAudit.existential_seeds!(FTAudit.loaded_traits())
 println("stand-in members at the traits' open parameters: ", length(FTAudit.EXIST_SEEDS), ": ",

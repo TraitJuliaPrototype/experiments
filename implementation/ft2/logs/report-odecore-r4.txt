@@ -1,0 +1,462 @@
+julia 579db69f00*; TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw 01be0c8; ODECore; node csp14c01; load 44.71 43.24 38.72 57/5729 2670803; loaded in 1.3 s, checked in 30.1 s
+rule 5: 44; rule 6: 0; rule 8: 8; rule 12: 0; exempt (untyped default constructors): 1
+rule 5's fix-it: proposed 22, refused 22
+rule 7: entries 124, with no check signature 8, not fully typed at it 35; open variables 340 (at a place 0), neither bounded nor parametric 40
+   faults by kind: nomethod 42, throws 20, refusal 18, test 2
+   type tests narrowed: 19; listed in code followed elsewhere (rests on): 37; of them generated functions: 2, _declared_fields: 2
+
+check_fully_typed(ODECore), mode off: 52 surface faults; 124 entries checked at their check signatures, 43 not fully typed there
+  rule 5: EnteredCallbacks{U, T, P}() where {U, T, P} (core.jl:179): no declared signature contains it: its result is not written
+      write `EnteredCallbacks{U, T, P}()::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+  rule 5: StepCallbacks{U, T}() where {U, T} (core.jl:232): no declared signature contains it: its result is not written
+      write `StepCallbacks{U, T}()::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T} (core.jl:235): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepEvent{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T} (core.jl:236): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepCallback{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T} (core.jl:237): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::All{Tuple{StepCallback{U, T}, StepEvent{U, T}}})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T} (core.jl:283): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: dense_step(::Vector{Float64}, ::Float64) (core.jl:289): no declared signature contains it: its result is not written
+      write `dense_step(ends::Vector{Float64}, τ::Float64)::Int64` (proposed, not applied)
+  rule 5: Tsit5Steps{T}() where {T} (core.jl:305): no declared signature contains it: its result is not written
+      write `Tsit5Steps{T}()::Tsit5Steps{T} where {T}` (proposed, not applied)
+  rule 5: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::Float64, ::Array{T, 1}, ::NTuple{7, Array{T, 1}}) where {T} (core.jl:307): no declared signature contains it: its result is not written
+      write `push_step!(d::Tsit5Steps{T}, t0::Float64, t1::Float64, dt::Float64, u0::Vector{T}, k::Tuple{Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}})::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: no_jacobian(::Any, ::Any, ::Any, ::Any) (core.jl:503): no declared signature contains it: its result is not written
+      write `no_jacobian(J, u, p, t)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: core_problem(::ODEProblem{T, P, F, J}) where {T, P, F, J} (core.jl:589): no declared signature contains it: its result is not written
+      no proposal: no check signature ()
+  rule 5: core_problem(::ODEProblemTrait{T, P}) where {T, P} (core.jl:599): no declared signature contains it: its result is not written
+      write `core_problem(prob::ODEProblemTrait{T, P})::CoreProblem{T, Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}, Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}} where {T, P}` (proposed, not applied)
+  rule 5: DiscreteCallback(::Any, ::Any) (core.jl:621): no declared signature contains it: its result is not written
+      write `DiscreteCallback(c, a)::DiscreteCallback` (proposed, not applied; the result, DiscreteCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: ContinuousCallback(::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Any`
+  rule 5: ContinuousCallback(::Any, ::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+      write `ContinuousCallback(c, a, an)::ContinuousCallback` (proposed, not applied; the result, ContinuousCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: VectorContinuousCallback(::Any, ::Any, ::Integer) (core.jl:645): no declared signature contains it: its result is not written; argument 3::Integer
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: no_initialize(::Any, ::Any, ::Any) (core.jl:649): no declared signature contains it: its result is not written
+      write `no_initialize(u, t, integ)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:664): no declared signature contains it: its result is not written
+      write `FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Bool}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:680): no declared signature contains it: its result is not written
+      write `FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, an::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionEventCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Float64}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, ::Int64, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:697): no declared signature contains it: its result is not written
+      write `FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, len::Int64, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionVectorEventCallback{U, T, P, Callable{Tuple{Vector{Float64}, U, T, IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}, Vector{Int8}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: enter_callbacks(::Any, ::Type{U}, ::Type{P}) where {U, P} (core.jl:722): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Nothing) (core.jl:723): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks, ::Nothing)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Tuple) (core.jl:724): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::AbstractVector) (core.jl:725): no declared signature contains it: its result is not written; argument 2::AbstractVector
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks{U, T, P}, ::EnteredCallbacks{U, T, P}) where {U, T, P} (core.jl:726): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks{U, T, P}, cbs::EnteredCallbacks{U, T, P})::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks) (core.jl:728): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks, cbs::EnteredCallbacks)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Any) (core.jl:734): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: adapt_callbacks(::Any, ::Type{U}, ::P) where {U, P} (core.jl:897): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:931): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:932): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: parameters_at(::ODESolution{T, P}, ::Real) where {T, P} (core.jl:1021): no declared signature contains it: its result is not written; argument 2::Real
+      write `parameters_at(s::ODESolution{T, P}, τ::Real)::P where {T, P}` (proposed, not applied)
+  rule 5: getseries(::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, ::Symbol) where {U} (core.jl:1040): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature, Vector{Any}, is an abstract type that is no trait: bound the variable by a trait, or narrow the method
+  rule 5: Newton() (core.jl:1122): no declared signature contains it: its result is not written
+      write `Newton()::Newton{DenseLU}` (proposed, not applied; the keywords are not written: declare them with the method's)
+  rule 5: solve_ode(::Any, ::ODEAlgorithm, ::Any, ::SolverOptions) (core.jl:1386): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: solve_ode(::Any, ::ODEAlgorithm, ::EnteredCallbacks, ::SolverOptions) (core.jl:1388): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: init_ode(::Any, ::ODEStepper, ::Any, ::SolverOptions) (core.jl:1407): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: init_ode(::Any, ::ODEStepper, ::EnteredCallbacks, ::SolverOptions) (core.jl:1409): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: step!(::ParamIntegrator) (core.jl:1434): no declared signature contains it: its result is not written
+      write `step!(i::ParamIntegrator)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: step!(::ParamIntegrator{U, T}, ::Real) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: step!(::ParamIntegrator{U, T}, ::Real, ::Bool) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: ODEFunction(::Any) (frontend.jl:25): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Any`
+  rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any, ::P) where {T, P} (frontend.jl:69): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any) where {T} (frontend.jl:74): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: remake(::ODEProblem) (frontend.jl:130): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Any`
+  rule 8: field `sys::Any` of ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `jac_prototype::Any` of ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `mass_matrix::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `jac_prototype::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ODESolution: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `prob::Any` of ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: a type test, isa(Dynamic{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}), in Base.push! (array.jl:1339)
+      rests on: a test of layout, isbitstype at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: a type test, isa(Dynamic{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}), in Base.push! (array.jl:1339)
+      rests on: a test of layout, isbitstype at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: a type test, isa(Dynamic{All{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}}, StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}), 
+      rests on: a test of layout, isbitstype at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T}
+      T (open): parametric
+      arg 1 (open): fault
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): parametric
+      arg 6 (open): parametric
+      nomethod: convert(::Type{Vector{Float64}}, ::Opaque{2}) has no method
+      throws: (::DataType)(::Opaque{2}, ::Opaque{3}, ::Opaque{4}, ::Opaque{5}, ::Opaque{6}, ::Opaque{7}, ::Nothing) only raises at the open value, in CoreSolution (core.jl:283)
+  rule 7: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::Float64, ::Array{T, 1}, ::NTuple{7, Array{T, 1}}) where {T}
+      T (open): parametric
+      narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+      rests on: a type test, isa(Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}), in Base.push! (array.jl:1339)
+      rests on: a type test, isa(NTuple{7, Vector{TraitWorld.Opaque{1}}}, NTuple{7, Vector{TraitWorld.Opaque{1}}}), in Base.push! (array.jl:1339)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{Vector{TraitWorld.Opaque{1}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{NTuple{7, Vector{TraitWorld.Opaque{1}}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: jacobian!(::ODEProblem{T, P, F, J}, ::Array{T, 2}, ::Array{T, 1}, ::Float64) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: rhs_function(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: system(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: mass_matrix(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: jac_prototype(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: problem_callbacks(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: core_problem(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: core_problem(::ODEProblemTrait{T, P}) where {T, P}
+      T (open): fault
+      P (open): fault
+      arg 1 (trait): bounded
+      refusal: getproperty(
+  getfield(d::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  s::Symbol
+)::Any (reached from core_problem at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/s
+      nomethod: convert(::Type{Vector{Opaque{1}}}, ::Opaque{2}) has no method
+      nomethod: convert(::Type{Tuple{Float64, Float64}}, ::Opaque{2}) has no method
+      nomethod: convert(::Type{Vector{Opaque{1}}}, ::Tuple{Float64, Float64}) has no method
+      nomethod: convert(::Type{Tuple{Float64, Float64}}, ::Vector{Opaque{1}}) has no method
+      rests on: a generated function at an open value: TraitWorld._declared_fields at Tuple{typeof(TraitWorld._declared_fields), Type{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}}
+  rule 7: VectorContinuousCallback(::Any, ::Any, ::Integer)
+      arg 1 (open): parametric
+      arg 2 (open): parametric
+      arg 3 (under): fault
+      throws: >=(::Opaque_3_under_Integer, ::Int64) only raises at the open value, in _ (core.jl:645)
+  rule 7: enter_callbacks(::Any, ::Type{U}, ::Type{P}) where {U, P}
+      U (open): fault
+      P (open): parametric
+      arg 1 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::Tuple)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque{4}) has no method
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::AbstractVector)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      T of arg 2 (open): parametric
+      arg 2 (under): fault
+      nomethod: size(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) has no method
+      throws: iterate_starting_state(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) only raises at the open value, in enter_callbacks! (core.jl:725)
+      throws: iterate(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) only raises at the open value, in enter_callbacks! (core.jl:725)
+  rule 7: enter_callbacks!(::EnteredCallbacks{U, T, P}, ::EnteredCallbacks{U, T, P}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      narrowed: a test of layout of P → OpaqueBits{3}: 0 faults
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: a test of layout, isbitstype at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      U of arg 2 (open): parametric
+      T of arg 2 (open): parametric
+      P of arg 2 (open): parametric
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, ::Callback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}) (its argument types are not known when compiled)
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, ::EventCallback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}) (its argument types are not known when compiled)
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, ::VectorEventCallback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}) (its argument types are not known when compiled)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::Any)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque{4}) has no method
+  rule 7: save_discretes!(::ParamIntegrator)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): fault
+      P of arg 1 (open): parametric
+      nomethod: convert(::Type{Float64}, ::Opaque{2}) has no method
+      throws: push!(::Vector{Float64}, ::Opaque{2}) only raises at the open value, in save_discretes! (core.jl:806)
+  rule 7: current_time(::ParamIntegrator{U, T, P}) where {U, T, P}
+      U (open): parametric
+      T (open): fault
+      P (open): parametric
+      nomethod: Float64(::Opaque{2}) has no method
+  rule 7: adapt_callbacks(::Any, ::Type{U}, ::P) where {U, P}
+      U (open): fault
+      P (open): parametric
+      arg 1 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method
+      narrowed: a test of layout of P → OpaqueBits{2}: 0 faults
+      rests on: a type test, isa(Opaque{2}, TraitWorld.Opaque{2}), in Base.push! (array.jl:1339)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{2}} in Base.deepcopy (deepcopy.jl:32)
+      rests on: a test of layout, ismutable at Opaque{2} in Base.deepcopy_internal (deepcopy.jl:61)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{2}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any)
+      arg 1 (open): fault
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): fault
+      nomethod: iterate(::Opaque{5}) has no method
+      throws: isempty(::Opaque{5}) only raises at the open value, in SolverOptions (core.jl:932)
+      throws: (::DataType)(::Opaque{1}, ::Opaque{2}, ::Opaque{3}, ::Opaque{4}, ::Opaque{5}, ::Vector{Float64}) only raises at the open value, in SolverOptions (core.jl:931)
+  rule 7: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any)
+      arg 1 (open): parametric
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): fault
+      arg 6 (open): parametric
+      nomethod: iterate(::Opaque{5}) has no method
+      throws: isempty(::Opaque{5}) only raises at the open value, in SolverOptions (core.jl:932)
+  rule 7: at(::ODESolution{T, P}, ::Float64) where {T, P}
+      T (open): fault
+      P (open): parametric
+      nomethod: Opaque{1}(::Float64) has no method
+  rule 7: parameters_at(::ODESolution{T, P}, ::Real) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      arg 2 (under): fault
+      nomethod: Float64(::Opaque_3_under_Real) has no method
+  rule 7: getseries(::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, ::Symbol) where {U}
+      U (open): fault
+      arg 1 (trait): bounded
+      nomethod: getindex(::Opaque{1}, ::Int64) has no method
+  rule 7: getindex(::ParamView, ::Symbol)
+      S of arg 1 (open): fault
+      nomethod: getparam(::Opaque{1}, ::Symbol) has no method
+  rule 7: getindex(::ODESolution, ::Symbol)
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      rests on: a type test, isa(Opaque{1}, TraitWorld.Opaque{1}), in Base.setindex! (array.jl:1017)
+  rule 7: newton_stage!(::LinearSolver, ::Matrix{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Int64, ::Float64, ::Bool, ::CoreProblem, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64)
+      arg 1 (trait): bounded
+      T of arg 9 (open): fault
+      nomethod: core_rhs!(::CoreProblem{Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{2}}, Vector{Opaque{2}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{2}}, Vector{Opaque{2}}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64) has no method
+  rule 7: nlstage!(::NewtonCache, ::CoreProblem, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64)
+      T of arg 2 (open): fault
+      nomethod: core_rhs!(::CoreProblem{Opaque{1}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64) has no method
+  rule 7: nlcache(::Newton{L}, ::Int64) where {L}: no check signature ()
+      L (open): parametric
+  rule 7: step_interp!(::Tsit5Integrator{T}, ::Array{T, 1}, ::Float64) where {T}
+      T (open): fault
+      M of arg 1 (open): parametric
+      nomethod: *(::Opaque{1}, ::Float64) has no method
+  rule 7: advance!(::Tsit5Integrator{T, M}) where {T, M}
+      T (open): fault
+      M (open): fault
+      nomethod: core_rhs!(::Opaque{2}, ::Vector{Opaque{1}}, ::Vector{Opaque{1}}, ::Float64) has no method
+      nomethod: *(::Float64, ::Opaque{1}) has no method
+      nomethod: primal(::Opaque{1}) has no method
+      throws: sum(::Generator{OneTo{Int64}, var"#initdt##1#initdt##2"{var"#sc#initdt##0"{SolverOptions}, Vector{Opaque{1}}}}) only raises at the open value, in initdt (core.jl:1289)
+      throws: *(::Float64, ::Float64, ::Opaque{1}) only raises at the open value, in tsit5_step! (core.jl:1258)
+  rule 7: interpolate(::Tsit5Steps{T}, ::Float64) where {T}
+      T (open): fault
+      nomethod: *(::Opaque{1}, ::Float64) has no method
+  rule 7: solve_ode(::Any, ::ODEAlgorithm, ::Any, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      arg 3 (open): parametric
+      throws: getproperty(::Opaque{1}, ::Symbol) only raises at the open value, in solve_ode (core.jl:1386)
+  rule 7: solve_ode(::Any, ::ODEAlgorithm, ::EnteredCallbacks, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      U of arg 3 (open): parametric
+      T of arg 3 (open): parametric
+      P of arg 3 (open): parametric
+      nomethod: core_problem(::Opaque{1}) has no method
+      test: the branch at check_properties (core.jl:1351) (statement 3) is decided by the type of an open variable, by no type test: bound the variable by a trait, or test its type
+      nomethod [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → Opaque_100001_under_Function]: core_problem(::Opaque_100001_under_Function) has no method
+      nomethod [at the immutable stand-in OpaqueBits{1}]: core_problem(::OpaqueBits{1}) has no method
+      narrowed: isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → Opaque_100001_under_Function: 1 fault
+      narrowed: a test of layout of arg 1 → OpaqueBits{1}: 1 fault
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: init_ode(::Any, ::ODEStepper, ::Any, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      arg 3 (open): parametric
+      throws: getproperty(::Opaque{1}, ::Symbol) only raises at the open value, in init_ode (core.jl:1407)
+  rule 7: init_ode(::Any, ::ODEStepper, ::EnteredCallbacks, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      U of arg 3 (open): parametric
+      T of arg 3 (open): parametric
+      P of arg 3 (open): parametric
+      nomethod: core_problem(::Opaque{1}) has no method
+      test: the branch at check_properties (core.jl:1351) (statement 3) is decided by the type of an open variable, by no type test: bound the variable by a trait, or test its type
+      nomethod [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → Opaque_100002_under_Function]: core_problem(::Opaque_100002_under_Function) has no method
+      nomethod [at the immutable stand-in OpaqueBits{1}]: core_problem(::OpaqueBits{1}) has no method
+      narrowed: isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → Opaque_100002_under_Function: 1 fault
+      narrowed: a test of layout of arg 1 → OpaqueBits{1}: 1 fault
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: step!(::ParamIntegrator)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      refusal: getproperty(
+  getfield(d::Dynamic{StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  s::Symbol
+)::Any (reached from step! at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/core.jl:1434)
+      refusal: setproperty!(
+  getfield(d::Dynamic{StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  s::Symbol,
+  v::Bool
+)::Any (reached from step! at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/core.j
+      rests on: a generated function at an open value: TraitWorld._declared_fields at Tuple{typeof(TraitWorld._declared_fields), Type{StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}}
+  rule 7: step!(::ParamIntegrator{U, T}, ::Real) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (under): fault
+      throws: >(::Opaque_4_under_Real, ::Int64) only raises at the open value, in step! (core.jl:1435)
+  rule 7: step!(::ParamIntegrator{U, T}, ::Real, ::Bool) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (under): fault
+      throws: >(::Opaque_4_under_Real, ::Int64) only raises at the open value, in step! (core.jl:1435)
+  rule 7: solve_core(::Tsit5, ::CoreProblem, ::StepCallbacks, ::SolverOptions)
+      T of arg 2 (open): fault
+      U of arg 3 (open): fault
+      T of arg 3 (open): parametric
+      nomethod: zero(::Type{Opaque{1}}) has no method
+      throws: zeros(::Type{Opaque{1}}, ::Int64) only raises at the open value, in z (core.jl:1492)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepEvent{Vector{Float64}, Float64}}, ::StepEvent{Opaque{2}, Opaque{3}}) has no method
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepCallback{Vector{Float64}, Float64}}, ::StepCallback{Opaque{2}, Opaque{3}}) has no method
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zero(::Type{OpaqueBits{1}}) has no method
+      throws [at the immutable stand-in OpaqueBits{1}]: zeros(::Type{OpaqueBits{1}}, ::Int64) only raises at the open value, in z (core.jl:1492)
+      narrowed: typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64: 2 faults
+      narrowed: a test of layout of T of arg 2 → OpaqueBits{1}: 2 faults
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: init_core(::Tsit5, ::CoreProblem, ::StepCallbacks, ::SolverOptions)
+      T of arg 2 (open): fault
+      U of arg 3 (open): fault
+      T of arg 3 (open): parametric
+      nomethod: zero(::Type{Opaque{1}}) has no method
+      throws: zeros(::Type{Opaque{1}}, ::Int64) only raises at the open value, in z (core.jl:1492)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepEvent{Vector{Float64}, Float64}}, ::StepEvent{Opaque{2}, Opaque{3}}) has no method
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepCallback{Vector{Float64}, Float64}}, ::StepCallback{Opaque{2}, Opaque{3}}) has no method
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zero(::Type{OpaqueBits{1}}) has no method
+      throws [at the immutable stand-in OpaqueBits{1}]: zeros(::Type{OpaqueBits{1}}, ::Int64) only raises at the open value, in z (core.jl:1492)
+      narrowed: typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64: 2 faults
+      narrowed: a test of layout of T of arg 2 → OpaqueBits{1}: 2 faults
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: ODEFunction(::Any)
+      arg 1 (open): parametric
+      refusal: ODEFunction(::Any, ::Any, ::Any, ::Any, ::Any) (the argument `f` is Any)
+  rule 7: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any, ::P) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (under): fault
+      arg 3 (open): parametric
+      nomethod: size(::Opaque_4_under_AbstractVectorTraitWorldOpaque1) has no method
+      throws: (::DataType)(::Opaque_4_under_AbstractVectorTraitWorldOpaque1) only raises at the open value, in _state (frontend.jl:115)
+  rule 7: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any) where {T}
+      T (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (under): fault
+      arg 3 (open): parametric
+      nomethod: size(::Opaque_3_under_AbstractVectorTraitWorldOpaque1) has no method
+      throws: (::DataType)(::Opaque_3_under_AbstractVectorTraitWorldOpaque1) only raises at the open value, in _state (frontend.jl:115)
+  rule 7: remake(::ODEProblem)
+      T of arg 1 (open): fault
+      P of arg 1 (open): fault
+      refusal: ODECore._core_jacobian(::Any, ::Opaque{2}, ::Vector{Float64}) (field `f` of `Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}` is declared Any)
+      refusal: (::Type{ODEProblem{Float64, TraitWorld.Opaque{2}, _A, _B}} where {_A, _B})(::Any, ::Vector{Float64}, ::Tuple{Float64, Float64}, ::Opaque{2}, ::Any, ::Bool, ::Any, ::Union{Nothing, Dynamic{TraitIndexing.IndexProvider{Symbol}}}, ::Any, ::Bool, ::Any, ::EnteredCallbacks{Vector{Float64}, Float64, TraitW
+      refusal: ==(::AbstractMatrix, ::UniformScaling{Bool}) (the argument `M` is AbstractMatrix)
+      refusal: ==(::UniformScaling, ::UniformScaling{Bool}) (the argument `M` is UniformScaling)
+      refusal: getproperty(::Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}, ::Symbol) (its argument types are not known when compiled)
+      refusal: TraitWorld.unwrap(::Dynamic) (the argument `k` is Dynamic)
+      refusal: TraitWorld.unwrap(::Compiled) (the argument `k` is Compiled)
+      refusal: getproperty(::Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}, ::Symbol) (its argument types are not known when compiled)
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}}, ::Callback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}) (its argument types are not known when compiled)
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}}, ::EventCallback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}) (its argument types are not known when compiled)
+      refusal: ODECore._enter_callback!(::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}}, ::VectorEventCallback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}) (its argument types are not known when compiled)
+      nomethod: convert(::Type{Float64}, ::Opaque{1}) has no method
+  exempt from rule 5, checked at their callers: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/core.jl:923

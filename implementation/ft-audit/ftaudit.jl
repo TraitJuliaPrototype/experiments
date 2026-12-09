@@ -18,9 +18,15 @@ const CC = Base.Compiler
 
 # --- the stand-ins ---------------------------------------------------------------------------------------------------
 
-"An opaque stand-in for an open variable: a concrete type with no methods but those at `Any`; mutable, so that `===`
-does not fold (the plan's §3.2, probe C2)."
-mutable struct Opaque{N} end
+# The library's own stand-in where it has one (FT-2: `TraitWorld.Opaque`, `opaque_under`), unless FT_LIB_STANDIN=0
+const LIBSTANDIN = isdefined(TW, :Opaque) && get(ENV, "FT_LIB_STANDIN", "1") == "1"
+if LIBSTANDIN
+    const Opaque = TW.Opaque
+else
+    "An opaque stand-in for an open variable: a concrete type with no methods but those at `Any`; mutable, so that `===`
+    does not fold (the plan's §3.2, probe C2)."
+    mutable struct Opaque{N} end
+end
 
 const UNDER = Dict{Tuple{Any,Int},Any}()          # (abstract type S, variable) => a fresh opaque type under S
 const UNDER_OF = IdDict{Any,Tuple{Any,Int}}()     # the reverse
@@ -28,6 +34,7 @@ _sname(@nospecialize(S)) = replace(string(S), r"[^A-Za-z0-9]" => "")[1:min(end, 
 
 "A fresh opaque type under the abstract type `S` for variable `k`: it has `S`'s generic methods only."
 function opaque_under(@nospecialize(S), k::Int)
+    LIBSTANDIN && return TW.opaque_under(S, k)
     get!(UNDER, (S, k)) do
         name = Symbol("OpaqueUnder_", k, "_", length(UNDER) + 1, "_", _sname(S))
         T = try
@@ -43,6 +50,7 @@ end
 
 "The variable a stand-in stands for, or 0."
 function standin_id(@nospecialize(T))
+    LIBSTANDIN && return TW.standin_id(T)
     T isa DataType || return 0
     T.name === (Opaque.body::DataType).name && return T.parameters[1]::Int
     u = get(UNDER_OF, T, nothing)
@@ -172,6 +180,8 @@ has_free(@nospecialize(T)) = T isa Type && Base.has_free_typevars(T)
 # a family member of trait instance `Xc` (whose parameters hold stand-ins), from the trait's declared members:
 # a member type with one of its parameters replaced by the stand-in, that is a member of `Xc`
 function family_member(@nospecialize(Xc))
+    # the library's (FT-2): a family pattern in force too, not only the members the session has used
+    LIBSTANDIN && isdefined(TW, :_family_member) && return TW._family_member(Xc)
     Xb = TW.bare(Xc)
     ps = (Base.unwrap_unionall(Xc)::DataType).parameters
     sis = Any[p for p in ps if p isa Type && mentions_standin(p)]
@@ -432,7 +442,8 @@ function closed_check(@nospecialize(esig), @nospecialize(msig))
     try
         r = TW.fully_typed_by_type(esig)
         base = TW._build_base()
-        keep = get(TW._CHECKS_KEPT, (esig, base), nothing)
+        # the kept check's key: (signature, Base, package) since FT-1; (signature, Base) before
+        keep = get(TW._CHECKS_KEPT, (esig, base, false), get(TW._CHECKS_KEPT, (esig, base), nothing))
         world = Base.get_world_counter()
         by = Dict{Int,Vector{String}}()
         nms = Tuple{Int,String}[]
@@ -676,7 +687,7 @@ function _gen(@nospecialize(T), vs, map, depth = 0)
         k = standin_id(T)
         if k != 0
             return get!(map, T) do
-                u = get(UNDER_OF, T, nothing)
+                u = get(LIBSTANDIN ? TW._UNDER_OF : UNDER_OF, T, nothing)
                 v = TypeVar(Symbol("V", k), u === nothing ? Any : u[1]); push!(vs, v); v
             end
         end

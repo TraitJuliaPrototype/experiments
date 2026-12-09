@@ -1,0 +1,20 @@
+┌ Warning: @warn_not_fully_typed @trait_module: a fully typed module runs under `no_pirates` (traits §14.2, rule 12): a pirate's method would change what its checked code runs. Remove `no_pirates = false`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/scope.jl:39
+Test Summary:            | Pass  Total  Time
+rule 6: is_declared_type |    8      8  0.1s
+check_fully_typed(Main.T.S1), mode warn: 5 surface faults; 8 entries checked at their check signatures, 0 not fully typed there
+  rule 5: f5(::Int64) (surface.jl:16): no declared signature contains it: its result is not written
+      write `f5(x::Int64)::Int64` (proposed, not applied)
+  rule 6: g6(::Vector{Real}) (surface.jl:17): argument 1::Vector{Real}
+  rule 5: idv(::Array{T, 1}) where {T} (surface.jl:22): no declared signature contains it: its result is not written
+      write `idv(v::Vector{T})::T where {T}` (proposed, not applied)
+  rule 5: firstcell(::Vector{Any}) (surface.jl:23): no declared signature contains it: its result is not written; argument 1::Vector{Any}
+      no proposal: the result at the check signature is `Any`
+  rule 8: field `data::AbstractVector` of Main.T.S1.T8: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  exempt from rule 5, checked at their callers: Sq(::Any) at /p/projects/coen/julia-trait-bound/wt/ft3-tw/test/surface.jl:13; T8(::Any) at /p/projects/coen/julia-trait-bound/wt/ft3-tw/test/surface.jl:19
+Test Summary:                                 | Pass  Total  Time
+check_fully_typed: one violation of each rule |   15     15  0.3s
+Test Summary: | Pass  Total  Time
+rule 12       |    3      3  0.5s
+Test Summary:                                 | Pass  Total  Time
+the fix-it at a trait argument and a stand-in |    2      2  0.0s

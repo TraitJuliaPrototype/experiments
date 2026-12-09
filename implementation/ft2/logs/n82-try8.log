@@ -1,0 +1,16 @@
+x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}
+total2 at Tuple{typeof(Main.G.total2), Dynamic{Main.G.Col2{Opaque{1}}}}: Dict(2 => :bounded, 1 => :fault) ["+(::Opaque{1}, ::Opaque{1}) has no method"]
+mymap at Tuple{typeof(Main.G.mymap), Dynamic{Callable{Tuple{Opaque{1}}, Opaque{2}}}, Vector{Opaque{1}}}: Dict(3 => :bounded, 2 => :parametric, 1 => :parametric) result Vector{Opaque{2}} String[]
+swap! at Tuple{typeof(Main.G.swap!), Vector{Opaque{1}}, Int64, Int64}: Dict(1 => :parametric) String[]
+dn: ["+(::Nothing, ::Int64) has no method"] narrowed ["isnothing: x === nothing at dn (n82_opaque_stand_in.jl:43) → Nothing: 1 fault"]
+dm: String[] narrowed ["ismissing: x === missing at dm (n82_opaque_stand_in.jl:44) → Missing: 0 faults"]
+dnum: ["+(::Opaque_100001_under_Number, ::Int64) only raises at the open value, in dnum (n82_opaque_stand_in.jl:45)"] narrowed ["isa(Opaque{1}, Number) at dnum (n82_opaque_stand_in.jl:45) → Opaque_100001_under_Number: 1 fault"]
+wider: String[] narrowed ["x::Float64 in wider (n82_opaque_stand_in.jl:46) → Float64: 0 faults"] notes ["the assertion x::Float64 in wider (n82_opaque_stand_in.jl:46) leaves the rest of the method to `Float64`: its signature is wider than its body"]
+a test by methods and a generated function at an open value: faults
+mix3! (two values read from Tab3.cols): String[] vars [("the open parameter T of Col3 at a place", :parametric), ("the open parameter T of Col3 at a place", :parametric)]
+Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:128
+  Expression: !(isfullytyped(c))
+   Evaluated: !(isfullytyped(TraitWorld.MethodCheck(mix3!(t::Main.G.Tab3) @ Main.G /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:64, Tuple{typeof(Main.G.mix3!), Main.G.Tab3}, TraitWorld.StandInVar[TraitWorld.StandInVar(100002, "the open parameter T of Col3 at a place", :place, Main.G.Col3, Opaque{100002}), TraitWorld.StandInVar(100003, "the open parameter T of Col3 at a place", :place, Main.G.Col3, Opaque{100003})], Dict(100003 => :parametric, 100002 => :parametric), TraitWorld.StandInFault[], String[], String[], String[], Any, "")))
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:128
+srun: error: csp14c01: task 0: Exited with exit code 1

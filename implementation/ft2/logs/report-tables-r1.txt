@@ -1,0 +1,85 @@
+julia 579db69f00*; TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw aa4849f; TraitTables.TableCore; node csp14c01; load 35.85 32.16 30.75 11/5701 2653665; loaded in 2.9 s, checked in 9.3 s
+rule 5: 16; rule 6: 0; rule 8: 0; rule 12: 0; exempt (untyped default constructors): 2
+rule 5's fix-it: proposed 16, refused 0
+rule 7: entries 20, with no check signature 0, not fully typed at it 5; open variables 31 (at a place 24), neither bounded nor parametric 5
+   faults by kind: nomethod 6, refusal 4
+   type tests narrowed: 5; listed in code followed elsewhere (rests on): 1; of them generated functions: 0, _declared_fields: 0
+
+check_fully_typed(TraitTables.TableCore), mode off: 16 surface faults; 20 entries checked at their check signatures, 5 not fully typed there
+  rule 5: emptytable() (TableCore.jl:37): no declared signature contains it: its result is not written
+      write `emptytable()::Table` (proposed, not applied)
+  rule 5: ncol(::Table) (TableCore.jl:38): no declared signature contains it: its result is not written
+      write `ncol(t::Table)::Int64` (proposed, not applied)
+  rule 5: nrow(::Table) (TableCore.jl:39): no declared signature contains it: its result is not written
+      write `nrow(t::Table)::Int64` (proposed, not applied)
+  rule 5: colnames(::Table) (TableCore.jl:40): no declared signature contains it: its result is not written
+      write `colnames(t::Table)::Vector{String}` (proposed, not applied)
+  rule 5: colindex(::Table, ::String) (TableCore.jl:41): no declared signature contains it: its result is not written
+      write `colindex(t::Table, name::String)::Int64` (proposed, not applied)
+  rule 5: column(::Table, ::String) (TableCore.jl:46): no declared signature contains it: its result is not written
+      write `column(t::Table, name::String)::Column` (proposed, not applied)
+  rule 5: addcolumn!(::Table, ::String, ::Column) (TableCore.jl:49): no declared signature contains it: its result is not written
+      write `addcolumn!(t::Table, name::String, c::Column)::Table` (proposed, not applied; the result, Table, names none of the method's variables: a concrete type promised for every one)
+  rule 5: select(::Table, ::Vector{String}) (TableCore.jl:59): no declared signature contains it: its result is not written
+      write `select(t::Table, names::Vector{String})::Table` (proposed, not applied)
+  rule 5: rows(::Table, ::Vector{Int64}) (TableCore.jl:73): no declared signature contains it: its result is not written
+      write `rows(t::Table, idx::Vector{Int64})::Table` (proposed, not applied)
+  rule 5: head(::Table, ::Int64) (TableCore.jl:80): no declared signature contains it: its result is not written
+      write `head(t::Table, n::Int64)::Table` (proposed, not applied)
+  rule 5: sortby(::Table, ::String) (TableCore.jl:91): no declared signature contains it: its result is not written
+      write `sortby(t::Table, name::String)::Table` (proposed, not applied)
+  rule 5: floats(::Column, ::Bool) (TableCore.jl:99): no declared signature contains it: its result is not written
+      write `floats(c::Column, skip::Bool)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+  rule 5: floats(::Column) (TableCore.jl:113): no declared signature contains it: its result is not written
+      write `floats(c::Column)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+  rule 5: summarize(::Column, ::String) (TableCore.jl:167): no declared signature contains it: its result is not written
+      write `summarize(c::Column, name::String)::ColSummary` (proposed, not applied; the result, ColSummary, names none of the method's variables: a concrete type promised for every one)
+  rule 5: describe(::Table) (TableCore.jl:186): no declared signature contains it: its result is not written
+      write `describe(t::Table)::Vector{ColSummary}` (proposed, not applied)
+  rule 5: cellstring(::Column, ::Int64) (TableCore.jl:195): no declared signature contains it: its result is not written
+      write `cellstring(c::Column, i::Int64)::String` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
+  rule 7: sortby(::Table, ::String)
+      the open parameter T of Column at a place (place): fault
+      the open parameter T of Column at a place (place): fault
+      nomethod: isless(::Opaque{100022}, ::Opaque{100022}) has no method
+      nomethod: isless(::Opaque{100021}, ::Opaque{100021}) has no method
+  rule 7: floats(::Column, ::Bool)
+      arg 1 (trait): bounded
+      T of arg 1 (open): fault
+      nomethod: Float64(::Opaque{2}) has no method
+      narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+  rule 7: floats(::Column)
+      arg 1 (trait): bounded
+      T of arg 1 (open): fault
+      nomethod: Float64(::Opaque{2}) has no method
+      narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+  rule 7: summarize(::Column, ::String)
+      arg 1 (trait): bounded
+      T of arg 1 (open): fault
+      nomethod [isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → Opaque_100023_under_Real]: Float64(::Opaque_100023_under_Real) has no method
+      nomethod [isa(Opaque_100023_under_Real, Real) at summarize (TableCore.jl:167) → Opaque_100024_under_Real]: Float64(::Opaque_100024_under_Real) has no method
+      narrowed: x === missing at summarize (TableCore.jl:167) → Missing: 0 faults
+      narrowed: isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → Opaque_100023_under_Real: 2 faults
+      narrowed: isa(Opaque_100023_under_Real, Real) at summarize (TableCore.jl:167) → Opaque_100024_under_Real: 1 fault
+      rests on: a type test, TraitWorld.Opaque{2}, in Base.setindex! (genericmemory.jl:264)
+  rule 7: cellstring(::Column, ::Int64)
+      arg 1 (trait): bounded
+      T of arg 1 (open): parametric
+      refusal: sizeof(
+  x::Any
+)::Any (reached from cellstring at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:195)
+      refusal: show(
+  (…)::IOContext{IOBuffer},
+  getfield(
+    x::Any,
+    :(φ (%151 => %148, %203 => %198))::Int64
+  )::Any
+)::Any (reached from cellstring at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:195)
+      refusal: length(
+  :(φ (%17 => %16, %23 => %22))::Any
+)::Any (reached from string at strings/io.jl:186)
+      refusal: getindex(
+  :(φ (%17 => %16, %23 => %22))::Any,
+  i::Int64
+)::Any (reached from string at strings/io.jl:186)
+  exempt from rule 5, checked at their callers: Table(::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:33; ColSummary(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:120

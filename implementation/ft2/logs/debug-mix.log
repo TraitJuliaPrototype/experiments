@@ -1,0 +1,14 @@
+seeds = Tuple{Any, Any}[(Main.G.Col3, Vector{TraitWorld.Opaque{100001}}), (Main.G.Col3, Vector{TraitWorld.Opaque{100002}})]
+esig = Tuple{typeof(TraitWorld.StandIns.entry_1), Vector{TraitWorld.Opaque{100001}}, Vector{TraitWorld.Opaque{100002}}, Main.G.Tab3}
+fully typed: entry_1(::Vector{Opaque{100001}}, ::Vector{Opaque{100002}}, ::Tab3) (a package's check)
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/experiments/implementation/ft2/debug_mix.jl:22  Main.G.put3!(::Col3, ::Any)
+  array.jl:1186  !==(::MemoryRef{Main.G.Col3}, ::MemoryRef{Main.G.Col3})
+  the result is Any: `mix3!` returns Any at mix3!(::Tab3) ← the result of a call dispatched when it runs: `put3!(…)` is Any
+put3!(c::Vector{T}, x) where T @ Main.G /p/projects/coen/julia-trait-bound/experiments/implementation/ft2/debug_mix.jl:17
+put3!(c::Compiled{<:Main.G.Col3{T}}, x) where T @ Main.G /p/projects/coen/julia-trait-bound/experiments/implementation/ft2/debug_mix.jl:8
+put3!(c::Dynamic{<:Main.G.Col3{T}}, x) where T @ Main.G /p/projects/coen/julia-trait-bound/experiments/implementation/ft2/debug_mix.jl:8
+own raises: Tuple{Int64, String}[]
+mismatch: Tuple{typeof(convert), Type{TraitWorld.Opaque{100001}}, TraitWorld.Opaque{100002}}
+Any[]
+TraitWorld.StandInFault[]String[]
