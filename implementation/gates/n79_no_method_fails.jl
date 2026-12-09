@@ -51,7 +51,7 @@ counted(r, ws...) = isfullytyped(r) && isempty(r.nomethods) && isempty(r.nometho
 # a member of both traits.
 for (sfx, mode) in (("E", "@enforce_fully_typed @trait_module"), ("W", "@warn_not_fully_typed @trait_module"),
                     ("P", "@trait_module"))
-    include_string(Main, """
+    srcs = split("""
     module P3$sfx
     using TraitWorld
     $mode
@@ -63,6 +63,7 @@ for (sfx, mode) in (("E", "@enforce_fully_typed @trait_module"), ("W", "@warn_no
     use3(x::X3) = describe3(x) + 1.0
     maybe3(x::X3, k::Int) = k > 0 ? describe3(x) + 1.0 : val3(x)
     end
+    ;;
     module P5A$sfx
     using TraitWorld
     $mode
@@ -74,6 +75,7 @@ for (sfx, mode) in (("E", "@enforce_fully_typed @trait_module"), ("W", "@warn_no
     use5(x::X5) = g5(x) + 1.0
     maybe5(x::X5, k::Int) = k > 0 ? g5(x) + 1.0 : v5(x)
     end
+    ;;
     module P5B$sfx
     using TraitWorld
     import ..P5A$sfx
@@ -84,7 +86,18 @@ for (sfx, mode) in (("E", "@enforce_fully_typed @trait_module"), ("W", "@warn_no
     end
     P5A$sfx.g5(y::Y5) = w5(y) * 2
     end
-    """)
+    """, ";;\n")
+    # (FT-4: a module in `@enforce_fully_typed` whose package check finds a fault is refused at its end, here by rule 5;
+    # its methods stay in this session, where a program's check attributes its "no method"s)
+    for src in srcs
+        try
+            include_string(Main, src)
+        catch e
+            while e isa LoadError; e = e.error; end
+            e isa TraitWorld.PackageCheckError || rethrow()
+            println("refused at its end (FT-4): ", e.report.mod)
+        end
+    end
 end
 
 # the program: its own module, whose types join the packages' traits (P3's owner of a member adds a method of the
