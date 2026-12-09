@@ -1,0 +1,33 @@
+| round | compile s | read s | instances | inferred | noted | grew | ended |
+|---|---|---|---|---|---|---|---|
+| 0 | 19.6 | 0.4 | 4226 | 17893 | 160 | IO 0->4; Tables.ColumnCore.Column{T} where T 16->73 | 353 noted, 374 with their callers, in 5 ms |
+| 1 | 29.3 | 0.6 | 7719 | 18394 | 281 | IO 4->8; Tables.ColumnCore.Column{T} where T 73->95 | 619 noted, 640 with their callers, in 10 ms |
+| 2 | 27.5 | 0.6 | 8279 | 7960 | 325 |  | 944 noted, 966 with their callers, in 12 ms |
+| 3 | 22.5 | 0.6 | 8235 | 495 | 325 |  |  |
+round 0, new members of IO (first 60 shown in the log), by type name: Base.GenericIOBuffer 1, Base.IOStream 1, Base.PipeEndpoint 1, Base.TTY 1
+round 0, new members of Tables.ColumnCore.Column{T} where T (first 60 shown in the log), by type name: Array 56, CSV.PooledColumn 2, DataStrings.StringVector 2
+round 1, new members of IO (first 60 shown in the log), by type name: Base.IOContext 4
+round 1, new members of Tables.ColumnCore.Column{T} where T (first 60 shown in the log), by type name: PooledArrays.PooledArray 20, Array 2
+round 0, methods with the most instances:
+     580  (::Type{BoundsError})(Any, Any)
+     545  throw_boundserror(Any, Any)
+     201  print_to_string(Any...)
+     144  parsecells!(CSV.ColumnParsers.CSVColumn{T} where T, Union{Nothing, Array{Bool, 1}}, Array{UInt8, 1}, CSV.ChunkIndex, Int64, Int64, CSV.ValueOpts, Bool
+round 1, methods with the most instances:
+     765  (::Type{BoundsError})(Any, Any)
+     721  throw_boundserror(Any, Any)
+     584  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     584  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+round 2, methods with the most instances:
+     769  (::Type{BoundsError})(Any, Any)
+     760  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+     760  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     725  throw_boundserror(Any, Any)
+round 3, methods with the most instances:
+     769  (::Type{BoundsError})(Any, Any)
+     760  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     760  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+     725  throw_boundserror(Any, Any)
+closed build: 4 rounds, 419 types forgotten, 1878 flows between places, 13577 flows from values no site was followed for (136 by type and code)
+closed build: verifier 4693 ms
+object: exit 0 after 186 s

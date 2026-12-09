@@ -1,0 +1,45 @@
+| round | compile s | read s | instances | inferred | noted | grew | ended |
+|---|---|---|---|---|---|---|---|
+| 0 | 20.7 | 0.4 | 4226 | 17893 | 160 | Tables.ColumnCore.Column{T} where T 16->73; IO 0->4 | 353 noted, 374 with their callers, in 0x0000000000000009 ms |
+| 1 | 30.4 | 0.6 | 7719 | 18394 | 281 | Tables.ColumnCore.Column{T} where T 73->95; IO 4->8 | 619 noted, 640 with their callers, in 0x000000000000000a ms |
+| 2 | 28.2 | 0.6 | 8279 | 7960 | 325 |  | 944 noted, 966 with their callers, in 0x000000000000000d ms |
+| 3 | 24.1 | 0.7 | 8235 | 495 | 325 |  |  |
+round 0, methods with the most instances:
+     580  (::Type{BoundsError})(Any, Any)
+     545  throw_boundserror(Any, Any)
+     201  print_to_string(Any...)
+     144  parsecells!(CSV.ColumnParsers.CSVColumn{T} where T, Union{Nothing, Array{Bool, 1}}, Array{UInt8, 1}, CSV.ChunkIndex, Int64, Int64, CSV.ValueOpts, Bool
+     142  parsecell!(Array{T, 1}, Int64, Array{UInt8, 1}, Int64, Int64, Bool, CSV.ValueOpts, Array{UInt8, 1}) where {T}
+     136  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     136  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+      86  unsafe_copyto!(Memory{T} where T, Any, Memory{T} where T, Any, Any)
+round 1, methods with the most instances:
+     765  (::Type{BoundsError})(Any, Any)
+     721  throw_boundserror(Any, Any)
+     584  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+     584  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     292  partition!(AbstractArray{T, 1} where T, Integer, Integer, Integer, Base.Order.Ordering, AbstractArray{T, 1} where T, Bool, AbstractArray{T, 1} where T
+     287  print_to_string(Any...)
+     262  _sort!(AbstractArray{T, 1} where T, Base.Sort.StableCheckSorted{T} where T<:Base.Sort.Algorithm, Base.Order.Ordering, Any)
+     150  unsafe_copyto!(Memory{T} where T, Any, Memory{T} where T, Any, Any)
+round 2, methods with the most instances:
+     769  (::Type{BoundsError})(Any, Any)
+     760  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+     760  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     725  throw_boundserror(Any, Any)
+     380  partition!(AbstractArray{T, 1} where T, Integer, Integer, Integer, Base.Order.Ordering, AbstractArray{T, 1} where T, Bool, AbstractArray{T, 1} where T
+     330  _sort!(AbstractArray{T, 1} where T, Base.Sort.StableCheckSorted{T} where T<:Base.Sort.Algorithm, Base.Order.Ordering, Any)
+     286  print_to_string(Any...)
+     190  take(AbstractArray{T, 1}, AbstractArray{Int64, 1}) where {T}
+round 3, methods with the most instances:
+     769  (::Type{BoundsError})(Any, Any)
+     760  var"#_sort!#20"(Any, Any, Any, Any, typeof(Base.Sort._sort!), AbstractArray{T, 1} where T, Base.Sort.ScratchQuickSort{L, H, T} where T<:Base.Sort.Algo
+     760  _sort!(AbstractArray{T, 1} where T, Base.Sort.InsertionSortAlg, Base.Order.Ordering, Any)
+     725  throw_boundserror(Any, Any)
+     380  partition!(AbstractArray{T, 1} where T, Integer, Integer, Integer, Base.Order.Ordering, AbstractArray{T, 1} where T, Bool, AbstractArray{T, 1} where T
+     330  _sort!(AbstractArray{T, 1} where T, Base.Sort.StableCheckSorted{T} where T<:Base.Sort.Algorithm, Base.Order.Ordering, Any)
+     286  print_to_string(Any...)
+     190  take(AbstractArray{T, 1}, AbstractArray{Int64, 1}) where {T}
+closed build: 4 rounds, 399 types forgotten, 1908 flows between places
+closed build: verifier 0x0000000000001370 ms
+object: exit 0 after 193 s

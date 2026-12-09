@@ -1,0 +1,18 @@
+| round | compile s | read s | instances | inferred | noted | grew | ended |
+|---|---|---|---|---|---|---|---|
+| 0 | 54.4 | 2.1 | 9410 | 48507 | 555 | IO 0->4; Tables.ColumnCore.Column{T} where T 16->77 | 1184 noted, 2061 with their callers, in 25 ms |
+| 1 | 130.6 | 3.3 | 20125 | 86153 | 429 | IO 4->8; Tables.ColumnCore.Column{T} where T 77->107 | 935 noted, 4817 with their callers, in 70 ms |
+round 0, new members of IO (first 60 shown in the log), by type name: Base.GenericIOBuffer 1, Base.IOStream 1, Base.PipeEndpoint 1, Base.TTY 1
+round 0, new members of Tables.ColumnCore.Column{T} where T (first 60 shown in the log), by type name: Array 55, CSV.PooledColumn 2, DataStrings.StringVector 2, Base.UnitRange 1
+round 1, new members of IO (first 60 shown in the log), by type name: Base.IOContext 4
+round 1, new members of Tables.ColumnCore.Column{T} where T (first 60 shown in the log), by type name: PooledArrays.PooledArray 20, Array 10
+round 0, methods with the most instances:
+     818  (::Type{BoundsError})(Any, Any)
+     724  throw_boundserror(Any, Any)
+     296  print_to_string(Any...)
+     243  print(IO, Any...)
+round 1, methods with the most instances:
+    1264  (::Type{BoundsError})(Any, Any)
+    1177  throw_boundserror(Any, Any)
+     888  do_call(Union{Function, Type}, AbstractArray{var"#s143", 1} where var"#s143"<:Integer, AbstractArray{var"#s142", 1} where var"#s142"<:Integer, Abstrac
+     808  groupreduce!_helper(AbstractArray{T, 1} where T, Any, Any, Any, Any, Bool, AbstractArray{T, 1} where T, Array{Int64, 1}, Array{Int64, 1}, Any)
