@@ -1,0 +1,75 @@
+loaded CSV in 0.5 s; julia 15699b8f62*; TraitWorld 1cf9f47; node csp14c04; load 69.70 65.44 62.09 66/4319 2828385
+
+stand-in members at the traits' open parameters: 2: Tables.ColumnCore.Column <- Vector{Main.FTAudit.Opaque{1011}}; CSV.ColumnParsers.CSVColumn <- Vector{Main.FTAudit.Opaque{1013}}
+the library's machinery (methods its macros define, functions of the library or Core), not audited: 68
+methods: 986; this slice 986
+  50 of 986 at 17.0 s
+  100 of 986 at 34.0 s
+  150 of 986 at 76.0 s
+ERROR at _chaintype(T::Type, S::Type) @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1567: TypeError: in typeassert, expected Int64, got a value of type TypeVar
+
+Stacktrace:
+  [1] standin_id
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:47 [inlined]
+  [2] is_standin
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:51 [inlined]
+  [3] rule6(T::Any, top::Bool, depth::Int64)
+    @ Main.FTAudit /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:107
+  [4] rule6(T::Any, top::Bool, depth::Int64)
+    @ Main.FTAudit /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:104
+  [5] #rule6##2
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:108 [inlined]
+  [6] _all
+    @ ./anyall.jl:211 [inlined]
+  [7] all
+    @ ./anyall.jl:202 [inlined]
+  [8] rule6(T::Any, top::Bool, depth::Int64)
+    @ Main.FTAudit /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:108
+  [9] rule6
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:96 [inlined]
+ [10] result_class
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:756 [inlined]
+ [11] audit_method(m::Method, root::Module, surface::Symbol; walkbound::Int64)
+    @ Main.FTAudit /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:919
+ [12] audit_method
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/ftaudit.jl:810 [inlined]
+ [13] top-level scope
+    @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft-audit/audit.jl:41
+ [14] include(mod::Module, _path::String)
+    @ Base ./Base.jl:319
+ [15] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [16] _start()
+    @ Base ./client.jl:577
+  200 of 986 at 95.0 s
+  250 of 986 at 108.0 s
+  300 of 986 at 135.0 s
+  350 of 986 at 180.0 s
+  400 of 986 at 196.0 s
+  450 of 986 at 215.0 s
+  500 of 986 at 233.0 s
+  550 of 986 at 253.0 s
+  600 of 986 at 274.0 s
+  650 of 986 at 316.0 s
+  700 of 986 at 340.0 s
+  750 of 986 at 375.0 s
+  800 of 986 at 401.0 s
+  850 of 986 at 440.0 s
+  900 of 986 at 467.0 s
+  950 of 986 at 529.0 s
+julia 15699b8f62*; TraitWorld 7ab1a4b; CSV; 2026-12-09 17:08; node csp14c04; 567.0 s
+the library's machinery, not audited: 68 methods
+== forkcsv-r2
+methods: 980 (public 87, of other packages' functions 145, internal 748); Julia's untyped default constructors, apart: 5
+1. public methods: 87; declared by @declare 0, by a trait's contract (operations) 64, by a struct's definition (default constructors) 5, implicitly (result written, rule 6 signature) 2; no declared signature 16 (18.4 %): result not written 16, a signature not rule 6 1 (1.1 %)
+2. methods with an open variable: 397 of 980; at a trait with its parameter open: 102; open variables 994 (bounded by an abstract type that is no trait: 67): neither bounded nor parametric 289; with a call to a fallback at the open value (the boundary's reading) 106
+   type tests on a stand-in: in the package's code 176 (85 methods), in Julia's code reached 48; branches checked again 171
+   methods at a trait with its parameter open, by trait: Column 6, TextColumn 1, CSVColumn 1
+   boxes with no member at the stand-in (vacuous until rule 16): 1 methods
+3. surface results neither concrete (rule 6) nor declared: 14 of 232 (6.0 %); only throw at the check: 28
+4. methods the tests never ran: the line below (covapply.jl), where the package's tests ran under coverage
+5. surface methods checked: 219 of 232 (no check signature 13, check failed 0); fully typed closed 202 (92.2 %), in a session 26 (11.9 %); with a "no method" statement 30; closed and no "no method" 176
+   refusals at the surface: 689; at a stand-in's variable 5, no variable's 684
+   calls in the package's code that take an open value, by callee: own 342, container 303, fallback 114, owneronly 10, operation 8
+   the faults of the checks (refusals, "no method"), by the code that holds them: standard libraries 2148, the package 1954, Base 1674, other packages 277
+6. surface methods not declared yet: 145; declarable as they stand (rule 6 signature, every open variable bounded or parametric) 114 (78.6 %); needing a bound or a narrower type 31: a signature not rule 6 8, a fault at the open variable that is numeric (+, *, <, zero, Float64, …) 0, faults only in Base's code 5
