@@ -1,0 +1,50 @@
+Error #1: unresolved call from statement +(
+  :(φ (%2 => 0, %224 => %217))::Any,
+  :(φ (%74 => %73, %153 => %151, %168 => %166, %183 => %181, %198 => %196, %203 => %202, %208 => %207, %213 => %212))::Any
+)::Any
+
+Stacktrace:
+ [1] write(io::IO, c::Char)
+   @ Base io.jl:893
+ [2] print(io::IO, c::Char)
+   @ Base char.jl:259 [inlined]
+ [3] WARNING: Detected access to binding `Base._show_default_typed` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+_show_default_typed(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:34
+ [4] show_default(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:31 [inlined]
+ [5] show(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:30 [inlined]
+ [6] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/prog/show_default.jl:15
+ [7] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+   @ Main /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-buildscript.jl:62
+
+Error #2: unresolved call from statement +(
+  :(φ (%2 => 0, %224 => %217))::Any,
+  :(φ (%74 => %73, %153 => %151, %168 => %166, %183 => %181, %198 => %196, %203 => %202, %208 => %207, %213 => %212))::Any
+)::Any
+
+Stacktrace:
+ [1] write(io::IO, c::Char)
+   @ Base io.jl:893
+ [2] print(io::IO, c::Char)
+   @ Base char.jl:259 [inlined]
+ [3] _show_default_typed(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:34
+ [4] show_default(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:31 [inlined]
+ [5] show(io::IO, x::Labeled)
+   @ Base /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-trim-base.jl:30 [inlined]
+ [6] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/prog/show_default.jl:15
+ [7] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+   @ Main /p/projects/coen/julia-trait-bound/wt/ft3-julia/test/trimming/juliac-buildscript.jl:62
+
+Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+Trim verify finished with 2 errors, 0 warnings.

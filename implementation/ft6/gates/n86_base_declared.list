@@ -1,0 +1,240 @@
+# n86_base_declared's list: the methods of Julia's own (Base, Core, the standard libraries) that a declared signature
+# of Base's does not hold for at their own signature, as (function, the method's signature, the verdict). Written from
+# the gate's run on julia ft6 56c4fe7cf9 (logs/n86-try1.log): 0 disjoint, 0 outside a declaration; every entry is
+# `wider`: the method, inferred where it meets the declaration, gives a result wider than the declared one, mostly `Any`
+# at an abstract signature: an upper bound of the methods that break the declaration (a method at an abstract signature
+# is often right at every concrete type). A fully typed caller's check of the declared result is the net (traits §6.5);
+# a method annotated with its result leaves the list.
+# (A gensym'd variable's name in a signature is written `var"#s"`: it differs between sessions.)
+Set{Tuple{String,String,Symbol}}([
+    # &: 1
+    ("&", "Tuple{typeof(&), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
+    # ==: 76
+    ("==", "Tuple{typeof(==), AbstractFloat, Rational}", :wider),   # Any, Base, rational.jl:444
+    ("==", "Tuple{typeof(==), AbstractMatrix, LinearAlgebra.AbstractQ}", :wider),   # Any, LinearAlgebra, abstractq.jl:70
+    ("==", "Tuple{typeof(==), AbstractMatrix, LinearAlgebra.UniformScaling}", :wider),   # Any, LinearAlgebra, uniformscaling.jl:347
+    ("==", "Tuple{typeof(==), AbstractString, AbstractString}", :wider),   # Any, Base, basic.jl:335
+    ("==", "Tuple{typeof(==), AbstractString, Base.AnnotatedString}", :wider),   # Any, Base, annotated.jl:202
+    ("==", "Tuple{typeof(==), AbstractString, SubString{<:Base.AnnotatedString}}", :wider),   # Any, Base, annotated.jl:218
+    ("==", "Tuple{typeof(==), AbstractUnitRange, AbstractUnitRange}", :wider),   # Any, Base, range.jl:1142
+    ("==", "Tuple{typeof(==), AbstractVector, SparseArrays.ReadOnly}", :wider),   # Any, SparseArrays, readonly.jl:39
+    ("==", "Tuple{typeof(==), Any, WeakRef}", :wider),   # Any, Base, gcutils.jl:36
+    ("==", "Tuple{typeof(==), Base.AnnotatedString, AbstractString}", :wider),   # Any, Base, annotated.jl:201
+    ("==", "Tuple{typeof(==), Base.AnnotatedString, Base.AnnotatedString}", :wider),   # Union{Missing, Bool}, Base, annotated.jl:198
+    ("==", "Tuple{typeof(==), Base.AnnotatedString, SubString{<:Base.AnnotatedString}}", :wider),   # Any, Base, annotated.jl:220
+    ("==", "Tuple{typeof(==), Base.JuliaSyntax.TreeNode{T}, Base.JuliaSyntax.TreeNode{T}} where T", :wider),   # Any, Base.JuliaSyntax, syntax_tree.jl:33
+    ("==", "Tuple{typeof(==), Base.OneTo, Base.OneTo}", :wider),   # Any, Base, range.jl:1145
+    ("==", "Tuple{typeof(==), Base.Unicode.GraphemeIterator, Base.Unicode.GraphemeIterator}", :wider),   # Any, Base.Unicode, unicode.jl:856
+    ("==", "Tuple{typeof(==), BigFloat, Integer}", :wider),   # Any, Base.MPFR, mpfr.jl:1017
+    ("==", "Tuple{typeof(==), BigInt, Integer}", :wider),   # Any, Base.GMP, gmp.jl:733
+    ("==", "Tuple{typeof(==), CartesianIndices{N, R} where R<:NTuple{N, OrdinalRange{Int64, Int64}}, CartesianIndices{N, R} where R<:NTuple{N, OrdinalRange{Int64, Int64}}} where N", :wider),   # Any, Base.IteratorsMD, multidimensional.jl:385
+    ("==", "Tuple{typeof(==), Complex, Complex}", :wider),   # Any, Base, complex.jl:242
+    ("==", "Tuple{typeof(==), Complex, Rational}", :wider),   # Any, Base, rational.jl:506
+    ("==", "Tuple{typeof(==), Complex, Real}", :wider),   # Any, Base, complex.jl:243
+    ("==", "Tuple{typeof(==), Dates.Period, Dates.Period}", :wider),   # Any, Dates, periods.jl:97
+    ("==", "Tuple{typeof(==), Distributed.AbstractRemoteRef, Distributed.AbstractRemoteRef}", :wider),   # Any, Distributed, remotecall.jl:140
+    ("==", "Tuple{typeof(==), Integer, BigFloat}", :wider),   # Any, Base.MPFR, mpfr.jl:1018
+    ("==", "Tuple{typeof(==), Integer, BigInt}", :wider),   # Any, Base.GMP, gmp.jl:734
+    ("==", "Tuple{typeof(==), Integer, Rational}", :wider),   # Any, Base, rational.jl:438
+    ("==", "Tuple{typeof(==), LinearAlgebra.AbstractQ, AbstractMatrix}", :wider),   # Any, LinearAlgebra, abstractq.jl:69
+    ("==", "Tuple{typeof(==), LinearAlgebra.AbstractQ, LinearAlgebra.AbstractQ}", :wider),   # Any, LinearAlgebra, abstractq.jl:71
+    ("==", "Tuple{typeof(==), LinearAlgebra.Adjoint{<:Any, <:Union{LinearAlgebra.Adjoint{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, LinearAlgebra.Transpose{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, SparseArrays.AbstractSparseMatrixCSC}}, Union{LinearAlgebra.Adjoint{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, LinearAlgebra.Transpose{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, SparseArrays.AbstractSparseMatrixCSC}}", :wider),   # Any, SparseArrays, sparsematrix.jl:2384
+    ("==", "Tuple{typeof(==), LinearAlgebra.Bidiagonal, LinearAlgebra.Bidiagonal}", :wider),   # Any, LinearAlgebra, bidiag.jl:496
+    ("==", "Tuple{typeof(==), LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}", :wider),   # Any, LinearAlgebra, special.jl:476
+    ("==", "Tuple{typeof(==), LinearAlgebra.Bidiagonal, LinearAlgebra.SymTridiagonal}", :wider),   # Any, LinearAlgebra, special.jl:489
+    ("==", "Tuple{typeof(==), LinearAlgebra.Bidiagonal, LinearAlgebra.Tridiagonal}", :wider),   # Any, LinearAlgebra, special.jl:480
+    ("==", "Tuple{typeof(==), LinearAlgebra.BunchKaufman, LinearAlgebra.BunchKaufman}", :wider),   # Any, LinearAlgebra, bunchkaufman.jl:311
+    ("==", "Tuple{typeof(==), LinearAlgebra.Cholesky, LinearAlgebra.Cholesky}", :wider),   # Any, LinearAlgebra, cholesky.jl:683
+    ("==", "Tuple{typeof(==), LinearAlgebra.Diagonal, LinearAlgebra.Bidiagonal}", :wider),   # Any, LinearAlgebra, special.jl:474
+    ("==", "Tuple{typeof(==), LinearAlgebra.Diagonal, LinearAlgebra.Diagonal}", :wider),   # Any, LinearAlgebra, diagonal.jl:299
+    ("==", "Tuple{typeof(==), LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal}", :wider),   # Any, LinearAlgebra, special.jl:475
+    ("==", "Tuple{typeof(==), LinearAlgebra.Diagonal, LinearAlgebra.Tridiagonal}", :wider),   # Any, LinearAlgebra, special.jl:477
+    ("==", "Tuple{typeof(==), LinearAlgebra.Eigen, LinearAlgebra.Eigen}", :wider),   # Any, LinearAlgebra, eigen.jl:683
+    ("==", "Tuple{typeof(==), LinearAlgebra.GeneralizedEigen, LinearAlgebra.GeneralizedEigen}", :wider),   # Any, LinearAlgebra, eigen.jl:683
+    ("==", "Tuple{typeof(==), LinearAlgebra.SymTridiagonal, LinearAlgebra.Bidiagonal}", :wider),   # Any, LinearAlgebra, special.jl:490
+    ("==", "Tuple{typeof(==), LinearAlgebra.SymTridiagonal, LinearAlgebra.SymTridiagonal}", :wider),   # Any, LinearAlgebra, tridiag.jl:251
+    ("==", "Tuple{typeof(==), LinearAlgebra.SymTridiagonal{var\"#s\", V} where {var\"#s\"<:Number, V<:AbstractVector{var\"#s\"}}, LinearAlgebra.SymTridiagonal{var\"#s\", V} where {var\"#s\"<:Number, V<:AbstractVector{var\"#s\"}}}", :wider),   # Any, LinearAlgebra, tridiag.jl:249
+    ("==", "Tuple{typeof(==), LinearAlgebra.Transpose{<:Any, <:Union{LinearAlgebra.Adjoint{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, LinearAlgebra.Transpose{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, SparseArrays.AbstractSparseMatrixCSC}}, Union{LinearAlgebra.Adjoint{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, LinearAlgebra.Transpose{<:Any, <:SparseArrays.AbstractSparseMatrixCSC}, SparseArrays.AbstractSparseMatrixCSC}}", :wider),   # Any, SparseArrays, sparsematrix.jl:2386
+    ("==", "Tuple{typeof(==), LinearAlgebra.Tridiagonal, LinearAlgebra.Bidiagonal}", :wider),   # Any, LinearAlgebra, special.jl:487
+    ("==", "Tuple{typeof(==), LinearAlgebra.Tridiagonal, LinearAlgebra.Diagonal}", :wider),   # Any, LinearAlgebra, special.jl:478
+    ("==", "Tuple{typeof(==), LinearAlgebra.Tridiagonal, LinearAlgebra.Tridiagonal}", :wider),   # Any, LinearAlgebra, tridiag.jl:930
+    ("==", "Tuple{typeof(==), LinearAlgebra.UniformScaling, AbstractMatrix}", :wider),   # Any, LinearAlgebra, uniformscaling.jl:346
+    ("==", "Tuple{typeof(==), LinearAlgebra.UniformScaling, LinearAlgebra.UniformScaling}", :wider),   # Any, LinearAlgebra, uniformscaling.jl:343
+    ("==", "Tuple{typeof(==), Number, Number}", :wider),   # Any, Base, promotion.jl:502
+    ("==", "Tuple{typeof(==), OrdinalRange, OrdinalRange}", :wider),   # Any, Base, range.jl:1136
+    ("==", "Tuple{typeof(==), P, P} where P<:Dates.Period", :wider),   # Any, Dates, periods.jl:70
+    ("==", "Tuple{typeof(==), Pair, Pair}", :wider),   # Any, Base, pair.jl:46
+    ("==", "Tuple{typeof(==), Rational, AbstractFloat}", :wider),   # Any, Base, rational.jl:452
+    ("==", "Tuple{typeof(==), Rational, Complex}", :wider),   # Any, Base, rational.jl:507
+    ("==", "Tuple{typeof(==), Rational, Integer}", :wider),   # Any, Base, rational.jl:437
+    ("==", "Tuple{typeof(==), Rational, Rational}", :wider),   # Any, Base, rational.jl:430
+    ("==", "Tuple{typeof(==), Real, Complex}", :wider),   # Any, Base, complex.jl:244
+    ("==", "Tuple{typeof(==), Some, Some}", :wider),   # Any, Base, some.jl:169
+    ("==", "Tuple{typeof(==), SparseArrays.ReadOnly, AbstractVector}", :wider),   # Any, SparseArrays, readonly.jl:38
+    ("==", "Tuple{typeof(==), SparseArrays.ReadOnly, SparseArrays.ReadOnly}", :wider),   # Any, SparseArrays, readonly.jl:40
+    ("==", "Tuple{typeof(==), SparseArrays.ReadOnly{T, 1, <:AbstractVector{T}}, SparseArrays.ReadOnly{S, 1, <:AbstractVector{S}}} where {T, S}", :wider),   # Any, SparseArrays, readonly.jl:42
+    ("==", "Tuple{typeof(==), SubString{<:Base.AnnotatedString}, AbstractString}", :wider),   # Any, Base, annotated.jl:215
+    ("==", "Tuple{typeof(==), SubString{<:Base.AnnotatedString}, Base.AnnotatedString}", :wider),   # Any, Base, annotated.jl:212
+    ("==", "Tuple{typeof(==), SubString{<:Base.AnnotatedString}, SubString{<:Base.AnnotatedString}}", :wider),   # Union{Missing, Bool}, Base, annotated.jl:206
+    ("==", "Tuple{typeof(==), T, T} where T<:AbstractRange", :wider),   # Any, Base, range.jl:1130
+    ("==", "Tuple{typeof(==), T, T} where T<:Dates.TimeType", :wider),   # Any, Dates, types.jl:474
+    ("==", "Tuple{typeof(==), T, T} where T<:Union{HTML, Text}", :wider),   # Any, Base.Docs, utils.jl:95
+    ("==", "Tuple{typeof(==), T, T} where T<:Union{LinRange, StepRangeLen}", :wider),   # Any, Base, range.jl:1147
+    ("==", "Tuple{typeof(==), Union{Int128, Int16, Int32, Int64, Int8}, Union{UInt128, UInt16, UInt32, UInt64, UInt8}}", :wider),   # Any, Base, int.jl:563
+    ("==", "Tuple{typeof(==), Union{Pkg.BinaryPlatformsCompat.FreeBSD, Pkg.BinaryPlatformsCompat.Linux, Pkg.BinaryPlatformsCompat.MacOS, Pkg.BinaryPlatformsCompat.Windows}, Base.BinaryPlatforms.AbstractPlatform}", :wider),   # Any, Pkg.BinaryPlatformsCompat, BinaryPlatformsCompat.jl:98
+    ("==", "Tuple{typeof(==), Union{StepRange{T}, StepRangeLen{T, T}}, Union{StepRange{T}, StepRangeLen{T, T}}} where T", :wider),   # Any, Base, range.jl:1150
+    ("==", "Tuple{typeof(==), Union{UInt128, UInt16, UInt32, UInt64, UInt8}, Union{Int128, Int16, Int32, Int64, Int8}}", :wider),   # Any, Base, int.jl:564
+    ("==", "Tuple{typeof(==), WeakRef, Any}", :wider),   # Any, Base, gcutils.jl:35
+    ("==", "Tuple{typeof(==), WeakRef, WeakRef}", :wider),   # Any, Base, gcutils.jl:34
+    # eltype: 31
+    ("eltype", "Tuple{typeof(eltype), Any}", :wider),   # Any, Base, abstractarray.jl:245
+    ("eltype", "Tuple{typeof(eltype), Base.ScopedValues.AbstractScopedValue{T}} where T", :wider),   # Any, Base.ScopedValues, scopedvalues.jl:101
+    ("eltype", "Tuple{typeof(eltype), Type{<:AbstractArray{E}}} where E", :wider),   # Any, Base, abstractarray.jl:246
+    ("eltype", "Tuple{typeof(eltype), Type{<:AbstractSet{T}}} where T", :wider),   # Any, Base, abstractset.jl:3
+    ("eltype", "Tuple{typeof(eltype), Type{<:Base.IntrusiveLinkedList{Base.LinkedListItem{T}}}} where T", :wider),   # Any, Base, linked_list.jl:135
+    ("eltype", "Tuple{typeof(eltype), Type{<:Base.IntrusiveLinkedList{T}}} where T", :wider),   # Any, Base, linked_list.jl:13
+    ("eltype", "Tuple{typeof(eltype), Type{<:Base.Iterators.Count{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:739
+    ("eltype", "Tuple{typeof(eltype), Type{<:Base.Iterators.Rest{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:704
+    ("eltype", "Tuple{typeof(eltype), Type{<:Base.Iterators.Stateful{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1588
+    ("eltype", "Tuple{typeof(eltype), Type{<:LinearAlgebra.AbstractQ{T}}} where T", :wider),   # Any, LinearAlgebra, abstractq.jl:10
+    ("eltype", "Tuple{typeof(eltype), Type{<:LinearAlgebra.Factorization{T}}} where T", :wider),   # Any, LinearAlgebra, factorization.jl:40
+    ("eltype", "Tuple{typeof(eltype), Type{<:Ref{T}}} where T", :wider),   # Any, Base, refpointer.jl:97
+    ("eltype", "Tuple{typeof(eltype), Type{<:Tuple}}", :wider),   # Any, Base, tuple.jl:277
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Cycle{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1030
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.DropWhile{I, P}}} where {I, P}", :wider),   # Any, Base.Iterators, iterators.jl:958
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Drop{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:844
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Filter{F, I}}} where {F, I}", :wider),   # Any, Base.Iterators, iterators.jl:563
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Flatten{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1262
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.IterableStatePairs{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1668
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Repeated{O}}} where O", :wider),   # Any, Base.Iterators, iterators.jl:1082
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Reverse{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:122
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.TakeWhile{I, P}} where P} where I", :wider),   # Any, Base.Iterators, iterators.jl:907
+    ("eltype", "Tuple{typeof(eltype), Type{Base.Iterators.Take{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:787
+    ("eltype", "Tuple{typeof(eltype), Type{Base.ReadEachIterator{T}}} where T", :wider),   # Any, Base, io.jl:1408
+    ("eltype", "Tuple{typeof(eltype), Type{Base.SkipMissing{T}}} where T", :wider),   # Any, Base, missing.jl:236
+    ("eltype", "Tuple{typeof(eltype), Type{Base.TwicePrecision{T}}} where T", :wider),   # Any, Base, twiceprecision.jl:258
+    ("eltype", "Tuple{typeof(eltype), Type{Base.ValueIterator{D}}} where D", :wider),   # Any, Base, abstractdict.jl:63
+    ("eltype", "Tuple{typeof(eltype), Type{Channel{T}}} where T", :wider),   # Any, Base, channels.jl:684
+    ("eltype", "Tuple{typeof(eltype), Type{Distributed.RemoteChannel{T}}} where T", :wider),   # Any, Distributed, remotecall.jl:137
+    ("eltype", "Tuple{typeof(eltype), Type{LinearAlgebra.UniformScaling{T}}} where T", :wider),   # Any, LinearAlgebra, uniformscaling.jl:86
+    ("eltype", "Tuple{typeof(eltype), Type{T}} where T<:NamedTuple", :wider),   # Any, Base, namedtuple.jl:231
+    # hash: 26
+    ("hash", "Tuple{typeof(hash), AbstractDict, UInt64}", :wider),   # Any, Base, abstractdict.jl:539
+    ("hash", "Tuple{typeof(hash), AbstractSet, UInt64}", :wider),   # Any, Base, set.jl:671
+    ("hash", "Tuple{typeof(hash), Any}", :wider),   # Any, Base, hashing.jl:40
+    ("hash", "Tuple{typeof(hash), Base.JuliaSyntax.GreenNode, UInt64}", :wider),   # Any, Base.JuliaSyntax, green_node.jl:61
+    ("hash", "Tuple{typeof(hash), Base.JuliaSyntax.TreeNode, UInt64}", :wider),   # Any, Base.JuliaSyntax, syntax_tree.jl:21
+    ("hash", "Tuple{typeof(hash), Base.Unicode.GraphemeIterator, UInt64}", :wider),   # Any, Base.Unicode, unicode.jl:857
+    ("hash", "Tuple{typeof(hash), Complex, UInt64}", :wider),   # Any, Base, complex.jl:255
+    ("hash", "Tuple{typeof(hash), Core.CodeInfo, UInt64}", :wider),   # Any, Base, hashing.jl:266
+    ("hash", "Tuple{typeof(hash), Core.DebugInfo, UInt64}", :wider),   # Any, Base, hashing.jl:274
+    ("hash", "Tuple{typeof(hash), Dates.CompoundPeriod, UInt64}", :wider),   # Any, Dates, periods.jl:431
+    ("hash", "Tuple{typeof(hash), Distributed.AbstractRemoteRef, UInt64}", :wider),   # Any, Distributed, remotecall.jl:139
+    ("hash", "Tuple{typeof(hash), Enum, UInt64}", :wider),   # Any, Base.Enums, Enums.jl:34
+    ("hash", "Tuple{typeof(hash), NamedTuple, UInt64}", :wider),   # Any, Base, namedtuple.jl:250
+    ("hash", "Tuple{typeof(hash), Pair, UInt64}", :wider),   # Any, Base, pair.jl:44
+    ("hash", "Tuple{typeof(hash), Pkg.Types.GitRepo, UInt64}", :wider),   # Any, Pkg.Types, Types.jl:88
+    ("hash", "Tuple{typeof(hash), Pkg.Types.Manifest, UInt64}", :wider),   # Any, Pkg.Types, Types.jl:342
+    ("hash", "Tuple{typeof(hash), Pkg.Types.PackageEntry, UInt64}", :wider),   # Any, Pkg.Types, Types.jl:311
+    ("hash", "Tuple{typeof(hash), Pkg.Types.PackageSpec, UInt64}", :wider),   # Any, Pkg.Types, Types.jl:130
+    ("hash", "Tuple{typeof(hash), Pkg.Types.Project, UInt64}", :wider),   # Any, Pkg.Types, Types.jl:278
+    ("hash", "Tuple{typeof(hash), QuoteNode, UInt64}", :wider),   # Any, Base, hashing.jl:251
+    ("hash", "Tuple{typeof(hash), Random.MersenneTwister, UInt64}", :wider),   # Any, Random, MersenneTwister.jl:104
+    ("hash", "Tuple{typeof(hash), Real, UInt64}", :wider),   # Any, Base, hashing.jl:200
+    ("hash", "Tuple{typeof(hash), Some, UInt64}", :wider),   # Any, Base, some.jl:172
+    ("hash", "Tuple{typeof(hash), Tuple, UInt64}", :wider),   # Any, Base, tuple.jl:579
+    ("hash", "Tuple{typeof(hash), Tuple{Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Vararg{Any, N}} where N, UInt64}", :wider),   # Any, Base, tuple.jl:580
+    ("hash", "Tuple{typeof(hash), WeakRef, UInt64}", :wider),   # Any, Base, hashing.jl:41
+    # isless: 25
+    ("isless", "Tuple{typeof(isless), AbstractArray{<:Any, 0}, AbstractArray{<:Any, 0}}", :wider),   # Any, Base, abstractarray.jl:3042
+    ("isless", "Tuple{typeof(isless), AbstractFloat, AbstractFloat}", :wider),   # Any, Base, operators.jl:222
+    ("isless", "Tuple{typeof(isless), AbstractFloat, Real}", :wider),   # Any, Base, operators.jl:224
+    ("isless", "Tuple{typeof(isless), AbstractString, AbstractString}", :wider),   # Any, Base, basic.jl:355
+    ("isless", "Tuple{typeof(isless), AbstractVector, AbstractVector}", :wider),   # Any, Base, abstractarray.jl:3052
+    ("isless", "Tuple{typeof(isless), Base.CoreLogging.LogLevel, Integer}", :wider),   # Any, Base.CoreLogging, logging.jl:136
+    ("isless", "Tuple{typeof(isless), Base.Unicode.GraphemeIterator, Base.Unicode.GraphemeIterator}", :wider),   # Any, Base.Unicode, unicode.jl:858
+    ("isless", "Tuple{typeof(isless), CartesianIndex{N}, CartesianIndex{N}} where N", :wider),   # Any, Base.IteratorsMD, multidimensional.jl:145
+    ("isless", "Tuple{typeof(isless), Dates.Period, Dates.Period}", :wider),   # Any, Dates, periods.jl:97
+    ("isless", "Tuple{typeof(isless), Dates.TimeType, Dates.TimeType}", :wider),   # Any, Dates, types.jl:473
+    ("isless", "Tuple{typeof(isless), GenericOrder, GenericOrder}", :wider),   # Any, Test, Test.jl:2500
+    ("isless", "Tuple{typeof(isless), Integer, Base.CoreLogging.LogLevel}", :wider),   # Any, Base.CoreLogging, logging.jl:137
+    ("isless", "Tuple{typeof(isless), LibGit2.AbstractGitHash, LibGit2.AbstractGitHash}", :wider),   # Any, LibGit2, oid.jl:207
+    ("isless", "Tuple{typeof(isless), NamedTuple{n}, NamedTuple{n}} where n", :wider),   # Any, Base, namedtuple.jl:253
+    ("isless", "Tuple{typeof(isless), P, P} where P<:Dates.Period", :wider),   # Any, Dates, periods.jl:71
+    ("isless", "Tuple{typeof(isless), Pair, Pair}", :wider),   # Any, Base, pair.jl:49
+    ("isless", "Tuple{typeof(isless), Real, AbstractFloat}", :wider),   # Any, Base, operators.jl:223
+    ("isless", "Tuple{typeof(isless), Real, Real}", :wider),   # Any, Base, operators.jl:487
+    ("isless", "Tuple{typeof(isless), T, T} where T<:Dates.TimeType", :wider),   # Any, Dates, types.jl:472
+    ("isless", "Tuple{typeof(isless), T, T} where T<:Enum", :wider),   # Any, Base.Enums, Enums.jl:35
+    ("isless", "Tuple{typeof(isless), T, T} where T<:Sockets.IPAddr", :wider),   # Any, Sockets, IPAddr.jl:10
+    ("isless", "Tuple{typeof(isless), T, T} where T<:Union{Float16, Float32, Float64}", :wider),   # Any, Base, float.jl:635
+    ("isless", "Tuple{typeof(isless), Tuple, Tuple}", :wider),   # Any, Base, tuple.jl:624
+    ("isless", "Tuple{typeof(isless), Tuple{Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Vararg{Any, N}} where N, Tuple{Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Vararg{Any, N}} where N}", :wider),   # Any, Base, tuple.jl:628
+    ("isless", "Tuple{typeof(isless), Tuple{Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}, Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}}, Tuple{Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}, Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}}}", :wider),   # Any, Base, operators.jl:230
+    # ndims: 4
+    ("ndims", "Tuple{typeof(ndims), Base.Broadcast.Broadcasted}", :wider),   # Any, Base.Broadcast, broadcast.jl:271
+    ("ndims", "Tuple{typeof(ndims), Base.Generator}", :wider),   # Any, Base, generator.jl:54
+    ("ndims", "Tuple{typeof(ndims), Type{<:Base.Broadcast.Broadcasted{<:Any, <:NTuple{N, Any}}}} where N", :wider),   # Any, Base.Broadcast, broadcast.jl:272
+    ("ndims", "Tuple{typeof(ndims), Type{<:Base.Broadcast.Broadcasted{<:Base.Broadcast.AbstractArrayStyle{N}, Nothing}}} where N", :wider),   # Any, Base.Broadcast, broadcast.jl:274
+    # print: 4
+    ("print", "Tuple{typeof(print), IO, Function}", :wider),   # Any, Base, show.jl:581
+    ("print", "Tuple{typeof(print), IO, MIME{mime}} where mime", :wider),   # Any, Base.Multimedia, multimedia.jl:51
+    ("print", "Tuple{typeof(print), IO, Text{<:Function}}", :wider),   # Any, Base.Docs, utils.jl:92
+    ("print", "Tuple{typeof(print), IO, Text}", :wider),   # Any, Base.Docs, utils.jl:91
+    # println: 1
+    ("println", "Tuple{typeof(println), IO, Vararg{Any}}", :wider),   # Any, Base, io.jl:77
+    # show: 44
+    ("show", "Tuple{typeof(show), IO, AbstractArray}", :wider),   # Any, Base, arrayshow.jl:491
+    ("show", "Tuple{typeof(show), IO, Base.AndCmds}", :wider),   # Any, Base, cmd.jl:181
+    ("show", "Tuple{typeof(show), IO, Base.Compiler.Timings.InferenceFrameInfo}", :wider),   # Any, Base.Compiler.IRShow, show.jl:1149
+    ("show", "Tuple{typeof(show), IO, ComposedFunction{typeof(!)}}", :wider),   # Any, Base, operators.jl:1129
+    ("show", "Tuple{typeof(show), IO, ComposedFunction}", :wider),   # Any, Base, operators.jl:1122
+    ("show", "Tuple{typeof(show), IO, Function}", :wider),   # Any, Base, show.jl:580
+    ("show", "Tuple{typeof(show), IO, Irrational{sym}} where sym", :wider),   # Any, Base, irrationals.jl:34
+    ("show", "Tuple{typeof(show), IO, LinearAlgebra.AdjointFactorization}", :wider),   # Any, LinearAlgebra, factorization.jl:119
+    ("show", "Tuple{typeof(show), IO, LinearAlgebra.TransposeFactorization}", :wider),   # Any, LinearAlgebra, factorization.jl:123
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/html\")}, HTML{<:Function}}", :wider),   # Any, Base.Docs, utils.jl:42
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/html\")}, HTML}", :wider),   # Any, Base.Docs, utils.jl:41
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/markdown\")}, Markdown.MD}", :wider),   # Any, Markdown, plain.jl:140
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, AbstractArray}", :wider),   # Any, Base, arrayshow.jl:370
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, AbstractRange}", :wider),   # Any, Base, show.jl:16
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, AbstractSet{T}} where T", :wider),   # Any, Base, show.jl:237
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Any}", :wider),   # Any, Base.Multimedia, multimedia.jl:47
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, ComposedFunction}", :wider),   # Any, Base, show.jl:71
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Core.BindingPartition}", :wider),   # Any, Base, show.jl:3375
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Enum}", :wider),   # Any, Base.Enums, Enums.jl:60
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Function}", :wider),   # Any, Base, show.jl:51
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Irrational{sym}} where sym", :wider),   # Any, Base, irrationals.jl:36
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.AdjointFactorization}", :wider),   # Any, LinearAlgebra, factorization.jl:127
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.BunchKaufman}", :wider),   # Any, LinearAlgebra, bunchkaufman.jl:353
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.CholeskyPivoted}", :wider),   # Any, LinearAlgebra, cholesky.jl:730
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.GeneralizedSVD{var\"#s\", var\"#s\", Tr} where {var\"#s\", var\"#s\"<:AbstractArray, Tr}}", :wider),   # Any, LinearAlgebra, svd.jl:574
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.GeneralizedSchur}", :wider),   # Any, LinearAlgebra, schur.jl:423
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.Hessenberg}", :wider),   # Any, LinearAlgebra, hessenberg.jl:591
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.LU}", :wider),   # Any, LinearAlgebra, lu.jl:488
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.SVD{<:Any, <:Any, <:AbstractArray, <:AbstractVector}}", :wider),   # Any, LinearAlgebra, svd.jl:334
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.Schur}", :wider),   # Any, LinearAlgebra, schur.jl:208
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, LinearAlgebra.TransposeFactorization}", :wider),   # Any, LinearAlgebra, factorization.jl:131
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, SharedArrays.SharedArray}", :wider),   # Any, SharedArrays, SharedArrays.jl:497
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, SparseArrays.SPQR.QRSparse}", :wider),   # Any, SparseArrays.SPQR, spqr.jl:388
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, SparseArrays.UMFPACK.UmfpackLU}", :wider),   # Any, SparseArrays.UMFPACK, umfpack.jl:497
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Union{LinearAlgebra.Eigen, LinearAlgebra.GeneralizedEigen}}", :wider),   # Any, LinearAlgebra, eigen.jl:669
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/plain\")}, Union{LinearAlgebra.QR, LinearAlgebra.QRCompactWY, LinearAlgebra.QRPivoted}}", :wider),   # Any, LinearAlgebra, qr.jl:459
+    ("show", "Tuple{typeof(show), IO, MIME{Symbol(\"text/rst\")}, Markdown.MD}", :wider),   # Any, Markdown, rst.jl:151
+    ("show", "Tuple{typeof(show), IO, Markdown.MD}", :wider),   # Any, Markdown, plain.jl:139
+    ("show", "Tuple{typeof(show), IO, REPL.LineEdit.Prompt}", :wider),   # Any, REPL.LineEdit, LineEdit.jl:105
+    ("show", "Tuple{typeof(show), IO, Rational}", :wider),   # Any, Base, rational.jl:113
+    ("show", "Tuple{typeof(show), IO, SharedArrays.SharedArray}", :wider),   # Any, SharedArrays, SharedArrays.jl:489
+    ("show", "Tuple{typeof(show), IO, Some}", :wider),   # Any, Base, some.jl:39
+    ("show", "Tuple{typeof(show), IO, Text}", :wider),   # Any, Base.Docs, utils.jl:93
+    ("show", "Tuple{typeof(show), IO, UnitRange}", :wider),   # Any, Base, range.jl:1115
+    # showerror: 6
+    ("showerror", "Tuple{typeof(showerror), IO, Any}", :wider),   # Any, Base, errorshow.jl:30
+    ("showerror", "Tuple{typeof(showerror), IO, Base.Meta.ParseError}", :wider),   # Any, Base, errorshow.jl:38
+    ("showerror", "Tuple{typeof(showerror), IO, CapturedException}", :wider),   # Any, Base, task.jl:24
+    ("showerror", "Tuple{typeof(showerror), IO, Distributed.RemoteException}", :wider),   # Any, Distributed, process_messages.jl:62
+    ("showerror", "Tuple{typeof(showerror), IO, ErrorException}", :wider),   # Any, Base, errorshow.jl:221
+    ("showerror", "Tuple{typeof(showerror), IO, Pkg.Resolve.ResolverError}", :wider),   # Any, Pkg.Resolve, Resolve.jl:50
+    # |: 1
+    ("|", "Tuple{typeof(|), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
+])

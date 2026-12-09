@@ -1,0 +1,29 @@
+# FT-6 controls ft6a 2026-12-09T19:06:17+01:00 load 39.04 40.14 39.97 | julia 56c4fe7cf9 tw 46c7976
+8172 methods; 2673 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/logs/plain-ft6a.txt
+8607 methods; 2808 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/logs/plain-ft6a-lib.txt
+(a) base0 vs ft6a: 8170 signatures in both, 1 with another result; 0 only in the first, 2 only in the second
+   Tuple{typeof(isapprox), Any} ['Base.var"#733#734"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}'] ['Base.var"#734#735"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}']
+(a) base0 vs ft6a, with the library: 8575 signatures in both, 1 with another result; 8 only in the first, 32 only in the second
+   Tuple{typeof(isapprox), Any} ['Base.var"#733#734"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}'] ['Base.var"#734#735"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}']
+(a) ft6a vs ft6a with the library: 8172 signatures in both, 0 with another result; 0 only in the first, 435 only in the second
+(b) w134/plain.jl late:
+using CSV, DataFrames 603.76 ms
+first work 2877.72 ms, compile 2872.94 ms
+repeated: median 0.16 ms, least 0.16 ms
+using TraitWorld (late) 1841.55 ms
+ended by the library's load: 373 of 121210 | Base 204, DataFrames 118, CSV 41, Printf 4, Main 3, PooledArrays 3
+  Tuple{Type{DataFrames.DataFrameJoiner}, DataFrame, DataFrame, Symbol, Symbol, Symbol}
+  Tuple{Type{CSV.File}, String}
+  Tuple{typeof(Base._checkaxs), Tuple{Base.OneTo{Int64}}, Tuple{Base.OneTo}}
+  Tuple{typeof(DataFrames._noon_compose_helper!), Vector{AbstractVector}, typeof(similar), Integer, AbstractVector, Int64, Vector{Int64}, Int64, UnitRange{Int64}, Int64}
+  Tuple{typeof(DataFrames._noon_compose_helper!), Vector{AbstractVector}, typeof(similar), Int64, AbstractVector, Int64, Vector{Int64}, Int64, UnitRange{Int64}, Int64}
+  Tuple{typeof(DataFrames._noon_compose_helper!), Vector{AbstractVector}, typeof(similar), Integer, AbstractVector, Int64, Vector{Int64}, Int64, Vector{Int64}, Int64}
+  Tuple{typeof(DataFrames._noon_compose_helper!), Vector{AbstractVector}, typeof(similar), Int64, AbstractVector, Int64, Vector{Int64}, Int64, Vector{Int64}, Int64}
+  Tuple{typeof(sort), DataFrame, Symbol}
+  Tuple{typeof(sort), DataFrame, String}
+  Tuple{typeof(Base._collect), Vector{AbstractDataFrame}, Base.Generator{Vector{AbstractDataFrame}, typeof(names)}, Base.EltypeUnknown, Base.HasShape{1}}
+  Tuple{typeof(Base._collect), UnitRange{Int64}, DataFrames.DataFrameColumns{SubDataFrame{DataFrame, DataFrames.SubIndex{DataFrames.Index, Vector{Int64}, Vector{Int64}}, Vector{Int64}}}, Base.HasEltype, Base.HasShape{1}}
+  Tuple{typeof(Base._collect), Type, Base.Generator{I, typeof(identity)} where I<:(Base.Iterators.Filter{F, I} where {F<:(Base.var"#vectorfilter##0#vectorfilter##1"{Base.var"#_unique_filter!##0#_unique_filter!##1"{typeof(in), typeof(pop!), Set{T}}} where T), I<:(Base.Iterators.Filter{F, Vector{Symbol}} where F<:(Base.Fix2{typeof(in), <:AbstractRange{T}} where T))}), Base.SizeUnknown}
+work after the library's load 893.39 ms, compile 892.25 ms
+repeated after: median 0.16 ms, least 0.16 ms
+# end 2026-12-09T19:09:13+01:00 load 39.34 39.97 39.96

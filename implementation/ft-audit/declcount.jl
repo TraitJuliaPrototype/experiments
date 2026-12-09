@@ -5,6 +5,7 @@
 #     julia --project=<env> declcount.jl <label> [packages to load…]
 # <label>: the output's name, logs/decl-<label>.txt and .tsv. Loads every standard library it can, then the packages.
 const HERE = @__DIR__
+const OUT = get(ENV, "FT_DECL_OUT", joinpath(HERE, "logs"))   # FT-6 writes its counts into its own directory
 using TraitWorld
 const TW = TraitWorld
 label = ARGS[1]
@@ -51,6 +52,28 @@ const DECLS = Any[
     ("iterate(x, s)::Union{Nothing, Tuple{Any, Any}}", iterate, Tuple{typeof(iterate), Any, Any},        Union{Nothing, Tuple{Any, Any}}),
 ]
 
+# FT-6 (W-192): `FT_DECLARED=1` counts the methods against the signatures Base declares (`base/declared.jl`), read from
+# the functions' TypeNames, in place of the proposals above; a variable of the result is read where the method meets
+# the entry (`declared_result_at`). Each function's methods that lie in none of its entries are counted apart.
+const FROM_BASE = get(ENV, "FT_DECLARED", "0") == "1"
+const BASE_DECLARED = Any[]
+if FROM_BASE
+    empty!(DECLS)
+    seen = IdDict{Any,Nothing}()
+    for name in sort!(collect(names(Base; all = true)))
+        isdefinedglobal(Base, name) || continue
+        f = getglobal(Base, name)
+        (f isa Function && !haskey(seen, f)) || continue
+        ds = ccall(:jl_declared_signatures, Any, (Any,), f)
+        ds isa Core.SimpleVector || continue
+        seen[f] = nothing
+        push!(BASE_DECLARED, (f, ds))
+        for e in ds
+            push!(DECLS, (sprint(Base.show_declared_signature, nameof(f), e[1], e[2]), f, e[1], e[2]))
+        end
+    end
+end
+
 const STDLIB_DIR = realpath(Sys.STDLIB)
 function owner_group(m::Method)
     r = Base.moduleroot(m.module)
@@ -83,7 +106,8 @@ for (name, f, esig, R) in DECLS
         s === Union{} && continue
         n += 1
         rt = TW._infer_new_method(m, s, world)
-        kind = rt === Union{} ? :throws : rt <: R ? :within : typeintersect(rt, R) === Union{} ? :disjoint : :wider
+        Rs = Base.has_free_typevars(R) ? Core.Compiler.declared_result_at(esig, R, s) : R
+        kind = rt === Union{} ? :throws : rt <: Rs ? :within : typeintersect(rt, Rs) === Union{} ? :disjoint : :wider
         g = owner_group(m)
         c = get!(() -> zeros(Int, 5), counts, g)
         idx = kind === :within ? 1 : kind === :wider ? 2 : kind === :disjoint ? 3 : 4
@@ -115,14 +139,35 @@ for (name, f, esig, R) in DECLS
         end
     end
 end
-open(joinpath(HERE, "logs", "decl-$label.tsv"), "w") do io
+# the methods of a declared function of Base's in none of its entries: a form of call Base does not declare (rule 5)
+if FROM_BASE
+    println(summary, "== methods in no declared signature of their function (by owner group)")
+    for (f, ds) in BASE_DECLARED
+        c = Dict{String,Int}()
+        exs = String[]
+        for m in methods(f)
+            m = m::Method
+            any(e -> typeintersect(m.sig, (e::Core.SimpleVector)[1]) !== Union{}, ds) && continue
+            g = owner_group(m)
+            c[g] = get(c, g, 0) + 1
+            g == "Base" && length(exs) < 6 && push!(exs, first(replace(sprint(show, m), r" @ .*$" => ""), 100))
+            push!(rows, ("(none) " * string(nameof(f)), ownername(m), g, :outside, false, "", replace(sprint(show, m), r"\s+" => " ")))
+        end
+        isempty(c) && continue
+        println(summary, "   ", rpad(string(nameof(f)), 12), join(["$k $v" for (k, v) in sort!(collect(c))], ", "))
+        for e in exs
+            println(summary, "     Base: ", e)
+        end
+    end
+end
+open(joinpath(OUT, "decl-$label.tsv"), "w") do io
     println(io, "declaration\towner\tgroup\tverdict\twithin_signature\tresult\tmethod")
     for r in rows
         println(io, join(r, "\t"))
     end
 end
 txt = String(take!(summary))
-open(joinpath(HERE, "logs", "decl-$label.txt"), "w") do io
+open(joinpath(OUT, "decl-$label.txt"), "w") do io
     println(io, "julia ", Base.GIT_VERSION_INFO.commit_short, "; TraitWorld ", readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`),
             "; standard libraries ", length(stdlibs), "; packages ", join(pkgs, ", "), "; ", Libc.strftime("%Y-%m-%d %H:%M", time()),
             "; node ", gethostname(), "; ", round(time() - t0; digits = 0), " s")

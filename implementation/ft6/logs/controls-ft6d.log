@@ -1,0 +1,29 @@
+# FT-6 controls ft6d 2026-12-09T19:47:48+01:00 load 21.94 23.69 20.71 | julia c3d27e8592 tw b9886ad
+8172 methods; 2673 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/logs/plain-ft6d.txt
+8607 methods; 2808 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6/logs/plain-ft6d-lib.txt
+(a) base0 vs ft6d: 8170 signatures in both, 1 with another result; 0 only in the first, 2 only in the second
+   Tuple{typeof(isapprox), Any} ['Base.var"#733#734"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}'] ['Base.var"#734#735"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}']
+(a) base0 vs ft6d, with the library: 8575 signatures in both, 1 with another result; 8 only in the first, 32 only in the second
+   Tuple{typeof(isapprox), Any} ['Base.var"#733#734"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}'] ['Base.var"#734#735"{Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}}']
+(a) ft6d vs ft6d with the library: 8172 signatures in both, 0 with another result; 0 only in the first, 435 only in the second
+(b) w134/plain.jl late:
+using CSV, DataFrames 616.98 ms
+first work 2929.32 ms, compile 2925.31 ms
+repeated: median 0.16 ms, least 0.16 ms
+using TraitWorld (late) 1868.07 ms
+ended by the library's load: 375 of 121316 | Base 206, DataFrames 118, CSV 41, Printf 4, Main 3, PooledArrays 3
+  Tuple{Type{CSV.File}, String}
+  Tuple{Type{DataFrames.DataFrameJoiner}, DataFrame, DataFrame, Symbol, Symbol, Symbol}
+  Tuple{typeof(Base._checkaxs), Tuple{Base.OneTo{Int64}}, Tuple{Base.OneTo}}
+  Tuple{typeof(sort), DataFrame, Symbol}
+  Tuple{typeof(sort), DataFrame, String}
+  Tuple{typeof(Base._collect), Vector{AbstractDataFrame}, Base.Generator{Vector{AbstractDataFrame}, typeof(names)}, Base.EltypeUnknown, Base.HasShape{1}}
+  Tuple{typeof(Base._collect), UnitRange{Int64}, DataFrames.DataFrameColumns{SubDataFrame{DataFrame, DataFrames.SubIndex{DataFrames.Index, Vector{Int64}, Vector{Int64}}, Vector{Int64}}}, Base.HasEltype, Base.HasShape{1}}
+  Tuple{typeof(Base._collect), Type, Base.Generator{I, typeof(identity)} where I<:(Base.Iterators.Filter{F, I} where {F<:(Base.var"#vectorfilter##0#vectorfilter##1"{Base.var"#_unique_filter!##0#_unique_filter!##1"{typeof(in), typeof(pop!), Set{T}}} where T), I<:(Base.Iterators.Filter{F, Vector{Symbol}} where F<:(Base.Fix2{typeof(in), <:AbstractRange{T}} where T))}), Base.SizeUnknown}
+  Tuple{typeof(<), Any, Module}
+  Tuple{typeof(<), Any, Symbol}
+  Tuple{typeof(PooledArrays.fast_sortable), PooledArrays.PooledVector{T, R} where {T, R<:Integer}}
+  Tuple{typeof(DataFrames._manipulate), DataFrame, Vector{Any}, Bool, Bool}
+work after the library's load 904.5 ms, compile 903.28 ms
+repeated after: median 0.16 ms, least 0.16 ms
+# end 2026-12-09T19:50:30+01:00 load 23.49 24.40 21.52

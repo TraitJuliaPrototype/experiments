@@ -1,0 +1,78 @@
+# Gate (W-192 FT-6, the design's rules 21 and 22; traits §6.5, §10.4; compiler §6.8): Base's declared signatures
+# (`base/declared.jl`) hold for Julia's own methods. Base's methods are defined while no definition hook runs, so
+# rule 10 never checks them; this gate does. For each function of Base with declared signatures:
+# - the entries nest: where two overlap, the narrower one's result lies within the wider one's;
+# - each method of Base, Core and the standard libraries that a declared signature takes, inferred where both apply
+#   (the definition hook's reading, `TraitWorld._declared_verdicts`), is within the declared result, or only throws,
+#   or is listed below with its reason. A method that leaves the list, or a new one outside, fails the gate.
+# - the sets: `Bool <: BoolLike`, `Missing <: BoolLike`, `Int <: Equatable`, `String <: Equatable`; not
+#   `Missing <: Equatable`, nor `Vector{Int} <: Equatable`.
+# project: TraitWorld
+#     julia --project=<TraitWorld tree> n86_base_declared.jl
+using Test, TraitWorld
+const TW = TraitWorld
+for d in sort(readdir(Sys.STDLIB))
+    isfile(joinpath(Sys.STDLIB, d, "src", "$d.jl")) || continue
+    try
+        Core.eval(Main, :(import $(Symbol(d))))
+    catch
+    end
+end
+
+# The methods of Julia's own that a declaration does not hold for, each with its reason: (function, the method's
+# signature as `string(m.sig)`, the verdict). Wider: inferred at an abstract signature, right at every concrete one, or
+# a result Julia's own method gives (noted). Kept by `n86_base_declared.jl`; a declaration whose list holds a disjoint
+# method of Julia's waits for a decision (the plan's §5.4).
+const LISTED = include(joinpath(@__DIR__, "n86_base_declared.list"))
+
+root_of(m::Method) = (r = Base.moduleroot(m.module); r === Core || r === Base.Compiler ? Base : r)
+julias(m::Method) = (r = root_of(m); r === Base || startswith(string(m.file), Sys.STDLIB) ||
+                     occursin("/share/julia/stdlib/", string(m.file)) || pkgdir(r) === nothing ||
+                     startswith(something(pkgdir(r), ""), Sys.STDLIB))
+
+declared = Any[]
+for name in names(Base; all = true)
+    isdefinedglobal(Base, name) || continue
+    f = getglobal(Base, name)
+    f isa Function || continue
+    ds = ccall(:jl_declared_signatures, Any, (Any,), f)
+    ds isa Core.SimpleVector || continue
+    any(x -> x[1] === f, declared) || push!(declared, (f, ds))
+end
+
+@testset "Base's declared signatures" begin
+    @test length(declared) >= 15
+    @test Bool <: Base.BoolLike && Missing <: Base.BoolLike && Union{Bool, Missing} <: Base.BoolLike
+    @test Int <: Base.Equatable && String <: Base.Equatable && Symbol <: Base.Equatable && Char <: Base.Equatable
+    @test !(Missing <: Base.Equatable) && !(Vector{Int} <: Base.Equatable) && !(Any <: Base.Equatable)
+    # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
+    for (f, ds) in declared, e in ds
+        @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
+    end
+    faults = Any[]
+    seen = Set{Tuple{String,String,Symbol}}()
+    counts = Dict{Symbol,Int}()
+    for (f, ds) in declared, m in methods(f)
+        m = m::Method
+        julias(m) || continue
+        for v in TW._declared_verdicts(m, ds)
+            counts[v.kind] = get(counts, v.kind, 0) + 1
+            v.kind === :within && continue
+            v.kind === :wider && v.rt === Union{} && continue     # only throws
+            key = (string(nameof(f)), replace(string(m.sig), r"var\"#s\d+\"" => "var\"#s\""), v.kind)
+            push!(seen, key)
+            key in LISTED || push!(faults, (key, v.rt, string(m.module), string(m.file, ":", m.line)))
+        end
+    end
+    println("verdicts of Julia's methods: ", join(["$k $v" for (k, v) in sort!(collect(counts))], ", "))
+    for x in faults
+        println("NOT LISTED: ", x)
+    end
+    stale = setdiff(LISTED, seen)
+    for x in stale
+        println("LISTED, NO LONGER SO: ", x)
+    end
+    @test isempty(faults)
+    @test isempty(stale)
+end
+println("n86_base_declared: OK")
