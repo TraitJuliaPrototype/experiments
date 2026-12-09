@@ -1,0 +1,57 @@
+node csp14c02 load 27.29 21.84 18.64 julia-next 3d43eecdcc TraitWorld a12c531
+P1 check_definitions: String[]
+== P1 use1 at the box, no member | closed: true | session: false | refusals: 0 | result: Any
+== P1 use1 at the box, one member | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement +(   compilerbarrier(     :type::Symbol,     v::Any   )::Any,   1::Int64 )::Any
+== P1 use1 at the member | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement +(   compilerbarrier(:type::Symbol, v::Float64)::Any,   1::Int64 )::Any
+P2 check_definitions: String[]
+P2 box_signature(total2): Tuple{typeof(Main.P2.total2), Dynamic{Main.P2.Col2{Float64}}}
+== P2 total2 at Vector{Float64} | closed: true | session: true | refusals: 0 | result: Float64
+== P2 total2 at Vector{Any} | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement +(   :(φ (%35 => %13, %69 => %58))::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+== P2 total2 at Vector{Real} | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement +(   :(φ (%35 => %13, %69 => %58))::Any,   memoryrefget((…)::MemoryRef{Real}, :not_atomic::Symbol, false::Bool)::Real )::Any
+== P2 total2 at the box of Col2{Float64} | closed: true | session: true | refusals: 0 | result: Float64
+== P2 total2 at the box of Col2{Real} | closed: true | session: false | refusals: 0 | result: Any
+P3 check_definitions: String[]
+== P3 use3 at the box | closed: true | session: true | refusals: 0 | result: Float64
+== P3 use3 at M3 (describe3 at M3 returns a String) | closed: true | session: true | refusals: 0 | result: Union{}
+== P3 use3b at the box | closed: true | session: true | refusals: 0 | result: Float64
+== P3 use3b at N3 (describe3 at N3 returns a Vector{Any}) | closed: false | session: false | refusals: 5 | result: Any
+     REFUSAL unresolved call from statement (op::typeof(Base.add_sum))(   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+     REFUSAL unresolved call from statement (op::typeof(Base.add_sum))(   :(φ (%117 => %117, %142 => %141))::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+     REFUSAL unresolved call from statement (op::typeof(Base.add_sum))(   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+     REFUSAL unresolved call from statement (op::typeof(Base.add_sum))(   :(φ (%128 => %112, %173 => %170))::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+     REFUSAL unresolved call from statement (op::typeof(Base.add_sum))(   mapreduce_impl(f::typeof(identity), op::typeof(Base.add_sum), A::Vector{Any}, ifirst::Int64, (…)::Int64, blksize::Int64)::Any,   mapreduce_impl(f::typeof(identity), op::typeof(Base.add_sum), A::Vecto
+== P3 use3b at the wrapper of N3 | closed: true | session: true | refusals: 0 | result: Float64
+WARNING: method g5 at g5(P5B.Y5) is ambiguous for P5Prog.M5, a member of P5B.Y5, with the method at g5(P5A.X5); a method at g5(All{P5A.X5, P5B.Y5}) would resolve it
+== P5 use5 at the box of X5 | closed: true | session: true | refusals: 0 | result: Float64
+== P5 use5 at M5 (a member of X5 and Y5) | closed: true | session: true | refusals: 0 | result: Union{}
+== P5 use5 at the wrapper of M5 | closed: true | session: true | refusals: 0 | result: Union{}
+== P6 main with Fam6{Int} | closed: true | session: true | refusals: 0 | result: Float64
+== P6 main with Fam6{Any} | closed: false | session: false | refusals: 1 | result: Float64
+     REFUSAL unresolved call from statement Float64(   getfield(     f::Any,     :x::Symbol   )::Any )::Any
+== P6 main with Fam6{Real} | closed: false | session: false | refusals: 1 | result: Float64
+     REFUSAL unresolved call from statement Float64(   getfield(     f::Any,     :x::Symbol   )::Real )::Any
+== P4 loop at Vector{Float64} | closed: true | session: true | refusals: 0 | result: Float64
+== P4 loop at an element of Vector{Iterable{Float64}}, one member | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement _iterate_abstractarray(   xs::Vector{Float64},   getfield(     :(φ (%60 => %58, %100 => %96))::Tuple{Float64, Any},     2::Int64   )::Any )::Any
+== P4 loop at an element of Vector{Iterable{Float64}}, two members | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement _iterate_abstractarray(   xs::Vector{Float64},   getfield(     :(φ (%60 => %58, %100 => %96))::Tuple{Float64, Any},     2::Int64   )::Any )::Any
+== P4 loop at a box of Iterable{Float64} | closed: true | session: false | refusals: 0 | result: Any
+== P9 catch e; println(Core.stdout, e) | closed: false | session: false | refusals: 4 | result: Int64
+     REFUSAL unresolved call from statement sizeof(   x::Any )::Any
+     REFUSAL unresolved call from statement show(   (…)::IOContext{Core.CoreSTDOUT},   getfield(     x::Any,     :(φ (%149 => %146, %205 => %200))::Int64   )::Any )::Any
+     REFUSAL unresolved call from statement length(   :(φ (%17 => %16, %23 => %22))::Any )::Any
+     REFUSAL unresolved call from statement getindex(   :(φ (%17 => %16, %23 => %22))::Any,   i::Int64 )::Any
+== P9 fetch(@spawn …) + 1 | closed: false | session: false | refusals: 1 | result: Any
+     REFUSAL unresolved call from statement +(   getfield((…)::Task, :result::Symbol)::Any,   1::Int64 )::Any
+== P9 sprint(showerror, ArgumentError(…)) | closed: false | session: false | refusals: 5 | result: String
+     REFUSAL trim verification not yet implemented for builtin `Core.invoke_in_world` from statement invoke_in_world(   (…)::UInt64,   ansi_write::typeof(Base.AnnotatedDisplay.ansi_write),   write::typeof(write),   io::IOBuffer,   getfield(     xs::Tuple{String, AbstractSt
+     REFUSAL unresolved call from statement iterate(   s::AbstractString )::Any
+     REFUSAL unresolved call from statement print(   io::IOBuffer,   getfield(     :(φ (%4 => %1, %13 => %9))::Any,     1::Int64   )::Any )::Any
+     REFUSAL unresolved call from statement iterate(   s::AbstractString,   getfield(     :(φ (%4 => %1, %13 => %9))::Any,     2::Int64   )::Any )::Any
+     REFUSAL trim verification not yet implemented for builtin `Core.invoke_in_world` from statement invoke_in_world(   (…)::UInt64,   ansi_write::typeof(Base.AnnotatedDisplay.ansi_write),   f::typeof(write),   io::IOBuffer,   x::SubString{<:Base.AnnotatedString} )::Any
+done
+exit 0

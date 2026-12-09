@@ -1,0 +1,23 @@
+node csp14c01 load 43.57 36.20 34.53 julia-next 3d43eecdcc TraitWorld a12c531 TraitTables e1ec1f4
+== A the package's own column types (Float64, String) | closed: true | refusals: 0
+== B + a Vector{Any} column | closed: false | refusals: 18
+     REFUSAL unresolved call from statement hash(   data::Any,   HASH_SEED::UInt64 )::Any
+     REFUSAL unresolved call from statement isequal(   key::Any,   memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+== C + a Vector{Real} column | closed: false | refusals: 16
+     REFUSAL unresolved call from statement Float64(   memoryrefget((…)::MemoryRef{Real}, :not_atomic::Symbol, false::Bool)::Real )::Any
+     REFUSAL unresolved call from statement +(   :(φ (%16 => 0.0, %58 => %45))::Any,   Float64(     memoryrefget((…)::MemoryRef{Real}, :not_atomic::Symbol, false::Bool)::Real   )::Any )::Any
+== D + a Vector{Union{Missing, Float64}} column | closed: true | refusals: 0
+== E + a Vector{BigFloat} column | closed: true | refusals: 0
+== F + a Vector{ComplexF64} column | closed: true | refusals: 0
+== H + the program's own column type | closed: true | refusals: 0
+== I + a column of the program's own struct | closed: true | refusals: 0
+== J + a column of the program's own Real, no Float64 method | closed: true | refusals: 0
+== K + a column of vectors | closed: true | refusals: 0
+== L + a column of tuples, shown | closed: false | refusals: 2
+     REFUSAL unresolved call from statement string(   :(φ (%4 => %3, %27 => %24, %50 => %47, %73 => %70))::Any )::Any
+     REFUSAL unresolved call from statement String(   string(     :(φ (%4 => %3, %27 => %24, %50 => %47, %73 => %70))::Any   )::Any )::Any
+== M sortby and show | closed: false | refusals: 2
+     REFUSAL unresolved call from statement string(   :(φ (%4 => %3, %27 => %24, %50 => %47))::Any )::Any
+     REFUSAL unresolved call from statement String(   string(     :(φ (%4 => %3, %27 => %24, %50 => %47))::Any   )::Any )::Any
+done
+exit 0
