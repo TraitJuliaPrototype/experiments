@@ -1,0 +1,34 @@
+
+a recursion cycle through plain code: Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:16
+  Expression: CycleTyped71.f(Any[1], 3)
+    Expected: TraitWorld.NotFullyTypedError
+  No exception thrown
+  Stacktrace:
+   [1] do_test_throws(result::Test.ExecutionResult, orig_expr::Any, extype::Any)
+     @ Test /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:915
+   [2] top-level scope
+     @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:16
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:16 [inlined]
+
+a recursion cycle through plain code: Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:17
+  Expression: !(isfullytyped(fully_typed(CycleTyped71.f, (Vector{Any}, Int))))
+   Evaluated: !(isfullytyped(FullyTypedReport(fully typed)))
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:16
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:17 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+Test Summary:                        | Fail  Total  Time
+a recursion cycle through plain code |    2      2  2.6s
+RNG of the outermost testset: Random.Xoshiro(0x165f8e5d68edf540, 0x9e156ec551063b41, 0xc0f0f2aaea0bb767, 0x97542b40eda6c98a, 0xd8a1c6ca6dcabecc)
+ERROR: LoadError: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/cycle_probe.jl:15
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/ft1/one_test_file.jl:2
+srun: error: csp14c02: task 0: Exited with exit code 1
