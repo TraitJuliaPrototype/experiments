@@ -1,0 +1,33 @@
+unbound stand-in: TraitWorld.StandIns.Opaque_990001_under_Real <: Real, mutable true, bound in StandIns false, standin true
+declared_fieldtype(HasU, :u) = Vector{Float64}; :k const true; :u const false; :nope nothing
+a box's field read at a constant name: Vector{Float64}; statements 22; calls 9
+CodeInfo(
+1 ─ %1  =   builtin TraitWorld.getfield(d, :object)::Main.F.HasU
+│   %2  =   builtin (isa)(%1, Main.F.Thing)::Bool
+└──       goto #3 if not %2
+2 ─ %4  = π (%1, Main.F.Thing)
+│   %5  =   builtin Base.getfield(%4, :u)::Vector{Float64}
+└──       goto #6
+3 ─ %7  =   builtin Core.typeof(%1)::DataType
+│   %8  = $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(getproperty), Tuple{Symbol}, Vector{Float64}), :(%7)))::Ptr{Nothing}
+│   %9  =   builtin (%8 === Ptr{Nothing}(0x0000000000000000))::Bool
+│   %10 = intrinsic (Core.Intrinsics.not_int)(%9)::Bool
+└──       goto #5 if not %10
+4 ─ %12 = $(Expr(:foreigncall, :(%8), Any, svec(Any, Any, Any), 0, :(:ccall), :(TraitWorld.getproperty), :(%1), :(:u)))::Any
+│           builtin Core.typeassert(%12, Vector{Float64})::Vector{Float64}
+│   %14 = π (%12, Vector{Float64})
+└──       goto #6
+5 ─ %16 =   dynamic TraitWorld.getproperty(%1, :u)::Any
+│           builtin Core.typeassert(%16, Vector{Float64})::Vector{Float64}
+│   %18 = π (%16, Vector{Float64})
+└──       goto #6
+6 ┄ %20 = φ (#2 => %5, #4 => %14, #5 => %18)::Vector{Float64}
+└──       goto #7
+7 ─       return %20
+)
+readu works: [2.0]; readk 3
+cput! at Tuple{typeof(Main.G.cput!), Vector{T}, Any} where T; served at Tuple{typeof(Main.G.cput!), Vector{T}, T1} where {T, T1}; check signature Tuple{typeof(Main.G.cput!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}}
+its check: fully typed false ["convert(::Type{Opaque{1}}, ::Opaque{2}) has no method (array.jl:1344)", "push!(::Vector{Opaque{1}}, ::Opaque{2}) has no method (probe_basics.jl:38)", "rule 7: push!(::Vector{Opaque{1}}, ::Opaque{2}) calls `push!` on a value of an open type, which needs a method at it: bound the variable by a trait that declares the operation, or call a declared function; in cput! (probe_basics.jl:38)", "push!(::Vector{Opaque{1}}, ::Opaque{2}) only raises at the open value and may return at its bound, in cput! (probe_basics.jl:38)"]
+entry: Tuple{typeof(Main.G.cput!), Main.G.Col{T}, T} where T; rewrapped Tuple{typeof(Main.G.cput!), Main.G.Col{T}, T} where T
+meet: Tuple{typeof(Main.G.cput!), Vector{T}, T1} where {T, T1}
+Vector{Int} <: Col{Int}: true; meet of Vector{T} where T and Col{Int}: Vector

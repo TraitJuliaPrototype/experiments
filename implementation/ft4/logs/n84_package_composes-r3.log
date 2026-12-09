@@ -1,0 +1,47 @@
+ERROR: LoadError: PackageCheckError: the module Main.Toy is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.Toy), mode enforce: 0 surface faults; 12 entries checked at their check signatures, 1 not fully typed there
+  rule 7: clen(::Array{T, 1}) where {T}
+      T (open): parametric
+      rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in clen (n84_package_composes.jl:27)
+  rule 7: cget(::Array{T, 1}, ::Int64) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in cget (n84_package_composes.jl:28)
+  rule 7: cput!(::Array{T, 1}, ::Any) where {T}
+      T (open): fault
+      T (open): parametric
+      nomethod: convert(::Type{Opaque{1}}, ::Opaque{2}) has no method (array.jl:1344)
+      nomethod: push!(::Vector{Opaque{1}}, ::Opaque{2}) has no method (n84_package_composes.jl:29)
+      needs_method: rule 7: push!(::Vector{Opaque{1}}, ::Opaque{2}) calls `push!` on a value of an open type, which needs a method at it: bound the variable by a trait that declares the operation, or call a declared function; in cput! (n84_package_composes.jl:29)
+      throws: push!(::Vector{Opaque{1}}, ::Opaque{2}) only raises at the open value and may return at its bound, in cput! (n84_package_composes.jl:29)
+  rule 7: swap!(::Array{T, 1}, ::Int64, ::Int64) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in swap! (n84_package_composes.jl:40)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{1}}, ::Opaque{1}, ::Int64) in swap! (n84_package_composes.jl:40)
+  rule 7: mymap(::Callable{Tuple{T}, S}, ::Array{T, 1}) where {T, S}
+      T (open): parametric
+      S (open): parametric
+      arg 1 (trait): bounded
+      rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in mymap (n84_package_composes.jl:44)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in mymap (n84_package_composes.jl:45)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in mymap (n84_package_composes.jl:46)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{2}}, ::Opaque{2}, ::Int64) in mymap (n84_package_composes.jl:46)
+  rule 7: ncells(::Tab)
+      the open parameter T of Col at a place (place): parametric
+      the open parameter T of Col at a place (place): parametric
+      rests on: rests on Base's `length` at length(::Vector{Opaque{100001}}) in clen (n84_package_composes.jl:27)
+      rests on: rests on Base's `length` at length(::Vector{Opaque{100002}}) in clen (n84_package_composes.jl:27)
+      rests on: rests on Base's `length` at length(::Vector{Opaque{100003}}) in clen (n84_package_composes.jl:27)
+      rests on: rests on Base's `length` at length(::Vector{Opaque{100004}}) in clen (n84_package_composes.jl:27)
+  exempt from rule 5, checked at their callers: Tab(::Any, ::Any) at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n84_package_composes.jl:66
+Stacktrace:
+ [1] _package_check_at_end(M::Module)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft1-tw/src/package.jl:594
+ [2] _module_end_hook(m::Module)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft1-tw/src/implement.jl:667
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:319
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [5] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n84_package_composes.jl:15

@@ -1,0 +1,13 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:111
+x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}
+total2 at Tuple{typeof(Main.G.total2), Dynamic{Main.G.Col2{Opaque{1}}}}: Dict(2 => :bounded, 1 => :fault) ["+(::Opaque{1}, ::Opaque{1}) has no method (n82_opaque_stand_in.jl:30)", "rule 7: +(::Opaque{1}, ::Opaque{1}) calls `+` on a value of an open type, which needs a method at it: bound the variable by a trait that declares the operation, or call a declared function; in total2 (n82_opaque_stand_in.jl:30)"]
+mymap at Tuple{typeof(Main.G.mymap), Dynamic{Callable{Tuple{Opaque{1}}, Opaque{2}}}, Vector{Opaque{1}}}: Dict(3 => :bounded, 2 => :parametric, 1 => :parametric) result Vector{Opaque{2}} String[]
+swap! at Tuple{typeof(Main.G.swap!), Vector{Opaque{1}}, Int64, Int64}: Dict(1 => :parametric) String[]
+dn: ["rule 7: isnothing(::Opaque{1}) calls `isnothing` on a value of an open type, which needs a method at it: bound the variable by a trait that declares the operation, or call a declared function; in dn (n82_opaque_stand_in.jl:43)", "+(::Nothing, ::Int64) has no method (n82_opaque_stand_in.jl:43)"] narrowed ["isnothing: x === nothing at dn (n82_opaque_stand_in.jl:43) → Nothing: 1 fault"]
+dm: ["rule 7: ismissing(::Opaque{1}) calls `ismissing` on a value of an open type, which needs a method at it: bound the variable by a trait that declares the operation, or call a declared function; in dm (n82_opaque_stand_in.jl:44)"] narrowed ["ismissing: x === missing at dm (n82_opaque_stand_in.jl:44) → Missing: 0 faults"]
+Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:111
+  Expression: isfullytyped(c) && any((x->begin
+                #= /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n82_opaque_stand_in.jl:111 =#
+                occursin("Missing", x)
+            end), c.narrowed)

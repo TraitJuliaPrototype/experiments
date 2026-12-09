@@ -1,0 +1,25 @@
+julia 553f0f5e45*; TraitWorld /p/projects/coen/julia-trait-bound/wt/ft1-tw 0447d23; ODECore; node csp14c04; load 34.87 30.88 28.27 33/4348 2951901; loaded in 14.8 s, checked in 61.9 s
+rule 5: 44; rule 6: 0; rule 8: 8; rule 12: 0; exempt (untyped default constructors): 1
+rule 5's fix-it: proposed 25, refused 19
+rule 7: entries 126, with no check signature 8, not fully typed at it 47; open variables 346 (at a place 0), neither bounded nor parametric 55
+   faults by kind: nomethod 55, boundary 44, refusal 34, throws 9, test 2
+   type tests narrowed: 19; listed in code followed elsewhere (rests on): 263; of them generated functions: 0, _declared_fields: 0
+
+check_fully_typed(ODECore), mode off: 52 surface faults; 126 entries checked at their check signatures, 55 not fully typed there
+  rule 5: EnteredCallbacks{U, T, P}() where {U, T, P} (core.jl:179): no declared signature contains it: its result is not written
+      write `EnteredCallbacks{U, T, P}()::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+  rule 5: StepCallbacks{U, T}() where {U, T} (core.jl:232): no declared signature contains it: its result is not written
+      write `StepCallbacks{U, T}()::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T} (core.jl:235): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepEvent{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T} (core.jl:236): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepCallback{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T} (core.jl:237): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::All{Tuple{StepCallback{U, T}, StepEvent{U, T}}})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T} (core.jl:283): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: dense_step(::Vector{Float64}, ::Float64) (core.jl:289): no declared signature contains it: its result is not written
+      write `dense_step(ends::Vector{Float64}, τ::Float64)::Int64` (proposed, not applied)
+  rule 5: Tsit5Steps{T}() where {T} (core.jl:305): no declared signature contains it: its result is not written
+      write `Tsit5Steps{T}()::Tsit5Steps{T} where {T}` (proposed, not applied)
+  rule 5: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::

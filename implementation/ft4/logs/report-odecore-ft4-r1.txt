@@ -1,0 +1,3337 @@
+julia 8a37775ccb*; TraitWorld /p/projects/coen/julia-trait-bound/wt/ft1-tw 9258c1a; ODECore; node csp14c03; load 23.35 23.89 20.91 20/4560 1894395; loaded in 16.4 s, checked in 60.0 s
+rule 5: 44; rule 6: 0; rule 8: 8; rule 12: 0; exempt (untyped default constructors): 1
+rule 5's fix-it: proposed 25, refused 19
+rule 7: entries 126, with no check signature 8, not fully typed at it 49; open variables 346 (at a place 0), neither bounded nor parametric 59
+   faults by kind: refusal 491, boundary 56, nomethod 55, throws 9, test 2
+   type tests narrowed: 19; listed in code followed elsewhere (rests on): 257; of them generated functions: 0, _declared_fields: 0
+
+check_fully_typed(ODECore), mode off: 52 surface faults; 126 entries checked at their check signatures, 57 not fully typed there
+  rule 5: EnteredCallbacks{U, T, P}() where {U, T, P} (core.jl:179): no declared signature contains it: its result is not written
+      write `EnteredCallbacks{U, T, P}()::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+  rule 5: StepCallbacks{U, T}() where {U, T} (core.jl:232): no declared signature contains it: its result is not written
+      write `StepCallbacks{U, T}()::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T} (core.jl:235): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepEvent{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T} (core.jl:236): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepCallback{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T} (core.jl:237): no declared signature contains it: its result is not written
+      write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::All{Tuple{StepCallback{U, T}, StepEvent{U, T}}})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+  rule 5: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T} (core.jl:283): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: dense_step(::Vector{Float64}, ::Float64) (core.jl:289): no declared signature contains it: its result is not written
+      write `dense_step(ends::Vector{Float64}, τ::Float64)::Int64` (proposed, not applied)
+  rule 5: Tsit5Steps{T}() where {T} (core.jl:305): no declared signature contains it: its result is not written
+      write `Tsit5Steps{T}()::Tsit5Steps{T} where {T}` (proposed, not applied)
+  rule 5: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::Float64, ::Array{T, 1}, ::NTuple{7, Array{T, 1}}) where {T} (core.jl:307): no declared signature contains it: its result is not written
+      write `push_step!(d::Tsit5Steps{T}, t0::Float64, t1::Float64, dt::Float64, u0::Vector{T}, k::Tuple{Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}})::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: no_jacobian(::Any, ::Any, ::Any, ::Any) (core.jl:503): no declared signature contains it: its result is not written
+      write `no_jacobian(J, u, p, t)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: core_problem(::ODEProblem{T, P, F, J}) where {T, P, F, J} (core.jl:589): no declared signature contains it: its result is not written
+      no proposal: no check signature ()
+  rule 5: core_problem(::ODEProblemTrait{T, P}) where {T, P} (core.jl:599): no declared signature contains it: its result is not written
+      write `core_problem(prob::ODEProblemTrait{T, P})::CoreProblem{T, Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}, Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}} where {T, P}` (proposed, not applied)
+  rule 5: DiscreteCallback(::Any, ::Any) (core.jl:621): no declared signature contains it: its result is not written
+      write `DiscreteCallback(c, a)::DiscreteCallback` (proposed, not applied; the result, DiscreteCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: ContinuousCallback(::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+      write `ContinuousCallback(c, a)::ContinuousCallback` (proposed, not applied; the result, ContinuousCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: ContinuousCallback(::Any, ::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+      write `ContinuousCallback(c, a, an)::ContinuousCallback` (proposed, not applied; the result, ContinuousCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: VectorContinuousCallback(::Any, ::Any, ::Integer) (core.jl:645): no declared signature contains it: its result is not written; argument 3::Integer
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: no_initialize(::Any, ::Any, ::Any) (core.jl:649): no declared signature contains it: its result is not written
+      write `no_initialize(u, t, integ)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:664): no declared signature contains it: its result is not written
+      write `FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Bool}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:680): no declared signature contains it: its result is not written
+      write `FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, an::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionEventCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Float64}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, ::Int64, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:697): no declared signature contains it: its result is not written
+      write `FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, len::Int64, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionVectorEventCallback{U, T, P, Callable{Tuple{Vector{Float64}, U, T, IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}, Vector{Int8}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+  rule 5: enter_callbacks(::Any, ::Type{U}, ::Type{P}) where {U, P} (core.jl:722): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Nothing) (core.jl:723): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks, ::Nothing)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Tuple) (core.jl:724): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::AbstractVector) (core.jl:725): no declared signature contains it: its result is not written; argument 2::AbstractVector
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: enter_callbacks!(::EnteredCallbacks{U, T, P}, ::EnteredCallbacks{U, T, P}) where {U, T, P} (core.jl:726): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks{U, T, P}, cbs::EnteredCallbacks{U, T, P})::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks) (core.jl:728): no declared signature contains it: its result is not written
+      write `enter_callbacks!(e::EnteredCallbacks, cbs::EnteredCallbacks)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+  rule 5: enter_callbacks!(::EnteredCallbacks, ::Any) (core.jl:734): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: adapt_callbacks(::Any, ::Type{U}, ::P) where {U, P} (core.jl:897): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:931): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:932): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: parameters_at(::ODESolution{T, P}, ::Real) where {T, P} (core.jl:1021): no declared signature contains it: its result is not written; argument 2::Real
+      write `parameters_at(s::ODESolution{T, P}, τ::Real)::P where {T, P}` (proposed, not applied)
+  rule 5: getseries(::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, ::Symbol) where {U} (core.jl:1040): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature, Vector{Any}, is an abstract type that is no trait: bound the variable by a trait, or narrow the method
+  rule 5: Newton() (core.jl:1122): no declared signature contains it: its result is not written
+      write `Newton()::Newton{DenseLU}` (proposed, not applied; the keywords are not written: declare them with the method's)
+  rule 5: solve_ode(::Any, ::ODEAlgorithm, ::Any, ::SolverOptions) (core.jl:1386): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: solve_ode(::Any, ::ODEAlgorithm, ::EnteredCallbacks, ::SolverOptions) (core.jl:1388): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: init_ode(::Any, ::ODEStepper, ::Any, ::SolverOptions) (core.jl:1407): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: init_ode(::Any, ::ODEStepper, ::EnteredCallbacks, ::SolverOptions) (core.jl:1409): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: step!(::ParamIntegrator) (core.jl:1434): no declared signature contains it: its result is not written
+      write `step!(i::ParamIntegrator)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+  rule 5: step!(::ParamIntegrator{U, T}, ::Real) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: step!(::ParamIntegrator{U, T}, ::Real, ::Bool) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: ODEFunction(::Any) (frontend.jl:25): no declared signature contains it: its result is not written
+      write `ODEFunction(f)::ODEFunction{_A, Nothing} where _A` (proposed, not applied; the result, ODEFunction{_A, Nothing} where _A, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+  rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any, ::P) where {T, P} (frontend.jl:69): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any) where {T} (frontend.jl:74): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: remake(::ODEProblem) (frontend.jl:130): no declared signature contains it: its result is not written
+      write `remake(prob::ODEProblem)::Union{ODEProblem{Float64, TraitWorld.Opaque{2}, Compiled{T}, _A} where {T<:(PartialFn{_A, TraitWorld.Opaque{2}} where _A), _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}, ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Float64}, Nothing}}}, _A} where _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}, ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}}, _A} where _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}` (proposed, not applied; the keywords are not written: declare them with the method's)
+  rule 8: field `sys::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `mass_matrix::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `jac_prototype::Any` of ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `prob::Any` of ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `jac_prototype::Any` of ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 8: field `sys::Any` of ODESolution: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 7: EnteredCallbacks{U, T, P}() where {U, T, P}
+      U (open): fault
+      T (open): parametric
+      P (open): parametric
+      boundary: rule 14: (::DataType)(::Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}, ::Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}, ::Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) passes a value whose type holds an open variable to `EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.
+      rests on: rests on Base's `getindex` at getindex(::Type{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}}, ::Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}}, ::Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}}, ::Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in EnteredCallbacks (core.jl:
+  rule 7: isempty(::EnteredCallbacks)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in isempty (core.jl:180)
+      rests on: rests on Base's `isempty` at isempty(::Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}) in isempty (core.jl:180)
+      rests on: rests on Base's `isempty` at isempty(::Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in isempty (core.jl:180)
+      rests on: rests on Base's `isempty` at isempty(::Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in isempty (core.jl:180)
+  rule 7: StepCallbacks{U, T}() where {U, T}
+      U (open): fault
+      T (open): parametric
+      boundary: rule 14: (::DataType)(::Vector{StepCallback{Opaque{1}, Opaque{2}}}, ::Vector{StepEvent{Opaque{1}, Opaque{2}}}) passes a value whose type holds an open variable to `StepCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}`, whose result is not declared in terms of it; in StepCallbacks (core.jl:232)
+      rests on: rests on Base's `getindex` at getindex(::Type{StepCallback{Opaque{1}, Opaque{2}}}) in StepCallbacks (core.jl:232)
+      rests on: rests on Base's `getindex` at getindex(::Type{StepEvent{Opaque{1}, Opaque{2}}}) in StepCallbacks (core.jl:232)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepCallback{Opaque{1}, Opaque{2}}}}, ::Vector{StepCallback{Opaque{1}, Opaque{2}}}) in StepCallbacks (core.jl:229)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepEvent{Opaque{1}, Opaque{2}}}}, ::Vector{StepEvent{Opaque{1}, Opaque{2}}}) in StepCallbacks (core.jl:229)
+  rule 7: isempty(::StepCallbacks)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{1}, Opaque{2}}, ::Symbol) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepCallback{Opaque{1}, Opaque{2}}}) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepEvent{Opaque{1}, Opaque{2}}}) in isempty (core.jl:233)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{1}, Opaque{2}}, ::Symbol) in enter_step_callback! (core.jl:235)
+      rests on: rests on Base's `push!` at push!(::Vector{StepEvent{Opaque{1}, Opaque{2}}}, ::Dynamic{StepEvent{Opaque{1}, Opaque{2}}}) in enter_step_callback! (core.jl:235)
+      rests on: a test of layout, isbitstype at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{1}, Opaque{2}}, ::Symbol) in enter_step_callback! (core.jl:236)
+      rests on: rests on Base's `push!` at push!(::Vector{StepCallback{Opaque{1}, Opaque{2}}}, ::Dynamic{StepCallback{Opaque{1}, Opaque{2}}}) in enter_step_callback! (core.jl:236)
+      rests on: a test of layout, isbitstype at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      arg 2 (trait): bounded
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{1}, Opaque{2}}, ::Symbol) in enter_step_callback! (core.jl:237)
+      rests on: rests on Base's `push!` at push!(::Vector{StepEvent{Opaque{1}, Opaque{2}}}, ::Dynamic{All{StepCallback{Opaque{1}, Opaque{2}}, StepEvent{Opaque{1}, Opaque{2}}}}) in enter_step_callback! (core.jl:237)
+      rests on: a test of layout, isbitstype at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{StepEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T}
+      T (open): fault
+      arg 1 (open): fault
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): parametric
+      arg 6 (open): parametric
+      nomethod: convert(::Type{Vector{Float64}}, ::Opaque{2}) has no method (core.jl:274)
+      nomethod: CoreSolution{Opaque{1}}(::Opaque{2}, ::Opaque{3}, ::Opaque{4}, ::Opaque{5}, ::Opaque{6}, ::Opaque{7}, ::Nothing) has no method (core.jl:283)
+      boundary: rule 14: (::DataType)(::Opaque{2}, ::Opaque{3}, ::Opaque{4}, ::Opaque{5}, ::Opaque{6}, ::Opaque{7}, ::Nothing) passes a value whose type holds an open variable to `CoreSolution{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in CoreSolution (core.jl:283)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{Float64}}, ::Opaque{2}) in CoreSolution (core.jl:274)
+  rule 7: Tsit5Steps{T}() where {T}
+      T (open): fault
+      boundary: rule 14: (::DataType)(::Vector{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Vector{Vector{Opaque{1}}}, ::Vector{NTuple{7, Vector{Opaque{1}}}}) passes a value whose type holds an open variable to `Tsit5Steps{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in Tsit5Steps (core
+      rests on: rests on Base's `getindex` at getindex(::Type{Vector{Opaque{1}}}) in Tsit5Steps (core.jl:305)
+      rests on: rests on Base's `getindex` at getindex(::Type{NTuple{7, Vector{Opaque{1}}}}) in Tsit5Steps (core.jl:305)
+  rule 7: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::Float64, ::Array{T, 1}, ::NTuple{7, Array{T, 1}}) where {T}
+      T (open): parametric
+      narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in push_step! (core.jl:308)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in push_step! (core.jl:309)
+      rests on: rests on Base's `copy` at copy(::Vector{Opaque{1}}) in push_step! (core.jl:309)
+      rests on: rests on Base's `push!` at push!(::Vector{Vector{Opaque{1}}}, ::Vector{Opaque{1}}) in push_step! (core.jl:309)
+      rests on: rests on Base's `map` at map(::typeof(copy), ::NTuple{7, Vector{Opaque{1}}}) in push_step! (core.jl:309)
+      rests on: rests on Base's `push!` at push!(::Vector{NTuple{7, Vector{Opaque{1}}}}, ::NTuple{7, Vector{Opaque{1}}}) in push_step! (core.jl:309)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{Vector{TraitWorld.Opaque{1}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{NTuple{7, Vector{TraitWorld.Opaque{1}}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: rhs!(::ODEProblem{T, P, F, J} where {P, F<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Float64}, Nothing}, J<:Callable{Tuple{Array{T, 2}, Array{T, 1}, Float64}, Nothing}}, ::Array{T, 1}, ::Array{T, 1}, ::Float64) where {T}
+      T (open): parametric
+      P of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::ODEProblem{Opaque{1}, Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1
+  rule 7: jacobian!(::ODEProblem{T, P, F, J}, ::Array{T, 2}, ::Array{T, 1}, ::Float64) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: rhs_function(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: system(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: mass_matrix(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: jac_prototype(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: problem_callbacks(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: core_problem(::ODEProblem{T, P, F, J}) where {T, P, F, J}: no check signature ()
+      T (open): parametric
+      P (open): parametric
+      F (open): parametric
+      J (open): parametric
+  rule 7: core_problem(::ODEProblemTrait{T, P}) where {T, P}
+      T (open): fault
+      P (open): parametric
+      arg 1 (trait): bounded
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: getproperty(
+  getfield((…)::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  :u0::Symbol
+)::Any at dynamic.jl:45
+      refusal: unresolved call: getproperty(
+  getfield((…)::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  :tspan::Symbol
+)::Any at dynamic.jl:45
+      boundary: rule 13: getproperty(::Dynamic{ODEProblemTrait{Opaque{1}, Opaque{2}}}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it,
+      boundary: rule 13: (::DataType)(::Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, ::Vector{Opaque{1}}, ::Tuple{Float64, Float64}, ::Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, ::Bool) passes a value known by its trait to `CoreProblem{Trai
+  rule 7: VectorContinuousCallback(::Any, ::Any, ::Integer)
+      arg 1 (open): parametric
+      arg 2 (open): parametric
+      arg 3 (under): parametric
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+  rule 7: FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P}
+      U (open): fault
+      T (open): parametric
+      P (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (trait): bounded
+      arg 3 (trait): bounded
+      boundary: rule 13: (::DataType)(::Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}}, Bool}}, ::Dynamic{Callable{Tuple{Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}}, Nothing}}, ::Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView
+  rule 7: condition(::FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}},
+  rule 7: affect!(::FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}},
+  rule 7: initialize!(::FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}},
+  rule 7: FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P}
+      U (open): fault
+      T (open): parametric
+      P (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (trait): bounded
+      arg 3 (trait): bounded
+      arg 4 (trait): bounded
+      boundary: rule 13: (::DataType)(::Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}}, Float64}}, ::Dynamic{Callable{Tuple{Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}}, Nothing}}, ::Dynamic{Callable{Tuple{Dynamic{IntegratorView{Opaque{1}, Opaque{
+  rule 7: event_condition(::FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3
+  rule 7: event_affect!(::FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3
+  rule 7: event_affect_neg!(::FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3
+  rule 7: event_initialize!(::FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3
+  rule 7: FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, ::Int64, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P}
+      U (open): fault
+      T (open): parametric
+      P (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (trait): bounded
+      arg 4 (trait): bounded
+      boundary: rule 13: (::DataType)(::Dynamic{Callable{Tuple{Vector{Float64}, Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}}, Nothing}}, ::Dynamic{Callable{Tuple{Dynamic{IntegratorView{Opaque{1}, Opaque{2}, Opaque{3}}}, Vector{Int8}}, Nothing}}, ::Int64, ::Dynamic{Callable{Tuple{O
+  rule 7: vector_event_length(::FunctionVectorEventCallback)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionVectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Vector{Float64}, Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{
+  rule 7: vector_event_condition!(::FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::Vector{Float64}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionVectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Vector{Float64}, Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{
+  rule 7: vector_event_affect!(::FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::Dynamic{IntegratorView{U, T, P}}, ::Vector{Int8}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionVectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Vector{Float64}, Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{
+  rule 7: vector_event_initialize!(::FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, ::U, ::T, ::Dynamic{IntegratorView{U, T, P}}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::FunctionVectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}, Dynamic{Callable{Tuple{Vector{Float64}, Opaque{1}, Opaque{2}, Dynamic{IntegratorView{Opaque{
+  rule 7: enter_callbacks(::Any, ::Type{U}, ::Type{P}) where {U, P}
+      U (open): fault
+      P (open): parametric
+      arg 1 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method (core.jl:734)
+      nomethod: enter_callbacks!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method (core.jl:722)
+      boundary: rule 14: (::DataType)(::Vector{Callback{Opaque{1}, Float64, Opaque{2}}}, ::Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}, ::Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) passes a value whose type holds an open variable to `EnteredCallbacks{TraitWorld.Opaque{1}, Float64, TraitWor
+      boundary: rule 14: enter_callbacks!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) passes a value whose type holds an open variable to `enter_callbacks!`, whose result is not declared in terms of it; in enter_callbacks (core.jl:722)
+      rests on: rests on Base's `getindex` at getindex(::Type{Callback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{EventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{Callback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{Callback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::Tuple)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque{4}) has no method (core.jl:736)
+      nomethod: _enter_each!(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque{4}) has no method (core.jl:724)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::AbstractVector)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      T of arg 2 (open): parametric
+      arg 2 (under): fault
+      nomethod: size(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) has no method (abstractarray.jl:102)
+      nomethod: iterate(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) has no method (core.jl:725)
+      throws: iterate(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) only raises at the open value and may return at its bound, in enter_callbacks! (core.jl:725)
+      rests on: rests on Base's `iterate` at iterate(::Opaque_5_under_AbstractVectorTraitWorldOpaque4) in enter_callbacks! (core.jl:725)
+  rule 7: enter_callbacks!(::EnteredCallbacks{U, T, P}, ::EnteredCallbacks{U, T, P}) where {U, T, P}
+      U (open): parametric
+      T (open): parametric
+      P (open): parametric
+      narrowed: a test of layout of P → OpaqueBits{3}: 0 faults
+      narrowed: a test of layout of T → OpaqueBits{2}: 0 faults
+      narrowed: a test of layout of U → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in enter_callbacks! (core.jl:726)
+      rests on: rests on Base's `append!` at append!(::Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}, ::Vector{Callback{Opaque{1}, Opaque{2}, Opaque{3}}}) in enter_callbacks! (core.jl:726)
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in enter_callbacks! (core.jl:727)
+      rests on: rests on Base's `append!` at append!(::Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}, ::Vector{EventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in enter_callbacks! (core.jl:727)
+      rests on: rests on Base's `append!` at append!(::Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}, ::Vector{VectorEventCallback{Opaque{1}, Opaque{2}, Opaque{3}}}) in enter_callbacks! (core.jl:727)
+      rests on: a test of layout, isbitstype at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, isbitstype at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a test of layout, allocatedinline at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{EventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{VectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      U of arg 2 (open): parametric
+      T of arg 2 (open): parametric
+      P of arg 2 (open): parametric
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}},
+  :(φ (%36 => %31, %74 => %68))::Callback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}
+)::Any at core.jl:729
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}},
+  :(φ (%110 => %105, %148 => %142))::EventCallback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}
+)::Any at core.jl:730
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}},
+  :(φ (%184 => %179, %222 => %216))::VectorEventCallback{TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}}
+)::Any at core.jl:731
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{4}, Opaque{5}, Opaque{6}}, ::Symbol) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Callback{Opaque{4}, Opaque{5}, Opaque{6}}}) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Callback{Opaque{4}, Opaque{5}, Opaque{6}}}, ::Int64) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{4}, Opaque{5}, Opaque{6}}, ::Symbol) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `iterate` at iterate(::Vector{EventCallback{Opaque{4}, Opaque{5}, Opaque{6}}}) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `iterate` at iterate(::Vector{EventCallback{Opaque{4}, Opaque{5}, Opaque{6}}}, ::Int64) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Opaque{4}, Opaque{5}, Opaque{6}}, ::Symbol) in enter_callbacks! (core.jl:731)
+      rests on: rests on Base's `iterate` at iterate(::Vector{VectorEventCallback{Opaque{4}, Opaque{5}, Opaque{6}}}) in enter_callbacks! (core.jl:731)
+      rests on: rests on Base's `iterate` at iterate(::Vector{VectorEventCallback{Opaque{4}, Opaque{5}, Opaque{6}}}, ::Int64) in enter_callbacks! (core.jl:731)
+  rule 7: enter_callbacks!(::EnteredCallbacks, ::Any)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (open): parametric
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque{4}) has no method (core.jl:734)
+  rule 7: add_tstop!(::ParamIntegrator{U, T}, ::T) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): fault
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in add_tstop! (core.jl:802)
+  rule 7: terminate!(::ParamIntegrator)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      rests on: rests on Base's `setproperty!` at setproperty!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol, ::Bool) in terminate! (core.jl:803)
+  rule 7: interp!(::ParamIntegrator{U, T}, ::U, ::T) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): fault
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in interp! (core.jl:804)
+  rule 7: auto_dt_reset!(::ParamIntegrator{U, T}) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): fault
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in auto_dt_reset! (core.jl:805)
+  rule 7: save_discretes!(::ParamIntegrator)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): fault
+      P of arg 1 (open): fault
+      nomethod: convert(::Type{Float64}, ::Opaque{2}) has no method (array.jl:1344)
+      nomethod: push!(::Vector{Float64}, ::Opaque{2}) has no method (core.jl:806)
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      throws: push!(::Vector{Float64}, ::Opaque{2}) only raises at the open value and may return at its bound, in save_discretes! (core.jl:806)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in save_discretes! (core.jl:806)
+      rests on: rests on Base's `push!` at push!(::Vector{Float64}, ::Opaque{2}) in save_discretes! (core.jl:806)
+  rule 7: getproperty(::ParamIntegrator, ::Symbol)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): fault
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+  rule 7: current_time(::ParamIntegrator{U, T, P}) where {U, T, P}
+      U (open): parametric
+      T (open): fault
+      P (open): parametric
+      nomethod: Float64(::Opaque{2}) has no method (core.jl:823)
+      rests on: rests on Base's `Float64` at (::DataType)(::Opaque{2}) in current_time (core.jl:823)
+  rule 7: step_event_length(::ParamVectorEvent)
+      U of arg 1 (open): parametric
+      T of arg 1 (open): parametric
+      P of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::ParamVectorEvent{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in step_event_length (core.jl:873)
+  rule 7: adapt_callbacks(::Any, ::Type{U}, ::P) where {U, P}
+      U (open): fault
+      P (open): fault
+      arg 1 (open): fault
+      nomethod: _enter_callback!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method (core.jl:734)
+      nomethod: enter_callbacks!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) has no method (core.jl:722)
+      boundary: rule 14: (::DataType)(::Opaque{1}, ::Float64, ::Float64, ::Opaque{2}, ::Bool, ::Bool, ::Nothing, ::Nothing, ::Nothing, ::Vector{Float64}, ::Vector{Opaque{2}}, ::Nothing, ::Nothing) passes a value whose type holds an open variable to `ParamIntegrator{TraitWorld.Opaque{1}, Float64, TraitWorld.Opaque{2
+      boundary: rule 14: (::UnionAll)(::Opaque{2}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      boundary: rule 14: enter_callbacks(::Opaque{3}, ::Type{Opaque{1}}, ::Type{Opaque{2}}) passes a value whose type holds an open variable to `enter_callbacks`, whose result is not declared in terms of it; in adapt_callbacks (core.jl:897)
+      boundary: rule 14: (::DataType)(::Vector{Callback{Opaque{1}, Float64, Opaque{2}}}, ::Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}, ::Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) passes a value whose type holds an open variable to `EnteredCallbacks{TraitWorld.Opaque{1}, Float64, TraitWor
+      boundary: rule 14: enter_callbacks!(::EnteredCallbacks{Opaque{1}, Float64, Opaque{2}}, ::Opaque{3}) passes a value whose type holds an open variable to `enter_callbacks!`, whose result is not declared in terms of it; in enter_callbacks (core.jl:722)
+      boundary [at the immutable stand-in OpaqueBits{2}]: rule 14: (::UnionAll)(::OpaqueBits{2}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      narrowed: a test of layout of P → OpaqueBits{2}: 1 fault
+      rests on: rests on Base's `getindex` at getindex(::Type{Opaque{2}}) in param_integrator (core.jl:884)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Float64, Opaque{2}}, ::Symbol) in save_discretes! (core.jl:806)
+      rests on: rests on Base's `deepcopy` at deepcopy(::Opaque{2}) in _saved (core.jl:809)
+      rests on: rests on Base's `push!` at push!(::Vector{Opaque{2}}, ::Opaque{2}) in save_discretes! (core.jl:806)
+      rests on: rests on Base's `getindex` at getindex(::Type{Callback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{EventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{Callback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{Callback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{EventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}}, ::Vector{VectorEventCallback{Opaque{1}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{2}} in Base.deepcopy (deepcopy.jl:32)
+      rests on: a test of layout, ismutable at Opaque{2} in Base.deepcopy_internal (deepcopy.jl:61)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{2}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any)
+      arg 1 (open): fault
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): fault
+      nomethod: iterate(::Opaque{5}) has no method (essentials.jl:1136)
+      nomethod: isempty(::Opaque{5}) has no method (core.jl:932)
+      boundary: rule 14: (::DataType)(::Opaque{1}, ::Opaque{2}, ::Opaque{3}, ::Opaque{4}, ::Opaque{5}, ::Vector{Float64}) passes a value whose type holds an open variable to `SolverOptions`, whose result is not declared in terms of it; in SolverOptions (core.jl:931)
+  rule 7: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any)
+      arg 1 (open): parametric
+      arg 2 (open): parametric
+      arg 3 (open): parametric
+      arg 4 (open): parametric
+      arg 5 (open): fault
+      arg 6 (open): parametric
+      nomethod: iterate(::Opaque{5}) has no method (essentials.jl:1136)
+      nomethod: isempty(::Opaque{5}) has no method (core.jl:932)
+      throws: isempty(::Opaque{5}) only raises at the open value and may return at its bound, in SolverOptions (core.jl:932)
+      rests on: rests on Base's `isempty` at isempty(::Opaque{5}) in SolverOptions (core.jl:932)
+  rule 7: state(::ODESolution{T, P}, ::Int64) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Vector{Opaque{1}}}, ::Int64) in state (core.jl:966)
+  rule 7: at(::ODESolution{T, P}, ::Float64) where {T, P}
+      T (open): fault
+      P (open): parametric
+      nomethod: *(::Opaque{1}, ::Float64) has no method (core.jl:1331)
+      nomethod: Opaque{1}(::Float64) has no method (TraitArrayTools.jl:39)
+      boundary: rule 14: linear_at(::Vector{Float64}, ::Vector{Vector{Opaque{1}}}, ::Float64) passes a value whose type holds an open variable to `linear_at`, whose result is not declared in terms of it; in dense_at (core.jl:972)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in interpolate (core.jl:1337)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in interpolate (core.jl:1338)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Vector{Opaque{1}}}, ::Int64) in interpolate (core.jl:1338)
+      rests on: rests on Base's `similar` at similar(::Vector{Opaque{1}}) in interpolate (core.jl:1338)
+      rests on: rests on Base's `getindex` at getindex(::Vector{NTuple{7, Vector{Opaque{1}}}}, ::Int64) in interpolate (core.jl:1338)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in tsit5_interp! (core.jl:1330)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in tsit5_interp! (core.jl:1331)
+      rests on: rests on Base's `*` at *(::Opaque{1}, ::Float64) in tsit5_interp! (core.jl:1331)
+  rule 7: parameters_at(::ODESolution{T, P}, ::Real) where {T, P}
+      T (open): fault
+      P (open): parametric
+      arg 2 (under): fault
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: getproperty(
+  getfield((…)::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  :p::Symbol
+)::Any at dynamic.jl:45
+      nomethod: Float64(::Opaque_3_under_Real) has no method (core.jl:1024)
+      rests on: rests on Base's `Float64` at (::DataType)(::Opaque_3_under_Real) in parameters_at (core.jl:1024)
+  rule 7: state_values(::ODESolution{T, P}) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `last` at last(::Vector{Vector{Opaque{1}}}) in state_values (core.jl:1029)
+  rule 7: parameter_values(::ODESolution{T, P}) where {T, P}
+      T (open): fault
+      P (open): parametric
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: getproperty(
+  getfield((…)::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  :p::Symbol
+)::Any at dynamic.jl:45
+      boundary: rule 13: getproperty(::ODEProblemTrait{Opaque{1}, Opaque{2}}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or keep 
+  rule 7: series_state(::ODESolution{T, P}, ::Int64) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Vector{Opaque{1}}}, ::Int64) in series_state (core.jl:1036)
+  rule 7: series_parameters(::ODESolution{T, P}, ::Int64) where {T, P}
+      T (open): fault
+      P (open): parametric
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: getproperty(
+  getfield((…)::Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, :object::Symbol)::ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}},
+  :p::Symbol
+)::Any at dynamic.jl:45
+      boundary: rule 14: parameters_at(::ODESolution{Opaque{1}, Opaque{2}}, ::Float64) passes a value whose type holds an open variable to `parameters_at`, whose result is not declared in terms of it; in series_parameters (core.jl:1037)
+      boundary: rule 13: getproperty(::ODEProblemTrait{Opaque{1}, Opaque{2}}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or keep 
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{2}}, ::Int64) in parameters_at (core.jl:1025)
+  rule 7: getseries(::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, ::Symbol) where {U}
+      U (open): fault
+      arg 1 (trait): bounded
+      nomethod: getindex(::Opaque{1}, ::Int64) has no method (core.jl:1044)
+      rests on: rests on Base's `eltype` at eltype(::Type{Opaque{1}}) in getseries (core.jl:1044)
+      rests on: rests on Base's `getindex` at getindex(::Opaque{1}, ::Int64) in getseries (core.jl:1044)
+  rule 7: getindex(::ParamView, ::Symbol)
+      S of arg 1 (open): fault
+      nomethod: getparam(::Opaque{1}, ::Symbol) has no method (core.jl:1050)
+      boundary: rule 14: getparam(::Opaque{1}, ::Symbol) passes a value whose type holds an open variable to `getparam`, whose result is not declared in terms of it; in getindex (core.jl:1050)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamView{Opaque{1}}, ::Symbol) in getindex (core.jl:1050)
+  rule 7: getindex(::ODESolution, ::Symbol)
+      T of arg 1 (open): fault
+      P of arg 1 (open): parametric
+      boundary: rule 14: getseries(::ODESolution{Opaque{1}, Opaque{2}}, ::Symbol) passes a value whose type holds an open variable to `getseries`, whose result is not declared in terms of it; in getindex (core.jl:1052)
+      rests on: rests on Base's `eltype` at eltype(::Type{Vector{Opaque{1}}}) in getseries (core.jl:1044)
+      rests on: rests on Base's `LinearIndices` at (::UnionAll)(::Vector{Opaque{1}}) in getseries (core.jl:1044)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in getseries (core.jl:1044)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{1}}, ::Opaque{1}, ::Int64) in getseries (core.jl:1044)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Vector{Opaque{1}}}, ::Int64) in state (core.jl:966)
+  rule 7: getproperty(::ODESolution, ::Symbol)
+      T of arg 1 (open): fault
+      P of arg 1 (open): parametric
+      boundary: rule 14: (::UnionAll)(::ODESolution{Opaque{1}, Opaque{2}}) passes a value whose type holds an open variable to `ODECore.ParamView`, whose result is not declared in terms of it; in getproperty (core.jl:1053)
+  rule 7: newton_stage!(::LinearSolver, ::Matrix{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Int64, ::Float64, ::Bool, ::CoreProblem, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64)
+      arg 1 (trait): bounded
+      T of arg 9 (open): fault
+      nomethod: core_rhs!(::CoreProblem{Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{2}}, Vector{Opaque{2}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{2}}, Vector{Opaque{2}}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64) has no method (core.jl:1143)
+  rule 7: nlstage!(::NewtonCache, ::CoreProblem, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64)
+      T of arg 2 (open): fault
+      nomethod: core_rhs!(::CoreProblem{Opaque{1}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64) has no method (core.jl:1143)
+      boundary: rule 13: newton_stage!(::LinearSolver, ::Matrix{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Vector{Float64}, ::Int64, ::Float64, ::Bool, ::CoreProblem{Opaque{1}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector{O
+  rule 7: nlcache(::Newton{L}, ::Int64) where {L}: no check signature ()
+      L (open): parametric
+  rule 7: step_tstop!(::Tsit5Integrator, ::Float64)
+      T of arg 1 (open): parametric
+      M of arg 1 (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in step_tstop! (core.jl:1218)
+  rule 7: step_terminate!(::Tsit5Integrator)
+      T of arg 1 (open): parametric
+      M of arg 1 (open): parametric
+      rests on: rests on Base's `setproperty!` at setproperty!(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol, ::Bool) in step_terminate! (core.jl:1219)
+  rule 7: step_interp!(::Tsit5Integrator{T}, ::Array{T, 1}, ::Float64) where {T}
+      T (open): parametric
+      M of arg 1 (open): parametric
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in tsit5_interp! (core.jl:1330)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in tsit5_interp! (core.jl:1331)
+      rests on: rests on Base's `*` at *(::Opaque{1}, ::Float64) in tsit5_interp! (core.jl:1331)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in step_interp! (core.jl:1221)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in _stages (core.jl:1224)
+  rule 7: step_dt_reset!(::Tsit5Integrator)
+      T of arg 1 (open): parametric
+      M of arg 1 (open): parametric
+      rests on: rests on Base's `setproperty!` at setproperty!(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol, ::Bool) in step_dt_reset! (core.jl:1225)
+  rule 7: advance!(::Tsit5Integrator{T, M}) where {T, M}
+      T (open): fault
+      M (open): fault
+      nomethod: core_rhs!(::Opaque{2}, ::Vector{Opaque{1}}, ::Vector{Opaque{1}}, ::Float64) has no method (core.jl:1638)
+      nomethod: *(::Float64, ::Opaque{1}) has no method (operators.jl:653)
+      nomethod: *(::Float64, ::Float64, ::Opaque{1}) has no method (core.jl:1261)
+      nomethod: core_rhs!(::Opaque{2}, ::Vector{Opaque{1}}, ::Vector{Opaque{1}}, ::Float64) has no method (core.jl:1262)
+      nomethod: tsit5_step!(::Opaque{2}, ::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Float64, ::Float64, ::Float64) has no method (core.jl:1662)
+      nomethod: primal(::Opaque{1}) has no method (none:0)
+      throws: sum(::Generator{OneTo{Int64}, var"#initdt##1#initdt##2"{var"#sc#initdt##0"{SolverOptions}, Vector{Opaque{1}}}}) only raises at the open value and may return at its bound, in initdt (core.jl:1289)
+      throws: *(::Float64, ::Float64, ::Opaque{1}) only raises at the open value and may return at its bound, in tsit5_step! (core.jl:1258)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1634)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1635)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1636)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1637)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1638)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1643)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in initdt (core.jl:1290)
+      rests on: rests on Base's `_typeof_captured_variable` at _typeof_captured_variable(::Vector{Opaque{1}}) in initdt (core.jl:1292)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in initdt (core.jl:1292)
+      rests on: rests on Base's `Base.Generator` at (::UnionAll)(::var"#initdt##1#initdt##2"{var"#sc#initdt##0"{SolverOptions}, Vector{Opaque{1}}}, ::OneTo{Int64}) in initdt (core.jl:1292)
+      rests on: rests on Base's `sum` at sum(::Generator{OneTo{Int64}, var"#initdt##1#initdt##2"{var"#sc#initdt##0"{SolverOptions}, Vector{Opaque{1}}}}) in initdt (core.jl:1292)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in #initdt##1 (none:0)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1647)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1650)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1651)
+      rests on: rests on Base's `setproperty!` at setproperty!(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol, ::Int64) in tsit5_advance! (core.jl:1651)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1652)
+      rests on: rests on Base's `setproperty!` at setproperty!(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol, ::Symbol) in tsit5_advance! (core.jl:1653)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1656)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1658)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_advance! (core.jl:1659)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_step! (core.jl:1259)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in tsit5_step! (core.jl:1260)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in tsit5_step! (core.jl:1261)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in tsit5_step! (core.jl:1261)
+      rests on: rests on Base's `*` at *(::Float64, ::Float64, ::Opaque{1}) in tsit5_step! (core.jl:1261)
+      rests on: rests on Base's `setproperty!` at setproperty!(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol, ::Float64) in tsit5_advance! (core.jl:1724)
+  rule 7: core_solution(::Tsit5Integrator{T, M}) where {T, M}
+      T (open): fault
+      M (open): parametric
+      boundary: rule 14: (::DataType)(::Vector{Float64}, ::Vector{Vector{Opaque{1}}}, ::Symbol, ::Int64, ::Int64, ::Int64, ::Union{Nothing, Tsit5Steps{Opaque{1}}}) passes a value whose type holds an open variable to `CoreSolution{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in core_solution 
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in core_solution (core.jl:1229)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Integrator{Opaque{1}, Opaque{2}}, ::Symbol) in _retcode (core.jl:1235)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in _steps (core.jl:1233)
+      rests on: rests on Base's `convert` at convert(::Type{Union{Nothing, Interpolant{Vector{Opaque{1}}, Float64}}}, ::Nothing) in CoreSolution (core.jl:274)
+  rule 7: interpolate(::Tsit5Steps{T}, ::Float64) where {T}
+      T (open): fault
+      nomethod: *(::Opaque{1}, ::Float64) has no method (core.jl:1331)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in interpolate (core.jl:1337)
+      rests on: rests on Base's `getproperty` at getproperty(::Tsit5Steps{Opaque{1}}, ::Symbol) in interpolate (core.jl:1338)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Vector{Opaque{1}}}, ::Int64) in interpolate (core.jl:1338)
+      rests on: rests on Base's `similar` at similar(::Vector{Opaque{1}}) in interpolate (core.jl:1338)
+      rests on: rests on Base's `getindex` at getindex(::Vector{NTuple{7, Vector{Opaque{1}}}}, ::Int64) in interpolate (core.jl:1338)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::NTuple{7, Vector{Opaque{1}}}, ::Int64, ::Int64) in tsit5_interp! (core.jl:1329)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in tsit5_interp! (core.jl:1330)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in tsit5_interp! (core.jl:1331)
+      rests on: rests on Base's `*` at *(::Opaque{1}, ::Float64) in tsit5_interp! (core.jl:1331)
+  rule 7: solve_ode(::Any, ::ODEAlgorithm, ::Any, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      arg 3 (open): parametric
+      throws: getproperty(::Opaque{1}, ::Symbol) only raises at the open value and may return at its bound, in solve_ode (core.jl:1386)
+      rests on: rests on Base's `getproperty` at getproperty(::Opaque{1}, ::Symbol) in solve_ode (core.jl:1386)
+  rule 7: solve_ode(::Any, ::ODEAlgorithm, ::EnteredCallbacks, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      U of arg 3 (open): parametric
+      T of arg 3 (open): parametric
+      P of arg 3 (open): parametric
+      nomethod: core_problem(::Opaque{1}) has no method (core.jl:1390)
+      boundary: rule 14: core_problem(::Opaque{1}) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in solve_ode (core.jl:1390)
+      test: the branch at check_properties (core.jl:1351) (statement 3) is decided by the type of an open variable, by no type test: bound the variable by a trait, or test its type
+      nomethod [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100001_under_Function]: core_problem(::Opaque_100001_under_Function) has no method (core.jl:1390)
+      boundary [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100001_under_Function]: rule 14: core_problem(::Opaque_100001_under_Function) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in solve_ode (core.jl:1390)
+      nomethod [at the immutable stand-in OpaqueBits{1}]: core_problem(::OpaqueBits{1}) has no method (core.jl:1390)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: core_problem(::OpaqueBits{1}) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in solve_ode (core.jl:1390)
+      narrowed: isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100001_under_Function: 2 faults
+      narrowed: a test of layout of arg 1 → OpaqueBits{1}: 2 faults
+      rests on: rests on Base's `hasproperty` at hasproperty(::Opaque{1}, ::Symbol) in _mass_matrix (core.jl:377)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: init_ode(::Any, ::ODEStepper, ::Any, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      arg 3 (open): parametric
+      throws: getproperty(::Opaque{1}, ::Symbol) only raises at the open value and may return at its bound, in init_ode (core.jl:1407)
+      rests on: rests on Base's `getproperty` at getproperty(::Opaque{1}, ::Symbol) in init_ode (core.jl:1407)
+  rule 7: init_ode(::Any, ::ODEStepper, ::EnteredCallbacks, ::SolverOptions)
+      arg 1 (open): fault
+      arg 2 (trait): bounded
+      U of arg 3 (open): parametric
+      T of arg 3 (open): parametric
+      P of arg 3 (open): parametric
+      nomethod: core_problem(::Opaque{1}) has no method (core.jl:1411)
+      boundary: rule 14: core_problem(::Opaque{1}) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in init_ode (core.jl:1411)
+      test: the branch at check_properties (core.jl:1351) (statement 3) is decided by the type of an open variable, by no type test: bound the variable by a trait, or test its type
+      nomethod [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100002_under_Function]: core_problem(::Opaque_100002_under_Function) has no method (core.jl:1411)
+      boundary [isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100002_under_Function]: rule 14: core_problem(::Opaque_100002_under_Function) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in init_ode (core.jl:1411)
+      nomethod [at the immutable stand-in OpaqueBits{1}]: core_problem(::OpaqueBits{1}) has no method (core.jl:1411)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: core_problem(::OpaqueBits{1}) passes a value whose type holds an open variable to `core_problem`, whose result is not declared in terms of it; in init_ode (core.jl:1411)
+      narrowed: isa(Opaque{1}, Function) at _mass_matrix (core.jl:375) → TraitWorld.StandIns.Opaque_100002_under_Function: 2 faults
+      narrowed: a test of layout of arg 1 → OpaqueBits{1}: 2 faults
+      rests on: rests on Base's `hasproperty` at hasproperty(::Opaque{1}, ::Symbol) in _mass_matrix (core.jl:377)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: step!(::ParamIntegrator)
+      U of arg 1 (open): fault
+      T of arg 1 (open): parametric
+      P of arg 1 (open): fault
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: convert(
+  Core.declared_fieldtype(StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}::Type{StepView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, s::Symbol)::Any,
+  v::Bool
+)::Any at dynamic.jl:51
+      boundary: rule 14: (::UnionAll)(::Opaque{3}, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}) passes a value whose type holds an open variable to `TraitIndexing.ParameterView`, whose result is not declared in terms of it; in getproperty (core.jl:811)
+      boundary: rule 13: setproperty!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol, ::Dynamic{StepView{Opaque{1}, Opaque{2}}}) passes a value known by its trait to `setproperty!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this chec
+      boundary: rule 13: getproperty(::Dynamic{StepView{Opaque{1}, Opaque{2}}}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or kee
+      boundary: rule 13: getproperty(::Dynamic{StepView{Opaque{1}, Opaque{2}}}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or kee
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in _advance! (core.jl:1444)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in _advance! (core.jl:1446)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in _sync_out! (core.jl:835)
+      rests on: rests on Base's `getproperty` at getproperty(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in _sync_out! (core.jl:836)
+      rests on: rests on Base's `setproperty!` at setproperty!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol, ::Opaque{1}) in _sync_in! (core.jl:831)
+      rests on: rests on Base's `setproperty!` at setproperty!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol, ::Opaque{2}) in _sync_in! (core.jl:831)
+      rests on: rests on Base's `setproperty!` at setproperty!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol, ::Bool) in _sync_in! (core.jl:832)
+  rule 7: step!(::ParamIntegrator{U, T}, ::Real) where {U, T}
+      U (open): fault
+      T (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (under): fault
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      boundary: rule 14: step!(::ParamIntegrator{Opaque{1}, Opaque{2}, Opaque{3}}, ::Opaque_4_under_Real, ::Bool) passes a value whose type holds an open variable to `step!`, whose result is not declared in terms of it; in step! (core.jl:1436)
+      throws: >(::Opaque_4_under_Real, ::Int64) only raises at the open value and may return at its bound, in step! (core.jl:1435)
+      rests on: rests on Base's `>` at >(::Opaque_4_under_Real, ::Int64) in step! (core.jl:1436)
+  rule 7: step!(::ParamIntegrator{U, T}, ::Real, ::Bool) where {U, T}
+      U (open): parametric
+      T (open): parametric
+      P of arg 1 (open): parametric
+      arg 2 (under): fault
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      throws: >(::Opaque_4_under_Real, ::Int64) only raises at the open value and may return at its bound, in step! (core.jl:1435)
+      rests on: rests on Base's `>` at >(::Opaque_4_under_Real, ::Int64) in step! (core.jl:1436)
+  rule 7: solve_core(::Tsit5, ::CoreProblem, ::StepCallbacks, ::SolverOptions)
+      T of arg 2 (open): fault
+      U of arg 3 (open): fault
+      T of arg 3 (open): parametric
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      nomethod: zero(::Type{Opaque{1}}) has no method (array.jl:627)
+      nomethod: zeros(::Type{Opaque{1}}, ::Int64) has no method (core.jl:1492)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepEvent{Vector{Float64}, Float64}}, ::StepEvent{Opaque{2}, Opaque{3}}) has no method (genericmemory.jl:266)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepCallback{Vector{Float64}, Float64}}, ::StepCallback{Opaque{2}, Opaque{3}}) has no method (genericmemory.jl:266)
+      boundary [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: rule 14: (::DataType)(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) passes a value whose type holds an open variable to `ODECore.EventState`, whose result is not declared in terms of it; in tsit5_init (core.jl:1493)
+      boundary [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: rule 14: (::DataType)(::CoreProblem{Float64, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64, ::Bool, ::Bool, ::Vector{Float64}, ::V
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zero(::Type{OpaqueBits{1}}) has no method (array.jl:627)
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zeros(::Type{OpaqueBits{1}}, ::Int64) has no method (core.jl:1492)
+      narrowed: typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64: 4 faults
+      narrowed: a test of layout of T of arg 2 → OpaqueBits{1}: 2 faults
+      rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in tsit5_init (core.jl:1489)
+      rests on: rests on Base's `isempty` at isempty(::StepCallbacks{Opaque{2}, Opaque{3}}) in tsit5_init (core.jl:1490)
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{2}, Opaque{3}}, ::Symbol) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepCallback{Opaque{2}, Opaque{3}}}) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in isempty (core.jl:233)
+      rests on: rests on Base's `string` at string(::String, ::Type{Opaque{1}}) in tsit5_init (core.jl:1490)
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{2}, Opaque{3}}, ::Symbol) in tsit5_init (core.jl:1491)
+      rests on: rests on Base's `copy` at copy(::Vector{Opaque{1}}) in tsit5_init (core.jl:1493)
+      rests on: rests on Base's `zeros` at zeros(::Type{Opaque{1}}, ::Int64) in z (core.jl:1492)
+      rests on: rests on Base's `getproperty` at getproperty(::CoreProblem{Opaque{1}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: rests on Base's `Base.IteratorSize` at (::DataType)(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in EventState (core.jl:251)
+      rests on: rests on Base's `iterate` at iterate(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in EventState (core.jl:251)
+      rests on: rests on Base's `iterate` at iterate(::Vector{StepEvent{Opaque{2}, Opaque{3}}}, ::Int64) in EventState (core.jl:251)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepCallback{Vector{Float64}, Float64}}}, ::Vector{StepCallback{Opaque{2}, Opaque{3}}}) in Tsit5Integrator (core.jl:1178)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepEvent{Vector{Float64}, Float64}}}, ::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in Tsit5Integrator (core.jl:1178)
+      rests on: rests on Base's `isempty` at isempty(::StepCallbacks{Opaque{2}, Opaque{3}}) in tsit5_init (core.jl:1503)
+      rests on: rests on Base's `convert` at convert(::Type{Union{Nothing, Interpolant{Vector{Float64}, Float64}}}, ::Nothing) in CoreSolution (core.jl:274)
+  rule 7: init_core(::Tsit5, ::CoreProblem, ::StepCallbacks, ::SolverOptions)
+      T of arg 2 (open): fault
+      U of arg 3 (open): fault
+      T of arg 3 (open): parametric
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      nomethod: zero(::Type{Opaque{1}}) has no method (array.jl:627)
+      nomethod: zeros(::Type{Opaque{1}}, ::Int64) has no method (core.jl:1492)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepEvent{Vector{Float64}, Float64}}, ::StepEvent{Opaque{2}, Opaque{3}}) has no method (genericmemory.jl:266)
+      nomethod [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: convert(::Type{StepCallback{Vector{Float64}, Float64}}, ::StepCallback{Opaque{2}, Opaque{3}}) has no method (genericmemory.jl:266)
+      boundary [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: rule 14: (::DataType)(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) passes a value whose type holds an open variable to `ODECore.EventState`, whose result is not declared in terms of it; in tsit5_init (core.jl:1493)
+      boundary [typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64]: rule 14: (::DataType)(::CoreProblem{Float64, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}}, ::Vector{Float64}, ::Vector{Float64}, ::Float64, ::Float64, ::Bool, ::Bool, ::Vector{Float64}, ::V
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zero(::Type{OpaqueBits{1}}) has no method (array.jl:627)
+      nomethod [at the immutable stand-in OpaqueBits{1}]: zeros(::Type{OpaqueBits{1}}, ::Int64) has no method (core.jl:1492)
+      narrowed: typeof(x) === Float64 at tsit5_init (core.jl:1486) → Float64: 4 faults
+      narrowed: a test of layout of T of arg 2 → OpaqueBits{1}: 2 faults
+      rests on: rests on Base's `getproperty` at getproperty(::CoreProblem{Opaque{1}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1}}, Vector
+      rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in tsit5_init (core.jl:1489)
+      rests on: rests on Base's `isempty` at isempty(::StepCallbacks{Opaque{2}, Opaque{3}}) in tsit5_init (core.jl:1490)
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{2}, Opaque{3}}, ::Symbol) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepCallback{Opaque{2}, Opaque{3}}}) in isempty (core.jl:233)
+      rests on: rests on Base's `isempty` at isempty(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in isempty (core.jl:233)
+      rests on: rests on Base's `string` at string(::String, ::Type{Opaque{1}}) in tsit5_init (core.jl:1490)
+      rests on: rests on Base's `getproperty` at getproperty(::StepCallbacks{Opaque{2}, Opaque{3}}, ::Symbol) in tsit5_init (core.jl:1491)
+      rests on: rests on Base's `copy` at copy(::Vector{Opaque{1}}) in tsit5_init (core.jl:1493)
+      rests on: rests on Base's `zeros` at zeros(::Type{Opaque{1}}, ::Int64) in z (core.jl:1492)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: rests on Base's `Base.IteratorSize` at (::DataType)(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in EventState (core.jl:251)
+      rests on: rests on Base's `iterate` at iterate(::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in EventState (core.jl:251)
+      rests on: rests on Base's `iterate` at iterate(::Vector{StepEvent{Opaque{2}, Opaque{3}}}, ::Int64) in EventState (core.jl:251)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepCallback{Vector{Float64}, Float64}}}, ::Vector{StepCallback{Opaque{2}, Opaque{3}}}) in Tsit5Integrator (core.jl:1178)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{StepEvent{Vector{Float64}, Float64}}}, ::Vector{StepEvent{Opaque{2}, Opaque{3}}}) in Tsit5Integrator (core.jl:1178)
+      rests on: rests on Base's `isempty` at isempty(::StepCallbacks{Opaque{2}, Opaque{3}}) in tsit5_init (core.jl:1503)
+  rule 7: ODEFunction(::Any)
+      arg 1 (open): parametric
+      refusal: unresolved call: ==(
+  size(
+    A::AbstractMatrix,
+    1::Int64
+  )::Any,
+  size(
+    A::AbstractMatrix,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:349
+      refusal: unresolved call: first(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: ==(
+  first(
+    A::AbstractMatrix
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: iszero(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: first(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: ==(
+  first(
+    A::AbstractMatrix
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: isone(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: isdiag(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:358
+      refusal: unresolved call: _all(
+  f::Base.Fix2{typeof(==), Bool},
+  itr::Any,
+  :::Colon
+)::Any at anyall.jl:202
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  _all_tuple::typeof(Base._all_tuple),
+  (…)::Core.SimpleVector,
+  itr::Tuple
+)::Union{Missing, Bool} at anyall.jl:242
+      refusal: unresolved call: ==(
+  arg::Any,
+  (…)::Bool
+)::Any at operators.jl:1206
+      refusal: unresolved call: iterate(
+  itr::AbstractArray
+)::Any at anyall.jl:210
+      refusal: unresolved call: iterate(
+  itr::AbstractArray,
+  getfield(
+    :(φ (%4 => %1, %21 => %17))::Any,
+    2::Int64
+  )::Any
+)::Any at anyall.jl:217
+      refusal: unresolved call: Base._all(
+  (…)::ComposedFunction{Base.Fix2{typeof(==), Bool}, typeof(transpose)},
+  getfield(
+    A::LinearAlgebra.Transpose,
+    :parent::Symbol
+  )::Any,
+  :::Colon
+)::Any at adjtrans.jl:477
+      refusal: unresolved call: Base._all(
+  (…)::ComposedFunction{Base.Fix2{typeof(==), Bool}, typeof(adjoint)},
+  getfield(
+    A::LinearAlgebra.Adjoint,
+    :parent::Symbol
+  )::Any,
+  :::Colon
+)::Any at adjtrans.jl:478
+      refusal: unresolved call: getindex(
+  A::CartesianIndices{2, R} where R<:Tuple{OrdinalRange{Int64, Int64}, OrdinalRange{Int64, Int64}},
+  getfield(
+    getfield(
+      diagind(
+        A::AbstractMatrix,
+        k::Int64,
+        IndexStyle(
+          A::AbstractMatrix
+        )::IndexStyle
+      )::Cartesia
+      refusal: unresolved call: to_indices(
+  A::AbstractMatrix,
+  I::Tuple{Any}
+)::Any at subarray.jl:215
+      refusal: unresolved call: map(
+  (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:AbstractMatrix{T}})(
+    A::AbstractMatrix
+  )::Base.var"#view##0#view##1"{<:AbstractMatrix{T}} where T,
+  to_indices(
+    A::AbstractMatrix,
+    I::Tupl
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  checkbounds::typeof(checkbounds),
+  (…)::Core.SimpleVector,
+  map(
+    (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:AbstractMatrix{T}})(
+      A::A
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  rm_singleton_indices::typeof(Base.rm_singleton_indices),
+  (…)::Core.SimpleVector,
+  map(
+    (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:Abstract
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  index_ndims::typeof(Base.index_ndims),
+  _apply_iterate(
+    iterate::typeof(iterate),
+    rm_singleton_indices::typeof(Base.rm_singleton_indices),
+    (…)::Core.SimpleVector,
+    map(
+      (:(Core.apply_type(Base.:(var"#vie
+      refusal: unresolved call: _maybe_reshape_parent(
+  A::AbstractMatrix,
+  _apply_iterate(
+    iterate::typeof(iterate),
+    index_ndims::typeof(Base.index_ndims),
+    _apply_iterate(
+      iterate::typeof(iterate),
+      rm_singleton_indices::typeof(Base.rm_singleton_indices),
+      (…)::Core.SimpleVector,
+   
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  unsafe_view::typeof(Base.unsafe_view),
+  (…)::Core.SimpleVector,
+  _apply_iterate(
+    iterate::typeof(iterate),
+    rm_singleton_indices::typeof(Base.rm_singleton_indices),
+    (…)::Core.SimpleVector,
+    map(
+      (:(Core.
+      refusal: unresolved call: min(
+  :(φ (%35 => %34, %40 => %39, %43 => %42))::Any,
+  n::Integer
+)::Any at dense.jl:297
+      refusal: unresolved call: min(
+  m::Integer,
+  :(φ (%70 => %69, %75 => %74, %78 => %77))::Any
+)::Any at dense.jl:297
+      refusal: unresolved call: max(
+  0::Int64,
+  :(φ (%46 => %45, %80 => %80))::Any
+)::Any at dense.jl:297
+      refusal: unresolved call: promote_type(
+  Int::Type{Int64},
+  typeof(
+    len::Integer
+  )::Type{<:Integer}
+)::Any at range.jl:536
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, CartesianIndex{2}, CartesianIndex{2}, CartesianIndex{2}, %10))::Type{StepRangeLen{CartesianIndex{2}, CartesianIndex{2}, CartesianIndex{2}, _A}} where _A)(
+  ref::CartesianIndex{2},
+  step::CartesianIndex{2},
+  len::Integer,
+  offset::Int64
+)::St
+      refusal: unresolved call: promote_type(
+  typeof(
+    a::Integer
+  )::Type{<:Integer},
+  Int64::Type{Int64}
+)::Any at promotion.jl:393
+      refusal: unresolved call: %(
+  a::Integer,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: %(
+  b::Int64,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: not_sametype(
+  tuple(
+    a::Integer,
+    b::Int64
+  )::Tuple{Integer, Int64},
+  tuple(
+    %(
+      a::Integer,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any,
+    %(
+      b::Int64,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any
+  )::Tuple{Any, A
+      refusal: unresolved call: -(
+  %(
+    a::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call: +(
+  %(
+    a::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call: min(
+  :(φ (%41 => %40, %46 => %45, %49 => %48))::Any,
+  n::Integer
+)::Any at dense.jl:301
+      refusal: unresolved call: +(
+  :(φ (%71 => %70, %76 => %75, %79 => %78))::Any,
+  1::Int64
+)::Any at dense.jl:301
+      refusal: unresolved call: min(
+  m::Integer,
+  :(φ (%119 => %118, %124 => %123, %127 => %126))::Any
+)::Any at dense.jl:301
+      refusal: unresolved call: _range(
+  start::Any,
+  step::Any,
+  stop::Nothing,
+  length::Union{Nothing, Integer}
+)::Any at range.jl:157
+      refusal: unresolved call: promote_type(
+  Int64::Type{Int64},
+  typeof(
+    b::Integer
+  )::Type{<:Integer}
+)::Any at promotion.jl:393
+      refusal: unresolved call: %(
+  a::Int64,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: %(
+  b::Integer,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: not_sametype(
+  tuple(
+    a::Int64,
+    b::Integer
+  )::Tuple{Int64, Integer},
+  tuple(
+    %(
+      a::Int64,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any,
+    %(
+      b::Integer,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any
+  )::Tuple{Any, A
+      refusal: unresolved call: *(
+  %(
+    a::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call to function: _apply_iterate(iterate::typeof(iterate), range_start_step_length::typeof(Base.range_start_step_length), :(φ (%31 => %30, %37 => %36, %41 => %40))::Union{Tuple{Float16, Float16}, Tuple{Float32, Float32}, Tuple{Float64, Float64}}, (…)::Core.SimpleVector)::Union{StepRangeLe
+      refusal: unresolved call: oneunit(
+  len::Integer
+)::Any at range.jl:223
+      refusal: unresolved call: -(
+  len::Integer,
+  oneunit(
+    len::Integer
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: *(
+  step::Any,
+  -(
+    len::Integer,
+    oneunit(
+      len::Integer
+    )::Any
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: +(
+  a::Int64,
+  *(
+    step::Any,
+    -(
+      len::Integer,
+      oneunit(
+        len::Integer
+      )::Any
+    )::Any
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: convert(
+  typeof(
+    +(
+      a::Int64,
+      *(
+        step::Any,
+        -(
+          len::Integer,
+          oneunit(
+            len::Integer
+          )::Any
+        )::Any
+      )::Any
+    )::Signed
+  )::Type{<:Signed},
+  a::Int64
+)::Signed at range.jl:226
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRange, %8, %9))::Type{StepRange{var"#s190", _A}} where {var"#s190"<:Signed, _A})(
+  :(φ (%16 => %15, %18 => %17))::Signed,
+  step::Any,
+  +(
+    a::Int64,
+    *(
+      step::Any,
+      -(
+        len::Integer,
+        oneunit(
+          len::Integer
+     
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, %22, Int64, %23))::Type{StepRangeLen{_A, Int64, _B}} where {_A, _B})(
+  a::Int64,
+  step::Any,
+  len::Integer
+)::StepRangeLen{T, R} where {T, R>:Int64} at range.jl:228
+      refusal: unresolved call: oneunit(
+  len::Integer
+)::Any at range.jl:212
+      refusal: unresolved call: -(
+  len::Integer,
+  oneunit(
+    len::Integer
+  )::Any
+)::Any at range.jl:212
+      refusal: unresolved call: +(
+  a::Int64,
+  -(
+    len::Integer,
+    oneunit(
+      len::Integer
+    )::Any
+  )::Any
+)::Any at range.jl:212
+      refusal: unresolved call: UnitRange(
+  oftype(
+    +(
+      a::Int64,
+      -(
+        len::Integer,
+        oneunit(
+          len::Integer
+        )::Any
+      )::Any
+    )::Signed,
+    a::Int64
+  )::Signed,
+  +(
+    a::Int64,
+    -(
+      len::Integer,
+      oneunit(
+        len::Integer
+      )::Any
+    
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, %10, Int64, Int64))::Type{StepRangeLen{_A, Int64, Int64}} where _A)(
+  a::Int64,
+  1::Int64,
+  len::Integer
+)::StepRangeLen{_A, Int64, Int64} where _A at range.jl:217
+      refusal: unresolved call: convert(
+  typeof(
+    x::Signed
+  )::Type{<:Signed},
+  y::Int64
+)::Signed at essentials.jl:720
+      refusal: unresolved call: print(
+  (…)::IOBuffer,
+  getfield(
+    xs::Tuple{String, Int64, String, Any, String, Nothing, String, Nothing, String, String, String},
+    :(φ (%42 => 1, %58 => %53))::Int64,
+    :($(Expr(:boundscheck, true)))::Bool
+  )::Any
+)::Any at io.jl:145
+      refusal: unresolved call: size(
+  t::AbstractMatrix
+)::Any at abstractarray.jl:44
+      refusal: unresolved call: length(
+  size(
+    t::AbstractMatrix
+  )::Any
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: <=(
+  dim::Int64,
+  length(
+    size(
+      t::AbstractMatrix
+    )::Any
+  )::Any
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: getindex(
+  size(
+    t::AbstractMatrix
+  )::Any,
+  dim::Int64
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: has_offset_axes(
+  getfield(
+    A::Tuple{AbstractMatrix},
+    1::Int64
+  )::AbstractMatrix
+)::Any at abstractarray.jl:135
+      refusal: unresolved call: !(
+  has_offset_axes(
+    getfield(
+      A::Tuple{AbstractMatrix},
+      1::Int64
+    )::AbstractMatrix
+  )::Any
+)::Any at abstractarray.jl:135
+      refusal: unresolved call: IndexStyle(
+  typeof(
+    A::AbstractMatrix
+  )::Type{<:AbstractMatrix{T}} where T
+)::Any at indices.jl:94
+      refusal: unresolved call: reshape(
+  a::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1},
+  length(
+    a::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1}
+  )::Any
+)::Any at abstractarraymath.jl:41
+      refusal: unresolved call: length(
+  getfield(
+    A::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1},
+    :parent::Symbol
+  )::AbstractVector
+)::Any at adjtrans.jl:339
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{LinearAlgebra.Transpose{T, var"#s190"}} where {T, T1, var"#s190"<:AbstractVector{T1}},
+    1::Int64
+  )::Type{<:AbstractVector},
+  parent::AbstractVector
+)::Any at adjtrans.jl:60
+      refusal: unresolved call: _return_type(
+  f::typeof(transpose),
+  :(φ (%12 => Union{}, %14 => %13))::Type{<:Tuple}
+)::Type at promotion.jl:631
+      refusal: unresolved call: reshape(
+  a::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1},
+  length(
+    a::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1}
+  )::Any
+)::Any at abstractarraymath.jl:41
+      refusal: unresolved call: length(
+  getfield(
+    A::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1},
+    :parent::Symbol
+  )::AbstractVector
+)::Any at adjtrans.jl:339
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{LinearAlgebra.Adjoint{T, var"#s190"}} where {T, T1, var"#s190"<:AbstractVector{T1}},
+    1::Int64
+  )::Type{<:AbstractVector},
+  parent::AbstractVector
+)::Any at adjtrans.jl:33
+      refusal: unresolved call: _return_type(
+  f::typeof(adjoint),
+  :(φ (%12 => Union{}, %14 => %13))::Type{<:Tuple}
+)::Type at promotion.jl:631
+      refusal: unresolved call: axes(
+  A::StridedMatrix{T} where T
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: getindex(
+  axes(
+    A::StridedMatrix{T} where T
+  )::Any,
+  2::Int64
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:361
+      refusal: unresolved call: getindex(
+  axes(
+    A::StridedMatrix{T} where T
+  )::Any,
+  1::Int64
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:361
+      refusal: unresolved call: ==(
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: getindex(
+  A::StridedMatrix{T} where T,
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: ==(
+  getindex(
+    A::StridedMatrix{T} where T,
+    getfield(
+      :(φ (%15 => %12, %38 => %34))::Any,
+      1::Int64
+    )::Any,
+    getfield(
+      :(φ (%6 => %3, %44 => %40))::Any,
+      1::Int64
+    )::Any
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: iszero(
+  getindex(
+    A::StridedMatrix{T} where T,
+    getfield(
+      :(φ (%15 => %12, %38 => %34))::Any,
+      1::Int64
+    )::Any,
+    getfield(
+      :(φ (%6 => %3, %44 => %40))::Any,
+      1::Int64
+    )::Any
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:363
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    2::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:363
+      refusal: unresolved call: length(
+  a::AbstractMatrix
+)::Any at abstractarray.jl:1259
+      refusal: unresolved call: ==(
+  length(
+    a::AbstractMatrix
+  )::Any,
+  0::Int64
+)::Any at abstractarray.jl:1259
+      refusal: unresolved call: ==(
+  getfield(
+    J1::LinearAlgebra.UniformScaling,
+    :λ::Symbol
+  )::Number,
+  (…)::Bool
+)::Any at uniformscaling.jl:343
+      refusal: unresolved call: ODEFunction(
+  f::Any,
+  jac::Nothing,
+  mass_matrix::Any,
+  sys::Any,
+  jac_prototype::Any
+)::ODEFunction{_A, Nothing} where _A at frontend.jl:25
+      refusal: unresolved call: getproperty(
+  x::Any,
+  :mass_matrix::Symbol
+)::Any at core.jl:377
+      refusal: unresolved call: !(
+  :(φ (%11 => %10, %16 => %15, %18 => false))::Any
+)::Any at core.jl:377
+      refusal: unresolved call: propertynames(
+  x::Any
+)::Any at runtime_internals.jl:1507
+      refusal: unresolved call: in(
+  s::Symbol,
+  propertynames(
+    x::Any
+  )::Any
+)::Any at runtime_internals.jl:1507
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      boundary: rule 13: getsystem(::HasSystem) passes a value known by its trait to `getsystem`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or keep it internal; in _system (core.jl:367)
+  rule 7: mass_matrix(::ODEFunction{F, TJ, TMM}) where {F, TJ, TMM}
+      F (open): parametric
+      TJ (open): parametric
+      TMM (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::ODEFunction{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in mass_matrix (frontend.jl:33)
+  rule 7: system(::ODEFunction{F, TJ, TMM}) where {F, TJ, TMM}
+      F (open): parametric
+      TJ (open): parametric
+      TMM (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::ODEFunction{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in system (frontend.jl:36)
+  rule 7: jac_prototype(::ODEFunction{F, TJ, TMM}) where {F, TJ, TMM}
+      F (open): parametric
+      TJ (open): parametric
+      TMM (open): parametric
+      rests on: rests on Base's `getproperty` at getproperty(::ODEFunction{Opaque{1}, Opaque{2}, Opaque{3}}, ::Symbol) in jac_prototype (frontend.jl:39)
+  rule 7: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any, ::P) where {T, P}
+      T (open): parametric
+      P (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (under): fault
+      arg 3 (open): parametric
+      nomethod: size(::Opaque_4_under_AbstractVectorTraitWorldOpaque1) has no method (array.jl:652)
+      nomethod: Vector{Float64}(::Opaque_4_under_AbstractVectorTraitWorldOpaque1) has no method (frontend.jl:115)
+      rests on: rests on Base's `Vector{Float64}` at (::DataType)(::Opaque_4_under_AbstractVectorTraitWorldOpaque1) in _state (frontend.jl:115)
+  rule 7: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any) where {T}
+      T (open): parametric
+      arg 1 (trait): bounded
+      arg 2 (under): fault
+      arg 3 (open): parametric
+      nomethod: size(::Opaque_3_under_AbstractVectorTraitWorldOpaque1) has no method (array.jl:652)
+      nomethod: Vector{Float64}(::Opaque_3_under_AbstractVectorTraitWorldOpaque1) has no method (frontend.jl:115)
+      rests on: rests on Base's `Vector{Float64}` at (::DataType)(::Opaque_3_under_AbstractVectorTraitWorldOpaque1) in _state (frontend.jl:115)
+  rule 7: remake(::ODEProblem)
+      T of arg 1 (open): fault
+      P of arg 1 (open): fault
+      refusal: unresolved call: _core_jacobian(
+  _user_jacobian((…)::Dynamic{Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}})::Any,
+  p::TraitWorld.Opaque{2},
+  :(φ (%22 => %6, %83 => %6, %97 => %6))::Vector{Float64}
+)::Any at frontend.jl:135
+      refusal: unresolved call: _names(
+  sys::Any
+)::Any at frontend.jl:108
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{ODEProblem{Float64, TraitWorld.Opaque{2}, Compiled{T}, _A}} where {T<:(ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A), _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}},
+    1::Int64
+  )::Type{<:Compiled{T} wh
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{ODEProblem{Float64, TraitWorld.Opaque{2}, Compiled{T}, _A}} where {T<:(ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A), _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}},
+    5::Int64
+  )::Type{<:Callable{Tuple
+      refusal: unresolved call: ==(
+  size(
+    A::AbstractMatrix,
+    1::Int64
+  )::Any,
+  size(
+    A::AbstractMatrix,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:349
+      refusal: unresolved call: first(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: ==(
+  first(
+    A::AbstractMatrix
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: iszero(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:353
+      refusal: unresolved call: first(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: ==(
+  first(
+    A::AbstractMatrix
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: isone(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:354
+      refusal: unresolved call: isdiag(
+  A::AbstractMatrix
+)::Any at uniformscaling.jl:358
+      refusal: unresolved call: _all(
+  f::Base.Fix2{typeof(==), Bool},
+  itr::Any,
+  :::Colon
+)::Any at anyall.jl:202
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  _all_tuple::typeof(Base._all_tuple),
+  (…)::Core.SimpleVector,
+  itr::Tuple
+)::Union{Missing, Bool} at anyall.jl:242
+      refusal: unresolved call: ==(
+  arg::Any,
+  (…)::Bool
+)::Any at operators.jl:1206
+      refusal: unresolved call: iterate(
+  itr::AbstractArray
+)::Any at anyall.jl:210
+      refusal: unresolved call: iterate(
+  itr::AbstractArray,
+  getfield(
+    :(φ (%4 => %1, %21 => %17))::Any,
+    2::Int64
+  )::Any
+)::Any at anyall.jl:217
+      refusal: unresolved call: Base._all(
+  (…)::ComposedFunction{Base.Fix2{typeof(==), Bool}, typeof(transpose)},
+  getfield(
+    A::LinearAlgebra.Transpose,
+    :parent::Symbol
+  )::Any,
+  :::Colon
+)::Any at adjtrans.jl:477
+      refusal: unresolved call: Base._all(
+  (…)::ComposedFunction{Base.Fix2{typeof(==), Bool}, typeof(adjoint)},
+  getfield(
+    A::LinearAlgebra.Adjoint,
+    :parent::Symbol
+  )::Any,
+  :::Colon
+)::Any at adjtrans.jl:478
+      refusal: unresolved call: getindex(
+  A::CartesianIndices{2, R} where R<:Tuple{OrdinalRange{Int64, Int64}, OrdinalRange{Int64, Int64}},
+  getfield(
+    getfield(
+      diagind(
+        A::AbstractMatrix,
+        k::Int64,
+        IndexStyle(
+          A::AbstractMatrix
+        )::IndexStyle
+      )::Cartesia
+      refusal: unresolved call: to_indices(
+  A::AbstractMatrix,
+  I::Tuple{Any}
+)::Any at subarray.jl:215
+      refusal: unresolved call: map(
+  (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:AbstractMatrix{T}})(
+    A::AbstractMatrix
+  )::Base.var"#view##0#view##1"{<:AbstractMatrix{T}} where T,
+  to_indices(
+    A::AbstractMatrix,
+    I::Tupl
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  checkbounds::typeof(checkbounds),
+  (…)::Core.SimpleVector,
+  map(
+    (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:AbstractMatrix{T}})(
+      A::A
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  rm_singleton_indices::typeof(Base.rm_singleton_indices),
+  (…)::Core.SimpleVector,
+  map(
+    (:(Core.apply_type(Base.:(var"#view##0#view##1"), %1))::Type{Base.var"#view##0#view##1"{var"#s190"}} where {T, var"#s190"<:Abstract
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  index_ndims::typeof(Base.index_ndims),
+  _apply_iterate(
+    iterate::typeof(iterate),
+    rm_singleton_indices::typeof(Base.rm_singleton_indices),
+    (…)::Core.SimpleVector,
+    map(
+      (:(Core.apply_type(Base.:(var"#vie
+      refusal: unresolved call: _maybe_reshape_parent(
+  A::AbstractMatrix,
+  _apply_iterate(
+    iterate::typeof(iterate),
+    index_ndims::typeof(Base.index_ndims),
+    _apply_iterate(
+      iterate::typeof(iterate),
+      rm_singleton_indices::typeof(Base.rm_singleton_indices),
+      (…)::Core.SimpleVector,
+   
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  unsafe_view::typeof(Base.unsafe_view),
+  (…)::Core.SimpleVector,
+  _apply_iterate(
+    iterate::typeof(iterate),
+    rm_singleton_indices::typeof(Base.rm_singleton_indices),
+    (…)::Core.SimpleVector,
+    map(
+      (:(Core.
+      refusal: unresolved call: min(
+  :(φ (%35 => %34, %40 => %39, %43 => %42))::Any,
+  n::Integer
+)::Any at dense.jl:297
+      refusal: unresolved call: min(
+  m::Integer,
+  :(φ (%70 => %69, %75 => %74, %78 => %77))::Any
+)::Any at dense.jl:297
+      refusal: unresolved call: max(
+  0::Int64,
+  :(φ (%46 => %45, %80 => %80))::Any
+)::Any at dense.jl:297
+      refusal: unresolved call: promote_type(
+  Int::Type{Int64},
+  typeof(
+    len::Integer
+  )::Type{<:Integer}
+)::Any at range.jl:536
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, CartesianIndex{2}, CartesianIndex{2}, CartesianIndex{2}, %10))::Type{StepRangeLen{CartesianIndex{2}, CartesianIndex{2}, CartesianIndex{2}, _A}} where _A)(
+  ref::CartesianIndex{2},
+  step::CartesianIndex{2},
+  len::Integer,
+  offset::Int64
+)::St
+      refusal: unresolved call: promote_type(
+  typeof(
+    a::Integer
+  )::Type{<:Integer},
+  Int64::Type{Int64}
+)::Any at promotion.jl:393
+      refusal: unresolved call: %(
+  a::Integer,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: %(
+  b::Int64,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: not_sametype(
+  tuple(
+    a::Integer,
+    b::Int64
+  )::Tuple{Integer, Int64},
+  tuple(
+    %(
+      a::Integer,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any,
+    %(
+      b::Int64,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any
+  )::Tuple{Any, A
+      refusal: unresolved call: -(
+  %(
+    a::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call: +(
+  %(
+    a::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call: min(
+  :(φ (%41 => %40, %46 => %45, %49 => %48))::Any,
+  n::Integer
+)::Any at dense.jl:301
+      refusal: unresolved call: +(
+  :(φ (%71 => %70, %76 => %75, %79 => %78))::Any,
+  1::Int64
+)::Any at dense.jl:301
+      refusal: unresolved call: min(
+  m::Integer,
+  :(φ (%119 => %118, %124 => %123, %127 => %126))::Any
+)::Any at dense.jl:301
+      refusal: unresolved call: _range(
+  start::Any,
+  step::Any,
+  stop::Nothing,
+  length::Union{Nothing, Integer}
+)::Any at range.jl:157
+      refusal: unresolved call: promote_type(
+  Int64::Type{Int64},
+  typeof(
+    b::Integer
+  )::Type{<:Integer}
+)::Any at promotion.jl:393
+      refusal: unresolved call: %(
+  a::Int64,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: %(
+  b::Integer,
+  :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+)::Any at int.jl:1056
+      refusal: unresolved call: not_sametype(
+  tuple(
+    a::Int64,
+    b::Integer
+  )::Tuple{Int64, Integer},
+  tuple(
+    %(
+      a::Int64,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any,
+    %(
+      b::Integer,
+      :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+    )::Any
+  )::Tuple{Any, A
+      refusal: unresolved call: *(
+  %(
+    a::Int64,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any,
+  %(
+    b::Integer,
+    :(φ (%4 => Int64, %7 => Int64, %9 => %8))::Any
+  )::Any
+)::Any at int.jl:1058
+      refusal: unresolved call to function: _apply_iterate(iterate::typeof(iterate), range_start_step_length::typeof(Base.range_start_step_length), :(φ (%31 => %30, %37 => %36, %41 => %40))::Union{Tuple{Float16, Float16}, Tuple{Float32, Float32}, Tuple{Float64, Float64}}, (…)::Core.SimpleVector)::Union{StepRangeLe
+      refusal: unresolved call: oneunit(
+  len::Integer
+)::Any at range.jl:223
+      refusal: unresolved call: -(
+  len::Integer,
+  oneunit(
+    len::Integer
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: *(
+  step::Any,
+  -(
+    len::Integer,
+    oneunit(
+      len::Integer
+    )::Any
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: +(
+  a::Int64,
+  *(
+    step::Any,
+    -(
+      len::Integer,
+      oneunit(
+        len::Integer
+      )::Any
+    )::Any
+  )::Any
+)::Any at range.jl:223
+      refusal: unresolved call: convert(
+  typeof(
+    +(
+      a::Int64,
+      *(
+        step::Any,
+        -(
+          len::Integer,
+          oneunit(
+            len::Integer
+          )::Any
+        )::Any
+      )::Any
+    )::Signed
+  )::Type{<:Signed},
+  a::Int64
+)::Signed at range.jl:226
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRange, %8, %9))::Type{StepRange{var"#s190", _A}} where {var"#s190"<:Signed, _A})(
+  :(φ (%16 => %15, %18 => %17))::Signed,
+  step::Any,
+  +(
+    a::Int64,
+    *(
+      step::Any,
+      -(
+        len::Integer,
+        oneunit(
+          len::Integer
+     
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, %22, Int64, %23))::Type{StepRangeLen{_A, Int64, _B}} where {_A, _B})(
+  a::Int64,
+  step::Any,
+  len::Integer
+)::StepRangeLen{T, R} where {T, R>:Int64} at range.jl:228
+      refusal: unresolved call: oneunit(
+  len::Integer
+)::Any at range.jl:212
+      refusal: unresolved call: -(
+  len::Integer,
+  oneunit(
+    len::Integer
+  )::Any
+)::Any at range.jl:212
+      refusal: unresolved call: +(
+  a::Int64,
+  -(
+    len::Integer,
+    oneunit(
+      len::Integer
+    )::Any
+  )::Any
+)::Any at range.jl:212
+      refusal: unresolved call: UnitRange(
+  oftype(
+    +(
+      a::Int64,
+      -(
+        len::Integer,
+        oneunit(
+          len::Integer
+        )::Any
+      )::Any
+    )::Signed,
+    a::Int64
+  )::Signed,
+  +(
+    a::Int64,
+    -(
+      len::Integer,
+      oneunit(
+        len::Integer
+      )::Any
+    
+      refusal: unresolved call: (:(Core.apply_type(Base.StepRangeLen, %10, Int64, Int64))::Type{StepRangeLen{_A, Int64, Int64}} where _A)(
+  a::Int64,
+  1::Int64,
+  len::Integer
+)::StepRangeLen{_A, Int64, Int64} where _A at range.jl:217
+      refusal: unresolved call: convert(
+  typeof(
+    x::Signed
+  )::Type{<:Signed},
+  y::Int64
+)::Signed at essentials.jl:720
+      refusal: unresolved call: print(
+  (…)::IOBuffer,
+  getfield(
+    xs::Tuple{String, Int64, String, Any, String, Nothing, String, Nothing, String, String, String},
+    :(φ (%42 => 1, %58 => %53))::Int64,
+    :($(Expr(:boundscheck, true)))::Bool
+  )::Any
+)::Any at io.jl:145
+      refusal: unresolved call: size(
+  t::AbstractMatrix
+)::Any at abstractarray.jl:44
+      refusal: unresolved call: length(
+  size(
+    t::AbstractMatrix
+  )::Any
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: <=(
+  dim::Int64,
+  length(
+    size(
+      t::AbstractMatrix
+    )::Any
+  )::Any
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: getindex(
+  size(
+    t::AbstractMatrix
+  )::Any,
+  dim::Int64
+)::Any at abstractarray.jl:45
+      refusal: unresolved call: has_offset_axes(
+  getfield(
+    A::Tuple{AbstractMatrix},
+    1::Int64
+  )::AbstractMatrix
+)::Any at abstractarray.jl:135
+      refusal: unresolved call: !(
+  has_offset_axes(
+    getfield(
+      A::Tuple{AbstractMatrix},
+      1::Int64
+    )::AbstractMatrix
+  )::Any
+)::Any at abstractarray.jl:135
+      refusal: unresolved call: IndexStyle(
+  typeof(
+    A::AbstractMatrix
+  )::Type{<:AbstractMatrix{T}} where T
+)::Any at indices.jl:94
+      refusal: unresolved call: reshape(
+  a::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1},
+  length(
+    a::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1}
+  )::Any
+)::Any at abstractarraymath.jl:41
+      refusal: unresolved call: length(
+  getfield(
+    A::LinearAlgebra.Transpose{T, <:AbstractVector{T1}} where {T, T1},
+    :parent::Symbol
+  )::AbstractVector
+)::Any at adjtrans.jl:339
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{LinearAlgebra.Transpose{T, var"#s190"}} where {T, T1, var"#s190"<:AbstractVector{T1}},
+    1::Int64
+  )::Type{<:AbstractVector},
+  parent::AbstractVector
+)::Any at adjtrans.jl:60
+      refusal: unresolved call: _return_type(
+  f::typeof(transpose),
+  :(φ (%12 => Union{}, %14 => %13))::Type{<:Tuple}
+)::Type at promotion.jl:631
+      refusal: unresolved call: reshape(
+  a::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1},
+  length(
+    a::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1}
+  )::Any
+)::Any at abstractarraymath.jl:41
+      refusal: unresolved call: length(
+  getfield(
+    A::LinearAlgebra.Adjoint{T, <:AbstractVector{T1}} where {T, T1},
+    :parent::Symbol
+  )::AbstractVector
+)::Any at adjtrans.jl:339
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{LinearAlgebra.Adjoint{T, var"#s190"}} where {T, T1, var"#s190"<:AbstractVector{T1}},
+    1::Int64
+  )::Type{<:AbstractVector},
+  parent::AbstractVector
+)::Any at adjtrans.jl:33
+      refusal: unresolved call: _return_type(
+  f::typeof(adjoint),
+  :(φ (%12 => Union{}, %14 => %13))::Type{<:Tuple}
+)::Type at promotion.jl:631
+      refusal: unresolved call: axes(
+  A::StridedMatrix{T} where T
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: getindex(
+  axes(
+    A::StridedMatrix{T} where T
+  )::Any,
+  2::Int64
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:361
+      refusal: unresolved call: getindex(
+  axes(
+    A::StridedMatrix{T} where T
+  )::Any,
+  1::Int64
+)::Any at abstractarray.jl:81
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:361
+      refusal: unresolved call: ==(
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: getindex(
+  A::StridedMatrix{T} where T,
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    1::Int64
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: ==(
+  getindex(
+    A::StridedMatrix{T} where T,
+    getfield(
+      :(φ (%15 => %12, %38 => %34))::Any,
+      1::Int64
+    )::Any,
+    getfield(
+      :(φ (%6 => %3, %44 => %40))::Any,
+      1::Int64
+    )::Any
+  )::Any,
+  (…)::Bool
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: iszero(
+  getindex(
+    A::StridedMatrix{T} where T,
+    getfield(
+      :(φ (%15 => %12, %38 => %34))::Any,
+      1::Int64
+    )::Any,
+    getfield(
+      :(φ (%6 => %3, %44 => %40))::Any,
+      1::Int64
+    )::Any
+  )::Any
+)::Any at uniformscaling.jl:362
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    1::Int64
+  )::Any,
+  getfield(
+    :(φ (%15 => %12, %38 => %34))::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:363
+      refusal: unresolved call: iterate(
+  getindex(
+    axes(
+      A::StridedMatrix{T} where T
+    )::Any,
+    2::Int64
+  )::Any,
+  getfield(
+    :(φ (%6 => %3, %44 => %40))::Any,
+    2::Int64
+  )::Any
+)::Any at uniformscaling.jl:363
+      refusal: unresolved call: length(
+  a::AbstractMatrix
+)::Any at abstractarray.jl:1259
+      refusal: unresolved call: ==(
+  length(
+    a::AbstractMatrix
+  )::Any,
+  0::Int64
+)::Any at abstractarray.jl:1259
+      refusal: unresolved call: ==(
+  getfield(
+    J1::LinearAlgebra.UniformScaling,
+    :λ::Symbol
+  )::Number,
+  (…)::Bool
+)::Any at uniformscaling.jl:343
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}}, _A}} where _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing},
+    5::Int64
+  )::Type{<:Callable{T
+      refusal: unresolved call: convert(
+  fieldtype(
+    #ctor-self#::Type{ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Float64},
+      refusal: unresolved call: getproperty(
+  getfield(k::Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}}, :object::Symbol)::Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing},
+  :f::Symbol
+)::Any at frontend.jl:139
+      refusal: unresolved call: PartialFn(
+  f::Any,
+  p::TraitWorld.Opaque{2}
+)::ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A at frontend.jl:100
+      refusal: unresolved call: PartialFn(
+  getfield(
+    k::Dynamic,
+    :object::Symbol
+  )::Any,
+  p::TraitWorld.Opaque{2}
+)::ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A at frontend.jl:99
+      refusal: unresolved call: PartialFn(
+  getfield(
+    k::Compiled,
+    :object::Symbol
+  )::Any,
+  p::TraitWorld.Opaque{2}
+)::ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A at frontend.jl:98
+      refusal: unresolved call: Compiled(
+  PartialFn(
+    getfield(
+      k::Compiled,
+      :object::Symbol
+    )::Any,
+    p::TraitWorld.Opaque{2}
+  )::ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A
+)::Compiled{T} where T<:(ODECore.PartialFn{_A, TraitWorld.Opaque{2}} where _A) at frontend.jl:98
+      refusal: unresolved call: getproperty(
+  getfield(kj::Dynamic{Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}}, :object::Symbol)::Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing},
+  :f::Symbol
+)::Any at frontend.jl:142
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}},
+  :(φ (%36 => %31, %74 => %68))::Callback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}
+)::Any at core.jl:729
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}},
+  :(φ (%110 => %105, %148 => %142))::EventCallback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}
+)::Any at core.jl:730
+      refusal: unresolved call: _enter_callback!(
+  e::EnteredCallbacks{Vector{Float64}, Float64, TraitWorld.Opaque{2}},
+  :(φ (%184 => %179, %222 => %216))::VectorEventCallback{Vector{TraitWorld.Opaque{1}}, Float64, TraitWorld.Opaque{2}}
+)::Any at core.jl:731
+      nomethod: convert(::Type{Float64}, ::Opaque{1}) has no method (genericmemory.jl:266)
+      refusal: unresolved call: show(
+  :(φ (%72 => %72, %268 => %265))::IOContext{IOBuffer},
+  :(φ (%72 => %68, %268 => %226))::Any
+)::Any at show.jl:1035
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%55 => %52, %91 => %86))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%367 => %171, %368 => %368))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %162, %141 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  :(φ (%169 => %169, %141 => %139))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%197 => %194, %376 => %371))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOContext{IOBuffer},
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %80 => %75))::Int64)::Any
+)::Any at show.jl:1269
+      refusal: unresolved call: eltype(
+  Core._svec_ref((…)::Core.SimpleVector, 4::Int64)::DataType
+)::Any at show.jl:1143
+      refusal: unresolved call: show(
+  (…)::IOContext{IOBuffer},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at show.jl:1459
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%65 => %60, %150 => %144))::Any
+)::Any at show.jl:935
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  b::Any
+)::Any at show.jl:2744
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%43 => %40, %66 => %61))::Int64)::Any
+)::Any at show.jl:1160
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%293 => %122, %294 => %294))::Any
+)::Any at show.jl:1227
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1232
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %113, %92 => 0))::Any
+)::Any at show.jl:1218
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  :(φ (%120 => %120, %92 => %90))::Any
+)::Any at show.jl:1220
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :ub::Symbol)::Any
+)::Any at show.jl:740
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  getfield((…)::TypeVar, :lb::Symbol)::Any
+)::Any at show.jl:743
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref(env::Core.SimpleVector, :(φ (%185 => %182, %327 => %322))::Int64)::Any
+)::Any at show.jl:748
+      refusal: unresolved call: show(
+  io::IOBuffer,
+  Core._svec_ref((…)::Core.SimpleVector, :(φ (%12 => %9, %55 => %50))::Int64)::Any
+)::Any at show.jl:1269
+      boundary: rule 14: enter_callbacks(::EnteredCallbacks{Vector{Opaque{1}}, Float64, Opaque{2}}, ::Type{Vector{Float64}}, ::Type{Opaque{2}}) passes a value whose type holds an open variable to `enter_callbacks`, whose result is not declared in terms of it; in #remake#28 (frontend.jl:132)
+      boundary: rule 14: (::DataType)(::Vector{Callback{Vector{Float64}, Float64, Opaque{2}}}, ::Vector{EventCallback{Vector{Float64}, Float64, Opaque{2}}}, ::Vector{VectorEventCallback{Vector{Float64}, Float64, Opaque{2}}}) passes a value whose type holds an open variable to `EnteredCallbacks{Vector{Float64}, Floa
+      boundary: rule 14: enter_callbacks!(::EnteredCallbacks{Vector{Float64}, Float64, Opaque{2}}, ::EnteredCallbacks{Vector{Opaque{1}}, Float64, Opaque{2}}) passes a value whose type holds an open variable to `enter_callbacks!`, whose result is not declared in terms of it; in enter_callbacks (core.jl:722)
+      boundary: rule 13: getproperty(::Callable{Tuple{Matrix{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it 
+      boundary: rule 13: getproperty(::Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}, ::Symbol) passes a value known by its trait to `getproperty`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it 
+      boundary: rule 14: (::UnionAll)(::Any, ::Opaque{2}) passes a value whose type holds an open variable to `ODECore.PartialFn`, whose result is not declared in terms of it; in _core_function (frontend.jl:98)
+      boundary: rule 14: (::UnionAll)(::Any, ::Opaque{2}) passes a value whose type holds an open variable to `ODECore.PartialFn`, whose result is not declared in terms of it; in _core_function (frontend.jl:99)
+      boundary: rule 14: (::UnionAll)(::Any, ::Opaque{2}) passes a value whose type holds an open variable to `ODECore.PartialFn`, whose result is not declared in terms of it; in _core_function (frontend.jl:100)
+      rests on: rests on Base's `getproperty` at getproperty(::ODEProblem{Opaque{1}, Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1
+      rests on: rests on Base's `Vector{Float64}` at (::DataType)(::Vector{Opaque{1}}) in _state (frontend.jl:115)
+      rests on: rests on Base's `getproperty` at getproperty(::ODEProblem{Opaque{1}, Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1
+      rests on: rests on Base's `getindex` at getindex(::Type{Callback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{EventCallback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `getindex` at getindex(::Type{VectorEventCallback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:179)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{Callback{Vector{Float64}, Float64, Opaque{2}}}}, ::Vector{Callback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{EventCallback{Vector{Float64}, Float64, Opaque{2}}}}, ::Vector{EventCallback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (core.jl:175)
+      rests on: rests on Base's `convert` at convert(::Type{Vector{VectorEventCallback{Vector{Float64}, Float64, Opaque{2}}}}, ::Vector{VectorEventCallback{Vector{Float64}, Float64, Opaque{2}}}) in EnteredCallbacks (
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Vector{Opaque{1}}, Float64, Opaque{2}}, ::Symbol) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Callback{Vector{Opaque{1}}, Float64, Opaque{2}}}) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Callback{Vector{Opaque{1}}, Float64, Opaque{2}}}, ::Int64) in enter_callbacks! (core.jl:729)
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Vector{Opaque{1}}, Float64, Opaque{2}}, ::Symbol) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `iterate` at iterate(::Vector{EventCallback{Vector{Opaque{1}}, Float64, Opaque{2}}}) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `iterate` at iterate(::Vector{EventCallback{Vector{Opaque{1}}, Float64, Opaque{2}}}, ::Int64) in enter_callbacks! (core.jl:730)
+      rests on: rests on Base's `getproperty` at getproperty(::EnteredCallbacks{Vector{Opaque{1}}, Float64, Opaque{2}}, ::Symbol) in enter_callbacks! (core.jl:731)
+      rests on: rests on Base's `iterate` at iterate(::Vector{VectorEventCallback{Vector{Opaque{1}}, Float64, Opaque{2}}}) in enter_callbacks! (core.jl:731)
+      rests on: rests on Base's `iterate` at iterate(::Vector{VectorEventCallback{Vector{Opaque{1}}, Float64, Opaque{2}}}, ::Int64) in enter_callbacks! (core.jl:731)
+      rests on: rests on Base's `getproperty` at getproperty(::ODEProblem{Opaque{1}, Opaque{2}, Dynamic{Callable{Tuple{Vector{Opaque{1}}, Vector{Opaque{1}}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{Opaque{1
+      rests on: rests on Base's `convert` at convert(::Type{<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}, ::Any) in ODEProblem (core.jl:489)
+  exempt from rule 5, checked at their callers: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/core.jl:923
