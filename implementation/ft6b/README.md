@@ -20,7 +20,7 @@ The heads: julia `ft6b` (`wt/ft3-julia`), TraitWorld `ft6b` (`wt/ft3-tw`), both 
 | 2 | T-179 | **done** | julia 4842d675fd, fef069ab0f (the protocol public); TraitWorld 9296a7b | `basetraits.jl` (b1: passes); control (b): the library's late load ends 0 of 121,399 plain instances (b1) |
 | 3 | C-178 | **done** | julia 4842d675fd | `show_default` trimmed: 0 errors, the session's output (b2); n86 in the suite (b3). Plain results at a receiver typed `IO` narrowed (17; B8's flag was wrong, below) |
 | 4 | T-178 | **done: it held** | the test in TraitWorld 9296a7b | `basetraits.jl`, "a wide range's check at HasTLength{Int} fails at first use" (b1: passes); no change to the code |
-| 5 | C-181 | **done; the ODE control waits for b3** (b2's ODE session failed to load, T-179's defect) | julia cd325202c8 (the hooks back in Base, and `closed_inputs_differ`) | the ODE program trimmed (b2) |
+| 5 | C-181 | **done** (b3: the ODE program 0 errors, the session's output) | julia cd325202c8 (the hooks back in Base, and `closed_inputs_differ`) | the ODE program trimmed (b2) |
 | 6 | C-179 | **diagnosed; not fixed.** The fix on the head (53eb52b3ae) does not close the window: gate n70 0 of 8 on b2. The second fix, from b2's evidence, is on julia `ft6b-n70` (from ad568f0a97; one commit, it rebases onto the head), **not built** | julia 53eb52b3ae, ad568f0a97 (trace removed); `ft6b-n70` | gate n70: 0 of 8 (b2), `logs/n70-b2.log`, `logs/n70-instances-b2.log` |
 | 7a | C-177 | **partly done:** the declared accessors (`io_typeinfo`, `io_color`) and the hints by signature are built; the payloads go by C-180 | julia c14067c758 | FT-6's probes on b2: `errmsg` 80 errors (FT-6: 80), `caught_typed` 110 (116) |
 | 7b | C-180 | **partly done, off the head** (`ft6b-c180`): the rule as built refuses Base's own printing in every trimmed program (below); a fix is designed, not built | julia `ft6b-c180`: 331059093d (a place not closed refused), dd05f1c32c (the split at closed sites, E-573's counts, the check's saturation) | the probes on b1 (below) |
@@ -140,6 +140,14 @@ The remaining places not closed in `show_default` (a value typed `Any` in `show(
 The `OwnershipError` is T-179's: the equation's protocol moved to Base and was not public. Fixed at fef069ab0f (Base
 declares `_equation_value` and `NoEquation` `public`, the extension point of every trait). The gate suite on b2 was
 stopped for it; b3 is the head's round.
+
+### 2026-12-09: b3, the head, julia fef069ab0f, TraitWorld 9296a7b
+
+| Check | Result | Log |
+|---|---|---|
+| FT-6's probes trimmed | as b2: `show_default`, `atexit`, `sync` 0 errors and the session's output; `errmsg` 80, `caught_typed` 110 | `logs/probe-b3.log` |
+| the four programs trimmed | **table, report, plot, ode: 0 errors each, each binary's output (and PNG) the session's** (C-181's control: the ODE program with the hooks in Base) | `logs/m-builds-b3.log` |
+| controls, the gate suite, the library's tests | running when this was written | `logs/controls-b3.log`, `logs/gates-b3.log`, `logs/libtests-b3.log` |
 
 ## Choices
 
