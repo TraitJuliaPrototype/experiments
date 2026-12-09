@@ -1,0 +1,49 @@
+# FT-6b controls b1 2026-12-09T21:43:13+01:00 load 21.08 19.44 18.16 | julia 331059093d tw 9296a7b
+8201 methods; 2662 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6b/logs/plain-b1.txt
+8612 methods; 2791 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6b/logs/plain-b1-lib.txt
+(a) base vs b1: 8172 signatures in both, 17 with another result; 0 only in the first, 29 only in the second
+   Tuple{typeof(read), IO, Type{Bool}} ['Any'] ['Bool']
+   Tuple{typeof(read), IO, Type{Int8}} ['Any'] ['Int8']
+   Tuple{typeof(unsafe_read), Base.AbstractPipe, Ptr{UInt8}, UInt64} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_read), IO, Ptr, Integer} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_write), IO, Ptr, Integer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), Base.AbstractPipe, UInt8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, AbstractArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.AnnotatedIOBuffer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.JuliaSyntax.Kind} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Base.SecretBuffer} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, BitArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Bool} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Char} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Int8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Ptr} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Symbol} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, UInt128, UInt16, UInt32, UInt64}} ['Any'] ['Union{Int64, UInt64}']
+(a) base vs b1, with the library: 8591 signatures in both, 17 with another result; 6 only in the first, 21 only in the second
+   Tuple{typeof(read), IO, Type{Bool}} ['Any'] ['Bool']
+   Tuple{typeof(read), IO, Type{Int8}} ['Any'] ['Int8']
+   Tuple{typeof(unsafe_read), Base.AbstractPipe, Ptr{UInt8}, UInt64} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_read), IO, Ptr, Integer} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_write), IO, Ptr, Integer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), Base.AbstractPipe, UInt8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, AbstractArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.AnnotatedIOBuffer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.JuliaSyntax.Kind} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Base.SecretBuffer} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, BitArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Bool} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Char} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Int8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Ptr} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Symbol} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, UInt128, UInt16, UInt32, UInt64}} ['Any'] ['Union{Int64, UInt64}']
+(a) b1 vs b1 with the library: 8172 signatures in both, 0 with another result; 29 only in the first, 440 only in the second
+(b) w134/plain.jl late:
+using CSV, DataFrames 584.77 ms
+first work 2927.78 ms, compile 2923.45 ms
+repeated: median 0.16 ms, least 0.16 ms
+using TraitWorld (late) 1749.03 ms
+ended by the library's load: 0 of 121399 | 
+work after the library's load 1.07 ms, compile 0.0 ms
+repeated after: median 0.16 ms, least 0.16 ms
+# end 2026-12-09T21:45:47+01:00 load 14.23 17.37 17.59
