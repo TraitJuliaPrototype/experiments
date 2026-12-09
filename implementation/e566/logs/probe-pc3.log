@@ -1,0 +1,38 @@
+ti Type | DataType | blocked true | setplace true
+cond Compiler.ConditionalTypes(CSV.CellTypes.CellType, Type)
+rt Any[Union{CSV.CellTypes.CellType, Type}]
+1: CSV.CellType :: Core.Const(CSV.CellTypes.CellType)
+2: nothing :: Core.Const(nothing)
+3: CSV.isa :: Core.Const(isa)
+4: CSV.CellType :: Core.Const(CSV.CellTypes.CellType)
+5: (%3)(_2, %4) :: Bool
+6: goto %18 if not %5 :: Any
+7: _2 :: Type
+8: _3 = %7 :: Type
+9: _3 :: Type
+10: %9 isa %1 :: Bool
+11: goto %13 if not %10 :: Any
+12: goto %16 :: Any
+13: _3 :: Type
+14: Base.convert(%1, %13) :: Type
+15: _3 = Core.typeassert(%14, %1) :: CSV.CellTypes.CellType
+16: _3 :: Union{CSV.CellTypes.CellType, Type}
+17: return %16 :: Any
+18: CSV.throw :: Core.Const(throw)
+19: CSV.ArgumentError :: Core.Const(ArgumentError)
+20: CSV.:* :: Core.Const(*)
+21: Base.string("column type ", _2, " is not a cell type the reader knows: declare it with ") :: String
+22: Base.string("`@implement CSV.CellTypes.CellType Type{", _2, "} begin cellname(T) = :", _2, " end`") :: String
+23: (%20)(%21, %22) :: String
+24: (%19)(%23) :: Core.PartialStruct(ArgumentError, Union{Nothing, Bool}[0], Any[String])
+25: (%18)(%24) :: Union{}
+26: Core.Const(:(_4 = %25)) :: Union{}
+27: Core.Const(:(_4)) :: Union{}
+28: Core.Const(:(%27 isa %1)) :: Union{}
+29: Core.Const(:(goto %31 if not %28)) :: Union{}
+30: Core.Const(:(goto %34)) :: Union{}
+31: Core.Const(:(_4)) :: Union{}
+32: Core.Const(:(Base.convert(%1, %31))) :: Union{}
+33: Core.Const(:(_4 = Core.typeassert(%32, %1))) :: Union{}
+34: Core.Const(:(_4)) :: Union{}
+35: Core.Const(:(return %34)) :: Union{}

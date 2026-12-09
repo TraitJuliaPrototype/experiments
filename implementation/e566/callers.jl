@@ -26,8 +26,9 @@ Core.eval(CC, quote
         empty!(CLOSED_SET_PLACES)
         empty!(CLOSED_PLACE_OF)
         empty!(CLOSED_UNIONALL_PLACES)
+        empty!(CLOSED_SITE_TYPES)
         CLOSED_USED_PAIRS[] = 0
-        empty!(CLOSED_CANDIDATES_MEMO)
+        closed_memo_reset!()
         return nothing
     end
 end)

@@ -1,0 +1,35 @@
+methods safe_setindex: # 3 methods for generic function "__safe_setindex!" from Base:
+ [1] __safe_setindex!(A::Vector{Any}, x, i::Int64)
+     @ array.jl:1041
+ [2] __safe_setindex!(A::Vector{T}, x::T, i::Int64) where T
+     @ array.jl:1043
+ [3] __safe_setindex!(A::Vector{T}, x, i::Int64) where T
+     @ array.jl:1045
+== setindex at CT
+  1: Base.getfield(_2, :ref) :: MemoryRef{CSV.CellTypes.CellType}
+  2: Base.memoryrefnew(%1, _4, false) :: MemoryRef{CSV.CellTypes.CellType}
+  3: Base.memoryrefset!(%2, _3, :not_atomic, false) :: CSV.CellTypes.CellType
+== CT[x]
+  1: Core.tuple(_2) :: Tuple{Union{CSV.CellTypes.CellType, Type}}
+  2: Core.memorynew(Memory{CSV.CellTypes.CellType}, 1) :: Memory{CSV.CellTypes.CellType}
+  3: Core.memoryrefnew(%2) :: MemoryRef{CSV.CellTypes.CellType}
+  5: %1 isa Base.NTuple :: Bool
+  7: Base.__safe_setindex!(%4, _2, 1) :: Any
+  10: (isa)(_2, CSV.CellTypes.CellType) :: Bool
+  12: (isa)(_2, CSV.CellTypes.CellType) :: Bool
+  16: Base.sub_int(1, 1) :: Int64
+  17: Base.bitcast(Base.UInt, %16) :: UInt64
+  18: Base.getfield(%4, :size) :: Tuple{Int64}
+  19: Core.getfield(%18, 1) :: Int64
+  20: Base.bitcast(Base.UInt, %19) :: UInt64
+  21: Base.ult_int(%17, %20) :: Bool
+  24: Core.tuple(1) :: Tuple{Int64}
+  25: $(Expr(:invoke, CodeInstance for MethodInstance for Base.throw_boundserror(::Vector{CSV.CellTypes.CellType}, ::Tuple{Int64}), :(Base.throw_boundserror), :(%4), :(%24))) :: Union{}
+  27: Base.getfield(%4, :ref) :: MemoryRef{CSV.CellTypes.CellType}
+  28: Base.memoryrefnew(%27, 1, false) :: MemoryRef{CSV.CellTypes.CellType}
+  29: Base.memoryrefset!(%28, _2, :not_atomic, false) :: CSV.CellTypes.CellType
+  32: $(Expr(:invoke, CodeInstance for MethodInstance for setindex!(::Vector{CSV.CellTypes.CellType}, ::Type, ::Int64), :(Base.setindex!), :(%4), :(%31), 1)) :: Any
+  37: $(Expr(:invoke, CodeInstance for MethodInstance for setindex!(::Vector{CSV.CellTypes.CellType}, ::Type, ::Int64), :(Base.setindex!), :(%4), :(%36), 1)) :: Any
+== c[1]
+  1: Base.getindex(_2, 1) :: Any
+== members 18
