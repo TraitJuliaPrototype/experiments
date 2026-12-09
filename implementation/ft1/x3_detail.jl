@@ -10,8 +10,9 @@ world = Base.get_world_counter()
 base = TraitWorld._build_base()
 mi = CC.specialize_method(Base._methods_by_ftype(sig, 1, world)[1])
 errors, parents = TraitWorld._with_build_settings(() -> CC.closed_check(Any[mi], world, base))
-for (warn, e) in errors
-    (e isa V.CallMissing && startswith(e.desc, "no method")) || continue
+for (warn, e0) in errors
+    e0 isa V.NoMethod || continue
+    e = e0.site
     println("== ", e.desc, ": ", sprint(io -> V.verify_print_stmt(io, e.codeinfo, e.sptypes, e.stmtidx)))
     ci, k = e.codeinst, 0
     seen = Base.IdSet{Any}()

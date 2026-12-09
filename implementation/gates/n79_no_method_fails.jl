@@ -1,12 +1,21 @@
-# Gate (W-192 FT-1, rule 15; traits §14, §16; compiler §2.7): a call that no method takes at the types it knows fails
-# the check. The verifier lists `Core.throw_methoderror(f, args…)` where no method applies at those types, or the call
-# is ambiguous at concrete types, as an error of its own kind, "no method"; `fully_typed` lists it in `nomethods`, and
-# the code is not fully typed. Where a method applies at those types the statement is the rest of a split and no fault.
-# - refused, with the call named: the review's P3 at `M3` (`describe3` returns a `String`, then `+(::String, ::Float64)`),
-#   P5 at the member of two traits (`g5` ambiguous), TraitTables' J (a column of the program's own `Real` with no
-#   `Float64` method: `Float64(::Cents)` in `summarize`);
-# - fully typed: `findfirst(…) + 1` (a union's rest), an explicit `throw`, the hello program, TraitTables' A (the
-#   package's own column types: the rest of a split over the columns).
+# Gate (W-192 FT-1 and FT-1b, rule 15; traits §14, §16; compiler §2.7): a call that no method takes at the types it
+# knows is a fault where its owner can act. The verifier lists `Core.throw_methoderror(f, args…)` where no method
+# applies at those types, or the call is ambiguous at concrete types, as a "no method"; where a method applies at those
+# types the statement is the rest of a split and no fault. Who answers for it is the owner of its frame: the method of
+# its innermost inlining scope, that method's mode first, then its module's; else the program's own code (the entry
+# method's module and its submodules, which a check asks to be fully typed). Lifting: a statement is also the first
+# owned frame's on its chain whose call there can only raise because of it, named at that frame's line.
+# - refused (`nomethods`, not fully typed): the review's P3 (`describe3` returns a `String`, then
+#   `+(::String, ::Float64)`) and P5 (`g5` ambiguous at the member of two traits) in a module in
+#   `@enforce_fully_typed`, called by a program in another module; the program's own `Int + String`; lifting:
+#   `push!(::Vector{Int}, ::String)`, `s.count = "a"` and a call of P3's `use3` (which can only raise) in the program's
+#   code, each at the program's line, though the failing call is Base's or P3's;
+# - reported (`nomethods_reported`, fully typed): the same code in a module in `@warn_not_fully_typed`;
+# - counted (`nomethods_elsewhere`, fully typed): the same code in a plain module, and TraitTables' J (a column of the
+#   program's own `Real` with no `Float64` method: `Float64(::Cents)` in TableCore's code; the program, which owns
+#   `Cents`, is among the call's owners);
+# - fully typed, no "no method": `findfirst(…) + 1` (a union's rest), an explicit `throw`, the hello program,
+#   TraitTables' A.
 # One process in W-134's demo environment (w134/env_demo, for TraitTables), its library replaced by this gate's.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n79_no_method_fails.jl
@@ -28,66 +37,129 @@ using TraitWorld
 calls(xs) = [s.call for s in xs]
 function verdict(name, f, argtypes)
     r = fully_typed(f, argtypes)
-    println(name, ": fully typed ", isfullytyped(r), ", no method ", calls(r.nomethods), ", sites ", calls(r.sites))
+    println(name, ": fully typed ", isfullytyped(r), ", refused ", calls(r.nomethods), ", reported ",
+            calls(r.nomethods_reported), ", counted ", nomethod_counts(r), ", sites ", calls(r.sites))
     return r
 end
-nomethod(r, ws...) = !isfullytyped(r) && any(c -> all(w -> occursin(w, c), ws), calls(r.nomethods))
+has(xs, ws...) = any(c -> all(w -> occursin(w, c), ws), calls(xs))
+refused(r, ws...) = !isfullytyped(r) && has(r.nomethods, ws...)
+reported(r, ws...) = isfullytyped(r) && isempty(r.nomethods) && has(r.nomethods_reported, ws...)
+counted(r, ws...) = isfullytyped(r) && isempty(r.nomethods) && isempty(r.nomethods_reported) && has(r.nomethods_elsewhere, ws...)
 
-# P3: the owner of a member adds a method of the trait package's exported function at its own type
-module P3
-using TraitWorld
-@trait_module
-export X3, val3, describe3, use3
-@trait X3 begin
-    val3(x::X3)::Float64
+# P3 and P5, each in three modes: E in `@enforce_fully_typed`, W in `@warn_not_fully_typed`, P plain. `use3` can only
+# raise at a member whose `describe3` returns a `String`; `maybe3` raises in one branch only. P5's `g5` is ambiguous at
+# a member of both traits.
+for (sfx, mode) in (("E", "@enforce_fully_typed @trait_module"), ("W", "@warn_not_fully_typed @trait_module"),
+                    ("P", "@trait_module"))
+    include_string(Main, """
+    module P3$sfx
+    using TraitWorld
+    $mode
+    export X3, val3, describe3, use3, maybe3
+    @trait X3 begin
+        val3(x::X3)::Float64
+    end
+    describe3(x::X3) = val3(x)
+    use3(x::X3) = describe3(x) + 1.0
+    maybe3(x::X3, k::Int) = k > 0 ? describe3(x) + 1.0 : val3(x)
+    end
+    module P5A$sfx
+    using TraitWorld
+    $mode
+    export X5, v5, g5, use5, maybe5
+    @trait X5 begin
+        v5(x::X5)::Float64
+    end
+    g5(x::X5) = v5(x)
+    use5(x::X5) = g5(x) + 1.0
+    maybe5(x::X5, k::Int) = k > 0 ? g5(x) + 1.0 : v5(x)
+    end
+    module P5B$sfx
+    using TraitWorld
+    import ..P5A$sfx
+    @trait_module
+    export Y5, w5
+    @trait Y5 begin
+        w5(y::Y5)::Float64
+    end
+    P5A$sfx.g5(y::Y5) = w5(y) * 2
+    end
+    """)
 end
-describe3(x::X3) = val3(x)
-use3(x::X3) = describe3(x) + 1.0
-end
-module P3Prog
+
+# the program: its own module, whose types join the packages' traits (P3's owner of a member adds a method of the
+# package's exported function at its own type)
+module Prog
 using TraitWorld
-import ..P3
+import ..P3E, ..P3W, ..P3P, ..P5AE, ..P5AW, ..P5AP, ..P5BE, ..P5BW, ..P5BP
 struct M3; v::Float64; end
-P3.val3(m::M3) = m.v
-@implement P3.X3 M3
-P3.describe3(m::M3) = "m3"
-end
-r = verdict("P3 use3 at M3", P3.use3, (P3Prog.M3,))
-@test nomethod(r, "+", "String")
-
-# P5: two packages each add a method at their own trait to one function; a program's type joins both
-module P5A
-using TraitWorld
-@trait_module
-export X5, v5, g5, use5
-@trait X5 begin
-    v5(x::X5)::Float64
-end
-g5(x::X5) = v5(x)
-use5(x::X5) = g5(x) + 1.0
-end
-module P5B
-using TraitWorld
-import ..P5A
-@trait_module
-export Y5, w5
-@trait Y5 begin
-    w5(y::Y5)::Float64
-end
-P5A.g5(y::Y5) = w5(y) * 2
-end
-module P5Prog
-using TraitWorld
-import ..P5A, ..P5B
+P3E.val3(m::M3) = m.v
+P3W.val3(m::M3) = m.v
+P3P.val3(m::M3) = m.v
+@implement P3E.X3 M3
+@implement P3W.X3 M3
+@implement P3P.X3 M3
+P3E.describe3(m::M3) = "m3"
+P3W.describe3(m::M3) = "m3"
+P3P.describe3(m::M3) = "m3"
 struct M5; v::Float64; end
-P5A.v5(m::M5) = m.v
-P5B.w5(m::M5) = m.v
-@implement P5A.X5 M5
-@implement P5B.Y5 M5
+P5AE.v5(m::M5) = m.v
+P5AW.v5(m::M5) = m.v
+P5AP.v5(m::M5) = m.v
+P5BE.w5(m::M5) = m.v
+P5BW.w5(m::M5) = m.v
+P5BP.w5(m::M5) = m.v
+@implement P5AE.X5 M5
+@implement P5AW.X5 M5
+@implement P5AP.X5 M5
+@implement P5BE.Y5 M5
+@implement P5BW.Y5 M5
+@implement P5BP.Y5 M5
+m3(::Val{:E}, m::M3, k::Int) = P3E.maybe3(m, k)
+m3(::Val{:W}, m::M3, k::Int) = P3W.maybe3(m, k)
+m3(::Val{:P}, m::M3, k::Int) = P3P.maybe3(m, k)
+m5(::Val{:E}, m::M5, k::Int) = P5AE.maybe5(m, k)
+m5(::Val{:W}, m::M5, k::Int) = P5AW.maybe5(m, k)
+m5(::Val{:P}, m::M5, k::Int) = P5AP.maybe5(m, k)
+# lifting: calls in the program's own code that can only raise, because of a "no method" in Base's or P3's code
+mutable struct Counter; count::Int; end
+liftuse3(m::M3) = P3P.use3(m) * 2.0
+pushwrong(v::Vector{Int}) = (push!(v, "a"); length(v))
+setwrong(s::Counter) = (s.count = "a"; s.count)
 end
-r = verdict("P5 use5 at M5", P5A.use5, (P5Prog.M5,))
-@test nomethod(r, "g5")
-@test any(s -> occursin("ambiguous", s.cause[1]), r.nomethods)
+
+for (sfx, check) in (("E", refused), ("W", reported), ("P", counted))
+    local r = verdict("P3 maybe3 at M3, mode $sfx", Prog.m3, (Val{Symbol(sfx)}, Prog.M3, Int))
+    @test check(r, "+", "String")
+    r = verdict("P5 maybe5 at M5, mode $sfx", Prog.m5, (Val{Symbol(sfx)}, Prog.M5, Int))
+    @test check(r, "g5")
+    xs = sfx == "E" ? r.nomethods : sfx == "W" ? r.nomethods_reported : r.nomethods_elsewhere
+    @test any(s -> occursin("ambiguous", s.cause[1]), xs)
+    @test all(s -> s.owner === getfield(Main, Symbol("P5A", sfx)), xs)
+end
+# the counted ones are counted per owner, and the report prints the count, not the list
+r = fully_typed(Prog.m3, (Val{:P}, Prog.M3, Int))
+@test nomethod_counts(r) == [P3P => 1]
+@test occursin("counted", sprint(show, MIME"text/plain"(), r)) && !occursin("String", sprint(show, MIME"text/plain"(), r))
+
+# lifting: each refused at the program's line, naming the program's call; the failing call below it is the cause
+line(f, tt) = only(methods(f, tt)).line
+for (f, tt, w) in ((Prog.liftuse3, (Prog.M3,), "use3"), (Prog.pushwrong, (Vector{Int},), "push!"),
+                   (Prog.setwrong, (Prog.Counter,), "setproperty!"))
+    local r = verdict("lifting: $f", f, tt)
+    @test refused(r, w)
+    @test any(s -> occursin(w, s.call) && s.line == line(f, tt) && s.owner === Prog, r.nomethods)
+end
+# a call that can only raise is refused in a branch the data may never take: the call is what can only raise
+pushmaybe(v::Vector{Int}, k::Int) = k > 0 ? (push!(v, "a"); 0) : length(v)
+r = verdict("push! in one branch", pushmaybe, (Vector{Int}, Int))
+@test refused(r, "push!") && any(s -> s.line == line(pushmaybe, (Vector{Int}, Int)), r.nomethods)
+# the same failing call below a call that also returns is Base's, counted: `push!` at a union, read as written (one
+# call, whatever arms a split makes of it)
+pushany(v::Vector{Int}, x::Union{Int,String}) = (push!(v, x); length(v))
+r = verdict("push! at a union", pushany, (Vector{Int}, Union{Int,String}))
+@test counted(r, "convert")
+@test nomethod_counts(r) == [Base => 1]
 
 # TraitTables: A (its own column types) and J (a column of the program's own Real, no Float64 method)
 using TraitTables
@@ -97,7 +169,8 @@ mainA(args::Vector{String}) = (t = base(); length(TraitTables.summary_text(t)))
 struct Cents <: Real; c::Int; end
 mainJ(args::Vector{String}) = (t = base(); addcolumn!(t, "c", [Cents(1), Cents(2)]); length(TraitTables.summary_text(t)))
 r = verdict("TraitTables J", mainJ, (Vector{String},))
-@test nomethod(r, "Float64", "Cents")
+@test counted(r, "Float64", "Cents")
+@test any(s -> occursin("Cents", s.call) && Main in s.stakeholders, r.nomethods_elsewhere)
 r = verdict("TraitTables A", mainA, (Vector{String},))
 @test isfullytyped(r)
 
@@ -108,7 +181,7 @@ raises(x::Int) = x > 0 ? x : throw(ArgumentError("negative"))           # a rais
 @test isfullytyped(verdict("an explicit throw", raises, (Int,)))
 hello(args::Vector{String}) = (println(Core.stdout, "n = ", length(args)); 0)
 @test isfullytyped(verdict("hello", hello, (Vector{String},)))
-# the smallest case: a call no method takes, at concrete types
+# the smallest case: a call no method takes, at concrete types, in the program's own code
 strerr(x::Int) = x + "a"
-@test nomethod(verdict("Int + String", strerr, (Int,)), "+", "String")
+@test refused(verdict("Int + String", strerr, (Int,)), "+", "String")
 println("cases: OK")
