@@ -1,0 +1,21 @@
+QNet's residuals: 6 copyto!,eachindex,getindex,setindex!,similar
+--- PNet's precompile ---
+┌ Warning: the second net (rule 19): PNet changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method similar(::Vector{Cell}) (PNet.jl:7)
+│     reaches QNet's dup(::Dynamic{Bag{Cell}}) (dup at QNet.jl:15)
+│     which rests on Base's `similar` at similar(::Vector{…}) in dup (QNet.jl:17): a call of Julia's undeclared `similar` at a variable of its own (rule 14's residual), here at your type, where your method answers it
+│     - copyto!(::Nothing, ::Vector{Cell}) has no method (QNet.jl:18)
+│   the method similar(::Vector{Cell}) (PNet.jl:7)
+│     reaches QNet's double(::Vector{Cell}) (double at QNet.jl:5)
+│     which rests on Base's `similar` at similar(::Vector{…}) in double (QNet.jl:6): a call of Julia's undeclared `similar` at a variable of its own (rule 14's residual), here at your type, where your method answers it
+│     - setindex!(::Nothing, ::Cell, ::Int64) has no method (QNet.jl:8)
+│     - convert(::Type{Vector{Cell}}, ::Nothing) has no method (QNet.jl:10)
+│   the membership `@implement QNet.Bag PNet.Sack`
+│     reaches QNet's dup(::Sack) (dup at QNet.jl:15)
+│     a method at the trait QNet.Bag, here at your member
+│     - copyto!(::Nothing, ::Vector{Cell}) has no method (QNet.jl:18)
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft1-tw/src/composing.jl:274
+---
+in a session: 2 double,dup
+n93_added_behaviour_checked: OK

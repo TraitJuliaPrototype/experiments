@@ -231,3 +231,11 @@ gates in its header comment.
 - `n31_isa_narrows.jl` — compiler §4.8 (E-373): a test `x isa X` at a set narrows the true branch to the
   set and folds no negative; a result annotation at a trait is inferred as the trait; a membership
   declared later is followed
+- `n93_added_behaviour_checked.jl` — W-192 FT-5, rule 19 (the second net): a fully typed package keeps rule 14's
+  residuals in its image; a package that adds `Base.similar(::Vector{Cell})` returning `nothing`, and a membership in
+  its trait, is reported at its precompile, naming the fully typed package's `double` and `dup` and its own method and
+  membership; refused in enforce mode (`AddedBehaviourError`); a correct method and `JULIA_TW_SECOND_NET=0` report nothing
+- `n94_ambiguity_loaded_together.jl` — W-192 FT-5, rule 17: two packages that know nothing of each other, loaded
+  together, are reported at the second load: the review's P5 (a method at each one's trait, `Vector{Float64}` in both:
+  the runtime's report at the membership's activation) and two methods of a third package's function (the library's
+  report, one in a fully typed module); one package alone, and the program that defines the method, report nothing
