@@ -33,9 +33,11 @@ All on a compute node (`tools-local/onnode.sh`, QoS standby), after `source env.
 ## Notes
 
 - `n79_no_method_fails` and `n80_open_set_checked` are FT-1's gates: they fail on the FT-3 trees, which do not have FT-1.
-- The library's tests: `fullytyped.jl` (lines 129, 268, 269) and `verify.jl` (224 to 229) fail on the parent too
-  (`julia-next` 9b73c8eb01, TraitWorld a12c531: `logs/libtests-baseline-next.log`), so `runtests.jl` stops at
-  `fullytyped.jl` there; `libtests.jl` runs past it.
+- The library's tests: `fullytyped.jl:129` and `verify.jl:224` to `229` fail on the parent too, in the same runner
+  (`julia-next` 9b73c8eb01, TraitWorld a12c531: `logs/libtests-baseline-next.log`); so `runtests.jl` stops at
+  `fullytyped.jl`, and `libtests.jl` runs past it. Under `runtests.jl` (`logs/libtests-r1.log`) `fullytyped.jl:268`
+  and `269` failed too (a recursion cycle through plain code is not refused); alone (`cycle.jl`) the case is not
+  refused on the parent either (`logs/cycle.log`).
 - The trees were seeded with `usr/` from `julia-next`, whose `usr/share/julia/{base,Compiler,test,stdlib/*}` are
   symbolic links into `julia-next`: a build of the seeded tree compiles `julia-next`'s Base and compiler. They were
   pointed at the tree itself before the build that counts.
