@@ -1,0 +1,30 @@
+csp14c02
+22.33 16.40 17.75 25/3529 2659384
+== x === y ? 1 : 2 at a singleton struct | plain inference's result: Int64 | constant: Any[Int64]
+     Any[:(return 1)]
+== x === y ? 1 : 2 at a mutable struct | plain inference's result: Int64 | constant: Any[Int64]
+     Any[:(_2 === _3), :(goto %4 if not %1), :(return 1), :(return 2)]
+== sum(::Vector{M}) at a mutable stand-in | refusals: 0 | verifier warnings: 0 | instances read: 10 of 10 | throw_methoderror: 2 (no method at the types known: 2, a split's rest: 0)
+     WHOLE Base: add_sum  raises for Tuple{typeof(+), M1, M1}  [0 methods at these types]
+     WHOLE Base: reduce_empty  raises for Tuple{typeof(zero), Type{M1}}  [0 methods at these types]
+== push!(::Vector{M}, ::M) at a mutable stand-in | refusals: 0 | verifier warnings: 0 | instances read: 3 of 3 | throw_methoderror: 0 (no method at the types known: 0, a split's rest: 0)
+== control: findfirst(...) + 1 | refusals: 0 | verifier warnings: 0 | instances read: 3 of 3 | throw_methoderror: 1 (no method at the types known: 0, a split's rest: 1)
+     REST  Main: unionidiom  raises for Tuple{typeof(+), Union{Nothing, Int64}, Int64}  [1 methods at these types]
+== control: Int + String | refusals: 0 | verifier warnings: 0 | instances read: 1 of 1 | throw_methoderror: 1 (no method at the types known: 1, a split's rest: 0)
+     WHOLE Main: strerr  raises for Tuple{typeof(+), Int64, String}  [0 methods at these types]
+== sum(::Vector{O}): + has no method | refusals: 0 | verifier warnings: 0 | instances read: 10 of 10 | throw_methoderror: 2 (no method at the types known: 2, a split's rest: 0)
+     WHOLE Base: reduce_empty  raises for Tuple{typeof(zero), Type{O1}}  [0 methods at these types]
+     WHOLE Base: add_sum  raises for Tuple{typeof(+), O1, O1}  [0 methods at these types]
+== sort!(::Vector{O}): isless has no method | refusals: 0 | verifier warnings: 0 | instances read: 6 of 6 | throw_methoderror: 1 (no method at the types known: 1, a split's rest: 0)
+     WHOLE Base: lt  raises for Tuple{typeof(isless), O1, O1}  [0 methods at these types]
+== push!(::Vector{O}, ::O) | refusals: 0 | verifier warnings: 0 | instances read: 5 of 5 | throw_methoderror: 0 (no method at the types known: 0, a split's rest: 0)
+== Dict{O, Int} setindex! | refusals: 0 | verifier warnings: 0 | instances read: 10 of 10 | throw_methoderror: 0 (no method at the types known: 0, a split's rest: 0)
+== hello: println(Core.stdout, …) | refusals: 0 | verifier warnings: 0 | instances read: 28 of 28 | throw_methoderror: 0 (no method at the types known: 0, a split's rest: 0)
+== TraitTables A: the package's own column types | refusals: 0 | verifier warnings: 0 | instances read: 115 of 115 | throw_methoderror: 5 (no method at the types known: 0, a split's rest: 5)
+     REST  TraitTables: addcolumn!  raises for Tuple{typeof(nrows), Column}  [3 methods at these types]
+     REST  TraitTables: describe  raises for Tuple{Type{Compiled}, Column}  [3 methods at these types]
+== TraitTables J: a column of the program's own Real, no Float64 method | refusals: 0 | verifier warnings: 0 | instances read: 120 of 120 | throw_methoderror: 9 (no method at the types known: 2, a split's rest: 7)
+     WHOLE TraitTables: summarize  raises for Tuple{Type{Float64}, Cents}  [0 methods at these types]
+     REST  TraitTables: addcolumn!  raises for Tuple{typeof(nrows), Column}  [3 methods at these types]
+     REST  TraitTables: describe  raises for Tuple{Type{Compiled}, Column}  [3 methods at these types]
+done
