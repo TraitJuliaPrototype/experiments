@@ -9,21 +9,30 @@ The trees: julia `wt/ft3-julia` on branch `ft6b` (from `next` 3a79f46749), the l
 
 ## Status, for the next session (2026-12-09, at the coordinator's word to wind down)
 
+**b3, the head's round (julia fef069ab0f), was running when the report was sent** (job 3924162, `final.sh b3`, SKIP_N70=1): its probes, the four programs, the controls and the gate suite land in `logs/*-b3.log`. Read them first.
+
 The heads: julia `ft6b` (`wt/ft3-julia`), TraitWorld `ft6b` (`wt/ft3-tw`), both pushed. C-180's work is on julia
 `ft6b-c180` (dd05f1c32c), not on `ft6b`.
 
 | Item | Row | State | Commits | Shown by |
 |---|---|---|---|---|
 | 1 | L-69 | **done** | TraitWorld 08e624f (test in 9296a7b) | `test/basetraits.jl`, "a kept form's forwarding method: the declared signature" (b1: passes) |
-| 2 | T-179 | **done** | julia 4842d675fd; TraitWorld 9296a7b | `basetraits.jl` (b1: passes); control (b): the library's late load ends 0 of 121,399 plain instances (b1) |
-| 3 | C-178 | **done in Base; the trimmed `print(stdout, x)` not yet shown** | julia 4842d675fd | n86 in the suite (b2); `show_default` trimmed (b2). On b1 it failed with 19 errors, from C-180's first part (since reverted), not from C-178 |
+| 2 | T-179 | **done** | julia 4842d675fd, fef069ab0f (the protocol public); TraitWorld 9296a7b | `basetraits.jl` (b1: passes); control (b): the library's late load ends 0 of 121,399 plain instances (b1) |
+| 3 | C-178 | **done** | julia 4842d675fd | `show_default` trimmed: 0 errors, the session's output (b2); n86 in the suite (b3). Plain results at a receiver typed `IO` narrowed (17; B8's flag was wrong, below) |
 | 4 | T-178 | **done: it held** | the test in TraitWorld 9296a7b | `basetraits.jl`, "a wide range's check at HasTLength{Int} fails at first use" (b1: passes); no change to the code |
-| 5 | C-181 | **done; the ODE control waits for b2** | julia cd325202c8 (the hooks back in Base, and `closed_inputs_differ`) | the ODE program trimmed (b2) |
-| 6 | C-179 | **diagnosed, fix built, its runs wait for b2** | julia 53eb52b3ae (the fix), ad568f0a97 (trace removed) | gate n70 8 runs (b2) |
-| 7a | C-177 | **partly done:** the declared accessors (`io_typeinfo`, `io_color`) and the hints by signature are built; not measured; the payloads go by C-180 | julia c14067c758 | FT-6's probes `errmsg`, `caught_typed` (b2) |
+| 5 | C-181 | **done; the ODE control waits for b3** (b2's ODE session failed to load, T-179's defect) | julia cd325202c8 (the hooks back in Base, and `closed_inputs_differ`) | the ODE program trimmed (b2) |
+| 6 | C-179 | **diagnosed; not fixed.** The fix on the head (53eb52b3ae) does not close the window: gate n70 0 of 8 on b2. The second fix, from b2's evidence, is on julia `ft6b-n70` (from ad568f0a97; one commit, it rebases onto the head), **not built** | julia 53eb52b3ae, ad568f0a97 (trace removed); `ft6b-n70` | gate n70: 0 of 8 (b2), `logs/n70-b2.log`, `logs/n70-instances-b2.log` |
+| 7a | C-177 | **partly done:** the declared accessors (`io_typeinfo`, `io_color`) and the hints by signature are built; the payloads go by C-180 | julia c14067c758 | FT-6's probes on b2: `errmsg` 80 errors (FT-6: 80), `caught_typed` 110 (116) |
 | 7b | C-180 | **partly done, off the head** (`ft6b-c180`): the rule as built refuses Base's own printing in every trimmed program (below); a fix is designed, not built | julia `ft6b-c180`: 331059093d (a place not closed refused), dd05f1c32c (the split at closed sites, E-573's counts, the check's saturation) | the probes on b1 (below) |
 | 7c | E-573 | **not run** | — | — |
 | 8 | C-182 | **built, not shown by a program** (no program of the suite saturates) | julia 6946839394 (the build); the check's half is in dd05f1c32c on `ft6b-c180` | — |
+
+**C-179 on b2.** After a failing run, the second closure's code is live (worlds 40298:∞, the constant 2) with an edge
+to `use70`'s code that the failure ended in every world (`logs/n70-instances-b2.log`): my check after the wait found
+nothing ended yet. In `jl_member_queue_drain` and at dispatch, a check leaves (`member_check_leave`, which a waiting
+task watches) *before* its state is set and before `member_failed_user` ends the code, so the waiting task wakes
+first. `ft6b-n70` reorders both: a check ends only once its answer and the code it ends are in place. The next session
+builds it and runs gate n70 eight times (`n70repeat.sh <label> gate 8`); 53eb52b3ae may then be redundant.
 
 What a next session does first: build `ft6b-c180` with the fix of "C-180 on b1" below, run FT-6's probes and the four
 programs (no regression against b2), then E-573.
@@ -118,6 +127,19 @@ receiver typed `IO` is refused. Two causes, both of the implementation, not of t
   followed; their kinds are final (`DataType`, `UnionAll`, `Union`, `TypeofBottom`): count them as those.
 The remaining places not closed in `show_default` (a value typed `Any` in `show(::IO, ::Type)` and in
 `showerror_nostdio`, called from `__init__`) reach no set there. With both fixes, E-573 measures the rule.
+
+### 2026-12-09: b2, julia ad568f0a97, TraitWorld 9296a7b (C-180 reverted; the n70 fix; C-177's typed data)
+
+| Check | Result | Log |
+|---|---|---|
+| gate n70, 8 runs; its closures case, 8 runs | 0 of 8; 0 of 8, `RESULT true false 2`: the fix 53eb52b3ae does not close the window (above) | `logs/n70-b2.log`, `logs/n70-instances-b2.log` |
+| FT-6's probes trimmed | `show_default` (a struct's `print(stdout, x)`, `string`, `repr`) **0 errors, the session's output** (C-178); `atexit` 0, the session's output (the hooks in Base, C-181); `sync` 0, the session's output; `errmsg` 80 errors (FT-6's `ft6c`: 80); `caught_typed` 110 (FT-6: 116): C-177's typed data alone moves little, the payloads wait for C-180 | `logs/probe-b2.log` |
+| the four programs trimmed | `plot` 0 errors, output and PNG equal; `table`, `report`, `ode`: the sessions fail to load (`OwnershipError`: a trait module that declares `no_pirates`, TraitTables' `TableCore` and `ODECore`, adds its method of `Base._equation_value`, an owner-only function of Base); `report`'s object step crashed (exit 139), `ode` 2 counted "no method"s at `unwrap(::typeof(lorenz!))` | `logs/m-builds-b2.log` |
+| (a) plain results | as b1: the same 17 | `logs/controls-b2.log` |
+
+The `OwnershipError` is T-179's: the equation's protocol moved to Base and was not public. Fixed at fef069ab0f (Base
+declares `_equation_value` and `NoEquation` `public`, the extension point of every trait). The gate suite on b2 was
+stopped for it; b3 is the head's round.
 
 ## Choices
 
