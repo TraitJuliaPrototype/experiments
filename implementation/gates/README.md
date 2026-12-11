@@ -239,3 +239,19 @@ gates in its header comment.
   together, are reported at the second load: the review's P5 (a method at each one's trait, `Vector{Float64}` in both:
   the runtime's report at the membership's activation) and two methods of a third package's function (the library's
   report, one in a fully typed module); one package alone, and the program that defines the method, report nothing
+- `n89_declared_disjoint.jl` — W-192, the review of 2026-12-11, item 1 (TraitWorld; compiler §7.5, §7.6): a closed build
+  reads Base's declared signatures in plain code too; a stream whose `write` returns a `UInt` and reaches a place typed
+  `IO` is refused by the build's check, named with its call, its result and `write(::IO, ::UInt8)::Int64`; a forwarding
+  stream, only wider, is not; both run as plain Julia in the session
+- `n90_member_irinterp.jl` — compiler §10.4 (the review's item 2 (a)): a call at a family's type, met as a member only by
+  the IR interpreter at a constant, notes its use against the caller's code; the member's failed check ends it, and the
+  call raises the check's error; a member whose check passes keeps its constant
+- `n91_member_unfilled.jl` — compiler §10.4 (item 2 (b)): an ending of code not yet filled (the placeholder's worlds) is
+  applied at its fill, and code ended between its fill and its update stays ended; the order forced with the runtime's
+  entry points (`jl_new_codeinst_uninit`, `jl_member_note_use`, `jl_member_queue_drain`, `jl_fill_codeinst`)
+- `n92_member_generator.jl` — compiler §10.4 (item 2 (c)): a generator's dispatch at an unchecked member, and code it
+  compiles at another, are checked inside the expansion by a hook that reads the method table; both pass and stay passed
+- `n95_abstract_residual.jl` — W-192, open issue 278 (TraitWorld; traits §14.3, §14.4): a fully typed package's call of
+  Base's `identity` at a place typed by its own abstract type (no set) is a residual with no variable, kept in its image;
+  a package that adds six methods under the type (the call then stays dynamic) is reported by its precompile (rule 19);
+  one added method is not; another package's undeclared function at the abstract type is a fault, Base's a residual

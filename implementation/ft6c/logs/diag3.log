@@ -1,0 +1,48 @@
+== n92dbg3
+two top-level dynamic calls: Any[W92{Int8}, W92{Int16}]
+a generator's first dynamic call at a new member: Any[]
+== n92dbg3 vanilla-next
+two top-level dynamic calls: Any[W92{Int8}, W92{Int16}]
+a generator's first dynamic call at a new member: Any[]
+== mymapdbg2
+┌ Warning: `mapd!(out::Vector{S}, f::Compiled{Z} where Z<:Callable{Tuple{T}, S}, v::Vector{T}) where {T, S}` at /p/projects/coen/julia-trait-bound/experiments/implementation/ft6c/diag/mymapdbg2.jl:6 (Main.G) infers its result as Any, wider than Vector, the declared result of `mapd!(::Array{S, 1}, ::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Array{T, 1})::Array{S, 1} where {T, S}` (Main.G, mymapdbg2.jl:6). Write the method's result (`::Vector`), or fix the inference (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/declared.jl:371
+┌ Warning: `mapt(f::Compiled{Z} where Z<:Callable{Tuple{T}, S}, var"#a3"::Type{S}, v::Vector{T}) where {T, S}` at /p/projects/coen/julia-trait-bound/experiments/implementation/ft6c/diag/mymapdbg2.jl:10 (Main.G) infers its result as Any, wider than Vector, the declared result of `mapt(::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Type{S}, ::Array{T, 1})::Array{S, 1} where {T, S}` (Main.G, mymapdbg2.jl:10). Write the method's result (`::Vector`), or fix the inference (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/declared.jl:371
+┌ Warning: `mapt(f::Callable{Tuple{T}, S}, var"#a3"::Type{S}, v::Vector{T}) where {T, S}` at /p/projects/coen/julia-trait-bound/experiments/implementation/ft6c/diag/mymapdbg2.jl:10 (Main.G) infers its result as Any, wider than Vector, the declared result of `mapt(::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Type{S}, ::Array{T, 1})::Array{S, 1} where {T, S}` (Main.G, mymapdbg2.jl:10). Write the method's result (`::Vector`), or fix the inference (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/declared.jl:371
+Tuple{typeof(Main.G.mapt), Compiled{Z} where Z<:Callable{Tuple{T}, S}, Type{S}, Vector{T}} where {T, S}
+Tuple{typeof(Main.G.mapt), Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, Type{S}, Vector{T}} where {T, S}
+Tuple{typeof(Main.G.mapt), Callable{Tuple{T}, S}, Type{S}, Vector{T}} where {T, S}
+Any[Vector{Int64}]
+check_fully_typed(Main.G), mode warn: 0 surface faults; 2 entries checked at their check signatures, 0 not fully typed there
+  rule 7: mapd!(::Array{S, 1}, ::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Array{T, 1}) where {T, S}
+      T (open): parametric
+      S (open): parametric
+      arg 2 (trait): bounded
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in mapd! (mymapdbg2.jl:7)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in mapd! (mymapdbg2.jl:7)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{2}}, ::Opaque{2}, ::Int64) in mapd! (mymapdbg2.jl:7)
+  rule 7: mapt(::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Type{S}, ::Array{T, 1}) where {T, S}
+      T (open): parametric
+      S (open): parametric
+      arg 1 (trait): bounded
+      rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in mapt (mymapdbg2.jl:11)
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in mapt (mymapdbg2.jl:12)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in mapt (mymapdbg2.jl:12)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{2}}, ::Opaque{2}, ::Int64) in mapt (mymapdbg2.jl:12)
+== n95
+ERROR: LoadError: PackageCheckError: the module PAbs is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(PAbs), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+  rule 8: PAbs.Shape: an abstract type that is no trait crosses the boundary: no declared type can name it (rule 6)
+  exempt from rule 5, checked at their callers: Square(::Any) at /tmp/jl_3fvEok/pkgs/PAbs/src/PAbs.jl:7
+Stacktrace:
+in expression starting at /tmp/jl_3fvEok/pkgs/PAbs/src/PAbs.jl:1
+in expression starting at stdin:5
+ERROR: Failed to precompile PAbs [5551cb5e-e54e-423d-92e9-2b1fcae46fc6] to "/tmp/jl_3fvEok/depot/compiled/v1.13/PAbs/jl_TIvtDS" (ProcessExited(1)).
+Stacktrace:
+
+Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n95_abstract_residual.jl:81
+  Expression: ok
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n95_abstract_residual.jl:81

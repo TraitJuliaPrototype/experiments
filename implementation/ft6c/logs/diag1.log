@@ -1,0 +1,18 @@
+== n92dbg
+generator runs, pure=Int8(1)
+after dispatch
+r = 4 CALLED Any[(W92{Float64}, 0)] CHECKED Any[W92{Float64}]
+== mymapdbg
+┌ Warning: `mymap(f::Compiled{Z} where Z<:Callable{Tuple{T}, S}, var"#a3"::Type{S}, v::Vector{T}) where {T, S}` at /p/projects/coen/julia-trait-bound/experiments/implementation/ft6c/diag/mymapdbg.jl:6 (Main.G) infers its result as Any, wider than Vector, the declared result of `mymap(::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Type{S}, ::Array{T, 1})::Array{S, 1} where {T, S}` (Main.G, mymapdbg.jl:6). Write the method's result (`::Vector`), or fix the inference (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/declared.jl:371
+┌ Warning: `mymap(f::Callable{Tuple{T}, S}, var"#a3"::Type{S}, v::Vector{T}) where {T, S}` at /p/projects/coen/julia-trait-bound/experiments/implementation/ft6c/diag/mymapdbg.jl:6 (Main.G) infers its result as Any, wider than Vector, the declared result of `mymap(::Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, ::Type{S}, ::Array{T, 1})::Array{S, 1} where {T, S}` (Main.G, mymapdbg.jl:6). Write the method's result (`::Vector`), or fix the inference (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/declared.jl:371
+Tuple{typeof(Main.G.mymap), Compiled{Z} where Z<:Callable{Tuple{T}, S}, Type{S}, Vector{T}} where {T, S}
+Tuple{typeof(Main.G.mymap), Union{Compiled{<:Callable{Tuple{T}, S}}, Dynamic{<:Callable{Tuple{T}, S}}}, Type{S}, Vector{T}} where {T, S}
+Tuple{typeof(Main.G.mymap), Callable{Tuple{T}, S}, Type{S}, Vector{T}} where {T, S}
+[2, 3]
+== n95
+Test Failed at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n95_abstract_residual.jl:80
+  Expression: ok
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n95_abstract_residual.jl:80

@@ -61,7 +61,7 @@ end
     cput!(c, x) = (push!(c, x); nothing)
 end
 function copy1!(c::Col{T})::Nothing where {T}; cput!(c, cget(c, 1)); end
-function mymap(f::Callable{Tuple{T}, S}, v::Vector{T})::Vector{S} where {T, S}
+function mymap(f::Dynamic{Callable{Tuple{T}, S}}, v::Vector{T})::Vector{S} where {T, S}   # S bound by the box at a stated signature (traits §9)
     out = Vector{S}(undef, length(v))
     for i in eachindex(v)
         out[i] = f(v[i])

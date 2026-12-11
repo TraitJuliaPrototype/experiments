@@ -28,7 +28,7 @@ end
     cget2(c, i) = c[i]
 end
 total2(c::Col2{T}) where {T} = (s = cget2(c, 1); for i in 2:clen2(c); s = s + cget2(c, i); end; s)
-function mymap(f::Callable{Tuple{T}, S}, v::Vector{T}) where {T, S}
+function mymap(f::Dynamic{Callable{Tuple{T}, S}}, v::Vector{T}) where {T, S}   # S bound by the box at a stated signature (traits §9)
     out = Vector{S}(undef, length(v))
     for i in eachindex(v)
         out[i] = f(v[i])
