@@ -6,7 +6,7 @@
 #   test `isa(Opaque{1}, Number)` in LTest's code, takes the other branch at the stand-in, lists the test ("a type test")
 #   and keeps it as a residual in its image. (The call itself is a fault of rule 14, reported in warn mode; the residual
 #   does not depend on it. Base's generic code met at a stand-in tests Julia's own kinds of type, which no package
-#   declares under, and `Function`: open issue 279 records the count.)
+#   declares under, and `Function`: the count is in the ledger's open issue 279.)
 # - QTest (plain) declares `struct QN <: Number end`, with no method: its precompile reports (rule 19), naming PTest's
 #   `pdesc`, the type and the test; at `QN` the branch calls `+` and `one`, which have no method.
 # - QPlain declares a type under no tested type: no report.

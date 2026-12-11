@@ -265,6 +265,9 @@ gates in its header comment.
 - `n96_tested_type_net.jl` — W-192, open issue 279 (TraitWorld; traits §14.4): a type test met in Julia's code at a checked
   entry's variable (`x isa Number` in a plain package) is a residual kept in the image; a package declaring `QN <: Number`
   is reported by its precompile (rule 19); a package declaring a type under no tested type is not
+- `n98_member_check_tasks.jl` — compiler §10.4 (a check in progress is the task's; TraitWorld): four tasks on four threads
+  reach the first use of the same 40 members together; each gets every answer, none reads another's check as a
+  recursion. Fails on TraitWorld 2b4243b (3 of 4 tasks raise "reaches … again")
 - `n97_rule10_check_signature.jl` — traits §6.8 (rule 10; the review of FT-6c's choices, item 2): a method judged at the
   check signature of its meeting with the declaration: `mapt` bound by `::Type{S}` defines in enforce mode; `conv` returning
   `1` under `::T`, `wrapv` returning `Any[1]` under `::Vector{T}` and a narrowed branch are disjoint; a fault at the kept

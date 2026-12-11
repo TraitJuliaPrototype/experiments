@@ -1,0 +1,36 @@
+ERROR: LoadError: ImplementError: Core.Compiled{CSV.PooledColumn{DataStrings.DataString}} cannot be a member of Tables.ColumnCore.Column
+  - the check of Core.Compiled{CSV.PooledColumn{DataStrings.DataString}} as a member of Tables.ColumnCore.Column reaches Core.Compiled{CSV.PooledColumn{DataStrings.DataString}} again
+Stacktrace:
+  [1] _waitall(l::CSV._TaskList)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/core.jl:95
+  [2] _taskforeach(f::CSV.var"#125#126"{Nothing, Int64, Vector{Tables.ColumnCore.Column}, Type{InlineString}}, items::Vector{Int64}, tasklimit::Int64, taskobserver::Nothing)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/core.jl:103
+  [3] _taskforeach(f::Function, items::Vector{Int64}, tasklimit::Int64)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/core.jl:3626
+  [4] _conversionforeach(f::Function, items::Vector{Int64}, tasklimit::Int64)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/core.jl:3607
+  [5] _finishstrings(t::CSV.ParsedTable, stringtype::Type, requests::Nothing; tasklimit::Int64)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1368
+  [6] _finishstrings
+    @ /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1352 [inlined]
+  [7] _filefromprepared(s::CSV.IndexedSource, nm::String, types::Nothing, select::Nothing, drop::Nothing, pool::Bool, downcast::Bool, stringtype::Val{InlineString}, on_error::Symbol, maxproblems::Int64, parallel::Bool, validate::Bool, ntasks::Nothing, available::Nothing)
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1310
+  [8] _file(source::String, types::Nothing, select::Nothing, drop::Nothing, scan::Nothing, pool::Bool, downcast::Bool, transpose::Bool, stringtype::Val{InlineString}, on_error::Symbol, maxproblems::Int64, ntasks::Nothing, parallel::Bool, validate::Bool, kw::@Kwargs{})
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1256
+  [9] readfile(src::String, types::Nothing, select::Nothing, drop::Nothing, scan::Nothing, pool::Bool, downcast::Bool, transpose::Bool, stringtype::Val{InlineString}, on_error::Symbol, maxproblems::Int64, ntasks::Nothing, parallel::Bool, validate::Bool, kw::@Kwargs{})
+    @ CSV.ColumnParsers /p/projects/coen/julia-trait-bound/forks/CSV/src/ColumnParsers.jl:41
+ [10] CSV.File(source::String; types::Nothing, select::Nothing, drop::Nothing, scan::Nothing, pool::Bool, downcast::Bool, transpose::Bool, stringtype::Type, strict::Bool, on_error::Symbol, maxwarnings::Nothing, maxproblems::Int64, ntasks::Nothing, parallel::Bool, validate::Bool, kw::@Kwargs{})
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1202
+ [11] File
+    @ /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:1187 [inlined]
+ [12] read(source::String, sink::Type{DataFrame}; kw::@Kwargs{pool::Bool, stringtype::DataType})
+    @ CSV /p/projects/coen/julia-trait-bound/forks/CSV/src/api.jl:2415
+ [13] top-level scope
+    @ /p/projects/coen/julia-trait-bound/forks/scripts/session_check.jl:44
+ [14] include(mod::Module, _path::String)
+    @ Base ./Base.jl:322
+ [15] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [16] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/forks/scripts/session_check.jl:44

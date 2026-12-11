@@ -1,0 +1,348 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8280:21: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 8280 |                     member_triple_push(&jl_member_pending, roots[2], roots[3],
+      |                     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8663:12: note: Calling 'jl_gf_invoke_by_method_reach'
+ 8663 |     return jl_gf_invoke_by_method_reach(method, gf, args, nargs, JL_REACH_RUNTIME);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8671:9: note: Assuming 'invokes' is equal to 'jl_nothing'
+ 8671 |     if (invokes != jl_nothing)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8671:5: note: Taking false branch
+ 8671 |     if (invokes != jl_nothing)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8673:9: note: 'tm' is null
+ 8673 |     if (tm) {
+      |         ^~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8673:5: note: Taking false branch
+ 8673 |     if (tm) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8677:30: note: Assuming field 'malloc_log' is 0
+ 8677 |         int64_t last_alloc = jl_options.malloc_log ? jl_gc_diff_total_bytes() : 0;
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8677:30: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8680:9: note: GC frame changed here
+ 8680 |         JL_GC_PUSH2(&tpenv, &tt);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8684:13: note: Assuming 'tm' is null
+ 8684 |         if (tm) {
+      |             ^~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8684:9: note: Taking false branch
+ 8684 |         if (tm) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:17: note: Assuming 'jl_member_hook' is not equal to NULL
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:17: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:43: note: Assuming the condition is true
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:13: note: Taking true branch
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8692:17: note: Calling 'member_hook_at_method'
+ 8692 |                 member_hook_at_method(tt, method);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8242:5: note: GC frame changed here
+ 8242 |     JL_GC_PUSHARGS(roots, 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1172:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1172 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:9: note: Assuming the condition is true
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:36: note: Assuming 'ns' is > 0
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |                                    ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:5: note: Taking true branch
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8247:28: note: Assuming 'i' is < 'n'
+ 8247 |         for (size_t i = 1; i < n; i++) {
+      |                            ^~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8247:9: note: Loop condition is true.  Entering loop body
+ 8247 |         for (size_t i = 1; i < n; i++) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8248:24: note: Assuming 'i' is >= 'ns'
+ 8248 |             size_t j = i < ns ? i : ns - 1;
+      |                        ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8248:24: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8250:17: note: Assuming the condition is true
+ 8250 |             if (jl_is_vararg(p))
+      |                 ^~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1664:30: note: expanded from macro 'jl_is_vararg'
+ 1664 | #define jl_is_vararg(v)      jl_typetagis(v,jl_vararg_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8250:13: note: Taking true branch
+ 8250 |             if (jl_is_vararg(p))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8254:17: note: Assuming 'p' is not equal to NULL
+ 8254 |             if (p == NULL)
+      |                 ^~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8254:13: note: Taking false branch
+ 8254 |             if (p == NULL)
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8256:17: note: Assuming the condition is false
+ 8256 |             if (jl_is_typevar(p))
+      |                 ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_typevar'
+ 1662 | #define jl_is_typevar(v)     jl_typetagis(v,jl_tvar_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8256:13: note: Taking false branch
+ 8256 |             if (jl_is_typevar(p))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:18: note: Assuming the condition is true
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                  ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1656:30: note: expanded from macro 'jl_is_datatype'
+ 1656 | #define jl_is_datatype(v)    jl_typetagis(v,jl_datatype_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:17: note: Left side of '||' is false
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                 ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:39: note: Assuming field 'open_set' is not equal to 0
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:13: note: Taking false branch
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8262:13: note: Taking false branch
+ 8262 |             if (!chain_has_memberships(a))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8268:17: note: Assuming field 'len' is not equal to 0
+ 8268 |             if (ct->ptls->locks.len != 0) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8268:13: note: Taking true branch
+ 8268 |             if (ct->ptls->locks.len != 0) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8277:21: note: Assuming 'st' is not equal to 'jl_false'
+ 8277 |                 if (st == jl_false)
+      |                     ^~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8277:17: note: Taking false branch
+ 8277 |                 if (st == jl_false)
+      |                 ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8279:26: note: Assuming 'st' is not equal to 'jl_true'
+ 8279 |                 else if (st != jl_true)
+      |                          ^~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8279:22: note: Taking true branch
+ 8279 |                 else if (st != jl_true)
+      |                      ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8281:40: note: Could not propagate root. Argument value was untracked
+ 8281 |                                        ct->member_expansion ? (jl_value_t*)ct->member_expansion : jl_nothing);
+      |                                        ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8281:40: note: Assuming field 'member_expansion' is non-null
+ 8281 |                                        ct->member_expansion ? (jl_value_t*)ct->member_expansion : jl_nothing);
+      |                                        ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8281:40: note: '?' condition is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8280:21: note: Passing non-rooted value as argument to function that may GC
+ 8280 |                     member_triple_push(&jl_member_pending, roots[2], roots[3],
+      |                     ^
+ 8281 |                                        ct->member_expansion ? (jl_value_t*)ct->member_expansion : jl_nothing);
+      |                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8285:25: error: Argument value may have been GCed [julia.GCChecker]
+ 8285 |                         jl_throw(exc);
+      |                         ^
+./jl_internal_funcs.inc:472:18: note: expanded from macro 'jl_throw'
+  472 | #define jl_throw ijl_throw
+      |                  ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8663:12: note: Calling 'jl_gf_invoke_by_method_reach'
+ 8663 |     return jl_gf_invoke_by_method_reach(method, gf, args, nargs, JL_REACH_RUNTIME);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8671:9: note: Assuming 'invokes' is equal to 'jl_nothing'
+ 8671 |     if (invokes != jl_nothing)
+      |         ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8671:5: note: Taking false branch
+ 8671 |     if (invokes != jl_nothing)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8673:9: note: 'tm' is null
+ 8673 |     if (tm) {
+      |         ^~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8673:5: note: Taking false branch
+ 8673 |     if (tm) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8677:30: note: Assuming field 'malloc_log' is 0
+ 8677 |         int64_t last_alloc = jl_options.malloc_log ? jl_gc_diff_total_bytes() : 0;
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8677:30: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8680:9: note: GC frame changed here
+ 8680 |         JL_GC_PUSH2(&tpenv, &tt);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8684:13: note: Assuming 'tm' is null
+ 8684 |         if (tm) {
+      |             ^~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8684:9: note: Taking false branch
+ 8684 |         if (tm) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:17: note: Assuming 'jl_member_hook' is not equal to NULL
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:17: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:43: note: Assuming the condition is true
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8689:13: note: Taking true branch
+ 8689 |             if (jl_member_hook != NULL && jl_has_open_set_in(method->sig)) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8692:17: note: Calling 'member_hook_at_method'
+ 8692 |                 member_hook_at_method(tt, method);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8242:5: note: GC frame changed here
+ 8242 |     JL_GC_PUSHARGS(roots, 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1172:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1172 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:9: note: Assuming the condition is true
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:36: note: Assuming 'ns' is > 0
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |                                    ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8246:5: note: Taking true branch
+ 8246 |     if (jl_has_open_set_in(sig) && ns > 0) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8247:28: note: Assuming 'i' is < 'n'
+ 8247 |         for (size_t i = 1; i < n; i++) {
+      |                            ^~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8247:9: note: Loop condition is true.  Entering loop body
+ 8247 |         for (size_t i = 1; i < n; i++) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8248:24: note: Assuming 'i' is >= 'ns'
+ 8248 |             size_t j = i < ns ? i : ns - 1;
+      |                        ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8248:24: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8250:17: note: Assuming the condition is true
+ 8250 |             if (jl_is_vararg(p))
+      |                 ^~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1664:30: note: expanded from macro 'jl_is_vararg'
+ 1664 | #define jl_is_vararg(v)      jl_typetagis(v,jl_vararg_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8250:13: note: Taking true branch
+ 8250 |             if (jl_is_vararg(p))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8254:17: note: Assuming 'p' is not equal to NULL
+ 8254 |             if (p == NULL)
+      |                 ^~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8254:13: note: Taking false branch
+ 8254 |             if (p == NULL)
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8256:17: note: Assuming the condition is false
+ 8256 |             if (jl_is_typevar(p))
+      |                 ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_typevar'
+ 1662 | #define jl_is_typevar(v)     jl_typetagis(v,jl_tvar_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8256:13: note: Taking false branch
+ 8256 |             if (jl_is_typevar(p))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:18: note: Assuming the condition is true
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                  ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1656:30: note: expanded from macro 'jl_is_datatype'
+ 1656 | #define jl_is_datatype(v)    jl_typetagis(v,jl_datatype_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:17: note: Left side of '||' is false
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                 ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:39: note: Assuming field 'open_set' is not equal to 0
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8259:13: note: Taking false branch
+ 8259 |             if (!jl_is_datatype(p) || !((jl_datatype_t*)p)->name->open_set)
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8262:13: note: Taking false branch
+ 8262 |             if (!chain_has_memberships(a))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8268:17: note: Assuming field 'len' is not equal to 0
+ 8268 |             if (ct->ptls->locks.len != 0) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8268:13: note: Taking true branch
+ 8268 |             if (ct->ptls->locks.len != 0) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8277:21: note: Assuming 'st' is equal to 'jl_false'
+ 8277 |                 if (st == jl_false)
+      |                     ^~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8277:17: note: Taking true branch
+ 8277 |                 if (st == jl_false)
+      |                 ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8278:27: note: Started tracking value here
+ 8278 |                     exc = member_failure_get(roots[2], roots[3]);
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8282:17: note: Calling 'jl_mutex_unlock'
+ 8282 |                 JL_UNLOCK(&jl_member_state_lock);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia_locks.h:105:22: note: expanded from macro 'JL_UNLOCK'
+  105 | #define JL_UNLOCK(m) jl_mutex_unlock(m)
+      |                      ^~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia_locks.h:90:5: note: Value may have been GCed here
+   90 |     _jl_mutex_unlock(jl_current_task, lock);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8282:17: note: Returning from 'jl_mutex_unlock'
+ 8282 |                 JL_UNLOCK(&jl_member_state_lock);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia_locks.h:105:22: note: expanded from macro 'JL_UNLOCK'
+  105 | #define JL_UNLOCK(m) jl_mutex_unlock(m)
+      |                      ^~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8283:21: note: Assuming 'st' is equal to 'jl_false'
+ 8283 |                 if (st == jl_false) {
+      |                     ^~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8283:17: note: Taking true branch
+ 8283 |                 if (st == jl_false) {
+      |                 ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8284:25: note: Assuming 'exc' is not equal to NULL
+ 8284 |                     if (exc != NULL)
+      |                         ^~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8284:21: note: Taking true branch
+ 8284 |                     if (exc != NULL)
+      |                     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8285:25: note: Argument value may have been GCed
+ 8285 |                         jl_throw(exc);
+      |                         ^        ~~~
+./jl_internal_funcs.inc:472:18: note: expanded from macro 'jl_throw'
+  472 | #define jl_throw ijl_throw
+      |                  ^
+2 errors generated.
+### task.c
+### method.c
+## summary
+gf.c: 2 findings
+checked: 3 files; findings: 2
