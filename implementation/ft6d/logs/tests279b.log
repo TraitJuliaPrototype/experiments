@@ -1,0 +1,56 @@
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.M), mode warn: 5 surface faults; 5 entries checked at their check signatures, 2 not fully typed there
+│   rule 5: d1(::T) where {T} (tests279b.jl:12): no declared signature contains it: its result is not written
+│       write `d1(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: d2(::T) where {T} (tests279b.jl:13): no declared signature contains it: its result is not written
+│       write `d2(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: d3(::T) where {T} (tests279b.jl:14): no declared signature contains it: its result is not written
+│       write `d3(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: d4(::T) where {T} (tests279b.jl:15): no declared signature contains it: its result is not written
+│       write `d4(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: d5(::T) where {T} (tests279b.jl:16): no declared signature contains it: its result is not written
+│       write `d5(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 7: d1(::T) where {T}
+│       T (open): fault
+│       boundary: rule 14: describe(::Opaque{1}) passes a value whose type holds an open variable to `describe`, whose result is not declared in terms of it; in d1 (tests279b.jl:12)
+│       rests on: a type test, isa(Opaque{1}, Number), in Main.L.describe (tests279b.jl:5)
+│   rule 7: d2(::T) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `hcat` at hcat(::Opaque{1}) in d2 (tests279b.jl:13)
+│   rule 7: d3(::T) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `vcat` at vcat(::Opaque{1}) in d3 (tests279b.jl:14)
+│   rule 7: d4(::T) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `vect` at vect(::Opaque{1}) in d4 (tests279b.jl:15)
+│   rule 7: d5(::T) where {T}
+│       T (open): fault
+│       refusal: unresolved call to function: _apply_iterate(
+│   iterate::typeof(iterate),
+│   argtail::typeof(Base.argtail),
+│   :(φ (%16 => (), %122 => %122))::Tuple{Vararg{Bool}}
+│ )::Tuple{Vararg{Bool}} at essentials.jl:539 below d5 (tests279b.jl:16)
+│       nomethod: zero(::Type{Opaque{1}}) has no method (abstractarray.jl:1878)
+│       refusal: unresolved call: _ntuple(
+│   (:(Core.apply_type(Base.:(var"#__cat_offset1!##0#__cat_offset1!##1"), %1, %2, %3, TraitWorld.Opaque{1}))::Type{Base.var"#__cat_offset1!##0#__cat_offset1!##1"{Tuple{Int64, Vararg{Int64, N}}, NTuple{N1, Bool}, NTuple{N2, Int64}, TraitWorld.Opaque{1}}} where {N, N1, N2})(
+│   
+│       rests on: rests on Base's `cat` at cat(::Opaque{1}) in d5 (tests279b.jl:16)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ft3-tw/src/package.jl:690
+d1: faults 1
+    FAULT rule 14: describe(::Opaque{1}) passes a value whose type holds an open variable to `describe`, whose result is not declared in terms of it; in d1 (tests279b.jl:
+    RESTS a type test, isa(Opaque{1}, Number), in Main.L.describe (tests279b.jl:5)
+d2: faults 0
+    RESTS rests on Base's `hcat` at hcat(::Opaque{1}) in d2 (tests279b.jl:13)
+d3: faults 0
+    RESTS rests on Base's `vcat` at vcat(::Opaque{1}) in d3 (tests279b.jl:14)
+d4: faults 0
+    RESTS rests on Base's `vect` at vect(::Opaque{1}) in d4 (tests279b.jl:15)
+d5: faults 3
+    FAULT unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  :(φ (%16 => (), %122 => %122))::Tuple{Vararg{Bool}}
+
+    FAULT zero(::Type{Opaque{1}}) has no method (abstractarray.jl:1878)
+    FAULT unresolved call: _ntuple(
+  (:(Core.apply_type(Base.:(var"#__cat_offset1!##0#__cat_offset1!##1"), %1, %2, %3, TraitWorld.Opaque{1}))::Type{Base.var"#__cat_offse
+    RESTS rests on Base's `cat` at cat(::Opaque{1}) in d5 (tests279b.jl:16)

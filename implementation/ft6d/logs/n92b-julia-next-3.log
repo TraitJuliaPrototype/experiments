@@ -1,0 +1,49 @@
+  yield, 1 threads: hangs (killed after 100 s)
+  yield, 2 threads: faults: exit 0, signal 11
+  fail, 1 threads: hangs (killed after 100 s)
+  fail, 2 threads: faults: exit 0, signal 11
+  constant, 1 threads: ok: the call returns 3 and its check ran; fresh compiles 64; r = 3; log Any[:hook_enter, :hook_leave, :other_ran, :other_compiled]
+  constant, 2 threads: ok: the call returns 3 and its check ran; fresh compiles 64; r = 3; log Any[:hook_enter, :hook_leave]
+ERROR: LoadError: AssertionError: yield, 1 threads: hangs (killed after 100 s): 
+yield, 2 threads: faults: exit 0, signal 11: 
+[3355569] signal 11 (1): Segmentation fault
+in expression starting at none:44
+jl_lock_frame_push at /p/projects/coen/julia-trait-bound/julia-next/src/threading.c:1007 [inlined]
+_jl_mutex_lock at /p/projects/coen/julia-trait-bound/julia-next/src/threading.c:1024
+jl_mutex_lock at /p/projects/coen/julia-trait-bound/julia-next/src/julia_locks.h:75 [inlined]
+jl_push_inference_entrance_backtraces at /p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:203
+jl_type_infer_policy at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:648
+jl_compile_method_internal_policy at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:6405
+_jl_invoke at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:6935 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8501
+jl_apply at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/julia-next/src/task.c:1288
+Allocations: 1 (Pool: 1; Big: 0); GC: 0
+
+fail, 1 threads: hangs (killed after 100 s): 
+fail, 2 threads: faults: exit 0, signal 11: 
+[3369058] signal 11 (1): Segmentation fault
+in expression starting at none:44
+jl_lock_frame_push at /p/projects/coen/julia-trait-bound/julia-next/src/threading.c:1007 [inlined]
+_jl_mutex_lock at /p/projects/coen/julia-trait-bound/julia-next/src/threading.c:1024
+jl_mutex_lock at /p/projects/coen/julia-trait-bound/julia-next/src/julia_locks.h:75 [inlined]
+jl_push_inference_entrance_backtraces at /p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:203
+jl_type_infer_policy at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:648
+jl_compile_method_internal_policy at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:6405
+_jl_invoke at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:6935 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:8501
+jl_apply at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/julia-next/src/task.c:1288
+Allocations: 1 (Pool: 1; Big: 0); GC: 0
+
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n92b_member_generator_yield.jl:111
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n92b_member_generator_yield.jl:111
+srun: error: csp14c01: task 0: Exited with exit code 1

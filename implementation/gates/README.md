@@ -250,8 +250,22 @@ gates in its header comment.
   applied at its fill, and code ended between its fill and its update stays ended; the order forced with the runtime's
   entry points (`jl_new_codeinst_uninit`, `jl_member_note_use`, `jl_member_queue_drain`, `jl_fill_codeinst`)
 - `n92_member_generator.jl` — compiler §10.4 (item 2 (c)): a generator's dispatch at an unchecked member, and code it
-  compiles at another, are checked inside the expansion by a hook that reads the method table; both pass and stay passed
+  compiles at another, are checked by a hook that reads the method table, after the expansion (whose inference holds its
+  lock) and before the code runs; both pass and stay passed
+- `n92b_member_generator_yield.jl` — compiler §10.4 (the review of FT-6c's choices, item 1): the hook runs where the task
+  holds no runtime lock; a hook that switches tasks, reached in a generator's expansion and in a constant's evaluation,
+  neither hangs the process (one thread) nor faults after a migration (two threads); a failed check raises and the
+  generated code never runs. Each case in a child process with a timeout. On `next` 5698a45a0c the expansion's cases hang
+  and fault; the constant case passes there too (`ft6d/logs/n92b-julia-next-3.log`)
 - `n95_abstract_residual.jl` — W-192, open issue 278 (TraitWorld; traits §14.3, §14.4): a fully typed package's call of
   Base's `identity` at a place typed by its own abstract type (no set) is a residual with no variable, kept in its image;
   a package that adds six methods under the type (the call then stays dynamic) is reported by its precompile (rule 19);
-  one added method is not; another package's undeclared function at the abstract type is a fault, Base's a residual
+  one added method is not; another package's undeclared function at the abstract type is a fault, Base's a residual.
+  Its `bump` case, at a closed place, is compiler C-180's interim; `bump2`, at a foreign call's result, keeps the point
+- `n96_tested_type_net.jl` — W-192, open issue 279 (TraitWorld; traits §14.4): a type test met in Julia's code at a checked
+  entry's variable (`x isa Number` in a plain package) is a residual kept in the image; a package declaring `QN <: Number`
+  is reported by its precompile (rule 19); a package declaring a type under no tested type is not
+- `n97_rule10_check_signature.jl` — traits §6.8 (rule 10; the review of FT-6c's choices, item 2): a method judged at the
+  check signature of its meeting with the declaration: `mapt` bound by `::Type{S}` defines in enforce mode; `conv` returning
+  `1` under `::T`, `wrapv` returning `Any[1]` under `::Vector{T}` and a narrowed branch are disjoint; a fault at the kept
+  forms reported once

@@ -1,0 +1,28 @@
+PASS declsigs.jl
+PASS callable.jl
+FAIL declared.jl (exit 1)
+
+parameters from the declared supertype: Test Failed at /p/projects/coen/julia-trait-bound/wt/ft3-tw/test/declared.jl:63
+  Expression: e isa ImplementError && occursin("declared", sprint(showerror, e))
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/ft3-tw/test/declared.jl:55
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ft3-tw/test/declared.jl:63 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+WARNING: method fa at fa(Main.YF) is ambiguous for Main.SF3, a member of Main.YF, with the method at fa(Main.XF); a method at fa(All{Main.XF, Main.YF}) would resolve it
+Test Summary:                            | Pass  Fail  Total  Time
+declared.jl                              |   29     1     30  3.3s
+  a declared subtype's entry             |    2            2  0.1s
+  parameters from the declared supertype |    5     1      6  1.2s
+  an input left open                     |    2            2  0.0s
+  an abstract member's subtypes          |    3            3  0.1s
+  a forwarding member by its definition  |    2            2  0.0s
+  used before its @implement             |    9            9  0.1s
+  strict mode at a declared subtype      |    6            6  0.0s
+RNG of the outermost testset: Random.Xoshiro(0xfcc8b30159ec8346, 0x87e2bca59bb5d686, 0xec6a89986ddade64, 0xf04c061bd9ea630a, 0xc499c3af47bd1412)
+ERROR: Some tests did not pass: 29 passed, 1 failed, 0 errored, 0 broken.
+PASS fullytyped.jl

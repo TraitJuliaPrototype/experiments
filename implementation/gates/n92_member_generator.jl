@@ -1,11 +1,14 @@
-# Gate for compiler §10.4, where the hook runs (the review of 2026-12-11, item 2 (c)): the hook runs as inference runs,
-# outside a pure callback's restriction on reflection. A generated function's generator dispatches at a member of a
-# pattern that no check has seen, and inside it compiles code that rests on another such member. The hook reads the
-# method table (`methods`, reflection a generator may not use itself): both checks pass, inside the expansion, and their
-# answers are the members' own afterwards. Where the hook ran with reflection refused, the check failed for that alone
-# and the failure was kept: the generator raised, and the member's later use raised `ErrorException`. The gate installs
-# its own hook. (A call at a value typed `Any` is no dispatch at the member: the inliner splits it by `isa` at the set and
-# invokes the set's instance, with no check: compiler C-190.)
+# Gate for compiler §10.4, where the hook runs (the review of 2026-12-11, item 2 (c); the review of FT-6c's choices, item
+# 1): the hook runs where the task holds no runtime lock, outside a pure callback's restriction on reflection. A generated
+# function's generator dispatches at a member of a pattern that no check has seen, and inside it compiles code that rests
+# on another such member. The expansion runs inside inference, under its lock: there dispatch notes the member for the
+# queue, with the instance whose expansion runs, and the outermost inference drains the queue outside its lock, before
+# the code runs. The hook reads the method table (`methods`, reflection a generator may not use itself): both checks
+# pass, and their answers are the members' own afterwards. Where the hook ran with reflection refused, the check failed
+# for that alone and the failure was kept: the generator raised, and the member's later use raised `ErrorException`.
+# A hook that switches tasks there: gate n92b. The gate installs its own hook. (A call at a value typed `Any` is no
+# dispatch at the member: the inliner splits it by `isa` at the set and invokes the set's instance, with no check:
+# compiler C-190.)
 using Traits
 const CHECKED92 = Any[]
 function hook92(@nospecialize(T), @nospecialize(X))

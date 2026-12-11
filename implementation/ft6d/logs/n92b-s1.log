@@ -1,0 +1,63 @@
+  yield, 1 threads: ok: the check runs after the expansion and before the code, which returns 2; fresh compiles 64; r = 2; log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :code_runs, :other_ran, :other_compiled]
+  yield, 2 threads: ok: the check runs after the expansion and before the code, which returns 2; fresh compiles 64; r = 2; log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :code_runs]
+  fail, 1 threads: ok: the call raises the check's error, twice, and the generated code never runs; fresh compiles 64; r = CheckFailed92b(W92b{Int64}); log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :expansion, :expansion, :expansion, :hook_enter, :hook_leave, :other_ran, :other_compiled, :expansion, :hook_enter, :hook_leave]
+  fail, 2 threads: ok: the call raises the check's error, twice, and the generated code never runs; fresh compiles 64; r = CheckFailed92b(W92b{Int64}); log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :expansion, :expansion, :expansion, :hook_enter, :hook_leave, :expansion, :hook_enter, :hook_leave]
+  constant, 1 threads: ok: the call returns 2 and its check ran; fresh compiles 64; r = 2; log Any[:hook_enter, :hook_leave, :other_ran, :other_compiled]
+  constant, 2 threads: ok: the call returns 2 and its check ran; fresh compiles 64; r = 2; log Any[:hook_enter, :hook_leave]
+  net, 1 threads: faults: exit 0, signal 4
+  net, 2 threads: faults: exit 0, signal 4
+ERROR: LoadError: AssertionError: net, 1 threads: faults: exit 0, signal 4: ia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:251
+eval_body at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:589
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:744
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:587
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:685
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:756
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:801
+eval at ./boot.jl:565
+exec_options at ./client.jl:310
+_start at ./client.jl:577
+jfptr__start_51747 at /p/projects/coen/julia-trait-bound/wt/ft3-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/julia.h:2398 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/ft3-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/ft3-julia/usr/bin/julia (unknown line)
+Allocations: 1 (Pool: 1; Big: 0); GC: 0
+
+net, 2 threads: faults: exit 0, signal 4: ia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:251
+eval_body at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:589
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:744
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:587
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:685
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:756
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/toplevel.c:801
+eval at ./boot.jl:565
+exec_options at ./client.jl:310
+_start at ./client.jl:577
+jfptr__start_51747 at /p/projects/coen/julia-trait-bound/wt/ft3-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/julia.h:2398 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/ft3-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/ft3-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/ft3-julia/usr/bin/julia (unknown line)
+Allocations: 1 (Pool: 1; Big: 0); GC: 0
+
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n92b_member_generator_yield.jl:118
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n92b_member_generator_yield.jl:118
+srun: error: csp14c01: task 0: Exited with exit code 1
