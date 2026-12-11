@@ -15,7 +15,7 @@ and `TraitWorld/`.
 | 2 (b) | an ending of code not yet filled kept on the code and applied at its fill and update | julia 5698a45a0c | gate `n91_member_unfilled` |
 | 2 (c) | the hook runs with a pure callback's restriction lifted; the queue drained everywhere but in a finalizer | julia 5698a45a0c | gate `n92_member_generator` |
 | 2 (d) | the text: inference never calls the hook itself; code it evaluates dispatches as any code does | — | gate `n70_member_threads` (its constant case) |
-| 3 | open issue 275 rejected; a `where` variable only a `Callable`'s inputs name, used as a value, reported where defined (traits §9) | TraitWorld a065e46 | `test/callable.jl`; gates n82 to n84 follow the design |
+| 3 | open issue 275 rejected; a `where` variable only a `Callable`'s inputs name, used as a value, reported where defined (traits §9) | TraitWorld a065e46, 2b4243b | `test/callable.jl`; gates n82 to n84 follow the design |
 | 4 | open issue 278, the narrow reading: no method of another owner's function final in the package check (traits §14.3, §14.4); T-184 retired | julia 9262acc035, TraitWorld 8b01f2f | gate `n95_abstract_residual` |
 
 ## How to run
