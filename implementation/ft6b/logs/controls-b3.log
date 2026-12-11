@@ -1,2 +1,60 @@
 # FT-6b controls b3 2026-12-09T22:36:37+01:00 load 13.77 15.27 16.35 | julia fef069ab0f tw 9296a7b
 8203 methods; 2664 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6b/logs/plain-b3.txt
+8621 methods; 2800 infer Any; written to /p/projects/coen/julia-trait-bound/experiments/implementation/ft6b/logs/plain-b3-lib.txt
+(a) base vs b3: 8172 signatures in both, 17 with another result; 0 only in the first, 31 only in the second
+   Tuple{typeof(read), IO, Type{Bool}} ['Any'] ['Bool']
+   Tuple{typeof(read), IO, Type{Int8}} ['Any'] ['Int8']
+   Tuple{typeof(unsafe_read), Base.AbstractPipe, Ptr{UInt8}, UInt64} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_read), IO, Ptr, Integer} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_write), IO, Ptr, Integer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), Base.AbstractPipe, UInt8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, AbstractArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.AnnotatedIOBuffer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.JuliaSyntax.Kind} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Base.SecretBuffer} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, BitArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Bool} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Char} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Int8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Ptr} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Symbol} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, UInt128, UInt16, UInt32, UInt64}} ['Any'] ['Union{Int64, UInt64}']
+(a) base vs b3, with the library: 8591 signatures in both, 17 with another result; 6 only in the first, 30 only in the second
+   Tuple{typeof(read), IO, Type{Bool}} ['Any'] ['Bool']
+   Tuple{typeof(read), IO, Type{Int8}} ['Any'] ['Int8']
+   Tuple{typeof(unsafe_read), Base.AbstractPipe, Ptr{UInt8}, UInt64} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_read), IO, Ptr, Integer} ['Any'] ['Nothing']
+   Tuple{typeof(unsafe_write), IO, Ptr, Integer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), Base.AbstractPipe, UInt8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, AbstractArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.AnnotatedIOBuffer} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Base.JuliaSyntax.Kind} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Base.SecretBuffer} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, BitArray} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Bool} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Char} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Int8} ['Any'] ['Int64']
+   Tuple{typeof(write), IO, Ptr} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Symbol} ['Any'] ['Union{Int64, UInt64}']
+   Tuple{typeof(write), IO, Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, UInt128, UInt16, UInt32, UInt64}} ['Any'] ['Union{Int64, UInt64}']
+(a) b3 vs b3 with the library: 8173 signatures in both, 0 with another result; 30 only in the first, 448 only in the second
+┌ Warning: attempting to remove probably stale pidfile
+│   path = "/p/projects/coen/julia-trait-bound/wt/ft3-depot/compiled/v1.13/CSV/HHBkp_kMaXP.ji.pidfile"
+└ @ FileWatching.Pidfile /p/projects/coen/julia-trait-bound/wt/ft3-julia/usr/share/julia/stdlib/v1.13/FileWatching/src/pidfile.jl:251
+(b) w134/plain.jl late:
+using CSV, DataFrames 704.88 ms
+first work 2874.68 ms, compile 2869.62 ms
+repeated: median 0.16 ms, least 0.16 ms
+using TraitWorld (late) 1769.29 ms
+ended by the library's load: 8 of 121704 | Base 8
+  Tuple{typeof(Base.lerpi), Integer, Integer, Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}, Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}
+  Tuple{typeof(convert), Type{Vector{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}, AbstractArray}
+  Tuple{typeof(iterate), AbstractRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}
+  Tuple{typeof(iterate), LinRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}, Integer}
+  Tuple{typeof(iterate), Union{LinRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}, StepRangeLen{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}, Integer}
+  Tuple{typeof(iterate), Union{LinRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}, StepRangeLen{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}}
+  Tuple{typeof(Base.unsafe_getindex), LinRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}, Integer}
+  Tuple{Type{Vector{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}, AbstractRange{Pair{Type, Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}
+work after the library's load 1.98 ms, compile 0.0 ms
+repeated after: median 0.16 ms, least 0.16 ms
+# end 2026-12-09T22:39:10+01:00 load 16.30 16.04 16.48

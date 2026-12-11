@@ -1,0 +1,188 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5125:22: error: Argument value may have been GCed [julia.GCChecker]
+ 5125 |                 nv = jl_new_typevar(w->name, jl_substitute_var(w->lb, v, Y), jl_substitute_var(w->ub, v, Y));
+      |                      ^
+./jl_internal_funcs.inc:350:24: note: expanded from macro 'jl_new_typevar'
+  350 | #define jl_new_typevar ijl_new_typevar
+      |                        ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5368:9: note: Assuming the condition is false
+ 5368 |     if (!jl_atomic_load_relaxed(&allow_new_worlds))
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5368:5: note: Taking false branch
+ 5368 |     if (!jl_atomic_load_relaxed(&allow_new_worlds))
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5371:5: note: Calling 'membership_dispatch_walk_one'
+ 5371 |     membership_dispatch_walk_one(member, set_instance, entry_min_world);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5391:5: note: GC frame changed here
+ 5391 |     JL_GC_PUSHARGS(gc, 12);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1171:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1171 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5396:24: note: Assuming the condition is true
+ 5396 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5396:5: note: Loop condition is true.  Entering loop body
+ 5396 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5399:28: note: Assuming the condition is false
+ 5399 |         for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |                            ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5399:9: note: Loop condition is false. Execution continues on line 5396
+ 5399 |         for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5396:24: note: Assuming the condition is false
+ 5396 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5396:5: note: Loop condition is false. Execution continues on line 5409
+ 5396 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5416:5: note: Calling 'bound_variable_targets'
+ 5416 |     bound_variable_targets(member, sets, vt);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5155:5: note: GC frame changed here
+ 5155 |     JL_GC_PUSH2(&ms, &sig);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5157:24: note: Assuming the condition is true
+ 5157 |     for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5157:5: note: Loop condition is true.  Entering loop body
+ 5157 |     for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5160:38: note: Assuming the condition is true
+ 5160 |         for (jl_value_t *t = m->sig; jl_is_unionall(t); t = ((jl_unionall_t*)t)->body) {
+      |                                      ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_unionall'
+ 1662 | #define jl_is_unionall(v)    jl_typetagis(v,jl_unionall_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5160:9: note: Loop condition is true.  Entering loop body
+ 5160 |         for (jl_value_t *t = m->sig; jl_is_unionall(t); t = ((jl_unionall_t*)t)->body) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5162:17: note: Assuming the condition is false
+ 5162 |             if (!sig_var_at_top(tt, (jl_value_t*)v) || !sig_var_bound_elsewhere(tt, v))
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5162:17: note: Left side of '||' is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5162:56: note: Assuming the condition is false
+ 5162 |             if (!sig_var_at_top(tt, (jl_value_t*)v) || !sig_var_bound_elsewhere(tt, v))
+      |                                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5162:13: note: Taking false branch
+ 5162 |             if (!sig_var_at_top(tt, (jl_value_t*)v) || !sig_var_bound_elsewhere(tt, v))
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5164:32: note: Assuming the condition is true
+ 5164 |             for (size_t k = 0; k < jl_array_nrows(sets); k++) {
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5164:13: note: Loop condition is true.  Entering loop body
+ 5164 |             for (size_t k = 0; k < jl_array_nrows(sets); k++) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5165:23: note: Calling 'bound_variable_sig'
+ 5165 |                 sig = bound_variable_sig(m->sig, v, jl_array_ptr_ref(sets, k), member);
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5085:9: note: Assuming the condition is false
+ 5085 |     if (!jl_subtype(v->lb, Y) || !jl_subtype(Y, v->ub))
+      |         ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5085:9: note: Left side of '||' is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5085:34: note: Assuming the condition is false
+ 5085 |     if (!jl_subtype(v->lb, Y) || !jl_subtype(Y, v->ub))
+      |                                  ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5085:5: note: Taking false branch
+ 5085 |     if (!jl_subtype(v->lb, Y) || !jl_subtype(Y, v->ub))
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5093:5: note: GC frame changed here
+ 5093 |     JL_GC_PUSH4(&params, &res, &at, &nv);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5094:9: note: Assuming the condition is false
+ 5094 |     if (sig_var_at_top(tt, (jl_value_t*)v) > 1) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5094:5: note: Taking false branch
+ 5094 |     if (sig_var_at_top(tt, (jl_value_t*)v) > 1) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5102:24: note: Assuming 'i' is >= 'n'
+ 5102 |     for (size_t i = 0; i < n; i++) {
+      |                        ^~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5102:5: note: Loop condition is false. Execution continues on line 5112
+ 5102 |     for (size_t i = 0; i < n; i++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5113:5: note: Loop condition is true.  Entering loop body
+ 5113 |     JL_TRY {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2535:5: note: expanded from macro 'JL_TRY'
+ 2535 |     for (i__try=1; i__try; i__try=0)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5118:36: note: Assuming the condition is true
+ 5118 |         for (jl_value_t *t = msig; jl_is_unionall(t) && nvars < 32; t = ((jl_unionall_t*)t)->body)
+      |                                    ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_unionall'
+ 1662 | #define jl_is_unionall(v)    jl_typetagis(v,jl_unionall_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5118:36: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_unionall'
+ 1662 | #define jl_is_unionall(v)    jl_typetagis(v,jl_unionall_tag<<4)
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:27: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                           ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5118:9: note: Loop condition is true.  Entering loop body
+ 5118 |         for (jl_value_t *t = msig; jl_is_unionall(t) && nvars < 32; t = ((jl_unionall_t*)t)->body)
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5118:36: note: Assuming the condition is false
+ 5118 |         for (jl_value_t *t = msig; jl_is_unionall(t) && nvars < 32; t = ((jl_unionall_t*)t)->body)
+      |                                    ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1662:30: note: expanded from macro 'jl_is_unionall'
+ 1662 | #define jl_is_unionall(v)    jl_typetagis(v,jl_unionall_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5118:54: note: Left side of '&&' is false
+ 5118 |         for (jl_value_t *t = msig; jl_is_unionall(t) && nvars < 32; t = ((jl_unionall_t*)t)->body)
+      |                                                      ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5120:9: note: Loop condition is true.  Entering loop body
+ 5120 |         for (size_t i = nvars; i-- > 0;) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5122:17: note: Assuming 'w' is not equal to 'v'
+ 5122 |             if (w == v)
+      |                 ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5122:13: note: Taking false branch
+ 5122 |             if (w == v)
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5124:17: note: Assuming the condition is true
+ 5124 |             if (jl_has_typevar(w->lb, v) || jl_has_typevar(w->ub, v)) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:237:24: note: expanded from macro 'jl_has_typevar'
+  237 | #define jl_has_typevar ijl_has_typevar
+      |                        ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5124:42: note: Left side of '||' is true
+ 5124 |             if (jl_has_typevar(w->lb, v) || jl_has_typevar(w->ub, v)) {
+      |                                          ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5125:46: note: Started tracking value here
+ 5125 |                 nv = jl_new_typevar(w->name, jl_substitute_var(w->lb, v, Y), jl_substitute_var(w->ub, v, Y));
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5125:78: note: Value may have been GCed here
+ 5125 |                 nv = jl_new_typevar(w->name, jl_substitute_var(w->lb, v, Y), jl_substitute_var(w->ub, v, Y));
+      |                                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5125:22: note: Argument value may have been GCed
+ 5125 |                 nv = jl_new_typevar(w->name, jl_substitute_var(w->lb, v, Y), jl_substitute_var(w->ub, v, Y));
+      |                      ^                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:350:24: note: expanded from macro 'jl_new_typevar'
+  350 | #define jl_new_typevar ijl_new_typevar
+      |                        ^
+1 error generated.
+## summary
+gf.c: 1 findings
+checked: 1 files; findings: 1

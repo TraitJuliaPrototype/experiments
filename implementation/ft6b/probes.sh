@@ -5,4 +5,4 @@
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd)
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_PKG_OFFLINE=true JULIA_SESSION_STORE=0
-nice -n 10 "$R/wt/ft3-julia/julia" --startup-file=no "$H/trimprobe.jl" "$@"
+nice -n 10 "$R/${JT:-wt/ft3-julia}/julia" --startup-file=no "$H/trimprobe.jl" "$@"

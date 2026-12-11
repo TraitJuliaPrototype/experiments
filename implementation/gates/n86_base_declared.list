@@ -237,4 +237,13 @@ Set{Tuple{String,String,Symbol}}([
     ("showerror", "Tuple{typeof(showerror), IO, Pkg.Resolve.ResolverError}", :wider),   # Any, Pkg.Resolve, Resolve.jl:50
     # |: 1
     ("|", "Tuple{typeof(|), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
+    # IO's operations (compiler §7.5): a method that forwards the operation to a value typed `IO` infers `Any` there, since
+    # IO's contract promises plain code no result (traits §3.4; the decision on GT-40); right at every concrete stream
+    ("unsafe_read", "Tuple{typeof(unsafe_read), Base.AbstractPipe, Ptr{UInt8}, UInt64}", :wider),   # Any, Base, io.jl:482
+    ("unsafe_read", "Tuple{typeof(unsafe_read), IO, Ptr, Integer}", :wider),   # Any, Base, io.jl:914
+    ("unsafe_read", "Tuple{typeof(unsafe_read), IO, Ref{T}, Integer} where T", :wider),   # Any, Base, io.jl:913
+    ("unsafe_write", "Tuple{typeof(unsafe_write), IO, Ptr, Integer}", :wider),   # Any, Base, io.jl:827
+    ("unsafe_write", "Tuple{typeof(unsafe_write), IO, Ref{T}, Integer} where T", :wider),   # Any, Base, io.jl:825
+    ("write", "Tuple{typeof(write), Base.AbstractPipe, UInt8}", :wider),   # Any, Base, io.jl:469
+    ("write", "Tuple{typeof(write), REPL.LimitIO, UInt8}", :wider),   # Any, REPL, REPL.jl:510
 ])

@@ -147,4 +147,18 @@ end
 let s = [mi.specTypes for mi in Base.specializations(only(methods(shw)))]; @assert s == Any[Tuple{typeof(shw), IO, Float64}] "one instance: $s"; end
 @assert Tuple{typeof(show), IOContext{IO}, Float64} in Set(mi.specTypes for mi in Base.specializations(which(show, (IOContext{IO}, Float64)))) "show at the erased stream"
 
+# (5) the contract promises plain code no result (traits §3.4, compiler §7.5): at a value typed `IO` plain code infers
+# Julia's answer, `Any`, though Base declares `write(io::IO, ::UInt8)::Int` (base/declared.jl), and a stream whose
+# method returns another type returns it, as a dynamic call does; the declaration is read where declarations are read
+# (fully typed code, a closed build)
+struct HoldsIO; io::IO; end
+wbyte(h::HoldsIO) = write(h.io, 0x01)
+rbyte(h::HoldsIO) = read(h.io, UInt8)
+@assert Base.infer_return_type(wbyte, (HoldsIO,)) === Any "plain code at a value typed IO: write's result $(Base.infer_return_type(wbyte, (HoldsIO,)))"
+@assert Base.infer_return_type(rbyte, (HoldsIO,)) === Any "plain code at a value typed IO: read's result $(Base.infer_return_type(rbyte, (HoldsIO,)))"
+@assert wbyte(HoldsIO(IOBuffer())) === 1
+struct OddIO <: IO end
+Base.write(::OddIO, ::UInt8) = :odd
+@assert wbyte(HoldsIO(OddIO())) === :odd "a stream's own result, as plain Julia returns it"
+
 println("n19_io_trait: OK")

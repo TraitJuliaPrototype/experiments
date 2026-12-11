@@ -7,35 +7,24 @@ Each item closes a deviation row: L-69, T-179, C-178, T-178, C-181, C-179, C-177
 The trees: julia `wt/ft3-julia` on branch `ft6b` (from `next` 3a79f46749), the library `wt/ft3-tw` on branch `ft6b`
 (from TraitWorld `unified` 6a87511). FT-6's tools (`../ft6/`) are reused; their logs stay there.
 
-## Status, for the next session (2026-12-09, at the coordinator's word to wind down)
+## Status (2026-12-11): merged
 
-**b3, the head's round (julia fef069ab0f), was running when the report was sent** (job 3924162, `final.sh b3`, SKIP_N70=1): its probes, the four programs, the controls and the gate suite land in `logs/*-b3.log`. Read them first.
-
-The heads: julia `ft6b` (`wt/ft3-julia`), TraitWorld `ft6b` (`wt/ft3-tw`), both pushed. C-180's work is on julia
-`ft6b-c180` (dd05f1c32c), not on `ft6b`.
+FT-6b is merged: julia `ft6b` (with C-179's fix) and the merge's own fixes into `next` 09dac375bd through the branch
+`ft6b-merge`, TraitWorld `ft6b` into `unified` 455c975 through `ft6b-merge` (the heads: [the state](../../../writeup/state.md)).
+The rounds on the merged heads are m3 and m4 (below). C-180's work stays on julia `ft6b-c180` (dd05f1c32c), with its designed fix, not built.
 
 | Item | Row | State | Commits | Shown by |
 |---|---|---|---|---|
-| 1 | L-69 | **done** | TraitWorld 08e624f (test in 9296a7b) | `test/basetraits.jl`, "a kept form's forwarding method: the declared signature" (b1: passes) |
-| 2 | T-179 | **done** | julia 4842d675fd, fef069ab0f (the protocol public); TraitWorld 9296a7b | `basetraits.jl` (b1: passes); control (b): the library's late load ends 0 of 121,399 plain instances (b1) |
-| 3 | C-178 | **done** | julia 4842d675fd | `show_default` trimmed: 0 errors, the session's output (b2); n86 in the suite (b3). Plain results at a receiver typed `IO` narrowed (17; B8's flag was wrong, below) |
-| 4 | T-178 | **done: it held** | the test in TraitWorld 9296a7b | `basetraits.jl`, "a wide range's check at HasTLength{Int} fails at first use" (b1: passes); no change to the code |
-| 5 | C-181 | **done** (b3: the ODE program 0 errors, the session's output) | julia cd325202c8 (the hooks back in Base, and `closed_inputs_differ`) | the ODE program trimmed (b2) |
-| 6 | C-179 | **diagnosed; not fixed.** The fix on the head (53eb52b3ae) does not close the window: gate n70 0 of 8 on b2. The second fix, from b2's evidence, is on julia `ft6b-n70` (from ad568f0a97; one commit, it rebases onto the head), **not built** | julia 53eb52b3ae, ad568f0a97 (trace removed); `ft6b-n70` | gate n70: 0 of 8 (b2), `logs/n70-b2.log`, `logs/n70-instances-b2.log` |
-| 7a | C-177 | **partly done:** the declared accessors (`io_typeinfo`, `io_color`) and the hints by signature are built; the payloads go by C-180 | julia c14067c758 | FT-6's probes on b2: `errmsg` 80 errors (FT-6: 80), `caught_typed` 110 (116) |
-| 7b | C-180 | **partly done, off the head** (`ft6b-c180`): the rule as built refuses Base's own printing in every trimmed program (below); a fix is designed, not built | julia `ft6b-c180`: 331059093d (a place not closed refused), dd05f1c32c (the split at closed sites, E-573's counts, the check's saturation) | the probes on b1 (below) |
+| 1 | L-69 | **retired** | TraitWorld 08e624f (test in 9296a7b) | `test/basetraits.jl`, "a kept form's forwarding method: the declared signature" |
+| 2 | T-179 | **retired** | julia 4842d675fd, fef069ab0f; TraitWorld 9296a7b | `basetraits.jl`; control (b): the library's late load ends 0 of 121,399 plain instances (b1) |
+| 3 | C-178 | **retired**, with GT-40 decided (below) | julia 4842d675fd; `ft6b-merge` 192b652164, 17073d1b0f | `show_default` trimmed: 0 errors, the session's output (m1, m3); gate n19 (5) |
+| 4 | T-178 | **retired: it held** | the test in TraitWorld 9296a7b | `basetraits.jl`, "a wide range's check at HasTLength{Int} fails at first use" |
+| 5 | C-181 | **retired** | julia cd325202c8 | the ODE program trimmed with the hooks in Base: 0 errors, the session's output (b3, m3) |
+| 6 | C-179 | **retired** | julia 57b1ec4d98, eac1ef2035, 49fd43f97d, 87adb4f2f0 | gate n70 8 of 8 and its closures case 8 of 8 (b8, m3) |
+| 7a | C-177 | **partly done:** the declared accessors (`io_typeinfo`, `io_color`) and the hints by signature are built; the payloads go by C-180 | julia c14067c758 | FT-6's probes: `errmsg` 80 errors, `caught_typed` 110 (b3, m3) |
+| 7b | C-180 | **partly done, off the head** (`ft6b-c180`): a fix is designed, not built | julia `ft6b-c180`: 331059093d, dd05f1c32c | the probes on b1 (below) |
 | 7c | E-573 | **not run** | — | — |
-| 8 | C-182 | **built, not shown by a program** (no program of the suite saturates) | julia 6946839394 (the build); the check's half is in dd05f1c32c on `ft6b-c180` | — |
-
-**C-179 on b2.** After a failing run, the second closure's code is live (worlds 40298:∞, the constant 2) with an edge
-to `use70`'s code that the failure ended in every world (`logs/n70-instances-b2.log`): my check after the wait found
-nothing ended yet. In `jl_member_queue_drain` and at dispatch, a check leaves (`member_check_leave`, which a waiting
-task watches) *before* its state is set and before `member_failed_user` ends the code, so the waiting task wakes
-first. `ft6b-n70` reorders both: a check ends only once its answer and the code it ends are in place. The next session
-builds it and runs gate n70 eight times (`n70repeat.sh <label> gate 8`); 53eb52b3ae may then be redundant.
-
-What a next session does first: build `ft6b-c180` with the fix of "C-180 on b1" below, run FT-6's probes and the four
-programs (no regression against b2), then E-573.
+| 8 | C-182 | **built for a build, not shown by a program**; the session's check does not name a saturated set (its half is in dd05f1c32c on `ft6b-c180`) | julia 6946839394 | — |
 
 ## The flag rows, written before each change to Base was built
 
@@ -50,6 +39,8 @@ and a proxy measured first says what it does not model. Written 2026-12-09, befo
 | B10 | **The data Base's printing reads, typed** (C-177; the design's rule 21): (a) an `IO`'s context read by declared accessors, `io_typeinfo(io) = get(io, :typeinfo, Any)::Type` and `io_color(io) = get(io, :color, false)::Bool`, where Base's printing read the property untyped (`show.jl` 5 reads, `set.jl`, `some.jl`, `namedtuple.jl`, `strings/annotated_io.jl`); (b) the error hints kept by their signature, `Base.Experimental._hint_handlers::IdDict{Core.TypeName, Vector{Pair{Type, Core.Callable{Tuple{IO, Any, Vararg{Any}}, Any}}}}` (was `Vector{Any}` of tuples). | G1 in a session: a context whose `:typeinfo` holds a value that is no type, or whose `:color` holds no `Bool`, raises `TypeError` where Base printed (`arrayshow.jl` already asserts `:typeinfo::Type`; `ioproperties` already needs a `Bool` in its `?:`); `annotated_io`'s `get(io, :color, false) == true` becomes the `Bool` itself (`1 == true` is no longer read as colour). A hint registered as a callable object that is no `Function` and no declared `Callable` fails at `register_error_hint` (a `convert` error) where it was kept. Code that reads `_hint_handlers` as `Vector{Any}` of tuples breaks: none in Base or the standard libraries (REPL's test empties it). Plain results: the accessors' callers infer as before or narrower. | (a) plain results; FT-6's probes (`../ft6/prog/`: `show_default.jl`, `errmsg.jl`, `caught_typed.jl`) as trimmed builds, their errors against FT-6's `ft6c`; the library's `hints.jl` and `messages.jl` tests. Not modelled: packages that read `_hint_handlers` (an internal of `Base.Experimental`); contexts set by packages with non-standard values under these two keys. |
 | B9 | **The `atexit` hooks as `Core.Callable`s in Base itself** (`base/initdefs.jl`, the revert of 3a79f46749; C-181): FT-6's B3 again. | As FT-6's B3: G1, the hooks run in the same order with the same arguments, a hook's error prints as before; a `Type` pushed into the internal `Base.atexit_hooks` directly fails its conversion. | (a) plain results; gate n70 eight times (C-179); the ODE program trimmed (4 errors in FT-6's `ft6c`, from the hooks pooled with every `Callable`). Not modelled: a hook that calls `exit(n)`. |
 
+**B8 after GT-40's decision (2026-12-11):** the flag holds as written. FT-6b had put the declared results on `IO`'s contract too, which plain inference reads (17 plain results narrowed, b1); the merge keeps the contract at `Any` and reads the function's declarations in fully typed code, the package check and a closed build (compiler §7.5; gate n19 (5)).
+
 ## How to run
 
 All on a compute node (`tools-local/onnode.sh`, QoS standby), after `source env.sh`; `ulimit -c 0`.
@@ -62,7 +53,11 @@ All on a compute node (`tools-local/onnode.sh`, QoS standby), after `source env.
 | `m-builds.sh <label> [apps…]`, `env_demo/` | the four demonstrators' programs trimmed |
 | `gates_tests.sh <label>`, `staged_gates.sh <label>` | the gate suite and the library's tests; ft6b's staged gate n88 (`gates/`) |
 | `csvdf.sh <label> [program]` | E-566's `csvdf` or `city_report` trimmed on the forks (for E-573; not run) |
-| `n70repeat.sh <label> <mode> [N]` | gate n70 (`gate`), or one of its cases at 3 threads (`closures`, `barrier`: the argument hidden from inference, `constant`), N times (`n70repeat.jl`): `logs/n70-<label>.log`, each RESULT line and the passes |
+| `n70repeat.sh <label> <mode> [N]` | (`JT=<tree>` for another tree) gate n70 (`gate`), or one of its cases at 3 threads (`closures`, `barrier`: the argument hidden from inference, `constant`), N times (`n70repeat.jl`): `logs/n70-<label>.log`, each RESULT line and the passes |
+| `n70fix.sh <label>` | build `wt/ft3-julia`, then gate n70 eight times and its closures case eight times |
+| `n70trace.sh <label>` | build `wt/ft3-julia` on the temporary branch `ft6b-trace` (a trace of the member queue, `JULIA_MEMBER_TRACE`) and run the closures case once (`diag/gate_closures2.jl`) |
+| `merge.sh <label> [steps…]` | the round on the merged heads (`julia-next`, `TraitWorld`): build, n70 8×, the gates, the library's tests, FT-6's probes, the four programs (`../w158/m-builds.sh`), the ODE port's suite, the forks' session check |
+| `gate_full.sh <label> <gate.jl>…` | gates one by one on `julia-next` with their whole output (`run_all.sh` keeps the last lines) |
 
 ## Results
 
@@ -147,7 +142,53 @@ stopped for it; b3 is the head's round.
 |---|---|---|
 | FT-6's probes trimmed | as b2: `show_default`, `atexit`, `sync` 0 errors and the session's output; `errmsg` 80, `caught_typed` 110 | `logs/probe-b3.log` |
 | the four programs trimmed | **table, report, plot, ode: 0 errors each, each binary's output (and PNG) the session's** (C-181's control: the ODE program with the hooks in Base) | `logs/m-builds-b3.log` |
-| controls, the gate suite, the library's tests | running when this was written | `logs/controls-b3.log`, `logs/gates-b3.log`, `logs/libtests-b3.log` |
+| the gate suite | 115 of 125, stage gates 9 of 9; the failures sorted on 2026-12-11 (below) | `logs/gates-b3.log` |
+| the library's tests | `verify.jl` fails (`passed9`, below) | `logs/libtests-b3.log` |
+
+**b3's failures, sorted (2026-12-11).** Neither `ft6b` branch held the merged heads (FT-4, FT-5), so:
+- *absent because unmerged:* n83, n84 (`check_fully_typed(…; own)` is FT-4's), n85 (FT-4's check), n93, n94 (FT-5's), and n72, n75 (they precompile environments naming `TraitWorld/`, then `unified` with FT-4, on a Julia without FT-4's runtime);
+- *n70:* C-179, known; *n49:* its library mode's slice loads `TraitWorld/` as well (unmerged); it passes on the merge;
+- *n19:* FT-6b's own: it pinned the contract's results `Any` and FT-6b declared them on the contract. Decided as GT-40 (the contract keeps `Any`; below), n19 passes unchanged and gains part (5);
+- *`verify.jl`'s `passed9`:* not C-181's: inference now passes `triple9` as itself through an immutable holder (`Const(triple9)` at `sig9b`), so §7.6 compiles it at its own type and lists no member at the signature. The test follows the rule (TraitWorld bb030cc: the immutable case lists none; a mutable holder, `passed9m`, gives the narrowed flow, members `[triple9]`); found with the compiler loaded as a package and instrumented (`diag/c181_pkg.jl`).
+
+### 2026-12-11: C-179's window, b4 to b8 (julia `ft6b`, `wt/ft3-julia`)
+
+| Build | What | gate n70, 8 runs | closures case, 8 runs | Log |
+|---|---|---|---|---|
+| b4: 57b1ec4d98 | the reorder of `ft6b-n70` (a check leaves after its answer and endings) | 0 of 8 | 0 of 8, `RESULT true false 2` | `logs/n70-b4.log` |
+| b5: eac1ef2035 | the ending under `world_counter_lock`; promotion ends code resting on code ended in every world | 0 of 8 | 0 of 8 | `logs/n70-b5.log` |
+| b6: the trace (`ft6b-trace`) | one run with `JULIA_MEMBER_TRACE=1` | — | `RESULT true false 2` | `logs/n70-trace-b6.log`, `logs/n70-trace-b6b.log` |
+| b7: 49fd43f97d | a use noted with the frame's CodeInstance, ended by a failure cached or not | 0 of 8 | 0 of 8 | `logs/n70-b7.log` |
+| b8: 87adb4f2f0 | a frame cached locally names the enclosing frame's code | **8 of 8** | **8 of 8**, `RESULT true true CheckFailed70` | `logs/n70-b8.log` |
+
+**The window, from the trace and the instances' identities** (`diag/gate_closures3.jl` prints each code instance's
+address and edges): the second task's closure code (worlds from 40298 to ∞, the constant 2) has an edge to a `use70`
+code instance that is in no cache chain. The second task reached `use70` by constant propagation at the constant
+`W70(1.0)`, while the first task's check ran; that frame is cached locally and has no CodeInstance, so the use was noted
+with the MethodInstance, and the failure ended only the instance's cached code. The rule now names the code: the frame's
+CodeInstance, or the nearest enclosing frame's (compiler §10.4). The earlier fixes (b4, b5, and 53eb52b3ae) are kept:
+each closes an order the trace did not show but the rule allows.
+
+### 2026-12-11: the merge, m1 to m3 (julia-next `ft6b-merge`, TraitWorld `ft6b-merge`)
+
+| Round | julia-next | TraitWorld | gates | library's tests | other | Log |
+|---|---|---|---|---|---|---|
+| m1 | 192b652164 (the merge, GT-40's rule) | c581e3e | 117 of 125: n70; n72, n74, n75, n84, n93, n94 (the library's call of `declared_operation_result` with three arguments, a `MethodError` at every definition check); n86 (below) | stop at the same call | FT-6's probes: `show_default`, `atexit`, `sync` 0 errors and the session's output, `errmsg` 80, `caught_typed` 110 | `logs/merge-m1.log`, `logs/gates-m1.log`, `logs/probe-m1.log` |
+| m2 | 17073d1b0f (the frame optional) | c581e3e | 122 of 125: n70, n84 (below), n86 | `verify.jl` (`passed9`) | — | `logs/merge-m2.log`, `logs/gatefull-m2.log` |
+| m3 | 1b4b0a01bd (C-179's fix; the drain's exclusion) | bb030cc | **125 of 125, stage gates 9 of 9**; n70 8 of 8, closures 8 of 8 | `verify.jl:534` (below); run apart, 25 of 26 files, `declared.jl:63` passing again | FT-6's probes as m1; the four programs 0 errors each, each output (and PNG) the session's; the ODE port's suite passes; the forks' session check passes (26 steps, 20 of 20 marks) | `logs/merge-m3.log`, `logs/gates-m3.log`, `logs/libeach-m3.log`, `../w158/logs/m-builds-m3.log`, `logs/tde-m3.log`, `logs/forks-m3.log` |
+| m4 | 09dac375bd (the GC roots' fix) | 455c975 | **125 of 125, stage gates 9 of 9**; n70 8 of 8, closures 8 of 8 | **26 of 26 files**, each run apart | the static check of GC roots over `gf.c`: 0 findings (`logs/sagc-gf-m3b.log`; 1 on 1b4b0a01bd, from 125ce672a5) | `logs/merge-m4.log`, `logs/gates-m4.log`, `logs/libeach-m4.log` |
+
+- **n84** (m2): FT-4's ProgA (a program's own cell type `Cents` in the package's family `Col{T}`) checked before it ever
+  ran: compiling a generator inside `get_staged` (a pure callback) is an outermost inference, whose end drained the
+  compile queue and ran the member hook for `Vector{Cents}` in `Col`, noted by `fully_typed`'s walk; the library's check
+  calls `methods` for its hint, which is refused inside a generated function's expansion, so it raised and the failure
+  was kept. Fixed at the rule: the queue is not drained inside a pure callback or a finalizer (83c1cc4906; compiler
+  §10.4). Found by wrapping the hook (`diag/n84_proga.jl`).
+- **`verify.jl:534`** (m3): reached once line 231 passed (both had stopped the file since before FT-1, as the FT-1 to FT-5
+  READMEs say: "as on the parent"): the testset read the session's caches after the closed check, which FT-4's check
+  empties at its end (`closed_drop!`, traits §14.1). The test reads a kept check's code (TraitWorld 455c975).
+- **n86** (m1, m2): Base's seven methods that forward an `IO` operation to a value typed `IO` infer `Any` in plain code
+  after GT-40's decision, wider than the declaration and right at every stream: listed, with the reason.
 
 ## Choices
 

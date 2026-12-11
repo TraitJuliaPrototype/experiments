@@ -1,0 +1,280 @@
+[ Info: TraitWorld: overview.jl
+[ Info: TraitWorld: core.jl
+ERROR: LoadError: Some tests did not pass: 6 passed, 0 failed, 4 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:484
+in expression starting at /p/projects/coen/julia-trait-bound/TraitWorld/test/runtests.jl:3
+Test Summary: | Pass  Total  Time
+overview      |    8      8  0.1s
+Test Summary: | Pass  Total  Time
+parameters    |    8      8  0.0s
+Test Summary: | Pass  Total  Time
+refusals      |    6      6  0.1s
+Test Summary: | Pass  Total  Time
+fields        |    3      3  0.0s
+Test Summary:        | Pass  Total  Time
+block and forwarding |   15     15  1.8s
+Test Summary:            | Pass  Total  Time
+forwarding at the member |    4      4  0.0s
+Test Summary: | Pass  Total  Time
+supertraits   |    3      3  0.0s
+Test Summary: | Pass  Total  Time
+Dynamic       |   13     13  0.2s
+Test Summary:             | Pass  Total  Time
+withfields on a kept form |   12     12  0.3s
+Test Summary: | Pass  Total  Time
+families      |    3      3  0.0s
+Test Summary: | Pass  Total  Time
+dispatch      |    4      4  0.0s
+Test Summary: | Pass  Total  Time
+first use     |   12     12  0.2s
+Test Summary:        | Pass  Total  Time
+Union-bounded family |    2      2  0.0s
+Test Summary: | Pass  Total  Time
+intersections |    8      8  0.0s
+Test Summary: | Pass  Total  Time
+override rule |    5      5  0.1s
+Test Summary: | Pass  Total  Time
+module end    |    2      2  0.1s
+Test Summary:     | Pass  Total  Time
+operation results |    7      7  0.0s
+Test Summary: | Pass  Total  Time
+split         |    3      3  0.5s
+Test Summary: | Pass  Total  Time
+table         |    3      3  0.1s
+Test Summary:   | Pass  Total  Time
+declared fields |    8      8  0.0s
+
+classification: Error During Test at /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:486
+  Test threw exception
+  Expression: isempty(classify(only(methods(C.colmean))))
+  MethodError: no method matching declared_operation_result(::Compiler.DefinitionCheckInterpreter, ::Vector{Any}, ::Type{Tuple{typeof(Main.core.ClassifyCase.col), Main.core.ClassifyCase.CTable, Int64}})
+  The function `declared_operation_result` exists, but no method is defined for this combination of argument types.
+  Closest candidates are:
+    declared_operation_result(::Compiler.AbstractInterpreter, ::Vector{Any}, ::Any, !Matched::Union{Compiler.IRInterpretationState, Compiler.InferenceState})
+     @ Base /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/Compiler/src/abstractinterpretation.jl:152
+  Stacktrace:
+    [1] _in_contract(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, k::Int64, X::Any)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:103
+    [2] _record_use!(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:178
+    [3] _check_hook(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:35
+    [4] abstract_call_known(interp::Compiler.DefinitionCheckInterpreter, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4465
+    [5] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4904
+    [6] abstract_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4897 [inlined]
+    [7] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5057
+    [8] abstract_eval_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5075 [inlined]
+    [9] abstract_eval_statement_expr(interp::Compiler.DefinitionCheckInterpreter, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5439
+   [10] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5836 [inlined]
+   [11] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5793 [inlined]
+   [12] typeinf_local(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6342
+   [13] typeinf(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6506
+   [14] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, mi::Core.MethodInstance, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1380
+   [15] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, method::Method, atype::Any, sparams::Core.SimpleVector, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1374
+   [16] invoke_in_typeinf_world(::Function, ::Vararg{Any})
+      @ Base ./reflection.jl:293
+   [17] _classify(m::Method; world::UInt64)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:276
+   [18] _classify
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:264 [inlined]
+   [19] #classify#60
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:259 [inlined]
+   [20] classify(m::Method)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:258
+   [21] top-level scope
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:485
+   [22] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [23] macro expansion
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:486 [inlined]
+   [24] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:755 [inlined]
+
+classification: Error During Test at /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:487
+  Test threw exception
+  Expression: isempty(classify(only(methods(C.viahelper))))
+  MethodError: no method matching declared_operation_result(::Compiler.DefinitionCheckInterpreter, ::Vector{Any}, ::Type{Tuple{typeof(Main.core.ClassifyCase.helper), Main.core.ClassifyCase.CTable}})
+  The function `declared_operation_result` exists, but no method is defined for this combination of argument types.
+  Closest candidates are:
+    declared_operation_result(::Compiler.AbstractInterpreter, ::Vector{Any}, ::Any, !Matched::Union{Compiler.IRInterpretationState, Compiler.InferenceState})
+     @ Base /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/Compiler/src/abstractinterpretation.jl:152
+  Stacktrace:
+    [1] _in_contract(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, k::Int64, X::Any)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:103
+    [2] _record_use!(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:178
+    [3] _check_hook(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:35
+    [4] abstract_call_known(interp::Compiler.DefinitionCheckInterpreter, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4465
+    [5] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4904
+    [6] abstract_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4897 [inlined]
+    [7] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5057
+    [8] abstract_eval_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5075 [inlined]
+    [9] abstract_eval_statement_expr(interp::Compiler.DefinitionCheckInterpreter, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5439
+   [10] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5836 [inlined]
+   [11] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5793 [inlined]
+   [12] typeinf_local(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6342
+   [13] typeinf(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6506
+   [14] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, mi::Core.MethodInstance, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1380
+   [15] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, method::Method, atype::Any, sparams::Core.SimpleVector, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1374
+   [16] invoke_in_typeinf_world(::Function, ::Vararg{Any})
+      @ Base ./reflection.jl:293
+   [17] _classify(m::Method; world::UInt64)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:276
+   [18] _classify
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:264 [inlined]
+   [19] #classify#60
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:259 [inlined]
+   [20] classify(m::Method)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:258
+   [21] top-level scope
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:485
+   [22] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [23] macro expansion
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:487 [inlined]
+   [24] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:755 [inlined]
+
+classification: Error During Test at /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:488
+  Test threw exception
+  Expression: !(isempty(classify(only(methods(C.leak)))))
+  MethodError: no method matching declared_operation_result(::Compiler.DefinitionCheckInterpreter, ::Vector{Any}, ::Type{Tuple{typeof(typeof), Main.core.ClassifyCase.CTable}})
+  The function `declared_operation_result` exists, but no method is defined for this combination of argument types.
+  Closest candidates are:
+    declared_operation_result(::Compiler.AbstractInterpreter, ::Vector{Any}, ::Any, !Matched::Union{Compiler.IRInterpretationState, Compiler.InferenceState})
+     @ Base /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/Compiler/src/abstractinterpretation.jl:152
+  Stacktrace:
+    [1] _in_contract(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, k::Int64, X::Any)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:103
+    [2] _record_use!(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:178
+    [3] _check_hook(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:35
+    [4] abstract_call_known(interp::Compiler.DefinitionCheckInterpreter, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4465
+    [5] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4904
+    [6] abstract_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4897 [inlined]
+    [7] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5057
+    [8] abstract_eval_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5075 [inlined]
+    [9] abstract_eval_statement_expr(interp::Compiler.DefinitionCheckInterpreter, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5439
+   [10] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5836 [inlined]
+   [11] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5793 [inlined]
+   [12] typeinf_local(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6342
+   [13] typeinf(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6506
+   [14] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, mi::Core.MethodInstance, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1380
+   [15] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, method::Method, atype::Any, sparams::Core.SimpleVector, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1374
+   [16] invoke_in_typeinf_world(::Function, ::Vararg{Any})
+      @ Base ./reflection.jl:293
+   [17] _classify(m::Method; world::UInt64)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:276
+   [18] _classify
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:264 [inlined]
+   [19] #classify#60
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:259 [inlined]
+   [20] classify(m::Method)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:258
+   [21] top-level scope
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:485
+   [22] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [23] macro expansion
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:488 [inlined]
+   [24] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:755 [inlined]
+
+classification: Error During Test at /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:489
+  Test threw exception
+  Expression: !(isempty(classify(only(methods(C.wide)))))
+  MethodError: no method matching declared_operation_result(::Compiler.DefinitionCheckInterpreter, ::Vector{Any}, ::Type{Tuple{typeof(length), Main.core.ClassifyCase.CTable}})
+  The function `declared_operation_result` exists, but no method is defined for this combination of argument types.
+  Closest candidates are:
+    declared_operation_result(::Compiler.AbstractInterpreter, ::Vector{Any}, ::Any, !Matched::Union{Compiler.IRInterpretationState, Compiler.InferenceState})
+     @ Base /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/Compiler/src/abstractinterpretation.jl:152
+  Stacktrace:
+    [1] _in_contract(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, k::Int64, X::Any)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:103
+    [2] _record_use!(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:178
+    [3] _check_hook(interp::Compiler.DefinitionCheckInterpreter, f::Any, argtypes::Vector{Any}, sv::Compiler.InferenceState)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:35
+    [4] abstract_call_known(interp::Compiler.DefinitionCheckInterpreter, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4465
+    [5] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4904
+    [6] abstract_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4897 [inlined]
+    [7] abstract_call(interp::Compiler.DefinitionCheckInterpreter, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5057
+    [8] abstract_eval_call
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5075 [inlined]
+    [9] abstract_eval_statement_expr(interp::Compiler.DefinitionCheckInterpreter, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5439
+   [10] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5836 [inlined]
+   [11] abstract_eval_basic_statement
+      @ ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5793 [inlined]
+   [12] typeinf_local(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6342
+   [13] typeinf(interp::Compiler.DefinitionCheckInterpreter, frame::Compiler.InferenceState)
+      @ Compiler ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6506
+   [14] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, mi::Core.MethodInstance, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1380
+   [15] typeinf_frame(interp::Compiler.DefinitionCheckInterpreter, method::Method, atype::Any, sparams::Core.SimpleVector, run_optimizer::Bool)
+      @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1374
+   [16] invoke_in_typeinf_world(::Function, ::Vararg{Any})
+      @ Base ./reflection.jl:293
+   [17] _classify(m::Method; world::UInt64)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:276
+   [18] _classify
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:264 [inlined]
+   [19] #classify#60
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:259 [inlined]
+   [20] classify(m::Method)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/classify.jl:258
+   [21] top-level scope
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:485
+   [22] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [23] macro expansion
+      @ /p/projects/coen/julia-trait-bound/TraitWorld/test/core.jl:489 [inlined]
+   [24] macro expansion
+      @ /p/projects/coen/julia-trait-bound/julia-next/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:755 [inlined]
+Test Summary:  | Pass  Error  Total  Time
+classification |    6      4     10  1.6s
+RNG of the outermost testset: Random.Xoshiro(0xaa21d10b6bfc2e45, 0xd86c7a64cb54eff8, 0x312025c3fe4a9121, 0xeafba56e4275f1af, 0x95e9831196a96f9b)
