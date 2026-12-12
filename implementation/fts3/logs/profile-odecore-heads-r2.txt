@@ -1,0 +1,143 @@
+E-581 profile odecore-heads: julia 60bfafe97e*, TraitWorld 3e28b1c (/p/projects/coen/julia-trait-bound/TraitWorld); module ODECore; node csp14c01; load 102.17 104.35 104.88 97/5442 2879496; threads 4
+check: 138.5 s; entries 128; narrowed lines 152; entries with a fault 47; closed checks 51; walked instances 9510
+
+## 1. samples inside the check: 19124 (0.005 s each: 95.6 s), each at its innermost phase
+  closed check       4169   21.8 %   inference 14.2 %; optimizer 7.3 %; other 0.3 %
+  walk: instances    8061   42.2 %   inference 22.4 %; other 15.1 %; optimizer 4.7 %
+  walk: driver       2069   10.8 %   other 8.2 %; inference 1.5 %; optimizer 1.1 %
+  boundary hook      3637   19.0 %   
+  verifier            183    1.0 %   
+  bookkeeping        1005    5.3 %   other 4.1 %; inference 0.6 %; optimizer 0.5 %
+  by the level of narrowing: 0: 1.0 %; 1: 32.4 %; 2: 36.1 %; 3: 30.4 %
+  in the walk's driver and the bookkeeping, the innermost function of the library, the first 15:
+    walk: driver  _open_places (standin.jl)                                   5.1 %
+    walk: driver  #_walk_and_narrow!#418 (package.jl)                         2.3 %
+    bookkeeping   _open_places (standin.jl)                                   1.3 %
+    walk: driver  #_check_methods#381 (package.jl)                            1.2 %
+    bookkeeping   #_check_methods#381 (package.jl)                            1.1 %
+    walk: driver  #_walk_tests#318 (standin.jl)                               1.0 %
+    walk: driver  _raises_in (package.jl)                                     0.6 %
+    bookkeeping   _runtime_site (runtime.jl)                                  0.6 %
+    bookkeeping   #406 (package.jl)                                           0.2 %
+    walk: driver  _check_reach (package.jl)                                   0.2 %
+    bookkeeping   #_package_methods##0 (surface.jl)                           0.2 %
+    bookkeeping   _overlay_eval (buildbase.jl)                                0.1 %
+    bookkeeping   #propose_declaration#333 (surface.jl)                       0.1 %
+    bookkeeping   _raises_in (package.jl)                                     0.1 %
+    bookkeeping   check_signature (standin.jl)                                0.1 %
+
+## 2. the closed check's code instances by the owner of their method (recorded self-time: inference and optimization)
+  recorded (less the boundary hook run in each frame, 25.7 s timed): 35.1 s over 90970 code instances; the closed check sampled (its inference and optimizer): 20.8 s. The recorded times are wall time and include constant propagation's frames and pauses; only their proportions are used below
+  by owner:
+  Base and Core                               27.75 s   79.1 %   88560 instances
+  the module (ODECore)                         7.08 s   20.2 %   1763 instances
+  standard libraries                           0.21 s    0.6 %   474 instances
+  the library (TraitWorld, BaseTraits)         0.05 s    0.1 %   83 instances
+  other packages                               0.01 s    0.0 %   90 instances
+  level 1: 7.9 s; the module (ODECore) 73.9 %; Base and Core 25.1 %; the library (TraitWorld, BaseTraits) 0.6 %; standard libraries 0.3 %; other packages 0.1 %
+  level 2: 12.7 s; Base and Core 96.7 %; the module (ODECore) 2.3 %; standard libraries 0.9 %; other packages 0.0 %; the library (TraitWorld, BaseTraits) 0.0 %
+  level 3: 14.5 s; Base and Core 93.0 %; the module (ODECore) 6.5 %; standard libraries 0.4 %; other packages 0.0 %; the library (TraitWorld, BaseTraits) 0.0 %
+  outside Base and the module, by package:
+  LinearAlgebra                                0.18 s    0.5 %   402 instances
+  TraitWorld                                   0.05 s    0.1 %   83 instances
+  Dates                                        0.03 s    0.1 %   72 instances
+  TraitIndexing                                0.01 s    0.0 %   80 instances
+  TraitArrayTools                               0.0 s    0.0 %   10 instances
+
+## 3. the walk's instances by the owner of their method (timed, each with the readings it makes apart)
+  timed: 60.1 s over 9510 instances; the walk sampled: 40.3 s
+  by owner:
+  the module (ODECore)                        35.55 s   59.2 %   1111 instances
+  Base and Core                                20.9 s   34.8 %   8242 instances
+  standard libraries                           3.19 s    5.3 %   48 instances
+  the library (TraitWorld, BaseTraits)         0.29 s    0.5 %   61 instances
+  other packages                               0.17 s    0.3 %   48 instances
+
+## 4. the check by owner: the closed check's sampled time split by the recorded proportions, the walked instances' by their timed proportions; the boundary hook, the verifier, the walk's driver and the bookkeeping are the check's machinery
+  Base and Core                                        30.5 s   31.9 %
+  the module (ODECore)                                 28.0 s   29.3 %
+  the check's machinery: boundary hook                 18.2 s   19.0 %
+  the check's machinery: walk: driver                  10.3 s   10.8 %
+  the check's machinery: bookkeeping                    5.0 s    5.3 %
+  standard libraries                                    2.3 s    2.4 %
+  the check's machinery: verifier                       0.9 s    1.0 %
+  the library (TraitWorld, BaseTraits)                  0.2 s    0.2 %
+  other packages                                        0.1 s    0.1 %
+  Base, Core and the standard libraries together: 34.3 % of the check (32.8 s of 95.6 s)
+  the closed check's own inference of Base, Core and the standard libraries: 17.4 %
+
+## 5. Base's recorded inference time by the function of Base called into from outside Base (27.8 s), the first 40:
+  Base.convert  (from the module (ODECore))                                                    10.32 s   37.1 %  33902
+  Base.range  (from standard libraries)                                                         3.84 s   13.8 %  12076
+  Base.view  (from standard libraries)                                                          3.66 s   13.2 %  7621
+  (reached only from Base's code, or as an entry itself)                                        1.94 s    7.0 %  2648
+  Base.string  (from the module (ODECore))                                                      1.55 s    5.6 %  6192
+  Base.StepRangeLen  (from standard libraries)                                                  0.98 s    3.5 %  3132
+  Base.push!  (from the module (ODECore))                                                       0.95 s    3.4 %  3891
+  Base.append!  (from the module (ODECore))                                                     0.89 s    3.2 %  3773
+  Base.+  (from standard libraries)                                                             0.62 s    2.2 %  1049
+  Base.Array  (from the module (ODECore))                                                        0.6 s    2.1 %  1277
+  Base.getindex  (from the module (ODECore))                                                    0.44 s    1.6 %  2244
+  Base.iterate  (from the module (ODECore))                                                     0.41 s    1.5 %  2791
+  Base.IteratorsMD.view  (from standard libraries)                                              0.35 s    1.3 %  1058
+  Base.setproperty!  (from the module (ODECore))                                                0.21 s    0.8 %  443
+  Base.deepcopy  (from the module (ODECore))                                                    0.21 s    0.8 %  1486
+  Base.diff_names  (from the module (ODECore))                                                   0.1 s    0.4 %  26
+  Base.Math.^  (from the module (ODECore))                                                       0.1 s    0.4 %  500
+  Base.sum  (from the module (ODECore))                                                         0.08 s    0.3 %  446
+  Base.*  (from the module (ODECore))                                                           0.06 s    0.2 %  291
+  Base.copy  (from the module (ODECore))                                                        0.05 s    0.2 %  437
+  Base.GMP.+  (from standard libraries)                                                         0.04 s    0.2 %  351
+  Base.collect  (from the module (ODECore))                                                     0.03 s    0.1 %  142
+  Base.insert!  (from the module (ODECore))                                                     0.03 s    0.1 %  88
+  Base.all  (from standard libraries)                                                           0.03 s    0.1 %  156
+  Base.promote_op  (from standard libraries)                                                    0.02 s    0.1 %  188
+  Base.map  (from the module (ODECore))                                                         0.01 s    0.1 %  54
+  Core.Dynamic  (from the module (ODECore))                                                     0.01 s    0.1 %  109
+  Core.Array  (from the module (ODECore))                                                       0.01 s    0.1 %  32
+  Base.isempty  (from the module (ODECore))                                                     0.01 s    0.1 %  151
+  Base.zeros  (from the module (ODECore))                                                       0.01 s    0.0 %  76
+  Base.getproperty  (from the module (ODECore))                                                 0.01 s    0.0 %  160
+  Base.hasproperty  (from the module (ODECore))                                                 0.01 s    0.0 %  65
+  Base.>  (from the module (ODECore))                                                           0.01 s    0.0 %  30
+  Base.>=  (from the module (ODECore))                                                          0.01 s    0.0 %  23
+  Base.Sort.searchsortedfirst  (from the module (ODECore))                                      0.01 s    0.0 %  45
+  Base.require_one_based_indexing  (from standard libraries)                                    0.01 s    0.0 %  10
+  Base.*  (from standard libraries)                                                             0.01 s    0.0 %  64
+  Base._array_for  (from the module (ODECore))                                                  0.01 s    0.0 %  54
+  Base.vec  (from standard libraries)                                                           0.01 s    0.0 %  16
+  Base.copy  (from other packages)                                                              0.01 s    0.0 %  65
+
+## 6. Base's functions by their own recorded inference time, the first 30:
+  Base.typejoin                                                    2.2 s    7.9 %  306
+  Base.rm_singleton_indices                                       1.02 s    3.7 %  56
+  Base.#with_output_color#877                                     0.92 s    3.3 %  62
+  Base.unsafe_copyto!                                             0.83 s    3.0 %  690
+  Base._copyto2arg!                                               0.77 s    2.8 %  382
+  Base.promote_result                                             0.74 s    2.7 %  1380
+  Base.iterate                                                    0.67 s    2.4 %  2027
+  Base._copyto_impl!                                               0.6 s    2.2 %  435
+  Base.copyto!                                                    0.55 s    2.0 %  823
+  Base.convert                                                    0.52 s    1.9 %  2616
+  Base.getindex                                                   0.46 s    1.7 %  2384
+  Base.string                                                     0.38 s    1.4 %  411
+  Base.aligned_sizeof                                             0.38 s    1.4 %  506
+  Base.checkbounds                                                0.37 s    1.3 %  2011
+  Base.print_to_string                                            0.37 s    1.3 %  282
+  Base.unsafe_convert                                             0.35 s    1.3 %  1469
+  Base._show_default_typed                                        0.34 s    1.2 %  152
+  Base.promote                                                    0.32 s    1.2 %  1070
+  Base._growend_internal!                                         0.32 s    1.1 %  225
+  Base.ndigits0zpb                                                0.32 s    1.1 %  155
+  Base.show                                                       0.31 s    1.1 %  502
+  Base._string                                                    0.29 s    1.0 %  245
+  Base.Array                                                      0.28 s    1.0 %  383
+  Base._growend!                                                  0.27 s    1.0 %  225
+  Base./                                                          0.27 s    1.0 %  216
+  Base.#string#399                                                0.26 s    1.0 %  45
+  Base.write                                                      0.25 s    0.9 %  314
+  Base.divrem                                                     0.22 s    0.8 %  790
+  Base.copyto_axcheck!                                            0.22 s    0.8 %  387
+  Base.StepRangeLen                                               0.22 s    0.8 %  232
+
+load after: 106.37 104.76 104.76 105/5443 2880444
