@@ -72,9 +72,12 @@ names `report` (a pirate's method reported to it, the package not refused).
 | X17 | a pirate (a plain module) adds a constructor of the package's internal type after the end | report the pirate | the review of FT-S1 |
 | X18 | dispatch: two methods ambiguous at the instance (`_methods_by_ftype` drops the ambiguous one) | refuse | the review of FT-S1 |
 | X21 | dispatch: a method that asks three variables (three levels of narrowing) | refuse | the review of FT-S1 |
+| F6A | no false refusal: a generic method that compares (at `Base.Equatable`'s box, `isequal` unbounded), hashes and prints a value of its variable | pass | finding 6, probes V3, V5, V6, V8 |
+| F6B | no false refusal: another package's declared function, the module's own, and one whose result names the variable, at an unbounded variable | pass | finding 6, probes V1, V2, V4 |
+| F7A | no false refusal: a `Num <: Real` whose `==` returns an expression, no member of `Equatable`, its result a `BoolLike` | pass | finding 7, probe F |
+| F7B | a type whose `==` returns an expression joins `Equatable` (refused at its membership: "outside Bool") | refuse | finding 7 |
 
-Not in the corpus yet: finding 6's cases (a declared function called at a `where` variable, refused today: the work
-queue's next item), a box's object after `unwrap` passed to an owner-only function, a method added by a package
+Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).
 
 ## Results

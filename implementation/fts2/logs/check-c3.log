@@ -1,0 +1,17 @@
+# check c3 2026-12-12T13:53:44+01:00 csp14c01 load 93.16 93.66 94.00 | julia 6ff0b9bd2c TraitWorld b4c2f37 experiments 5d3a161
+## gates n89*
+PASS n89_declared_disjoint.jl
+gates: 1 passed, 0 failed
+## gates n99*
+FAIL n99_closed_build_names_members.jl (exit 1)
+    wide: exit 0
+        Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+        Trim verify asserted 2 results of a member by use that the build cannot show within an operation's declared result:
+          a member's result asserted: `write(::Wide, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+          a member's result asserted: `write(::IOContext{Wide}, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+    Test Failed at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n99_closed_build_names_members.jl:28
+      Expression: occursin("Trim verify asserted 1 result", log)
+       Evaluated: occursin("Trim verify asserted 1 result", "Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).\nTrim verify asserted 2 results of a member by use that the build cannot show within an operation's declared result:\n  a member's result asserted: `write(::Wide, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)\n  a member's result asserted: `write(::IOContext{Wide}, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)\n")
+    ERROR: LoadError: There was an error during testing
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n99_closed_build_names_members.jl:28
+gates: 0 passed, 1 failed

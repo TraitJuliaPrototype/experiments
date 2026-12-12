@@ -1,0 +1,34 @@
+# check c2 2026-12-12T13:51:44+01:00 csp14c02 load 75.71 74.70 75.58 | julia 6ff0b9bd2c TraitWorld b4c2f37 experiments 5d3a161
+## gates n82*
+PASS n82_opaque_stand_in.jl
+gates: 1 passed, 0 failed
+## gates n84*
+PASS n84_package_composes.jl
+gates: 1 passed, 0 failed
+## gates n89*
+FAIL n89_declared_disjoint.jl (exit 1)
+    ┌ Warning: `write(::Main.ProgOdd.OddIO, ::UInt8)` at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n89_declared_disjoint.jl:17 (Main.ProgOdd) returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (Base, declared.jl:148). Return within Int64 (traits §6.8)
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts2-root/wt/fts2-tw/src/declared.jl:536
+    ProgOdd: refusals 1
+        a member's method returns outside the declared result: `write(::Main.ProgOdd.OddIO, ::UInt8)` returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8) from statement _declared_disjoi
+    ProgFwd: refusals 0
+    ProgFwd: asserted 0
+    Test Failed at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n89_declared_disjoint.jl:51
+      Expression: any((x->begin
+                #= /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n89_declared_disjoint.jl:51 =#
+                occursin("Fwd", x) && (occursin("write", x) && occursin("cannot show within Int64", x))
+            end), rf.asserted)
+       Evaluated: any(var"#26#27"(), String[])
+    ERROR: LoadError: There was an error during testing
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n89_declared_disjoint.jl:51
+gates: 0 passed, 1 failed
+## gates n99*
+FAIL n99_closed_build_names_members.jl (exit 1)
+    fwd: exit 0
+        Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Test Failed at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n99_closed_build_names_members.jl:28
+      Expression: occursin("Trim verify asserted 1 result", log)
+       Evaluated: occursin("Trim verify asserted 1 result", "Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).\n")
+    ERROR: LoadError: There was an error during testing
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts2-root/experiments/implementation/gates/n99_closed_build_names_members.jl:28
+gates: 0 passed, 1 failed

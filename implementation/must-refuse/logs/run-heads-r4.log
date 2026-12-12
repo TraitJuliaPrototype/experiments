@@ -1,0 +1,25 @@
+must-refuse corpus: julia f961bb34bd*, TraitWorld d0428e1, 4 rows
+F6A   no false refusal: a generic method that compares, hashes and prints        must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PF6A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PF6A), mod
+        check_fully_typed(Main.MR_PF6A), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 3 not fully typed there
+        rule 7: countsame(::Array{T<:Equatable, 1}, ::T<:Equatable) where {T<:Base.Equatable}: no check signature ()
+        rule 7: digest(::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+        rule 7: describe(::IO, ::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+F6B   no false refusal: declared functions called at an unbounded variable       must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PF6B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PF6B), mod
+        check_fully_typed(Main.MR_PF6B), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 3 not fully typed there
+        rule 7: tagfirst(::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+        rule 7: tagfirst2(::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+        rule 7: renew!(::Array{T, 1}) where {T}
+F7A   no false refusal: a Num <: Real whose == returns an expression, a BoolLike must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PF7A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PF7A), mod
+        check_fully_typed(Main.MR_PF7A), mode enforce: 1 surface fault; 5 entries checked at their check signatures, 0 not fully typed there
+        rule 10: ==(::Num, ::Num) (string:7): `==(a::Main.MR_PF7A.Num, b::Main.MR_PF7A.Num)` at string:7 (Main.MR_PF7A) returns Main.MR_PF7A.Num, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Ba
+        exempt from rule 5, checked at their callers: Num(::Any) at string:5
+F7B   a Num whose == returns an expression joins Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_PF7B.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_PF7B.Num, Main.MR_PF7B.Num} infers Main.MR_PF7B.Num, outside Bool,
+rows: 1 of 4 pass

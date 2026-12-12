@@ -4,7 +4,10 @@
 # - a concrete cell type of the program's (`Cents`) in the package's family member `Vector{T}`;
 # - a family at an abstract parameter (`Vector{Real}`, `Vector{Any}`);
 # - a type of the program's in two of the package's traits;
-# - a box of each trait, and a place typed by the trait (`Vector{Weighted}`).
+# - a box of each trait, and a place typed by the trait (`Vector{Weighted}`);
+# - a generic package that compares, hashes and prints a value of its variables (the Fable review of 2026-12-11,
+#   finding 6): used at `Int`, at `String`, at the program's own type joined to `Base.Equatable`, and at `Any`, which is
+#   no declared type: refused at the program's line, the program answering for the calls at it (rule 18).
 # Each program is fully typed when closed (`fully_typed(main, (Vector{String},))`, the build's own check run in the
 # session, compiler §2.7: its refusals are a trimmed build's) and meets no refused "no method"; or it is refused at the
 # program's line that passes a value outside the declared bounds.
@@ -142,6 +145,77 @@ for (P, ok) in ((ProgA, true), (ProgB, true), (ProgC, true), (ProgD, false))
     else
         @test !isfullytyped(rp)
         @test any(s -> s.owner === P && occursin("n84_package_composes", string(s.file)), rp.nomethods)
+    end
+end
+
+# --- a generic package that compares, hashes and prints (finding 6) ---------------------------------------------------
+module Gen
+using TraitWorld
+@enforce_fully_typed @trait_module
+export countsame, digest, describe
+function countsame(v::Vector{T}, x::T)::Int where {T <: Base.Equatable}
+    n = 0
+    for y in v
+        y == x && (n += 1)
+    end
+    return n
+end
+function digest(v::Vector{T})::UInt where {T}
+    h = UInt(0)
+    for y in v
+        h = hash(y, h)
+    end
+    return h
+end
+function describe(io::IO, v::Vector{T})::Nothing where {T}
+    print(io, repr(v[1]), isequal(v[1], v[end]) ? " (ends alike) " : " ")
+    show(io, v[end])
+    return nothing
+end
+end
+rg = check_fully_typed(Gen; own = true)
+println("Gen's package check: ", isfullytyped(rg) ? "fully typed" : sprint(show, MIME"text/plain"(), rg))
+@test isfullytyped(rg)
+module ProgE      # at Int and at String
+using ..Gen
+function main(args::Vector{String})
+    io = IOBuffer()
+    describe(io, args); describe(io, [1, 2])
+    return countsame([1, 2, 1], length(args)) + countsame(args, "x") + Int(digest(args) % 7) + Int(digest([1.5]) % 7)
+end
+end
+module ProgF      # the program's own type, joined to `Equatable` by its membership
+using ..Gen, TraitWorld
+struct Cents; v::Int; end
+Base.:(==)(a::Cents, b::Cents) = a.v == b.v
+@implement Base.Equatable Cents
+function main(args::Vector{String})
+    c = [Cents(1), Cents(length(args))]
+    io = IOBuffer()
+    describe(io, c)
+    return countsame(c, Cents(1)) + Int(digest(c) % 7)
+end
+end
+module ProgG      # at `Any`, no declared type: the program answers (rule 18)
+using ..Gen
+function main(args::Vector{String})
+    a = Any[1, args]
+    return Int(digest(a) % 7)            # line of the refusal
+end
+end
+for (P, ok) in ((ProgE, true), (ProgF, true), (ProgG, false))
+    rp = fully_typed(P.main, (Vector{String},))
+    println(rpad(string(nameof(P)), 6), " fully typed: ", isfullytyped(rp), ", refusals ", length(rp.refusals),
+            ", no method refused ", length(rp.nomethods))
+    for s in rp.sites; println("    site ", s.call, " at ", basename(string(s.file)), ":", s.line, ": ", first(s.cause)); end
+    if ok
+        @test isfullytyped(rp) && isempty(rp.refusals)
+        @test P.main(["x"]) isa Integer
+    else
+        @test !isfullytyped(rp)
+        # each refused site is the program's line that makes the instance, with rule 18's cause
+        @test !isempty(rp.sites) && all(s -> s.kind === :instance && occursin("rule 18", first(s.cause)) &&
+                                             occursin("n84_package_composes", string(s.file)), rp.sites)
     end
 end
 println("n84_package_composes: OK")

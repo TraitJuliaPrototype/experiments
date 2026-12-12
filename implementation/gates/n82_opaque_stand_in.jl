@@ -7,7 +7,11 @@
 # - a trait's open parameter at a place is an existential: two values read from the place are opened at two
 #   stand-ins, so code mixing them is caught; at one stand-in it passes (the control);
 # - a test by methods and a generated function at an open value are faults;
-# - a declared function's call at a stand-in has its declared result in fully typed code (compiler §7.1, C-173).
+# - a declared function's call at a stand-in has its declared result in fully typed code (compiler §7.1, C-173);
+# - and the package check accepts it (traits §14.3; the Fable review of 2026-12-11, finding 6): generic methods that
+#   compare (`==` at a variable bounded by `Base.Equatable`, at its box; `==` and `isequal` at an unbounded one), hash,
+#   print and `repr` a value of their variable, and that call another package's declared function, the module's own,
+#   and one whose declared result names the variable, pass in `@enforce_fully_typed`.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n82_opaque_stand_in.jl
 using Test, TraitWorld
@@ -148,4 +152,67 @@ rt = Base.return_types(D.use, (Opaque{1},))[1]
 rt0 = Base.return_types(D.use, (Int,))[1]
 println("a declared function at a stand-in in fully typed code: ", rt, "; at Int: ", rt0)
 @test rt === String
+
+# --- the package check takes a declared function's call at an unbounded variable (finding 6) --------------------------
+module OwnF6
+using TraitWorld
+@enforce_fully_typed @trait_module
+export tag, keepv
+@declare tag(x)::String
+tag(x) = "a"
+@declare keepv(x::T)::T where {T}
+keepv(x::T) where {T} = x
+end
+module F6
+using TraitWorld
+import ..OwnF6
+@enforce_fully_typed @trait_module
+export countsame, counteq, countis, digest, describe, tagged, tagged2, renew!
+function countsame(v::Vector{T}, x::T)::Int where {T <: Base.Equatable}
+    n = 0
+    for y in v
+        y == x && (n += 1)
+    end
+    return n
+end
+function counteq(v::Vector{T}, x::T)::Int where {T}        # `==` at an unbounded variable: a `BoolLike`
+    n = 0
+    for y in v
+        y == x && (n += 1)
+    end
+    return n
+end
+function countis(v::Vector{T}, x::T)::Int where {T}
+    n = 0
+    for y in v
+        isequal(y, x) && (n += 1)
+    end
+    return n
+end
+function digest(v::Vector{T})::UInt where {T}
+    h = UInt(0)
+    for y in v
+        h = hash(y, h)
+    end
+    return h
+end
+function describe(io::IO, v::Vector{T})::Nothing where {T}
+    print(io, repr(v[1]), " ")
+    show(io, v[end])
+    println(io, v[1])
+    return nothing
+end
+@declare tag2(x)::String
+tag2(x) = "b"
+function tagged(v::Vector{T})::String where {T}; return OwnF6.tag(v[1]); end
+function tagged2(v::Vector{T})::String where {T}; return tag2(v[1]); end
+function renew!(v::Vector{T})::Vector{T} where {T}; v[1] = OwnF6.keepv(v[1]); return v; end
+end
+r6 = check_fully_typed(F6; own = true)
+println("F6's package check: ", isfullytyped(r6) ? "fully typed" : sprint(show, MIME"text/plain"(), r6), "; ", length(r6.methods), " entries")
+@test isfullytyped(r6)
+cs6 = check_signature(only(methods(F6.countsame)))
+println("countsame's check signature: ", cs6.sig)
+@test cs6.sig == Tuple{typeof(F6.countsame), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}}
+@test F6.countsame([1, 2, 1], 1) == 2 && F6.countis(["a", "b"], "a") == 1 && F6.digest([1, 2]) isa UInt
 println("n82_opaque_stand_in: OK")

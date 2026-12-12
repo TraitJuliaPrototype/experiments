@@ -1,0 +1,106 @@
+# 2026-12-12T13:39:19+01:00 csp14c01 load 93.16 93.49 93.71 | julia 6ff0b9bd2c TraitWorld d0428e1
+WARNING: Detected access to binding `Main.Sym` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Sym.Num` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.MoneyEq` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `MoneyEq.Money` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.ProgI` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.ProgS` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.ProgA` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== V: finding 6, a declared function at an unbounded variable
+  OwnV: defines
+  V1: defines
+  V2: defines
+  V3h: defines
+  V3r: defines
+  V4: defines
+  V5: defines
+  V6: defines
+  V7: defines
+  V8: defines
+=== EQ: Equatable's members and its box
+  Bool                        true
+  Int8                        true
+  Int64                       true
+  UInt128                     true
+  BigInt                      true
+  Float16                     true
+  Float64                     true
+  BigFloat                    true
+  Rational{Int64}             true
+  Rational{BigInt}            true
+  ComplexF64                  true
+  Complex{Bool}               true
+  Complex{Rational{Int64}}    true
+  Char                        true
+  String                      true
+  SubString{String}           true
+  Symbol                      true
+  Nothing                     true
+  Number                      false
+  Real                        false
+  Integer                     false
+  AbstractString              false
+  AbstractChar                false
+  Missing                     false
+  Vector{Int64}               false
+  Irrational{:π}              false
+  Dynamic{Base.Equatable}     true
+  box == box: true false; 1 == box: true; box == 1: true; box == missing: missing
+  V5's check signature: Tuple{typeof(Main.MV5.counteq), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}} String[]
+=== NUM: finding 7, a `Num <: Real` whose == returns an expression
+  Sym: defines
+  Num <: Equatable: false; Num <: BoolLike: false
+  SymBad: PackageCheckError: PackageCheckError: the module Main.SymBad is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SymBad), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+      rule 10: ==(::Num, ::Num) (string:6): `==(a::Main.SymBad.Num, b::Main.SymBad.Num)` at string:6 (Main.SymBad) returns Main.SymBad.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:128). R
+      exempt from rule 5, checked at their callers: Num(::Any) at string:5
+  MoneyEq: defines
+  Money <: Equatable: false
+=== PROG: a generic package that compares, hashes and prints, used at Int, at String and at Any
+  GenP: defines
+    program ProgI: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+    program ProgS: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+    program ProgA: fully typed false, refusals 4, no method refused 0, reported 0, elsewhere 0
+      refusal unresolved call from statement isequal( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+      refusal unresolved call from statement _show_default_typed( io::IOBuffer, x::Any )::Nothing
+      refusal unresolved call from statement hash( :(φ (%35 => %30, %74 => %68))::Any, :(φ (%35 => 0x0000000000000000, %74 => %39))::Any )::Any
+      refusal unresolved call from statement convert( UInt::Type{UInt64}, :(φ (%73 => %39, %35 => 0x0000000000000000))::Any )::Any
+      site repr(::Any) at string:20
+      site hash(::Any, ::Any) at string:15
+      site convert(::Type{UInt64}, ::Any) at string:17
+exit 0

@@ -6,7 +6,10 @@
 #   (the definition hook's reading, `TraitWorld._declared_verdicts`), is within the declared result, or only throws,
 #   or is listed below with its reason. A method that leaves the list, or a new one outside, fails the gate.
 # - the sets: `Bool <: BoolLike`, `Missing <: BoolLike`, `Int <: Equatable`, `String <: Equatable`; not
-#   `Missing <: Equatable`, nor `Vector{Int} <: Equatable`.
+#   `Missing <: Equatable`, nor `Vector{Int} <: Equatable`. `Equatable`'s members are Base's concrete types and closed
+#   families (traits §10.4): `Rational{Int}`, `Complex{Float64}`, `BigFloat`, `SubString{String}` are; no open abstract
+#   type is (`Number`, `Real`, `AbstractString`, `AbstractChar`), nor a type of a package declared under one; a box of
+#   `Equatable` is, and compares as the value it holds.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n86_base_declared.jl
 using Test, TraitWorld
@@ -24,6 +27,7 @@ end
 # a result Julia's own method gives (noted). Kept by `n86_base_declared.jl`; a declaration whose list holds a disjoint
 # method of Julia's waits for a decision (the plan's §5.4).
 const LISTED = include(joinpath(@__DIR__, "n86_base_declared.list"))
+struct NumLike <: Real; x::Float64; end
 
 root_of(m::Method) = (r = Base.moduleroot(m.module); r === Core || r === Base.Compiler ? Base : r)
 julias(m::Method) = (r = root_of(m); r === Base || startswith(string(m.file), Sys.STDLIB) ||
@@ -45,6 +49,14 @@ end
     @test Bool <: Base.BoolLike && Missing <: Base.BoolLike && Union{Bool, Missing} <: Base.BoolLike
     @test Int <: Base.Equatable && String <: Base.Equatable && Symbol <: Base.Equatable && Char <: Base.Equatable
     @test !(Missing <: Base.Equatable) && !(Vector{Int} <: Base.Equatable) && !(Any <: Base.Equatable)
+    @test Rational{Int} <: Base.Equatable && Complex{Float64} <: Base.Equatable && BigFloat <: Base.Equatable &&
+          SubString{String} <: Base.Equatable && Complex{Rational{BigInt}} <: Base.Equatable && Nothing <: Base.Equatable
+    @test !(Number <: Base.Equatable) && !(Real <: Base.Equatable) && !(AbstractString <: Base.Equatable) &&
+          !(AbstractChar <: Base.Equatable) && !(Irrational{:π} <: Base.Equatable)
+    @test !(NumLike <: Base.Equatable)                    # a type declared under an open abstract type
+    @test Core.Dynamic{Base.Equatable} <: Base.Equatable
+    @test Core.Dynamic{Base.Equatable}(1) == Core.Dynamic{Base.Equatable}(1.0) && 1 == Core.Dynamic{Base.Equatable}(1) &&
+          !(Core.Dynamic{Base.Equatable}("a") == 1)
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)

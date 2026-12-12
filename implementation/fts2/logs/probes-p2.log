@@ -1,0 +1,47 @@
+# 2026-12-12T13:41:01+01:00 csp14c02 load 72.87 74.75 76.58 | julia 6ff0b9bd2c TraitWorld d0428e1
+=== NUM: finding 7, a `Num <: Real` whose == returns an expression
+  Sym: defines
+  Num <: Equatable: false; Num <: BoolLike: true
+  SymBad: PackageCheckError: PackageCheckError: the module Main.SymBad is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SymBad), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+      rule 10: ==(::Num, ::Num) (string:6): `==(a::Main.SymBad.Num, b::Main.SymBad.Num)` at string:6 (Main.SymBad) returns Main.SymBad.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:128). R
+      exempt from rule 5, checked at their callers: Num(::Any) at string:5
+  MoneyEq: defines
+  Money <: Equatable: true
+=== PROG: a generic package that compares, hashes and prints, used at Int, at String and at Any
+  GenP: defines
+    program ProgI: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+
+    program ProgS: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+
+    program ProgA: fully typed false, refusals 4, no method refused 0, reported 0, elsewhere 0
+      refusal unresolved call from statement isequal( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+      refusal unresolved call from statement _show_default_typed( io::IOBuffer, x::Any )::Nothing
+      refusal unresolved call from statement hash( :(φ (%35 => %30, %74 => %68))::Any, :(φ (%35 => 0x0000000000000000, %74 => %39))::Any )::Any
+      refusal unresolved call from statement convert( UInt::Type{UInt64}, :(φ (%73 => %39, %35 => 0x0000000000000000))::Any )::Any
+      site describe(::Vector{Any}) at string:3
+      site digest(::Vector{Any}) at string:3
+not fully typed: main(::Vector{String})
+  2 calls are left to run time, which a closed build refuses:
+  string:3  describe(::Vector{Any})
+      the program puts `Any` for `T` of ``describe(v::Vector{T}) where T`` (Main.GenP), no declared type (rule 6): the program answers for the calls at it (rule 18)
+      ← unresolved call: isequal(
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at string:20
+      (pass the package's function values of a declared type (rule 6): a concrete type, a trait, or a union of a few)
+  string:3  digest(::Vector{Any})
+      the program puts `Any` for `T` of ``digest(v::Vector{T}) where T`` (Main.GenP), no declared type (rule 6): the program answers for the calls at it (rule 18)
+      ← unresolved call: hash(
+  :(φ (%35 => %30, %74 => %68))::Any,
+  :(φ (%35 => 0x0000000000000000, %74 => %39))::Any
+)::Any at string:15
+      (pass the package's function values of a declared type (rule 6): a concrete type, a trait, or a union of a few)
+  6 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  string:15  hash(::Any, ::Any)
+  string:17  convert(::Type{UInt64}, ::Any)
+  string:20  repr(::Any)
+  string:20  isequal(::Any, ::Any)
+  string:20  string(::Int64, ::String, ::Any, ::String)
+  string:20  convert(::Type{String}, ::Any)
+exit 0
