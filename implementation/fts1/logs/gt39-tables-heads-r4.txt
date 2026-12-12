@@ -1,0 +1,228 @@
+[package check] TraitTables.TableCore: 21 entries in 11.45 s; fully typed false
+┌ Warning: @warn_not_fully_typed: check_fully_typed(TraitTables.TableCore), mode off: 16 surface faults; 21 entries checked at their check signatures, 3 not fully typed there
+│   rule 5: emptytable() (TableCore.jl:37): no declared signature contains it: its result is not written
+│       write `emptytable()::Table` (proposed, not applied)
+│   rule 5: ncol(::Table) (TableCore.jl:38): no declared signature contains it: its result is not written
+│       write `ncol(t::Table)::Int64` (proposed, not applied)
+│   rule 5: nrow(::Table) (TableCore.jl:39): no declared signature contains it: its result is not written
+│       write `nrow(t::Table)::Int64` (proposed, not applied)
+│   rule 5: colnames(::Table) (TableCore.jl:40): no declared signature contains it: its result is not written
+│       write `colnames(t::Table)::Vector{String}` (proposed, not applied)
+│   rule 5: colindex(::Table, ::String) (TableCore.jl:41): no declared signature contains it: its result is not written
+│       write `colindex(t::Table, name::String)::Int64` (proposed, not applied)
+│   rule 5: column(::Table, ::String) (TableCore.jl:46): no declared signature contains it: its result is not written
+│       write `column(t::Table, name::String)::Column` (proposed, not applied)
+│   rule 5: addcolumn!(::Table, ::String, ::Column) (TableCore.jl:49): no declared signature contains it: its result is not written
+│       write `addcolumn!(t::Table, name::String, c::Column)::Table` (proposed, not applied; the result, Table, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: select(::Table, ::Vector{String}) (TableCore.jl:59): no declared signature contains it: its result is not written
+│       write `select(t::Table, names::Vector{String})::Table` (proposed, not applied)
+│   rule 5: rows(::Table, ::Vector{Int64}) (TableCore.jl:73): no declared signature contains it: its result is not written
+│       write `rows(t::Table, idx::Vector{Int64})::Table` (proposed, not applied)
+│   rule 5: head(::Table, ::Int64) (TableCore.jl:80): no declared signature contains it: its result is not written
+│       write `head(t::Table, n::Int64)::Table` (proposed, not applied)
+│   rule 5: sortby(::Table, ::String) (TableCore.jl:91): no declared signature contains it: its result is not written
+│       write `sortby(t::Table, name::String)::Table` (proposed, not applied)
+│   rule 5: floats(::Column, ::Bool) (TableCore.jl:99): no declared signature contains it: its result is not written
+│       write `floats(c::Column, skip::Bool)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: floats(::Column) (TableCore.jl:113): no declared signature contains it: its result is not written
+│       write `floats(c::Column)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: summarize(::Column, ::String) (TableCore.jl:167): no declared signature contains it: its result is not written
+│       write `summarize(c::Column, name::String)::ColSummary` (proposed, not applied; the result, ColSummary, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: describe(::Table) (TableCore.jl:186): no declared signature contains it: its result is not written
+│       write `describe(t::Table)::Vector{ColSummary}` (proposed, not applied)
+│   rule 5: cellstring(::Column, ::Int64) (TableCore.jl:195): no declared signature contains it: its result is not written
+│       write `cellstring(c::Column, i::Int64)::String` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
+│   rule 7: nrows(::Array{T, 1}) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: cell(::Array{T, 1}, ::Int64) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{…}}, ::Int64) in cell (TableCore.jl:26)
+│       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in cell (TableCore.jl:26)
+│   rule 7: nrow(::Table)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: addcolumn!(::Table, ::String, ::Column)
+│       arg 3 (trait): bounded
+│       T of arg 3 (open): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Dynamic{Column{Opaque{2}}}) in addcolumn! (TableCore.jl:54)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: rows(::Table, ::Vector{Int64})
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│   rule 7: head(::Table, ::Int64)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: sortby(::Table, ::String)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│   rule 7: floats(::Column, ::Bool)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): parametric
+│       narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque{2}) in floats (TableCore.jl:109)
+│   rule 7: floats(::Column)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): fault
+│       nomethod: Float64(::Opaque{2}) has no method (TableCore.jl:109)
+│       boundary: rule 14: floats(::Dynamic{Column{Opaque{2}}}, ::Bool) passes a value whose type holds an open variable to `floats`, whose result is not declared in terms of it; in floats (TableCore.jl:113)
+│       narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque{2}) in floats (TableCore.jl:109)
+│   rule 7: summarize(::Column, ::String)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): fault
+│       refusal: unresolved call: _declared_result(
+│   hash(key::TraitWorld.Opaque{2})::Any,
+│   UInt64::Type{UInt64},
+│   hash::typeof(hash),
+│   key::TraitWorld.Opaque{2}
+│ )::UInt64 at dict.jl:129 below othersummary (TableCore.jl:158)
+│       nomethod [isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real]: Float64(::Opaque_100025_under_Real) has no method (TableCore.jl:139)
+│       nomethod [isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real]: Float64(::Opaque_100025_under_Real) has no method (TableCore.jl:150)
+│       narrowed: x === missing at summarize (TableCore.jl:167) → Missing: 0 faults
+│       narrowed: isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real: 2 faults
+│       rests on: rests on Base's `string` at string(::Type{Opaque{2}}) in summarize (TableCore.jl:181)
+│       rests on: rests on Base's `push!` at push!(::Set{Opaque{2}}, ::Opaque{2}) in othersummary (TableCore.jl:158)
+│       rests on: rests on Base's `length` at length(::Set{Opaque{2}}) in othersummary (TableCore.jl:160)
+│       rests on: rests on Base's `string` at string(::Type{Opaque_100025_under_Real}) in summarize (TableCore.jl:181)
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque_100025_under_Real) in numsummary (TableCore.jl:139)
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque_100025_under_Real) in numsummary (TableCore.jl:150)
+│   rule 7: describe(::Table)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       boundary: rule 14: summarize(::Compiled{<:Column}, ::String) passes a value whose type holds an open variable to `summarize`, whose result is not declared in terms of it; in describe (TableCore.jl:189)
+│   rule 7: cellstring(::Column, ::Int64)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): parametric
+│       rests on: rests on Base's `string` at string(::Opaque{2}) in cellstring (TableCore.jl:195)
+│   exempt from rule 5, checked at their callers: Table(::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:33; ColSummary(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:120
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:699
+[second net] TraitTables.TableCore: 0 found in 0.0 s
+[second net] TraitTables: 0 found in 0.04 s
+[package check] TraitTables.TableCore: 21 entries in 11.4 s; fully typed false
+┌ Warning: @warn_not_fully_typed: check_fully_typed(TraitTables.TableCore), mode off: 16 surface faults; 21 entries checked at their check signatures, 3 not fully typed there
+│   rule 5: emptytable() (TableCore.jl:37): no declared signature contains it: its result is not written
+│       write `emptytable()::Table` (proposed, not applied)
+│   rule 5: ncol(::Table) (TableCore.jl:38): no declared signature contains it: its result is not written
+│       write `ncol(t::Table)::Int64` (proposed, not applied)
+│   rule 5: nrow(::Table) (TableCore.jl:39): no declared signature contains it: its result is not written
+│       write `nrow(t::Table)::Int64` (proposed, not applied)
+│   rule 5: colnames(::Table) (TableCore.jl:40): no declared signature contains it: its result is not written
+│       write `colnames(t::Table)::Vector{String}` (proposed, not applied)
+│   rule 5: colindex(::Table, ::String) (TableCore.jl:41): no declared signature contains it: its result is not written
+│       write `colindex(t::Table, name::String)::Int64` (proposed, not applied)
+│   rule 5: column(::Table, ::String) (TableCore.jl:46): no declared signature contains it: its result is not written
+│       write `column(t::Table, name::String)::Column` (proposed, not applied)
+│   rule 5: addcolumn!(::Table, ::String, ::Column) (TableCore.jl:49): no declared signature contains it: its result is not written
+│       write `addcolumn!(t::Table, name::String, c::Column)::Table` (proposed, not applied; the result, Table, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: select(::Table, ::Vector{String}) (TableCore.jl:59): no declared signature contains it: its result is not written
+│       write `select(t::Table, names::Vector{String})::Table` (proposed, not applied)
+│   rule 5: rows(::Table, ::Vector{Int64}) (TableCore.jl:73): no declared signature contains it: its result is not written
+│       write `rows(t::Table, idx::Vector{Int64})::Table` (proposed, not applied)
+│   rule 5: head(::Table, ::Int64) (TableCore.jl:80): no declared signature contains it: its result is not written
+│       write `head(t::Table, n::Int64)::Table` (proposed, not applied)
+│   rule 5: sortby(::Table, ::String) (TableCore.jl:91): no declared signature contains it: its result is not written
+│       write `sortby(t::Table, name::String)::Table` (proposed, not applied)
+│   rule 5: floats(::Column, ::Bool) (TableCore.jl:99): no declared signature contains it: its result is not written
+│       write `floats(c::Column, skip::Bool)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: floats(::Column) (TableCore.jl:113): no declared signature contains it: its result is not written
+│       write `floats(c::Column)::Vector{Float64}` (proposed, not applied; the result, Vector{Float64}, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: summarize(::Column, ::String) (TableCore.jl:167): no declared signature contains it: its result is not written
+│       write `summarize(c::Column, name::String)::ColSummary` (proposed, not applied; the result, ColSummary, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: describe(::Table) (TableCore.jl:186): no declared signature contains it: its result is not written
+│       write `describe(t::Table)::Vector{ColSummary}` (proposed, not applied)
+│   rule 5: cellstring(::Column, ::Int64) (TableCore.jl:195): no declared signature contains it: its result is not written
+│       write `cellstring(c::Column, i::Int64)::String` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
+│   rule 7: nrows(::Array{T, 1}) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: cell(::Array{T, 1}, ::Int64) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{…}}, ::Int64) in cell (TableCore.jl:26)
+│       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in cell (TableCore.jl:26)
+│   rule 7: nrow(::Table)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: addcolumn!(::Table, ::String, ::Column)
+│       arg 3 (trait): bounded
+│       T of arg 3 (open): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Dynamic{Column{Opaque{2}}}) in addcolumn! (TableCore.jl:54)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: rows(::Table, ::Vector{Int64})
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│   rule 7: head(::Table, ::Int64)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in nrows (TableCore.jl:25)
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in nrows (TableCore.jl:25)
+│   rule 7: sortby(::Table, ::String)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in rows (TableCore.jl:76)
+│   rule 7: floats(::Column, ::Bool)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): parametric
+│       narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque{2}) in floats (TableCore.jl:109)
+│   rule 7: floats(::Column)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): fault
+│       nomethod: Float64(::Opaque{2}) has no method (TableCore.jl:109)
+│       boundary: rule 14: floats(::Dynamic{Column{Opaque{2}}}, ::Bool) passes a value whose type holds an open variable to `floats`, whose result is not declared in terms of it; in floats (TableCore.jl:113)
+│       narrowed: x === missing at floats (TableCore.jl:99) → Missing: 0 faults
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque{2}) in floats (TableCore.jl:109)
+│   rule 7: summarize(::Column, ::String)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): fault
+│       refusal: unresolved call: _declared_result(
+│   hash(key::TraitWorld.Opaque{2})::Any,
+│   UInt64::Type{UInt64},
+│   hash::typeof(hash),
+│   key::TraitWorld.Opaque{2}
+│ )::UInt64 at dict.jl:129 below othersummary (TableCore.jl:158)
+│       nomethod [isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real]: Float64(::Opaque_100025_under_Real) has no method (TableCore.jl:139)
+│       nomethod [isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real]: Float64(::Opaque_100025_under_Real) has no method (TableCore.jl:150)
+│       narrowed: x === missing at summarize (TableCore.jl:167) → Missing: 0 faults
+│       narrowed: isa(Opaque{2}, Real) at summarize (TableCore.jl:167) → TraitWorld.StandIns.Opaque_100025_under_Real: 2 faults
+│       rests on: rests on Base's `string` at string(::Type{Opaque{2}}) in summarize (TableCore.jl:181)
+│       rests on: rests on Base's `push!` at push!(::Set{Opaque{2}}, ::Opaque{2}) in othersummary (TableCore.jl:158)
+│       rests on: rests on Base's `length` at length(::Set{Opaque{2}}) in othersummary (TableCore.jl:160)
+│       rests on: rests on Base's `string` at string(::Type{Opaque_100025_under_Real}) in summarize (TableCore.jl:181)
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque_100025_under_Real) in numsummary (TableCore.jl:139)
+│       rests on: rests on Base's `Float64` at (::DataType)(::Opaque_100025_under_Real) in numsummary (TableCore.jl:150)
+│   rule 7: describe(::Table)
+│       the open parameter T of Column at a place (place): parametric
+│       the open parameter T of Column at a place (place): parametric
+│       boundary: rule 14: summarize(::Compiled{<:Column}, ::String) passes a value whose type holds an open variable to `summarize`, whose result is not declared in terms of it; in describe (TableCore.jl:189)
+│   rule 7: cellstring(::Column, ::Int64)
+│       arg 1 (trait): bounded
+│       T of arg 1 (open): parametric
+│       rests on: rests on Base's `string` at string(::Opaque{2}) in cellstring (TableCore.jl:195)
+│   exempt from rule 5, checked at their callers: Table(::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:33; ColSummary(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/TraitTables/src/TableCore.jl:120
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:699
+[second net] TraitTables.TableCore: 0 found in 0.0 s
+[second net] TraitTables: 0 found in 0.04 s
+E-578 tables-heads: julia 8bc956f80f*; TraitWorld 3d2513c (/p/projects/coen/julia-trait-bound/TraitWorld); node csp14c02; load 102.73 102.36 98.93 104/3784 2125294; threads 4
+precompile without the check: 3.5 s; image files [12537, 1608032] bytes
+precompile with the check: 16.2 s; image files [12537, 2255784] bytes
+precompile without the check: 3.5 s; image files [12537, 1608000] bytes
+precompile with the check: 16.2 s; image files [12537, 2256240] bytes
+load after: 103.35 102.57 99.14 104/3783 2125443

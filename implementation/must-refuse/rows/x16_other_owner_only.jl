@@ -1,5 +1,5 @@
 # X16 (the review of FT-S1): another (plain) module adds a method to the package's owner-only function after its end.
-(id = "X16", way = "another module adds a method to an owner-only function after the end", finding = "FT-S1 review", expect = :refuse,
+(id = "X16", way = "another module adds a method to an owner-only function after the end", finding = "FT-S1 review (S7: a plain module's pirate after the end is reported to it, the package not named at fault)", expect = :report, report = "MR_PX16b answers for it",
  package = raw"""
 module MR_PX16
 using TraitWorld

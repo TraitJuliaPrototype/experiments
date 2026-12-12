@@ -1,0 +1,182 @@
+must-refuse corpus: julia f961bb34bd*, TraitWorld bfefd9f, 39 rows
+A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
+        check_fully_typed(Main.MR_PA1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pick(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64: 1 fault
+A2    dispatch: an owner-only helper's second method, at AbstractString          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA2), mode 
+        check_fully_typed(Main.MR_PA2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firsttwice!(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: ncodeunits(::Opaque_1000
+        nomethod [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: length(::Opaque_100001_u
+        throws [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: length(::Opaque_100001_und
+        narrowed: dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString: 3 faults
+        narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA3), mode 
+        check_fully_typed(Main.MR_PA3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: width(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64: 1 fault
+A4    dispatch: in an owner-only callee of the entry                             must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA4), mode 
+        check_fully_typed(Main.MR_PA4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: total(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64]: +(::Int64, ::String) has no method (string:7)
+        nomethod [dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64]: step(::Int64, ::Float64) has no method (string:11)
+        narrowed: dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64: 2 faults
+A5    dispatch: an owner-only helper's second method, at AbstractVector          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA5), mode 
+        check_fully_typed(Main.MR_PA5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: count1(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100003_under_AbstractVectorTraitWorldOpaque100002]: convert
+        narrowed: dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100003_under_AbstractVectorTraitWorldOpaque100002: 1 fault
+A6    dispatch: an owner-only helper's second method, at Tuple                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA6), mode 
+        check_fully_typed(Main.MR_PA6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: count2(::T) where {T}
+        T (open): fault
+        dispatch: dispatch: size2(::Tuple) takes size2(::Opaque{1}) where the open type is a subtype of Tuple, in count2 (string:7): the check cannot narrow to it (Tuple): bound the variable by a trait, or test a type it can stand under
+        narrowed: dispatch: size2(::Tuple) takes size2(::Opaque{1}) where the open type is a subtype of Tuple, in count2 (string:7): not followed (Tuple)
+B2    an abstract bound: a fresh subtype takes only the helper's generic method  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsB2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsB2
+        check_fully_typed(Main.MR_UnitsB2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keep(::T<:Unit) where {T<:Main.MR_UnitsB2.Unit} (string:17): `keep(x::T) where T<:Main.MR_UnitsB2.Unit` at string:17 (Main.MR_UnitsB2) returns Main.MR_UnitsB2.Meters (where T is Feet), outside Main.MR_UnitsB2.Feet, the de
+C2    rule 10: a callee's more specific method defined after the method          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PC2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PC2), mode 
+        check_fully_typed(Main.MR_PC2), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 10: describe(::Sq) (string:8): `describe(x::Main.MR_PC2.Sq)` at string:8 (Main.MR_PC2) returns Int64, outside String, the declared result of `describe(::Main.MR_PC2.Sq)::String` (Main.MR_PC2, string:7). Return within String (
+        exempt from rule 5, checked at their callers: Sq(::Any) at string:5
+C     rule 10: a callee defined below the method, its result outside             must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PC is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PC), mode en
+        check_fully_typed(Main.MR_PC), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 10: describe(::Sq) (string:7): `describe(x::Main.MR_PC.Sq)` at string:7 (Main.MR_PC) returns Int64, outside String, the declared result of `describe(::Main.MR_PC.Sq)::String` (Main.MR_PC, string:6). Return within String (trai
+        exempt from rule 5, checked at their callers: Sq(::Any) at string:5
+C-ok  rule 10: a callee defined below the method, its result within              must pass   PASS  defines; program: the declaration holds
+D1    rule 10: a narrowed branch returns its field                               must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD1
+        check_fully_typed(Main.MR_UnitsD1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepd(::T<:U) where {T<:Main.MR_UnitsD1.U} (string:15): `keepd(x::T) where T<:Main.MR_UnitsD1.U` at string:15 (Main.MR_UnitsD1) infers its result as Main.MR_UnitsD1.U (where T is Wrap), wider than Main.MR_UnitsD1.Wrap, th
+D2    rule 10: a narrowed branch returns another type                            must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD2
+        check_fully_typed(Main.MR_UnitsD2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepe(::T<:U) where {T<:Main.MR_UnitsD2.U} (string:16): `keepe(x::T) where T<:Main.MR_UnitsD2.U` at string:16 (Main.MR_UnitsD2) infers its result as Union{Main.MR_UnitsD2.M, T} (where T is a subtype of Main.MR_UnitsD2.Imp
+D3    rule 10: the narrowing test is in a callee of the same module              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD3
+        check_fully_typed(Main.MR_UnitsD3), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepc(::T<:U) where {T<:Main.MR_UnitsD3.U} (string:16): `keepc(x::T) where T<:Main.MR_UnitsD3.U` at string:16 (Main.MR_UnitsD3) infers its result as Main.MR_UnitsD3.U (where T is Wrap), wider than Main.MR_UnitsD3.Wrap, th
+E     a builtin that raises at the stand-in: getfield(x, 1)                      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PE is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PE), mode en
+        check_fully_typed(Main.MR_PE), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstf(::T) where {T}
+        T (open): fault
+        throws: getfield(::Opaque{1}, 1) only raises at the open value and may return at its bound, in firstf (string:6)
+L1    a method added later by the owner, after the module's end                  must refuse PASS  refused at its edit: PackageCheckError: the module Main.MR_PL1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PL1), mode 
+        check_fully_typed(Main.MR_PL1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickl(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pickl (string:6) → Int64]: convert(::Type{Int64}, ::String) has no method (string:7)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pickl (string:6) → Int64: 1 fault
+P1    no false refusal: a raise on purpose beside a narrowed branch              must pass   PASS  defines; program: the declaration holds
+P2    no false refusal: a helper's second method that agrees                     must pass   PASS  defines; program: fully typed
+R1    reflection: fieldcount(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR1), mode 
+        check_fully_typed(Main.MR_PR1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstint(::T) where {T}
+        T (open): fault
+R2    reflection: isbitstype(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR2), mode 
+        check_fully_typed(Main.MR_PR2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsize(::T) where {T}
+        T (open): fault
+V1    rule 10: Union{} at the stand-in, a builtin that raises there              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PkV1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PkV1), mod
+        check_fully_typed(Main.MR_PkV1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: firstof(::T<:PkT) where {T<:Main.MR_PkV1.PkT} (string:14): `firstof(x::T) where T<:Main.MR_PkV1.PkT` at string:14 (Main.MR_PkV1) only raises where its variables are opaque (its result is Union{}), by a call its package ch
+        rule 7: firstof(::T<:PkT) where {T<:Main.MR_PkV1.PkT}
+        T (under): fault
+        throws: getfield(::TraitWorld.StandIns.Opaque_1_under_MainMRPkV1PkT, 1) only raises at the open value and may return at its bound, in firstof (string:14)
+V2    rule 10: Union{} at the stand-in, a function with no method there          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PkV2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PkV2), mod
+        check_fully_typed(Main.MR_PkV2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: conv(::Type{T}, ::Yours) where {T} (string:13): `conv(::Type{T}, y::Main.MR_PkV2.Yours) where T` at string:13 (Main.MR_PkV2) only raises where its variables are opaque (its result is Union{}), by a call its package check 
+        rule 7: conv(::Type{T}, ::Yours) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Opaque{1}}, ::Yours) has no method (string:13)
+V3    rule 10 in a plain module: Union{} at the stand-in by a branch fault       must refuse PASS  defines; program: check_declared(MR_PlainV3): vacuous
+X1    dispatch: a keyword call's second method, at Int                           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX1), mode 
+        check_fully_typed(Main.MR_PX1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickk(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: kwcall(::NamedTuple, ::typeof(helper), ::Int64) takes kwcall(::@NamedTuple{k::Int64}, ::typeof(helper), ::Opaque{1}) where the open type is Int64, in pickk (string:7) → Int64]: convert(::Type{Int64}, ::String) 
+        narrowed: dispatch: kwcall(::NamedTuple, ::typeof(helper), ::Int64) takes kwcall(::@NamedTuple{k::Int64}, ::typeof(helper), ::Opaque{1}) where the open type is Int64, in pickk (string:7) → Int64: 1 fault
+X2    dispatch inside a closure that captures the open value                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX2), mode 
+        check_fully_typed(Main.MR_PX2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickc(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickc##0 (string:8) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickc##0 (string:8) → Int64: 1 fault
+X3    dispatch inside a capturing closure passed to an owner-only function       must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX3), mode 
+        check_fully_typed(Main.MR_PX3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickm(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickm##0 (string:9) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickm##0 (string:9) → Int64: 1 fault
+X4    dispatch: a callable struct's second method, at Int                        must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX4), mode 
+        check_fully_typed(Main.MR_PX4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickf(::T) where {T}
+        T (open): fault
+        boundary: rule 14: (::Helper)(::Opaque{1}) passes a value whose type holds an open variable to `Main.MR_PX4.Helper()`, whose result is not declared in terms of it; in pickf (string:10)
+        nomethod [dispatch: (::Helper)(::Int64) takes (::Helper)(::Opaque{1}) where the open type is Int64, in pickf (string:9) → Int64]: convert(::Type{Int64}, ::String) has no method (string:10)
+        narrowed: dispatch: (::Helper)(::Int64) takes (::Helper)(::Opaque{1}) where the open type is Int64, in pickf (string:9) → Int64: 1 fault
+X5    dispatch below an invoke                                                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX5), mode 
+        check_fully_typed(Main.MR_PX5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picki(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: inner(::Int64) takes inner(::Opaque{1}) where the open type is Int64, in outer (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: inner(::Int64) takes inner(::Opaque{1}) where the open type is Int64, in outer (string:7) → Int64: 1 fault
+X6    dispatch at a splatted call                                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX6), mode 
+        check_fully_typed(Main.MR_PX6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picks(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64: 1 fault
+X7    a test met at the third level of narrowing                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX7), mode 
+        check_fully_typed(Main.MR_PX7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickd(::T) where {T}
+        T (open): fault
+        depth [isa(TraitWorld.StandIns.Opaque_100005_under_Integer, Signed) at pickd (string:7) → TraitWorld.StandIns.Opaque_100006_under_Signed]: dispatch: helper(::Int64) takes helper(::Opaque_100006_under_Signed) where the open type is
+        narrowed: isa(Opaque{1}, Integer) at pickd (string:7) → TraitWorld.StandIns.Opaque_100005_under_Integer: 1 fault
+        narrowed: isa(TraitWorld.StandIns.Opaque_100005_under_Integer, Signed) at pickd (string:7) → TraitWorld.StandIns.Opaque_100006_under_Signed: 1 fault
+X8    a branch on ismutable in a callee that has a second method                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX8), mode 
+        check_fully_typed(Main.MR_PX8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: nameof8(::T) where {T}
+        T (open): fault
+        narrowed: dispatch: helper(::Float64) takes helper(::Opaque{1}) where the open type is Float64, in nameof8 (string:8) → Float64: 0 faults
+X9    reflection into a value: _f(Val(isbitstype(T)), x)                         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX9), mode 
+        check_fully_typed(Main.MR_PX9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsy(::T) where {T}
+        T (open): fault
+X10   dispatch: an exact binding at Vector{Union{Int, Missing}}                  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX10), mod
+        check_fully_typed(Main.MR_PX10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickv(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Vector{Union{Missing, Int64}}) takes helper(::Vector{Opaque{1}}) where the open type is Union{Missing, Int64}, in pickv (string:7) → Union{Missing, Int64}]: convert(::Type{Vector{Union{Missing, Int64}}
+        narrowed: dispatch: helper(::Vector{Union{Missing, Int64}}) takes helper(::Vector{Opaque{1}}) where the open type is Union{Missing, Int64}, in pickv (string:7) → Union{Missing, Int64}: 1 fault
+X12   an isa the check cannot follow: x isa Tuple                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX12), mod
+        check_fully_typed(Main.MR_PX12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: lenof(::T) where {T}
+        T (open): fault
+X14   dispatch in Base's undeclared function: something(x)                       must refuse XFAIL (T-193)  defines; program: no method convert(::Type{Some{Int64}}, ::Int64) (string:6)
+X15   Base's trait function selects the package's other method                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX15 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX15), mod
+        check_fully_typed(Main.MR_PX15), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countit(::T) where {T}
+        T (open): fault
+X16   another module adds a method to an owner-only function after the end       must report PASS  reported at its edit to the module that answers for it; defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+X17   another module adds a constructor of the package's type after the end      must report PASS  reported at its edit to the module that answers for it; defines; program: no method unbox(::String) (string:8)
+X18   dispatch: an ambiguity at Int                                              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX18), mod
+        check_fully_typed(Main.MR_PX18), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picka(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64, ::Any) takes helper(::Opaque{1}, ::Int64) where the open type is Int64, in picka (string:7) → Int64]: helper(::Int64, ::Int64) has no method (string:8)
+        narrowed: dispatch: helper(::Int64, ::Any) takes helper(::Opaque{1}, ::Int64) where the open type is Int64, in picka (string:7) → Int64: 1 fault
+X21   dispatch: a method that asks three variables (three levels)                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX21 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX21), mod
+        check_fully_typed(Main.MR_PX21), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pick3(::T, ::U, ::V) where {T, U, V}
+        T (open): fault
+        U (open): fault
+        V (open): fault
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Int
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opa
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Opaque{1}, ::Int64, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Int
+rows: 38 of 39 pass; 1 expected failure of a deviation row

@@ -3,116 +3,140 @@
 Stage FT-S1 of W-192: item (1) of the order of [the Fable review of 2026-12-11](../../../writeup/reviews/2026-12-11-fully-typed-fable.md)
 §5 (the user accepted it, 2026-12-12): uniform dispatch and builtins at open values (findings 1, 2); rule 10 judged at
 the module's end by the package check's walk (findings 3, 4, 5; FT-6d's choice 2 overturned; T-187); one walk read from
-the check's own inference (GT-39, proposal (a)); the must-refuse corpus as a tool
-([`../must-refuse/`](../must-refuse/README.md)). By one Opus agent; no further agent.
+the check's own inference (GT-39, proposal (a)); the must-refuse corpus as a tool ([`../must-refuse/`](../must-refuse/README.md)).
+Then [the Opus review of FT-S1](../../../writeup/reviews/2026-12-12-fts1.md) (merge after changes) and the main session's
+decisions on it, applied. By one Opus agent; no further agent.
 
-**Not merged.** A rule's change is reviewed before its merge (the review, §5). The branches:
-
-| Repository | Tree | Branch | Head | From |
-|---|---|---|---|---|
-| julia | `wt/fts1-julia` | `fts1` | f961bb34bd | `next` 8bc956f80f |
-| TraitWorld | `wt/fts1-tw` | `fts1` | dce931b | `unified` 3d2513c |
-| experiments (the gates) | `wt/fts1-root/experiments` | `fts1` | 312b90b (gate n97) | `main` 61aef6b |
-
-`wt/fts1-root` is a root of its own for `run_all.sh` (`TW_ROOT`): its `experiments` is the worktree above, every other
-entry a symbolic link into the workspace, the experiments repository's untracked manifests copied in.
+**Merged** (fast-forward): julia `next` f961bb34bd, TraitWorld `unified` d0428e1, the gates' branch `fts1` into
+experiments `main`. The trees of the stage: `wt/fts1-julia`, `wt/fts1-tw`, `wt/fts1-root` (a root of its own for
+`run_all.sh`, its `experiments` the gates' worktree), `wt/fts1-tde` (the ODE port with the library at `wt/fts1-tw`).
 
 ## What each rule now does
 
-**Uniform dispatch at open values** (traits §14.1; findings 1, 5). In the walk of the package check, a call that takes
-an open value at a function the check settles by following it (the package's own: an owner-only function, a
-constructor by its type, an undeclared function of the package; not an operation nor a declared function, which their
-declarations type and rule 10 holds) is compared with the same call where nothing is known of the variables
-(`_generalize`). Each further method that may take it there is a type test by dispatch: the variable it binds is
-narrowed to the type the method's signature asks, as an `isa` is, and the entry is checked again there.
-- A variable is read alone first (only its stand-in generalized, the others kept), so a method that relates two
-  arguments (`f(a::EC{U,T,P}, b::EC{U,T,P})`) narrows the second to `EC{Opaque{1}, Float64, Opaque{2}}`; where no
-  variable alone narrows, all at once.
-- A binding in a covariant position narrows to a subtype; in an invariant one (`Type{T}`, `Vector{T}`) to the type
-  exactly.
-- A family narrows at fresh stand-ins for its parameters: an abstract one (`AbstractVector`) to a stand-in under its
-  instance, a concrete one (`Pair`) to its instance. An `isa` test at a family narrows the same way now (it was listed
-  "not followed").
-- A test by dispatch the check cannot follow (`Tuple`, which no stand-in stands under) is a fault, and so is a method
-  that narrows no variable.
-- It holds in every frame the walk follows, Base's too (`map(helper, v)`), since the callee is the package's.
-- After the module's end, a method of the package's function checks again the entries whose check reached that
-  function (by the closed check's edges), not the new method alone (T-180, the part that a later method changes).
-
-**Builtins at open values** (traits §14.1; finding 2). In the module's own code a builtin whose call only raises at the
-stand-in (`getfield(x, 1)`: the stand-in has no field) and may return at the bound (its transfer function at the
-arguments generalized) is a fault, as a function's call is.
-
-**Rule 10 judged at the module's end, by the package check's walk** (traits §6.8; findings 3, 4).
-- At a definition only the cheap rules run: the method lies within a declared signature; only the owner defines it
-  where the declaration fixes its arguments.
-- The result is judged at the end of the method's module, in the world of that end, while the module is open
-  (`jl_module_being_defined`); after the end, or in a module that never ends (`Main`), after the definition, with the
-  method in the table. In `@enforce_fully_typed` a verdict that is not within then refuses the method, which goes.
-- Where the declared result names a variable, the judgement is the package check's walk of the method at its meeting's
-  check signature: narrowing at every type test met in the package's own code, a callee's too (T-187), and at every
-  test by dispatch. Each reading's result is judged against the declared result at its stand-ins; the worst reading is
-  the verdict: disjoint, vacuous, wider, within. A wider narrowed branch is refused in enforce mode (FT-6d's choice 2
-  overturned).
-- A reading whose result is `Union{}` is within only where it raises on purpose: no fault of that reading makes it
-  raise (a "no method", a call or builtin that only raises at the open value, a closed build's refusal, a test by
-  dispatch it cannot narrow). Otherwise it is `:vacuous`, acted on as `:wider`.
-- Where the declared result names no variable, inference at the meeting with its variables free, as FT-6d built it
-  (the review endorsed it), now in the world of the module's end.
-- In a fully typed module the verdicts are faults of the package check's report (`rule 10: …`), so a refusal is the
-  module's `PackageCheckError`; in a plain module a disjoint verdict is reported where its author sees it, as before.
-- A method defined after the end judges again every method whose judgement rested on the function it adds a method to
-  (the judgement's edges).
-- `check_declared(M)` is that pass, for any module, its results in one package check.
-
-**One walk read from the check's own inference** (GT-39, proposal (a)). The closed check keeps the typed code as
-written of each frame at a stand-in, before the optimizer (`ClosedCheck(…; unopt = true)`, compiler §2.7); the walk
-reads its stand-in readings there and reads apart only where the check made no frame at that instance. The readings at
-the generalized signature share one interpreter per check (only their top frame is read). ODECore: 2,379 readings from
-the check, 74 apart.
+The rule text is in the references: [traits §6.8](../../../writeup/reference/traits.md#68-who-may-add-a-method) (rule 10),
+[§14.1](../../../writeup/reference/traits.md#141-the-opaque-stand-in) (the stand-in, uniform dispatch, default deny),
+[§14.3](../../../writeup/reference/traits.md#143-the-package-check) (the edit), [compiler §2.7](../../../writeup/reference/compiler.md#27-fully-typed-mode)
+and §10.1; the composing argument's lemma in [the design note](../../../writeup/plans/2026-12-09-fully-typed-packages.md#lemma-uniform-dispatch).
+In short:
+- **The walk is default deny at an open value.** It follows a call by its callee's type (a function, a closure, a callable
+  struct, a keyword call's sorter, a constructor), `invoke` at its signature, a splat whose tuples' types are known, a call
+  at a union per member, every method at an abstract argument (at most 32), and a value known by its trait at its box. A
+  call settled by its declaration (an operation, a declared function) is followed where one method takes it, else left to
+  the declaration. Whatever else it cannot follow or compare is a fault in the module's own code: a call it cannot type or
+  list, a builtin that calls a function, a branch or a value folded at the stand-in with no reading where nothing is known
+  (the method's own reading at `typeintersect(G, m.sig)`), a folded value that reaches a call and is no type test, a test it
+  cannot narrow to (`isa` too), a test past its two levels of narrowing, a test at a place's variable, a walk past its
+  bound.
+- **Uniform dispatch:** a further method where nothing is known of the variables, the package's own or of its own function,
+  ambiguous ones included, is a test by dispatch narrowed to the type it asks (each variable alone first; a family at fresh
+  stand-ins; an exact binding to the type itself where it is a declared type, else a fault).
+- **Builtins:** one that only raises at the stand-in and may return at the bound is a fault.
+- **Rule 10** at the module's end by the walk; every fault of a reading counts for `Union{}` (`:vacuous`); in a fully typed
+  module its verdicts are package check faults; a later method re-judges what rested on its function (the package's own
+  functions, the residual's Base calls, every callee the walk met), never deleting another module's method.
+- **The edit** is keyed on the function's owner: the owner's entries that reached the function are checked again; a plain
+  module's pirate is reported to it, naming both methods.
+- **The cost:** the walk reads from the check's own inference; one readings object per package check memoizes each walked
+  instance, the readings where nothing is known and the raise test; an entry's narrowed branches of one level are one
+  closed check.
+- **Base's undeclared functions stay rule 14's residual** (T-193; corpus row X14, its expected failure).
 
 ## The changes
 
-- **Julia** (`fts1`, f961bb34bd): `Compiler/src/types.jl`, `typeinfer.jl` (`ClosedCheck.unopt`, `closed_keep_unopt!`
-  after `type_annotate!`); `src/toplevel.c`, `julia_internal.h` (`jl_module_being_defined`, read under
-  `jl_modules_mutex`). The static check of GC roots over `toplevel.c`: 0 findings (`logs/sagc-toplevel.log`).
-- **TraitWorld** (`fts1`): `src/standin.jl` (the walk's readings, `_dispatch_follows`, `_dispatch_tests`,
-  `_dispatch_binding`, `_generalize_one`, `_builtin_may_return_at_bound`, a family's narrowing); `src/package.jl`
-  (`_check_methods`: readings, results, tags, the meeting's signature, the reach; an unfollowed test by dispatch a
-  fault; `_package_check_edit` with the entries that reached the function); `src/declared.jl` (`_declared_cheap`,
-  `_judge_results`, `_rule10_at_end`, `_rule10_after_definition`, `_RULE10_PENDING`, `_RULE10_REACH`, the verdict
-  `:vacuous`); `src/implement.jl` (the hooks; `_infer_new_method` notes its edges); `src/surface.jl`
-  (`check_fully_typed(…; rule10, reach)`); `test/declsigs.jl` (`vconv` at `Yours` is vacuous, no longer within).
-- **Gates** (experiments `fts1`): `n97_rule10_check_signature` (H's `conv` at `Yours`: `:vacuous`, `r.within == 0`).
-  The gate pinned the vacuous pass the review names (§5). No other gate changed.
+- **Julia** (f961bb34bd, merged): `ClosedCheck(…; unopt = true)`, `closed_keep_unopt!` (`Compiler/src/types.jl`,
+  `typeinfer.jl`); `jl_module_being_defined` (`src/toplevel.c`, `julia_internal.h`); the static check of GC roots over
+  `toplevel.c`: 0 findings (`logs/sagc-toplevel.log`). Inventory rows 290, 291.
+- **TraitWorld** (c6a4d07 to d0428e1, merged): `src/standin.jl`, `src/package.jl`, `src/declared.jl`, `src/implement.jl`,
+  `src/surface.jl`, `src/errors.jl` (`_callform` at a callable struct); `test/declsigs.jl`. Where each rule is in the code:
+  [the build note](../../../writeup/record/build-notes/traits.md), §6.8 and §14.
+- **Gates:** `n97_rule10_check_signature` (H's `conv` at `Yours`: `:vacuous`, `r.within == 0`). No other gate changed.
+- **The corpus:** the review's 17 rows merged (`fts1-review` 44bdfb6); X16 and X17 expect the pirate's report (`expect =
+  :report`); X14 is T-193's expected failure (`deviation`); row V3 (the review's P4, `check = (:verdict, …)`).
 
 ## Costs
 
-E-578 ([the registry](../../../writeup/record/experiments.md), §7): a package's precompile with and without the check,
-as E-577; both settings on one compute node, one after the other, two runs each, 4 cores (r3: csp14c03, load 63 of 128).
+E-578 ([the registry](../../../writeup/record/experiments.md), §7): a package's precompile with and without the check, as
+E-577; both settings in one job on one compute node, two runs each, 4 cores.
 
-| Package | Without the check | With: julia `next` + TraitWorld `unified` (control) | With: FT-S1 | Narrowings (FT-S1) | Log |
+| Library | Node, load | `TableCore` without / with (control with) | `ODECore` without / with (control with) | Narrowed branches (`ODECore`) | Log |
 |---|---|---|---|---|---|
-| `TableCore` (21 entries) | 3.2 to 3.5 s | 14.6, 14.6 s (×4.5) | 10.8, 10.9 s (×3.1) | 5 | `logs/gt39-tables-*-r3.txt` |
-| `ODECore` (128 entries) | 6.4 to 6.6 s | 83.4, 83.2 s (×12.6) | 88.6, 89.1 s (×13.6) | 59 | `logs/gt39-odecore-*-r3.txt` |
+| d2d6fe9 (before the review: no family narrowing) | csp14c02, 91 | 3.5 / 10.7, 10.4 s (14.2, 14.7) | 6.3 / 54.8, 54.5 s (82.1, 84.5) | 32 | `logs/gt39-*-r1.txt` |
+| dce931b (the stage as first reported) | csp14c03, 63 | 3.5 / 10.8, 10.9 s (14.6, 14.6) | 6.4 / 88.6, 89.1 s (83.4, 83.2) | 59 | `logs/gt39-*-r3.txt` |
+| bfefd9f (default deny, memos 2 and 3) | csp14c02, 102 | 4.0 / 15.5, 13.2 s (16.2, 16.2) | 6.8 / 103.2, 101.1 s (88.2, 91.2) | 153 | `logs/gt39-*-r4.txt` |
+| 870822f (every method at an abstract argument; a trait's value at its box) | one node, alone | 3.7 / 12.0, 11.8 s | 6.7 / 104.9, 102.1 s | 152 | `logs/gt39-*-fts1-r7.txt` |
+| **d0428e1** (batching 1: an entry's branches of one level in one closed check) | **csp14c01, 90** | **3.3 / 11.5, 11.5 s (13.7, 13.8)** | **6.0 / 84.2, 85.3 s (85.7, 83.4)** | **152** | `logs/gt39-*-r9.txt` |
 
-Earlier library heads of the stage (load about 91 of 128, each with its control on the same node): d2d6fe9 (no family
-narrowing) `TableCore` 10.7, 10.4 s and `ODECore` 54.8, 54.5 s, 32 narrowings (r1); ecfe5f4 (an abstract family narrowed)
-10.9, 11.2 s and 66.2, 66.2 s, 50 narrowings (r2); the control 14.1 to 14.9 s and 82.1 to 87.9 s in both.
-- **Reading the walk from the check's own inference pays:** at d2d6fe9, with 32 narrowings, `ODECore`'s check costs two
-  thirds of the control's; the walk reads 1,582 of its readings from the check, 53 apart.
-- **The narrowings the fixes add cost what they check:** each narrowed branch is one more closed check of the entry and
-  its walk. The family narrowings (an abstract family, then a concrete one) take `ODECore` from 32 to 59 narrowings and
-  its readings from 1,635 to 3,728; the check's factor ends where the control's is (×13.6 against ×12.6), not
-  multiplied. `TableCore` (5 narrowings) stays at two thirds of the control's.
-- **Where the rest goes, not profiled:** the count of closed checks per narrowed branch, each made apart, is the
-  candidate (the proposal below); a profile decides before it is built.
-- **The image** grows with the check: `ODECore` 3.84 to 6.63 MB (the control 5.97 MB), as E-577 found; not examined
-  here.
+- **Default deny refuses more, and costs what it checks:** `ODECore`'s narrowed branches go from 59 to 152.
+- **The memos and the batched branches pay for it:** the check costs what the control's did (×13.9 against ×13.6);
+  `TableCore` ×3.3 against ×4.6.
+- **What remains:** one closed check per entry's level, each re-inferring the frames it shares with the entry; the image
+  (`ODECore` 7.23 MB with the check, control 5.99, without 3.85), not examined.
+
+## What default deny refused in the ports
+
+Neither a port nor a demonstrator has a module in a fully typed mode, so their suites and trimmed builds see only the plain
+path. Their checks, run as in E-578 (`JULIA_TW_PACKAGE_CHECK`, warn mode), against the control:
+- `TableCore`: 3 of 21 entries not fully typed, the same 3.
+- `ODECore`: 56 of 128 against 55. Two entries were newly refused on the way and were walk defects, fixed at the walk:
+  - `enter_callbacks!` (methods at a trait's value, read at the set instead of at its box);
+  - a method at an abstract argument whose `spec_types` hold free variables (now walked from its match).
+
+  One stays, a true finding: `VectorContinuousCallback(…, ::Integer)`'s keyword body, now walked, compares the `Integer`
+  argument with `1`. At a fresh subtype of `Integer` Base's `>=` raises, and rule 7's raise test refuses it. The design's
+  answer is the port's: bound it by `IntegerLike` (Base's trait). Correct Julia that the abstract bound's rule refuses:
+  porting guidance for FT-7.
+- `enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks)` shows a second finding of the same kind, passing now that the
+  box is read: the entry lets its two arguments' parameters differ while the callee asks them equal. At the box it
+  resolves; a port would tie them in the signature.
 
 ## Results
 
-### 2026-12-12: on the `fts1` trees
+### 2026-12-12, after the review: on the `fts1` trees (library d0428e1), then merged
+
+Compute nodes, QoS standby.
+
+| Run | What | Result | Log |
+|---|---|---|---|
+| corpus | the must-refuse corpus, 39 rows, on the current heads | 5 of 39 (R1, R2, V2 refused; P1, P2 hold) | `../must-refuse/logs/run-heads-r3.log` |
+| corpus | the same on d0428e1 | **38 of 39, X14 the expected failure of T-193**; each refusal for its row's reason (`-v`) | `../must-refuse/logs/run-fts1-r10.log` |
+| r1, r2 | the gates n81 to n89, n93 to n98, n36, n79, n80 | r1: n82 to n85, n93 failed (a trait operation at a family's type called several methods "cannot tell apart"); a call settled by its declaration left to it: r2 all pass | `logs/gates-r1.log`, `logs/gates-r2.log` |
+| all4 | every gate | **134 of 134, stage gates 9 of 9** | `logs/gates-all4.log` |
+| libeach | the library's 26 files | 26 of 26 | `logs/libeach-r3.log` |
+| r1 | the ODE port's suite; the forks' session check; the four programs trimmed | **pass; pass; 0 errors each, each output (and PNG) the session's**; 4.5, 7.2, 6.8, 6.5 MB | `logs/suites-r1.log`, `logs/m-builds-r1.log` |
+| m1 | `julia-next` rebuilt at f961bb34bd | (fill) | `logs/build-m1.out` |
+| m1 | on the merged heads: the corpus, the library's files, gates n97, n83, n36 | (fill) | `logs/merged-m1.log` |
+
+## The choices
+
+Each is mine, made while building; the two reviews' verdicts are applied (the Opus review of FT-S1, §3; its addendum
+names each). As they stand:
+1. **Uniform dispatch** at a call whose further methods are the package's own or of its own function (the review's key);
+   Base's undeclared functions are rule 14's residual (T-193).
+2. **A test by dispatch** narrows each variable alone first, then all at once; a covariant binding as a subtype, an invariant
+   one exactly; a family at fresh stand-ins; two levels, a test past them a fault.
+3. **An exact binding** narrows to the type itself where it is a declared type, else a fault (rebuilt).
+4. **An unfollowable test** (`isa` or dispatch) is a fault (the proposal adopted).
+5. **The builtin test** at the generalized arguments, with the walk's interpreter.
+6. **`Union{}` at a reading** within only where the reading has no fault (every fault counted).
+7. **When rule 10 runs:** the module's end; after the definition otherwise; a refusal after the end deletes the method of
+   the same module only.
+8. **In a fully typed module** rule 10's verdicts are package check faults.
+9. **The reach:** the package's own functions, the residual's Base calls, every callee the walk met at an open value; a cut
+   at 2000 instances notes the method under `:any` (judged again at every later method).
+10. **Readings reused** where the meeting is the method's own signature; a kept form inferred itself.
+11. **A plain package pays the free judgement** at its end.
+12. **`ClosedCheck.unopt`** and **13. `jl_module_being_defined`**, as built.
+14. **On applying the review:** a call settled by its declaration is followed where one method takes it, else left to the
+    declaration (the boundary pass's rule; without it default deny refused the gates' trait operations at a family's
+    type); a method at an abstract argument is walked from its match; a value known by its trait is taken at its box (the
+    check signature's convention; without it `ODECore`'s `enter_callbacks!` was refused); a newcomer refused by another
+    module's re-judgement raises `DeclarationError` naming both methods, deleting nothing.
+
+None departs from a rule of the reviews.
+
+## Earlier results
+
+### 2026-12-12, before the review: on the `fts1` trees (library c6a4d07 to dce931b)
 
 Compute nodes, QoS standby.
 
@@ -128,78 +152,6 @@ Compute nodes, QoS standby.
 | libeach | dce931b | the library's 26 files, each in a process of its own | 26 of 26 | `logs/libeach-s4.log` |
 | s2 | ecfe5f4 | the ODE port's suite; the forks' session check; the four programs trimmed | pass; pass; 0 errors each, each output (and PNG) the session's | `logs/suites-s2.log` |
 | s3 | dce931b | the same | **pass; pass; 0 errors each, each output (and PNG) the session's**; 4.5, 7.2, 6.8, 6.5 MB | `logs/suites-s3.log`, `logs/tde-s3.log`, `logs/forks-s3.log`, `logs/m-builds-s3.log` |
-
-## The choices, for the review
-
-Each is mine, made while building. None is in a reference yet (step 5 of the brief).
-
-1. **Where uniform dispatch is asked.** At a call the check settles by following (the package's own function, a
-   constructor), in any frame the walk follows. Not at Base's undeclared functions: those calls stay rule 14's residual
-   ("rests on Base's `f`"), listed, and a more specific method Base already has is not narrowed; not at a declared
-   function or an operation, typed by its declaration (rule 10's job). *Why:* these are exactly the calls the boundary
-   pass lets through "followed at the open type" (`package.jl`, `CC.is_owner_only`); elsewhere another rule answers.
-   *Open:* Base's existing methods at a residual call are a hole of the same kind (`something(x)` beside
-   `something(::Some)`); the residual names them as unchecked until Base declares the function (rule 22).
-2. **What a test by dispatch narrows to.** The type the method asks of the variable, read for each variable alone
-   first; a covariant binding as a subtype, an invariant one exactly; a family at fresh stand-ins. One variable per
-   narrowing, two levels deep (the walk's existing depth).
-3. **A method that binds a variable to an abstract type exactly** (`Vector{Any}`, `Type{Number}`) narrows nothing: it
-   takes the call only at an instance at a type no declaration admits (rule 6). *Why:* the composing argument's third
-   lemma (instantiation only at declared types, the review's §5) and finding 6's reading (b) for rule 18 ("a program
-   that puts a type that is no declared type … answers for the calls at it"). *For the review:* that sentence is item
-   (2) of the order, not decided; if (a) is chosen instead, this choice still holds (an unbounded variable then calls
-   nothing).
-4. **A test by dispatch that cannot be followed is a fault** (`Tuple`; a method that narrows no variable). An `isa` test
-   that cannot be followed is still only listed ("not followed"), as before. *Proposal:* make that a fault too, for
-   the same reason; not done here, since it changes what passes beyond findings 1 to 4.
-5. **The builtin test** reads the builtin's transfer function at the generalized arguments (a stand-in at its bound).
-6. **`Union{}` at a reading** is within only where no fault of that reading makes it raise; else `:vacuous`. *Why not the
-   review's literal test* (the whole method "may return at the bound"): it refuses a correct method whose returning
-   path is a narrowed branch (corpus row P1: `T === Int ? m.v : error(…)`); the per-call raise test of rule 7, which
-   the reading's faults carry, decides the same cases without that false refusal.
-7. **When rule 10 runs.** At the module's end while it is open; after the definition otherwise; the cheap rules before
-   the method exists. A refusal after the end deletes the method (as an edit's package check does); during a
-   precompile the error fails the precompile.
-8. **In a fully typed module rule 10's verdicts are package check faults** (`SurfaceFault` of rule 10), so enforce mode
-   refuses the module at its end with every fault in one report, not the method at its definition.
-9. **A later method judges again what rested on its function**: the methods whose rule 10 judgement reached it (the
-   free judgement's frame edges and the code they hold; the walk's closed check edges), and the entries whose package
-   check reached it (T-180's part that a later method changes). Not every entry of the module.
-10. **Readings reused.** Rule 10 reads an entry's own readings where its meeting is the method's own signature; other
-    meetings (an owner's wider method, an internal declared function's method) get one more package check per package,
-    without the boundary pass. A method whose check signature selects another method (a kept form beside the method
-    as written) is inferred itself at its check signature, not narrowed (as FT-6d did).
-11. **The plain module's cost.** Base's declarations name no variable, so a plain package pays only the free judgement,
-    moved from each definition to its module's end (the same count of inferences, now with every callee defined).
-12. **The walk's readings from the check** (a Julia change, `ClosedCheck.unopt`): only frames at a stand-in, not a
-    constant's frame; the last round's frame where the check infers again.
-13. **`jl_module_being_defined`** (a Julia change): the runtime's own table of modules being evaluated, read under its
-    lock, instead of a guess in the library (a module loaded from an image, an anonymous `Module()`).
-
-## Proposals (rules beyond what the review says; not decided)
-
-- **An abstract bound** (the review's finding 4, third bullet: a fault, "or the reference states why a fresh subtype
-  stands for every subtype"). With uniform dispatch and builtins, a fresh subtype of `S` stands for every subtype as
-  far as the package's own functions, builtins and type tests reach: each method at a subtype is narrowed (corpus row
-  B2 is refused this way), a field read raises at the stand-in and is a fault. What it does not cover is the same as
-  for an open variable: Base's undeclared functions at it (rule 14's residual). *Proposal:* the reference states this
-  as the reason, and the abstract bound stays allowed; the alternative (a fault) would refuse 525 of 805 surface
-  methods of the DataFrames fork's kind (the design §5) for a hole that is the residual's, not the bound's.
-- **An `isa` test the check cannot follow is a fault** (choice 4), as a test by dispatch is.
-- **Narrowed branches in one closed check** (GT-39): the narrowed readings of one depth, for every entry, as entries of
-  one closed check, instead of one check each. Not built: it changes `_walk_and_narrow!`'s recursion, and a profile of
-  `ODECore`'s check should first show that the closed checks per branch are where its time goes.
-
-## What is left
-
-- T-180 stays for what a later method changes beyond the reached entries (a new entry's interaction with an old one's
-  existential places).
-- Base's existing methods at a residual call (choice 1).
-- The corpus's missing rows (its README): finding 6's cases, `unwrap`'s object, a package extension's method, composed
-  instances.
-- Step 5 (after the review): the references' rule text (traits §6.8, §14.1, §14.3, compiler §2.7), the lemma of
-  uniform dispatch in the design note, decision rows, retired rows (T-189 to T-192, T-187; T-180 narrowed), Julia
-  change rows, `state.md`, W-192's row, the review's addendum.
 
 ## How to run
 
