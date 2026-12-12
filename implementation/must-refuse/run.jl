@@ -17,7 +17,8 @@ end
 println("must-refuse corpus: julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
         readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", ", length(rows), " rows")
 
-const CHECK_ERRORS = (TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError)
+# (the surface check's refusal at a module's end in `@enforce_fully_typed` is a refusal too, traits §13: FT-T1)
+const CHECK_ERRORS = (TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError, TraitWorld.SurfaceError)
 inner(e) = (while e isa LoadError; e = e.error; end; e)
 firstline(e) = replace(first(split(sprint(showerror, e), '\n'), 1)[1], r"\s+" => " ")
 function refusal(code)

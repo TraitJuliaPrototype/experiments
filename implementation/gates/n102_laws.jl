@@ -61,6 +61,7 @@ fs = check_laws(HasTLength, Any[Miscount()])
 @test any(f -> occursin("counts the items", f.law), fs)
 struct Lossy; x::Float64; end                  # a lossy conversion, joined by the source's owner
 Base.convert(::Type{Int}, l::Lossy) = round(Int, l.x)
+Base.convert(::Type{Lossy}, n::Int) = Lossy(n)      # (so that the value converted back shows what was lost)
 @implement ConvertsTo{Int} Lossy
 fs = check_laws(ConvertsTo{Int}, Any[Lossy(2.5)])
 @test any(f -> occursin("lossless", f.law), fs)

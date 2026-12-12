@@ -7,8 +7,12 @@ module MR_PT4
 using TraitWorld
 @enforce_fully_typed @trait_module surface = TraitBase
 export same, tofloat
-same(x::T)::T where {T} = convert(T, x)
-tofloat(x::X)::Float64 where {X <: ConvertsTo{Float64}} = convert(Float64, x)
+function same(x::T)::T where {T}
+    return convert(T, x)
+end
+function tofloat(x::X)::Float64 where {X <: ConvertsTo{Float64}}
+    return convert(Float64, x)
+end
 end
 """,
  program = raw"""
