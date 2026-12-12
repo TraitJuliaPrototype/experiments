@@ -1,0 +1,36 @@
+# rows heads r1 2026-12-12T16:30:59+01:00 csp14c02 load 79.53 81.22 82.83 | julia f961bb34bd TraitWorld d0428e1
+must-refuse corpus: julia f961bb34bd*, TraitWorld d0428e1, 7 rows
+Y1    a branch on == at an unbounded variable (BoolLike), at Union{Int, Missing} must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY1), mode 
+        check_fully_typed(Main.MR_PY1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countsame7(::Array{T, 1}, ::T) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+Y2    && on == at an unbounded variable (BoolLike), at Missing                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY2), mode 
+        check_fully_typed(Main.MR_PY2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: andeq(::T, ::T) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+Y3    a declared signature no method covers (Base's isless) at an unbounded variable must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY3), mode 
+        check_fully_typed(Main.MR_PY3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: smaller(::T, ::T) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+Y4    a package's declared signature no method covers, at an unbounded variable  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY4), mode 
+        check_fully_typed(Main.MR_PY4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tagfirst(::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+Y5    no false answer: Equatable's box hashes and isequals as its object         must pass   FAIL  defines; program: let B(x) = Dynamic{Base.Equatable}(x); hash(B(2)) == hash(2) && isequal(B(1), B(1.0)) == isequal(1, 1.0) && haskey(Dict{Any, Int}(B(2) => 1), 2) end is false
+YK    no false refusal: declared calls at two variables, through closures, at the box must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PYK is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PYK), mode 
+        check_fully_typed(Main.MR_PYK), mode enforce: 0 surface faults; 6 entries checked at their check signatures, 3 not fully typed there
+        rule 7: k1(::Array{T, 1}, ::Array{S, 1}) where {T, S}
+        S (open): fault
+        refusal: unresolved call: _declared_result(
+        rule 7: k2(::Array{T, 1}) where {T}
+        T (open): fault
+        refusal: unresolved call: _declared_result(
+        rule 7: k3(::Array{T, 1}) where {T}
+Y6    a plain pirate's == on two Equatable members breaks a bounded package      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY6), mode 
+        check_fully_typed(Main.MR_PY6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countsame9(::Array{T<:Equatable, 1}, ::T<:Equatable) where {T<:Base.Equatable}: no check signature ()
+rows: 5 of 7 pass

@@ -1,0 +1,73 @@
+# probes heads r2 2026-12-12T16:28:05+01:00 csp14c02 load 79.89 82.55 83.51 | julia f961bb34bd TraitWorld d0428e1
+################ B2
+WARNING: Detected access to binding `GenB4.noteq` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== B2: each entry of B alone
+  GenB1: PackageCheckError: PackageCheckError: the module Main.GenB1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.GenB1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: countsame7(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: _declared_result(
+      ==(:(φ (%35 => %30, %78 => %72))::TraitWorld.Opaque{1}, x::TraitWorld.Opaque{1})::Any,
+      Base.BoolLike::Type{Base.BoolLike},
+      ==::typeof(==),
+      :(φ (%35 => %30, %78 => %72))::TraitWorld.Opaque{1},
+      x::TraitWorld.Opaque{1}
+      )::Base.BoolLike at string:8 below coun
+      rests on: rests on Base's `iterate` at iterate(::Vector{Opaque{1}}) in countsame7 (string:7)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Opaque{1}}, ::Int64) in countsame7 (string:11)
+  GenB2: PackageCheckError: PackageCheckError: the module Main.GenB2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.GenB2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: andeq(::T, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: _declared_result(
+      ==(x::TraitWorld.Opaque{1}, y::TraitWorld.Opaque{1})::Any,
+      Base.BoolLike::Type{Base.BoolLike},
+      ==::typeof(==),
+      x::TraitWorld.Opaque{1},
+      y::TraitWorld.Opaque{1}
+      )::Base.BoolLike at string:6 below andeq (string:6)
+  GenB3: PackageCheckError: PackageCheckError: the module Main.GenB3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.GenB3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: pickeq(::T, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: _declared_result(
+      ==(x::TraitWorld.Opaque{1}, y::TraitWorld.Opaque{1})::Any,
+      Base.BoolLike::Type{Base.BoolLike},
+      ==::typeof(==),
+      x::TraitWorld.Opaque{1},
+      y::TraitWorld.Opaque{1}
+      )::Base.BoolLike at string:6 below pickeq (string:6)
+      boundary: rule 13: ifelse(::BoolLike, ::Int64, ::Int64) passes a value known by its trait to `ifelse`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, d
+  GenB4: PackageCheckError: PackageCheckError: the module Main.GenB4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.GenB4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: noteq(::T, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: _declared_result(
+      ==(x::TraitWorld.Opaque{1}, y::TraitWorld.Opaque{1})::Any,
+      Base.BoolLike::Type{Base.BoolLike},
+      ==::typeof(==),
+      x::TraitWorld.Opaque{1},
+      y::TraitWorld.Opaque{1}
+      )::Base.BoolLike at string:6 below noteq (string:6)
+  ProgB1: defines
+    program ProgB1: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted -
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB2: defines
+    program ProgB2: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted -
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB5: defines
+    program ProgB5: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted -
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB8: defines
+    program ProgB8: fully typed false, refusals 1, no method refused 1, elsewhere 0, asserted -
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(noteq::typeof(Main.GenB4.noteq), missing::Missing, 1::Int64)::Union{}
+      no method noteq(::Missing, ::Int64) at string:3 owner Main.ProgB8
+    run main(String[]): RAISES MethodError: MethodError: no method matching noteq(::Missing, ::Int64) The function `noteq` exists, but no method is defined for this combination of argument types. Closest candidates are: noteq(::T, !Matched::T) 
+exit 0

@@ -76,6 +76,13 @@ names `report` (a pirate's method reported to it, the package not refused).
 | F6B | no false refusal: another package's declared function, the module's own, and one whose result names the variable, at an unbounded variable | pass | finding 6, probes V1, V2, V4 |
 | F7A | no false refusal: a `Num <: Real` whose `==` returns an expression, no member of `Equatable`, its result a `BoolLike` | pass | finding 7, probe F |
 | F7B | a type whose `==` returns an expression joins `Equatable` (refused at its membership: "outside Bool") | refuse | finding 7 |
+| Y1 | a branch on `==` at an unbounded variable (a `BoolLike`), at `Union{Int, Missing}`: the program's check and its run | refuse | the review of FT-S2 (U1) |
+| Y2 | `&&` on `==` at an unbounded variable, at `Missing` | refuse | the review of FT-S2 (U1) |
+| Y3 | a declared signature no method covers (Base's `isless`) at an unbounded variable, at the program's struct | refuse | the review of FT-S2 (U2) |
+| Y4 | a package's declared signature no method covers (`@declare tagp(x)::String` beside `tagp(::Int)`), at `String` | refuse | the review of FT-S2 (U2) |
+| Y5 | no false answer: `Equatable`'s box hashes and `isequal`s as its object | pass | the review of FT-S2 (U3) |
+| YK | no false refusal: declared calls at two variables, through closures, a result naming the variable, at `Equatable`'s box | pass | the review of FT-S2 |
+| Y6 | a plain pirate's `==(::Int, ::String) = missing` breaks a package bounded by `Equatable` (file `yz_…`, last: the pirate stays in the process) | refuse | the review of FT-S2 (U4) |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).

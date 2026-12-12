@@ -1,0 +1,23 @@
+# probes heads r3 2026-12-12T16:32:21+01:00 csp14c02 load 80.77 81.10 82.64 | julia f961bb34bd TraitWorld d0428e1
+################ E2
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== E2: a box's ==, isequal and hash against its object's
+  2 2: == true / box true; isequal true / box true / box-object false; hash equal true / box-object false
+  NaN NaN: == false / box true; isequal true / box true / box-object false; hash equal true / box-object false
+  -0.0 0.0: == true / box false; isequal false / box false / box-object false; hash equal false / box-object false
+  1 1.0: == true / box false; isequal true / box false / box-object false; hash equal true / box-object false
+  "a" "a": == true / box false; isequal true / box false / box-object false; hash equal true / box-object false
+  Dict{Any,Int}(box(2) => 1)[2]: missing key; haskey(d, box(2)): true
+exit 0
+################ E3
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== E3: the kept forms of Base's other sets: ==, isequal, hash against the object
+  IntegerLike       2 2: == true / box true / box-object false; isequal true / box true; hash(box) == hash(object) false
+  IntegerLike: Int64 or Float64 no member
+  IntegerLike       3 3: == true / box false / box-object false; isequal true / box false; hash(box) == hash(object) false
+  Base.Equatable    2 2: == true / box true / box-object false; isequal true / box true; hash(box) == hash(object) false
+  Base.Equatable    1 1.0: == true / box false / box-object false; isequal true / box false; hash(box) == hash(object) false
+  Base.Equatable    3 3: == true / box false / box-object false; isequal true / box false; hash(box) == hash(object) false
+exit 0

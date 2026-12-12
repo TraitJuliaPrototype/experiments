@@ -1,0 +1,184 @@
+# probes fts2 r1 2026-12-12T16:25:56+01:00 csp14c02 load 82.52 83.65 83.93 | julia 0aaa0e079c TraitWorld b4c2f37
+################ B
+WARNING: Detected access to binding `GenBb.countsame8` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== B: a branch on `==` at an unbounded variable (choice 2)
+  GenB: PackageCheckError: PackageCheckError: the module Main.GenB is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.GenB), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+      rule 7: countsame7(::Array{T, 1}, ::T) where {T}
+      rule 7: pickeq(::T, ::T) where {T}
+      boundary: rule 13: ifelse(::BoolLike, ::Int64, ::Int64) passes a value known by its trait to `ifelse`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, d
+  GenBb: defines
+  ProgB1: defines
+    program ProgB1: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB2: defines
+    program ProgB2: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB3: defines
+    program ProgB3: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Main.ProgB3.Num) used in boolean context
+  ProgB4: defines
+    program ProgB4: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(ifelse::typeof(ifelse), missing::Missing, 1::Int64, 0::Int64)::Union{}
+      no method ifelse(::Missing, ::Int64, ::Int64) at string:15 owner Main.GenB
+      no method pickeq(::Missing, ::Missing) at string:3 owner Main.ProgB4
+    run main(String[]): RAISES MethodError: MethodError: no method matching ifelse(::Missing, ::Int64, ::Int64) The definition in Core may have intended to extend (Base).ifelse The function `ifelse` exists, but no method is defined for this com
+  ProgB5: defines
+    program ProgB5: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+  ProgB6: defines
+    program ProgB6: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 2
+  ProgB7: defines
+    program ProgB7: fully typed false, refusals 1, no method refused 1, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(countsame8::typeof(Main.GenBb.countsame8), (…)::Vector{Missing}, missing::Missing)::Union{}
+      no method countsame8(::Vector{Missing}, ::Missing) at string:3 owner Main.ProgB7
+    run main(String[]): RAISES MethodError: MethodError: no method matching countsame8(::Vector{Missing}, ::Missing) The function `countsame8` exists, but no method is defined for this combination of argument types. Closest candidates are: coun
+exit 0
+################ L
+WARNING: Detected access to binding `OwnT.tagp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `OwnC.conv` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== L: a declared signature with an untyped argument that no method covers
+  GenL: defines
+  ProgL1: defines
+    program ProgL1: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(isless::typeof(isless), y::Main.ProgL1.P, x::Main.ProgL1.P)::Union{}
+      no method isless(::P, ::P) at string:6 owner Main.GenL
+      no method smaller(::P, ::P) at string:4 owner Main.ProgL1
+    run main(String[]): RAISES MethodError: MethodError: no method matching isless(::Main.ProgL1.P, ::Main.ProgL1.P) The function `isless` exists, but no method is defined for this combination of argument types. Hint: `P` is not a member of `In
+  ProgL2: defines
+    program ProgL2: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(ndims::typeof(ndims), (…)::Main.ProgL2.P)::Union{}
+      no method ndims(::P) at string:9 owner Main.GenL
+      no method dims(::Vector{P}) at string:4 owner Main.ProgL2
+    run main(String[]): RAISES MethodError: MethodError: no method matching ndims(::Main.ProgL2.P) The function `ndims` exists, but no method is defined for this combination of argument types. Closest candidates are: ndims(!Matched::Type{Union{
+  ProgL3: defines
+    program ProgL3: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(sprint::typeof(sprint), (…)::Int64)::Union{}
+      no method sprint(::Int64) at string:12 owner Main.GenL
+      no method shown(::Vector{Int64}) at string:3 owner Main.ProgL3
+    run main(String[]): RAISES MethodError: MethodError: no method matching sprint(::Int64) The function `sprint` exists, but no method is defined for this combination of argument types. Closest candidates are: sprint(!Matched::Function, Any...
+  ProgL4: defines
+    program ProgL4: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 3
+  OwnT: defines
+  GenT: defines
+  ProgT1: defines
+    program ProgT1: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 6
+  ProgT2: defines
+    program ProgT2: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(Main.OwnT.tagp::typeof(Main.OwnT.tagp), (…)::String)::Union{}
+      no method tagp(::String) at string:6 owner Main.GenT
+      no method tagfirst(::Vector{String}) at string:3 owner Main.ProgT2
+    run main(String[]): RAISES MethodError: MethodError: no method matching tagp(::String) The function `tagp` exists, but no method is defined for this combination of argument types. Closest candidates are: tagp(!Matched::Int64) @ Main.OwnT st
+  OwnC: defines
+  GenC: defines
+  ProgC1: defines
+    program ProgC1: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 1
+  ProgC2: defines
+    program ProgC2: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(Main.OwnC.conv::typeof(Main.OwnC.conv), Int64::Type{Int64}, (…)::String)::Union{}
+      no method conv(::Type{Int64}, ::String) at string:6 owner Main.GenC
+      no method firstas(::Type{Int64}, ::Vector{String}) at string:3 owner Main.ProgC2
+    run main(String[]): RAISES MethodError: MethodError: no method matching conv(::Type{Int64}, ::String) The function `conv` exists, but no method is defined for this combination of argument types. Closest candidates are: conv(::Type{T}, !Matc
+exit 0
+################ Q
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== Q: an operation's call outside its declared signature, at a set whose members a check cannot list
+  SetQ0: PackageCheckError: PackageCheckError: the module Main.SetQ0 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SetQ0), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: useq0(::Q0)
+      nomethod: qn0(::Q0, ::String) has no method (string:9)
+      existential: rule 16: qn0(::Q0, ::String) lies in no declared signature of `qn0`, in useq0 (string:9)
+  SetQ: PackageCheckError: PackageCheckError: the module Main.SetQ is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SetQ), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+      rule 7: useq(::Q)
+      nomethod: qn(::Q, ::String) has no method (string:12)
+      existential: rule 16: qn(::Q, ::String) lies in no declared signature of `qn`, in useq (string:12)
+  ProgQ: defines
+    program ProgQ: fully typed false, refusals 1, no method refused 2, elsewhere 0, asserted 0
+      refusal no method: no method of the call applies at the types it knows from statement throw_methoderror(unwrap::typeof(unwrap), q::Main.SetQ.FB{Int64})::Union{}
+      no method unwrap(::FB{Int64}) at string:12 owner Main.SetQ
+      no method useq(::FB{Int64}) at string:3 owner Main.ProgQ
+    run main(String[]): RAISES MethodError: MethodError: no method matching unwrap(::Main.SetQ.FB{Int64}) The function `unwrap` exists, but no method is defined for this combination of argument types. Closest candidates are: unwrap(!Matched::Dy
+  SetQE: PackageCheckError: PackageCheckError: the module Main.SetQE is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SetQE), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+      rule 7: eqm(::T<:Equatable) where {T<:Base.Equatable}
+      nomethod: convert(::Type{Bool}, ::Missing) has no method (string:6)
+exit 0
+################ R
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== R: a family's membership wider than its methods
+  SetR: defines
+  ProgR: defines
+    program ProgR: fully typed false, refusals 1, no method refused 0, elsewhere 0, asserted 0
+      refusal unresolved call from statement total((…)::Main.SetR.RB{String})::Any
+      site total((…)::Main.SetR.RB{String})::Any at string:3 unresolved call
+    run main(String[]): RAISES ImplementError: ImplementError: Main.SetR.RB{String} cannot be a member of Main.SetR.R - no method serves rn(r::R)::Int at Main.SetR.RB{String}
+  ProgR2: defines
+    program ProgR2: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 1
+exit 0
+################ K
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== K: no false refusal: declared calls at two variables, through closures, at the box
+  OwnK: defines
+  GenK: defines
+  ProgK: defines
+    program ProgK: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): returns 10
+    hash(Dynamic{Equatable}(2), UInt(1)) == hash(2, UInt(1)): false
+    isequal(Dynamic{Equatable}(2), 2): true
+exit 0
+################ E
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+ERROR: LoadError: TypeError: in Complex, in T, expected T<:Real, got Type{Complex{Int64}}
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:261
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:258
+=== E: Equatable's families, a package's members
+exit 1
+################ P
+┌ Warning: Assignment to `r` in soft scope is ambiguous because a global variable by the same name exists: `r` will be treated as a new local. Disambiguate by using `local r` to suppress this warning or `global r` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fts2-review-exp/implementation/fts2-review/probes.jl:268
+=== P: a plain module's `==` on two of Base's members (a pirate)
+  PirEq: defines
+    box(1) == box("a"): "raises TypeError: TypeError: non-boolean (Missing) used in boolean context"; plain 1 == "a": missing
+    inferred: Any[Bool]
+  GenP: defines
+  ProgP: defines
+    program ProgP: fully typed true, refusals 0, no method refused 0, elsewhere 0, asserted 0
+    run main(String[]): RAISES TypeError: TypeError: non-boolean (Missing) used in boolean context
+exit 0
