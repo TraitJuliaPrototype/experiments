@@ -1,0 +1,24 @@
+WARNING: Detected access to binding `Main.MR_PX17` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.MR_PX21` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== X17: another module adds a constructor of the package's type after the end
+  entry boxit: fully typed true; faults 0
+    rests on: rests on Base's `getproperty` at getproperty(::Box17{Opaque{1}}, ::Symbol) in unbox (string:6)
+=== X21: dispatch: a method that asks three variables (three levels)
+  entry pick3: fully typed true; faults 0
+    narrowed: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Opaque{1}, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64: 0 faults
+    narrowed: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64: 0 faults
+    narrowed: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Opaque{1}, ::Int64, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64: 0 faults
+    narrowed: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Opaque{1}, ::Opaque{2}, ::Int64) where the open type is Int64, in pick3 (string:7) → Int64: 0 faults
+=== P4 choice 6: Union{} at the stand-in, a branch fault that is no raise, in a plain module
+  check_declared(PlainP4): within 1, faults 0
+  conv4(Float64, Mine()) = 1 (declared ::T, T = Float64)

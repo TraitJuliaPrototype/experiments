@@ -52,6 +52,23 @@ review's finding or probe), `expect` (`:refuse` or `:pass`), `package` (source e
 | V2 | rule 10: `Union{}` at the stand-in, a function with no method there | refuse | finding 4 |
 | P1 | no false refusal: a raise on purpose beside a narrowed branch | pass | finding 4 |
 | P2 | no false refusal: a helper's second method that agrees | pass | finding 1 |
+| X1 | dispatch: a keyword call's second method (`Core.kwcall` is no function of the package) | refuse | the review of FT-S1 |
+| X2 | dispatch inside a closure that captures the open value (its call has no constant callee) | refuse | the review of FT-S1 |
+| X3 | dispatch inside a capturing closure passed to an owner-only function | refuse | the review of FT-S1 |
+| X4 | dispatch: a callable struct's second method | refuse | the review of FT-S1 |
+| X5 | dispatch below an `invoke` (a builtin: not followed) | refuse | the review of FT-S1 |
+| X6 | dispatch at a splatted call (`Core._apply_iterate`, a builtin: not followed) | refuse | the review of FT-S1 |
+| X7 | a test met at the third level of narrowing (dropped) | refuse | the review of FT-S1 |
+| X8 | a branch on `ismutable` in a callee that has a second method (no reading at the bound: no claim) | refuse | the review of FT-S1 |
+| X9 | reflection into a value, dispatched on: `_f(Val(isbitstype(T)), x)` | refuse | the review of FT-S1 |
+| X10 | dispatch: an exact binding at `Vector{Union{Int, Missing}}`, a declared type (choice 3) | refuse | the review of FT-S1 |
+| X12 | an `isa` the check cannot follow, `x isa Tuple`, only listed (choice 4) | refuse | the review of FT-S1 |
+| X14 | dispatch in Base's undeclared function, `something(x)` (choice 1, rule 14's residual) | refuse | the review of FT-S1 |
+| X15 | Base's trait function (`IteratorSize`) selects the package's other method (choice 1) | refuse | the review of FT-S1 |
+| X16 | a pirate (a plain module) adds a method to an owner-only function after the end | refuse | the review of FT-S1 |
+| X17 | a pirate (a plain module) adds a constructor of the package's internal type after the end | refuse | the review of FT-S1 |
+| X18 | dispatch: two methods ambiguous at the instance (`_methods_by_ftype` drops the ambiguous one) | refuse | the review of FT-S1 |
+| X21 | dispatch: a method that asks three variables (three levels of narrowing) | refuse | the review of FT-S1 |
 
 Not in the corpus yet: finding 6's cases (a declared function called at a `where` variable, refused today: the work
 queue's next item), a box's object after `unwrap` passed to an owner-only function, a method added by a package
@@ -71,3 +88,16 @@ Compute nodes, QoS standby, 4 cores, one run each.
 | julia `fts1` f961bb34bd, TraitWorld `fts1` c6a4d07 (FT-S1, first head) | **19 of 19 pass**, each refusal for its row's reason (`-v`): the dispatch narrowings (A1 to A4, L1 at its edit), the builtin (E), rule 10 at the module's end (C "returns Int64", C2, D1 to D3, B2), `Union{}` at the stand-in not within (V1, V2) | `logs/run-fts1-r1.log`, `logs/run-fts1-r2.log` (`-v`) |
 | the current heads, with rows A5, A6 (added from ODECore's report) | **5 of 21 pass**: A5, A6 fail as A1 does | `logs/run-heads-r2.log` |
 | julia `fts1` f961bb34bd, TraitWorld `fts1` dce931b (FT-S1, the stage's head) | **21 of 21 pass**; A5 narrowed to a stand-in under `AbstractVector{…}`, A6 a fault (the check cannot narrow to `Tuple`) | `logs/run-fts1-r5.log` (`-v`) |
+
+#### 2026-12-12: rows X1 to X21 (the review of FT-S1)
+
+[The review of FT-S1](../../../writeup/reviews/2026-12-12-fts1.md) wrote 22 probes; the 17 that pass the package check
+while their program's check is refused in the package's code are rows here (branch `fts1-review`, not merged). The 5 that
+held (X8c, X11, X13, X19, X20) stay in [`../fts1-review/rows/`](../fts1-review/rows/). X16 and X17 are pirates by traits
+§12.2, outside rule 18 strictly: they ask that a pirate's method re-checks the package it changes and is named, not the
+package.
+
+| Build | Rows X1 to X21 (17) | Log |
+|---|---|---|
+| julia `next` 8bc956f80f, TraitWorld `unified` 3d2513c (the current heads) | 0 of 17 | `../fts1-review/logs/rows-heads-r3.log` |
+| julia `fts1` f961bb34bd, TraitWorld `fts1` dce931b (FT-S1) | **0 of 17** | `../fts1-review/logs/rows-fts1-r3.log` |

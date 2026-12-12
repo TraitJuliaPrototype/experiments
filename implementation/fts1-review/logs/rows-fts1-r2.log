@@ -1,0 +1,46 @@
+must-refuse corpus: julia f961bb34bd*, TraitWorld dce931b, 21 rows
+X1    dispatch: a keyword call's second method, at Int                           must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:8)
+X2    dispatch inside a closure that captures the open value                     must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:9)
+X3    dispatch inside a capturing closure passed to an owner-only function       must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:9)
+X4    dispatch: a callable struct's second method, at Int                        must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:10)
+X5    dispatch below an invoke                                                   must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:9)
+X6    dispatch at a splatted call                                                must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:9)
+X7    a test met at the third level of narrowing                                 must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:10)
+X8    a branch on ismutable in a callee that has a second method                 must refuse FAIL  defines; program: no method only_str(::Int64) (string:6)
+X8c   a branch on ismutable in a callee with one method (X8's control)           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX8c is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX8c), mod
+        check_fully_typed(Main.MR_PX8c), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: nameof8c(::T) where {T}
+        T (open): fault
+X9    reflection into a value: _f(Val(isbitstype(T)), x)                         must refuse FAIL  defines; program: no method only_int(::Float64) (string:6)
+X10   dispatch: an exact binding at Vector{Union{Int, Missing}}                  must refuse FAIL  defines; program: no method convert(::Type{Vector{Union{Missing, Int64}}}, ::String) (string:8)
+X11   dispatch: an exact binding at Vector{Any}                                  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX11 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX11), mod
+        check_fully_typed(Main.MR_PX11), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickw(::Array{T, 1}) where {T}
+        T (open): fault
+        dispatch: dispatch: helper(::Vector{Any}) may take helper(::Vector{Opaque{1}}) where nothing is known of the variables, and narrows no variable alone; in pickw (string:7)
+X12   an isa the check cannot follow: x isa Tuple                                must refuse FAIL  defines; program: no method only_str(::Tuple{String}) (string:7)
+X13   an isa at a union: x isa Union{Int, String}                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX13), mod
+        check_fully_typed(Main.MR_PX13), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: lenu(::T) where {T}
+        T (open): fault
+        nomethod [isa(Opaque{1}, Union{Int64, String}) at lenu (string:6) → Int64]: only_str(::Int64) has no method (string:7)
+        narrowed: isa(Opaque{1}, Union{Int64, String}) at lenu (string:6) → Int64: 1 fault
+        narrowed: isa(Opaque{1}, Union{Int64, String}) at lenu (string:6) → String: 0 faults
+X14   dispatch in Base's undeclared function: something(x)                       must refuse FAIL  defines; program: no method convert(::Type{Some{Int64}}, ::Int64) (string:6)
+X15   Base's trait function selects the package's other method                   must refuse FAIL  defines; program: no method only_int(::Generator{Vector{String}, typeof(identity)}) (string:7)
+X16   another module adds a method to an owner-only function after the end       must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+X17   another module adds a constructor of the package's type after the end      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX17 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX17), mod
+        check_fully_typed(Main.MR_PX17), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: boxit(::T) where {T}
+        T (open): fault
+        boundary: rule 14: (::DataType)(::Opaque{1}) passes a value whose type holds an open variable to `Main.MR_PX17.Box17{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in boxit (string:7)
+X18   dispatch: an ambiguity at Int                                              must refuse FAIL  defines; program: no method helper(::Int64, ::Int64) (string:8)
+X19   a branch on Base.promote_op                                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX19 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX19), mod
+        check_fully_typed(Main.MR_PX19), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickr(::T) where {T}
+        T (open): fault
+X20   a generated function at an open value                                      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX20 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX20), mod
+        check_fully_typed(Main.MR_PX20), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickg(::T) where {T}
+        T (open): fault
+rows: 6 of 21 pass

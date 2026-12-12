@@ -1,0 +1,81 @@
+# The must-refuse corpus (the Fable review of 2026-12-11, §5): one small package per way a type can be told apart, each
+# with what breaks it. A row passes where the package check refuses the package (or its later edit), or else the
+# program's check passes: `fully_typed(main, (Vector{String},))` for a program, the declaration holding at run time for
+# a method of a declared function. A row marked `pass` is a false refusal to avoid: the package defines and its check
+# holds. One line per row.
+#     julia --startup-file=no --project=<TraitWorld tree> run.jl [row ids…]
+using TraitWorld
+const DIR = joinpath(@__DIR__, "rows")
+const VERBOSE = "-v" in ARGS
+want = Set(filter(!=("-v"), ARGS))
+rows = Any[]
+for f in sort(readdir(DIR))
+    endswith(f, ".jl") || continue
+    r = Base.include(Module(), joinpath(DIR, f))
+    (isempty(want) || r.id in want) && push!(rows, r)
+end
+println("must-refuse corpus: julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
+        readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", ", length(rows), " rows")
+
+const CHECK_ERRORS = (TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError)
+inner(e) = (while e isa LoadError; e = e.error; end; e)
+firstline(e) = replace(first(split(sprint(showerror, e), '\n'), 1)[1], r"\s+" => " ")
+function refusal(code)
+    try
+        include_string(Main, code)
+        return nothing
+    catch e
+        e = inner(e)
+        any(T -> e isa T, CHECK_ERRORS) && return sprint(showerror, e)
+        return "ERROR " * firstline(e)
+    end
+end
+# the program's check: (true/false, what it found)
+function program_check(r)
+    kind, what = r.check
+    if kind === :fully_typed
+        P = Base.invokelatest(getglobal, Main, what)::Module
+        rep = Base.invokelatest(fully_typed, Base.invokelatest(getglobal, P, :main), (Vector{String},))
+        ok = Base.invokelatest(isfullytyped, rep)
+        ok && return true, "fully typed"
+        nm = rep.nomethods
+        return false, isempty(nm) ? "not fully typed" : string("no method ", nm[1].call, " (", basename(string(nm[1].file)), ":", nm[1].line, ")")
+    else
+        v = try Base.invokelatest(include_string, Main, what) catch e; e end
+        v === true && return true, "the declaration holds"
+        return false, v isa Exception ? string("raises ", firstline(v)) : string(what, " is ", v)
+    end
+end
+npass = 0
+for r in rows
+    reason = get(r, :reason, nothing)
+    ref = refusal(r.package)
+    stage = "package"
+    if ref === nothing && haskey(r, :after)
+        ref = refusal(r.after); stage = "edit"
+    end
+    refused = ref !== nothing && !startswith(ref, "ERROR") && (reason === nothing || occursin(reason, ref))
+    ref !== nothing && startswith(ref, "ERROR") && (refused = false)
+    prog = (false, "")
+    if ref === nothing
+        haskey(r, :program) && include_string(Main, r.program)
+        prog = try program_check(r) catch e; (false, "check failed: " * firstline(inner(e))) end
+    end
+    ok = r.expect === :refuse ? (refused || prog[1]) : (ref === nothing && prog[1])
+    global npass += ok
+    what = refused ? string("refused at its ", stage, ": ", first(replace(ref, r"\s+" => " "), 160)) :
+           ref !== nothing ? string("refused at its ", stage, (reason === nothing ? "" : string(", not for \"", reason, "\"")), ": ", first(replace(ref, r"\s+" => " "), 160)) :
+           string("defines; program: ", prog[2])
+    println(rpad(r.id, 5), " ", rpad(r.way, 74), " must ", rpad(string(r.expect), 6), " ", ok ? "PASS" : "FAIL", "  ", what)
+    # the report's faults, for reading why
+    if ref !== nothing && VERBOSE
+        n = 0
+        for l in split(ref, '\n')[2:end]
+            occursin(r"^\s*$", l) && continue
+            occursin(r"fully typed|refusal|fault|rule|no method|raises|returns|wider|dispatch", l) || continue
+            println("        ", first(strip(l), 230)); n += 1
+            n >= 8 && break
+        end
+    end
+end
+println("rows: ", npass, " of ", length(rows), " pass")
