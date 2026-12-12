@@ -1,4 +1,4 @@
-# E-578 (W-192 FT-S2; GT-39): a package's precompile with and without the package check, as E-577's X-5 (../ft4/x5.jl)
+# E-579 (W-192 FT-S2; GT-39; as E-578): a package's precompile with and without the package check, as E-577's X-5 (../ft4/x5.jl)
 # without its session and profile parts. Each precompile a process of its own; two runs each, alternating; a warm-up
 # first, so that the dependencies' images exist and only the package itself is compiled in a timed run.
 #     julia --project=<env> gt39.jl <package> <module> <label>
@@ -6,7 +6,7 @@ pkg, modname, label = ARGS[1], ARGS[2], ARGS[3]
 J = joinpath(Sys.BINDIR, "julia")
 proj = Base.active_project()
 lib = dirname(dirname(Base.locate_package(Base.identify_package("TraitWorld"))))
-println("E-578 ", label, ": julia ", Base.GIT_VERSION_INFO.commit_short, "; TraitWorld ", readchomp(`git -C $lib rev-parse --short HEAD`),
+println("E-579 ", label, ": julia ", Base.GIT_VERSION_INFO.commit_short, "; TraitWorld ", readchomp(`git -C $lib rev-parse --short HEAD`),
         " (", lib, "); node ", gethostname(), "; load ", strip(read("/proc/loadavg", String)), "; threads ", Threads.nthreads())
 run(pipeline(`$J --startup-file=no --project=$proj -e "using $pkg"`; stdout = devnull, stderr = devnull))
 function precompile_once(check::Bool)

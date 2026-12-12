@@ -266,6 +266,7 @@ gates in its header comment.
   entry's variable (`x isa Number` in a plain package) is a residual kept in the image; a package declaring `QN <: Number`
   is reported by its precompile (rule 19); a package declaring a type under no tested type is not
 - `n98_member_check_tasks.jl` — compiler §10.4 (a check in progress is the task's; TraitWorld): four tasks on four threads
+- `n99_closed_build_names_members.jl` — compiler §7.6 (W-192 FT-S2; the Fable review of 2026-12-11, §4): a plain trimmed build names each member by use whose result it cannot show within an operation's declared result: a stream whose `write` is `Any` is asserted and named ("Trim verify asserted …"), one whose `write` returns a `UInt` is named as disjoint and not asserted (`../fts2/prog/`)
   reach the first use of the same 40 members together; each gets every answer, none reads another's check as a
   recursion. Fails on TraitWorld 2b4243b (3 of 4 tasks raise "reaches … again")
 - `n97_rule10_check_signature.jl` — traits §6.8 (rule 10; the review of FT-6c's choices, item 2): a method judged at the

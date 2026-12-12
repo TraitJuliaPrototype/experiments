@@ -114,3 +114,10 @@ package.
 |---|---|---|
 | julia `next` 8bc956f80f, TraitWorld `unified` 3d2513c (the heads before the merge) | **5 of 39 pass** (R1, R2, V2 refused; P1, P2 hold); X14 counted apart | `logs/run-heads-r3.log` |
 | julia `fts1` f961bb34bd, TraitWorld `fts1` d0428e1 (FT-S1 after the review; merged) | **38 of 39 pass, X14 the expected failure of T-193**, each refusal for its row's reason (`-v`): X1 to X10, X12, X15, X18, X21 faults of default deny (a callee's type, a splat, a test past two levels, no reading at the bound, a reflected value passed on, an exact binding, an `isa` it cannot narrow to, a folded value at a call, an ambiguous method); X16, X17 report the pirate; V3 `:vacuous` | `logs/run-fts1-r10.log` (`-v`) |
+
+#### 2026-12-12: rows F6A to F7B (W-192 FT-S2: finding 6, finding 7)
+
+| Build | Result | Log |
+|---|---|---|
+| julia `next` f961bb34bd, TraitWorld `unified` d0428e1 (the current heads) | rows F6A to F7B: **1 of 4** (F7B; F6A and F6B refused, "unresolved call: `_declared_result`"; F7A refused, `Num` at `Equatable`'s `Bool`) | `logs/run-heads-r4.log` |
+| julia `fts2` 0aaa0e079c, TraitWorld `fts2` b4c2f37 (FT-S2) | **42 of 43, X14 T-193's expected failure** | `../fts2/logs/check-c7.log` |

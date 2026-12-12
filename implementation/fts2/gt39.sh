@@ -1,5 +1,5 @@
 #!/bin/bash
-# E-578 (W-192 FT-S2; GT-39): the package check's precompile cost, TableCore and ODECore, in two settings:
+# E-579 (W-192 FT-S2; GT-39; as E-578): the package check's precompile cost, TableCore and ODECore, in two settings:
 #   heads: julia-next + TraitWorld (the current heads, a regression control); fts2: wt/fts2-julia + wt/fts2-tw.
 #     tools-local/onnode.sh -c 4 -t 1:00:00 -- bash experiments/implementation/fts2/gt39.sh <tag> [heads|fts2 …]
 # Each setting has its own depot over the workspace's (wt/fts2-depot-<setting>) and its own environments (env-<label>-<setting>,

@@ -1,0 +1,77 @@
+# 2026-12-12T15:36:54+01:00 csp14c03 load 58.04 60.20 59.54 | julia 0aaa0e079c TraitWorld b4c2f37
+=== V: finding 6, a declared function at an unbounded variable
+  OwnV: defines
+  V1: defines
+  V2: defines
+  V3h: defines
+  V3r: defines
+  V4: defines
+  V5: defines
+  V6: defines
+  V7: defines
+  V8: defines
+=== EQ: Equatable's members and its box
+  Bool                        true
+  Int8                        true
+  Int64                       true
+  UInt128                     true
+  BigInt                      true
+  Float16                     true
+  Float64                     true
+  BigFloat                    true
+  Rational{Int64}             true
+  Rational{BigInt}            true
+  ComplexF64                  true
+  Complex{Bool}               true
+  Complex{Rational{Int64}}    true
+  Char                        true
+  String                      true
+  SubString{String}           true
+  Symbol                      true
+  Nothing                     true
+  Number                      false
+  Real                        false
+  Integer                     false
+  AbstractString              false
+  AbstractChar                false
+  Missing                     false
+  Vector{Int64}               false
+  Irrational{:π}              false
+  Dynamic{Base.Equatable}     true
+  box == box: true false; 1 == box: true; box == 1: true; box == missing: missing
+  V5's check signature: Tuple{typeof(Main.MV5.counteq), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}} String[]
+=== NUM: finding 7, a `Num <: Real` whose == returns an expression
+  Sym: defines
+  Num <: Equatable: false; Num <: BoolLike: true
+  SymBad: PackageCheckError: PackageCheckError: the module Main.SymBad is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+      check_fully_typed(Main.SymBad), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+      rule 10: ==(::Num, ::Num) (string:6): `==(a::Main.SymBad.Num, b::Main.SymBad.Num)` at string:6 (Main.SymBad) returns Main.SymBad.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:132). R
+      exempt from rule 5, checked at their callers: Num(::Any) at string:5
+  MoneyEq: defines
+  Money <: Equatable: true
+=== PROG: a generic package that compares, hashes and prints, used at Int, at String and at Any
+  GenP: defines
+    program ProgI: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+
+    program ProgS: fully typed true, refusals 0, no method refused 0, reported 0, elsewhere 0
+
+    program ProgA: fully typed false, refusals 4, no method refused 0, reported 0, elsewhere 0
+      refusal unresolved call from statement isequal( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any
+      refusal unresolved call from statement _show_default_typed( io::IOBuffer, x::Any )::Nothing
+      refusal unresolved call from statement hash( :(φ (%35 => %30, %74 => %68))::Any, :(φ (%35 => 0x0000000000000000, %74 => %39))::Any )::Any
+      refusal unresolved call from statement convert( UInt::Type{UInt64}, :(φ (%73 => %39, %35 => 0x0000000000000000))::Any )::Any
+      site describe(::Vector{Any}) at string:3
+      site digest(::Vector{Any}) at string:3
+not fully typed: main(::Vector{String})
+  2 calls are left to run time, which a closed build refuses:
+  string:3  describe(::Vector{Any})
+      the program puts `Any` for `T` of `describe(v::Vector{T}) where T` (Main.GenP), no declared type (rule 6): the program answers for the calls at it (rule 18)
+      ← unresolved call: isequal( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any at string:20
+      (pass the package's function values of a declared type (rule 6): a concrete type, a trait, or a union of a few)
+  string:3  digest(::Vector{Any})
+      the program puts `Any` for `T` of `digest(v::Vector{T}) where T` (Main.GenP), no declared type (rule 6): the program answers for the calls at it (rule 18)
+      ← unresolved call: hash( :(φ (%35 => %30, %74 => %68))::Any, :(φ (%35 => 0x0000000000000000, %74 => %39))::Any )::Any at string:15
+      (pass the package's function values of a declared type (rule 6): a concrete type, a trait, or a union of a few)
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  string:17  convert(::Type{UInt64}, ::Any)
+exit 0
