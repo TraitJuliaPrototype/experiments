@@ -1,5 +1,6 @@
 # project: TraitWorld
 # Gate (W-192 FT-T1; traits §10.1, §10.4, §10.5, §10.6): the surface's first tier.
+# - Base declares no method of `convert` at a kept form, so a conversion at a value known by a set stays static (T-198);
 # - Base declares `convert`'s identity, `convert(::Type{T}, x::T)::T`, and `IteratorSize`, `IteratorEltype`, `IndexStyle`
 #   at a type with their small unions; `ConvertsTo{T}` is Base's open set, its target an input, its operation `convert`;
 # - `TraitBase` holds them, `Reiterable` and `iterstate`, and the values of the trait functions;
@@ -23,7 +24,19 @@ decls(f) = [e[1] => e[2] for e in TW._entries(f)]
 @test any(p -> p[2] == Union{IndexLinear, IndexCartesian}, decls(IndexStyle))
 @test ccall(:jl_is_open_set, Cint, (Any,), Base.ConvertsTo) != 0
 @test Int8 <: ConvertsTo{Int} && Int8 <: ConvertsTo{Float64} && !(Int <: ConvertsTo{Float64})
-@test Dynamic{ConvertsTo{Int}}(Int8(3)) isa ConvertsTo{Int} && convert(Int, Dynamic{ConvertsTo{Int}}(Int8(3))) === 3
+# (`ConvertsTo{T}` has no kept forms, T-198: Base has no method of `convert` at a kept form, so a conversion at a value
+# known by any set is the identity's method, compiled statically, as ODECore's interpolant field is; the finding of FT-T1)
+@trait Shp103 begin
+    ar103(s::Shp103)::Float64
+end
+struct Cir103; r::Float64; end
+@implement Shp103 Cir103 begin
+    ar103(c) = c.r
+end
+cv103(x::Shp103) = convert(Union{Nothing, Shp103}, x)
+code103 = code_typed(cv103, (Shp103,))[1].first.code
+@test !any(st -> Meta.isexpr(st, :call) && st.args[1] == GlobalRef(Main, :convert), code103)
+@test !any(m -> m.module === Base && occursin("Dynamic", string(m.sig)), methods(convert))
 
 # 2. the surface's names
 ex = IdSet{Any}(getglobal(TB, n) for n in names(TB) if isdefined(TB, n))
