@@ -12,7 +12,7 @@ the check's own inference (GT-39, proposal (a)); the must-refuse corpus as a too
 |---|---|---|---|---|
 | julia | `wt/fts1-julia` | `fts1` | f961bb34bd | `next` 8bc956f80f |
 | TraitWorld | `wt/fts1-tw` | `fts1` | dce931b | `unified` 3d2513c |
-| experiments (the gates) | `wt/fts1-root/experiments` | `fts1` | (this stage's gate edits) | `main` |
+| experiments (the gates) | `wt/fts1-root/experiments` | `fts1` | 312b90b (gate n97) | `main` 61aef6b |
 
 `wt/fts1-root` is a root of its own for `run_all.sh` (`TW_ROOT`): its `experiments` is the worktree above, every other
 entry a symbolic link into the workspace, the experiments repository's untracked manifests copied in.
