@@ -24,8 +24,10 @@ tools-local/onnode.sh -c 4 -t 0:30:00 -- bash -c 'ulimit -c 0; <julia tree>/juli
 One line per row: its id, the way, what it must do, `PASS` or `FAIL`, and what happened. `-v` prints the refusal's
 faults. The last line: `rows: n of m pass`. Each row is a file in `rows/`, a named tuple: `id`, `way`, `finding` (the
 review's finding or probe), `expect` (`:refuse` or `:pass`), `package` (source evaluated in `Main`), optionally `after`
-(an edit evaluated after the package's end), `program`, `reason`, and `check` (`(:fully_typed, :Program)` or
-`(:holds, "expression")`).
+(an edit evaluated after the package's end), `program`, `reason`, `check` (`(:fully_typed, :Program)`,
+`(:holds, "expression")` or `(:verdict, :Function)`, rule 10's verdict at the module's end), and `deviation` (the
+Deviations row whose expected failure the row is: it counts apart, `XFAIL`). `expect = :report` asks for a warning that
+names `report` (a pirate's method reported to it, the package not refused).
 
 ## The rows
 
@@ -50,6 +52,7 @@ review's finding or probe), `expect` (`:refuse` or `:pass`), `package` (source e
 | B2 | an abstract bound: a fresh subtype takes only the helper's generic method | refuse | findings 4, 5, probe B2 |
 | V1 | rule 10: `Union{}` at the stand-in, a builtin that raises there | refuse | findings 4, 2 |
 | V2 | rule 10: `Union{}` at the stand-in, a function with no method there | refuse | finding 4 |
+| V3 | rule 10 in a plain module: `Union{}` where the reading has a fault is `:vacuous`, not within | verdict | the review of FT-S1, P4 |
 | P1 | no false refusal: a raise on purpose beside a narrowed branch | pass | finding 4 |
 | P2 | no false refusal: a helper's second method that agrees | pass | finding 1 |
 | X1 | dispatch: a keyword call's second method (`Core.kwcall` is no function of the package) | refuse | the review of FT-S1 |
@@ -63,10 +66,10 @@ review's finding or probe), `expect` (`:refuse` or `:pass`), `package` (source e
 | X9 | reflection into a value, dispatched on: `_f(Val(isbitstype(T)), x)` | refuse | the review of FT-S1 |
 | X10 | dispatch: an exact binding at `Vector{Union{Int, Missing}}`, a declared type (choice 3) | refuse | the review of FT-S1 |
 | X12 | an `isa` the check cannot follow, `x isa Tuple`, only listed (choice 4) | refuse | the review of FT-S1 |
-| X14 | dispatch in Base's undeclared function, `something(x)` (choice 1, rule 14's residual) | refuse | the review of FT-S1 |
+| X14 | dispatch in Base's undeclared function, `something(x)` (choice 1, rule 14's residual) | refuse; T-193's expected failure | the review of FT-S1 |
 | X15 | Base's trait function (`IteratorSize`) selects the package's other method (choice 1) | refuse | the review of FT-S1 |
-| X16 | a pirate (a plain module) adds a method to an owner-only function after the end | refuse | the review of FT-S1 |
-| X17 | a pirate (a plain module) adds a constructor of the package's internal type after the end | refuse | the review of FT-S1 |
+| X16 | a pirate (a plain module) adds a method to an owner-only function after the end | report the pirate | the review of FT-S1 |
+| X17 | a pirate (a plain module) adds a constructor of the package's internal type after the end | report the pirate | the review of FT-S1 |
 | X18 | dispatch: two methods ambiguous at the instance (`_methods_by_ftype` drops the ambiguous one) | refuse | the review of FT-S1 |
 | X21 | dispatch: a method that asks three variables (three levels of narrowing) | refuse | the review of FT-S1 |
 
@@ -76,7 +79,7 @@ extension, instances at composed types (finding 8).
 
 ## Results
 
-The rows are the expected-failure checks of the Deviations rows they name (traits T-180, T-187, T-189 to T-192).
+A row marked with a Deviations row (traits T-193) is that row's expected-failure check.
 
 ### 2026-12-12
 
@@ -101,3 +104,10 @@ package.
 |---|---|---|
 | julia `next` 8bc956f80f, TraitWorld `unified` 3d2513c (the current heads) | 0 of 17 | `../fts1-review/logs/rows-heads-r3.log` |
 | julia `fts1` f961bb34bd, TraitWorld `fts1` dce931b (FT-S1) | **0 of 17** | `../fts1-review/logs/rows-fts1-r3.log` |
+
+#### 2026-12-12: all 39 rows, after the review's changes (default deny)
+
+| Build | Result | Log |
+|---|---|---|
+| julia `next` 8bc956f80f, TraitWorld `unified` 3d2513c (the heads before the merge) | **5 of 39 pass** (R1, R2, V2 refused; P1, P2 hold); X14 counted apart | `logs/run-heads-r3.log` |
+| julia `fts1` f961bb34bd, TraitWorld `fts1` d0428e1 (FT-S1 after the review; merged) | **38 of 39 pass, X14 the expected failure of T-193**, each refusal for its row's reason (`-v`): X1 to X10, X12, X15, X18, X21 faults of default deny (a callee's type, a splat, a test past two levels, no reading at the bound, a reflected value passed on, an exact binding, an `isa` it cannot narrow to, a folded value at a call, an ambiguous method); X16, X17 report the pirate; V3 `:vacuous` | `logs/run-fts1-r10.log` (`-v`) |
