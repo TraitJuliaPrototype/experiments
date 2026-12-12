@@ -6,9 +6,10 @@ unbounded `where` variable may call), finding 7 and action 4 (`Equatable`'s chec
 (a closed build names every member by use whose result it cannot show within an operation's declaration), and the
 positive gates. By one Opus agent; no further agent.
 
-**Status: built on the stage's branches, pushed, not merged.** An Opus agent reviews before the merge. Nothing in the
-references, the decision log or the Deviations tables is changed yet: the rule text each item asks is listed below, for
-the merge.
+**Status: merged** after [the Opus review of FT-S2](../../../writeup/reviews/2026-12-12-fts2.md) (merge after changes)
+and the main session's decisions on it, applied (§ "After the review" below): julia `next` 60bfafe97e, TraitWorld
+`unified` 3e28b1c, the experiments branch `fts2` into `main`. The rule text is in the references; the sections below
+the review's describe the stage as first built and reviewed.
 
 | Repository | Branch | Head | Worktree |
 |---|---|---|---|
@@ -17,6 +18,47 @@ the merge.
 | experiments | `fts2` (base `main` 5d3a161) | this commit | `wt/fts2-root/experiments` (a root of its own for `run_all.sh`) |
 | writeup | `fts2-writeup` | 1134824 (E-579 registered) | `wt/fts2-writeup` |
 | TraitDifferentialEquations | `fts2`, unchanged but for its manifest (the library at `wt/fts2-tw`, not committed) | 21a5aa5 | `wt/fts2-tde` |
+
+## After the review
+
+[The review](../../../writeup/reviews/2026-12-12-fts2.md) found item 1 admitted too widely (U1, U2), the box's equality
+family opened one function at a time (U3), and a plain pirate of `==` reported nowhere (U4). The main session decided
+(2026-12-12); each is built on the stage's branches:
+
+| Decision | Built | Where | Rows, gates |
+|---|---|---|---|
+| U1, choice 2 rejected: **a branch needs a `Bool`** | a branch (`if`, `while`, `&&`, `\|\|`, `?:`) whose condition is typed by a set with a member that is no `Bool` is a fault in the module's own code: "a branch needs a `Bool`: … Bound the variable by `Base.Equatable`, or compare with `isequal`" | `TraitWorld/src/standin.jl`, `_bool_condition!` | Y1, Y2 refused; n82 (`F6N`) |
+| U2: **a declared call at an open value needs a method at the stand-in** | where no method takes the call at the stand-in, a fault ("has no method at the open value: its declaration types the result, no method covers the variable") | `_walk_one_call!` | Y3, Y4 refused; n82; n86 lists Base's partial declarations: `isless`, `ndims`, `sprint`, and `show`'s `MIME` form |
+| U3: **`Equatable`'s box forwards `isequal` and `hash`** with `==` | `isequal` at either argument and at both, `hash` of one and of two arguments, each asserting its declared result | `base/declared.jl` | Y5; gate n100 (new): every set whose kept forms forward one of the three forwards all, for sample members |
+| Choice 6: **one declaration** | `Equatable`'s operation for the compiler is read from `==`'s declared signature that names the set, the entries the library's membership check reads | `base/declared.jl` | n86 |
+| Choice 8: **counted as warnings** | the summary line counts the asserted members as warnings and names them: "Trim verify finished with 0 errors, 2 warnings (2 asserted results)." | `Compiler/src/verifytrim.jl` | n99 |
+| Choice 10: **n99 links and runs** | `wide.jl` on its asserted branch exits 0; `wide2.jl` raises the assertion's `TypeError`, where the session returns `n = 1 :: UInt64` | gate n99 | n99 |
+| U4: **a pirate's result judged** | a plain module's method that only the owner may define is judged against the declaration too, and a disjoint one reported where its author sees it; the build's refusal at a call it resolves by concrete types is not built: compiler C-184 | `TraitWorld/src/declared.jl`, `_declared_cheap` | Y6, C-184's expected failure |
+| Proposals 1 to 3 | not built; open issues §3 | | |
+
+**GT-41, U1's cost to the ports** (E-580; `gt39.sh r3 fts2`, the check of `TableCore` and `ODECore` in warn mode, julia
+`fts2` 5df30f4820, TraitWorld `fts2` 3e28b1c, csp14c01, load 105 of 128): **0 entries newly refused** in either core.
+`TableCore` 3 of 21 and `ODECore` 55 of 128 not fully typed, the same entries as on the current heads; no fault "a branch
+needs a `Bool`" or "has no method at the open value" in either report (`logs/gt39-*-fts2-r3.txt`). The cores do not
+branch on `==` at an unbounded variable: their comparisons are at concrete or bounded types. The forks' and the other
+demonstrators' modules are in no fully typed mode, so the count waits for FT-7.
+
+**What the review's changes broke:** gate n82's `counteq` (a branch on `==` at an unbounded variable) is refused, as
+decided: moved to a module of its own that the gate expects refused; gate n86's partial declarations include `show`'s
+`MIME` form, which the review's list did not name; the first forwarders of `isequal` and `hash` read `Any` in plain
+inference (n86) and missed `hash` of one argument (n100): each forwarder asserts its declared result, and `hash` of one
+argument is forwarded.
+
+**Results after the review** (compute nodes, QoS standby; julia `fts2` 60bfafe97e (build b7, 2 more builds: b6
+5df30f4820), TraitWorld `fts2` 3e28b1c):
+
+| Run | What | Result | Log |
+|---|---|---|---|
+| r1, r2 | the corpus; n82 to n89, n97, n99, n100 | 48 of 50 (X14, Y6 expected); n82 (`counteq`), n86 (the forwarders, then `show`) and n100 (`hash` of one argument) failed, then pass | `logs/check-r1.log`, `-r2.log` |
+| r3 | the corpus (50 rows); the library's 26 files | **48 of 50, X14 and Y6 the expected failures of T-193 and C-184; 26 of 26** | `logs/check-r3.log` |
+| all4 | every gate | **136 of 136, stage gates 9 of 9** | `logs/gates-all4.log` |
+| s4 | the ODE port's suite; the forks' session check; the four programs trimmed | **pass; pass; 0 errors each, each output (and PNG) the session's, no member asserted**; 4.6, 7.2, 6.8, 6.5 MB | `logs/suites-s4.log` |
+| m1, m2 | `julia-next` rebuilt at the merged head; the smoke check on the merged heads (`m-build.sh`) | m1: the build stopped, `julia-next/base/JuliaSyntax` (a link to its `deps/scratch`) missing; restored, m2: **built (514 s); the corpus 48 of 50, X14 and Y6 expected; n82, n86, n99, n100, n36 pass; 26 of 26** | `logs/build-m-m1.out`, `logs/merged-m2.log`, `logs/build-m-m2.out` |
 
 ## What each rule now does
 
@@ -237,5 +279,6 @@ the root as `wt/fts2-root`, which links every directory of the workspace (and `w
 | `gates.sh <label> [pattern…]` | every gate (no pattern) with the stage's gates (`TW_ROOT=wt/fts2-root`) |
 | `suites.sh <label> [tde forks mbuilds]`, `m-builds.sh` | the ODE port's suite (`wt/fts2-tde`), the forks' session check (`env-forks`), the four programs trimmed (`env-demo`) |
 | `gt39.sh <tag> [heads\|fts2…]`, `gt39.jl` | E-579: the package check's precompile cost, `TableCore` and `ODECore`, against the current heads |
+| `m-build.sh <label>` | build `julia-next` at the merged head, then the smoke check on the merged heads |
 | `diag_eq.jl`, `diag_eq2.jl` | the diagnoses: `==` at `Equatable`'s box in a package check; the closed check's IR of the kept forms' `==` with each statement's flags |
 | `prog/wide.jl`, `prog/odd.jl` | gate n99's programs |

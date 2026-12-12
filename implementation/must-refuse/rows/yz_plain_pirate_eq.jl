@@ -3,7 +3,7 @@
 # fully typed package bounded by `Equatable` at `Union{Int, String}` raises `TypeError` in its own code. Rule 18: the
 # method is reported where it is defined, and the build refuses it where its result is disjoint. The row holds where the
 # program's check refuses it, or else the program returns. (Last in the corpus: the pirate stays in the process.)
-(id = "Y6", way = "a plain pirate's == on two Equatable members breaks a bounded package", finding = "FT-S2 review, rule 10 on a pirate", expect = :refuse,
+(id = "Y6", way = "a plain pirate's == on two Equatable members breaks a bounded package", finding = "FT-S2 review, rule 10 on a pirate", expect = :refuse, deviation = "C-184",
  package = raw"""
 module MR_PY6
 using TraitWorld

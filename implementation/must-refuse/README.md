@@ -82,7 +82,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | Y4 | a package's declared signature no method covers (`@declare tagp(x)::String` beside `tagp(::Int)`), at `String` | refuse | the review of FT-S2 (U2) |
 | Y5 | no false answer: `Equatable`'s box hashes and `isequal`s as its object | pass | the review of FT-S2 (U3) |
 | YK | no false refusal: declared calls at two variables, through closures, a result naming the variable, at `Equatable`'s box | pass | the review of FT-S2 |
-| Y6 | a plain pirate's `==(::Int, ::String) = missing` breaks a package bounded by `Equatable` (file `yz_…`, last: the pirate stays in the process) | refuse | the review of FT-S2 (U4) |
+| Y6 | a plain pirate's `==(::Int, ::String) = missing` breaks a package bounded by `Equatable` (file `yz_…`, last: the pirate stays in the process) | refuse; compiler C-184's expected failure (the pirate is reported where it is defined; the build reads no declaration at a call it resolves by concrete types) | the review of FT-S2 (U4) |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).
@@ -128,3 +128,4 @@ package.
 |---|---|---|
 | julia `next` f961bb34bd, TraitWorld `unified` d0428e1 (the current heads) | rows F6A to F7B: **1 of 4** (F7B; F6A and F6B refused, "unresolved call: `_declared_result`"; F7A refused, `Num` at `Equatable`'s `Bool`) | `logs/run-heads-r4.log` |
 | julia `fts2` 0aaa0e079c, TraitWorld `fts2` b4c2f37 (FT-S2) | **42 of 43, X14 T-193's expected failure** | `../fts2/logs/check-c7.log` |
+| julia `fts2` 60bfafe97e, TraitWorld `fts2` 3e28b1c (FT-S2 after its review: a branch needs a `Bool`, a declared call needs a method at the stand-in, the equality family at `Equatable`'s box) | **48 of 50**, X14 and Y6 the expected failures of traits T-193 and compiler C-184; Y1 to Y4 refused for their reasons ("a branch needs a `Bool`", "has no method at the open value"), Y5 and YK pass | `../fts2/logs/check-r3.log` (`-v`: `check-r1.log`) |

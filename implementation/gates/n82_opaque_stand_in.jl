@@ -9,9 +9,10 @@
 # - a test by methods and a generated function at an open value are faults;
 # - a declared function's call at a stand-in has its declared result in fully typed code (compiler §7.1, C-173);
 # - and the package check accepts it (traits §14.3; the Fable review of 2026-12-11, finding 6): generic methods that
-#   compare (`==` at a variable bounded by `Base.Equatable`, at its box; `==` and `isequal` at an unbounded one), hash,
+#   compare (`==` at a variable bounded by `Base.Equatable`, at its box; `isequal` at an unbounded one), hash,
 #   print and `repr` a value of their variable, and that call another package's declared function, the module's own,
-#   and one whose declared result names the variable, pass in `@enforce_fully_typed`.
+#   and one whose declared result names the variable, pass in `@enforce_fully_typed`; a branch on `==` at an unbounded
+#   variable (a `BoolLike`) and a declared call no method covers (`isless`) are faults (the review of FT-S2, U1, U2).
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n82_opaque_stand_in.jl
 using Test, TraitWorld
@@ -167,15 +168,8 @@ module F6
 using TraitWorld
 import ..OwnF6
 @enforce_fully_typed @trait_module
-export countsame, counteq, countis, digest, describe, tagged, tagged2, renew!
+export countsame, countis, digest, describe, tagged, tagged2, renew!
 function countsame(v::Vector{T}, x::T)::Int where {T <: Base.Equatable}
-    n = 0
-    for y in v
-        y == x && (n += 1)
-    end
-    return n
-end
-function counteq(v::Vector{T}, x::T)::Int where {T}        # `==` at an unbounded variable: a `BoolLike`
     n = 0
     for y in v
         y == x && (n += 1)
@@ -215,4 +209,24 @@ cs6 = check_signature(only(methods(F6.countsame)))
 println("countsame's check signature: ", cs6.sig)
 @test cs6.sig == Tuple{typeof(F6.countsame), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}}
 @test F6.countsame([1, 2, 1], 1) == 2 && F6.countis(["a", "b"], "a") == 1 && F6.digest([1, 2]) isa UInt
+# a branch needs a `Bool` (the review of FT-S2, U1): `==` at an unbounded variable is a `BoolLike`, and a branch on it is
+# a fault; a declared call no method takes at the stand-in is one (U2)
+module F6N
+using TraitWorld
+@warn_not_fully_typed @trait_module
+export counteq, smaller
+function counteq(v::Vector{T}, x::T)::Int where {T}
+    n = 0
+    for y in v
+        y == x && (n += 1)
+    end
+    return n
+end
+smaller(x::T, y::T) where {T} = isless(y, x) ? y : x       # Base declares `isless`; no method covers a fresh type
+end
+rn = check_fully_typed(F6N; own = true)
+tn = sprint(show, MIME"text/plain"(), rn)
+println("F6N's package check: ", isfullytyped(rn) ? "fully typed" : "not fully typed")
+@test !isfullytyped(rn)
+@test occursin("a branch needs a `Bool`", tn) && occursin("isless", tn) && occursin("has no method at the open value", tn)
 println("n82_opaque_stand_in: OK")

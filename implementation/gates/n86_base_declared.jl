@@ -28,6 +28,7 @@ end
 # method of Julia's waits for a decision (the plan's §5.4).
 const LISTED = include(joinpath(@__DIR__, "n86_base_declared.list"))
 struct NumLike <: Real; x::Float64; end
+mutable struct Fresh end
 
 root_of(m::Method) = (r = Base.moduleroot(m.module); r === Core || r === Base.Compiler ? Base : r)
 julias(m::Method) = (r = root_of(m); r === Base || startswith(string(m.file), Sys.STDLIB) ||
@@ -57,6 +58,20 @@ end
     @test Core.Dynamic{Base.Equatable} <: Base.Equatable
     @test Core.Dynamic{Base.Equatable}(1) == Core.Dynamic{Base.Equatable}(1.0) && 1 == Core.Dynamic{Base.Equatable}(1) &&
           !(Core.Dynamic{Base.Equatable}("a") == 1)
+    # Base's declared signatures with an untyped argument that no method covers (the review of FT-S2, U2): a declared
+    # call at an unbounded variable needs a method at the stand-in, so these take no unbounded variable (traits §14.3)
+    partial = Symbol[]
+    for (f, ds) in declared, e in ds
+        u = Base.unwrap_unionall(e[1])
+        u isa DataType || continue
+        ps = Any[u.parameters[2:end]...]
+        any(p -> p === Any || (Base.isvarargtype(p) && Base.unwrapva(p) === Any), ps) || continue
+        any(p -> p isa TypeVar, ps) && continue
+        args = Any[p === Any || Base.isvarargtype(p) ? Fresh : p for p in ps]
+        hasmethod(f, Tuple{args...}) || (nameof(f) in partial || push!(partial, nameof(f)))
+    end
+    println("Base's partial declarations (no method at a fresh type): ", sort(partial))
+    @test sort(partial) == [:isless, :ndims, :show, :sprint]   # `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
