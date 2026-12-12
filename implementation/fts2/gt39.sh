@@ -9,12 +9,13 @@ source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_PKG_OFFLINE=true
 tag=$1; shift
 for st in ${@:-heads fts2}; do
-  case $st in heads) J=$R/julia-next/julia; LIB=$R/TraitWorld ;; fts2) J=$R/wt/fts2-julia/julia; LIB=$R/wt/fts2-tw ;; esac
+  W=$(cd "$R/../.." && pwd)     # the workspace itself: the manifests name real paths
+  case $st in heads) J=$W/julia-next/julia; LIB=$W/TraitWorld ;; fts2) J=$W/wt/fts2-julia/julia; LIB=$W/wt/fts2-tw ;; esac
   for l in tables:TraitTables:TableCore odecore:ODECore:ODECore; do
     IFS=: read lab pkg mod <<< "$l"
     E=$H/env-$lab-$st; mkdir -p $E
     cp $R/experiments/implementation/ft4/env-$lab/Project.toml $E/
-    sed "s|$R/wt/ft1-tw|$LIB|" $R/experiments/implementation/ft4/env-$lab/Manifest.toml > $E/Manifest.toml
+    sed "s|/[^\"]*/wt/ft1-tw|$LIB|" $R/experiments/implementation/ft4/env-$lab/Manifest.toml > $E/Manifest.toml
     JULIA_DEPOT_PATH=$R/wt/fts2-depot-$st:$R/.julia-depot: nice -n 10 $J --startup-file=no --project=$E $H/gt39.jl $pkg $mod $lab-$st \
       > $H/logs/gt39-$lab-$st-$tag.txt 2>&1
     echo "$lab $st exit $?: $(grep -c precompile $H/logs/gt39-$lab-$st-$tag.txt) runs"

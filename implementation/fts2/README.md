@@ -143,7 +143,22 @@ Compute nodes, QoS standby. Build times: b1 918 s, b2 525 s, b3 858 s, b4 870 s,
 
 ## Costs (E-579)
 
-COSTS
+E-579 (the registry's row on branch `fts2-writeup`): a package's precompile with and without the check, as E-578; both
+settings in one job on one compute node (csp14c02, load 84 to 87 of 128), two runs each, 4 cores. The control is the
+current heads (julia `next` f961bb34bd, TraitWorld `unified` d0428e1).
+
+| Setting | `TableCore` without / with | `ODECore` without / with | Entries not fully typed (warn mode) | Narrowed branches | Image with the check | Log |
+|---|---|---|---|---|---|---|
+| heads (control) | 3.7, 3.7 / 12.7, 12.3 s | 6.8, 6.9 / 93.1, 93.2 s | `TableCore` 3 of 21, `ODECore` 55 of 128 | 6, 152 | 2.30, 7.22 MB | `logs/gt39-*-heads-r2.txt` |
+| **fts2** | 3.6, 3.6 / **12.2, 11.8 s** | 6.6, 6.8 / **89.3, 92.7 s** | the same | 6, 152 | 2.30, 7.22 MB | `logs/gt39-*-fts2-r2.txt` |
+
+- **The stage costs nothing measurable:** the check's factor is ×3.3 (`TableCore`) and ×13.5 (`ODECore`) on the stage,
+  ×3.4 and ×13.6 on the control, within the runs' spread. Neither package calls a declared function at an unbounded
+  variable nor compares at `Equatable`, so the walk reads the same 8,942 readings.
+- **The ports' verdicts do not change:** the same entries are not fully typed, for the same faults.
+- A first run (r1) measured the library of `wt/ft1-tw` in both settings (`gt39.sh` replaced the library's path in the
+  manifests by a path under the stage's root, which matched nothing); its logs were dropped, and the script names the
+  workspace's real paths.
 
 ## The choices
 
