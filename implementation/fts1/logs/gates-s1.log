@@ -1,0 +1,65 @@
+# 2026-12-12T10:14:10+01:00 csp14c03 load 63.82 63.07 62.44 | f961bb34bd 5dfbd59 gates 61aef6b
+FAIL n97_rule10_check_signature.jl (exit 1)
+    ┌ Warning: `conv(::Type{T}, ::Main.H.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n97_rule10_check_signature.jl:41 (Main.H) returns Int64, outside T, the declared result of `conv(::Type{T}, ::Any)::T where {T}` (Main.D, n97_rule10_check_signature.jl:31). Return within T (traits §6.8)
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts1-tw/src/declared.jl:509
+    ┌ Warning: `wrapv(::Type{T}, ::Main.H.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n97_rule10_check_signature.jl:42 (Main.H) returns Vector{Any}, outside Vector{T}, the declared result of `wrapv(::Type{T}, ::Any)::Array{T, 1} where {T}` (Main.D, n97_rule10_check_signature.jl:32). Return within Vector{T} (traits §6.8)
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts1-tw/src/declared.jl:509
+    ┌ Warning: `pick(::Type{T}, ::Main.H.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n97_rule10_check_signature.jl:44 (Main.H) returns Int64 (where T is a subtype of Integer), outside T, the declared result of `pick(::Type{T}, ::Any)::T where {T}` (Main.D, n97_rule10_check_signature.jl:33). Return within T (traits §6.8)
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts1-tw/src/declared.jl:509
+    Test Failed at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n97_rule10_check_signature.jl:48
+      Expression: r.within >= 6 && isempty(r.faults)
+    ERROR: LoadError: There was an error during testing
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n97_rule10_check_signature.jl:48
+gates: 0 passed, 1 failed
+FAIL n83_package_check.jl (exit 1)
+      rule 7: swap!(::Array{T, 1}, ::Int64, ::Int64) where {T}
+          T (open): parametric
+          rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in swap! (n83_package_check.jl:72)
+          rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{1}}, ::Opaque{1}, ::Int64) in swap! (n83_package_check.jl:72)
+      rule 7: ncells(::Tab)
+          the open parameter T of Col at a place (place): parametric
+          the open parameter T of Col at a place (place): parametric
+          rests on: rests on Base's `length` at length(::Vector{Opaque{…}}) in clen (n83_package_check.jl:59)
+      exempt from rule 5, checked at their callers: Tab(::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n83_package_check.jl:76
+    edit: DeclarationError: `total_bad2(c::Main.Good.Col{T}) where T` at none:1 (Main.Good) only raises where its variables are opaque (its result is Union{}), by a call its package check finds no method for or that only raises there; where they are known it may return outside T, the declared result of `total
+    Test Failed at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n83_package_check.jl:101
+      Expression: e2 isa TW.PackageCheckError
+       Evaluated: DeclarationError("`total_bad2(c::Main.Good.Col{T}) where T` at none:1 (Main.Good) only raises where its variables are opaque (its result is Union{}), by a call its package check finds no method for or that only raises there; where they are known it may return outside T, the declared result of `total_bad2(::Main.Good.Col{T})::T where {T}` (Main.Good, none:1): not within. Fix the call, or write the method's result (`::T`) (traits §6.8)") isa PackageCheckError
+    ERROR: LoadError: There was an error during testing
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n83_package_check.jl:101
+gates: 0 passed, 1 failed
+PASS n84_package_composes.jl
+gates: 1 passed, 0 failed
+PASS n82_opaque_stand_in.jl
+gates: 1 passed, 0 failed
+PASS n85_check_leaves_nothing.jl
+gates: 1 passed, 0 failed
+PASS n81_declared_signature.jl
+gates: 1 passed, 0 failed
+PASS n86_base_declared.jl
+gates: 1 passed, 0 failed
+FAIL n36_library_deep.jl (exit 1)
+        [hook] _definition_checks: TraitWorld._definition_checks(::Method, ::Bool)
+        [hook] _definition_hook: TraitWorld._definition_hook(::Method, ::Bool)
+        [hook] _rule10_pend!: TraitWorld._rule10_pend!(::Method)
+    STATIC FAIL
+    ERROR: LoadError: AssertionError: every hook is in the deep class: outside TraitWorld._definition_hook(::Method, ::Bool)
+    Stacktrace:
+     [1] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n36_library_deep.jl:11
+     [2] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [3] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [4] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fts1-root/experiments/implementation/gates/n36_library_deep.jl:11
+gates: 0 passed, 1 failed
+PASS n79_no_method_fails.jl
+gates: 1 passed, 0 failed
+PASS n93_added_behaviour_checked.jl
+gates: 1 passed, 0 failed
+PASS n95_abstract_residual.jl
+gates: 1 passed, 0 failed
+PASS n96_tested_type_net.jl
+gates: 1 passed, 0 failed

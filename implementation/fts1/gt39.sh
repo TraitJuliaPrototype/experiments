@@ -1,0 +1,22 @@
+#!/bin/bash
+# E-578 (W-192 FT-S1; GT-39): the package check's precompile cost, TableCore and ODECore, in two settings:
+#   heads: julia-next + TraitWorld (the current heads, a regression control); fts1: wt/fts1-julia + wt/fts1-tw.
+#     tools-local/onnode.sh -c 4 -t 1:00:00 -- bash experiments/implementation/fts1/gt39.sh <tag> [heads|fts1 …]
+# Each setting has its own depot over the workspace's (wt/fts1-depot-<setting>) and its own environments (env-<label>-<setting>,
+# FT-4's with the library's path replaced). Logs: logs/gt39-<label>-<setting>-<tag>.txt
+H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd)
+source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
+export JULIA_PKG_OFFLINE=true
+tag=$1; shift
+for st in ${@:-heads fts1}; do
+  case $st in heads) J=$R/julia-next/julia; LIB=$R/TraitWorld ;; fts1) J=$R/wt/fts1-julia/julia; LIB=$R/wt/fts1-tw ;; esac
+  for l in tables:TraitTables:TableCore odecore:ODECore:ODECore; do
+    IFS=: read lab pkg mod <<< "$l"
+    E=$H/env-$lab-$st; mkdir -p $E
+    cp $R/experiments/implementation/ft4/env-$lab/Project.toml $E/
+    sed "s|$R/wt/ft1-tw|$LIB|" $R/experiments/implementation/ft4/env-$lab/Manifest.toml > $E/Manifest.toml
+    JULIA_DEPOT_PATH=$R/wt/fts1-depot-$st:$R/.julia-depot: nice -n 10 $J --startup-file=no --project=$E $H/gt39.jl $pkg $mod $lab-$st \
+      > $H/logs/gt39-$lab-$st-$tag.txt 2>&1
+    echo "$lab $st exit $?: $(grep -c precompile $H/logs/gt39-$lab-$st-$tag.txt) runs"
+  done
+done
