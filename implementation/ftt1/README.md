@@ -1,0 +1,253 @@
+# FT-T1: the surface's first tier (W-192 item (2b))
+
+Stage FT-T1 of W-192, item (2b): the first tier of the fully typed surface `TraitBase` (traits §10.5, §10.6), built on
+the design the main session wrote from the study of other languages' standard libraries ([the comparison](../../../writeup/design/other-languages.md)
+§14; traits §10.1, §10.4, §10.6; the design note, rule 26). By one Opus agent, no further agent. **Status:** built, not
+merged; an Opus review follows before the merge, and reviews the §10.6 decisions it rests on.
+
+| Repository | Branch | Head | Base | Worktree |
+|---|---|---|---|---|
+| julia | `ftt1` | 1f234612ea | `next` e968151ac8 | `wt/ftt1-julia` |
+| TraitWorld | `ftt1` | see `git log` | `unified` fcb56af | `wt/ftt1-tw` |
+| experiments | `ftt1` | this commit | `main` df58725 | `wt/ftt1-root/experiments` (a root of its own for `run_all.sh`) |
+| writeup | `ftt1-writeup` | | `main` 7b1f8b8 | `wt/ftt1-writeup` |
+| TraitDifferentialEquations | `ftt1`, unchanged but for its manifest (the library at `wt/ftt1-tw`, not committed) | 21a5aa5 | | `wt/ftt1-tde` |
+
+Julia's commits on `ftt1`: 595378f5c8 (Base's declarations), ee813308ce (a declared signature of a type's constructor),
+71d55fbb22 (`declared_result_at` where the types do not meet the signature), bf80a686d3 (`ConvertsTo{T}` without kept
+forms), 1f234612ea (an analyzer annotation; no generated code changes). Rows 298 to 300 of
+[Julia's changes](../../../writeup/design/julia-changes.md) on the writeup branch.
+
+## 1. What each item became
+
+### 1. `convert`'s identity and `ConvertsTo{T}` (traits §10.6; open issue 274; T-196)
+
+- **Base declares `convert(::Type{T}, x::T)::T where {T}`** (`base/declared.jl`). Base's `convert(::Type{T}, x::T) where
+  {T} = x` covers every type, so the declaration takes an unbounded variable. It enters `TraitBase` from Base's
+  declarations, as every declared function does.
+- **The lowering's conversion at a typed place leaves the name check:** `convert` is in the surface by its declaration;
+  the special case for the lowering's `convert` (FT-S3's choice 4) is gone.
+- **T-196 narrowed:** the identity settles the lowering's conversion of a value already of the type. A conversion to
+  another type at concrete types (`x::Float64 = n`, `n::Int`) is in no declaration of `convert`, and `ConvertsTo{T}`'s
+  operation at a concrete member is no stop of the check: the check infers Julia's `convert` there.
+- **At an open value a conversion outside the identity is a fault** (rule 16: "lies in no declared signature of
+  `convert`"), where before it was listed as resting on Base's `convert`. Row T3. That is open issue 274's proposal: a
+  "no method" of `convert` stays Julia's failure signal, which a declaration at every type would hide.
+- **`ConvertsTo{T}` is Base's** (`Base.ConvertsTo`, exported by BaseTraits and `TraitBase`), declared in Base's image as
+  `HasTLength` is: its operation is Base's `convert`, so a library that declared it would add methods of `convert` at
+  load. `T` is an input: a type is a member at each target. The operation `convert(::Type{T}, x::ConvertsTo{T})::T` is
+  in the compiler's entries and the contract data.
+- **Its members are declared by the source type's owner only** (open issue 281 stays Open): Base declares its own
+  numbers' conversions that keep the law (a `T` or a raise, lossless where it returns): between the fixed-width integers,
+  `Bool` and `BigInt` (raising `InexactError`); the IEEE floats to those integers (raising where the value is no
+  integer); the floats' widening; the integers to the floats whose significand holds them (`Int32` to `Float64`, `Int16`
+  to `Float32`, `Int8` to `Float16`, …). `Int` is no member of `ConvertsTo{Float64}`: the conversion rounds. A package's
+  type joins by its owner's `@implement ConvertsTo{T} S` (gate n102's `Lossy`).
+- **No kept forms (T-198, open issue 282):** see §3, "What broke".
+- A function that is both an operation and a declared function (`convert`) is judged at the boundary by both kinds of
+  entries (`_outside_declarations`).
+
+### 2. Field access and assignment as syntax (traits §10.5)
+
+- The name check admits the lowering's `getproperty` and `setproperty!` (the binding in Julia's own module, as the
+  lowering names it). `getproperty` or `setproperty!` written by name stays a use. A qualified name `Base.f` stays a use.
+- **A type's own `getproperty` is a use of that method,** at the call level: the package check's frames of Julia's code
+  (`surface_calls`) leave out Julia's default `getproperty(x, ::Symbol)` and `setproperty!(x, ::Symbol, v)` and keep a
+  type's own (LinearAlgebra's `LU`, gate n103). As every call `surface_calls` lists, it is reported, not refused (traits
+  §13: "the calls no declaration settled: reported, their refusal Planned").
+- At a value known by its trait, `x.f` was `HasProperty`'s operation or a declared field's read already (the library's
+  box methods, not Julia's): unchanged.
+- E-583: field access and assignment were 241 of `ODECore`'s 446 uses outside the surface and 15 of `TableCore`'s 55;
+  now none (§4).
+
+### 3. Iteration (traits §10.1, §10.6; T-197 retired)
+
+- **`Iterable{T, S}`:** `T = eltype(Self)`, `S = iterstate(Self)`, `iterate(c)` and `iterate(c, state::S)`, each
+  `::Union{Nothing, Tuple{T, S}}`; one pass is promised. `Iterable{T}` is `Iterable{T, S} where S`, Julia's partial
+  application, as `HasLength` leaves `L` open: code still writes `Iterable{<:Shape}`.
+- **`Reiterable{T, S} <: Iterable{T, S}`:** the repeat clause, as contract text with a law test (§5).
+- **`iterstate(T)`** is BaseTraits' function, `Any` unless the member's owner declares it (as `lengthtype` is `Int`
+  unless declared). The membership's check compares it with what `iterate(c)` infers (the operation's declared result).
+- **Base's members:** `AbstractArray`, `AbstractDict`, `AbstractSet` join `Reiterable{…, Any}`; `AbstractString`
+  `Reiterable{Char, Int}` (Base's `iterate(::AbstractString, ::Int)`); `Channel{T}` `Iterable{T, Nothing}`,
+  `EachLine` `Iterable{String, Nothing}`, `Iterators.Stateful` `Iterable{E, Nothing}` by its state's pattern, and none of
+  them `Reiterable`.
+- **`Indexable{T, S} <: (HasTLength{Int}, Reiterable{T, S})`**, and `MutableIndexable{T, S} <: Indexable{T, S}`: a
+  supertrait is written with the subtrait's parameters (traits §4.5), so `Indexable` takes `S` too. `AbstractVector{T}`
+  is `Indexable{T, Any}`.
+- **The uses of `Iterable` checked:** the ports and demonstrators use none of BaseTraits' iteration traits (TraitTables,
+  TraitCSV, TraitMakie, TraitDifferentialEquations and the forks' `ColumnCore`: `grep` of `Iterable`, `Indexable`,
+  `HasLength`, `Keyed`, `Resizable`, `BaseTraits`, `TraitBase` in their `src/`: none). The library's own code and tests,
+  gate n83's `tot4` and gate n101's `countof` iterate once. Nothing moved to `Reiterable`.
+- **T-197 retired** (the ledger's row on the writeup branch).
+
+### 4. Base's trait functions declared (traits §10.6; T-193 narrowed)
+
+- **`IteratorSize(::Type)::Union{HasLength, HasShape, IsInfinite, SizeUnknown}`,
+  `IteratorEltype(::Type)::Union{HasEltype, EltypeUnknown}`, `IndexStyle(::Type)::Union{IndexLinear, IndexCartesian}`.**
+  Each has a method at every type, so each takes an unbounded variable.
+- **They are types called as constructors,** and a declared signature was kept only on a function's type: the first
+  build failed in Base's image ("a declared signature is of a function"). The fix at the rule (Julia 299): a type's
+  constructor is a callable too; its entries, with the callee type `Type{X}`, are kept on `X`'s own TypeName, read by the
+  compiler through `declared_typename(ft)` and by the library through `_entries_at(F)`, `_callee_type(f)`,
+  `_callee_object(F)`. A constructor's entries and its instances' calls share the TypeName; each reader takes the entries
+  whose signature holds the call. Proposal 1 (§6) for compiler §6.8's text.
+- **A case analysis:** at an open value the call has the declared union, and a branch or a dispatch on it reads every
+  member. Row X15 is now refused by the case analysis (`only_int(::Opaque{1}) has no method`, at `HasShape`), not by a
+  branch that folds at the stand-in; row T2 the same in a module restricted to the surface.
+- **A member of `HasTLength` whose `IteratorSize` is `SizeUnknown` or `IsInfinite` is refused at its check**
+  (`_check_iteratorsize!` in `check.jl`, for `HasTLength`'s contract and every subtrait's). Row T5.
+- **The surface:** `TraitBase` takes `IteratorSize`, `IteratorEltype`, `IndexStyle` from their declarations, exports
+  `IndexLinear`, `IndexCartesian`, and the iterator traits' values in a submodule, `TraitBase.IteratorTraits` (Base's
+  `HasLength`, a value of `IteratorSize`, is not BaseTraits' `HasLength`, the alias of `HasTLength`).
+- **T-193 narrowed to code outside the surface:** a module restricted to the surface calls no undeclared function of
+  Base (the name check refuses it: row T1, X14 restricted to the surface), and Base's trait functions are declared (row
+  T2). **Row X14 itself stays an expected failure:** it is not restricted to the surface, and `something` is still
+  undeclared; the task expected X14 to pass, which this tier cannot give without declaring `something`. X15 passes, now
+  for the case analysis.
+
+### 5. The laws' tests (traits §10.6, "Laws")
+
+- `check_laws(X, samples) -> Vector{LawFailure}` (BaseTraits, `src/laws.jl`), the laws of `X` and its supertraits over
+  sample values: `Iterable` (each item a `T`, each state an `S`, Base's trait functions at their declared values, each
+  item an `eltype` where `IteratorEltype` is `HasEltype`); `Reiterable` (two passes the same); `HasTLength` (`length` an
+  `L` that counts the items, a finite `IteratorSize`); `Indexable` (each position reads a `T`); `MutableIndexable` (a
+  write of its own item reads back, the length kept); `Resizable` (`push!` and `resize!` on a copy); `Keyed` (each
+  iterated pair read back by `d[k]`, `haskey`, `get`); `ConvertsTo{T}` (a `T` or a raise, lossless where it returns, the
+  identity). A tool's code, behind no hook (gate n36).
+- **Gate `n102_laws`** runs it over Base's members (arrays, ranges, views, a `BitVector`, a matrix, dictionaries, sets,
+  strings, the three streams; `ConvertsTo` at Base's numbers, `Int`, `Int8`, `Float64`, `BigInt`, `Bool` as targets),
+  and its control finds a member that breaks each of three laws (a second pass that differs, a length that miscounts, a
+  lossy conversion).
+
+### 6. and 7.: §4 (the uses outside the surface), §5 (the cost), §7 (the runs).
+
+## 2. The choices, each mine, each for the review
+
+1. **`S` is a parameter of `Iterable`,** `Iterable{T, S}`, as the comparison's proposal 9 writes it ("a parameter
+   defined by an equation"); `Iterable{T}` is its partial application. Consequence: a box names every parameter:
+   `Dynamic{Iterable{Float64}}` is refused ("needs the trait's parameters"), `Dynamic{Iterable{Float64, Any}}` is the box
+   (the library's test `bytype.jl` follows); a family membership states `S` (`@implement Iterable{T, Any} Foo{T} where
+   {T}`), since a family states its trait's instance with its variables (traits §5.8). Traits §10.1's table writes
+   `Iterable{T}`; its text should say `Iterable{T, S}` (for the main session).
+2. **`iterstate` is `Any` unless declared.** Base's families by abstract types (`AbstractArray`, `AbstractDict`,
+   `AbstractSet`) cannot state one type for their members' states (an `Array`'s `Int`, a generic array's
+   `(eachindex(A), state)`), and one instance per member forbids a narrower `S` for `Array` beneath them: they state
+   `Any`. So the state is typed by the trait at a member whose owner declares it (a string, a stream, a package's own
+   iterator), and at a box it is an existential (the check signature's stand-in). Proposal 2 (§6).
+3. **`Indexable` and `MutableIndexable` take `S`**, to refine `Reiterable{T, S}` (a supertrait is written with the
+   subtrait's parameters).
+4. **`ConvertsTo{T}` is Base's**, declared in `base/declared.jl` beside `HasTLength`, for the reason traits §10.1 gives
+   for `IntegerLike` and `HasTLength`. Traits §10.6 names no owner (for the main session).
+5. **Base's `ConvertsTo` members** are the conversions above, by the law as §10.6 states it ("lossless where it
+   returns"): `Int` to `Float64` rounds silently, so it is out; `Float64` to `Int` raises where it would lose, so it is
+   in. The list is a review item: which of Base's conversions keep the law.
+6. **`ConvertsTo{T}` without kept forms** (T-198, open issue 282): §3.
+7. **A declared signature of a type's constructor** (Julia 299; §1.4). Gate n86 now judges Base's declared
+   constructors' methods too (a function's type, `#f`, excluded).
+8. **Field access at a type's own `getproperty`** is reported by `surface_calls`, not by the name check (which reads
+   names, not types), and not refused (as every call that list holds).
+9. **`TraitBase.IteratorTraits`** for the values of `IteratorSize` and `IteratorEltype` (the name clash with BaseTraits'
+   `HasLength`).
+10. **Gate n86's list** takes 50 entries, each with its reason: 33 methods of the trait functions, `wider` (`Any` where
+    inferred with their variables free; one of the declared values at every concrete type: `IteratorSize(Zip{Is})` from
+    each `Is`), and 17 methods of `convert`, `vacuous` against the identity (their reading at the meeting raises at the
+    stand-in; at every concrete type the call returns its argument: a more specific identity method of Julia's takes it,
+    or the method returns `x` where `x isa T`; checked: `convert(T, x) === x` at a value of each family, `BitArray`,
+    LinearAlgebra's structured matrices, `SparseVector`, `VecElement`, `Char`, `String`, `Int`).
+11. **The corpus runner counts `SurfaceError` as a refusal** (a module in `@enforce_fully_typed` refused at its end by the
+    surface check).
+
+## 3. What broke, and how it was fixed
+
+| What | Pattern | Fix | Where |
+|---|---|---|---|
+| Base's image: "a declared signature is of a function" | Base's trait functions are types called as constructors | a declared signature of a type's constructor (choice 7) | Julia 299 (ee813308ce) |
+| gate n86 crashed (signal 11) in rule 10's walk of `convert(::Type{T}, a::AbstractArray) where {T <: Array}` | the first declared result that names a variable met by a check signature Julia's intersection had widened (`Type{T}, Array` for `Type{T}, T`): `declared_result_at` instantiated the result from an empty intersection's unset values | where the types do not meet the signature, the declared result in the signature's variables | Julia 300 (71d55fbb22); `logs/n86-d1.log`, `diag-n86-d1.log`, `diag-n86-d2.log` |
+| the ODE program's trimmed build: 4 errors, `convert(Union{Nothing, Interpolant{…}}, interp)` at `ODESolution`'s interpolant field (a value known by its trait); gate n74 refused `ode` and `ode_cb`; TraitMakie's sessions warned of an ambiguity of `convert(::Type{ColorSpec}, x::ColorSpec)` with Base's kept-form forwarder, so the report's and the plot's outputs differed from the binaries' | **a trait whose operation is a function every value reaches cannot have kept forms:** with `convert(::Type{T}, x::Dynamic{<:ConvertsTo{T}})` (and the wrapper's) in Base, Julia's lookup at `convert(U, x::X)`, `x` known by any set, returns the identity's one method with `ambig = true` (a box of `All{X, ConvertsTo{T}}` would meet both), so the inliner leaves it to dispatch and a closed build refuses it. A forwarder at the exact box `Dynamic{ConvertsTo{T}}` alone is still ambiguous (the identity meets it at `T = Any`) | `ConvertsTo{T}` without kept forms (choice 6), recorded as T-198 with its expected failure in gate n103 (a box made at run time has no conversion), and open issue 282 with three proposals | bf80a686d3; `diag_union_convert*.jl`, `logs/diag-union-convert-b4.log`, `diag_convertsto_box.jl`, `logs/diag-convertsto-box-b4.log`; open issue 282 |
+| the library's ambiguity test: `convert: Type, Type` | the same forwarders against the library's boxing `convert(::Type{Dynamic{X}}, x)` | gone with the forwarders (a resolving method was added and taken out again) | `src/compiled.jl` |
+| the static check of GC roots: 2 findings in `jl_declare_signature` | the helper's result, rooted by its argument, unannotated | `JL_PROPAGATES_ROOT`, `JL_NOTSAFEPOINT` on `declared_callee` (no generated code changes) | 1f234612ea; `logs/sagc-datatype-b4.log`, `-b5.log` (0 findings) |
+| the library's tests: three files | a box needs `S` (`Iterable{Float64, Any}`); `Indexable`'s supertraits; `Float64` a member of `ConvertsTo` | the tests follow the design | `test/bytype.jl`, `test/operations.jl` |
+| gate n101 | it pinned `convert` outside the surface | `convert`, the trait functions, `Reiterable`, `ConvertsTo` now in its list | `gates/n101_trait_base_surface.jl` |
+| gate n72 | its environment (`w159/envs/H/demo`, ignored by git) absent in the stage's root | copied in with the library at `wt/ftt1-tw`, as FT-S3 did | |
+
+No port's source changed: TraitMakie's identity conversions are no longer ambiguous once `ConvertsTo` has no kept forms;
+the ODE port's suite and the forks' session check pass.
+
+## 4. The uses outside the surface (E-583)
+
+`forms.sh f1` (`logs/forms-*-f1.txt`): the heads (julia `next` e968151ac8, TraitWorld `unified` fcb56af) and the stage
+(julia `ftt1` 71d55fbb22, TraitWorld `ftt1` 278e23e; the name check reads lowered code, so the later commits give the same
+counts). Each use is one name at one line.
+
+| | `ODECore` heads | stage | `TableCore` heads | stage |
+|---|---|---|---|---|
+| uses outside the surface | 446 | **203** | 55 | **39** |
+| field access `x.f` | 202 | 0 | 15 | 0 |
+| field assignment `x.f = v` | 39 | 0 | 0 | 0 |
+| the constructor `IteratorSize` | 2 | 0 | 1 | 0 |
+| other syntax (comprehensions, interpolation, destructuring, `end`) | 19 | 19 | 7 | 7 |
+| names (`/`, `eachindex`, `isempty`, `:`, `>`, `copy`, `<`, `evalpoly`, `max`, `min`, `sqrt`, …) | 169 | 169 | 31 | 31 |
+| other constructors (`Generator`, `LinearIndices`, …), methods added to Julia's functions | 13, 4 | 11, 4 | 1, 0 | 1, 0 |
+| methods with a use | 146 | **58** | 17 | **15** |
+
+The next tier the table asks: the numeric trait's names (`/`, `<`, `>`, `max`, `min`, `sqrt`, `abs`: 50 of `ODECore`'s
+203), the containers' (`eachindex`, `isempty`, `:`, `copy`, `copyto!`, `zeros`, `sum`), `string` and interpolation.
+
+## 5. The cost (E-584)
+
+(to be filled from `measure.sh m2`.)
+
+## 6. Proposals (rules beyond what the references say; not decided)
+
+1. **Compiler §6.8: a declared signature belongs to a callable, a function or a type's constructor,** its entries on the
+   function's type's TypeName or on the type's own (Julia 299). §10.6 asks to declare `IteratorSize(::Type)`, which is a
+   constructor.
+2. **An equation's parameter left to each member of a family:** a family membership by an abstract type that cannot state
+   `S` (`AbstractArray`) leaves it to the equation's value at each concrete member, so an `Array`'s state is `Int` by the
+   trait. It needs the runtime to compute an instance's parameter from the member's type at a membership query; today a
+   family states its trait's whole instance (traits §5.8).
+3. **Open issue 282** (written on the writeup branch): (a) the method lookup at a value known by a set counts a kept
+   form's method only where the kept form can be a member of the argument's set, in a closed build only the kept forms the
+   program makes; (b) `ConvertsTo{T}`'s box converts through a function of the library's own that the operation's call at
+   a box reaches, with no method of `convert` at a kept form; (c) measure whether `Equatable`'s kept forms (`==`,
+   `isequal`, `hash` at a kept form, FT-S2) leave `==` at a value known by a set to dispatch for the same reason.
+4. **Traits §10.1's table:** `Iterable{T, S}`, `Reiterable{T, S}`, `Indexable{T, S} <: (HasTLength{Int}, Reiterable{T,
+   S})`, `MutableIndexable{T, S}`; the members' instances as built (§1.3); and `ConvertsTo{T}` Base's (§10.6).
+
+## 7. The runs
+
+Compute nodes, QoS standby, 4 to 32 cores. Builds b1 (failed: a constructor's declaration), b2 ee813308ce 859 s, b3
+71d55fbb22, b4 bf80a686d3, b5 1f234612ea (b4 with an analyzer annotation: the same generated code).
+
+| Run | Build | What | Result | Log |
+|---|---|---|---|---|
+| smoke | b2 | the library loads; Base's declarations; the iteration traits; the laws | all hold | `logs/smoke-s2.log` |
+| c1 | b2 | corpus, library, gates n100 to n103, n86, n81, n82 to n85, n19, n93 to n97 | corpus 64 of 69 (T1: the runner; T4: the row's syntax); library 23 of 26; n102 (its control), n86 (signal 11) failed | `logs/check-c1.log` |
+| forms f1 | b3 | E-583 | §4 | `logs/forms-*-f1.txt` |
+| c2 | b3 | the same | corpus 66 of 69; library 26 of 26; n86 failed (50 entries to list) | `logs/check-c2.log`, `logs/n86-d2.log` |
+| s1, s2 | b3 | the suites | the ODE suite passes (s2; s1 had a stale manifest); forks pass; trimmed: `ode` 4 errors, `report` and `plot` outputs differ (ambiguity warnings) | `logs/suites-s1.log`, `-s2.log`, `logs/m-builds-s1.log` |
+| all1 | b3 | every gate, stopped at 110 for the rebuild | n72 (environment), n74 (the union convert) failed | `logs/gates-all1.log` |
+| c3 | b4 | corpus, library, n100 to n103, n72, n74, n86 | **corpus 67 of 70** (X14, Y6, Z9 the expected failures of T-193, C-184, T-195; T1 to T7 pass); **library 26 of 26**; n100 to n103, n72, n74 pass; n86 then passed alone (`logs/n86-d4.log`) after its selection of constructors was fixed | `logs/check-c3.log` |
+| s3 | b4 | the ODE port's suite; the forks' session check; the four programs trimmed | **pass; pass; 0 errors each, each output equal to the session's, the PNGs equal** (4.8, 7.4, 7.0, 6.7 MB) | `logs/suites-s3.log`, `logs/m-builds-s3.log` |
+| sagc | b4, b5 | the static check of GC roots, `datatype.c` | 2 findings, then 0 | `logs/sagc-datatype-b*.log` |
+
+(the full gate run and E-584 on b5: to be filled.)
+
+## How to run
+
+All on a compute node (`tools-local/onnode.sh`, QoS standby), after `source env.sh`; `ulimit -c 0`. The scripts resolve the
+root as `wt/ftt1-root`, which links every directory of the workspace but `experiments`; each setting has a depot of its
+own (`wt/ftt1-depot-<setting>`).
+
+| Script | What |
+|---|---|
+| `build.sh <label>` | build `wt/ftt1-julia` |
+| `smoke.jl` | the library loads; Base's declarations; the iteration traits; the laws |
+| `check.sh <label> [corpus] [lib] [gate patterns…]` | the corpus (`-v`), the library's 26 files, the given gates |
+| `gates.sh <label> [pattern…]` | every gate (no pattern) with the stage's gates |
+| `suites.sh <label> [tde forks mbuilds]`, `m-builds.sh` | the ODE port's suite (`wt/ftt1-tde`), the forks' session check (`env-forks`), the four programs trimmed (`env-demo`) |
+| `forms.sh <tag>`, `forms.jl` | E-583: the uses of `TableCore` and `ODECore` outside `TraitBase`, heads and stage |
+| `measure.sh <tag>`, `timed.jl`, `gt39.jl` | E-584: warm (the check three times in a session) and cold (two precompiles with and without the check), heads and stage, one job |
+| `diag_n86.jl`, `diag_n86b.jl` | the crash in rule 10's walk (Julia 300) |
+| `diag_union_convert*.jl`, `diag_convertsto_box.jl` | the union conversion at a trait value and `ConvertsTo`'s kept forms (T-198, open issue 282) |
