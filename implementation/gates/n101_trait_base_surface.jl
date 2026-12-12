@@ -73,6 +73,15 @@ end
 @test SurfOK.countof([1, 2, 1], 1) == 2
 @test SurfOK.firstpos(["a", "b"], "b") == 2
 @test SurfOK.describe(3) == "3"
+
+# the calls the surface did not settle, from the check's own record (proposal 3): `+` at `Int` (an operation's name, no
+# declaration settles it there), never `repr` (settled at its declaration)
+sc = surface_calls(SurfOK)
+println("SurfOK's calls no declaration settled: ", length(sc), ": ", join([string(x[2]) for x in sc], "; "))
+@test any(x -> occursin("typeof(+)", string(x[2])), sc)
+calleef(x) = (u = Base.unwrap_unionall(x[2]); u isa DataType && !isempty(u.parameters) ? u.parameters[1] : nothing)
+@test !any(x -> calleef(x) in (typeof(repr), typeof(show), typeof(print)), sc)
+
 isbaseprint(mi) = mi.def isa Method && Base.moduleroot(mi.def.module) === Base && mi.def.name in (:repr, :show, :print, :print_to_string, :_show_default)
 function probe(M, modular::Bool)
     TW._CODES_PROBE[] = Any[]; empty!(TW._SETTLED_PROBE)
@@ -148,7 +157,11 @@ usea(x::Float64)::Float64 = scale(x) + 1.0
 useb(x::Int)::Int = unsome(x)
 end
 """)
-@test isdefined(PkgA101, :__tw_check_passed__) && PkgA101.__tw_check_passed__[]
+# the mark lists the declared functions the check read (the review of FT-S3, V3)
+@test isdefined(PkgA101, :__tw_check_passed__)
+@test PkgA101.__tw_check_passed__[] isa Vector{Any}
+@test typeof(PkgA101.scale).name in PkgA101.__tw_check_passed__[]
+@test !(typeof(PkgA101._inner101).name in PkgA101.__tw_check_passed__[])
 rb1, cb1, sb1 = probe(PkgB101, true)
 rb0, cb0, _ = probe(PkgB101, false)
 ina(mi) = mi.def isa Method && mi.def.module === PkgA101

@@ -3,7 +3,9 @@
 Stage FT-S3 of W-192, item (2b), its first part: the baseline profile of the package check of `TableCore` and `ODECore` by
 the owner of each inferred frame (E-581), and why the image grows with the check; `TraitBase` (traits §10.5); the option
 `@trait_module surface = TraitBase` (traits §13); the check that stops at a declaration (traits §14.3; the design note,
-rule 26); the measurement after (E-582). By one Opus agent, no further agent. **Not merged:** an Opus review follows.
+rule 26); the measurement after (E-582). By one Opus agent, no further agent. **Status:** reviewed ([the Opus review of FT-S3](../../../writeup/reviews/2026-12-12-fts3.md): merge after changes), the main
+session's decisions applied (§ "After the review" below), merged. The sections after it describe the stage as first
+built and reviewed; where they differ, "After the review" holds.
 
 | Repository | Branch | Head | Worktree |
 |---|---|---|---|
@@ -12,6 +14,28 @@ rule 26); the measurement after (E-582). By one Opus agent, no further agent. **
 | experiments | `fts3` (base `main` 6f1bd86) | this commit | `wt/fts3-root/experiments` (a root of its own for `run_all.sh`) |
 | writeup | `fts3-writeup` (base `main` 6d641bb) | 58527ab (E-581, E-582 registered and done) | `wt/fts3-writeup` |
 | TraitDifferentialEquations | `fts3`, unchanged but for its manifest (the library at `wt/fts3-tw`, not committed) | 21a5aa5 | `wt/fts3-tde` |
+
+## After the review
+
+[The review](../../../writeup/reviews/2026-12-12-fts3.md) found five holes the stop opens (V1 to V4; V5 older), corrected
+the cost diagnosis (E-581 profiled a cold first run), and endorsed T-194 with changes. The main session decided
+(2026-12-12); each is built on the stage's branches:
+
+| Decision | Built | Where | Rows, gates |
+|---|---|---|---|
+| V1: no stop where an argument carries the module's code | in the compiler: `carries_module_code` (a function or closure of the module, a type of the module as a value, a callable of the module, at any depth), against `ClosedCheck.root`; a singleton function of another module takes the stop; in the walk: `_declaration_settles(tt, root)` | `Compiler/src/abstractinterpretation.jl`, `types.jl`; `TraitWorld/src/standin.jl` | Z5, Z5b, Z6 |
+| V2: narrow by Julia's cache only at a dispatch tuple | `isdispatchtuple(atype)` before the cache is read | `closed_modular_result` | Z7, Z7n; open issue 280 |
+| V3: trust per checked function | the mark is the list of declared functions the passed check read (`_checked_declared`); a module's `@declare`d functions are entries (`_declared_by`) | `package.jl`; `declared_entries_trusted` | Z8, Z8b |
+| V4: the walk's stops carry residuals | wherever the walk does not follow a fully typed dependency's method (its stop, its generic path): `_WalkResult.settled`, carried in `_walk_and_narrow!`; and the obligation's discharge reads the callee's code (the stop off in its check; the kept closed check keyed by it) | `standin.jl`, `package.jl`, `fullytyped.jl` | Z10 (needed both) |
+| V5: a deviation row | traits T-195 | | Z9, its expected failure |
+| choice 5 | `getglobal`, `getfield` of Julia's module with a constant name: a qualified name | `traitbase.jl` | |
+| choice 4 | traits T-196 (the lowering's `convert` in the surface, not settled) | | |
+| proposal 3 | `surface_calls(M)`: each frame of Julia's code the closed check inferred, entered from the module's code; reported at the module's end, not refused (a call within an exported trait's operation at a member would be refused too; refusing waits for that) | `package.jl`, `traitbase.jl` | n101 |
+| §5's first cut | built and measured, then taken out. Written first with the roots the review named (the check's keyword call, `surface_uses`), which gate n36 refused (W-167: the library's image holds fully typed code or code behind a run-time site); then as `precompile` of the module-end hook's run-time-site targets only. Measured (m3, the same node, `fts3` with it against `fts3nw` without, TraitWorld 02fab7e): `ODECore`'s precompile with the check 76.1, 76.2 s against 68.4, 68.5 s; its warm check 62.9, 65.4 s against 53.4, 54.6 s; `TableCore` 9.9, 10.0 s against 9.5 s, warm 2.27, 2.25 s against 2.19, 2.13 s. It makes the check slower, cold and warm; why was not profiled. The block is removed; the first cut goes to GT-39 as a step that needs n36's rule to admit the check's machinery | `TraitWorld.jl` (removed) | n36 |
+| T-194 (1) to (3) | (1) every code instance at a stand-in left in Julia's caches is ended and taken out at the check's end (`_drop_standin_code!`): the reader that leaked was not the box check, and the drop covers any reader; (2) the module end's checks wholly inside `_outside_the_image` (reentrant), their compilation included; (3) gate n85 restores a checked package's image file and counts: no code instance at a stand-in, none of the check's machinery | `package.jl`, `implement.jl`, `surface.jl`; gate n85 | n85 |
+| the walk's growth (§5) | tested: warm, the walk takes 24 to 26 s in every setting (both stops on; the compiler's off, the walk's on; both off; `diag_walk.jl`, `logs/diag-walk-d1.txt`), and the check with both stops on is the fastest (53.4, 58.2 s against 63.9 s with both off). The cold growth E-582 saw was compilation inside the walk's instances; the review's hypothesis is not the cause. Recorded, no fix. | | |
+
+<!-- AFTER-RESULTS -->
 
 ## 1. The baseline profile by owner (E-581)
 
@@ -58,11 +82,7 @@ proportions are used.
 - **The machinery is half of `TableCore`'s check and a third of `ODECore`'s**: the boundary hook (`_boundary!`, run at each
   call at an open value inside inference) alone 16 to 20 %.
 
-**Flag (as asked):** for `TableCore` Base is not where the cost is, and for `ODECore` the Base it reaches is reached
-through undeclared functions. The modular check over today's declarations will not cut the check's cost by much; it cuts
-by the share of Base reached through declared calls, which grows with the surface's tiers (`convert` first). The larger
-cuts the profile shows are not rule 26's: a cache shared by a package check's levels for frames that hold no narrowed
-stand-in (Base's 93 to 97 % of levels 2 and 3), and the boundary hook.
+**Corrected after the review (the flag "Base is not where the cost is" is withdrawn):** the profile above is of the check's first run in a session, after the script redefined three of the library's functions, so much of "the machinery" was the library's own code being compiled (83 % of `TableCore`'s first run and 45 % of `ODECore`'s is compile time, paid once per process; the review's probe W). Run warm, **Base, Core and the standard libraries are the largest owner: 48 % of `TableCore`'s check and 41 % of `ODECore`'s** (the review's warm profile); the module 30 % and 24 %; the boundary hook 15 % and 18 %; the bookkeeping 2 % and 0.4 %. So the modular check is where the steady cost is, as rule 26 expects, and it cuts what the surface's tiers declare: `convert` first. What a precompile pays is in between (a first run in its process).
 
 ## 2. Why the image grows with the check (E-581)
 

@@ -2,7 +2,7 @@
 # narrowed result the check read. `==` at two `T9`s is declared `BoolLike` (T9 is no member of `Equatable`); the check
 # reads the fallback's `Bool` and passes the branch. The owner then adds `==(::T9, ::T9) = missing`: within `BoolLike`,
 # so rule 10 passes it, and a declared function is no key of the reach, so `same9` is not checked again.
-(id = "Z9", way = "a later method within the declaration, outside the narrowed result (owner's edit)", finding = "FT-S3 review, hole 4", expect = :refuse,
+(id = "Z9", way = "a later method within the declaration, outside the narrowed result (owner's edit)", finding = "FT-S3 review, hole 4", expect = :refuse, deviation = "T-195",
  package = raw"""
 module MR_PZ9
 using TraitWorld
