@@ -1,8 +1,7 @@
-# T7 (FT-T1; traits §10.6; T-198): no false refusal. A conversion at a variable bounded by `ConvertsTo{Float64}` is the
-# set's operation: the package check reads it at the variable's box. `ConvertsTo{T}` has no kept forms (T-198): no
-# method of `convert` takes its box, so the check refuses it, an expected failure.
+# T7 (FT-T1; traits §10.6): no false refusal. A conversion at a variable bounded by `ConvertsTo{Float64}` is the set's
+# operation: the package check reads it at the variable's box by its declared result. (`ConvertsTo{T}` has no kept
+# forms, T-198: a box made at run time has no conversion, which gate n103 pins; the check does not see it.)
 (id = "T7", way = "no false refusal: ConvertsTo{Float64}'s operation at a bounded variable", finding = "FT-T1", expect = :pass,
- deviation = "T-198",
  package = raw"""
 module MR_PT7
 using TraitWorld

@@ -40,7 +40,8 @@ for name in names(Base; all = true)
     isdefinedglobal(Base, name) || continue
     f = getglobal(Base, name)
     # a function, or a type called as a constructor with declared signatures (`IteratorSize`, traits §10.6; FT-T1)
-    (f isa Function || f isa Type) || continue
+    # (a function's type, bound in Base as `#f`, is no constructor: its TypeName holds the function's entries)
+    (f isa Function || (f isa Type && !(f <: Function))) || continue
     ds = ccall(:jl_declared_signatures, Any, (Any,), f)
     ds isa Core.SimpleVector || continue
     any(x -> x[1] === f, declared) || push!(declared, (f, ds))

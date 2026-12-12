@@ -37,6 +37,11 @@ cv103(x::Shp103) = convert(Union{Nothing, Shp103}, x)
 code103 = code_typed(cv103, (Shp103,))[1].first.code
 @test !any(st -> Meta.isexpr(st, :call) && st.args[1] == GlobalRef(Main, :convert), code103)
 @test !any(m -> m.module === Base && occursin("Dynamic", string(m.sig)), methods(convert))
+# T-198's expected failure: a box of `ConvertsTo{T}` is no member and has no conversion (traits §10.6 says it converts
+# the value it holds); a gate flips it where the deviation is retired
+b103 = Dynamic{ConvertsTo{Float64}}(Int8(3))
+@test !(b103 isa ConvertsTo{Float64})
+@test_throws MethodError convert(Float64, b103)
 
 # 2. the surface's names
 ex = IdSet{Any}(getglobal(TB, n) for n in names(TB) if isdefined(TB, n))
