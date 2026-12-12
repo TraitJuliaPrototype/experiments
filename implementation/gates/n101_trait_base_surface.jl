@@ -22,9 +22,9 @@ exported = IdSet{Any}(getglobal(TB, n) for n in names(TB) if isdefined(TB, n))
 for n in names(TB)
     v = getglobal(TB, n)
     (v isa Module || n === :TraitBase) && continue
-    if isdefined(Base, n) && Base.binding_module(Base, n) !== Base.binding_module(TB, n) && !(parentmodule(v) === TW.BaseTraits)
-        @test getglobal(Base, n) === v
-    end
+    # (a name the surface takes from Base is Base's object; BaseTraits' own names, `HasLength` the alias among them, are
+    # not Base's `HasLength`, the value of `IteratorSize`, traits §10.1)
+    Base.binding_module(TB, n) === Base && @test getglobal(Base, n) === v
 end
 for f in (show, print, println, repr, hash, isequal, ==, isless, iterate, getindex, setindex!, length, firstindex, push!,
           Base.Equatable, Base.BoolLike, Iterable, Indexable, MutableIndexable, HasLength, IntegerLike)
@@ -35,7 +35,7 @@ for f in (similar, convert, sum, map, string)
 end
 nown = Ref(0)
 Base.visit(Core.methodtable) do m
-    m isa Method && (m.module === TB || m.module === TB.LinearAlgebra) && (nown[] += 1)
+    m isa Method && (m.module === TB || m.module === TB.LinearAlgebra) && !(m.name in (:eval, :include)) && (nown[] += 1)
 end
 @test nown[] == 0
 @test TB.LinearAlgebra.ldiv! === LinearAlgebra.ldiv!

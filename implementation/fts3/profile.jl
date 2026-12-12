@@ -304,3 +304,14 @@ for (k, (t, n)) in first(sort(collect(selfb); by = x -> -x[2][1]), 30)
     println("  ", rpad(k, 60), lpad(round(t; digits = 2), 8), " s  ", lpad(pc(t, Sb), 7), "  ", n)
 end
 println("\nload after: ", strip(read("/proc/loadavg", String)))
+# the walked instances by method, with their time, for a diff between settings (logs/walkdump-<label>.txt)
+let d = Dict{String,Tuple{Int,Float64}}()
+    for (T, mfix, t) in WALK
+        m = walk_method(T, mfix)
+        k = m === nothing ? "(no one method)" : string(m.module, ".", m.name, " @", basename(string(m.file)), ":", m.line)
+        a = get(d, k, (0, 0.0)); d[k] = (a[1] + 1, a[2] + t)
+    end
+    open(joinpath(@__DIR__, "logs", "walkdump-" * label * ".txt"), "w") do io
+        for (k, (n, t)) in sort(collect(d); by = x -> -x[2][2]); println(io, n, "\t", round(t; digits = 3), "\t", k); end
+    end
+end
