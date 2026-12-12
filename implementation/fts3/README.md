@@ -9,10 +9,10 @@ built and reviewed; where they differ, "After the review" holds.
 
 | Repository | Branch | Head | Worktree |
 |---|---|---|---|
-| julia | `fts3` (base `next` 60bfafe97e) | 48533642e9 (build b4) | `wt/fts3-julia` |
-| TraitWorld | `fts3` (base `unified` 3e28b1c) | 6bf33de | `wt/fts3-tw` |
-| experiments | `fts3` (base `main` 6f1bd86) | this commit | `wt/fts3-root/experiments` (a root of its own for `run_all.sh`) |
-| writeup | `fts3-writeup` (base `main` 6d641bb) | 58527ab (E-581, E-582 registered and done) | `wt/fts3-writeup` |
+| julia | `fts3` (base `next` 60bfafe97e), merged into `next` e968151ac8 | db73dcb128 | `wt/fts3-julia` |
+| TraitWorld | `fts3` (base `unified` 3e28b1c), merged into `unified` fcb56af | d29f6f1 | `wt/fts3-tw` |
+| experiments | `fts3` (base `main` 6f1bd86), merged into `main` | this commit | `wt/fts3-root/experiments` (a root of its own for `run_all.sh`) |
+| writeup | `fts3-writeup`, merged into `main` | | `wt/fts3-writeup` |
 | TraitDifferentialEquations | `fts3`, unchanged but for its manifest (the library at `wt/fts3-tw`, not committed) | 21a5aa5 | `wt/fts3-tde` |
 
 ## After the review
@@ -35,7 +35,47 @@ the cost diagnosis (E-581 profiled a cold first run), and endorsed T-194 with ch
 | T-194 (1) to (3) | (1) every code instance at a stand-in left in Julia's caches is ended and taken out at the check's end (`_drop_standin_code!`): the reader that leaked was not the box check, and the drop covers any reader; (2) the module end's checks wholly inside `_outside_the_image` (reentrant), their compilation included; (3) gate n85 restores a checked package's image file and counts: no code instance at a stand-in, none of the check's machinery | `package.jl`, `implement.jl`, `surface.jl`; gate n85 | n85 |
 | the walk's growth (§5) | tested: warm, the walk takes 24 to 26 s in every setting (both stops on; the compiler's off, the walk's on; both off; `diag_walk.jl`, `logs/diag-walk-d1.txt`), and the check with both stops on is the fastest (53.4, 58.2 s against 63.9 s with both off). The cold growth E-582 saw was compilation inside the walk's instances; the review's hypothesis is not the cause. Recorded, no fix. | | |
 
-<!-- AFTER-RESULTS -->
+### The cost after the review (E-582 again, `measure2.sh m4`)
+
+julia `fts3` db73dcb128, TraitWorld `fts3` d29f6f1 against the heads (julia `next` 60bfafe97e, TraitWorld `unified` 3e28b1c), one
+job on csp14c01, load 92 to 95 of 128, 4 cores. Cold: `gt39.jl`, the package precompiled twice without and twice with the check.
+Warm: `timed.jl`, the check three times in one session (the review's probe W); run 1 is a first run in its process.
+
+| | `TableCore` heads | `TableCore` stage | `ODECore` heads | `ODECore` stage |
+|---|---|---|---|---|
+| precompile without the check | 3.5, 3.5 s | 3.3, 3.3 s | 6.2, 6.3 s | 10.5 (a first), 6.5 s |
+| precompile with the check | 11.3, 11.4 s | 10.4, 10.4 s | 78.8, 78.9 s | 69.7, 69.2 s |
+| the image with the check (`.so`) | 2.30 MB | 1.55 MB | 7.23 MB | 5.87 MB |
+| the image without the check | 1.72 MB | 1.29 MB | 3.84 MB | 3.80 MB |
+| the check warm, run 1 | 11.7 s | 11.9 s | 94.5 s | 90.2 s |
+| the check warm, runs 2 and 3 | 2.30, 2.23 s | 2.19, 2.15 s | 53.0, 54.3 s | 54.4, 55.7 s |
+
+- **Cold, the stop cuts 8 % (`TableCore`) and 12 % (`ODECore`) of the precompile with the check; warm, nothing.** Warm, the
+  check is Base's code inferred at the module's calls (48 % and 41 %, the review's profile), and today's declarations do not
+  cover the calls that cost (`convert`, `sortperm`, `string`): the surface's first tier is where the warm cost moves.
+- **The image:** `ODECore`'s 155 external code instances are gone (the module end's and a later definition's checks outside the
+  image); `TableCore`'s 4 code instances at a stand-in are gone (the drop at the hook's end). `ODECore`'s image keeps 10 code
+  instances at a stand-in, compiled (`inspect-fts3-n6.txt`, `inspect1-odecore-fts3-q1.txt`): `diag_drop.sh` (a trace patched
+  into the drop for the run, not committed) shows the module end's drop taking out 17,213 code instances and none left in the
+  methods' tables at the process's exit, and no walk after it (t1, t2); how the image writer reaches them is not found.
+  Recorded under T-194. The 596 method instances without code stay (T-194).
+- **The first cut** (the check's run-time-site targets compiled into the library's image) measured slower, cold and warm (m3,
+  the row above) and is taken out; GT-39's step (f).
+- **GT-39's next steps, not built:** (d) one cache shared by an entry's levels of narrowing (level 2 and 3's closed checks are 97 %
+  and 93 % Base, E-581); (e) a memo for the boundary hook (15 % and 18 % of the check warm).
+
+### The runs after the review (julia `fts3` db73dcb128, TraitWorld `fts3` d29f6f1)
+
+| What | Log | Result |
+|---|---|---|
+| the must-refuse corpus | `logs/check-c11.log` | 60 of 63 rows pass; X14, Y6, Z9 the expected failures of T-193, C-184, T-195; the review's Z5, Z5b, Z6, Z7, Z7n, Z8, Z8b, Z10 pass |
+| the library's files | `logs/check-c12.log` | 26 of 26 pass |
+| the gates | `logs/gates-all5.log` | 137 of 137 in force and 9 of 9 stage gates pass |
+| the ODE port's suite | `logs/tde-s6.log` | passes |
+| `forks/scripts/check_session.sh` | `logs/forks-s6.log` | passes: digests equal at 26 steps, 20 of 20 marks |
+| the four demonstrators' programs trimmed | `logs/m-builds-s6.log` | each 0 errors, its output equal to the session's, the PNGs equal |
+| gate n92b | `logs/n92b-repeat-r1.log`, `n92b-diag-d1.log`, `gates-g86.log` | failed 2 of 4 full runs on the stage (0 of 4 on the heads) on a node at load 90; its failing child alone 16 of 16 on both, and the gate passed in g86 and all5. It runs with the stub library: the stage and the heads differ only in Julia. Read as timing under load |
+
 
 ## 1. The baseline profile by owner (E-581)
 
@@ -280,6 +320,22 @@ so later builds give the same counts). Each use is one name at one line.
    `ODECore`, reached from LinearAlgebra's code; a `TraitBase.LinearAlgebra` with declared signatures settles them.
 - Iteration with typed state (T-193), the tier the design note puts first, costs little in either profile (`iterate` 1.5 %
   of Base's time); it comes first for soundness (row X14), not for cost.
+
+**Ranked again on a warm profile** (the main session's decision on the review: `convert` first, field access as a rule of
+the syntax, the rest by warm runs). `PROFILE_WARM=1 profile.sh w1 fts3` (the check once before, unprofiled; julia `fts3`
+db73dcb128, TraitWorld `fts3` d29f6f1, csp14c03; `logs/profile-*-fts3-w1.txt`). By owner: Base, Core and the standard
+libraries 42.7 % of `TableCore`'s check and 35.5 % of `ODECore`'s; the module 26.8 % and 23.9 %; the boundary hook 19.1 % and
+21.5 %; the walk's driver 4.6 % and 15.0 %; bookkeeping 6.8 % and 2.4 %. Base's time by the function called into:
+`TableCore` `sortperm` 61.9 %, `push!` 17.0 %, `string` 9.8 %, `sizehint!` 3.8 %, `Set` 2.6 %; `ODECore` `convert` 36.6 %,
+`range` (from the standard libraries) 15.8 %, `append!` 6.2 %, `push!` 5.5 %, `StepRangeLen` 5.1 %, `getindex` 2.7 %, `iterate`
+2.6 %, `+` (from the standard libraries) 2.6 %, `string` 1.7 %, `view` 2.8 %. The order after the first two:
+
+3. **Containers and sorting** (`sortperm`, `push!`, `append!`, `sizehint!`, `Set`, `getindex`): 87 % of Base's time in
+   `TableCore`, 15 % in `ODECore`.
+4. **The standard libraries' calls into Base** (`range`, `StepRangeLen`, `view`, `+`): 26 % in `ODECore`.
+5. **`string` and printing**: 10 % in `TableCore`, 2 % in `ODECore`.
+6. **The numeric trait**: little Base time warm.
+- Iteration with typed state stays where soundness puts it (row X14; `iterate` 2.6 %).
 
 ## 8. Deviations proposed
 

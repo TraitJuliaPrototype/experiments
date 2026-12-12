@@ -100,6 +100,12 @@ end
 
 # --- 1. the profile --------------------------------------------------------------------------------------------------
 Profile.init(n = 30_000_000, delay = 0.005)
+# `PROFILE_WARM=1`: the check once before, unprofiled, so that the profile is of a warm run (the review's correction)
+if get(ENV, "PROFILE_WARM", "") == "1"
+    tw = @elapsed TW.check_fully_typed(M; own = true)
+    empty!(REC); empty!(WALK); empty!(HOOK)
+    println("warm: the check once before, ", round(tw; digits = 1), " s")
+end
 t0 = time()
 r = Profile.@profile TW.check_fully_typed(M; own = true)
 tcheck = time() - t0

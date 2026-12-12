@@ -101,6 +101,19 @@ for x in internal_methods
     end
 end
 println("the own methods' instances: ", join(["$k $n" for (k, n) in st], "; "))
+# the code at a stand-in, each code instance's owner and worlds (T-194)
+for x in internal_methods
+    x isa Method || continue
+    for mi in Base.specializations(x)
+        mi isa Core.MethodInstance && isdefined(mi, :cache) && hasstandin(mi.specTypes) || continue
+        ci = mi.cache
+        while ci isa Core.CodeInstance
+            println("  at a stand-in: ", x.name, " owner ", typeof(ci.owner), " worlds ", ci.min_world, " to ", ci.max_world == typemax(UInt) ? "∞" : ci.max_world,
+                    " inferred ", isdefined(ci, :inferred) ? typeof(ci.inferred) : "-", " invoke ", ci.invoke != C_NULL)
+            ci = isdefined(ci, :next) ? ci.next : nothing
+        end
+    end
+end
 # sizes: the own methods' instances by kind, the external code instances by kind (summarysize, methods, modules and
 # functions excluded), and examples
 ex = Union{Method,Module,Function,Core.MethodTable,Core.TypeName}

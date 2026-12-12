@@ -1,7 +1,7 @@
 #!/bin/bash
 # E-581/E-582 (W-192 item (2b), FT-S3): the package check's profile by owner, TableCore and ODECore.
 #     tools-local/onnode.sh -c 4 -t 1:00:00 -- bash experiments/implementation/fts3/profile.sh <tag> [heads|fts3 …]
-# heads: julia-next + TraitWorld; fts3: wt/fts3-julia + wt/fts3-tw. Each setting its own depot (wt/fts3-depot-<setting>).
+# PROFILE_WARM=1: a warm run (profile.jl). heads: julia-next + TraitWorld; fts3: wt/fts3-julia + wt/fts3-tw. Each setting its own depot (wt/fts3-depot-<setting>).
 # Logs: logs/profile-<label>-<setting>-<tag>.txt
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd)
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
