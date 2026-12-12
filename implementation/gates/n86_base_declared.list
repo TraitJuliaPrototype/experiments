@@ -245,4 +245,64 @@ Set{Tuple{String,String,Symbol}}([
     ("unsafe_write", "Tuple{typeof(unsafe_write), IO, Ref{T}, Integer} where T", :wider),   # Any, Base, io.jl:825
     ("write", "Tuple{typeof(write), Base.AbstractPipe, UInt8}", :wider),   # Any, Base, io.jl:469
     ("write", "Tuple{typeof(write), REPL.LimitIO, UInt8}", :wider),   # Any, REPL, REPL.jl:510
+    # (FT-T1, julia ftt1 71d55fbb22, ftt1/logs/n86-d2.log) Base's trait functions, declared with their small unions
+    # (traits §10.6): each method below, inferred where it meets the declaration with its variables free, gives `Any`; it
+    # computes its value from its parameters' own (`IteratorSize(Zip{Is})` from each `Is`), one of the declared values at
+    # every concrete type (gate n102's samples). The value form `IteratorSize(x)` meets `IteratorSize(::Type)` at a type.
+    # `convert` against its identity's declaration: each `vacuous` method meets `convert(::Type{T}, x::T)` at a signature
+    # whose reading raises at its stand-in (the target built by a constructor the stand-in has not, `T(x)`). Within the
+    # declaration the call returns its argument: a more specific identity method of Julia's takes it (`convert(::Type{T},
+    # x::T) where {T <: Number} = x`, and for `AbstractString`, `AbstractChar`, `VecElement`), or the method itself returns
+    # `x` where `x isa T` (`BitArray`, LinearAlgebra's structured matrices, `SparseVector`): `convert(T, x) === x` at a
+    # value of each family (FT-T1's README, "Gate n86").
+    ("IndexStyle", "Tuple{Type{IndexStyle}, Type{Base.ReinterpretArray{T, N, S, A, true}}} where {T, N, S, A<:(AbstractArray{S})}", :wider),   # Any, Base, reinterpretarray.jl:252
+    ("IndexStyle", "Tuple{Type{IndexStyle}, Type{Base.ReinterpretArray{T, N, S, A, false}}} where {T, N, S, A<:AbstractArray{S, N}}", :wider),   # Any, Base, reinterpretarray.jl:251
+    ("IndexStyle", "Tuple{Type{IndexStyle}, Type{SparseArrays.ReadOnly{T, N, V}}} where {T, N, V}", :wider),   # Any, SparseArrays, readonly.jl:34
+    ("IndexStyle", "Tuple{Type{IndexStyle}, Type{<:Base.SkipMissing{T}}} where T", :wider),   # Any, Base, missing.jl:250
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Cycle{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1031
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.TakeWhile{I, P}} where P} where I", :wider),   # Any, Base.Iterators, iterators.jl:908
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Reverse{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:126
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.DropWhile{I, P}}} where {I, P}", :wider),   # Any, Base.Iterators, iterators.jl:959
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{<:Base.Iterators.Stateful{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1589
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.SkipMissing{T}}} where T", :wider),   # Any, Base, missing.jl:235
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Zip{Is}}} where Is<:Tuple", :wider),   # Any, Base.Iterators, iterators.jl:473
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Enumerate{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:216
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Filter{F, I}}} where {F, I}", :wider),   # Any, Base.Iterators, iterators.jl:564
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{<:Base.Iterators.Rest{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:705
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Take{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:788
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Drop{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:845
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.ProductIterator{Tuple{I}}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1158
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.ProductIterator{T}}} where T<:Tuple", :wider),   # Any, Base.Iterators, iterators.jl:1160
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.Flatten{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1270
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Type{Base.Iterators.PartitionIterator{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1417
+    ("IteratorEltype", "Tuple{Type{Base.IteratorEltype}, Any}", :wider),   # Any, Base, generator.jl:128
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{SparseArrays.ReadOnly{T, N, V}}} where {T, N, V}", :wider),   # Any, SparseArrays, readonly.jl:34
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{<:Base.Generator{I}}} where I", :wider),   # Any, Base, generator.jl:101
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.Reverse{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:125
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.Enumerate{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:215
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{<:Base.Pairs{<:Any, <:Any, I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:312
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.Zip{Is}}} where Is<:Tuple", :wider),   # Any, Base.Iterators, iterators.jl:472
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{<:Base.Iterators.Accumulate{<:Any, I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:633
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.ProductIterator{T}}} where T<:Tuple", :wider),   # Any, Base.Iterators, iterators.jl:1120
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.Flatten{I}}} where I", :wider),   # Any, Base.Iterators, iterators.jl:1285
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.PartitionIterator{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1423
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{<:Base.Iterators.IterableStatePairs{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1666
+    ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Any}", :wider),   # Any, Base, generator.jl:94
+    ("convert", "Tuple{typeof(convert), Type{T}, Number} where T<:Number", :vacuous),   # Union{}, Base, number.jl:7
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Bidiagonal", :vacuous),   # Union{}, LinearAlgebra, bidiag.jl:250
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractArray} where T<:BitArray", :vacuous),   # Union{}, Base, bitarray.jl:570
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.SymTridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, special.jl:65
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.SymTridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, tridiag.jl:134
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.Tridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, special.jl:67
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Tridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, tridiag.jl:643
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.Diagonal", :vacuous),   # Union{}, LinearAlgebra, special.jl:63
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Diagonal", :vacuous),   # Union{}, LinearAlgebra, diagonal.jl:105
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.LowerTriangular, LinearAlgebra.UnitLowerTriangular}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:70
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.UnitUpperTriangular, LinearAlgebra.UpperTriangular}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:71
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:73
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:75
+    ("convert", "Tuple{typeof(convert), Type{<:SparseArrays.SparseVector}, AbstractVector}", :vacuous),   # "Union{} (where Tv of T is an immutable value with a field)", SparseArrays, sparsevector.jl:578
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractChar} where T<:AbstractChar", :vacuous),   # Union{}, Base, char.jl:195
+    ("convert", "Tuple{typeof(convert), Type{T}, AbstractString} where T<:AbstractString", :vacuous),   # Union{}, Base, basic.jl:228
+    ("convert", "Tuple{typeof(convert), Type{T}, Any} where T<:VecElement", :vacuous),   # Union{}, Base, baseext.jl:19
 ])
