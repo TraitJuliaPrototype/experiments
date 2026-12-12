@@ -1,0 +1,110 @@
+E-581 profile tables-heads: julia 60bfafe97e*, TraitWorld 3e28b1c (/p/projects/coen/julia-trait-bound/TraitWorld); module TraitTables.TableCore; node csp14c01; load 96.99 103.30 104.66 106/5441 2878089; threads 4
+check: 20.5 s; entries 21; narrowed lines 6; entries with a fault 3; closed checks 7; walked instances 286
+
+## 1. samples inside the check: 2868 (0.005 s each: 14.3 s)
+  closed check      812  28.3 %   boundary hook 16.9 %; inference 6.1 %; optimizer 5.1 %; verifier 0.2 %; other 0.1 %
+  walk             1318  46.0 %   other 28.9 %; inference 10.0 %; optimizer 6.6 %; boundary hook 0.4 %
+  bookkeeping       738  25.7 %   other 22.4 %; inference 1.9 %; optimizer 1.5 %
+  by the level of narrowing: 0: 4.1 %; 1: 89.1 %; 2: 6.7 %; 3: 0.1 %
+
+## 2. the closed check's code instances by the owner of their method (recorded self-time: inference and optimization)
+  recorded: 7.5 s over 8931 code instances; the closed check's inference and optimizer sampled: 1.6 s (the rest: constant-propagated frames, which make no code instance, and the samples' overhead)
+  by owner:
+  Base and Core                                3.87 s   51.8 %   8789 instances
+  the module (TableCore)                       3.55 s   47.5 %   138 instances
+  the library (TraitWorld, BaseTraits)         0.05 s    0.7 %   2 instances
+  standard libraries                            0.0 s    0.0 %   2 instances
+  level 1: 6.6 s; the module (TableCore) 53.0 %; Base and Core 46.2 %; the library (TraitWorld, BaseTraits) 0.8 %; standard libraries 0.0 %
+  level 2: 0.9 s; Base and Core 83.4 %; the module (TableCore) 6.4 %
+  level 3: 0.0 s; Base and Core 0.1 %; the module (TableCore) 0.1 %
+  outside Base and the module, by package:
+  TraitWorld                                   0.05 s    0.7 %   2 instances
+  LinearAlgebra                                 0.0 s    0.0 %   2 instances
+
+## 3. the walk's instances by the owner of their method (timed, each with the readings it makes apart)
+  timed: 4.2 s over 286 instances; the walk sampled: 6.6 s
+  by owner:
+  the module (TableCore)                       3.06 s   73.1 %   36 instances
+  Base and Core                                1.12 s   26.9 %   250 instances
+
+## 4. the check by owner (inference recorded + the walk timed; the rest is the check's machinery)
+  the module (TableCore)                                                                    6.6 s   46.1 %
+  Base and Core                                                                             5.0 s   34.8 %
+  the check's machinery (verifier, hook, bookkeeping, constant propagation, the rest)       2.7 s   18.7 %
+  the library (TraitWorld, BaseTraits)                                                      0.1 s    0.4 %
+  standard libraries                                                                        0.0 s    0.0 %
+  Base, Core and the standard libraries together: 34.8 % of the check (5.0 s of 14.3 s)
+
+## 5. Base's recorded inference time by the function of Base called into from outside Base (3.9 s), the first 40:
+  Base.string  (from the module (TableCore))                                                    1.96 s   50.7 %  3192
+  Base.Sort.sortperm  (from the module (TableCore))                                             1.09 s   28.2 %  2378
+  Base.push!  (from the module (TableCore))                                                     0.44 s   11.3 %  1400
+  (reached only from Base's code, or as an entry itself)                                         0.2 s    5.1 %  674
+  Base.Set  (from the module (TableCore))                                                       0.05 s    1.3 %  234
+  Base.sizehint!  (from the module (TableCore))                                                 0.05 s    1.2 %  316
+  Base.getindex  (from the module (TableCore))                                                  0.04 s    0.9 %  180
+  Base.length  (from the module (TableCore))                                                    0.01 s    0.3 %  70
+  Base.iterate  (from the module (TableCore))                                                   0.01 s    0.2 %  109
+  Base.join  (from the module (TableCore))                                                       0.0 s    0.1 %  16
+  Base.Colon  (from the module (TableCore))                                                      0.0 s    0.1 %  35
+  Base.setindex!  (from the module (TableCore))                                                  0.0 s    0.1 %  18
+  Base.*  (from the module (TableCore))                                                          0.0 s    0.1 %  23
+  Base.findfirst  (from the module (TableCore))                                                  0.0 s    0.0 %  13
+  Base.collect  (from the module (TableCore))                                                    0.0 s    0.0 %  9
+  Base.copy  (from the module (TableCore))                                                       0.0 s    0.0 %  14
+  Base./  (from the module (TableCore))                                                          0.0 s    0.0 %  15
+  Base._array_for  (from the module (TableCore))                                                 0.0 s    0.0 %  14
+  Base.eachindex  (from the module (TableCore))                                                  0.0 s    0.0 %  9
+  Base.Math.sqrt  (from the module (TableCore))                                                  0.0 s    0.0 %  7
+  Base.==  (from the module (TableCore))                                                         0.0 s    0.0 %  8
+  Base.first  (from the module (TableCore))                                                      0.0 s    0.0 %  7
+  Core.Array  (from the module (TableCore))                                                      0.0 s    0.0 %  4
+  Base.LinearIndices  (from the module (TableCore))                                              0.0 s    0.0 %  6
+  Base.in  (from the module (TableCore))                                                         0.0 s    0.0 %  3
+  Base.OneTo  (from standard libraries)                                                          0.0 s    0.0 %  5
+  Base.>  (from the module (TableCore))                                                          0.0 s    0.0 %  6
+  Base.-  (from the module (TableCore))                                                          0.0 s    0.0 %  4
+  Base.IteratorSize  (from the module (TableCore))                                               0.0 s    0.0 %  3
+  Base.min  (from the module (TableCore))                                                        0.0 s    0.0 %  2
+  Base.isempty  (from the module (TableCore))                                                    0.0 s    0.0 %  1
+  Base.+  (from the module (TableCore))                                                          0.0 s    0.0 %  3
+  Core.ArgumentError  (from the module (TableCore))                                              0.0 s    0.0 %  3
+  Base.Val  (from the module (TableCore))                                                        0.0 s    0.0 %  1
+  Base.DimensionMismatch  (from the module (TableCore))                                          0.0 s    0.0 %  1
+  Base.getproperty  (from the module (TableCore))                                                0.0 s    0.0 %  1
+  Base.NoEquation  (from the module (TableCore))                                                 0.0 s    0.0 %  1
+  Core.String  (from the module (TableCore))                                                     0.0 s    0.0 %  1
+
+## 6. Base's functions by their own recorded inference time, the first 30:
+  Base.sizeof                                                     1.01 s   26.1 %  37
+  Base.Sort._sort!                                                0.26 s    6.7 %  201
+  Base.Sort.#_sort!#20                                            0.23 s    6.0 %  68
+  Base._growend_internal!                                         0.13 s    3.4 %  19
+  Base.unsafe_copyto!                                             0.08 s    2.1 %  83
+  Base.#with_output_color#877                                     0.06 s    1.5 %  2
+  Core.Compiled                                                   0.05 s    1.4 %  6
+  Base.typejoin                                                   0.05 s    1.3 %  8
+  Base.iterate                                                    0.05 s    1.3 %  200
+  Base.copyto!                                                    0.05 s    1.3 %  47
+  Base.Sort._issorted                                             0.05 s    1.2 %  56
+  Base.getindex                                                   0.04 s    1.1 %  227
+  Base.checkbounds                                                0.04 s    1.0 %  193
+  Base._show_default_typed                                        0.04 s    1.0 %  7
+  Base.#string#399                                                0.03 s    0.9 %  5
+  Base.view                                                       0.03 s    0.8 %  1
+  Base.string                                                     0.03 s    0.8 %  35
+  Base._copyto_impl!                                              0.03 s    0.8 %  26
+  Base.Sort.partition!                                            0.03 s    0.7 %  28
+  Base.length                                                     0.03 s    0.7 %  190
+  Base.print_to_string                                            0.03 s    0.7 %  23
+  Base.ndigits0zpb                                                0.03 s    0.7 %  15
+  Base.convert                                                    0.03 s    0.7 %  237
+  Base._string                                                    0.02 s    0.6 %  25
+  Base.Sort.#send_to_end!#14                                      0.02 s    0.6 %  2
+  Base.rehash!                                                    0.02 s    0.6 %  4
+  Base._base                                                      0.02 s    0.5 %  10
+  Base.Order.lt                                                   0.02 s    0.5 %  66
+  Base.setindex!                                                  0.02 s    0.5 %  56
+  Base._getindex_ra                                               0.02 s    0.5 %  6
+
+load after: 100.06 103.52 104.70 106/5442 2878132

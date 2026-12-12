@@ -1,0 +1,130 @@
+# rows r2 2026-12-12T20:41:34+01:00 csp14c01 load 95.72 95.35 95.62 | julia 48533642e9 TraitWorld 6bf33de experiments 32aca19
+## the stop on
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.MR_PZ1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::Int64)
+│       refusal: unresolved call: convert(
+│   Int::Type{Int64},
+│   g_z1((…)::Main.MR_PZ1A.Q)::Any
+│ )::Any at string:6 below f (string:6)
+│       refusal: unresolved call: (undefined_z1::Any)(q::Main.MR_PZ1A.Q)::Any at string:7 below g_z1 (string:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts3-root/wt/fts3-tw/src/package.jl:876
+┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:142). Return within UInt64 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts3-root/wt/fts3-tw/src/declared.jl:539
+must-refuse corpus: julia 48533642e9*, TraitWorld 6bf33de, 13 rows
+Z10   a residual carried up two hops (through a generic relay)                   must refuse FAIL  defines; program: false is false
+Z1    a callee whose package check did not pass is not trusted                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ1B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ1B), mod
+        check_fully_typed(Main.MR_PZ1B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h(::Int64)
+        refusal: unresolved call: convert(
+Z2    a residual of a settled callee carried up (the second net at a settled call) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ2B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ2B), mod
+        check_fully_typed(Main.MR_PZ2B), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: useit(::S2)
+        boundary: rule 19: the call unsome2(::S2) is settled at Main.MR_PZ2A.unsome2's declaration, whose check rests on a function another package can change; at the call's types it is not fully typed: convert(::Type{S2}, ::Int64) has no
+        exempt from rule 5, checked at their callers: S2(::Any) at string:13
+Z3    a declared signature no method covers, at concrete types (Base's isless)   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ3), mode 
+        check_fully_typed(Main.MR_PZ3), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: smaller3(::P3, ::P3)
+        nomethod: isless(::P3, ::P3) has no method (string:6)
+        exempt from rule 5, checked at their callers: P3(::Any) at string:5
+Z4    a plain method that breaks Base's declaration, reported to its author      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ4), mode 
+        check_fully_typed(Main.MR_PZ4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: digest4(::T4)
+        nomethod: convert(::Type{UInt64}, ::String) has no method (string:10)
+Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ5), mode 
+        check_fully_typed(Main.MR_PZ5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: describe5(::Int64)
+        nomethod: sprint(::typeof(show_s5), ::Int64) has no method (string:6)
+Z5b   a declared higher-order function calls back a capturing closure (sprint), concrete types must refuse FAIL  defines; program: false is false
+Z6    dispatch inside a capturing closure passed to a declared function (sprint) must refuse FAIL  defines; program: false is false
+Z7    the stop narrows by findsup's one method at an abstract argument (cache primed) must refuse FAIL  defines; program: false is false
+Z7n   Z7 without the cache primed (the verdict must not depend on the cache)     must refuse FAIL  defines; program: false is false
+Z8    a checked package's non-public declared function, reached from no entry    must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8B), mod
+        check_fully_typed(Main.MR_PZ8B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h8(::Int64)
+        nomethod: g8(::Int64) has no method (string:7)
+        nomethod: _hidden8(::Int64) has no method (string:13)
+Z8b   a checked package's non-public @declare'd function, reached from no entry  must refuse FAIL  defines; program: false is false
+Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse FAIL  defines; program: false is false
+rows: 6 of 13 pass
+## the stop off (control)
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.MR_PZ1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::Int64)
+│       refusal: unresolved call: convert(
+│   Int::Type{Int64},
+│   g_z1((…)::Main.MR_PZ1A.Q)::Any
+│ )::Any at string:6 below f (string:6)
+│       refusal: unresolved call: (undefined_z1::Any)(q::Main.MR_PZ1A.Q)::Any at string:7 below g_z1 (string:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts3-root/wt/fts3-tw/src/package.jl:876
+┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:142). Return within UInt64 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts3-root/wt/fts3-tw/src/declared.jl:539
+control: TraitWorld._MODULAR[] = false
+must-refuse corpus: julia 48533642e9*, TraitWorld 6bf33de, 13 rows
+Z10   a residual carried up two hops (through a generic relay)                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ10C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ10C), m
+        check_fully_typed(Main.MR_PZ10C), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: useit10(::S10)
+        nomethod: convert(::Type{S10}, ::Int64) has no method (string:6)
+        nomethod: unsome10(::S10) has no method (string:14)
+        exempt from rule 5, checked at their callers: S10(::Any) at string:21
+Z1    a callee whose package check did not pass is not trusted                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ1B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ1B), mod
+        check_fully_typed(Main.MR_PZ1B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h(::Int64)
+        refusal: unresolved call: convert(
+Z2    a residual of a settled callee carried up (the second net at a settled call) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ2B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ2B), mod
+        check_fully_typed(Main.MR_PZ2B), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: useit(::S2)
+        nomethod: convert(::Type{S2}, ::Int64) has no method (string:6)
+        nomethod: unsome2(::S2) has no method (string:15)
+        exempt from rule 5, checked at their callers: S2(::Any) at string:13
+Z3    a declared signature no method covers, at concrete types (Base's isless)   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ3), mode 
+        check_fully_typed(Main.MR_PZ3), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: smaller3(::P3, ::P3)
+        nomethod: isless(::P3, ::P3) has no method (string:6)
+        exempt from rule 5, checked at their callers: P3(::Any) at string:5
+Z4    a plain method that breaks Base's declaration, reported to its author      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ4), mode 
+        check_fully_typed(Main.MR_PZ4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: digest4(::T4)
+        nomethod: convert(::Type{UInt64}, ::String) has no method (string:10)
+Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ5), mode 
+        check_fully_typed(Main.MR_PZ5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: describe5(::Int64)
+        nomethod: sprint(::typeof(show_s5), ::Int64) has no method (string:6)
+Z5b   a declared higher-order function calls back a capturing closure (sprint), concrete types must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ5b is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ5b), mod
+        check_fully_typed(Main.MR_PZ5b), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: describe5b(::Int64)
+        nomethod: show_s5b(::IOBuffer, ::Int64) has no method (string:6)
+        nomethod: sprint(::var"#describe5b##0#describe5b##1"{Int64}) has no method (string:6)
+Z6    dispatch inside a capturing closure passed to a declared function (sprint) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ6), mode 
+        check_fully_typed(Main.MR_PZ6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tag6(::T) where {T}
+        T (open): fault
+        narrowed: dispatch: helper6(::Int64) takes helper6(::Opaque{1}) where the open type is Int64, in #tag6##0 (string:8) → Int64: 0 faults
+Z7    the stop narrows by findsup's one method at an abstract argument (cache primed) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ7), mode 
+        check_fully_typed(Main.MR_PZ7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: dims7(::Int64)
+        nomethod: g7(::Int64) has no method (string:21)
+Z7n   Z7 without the cache primed (the verdict must not depend on the cache)     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ7n is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ7n), mod
+        check_fully_typed(Main.MR_PZ7n), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: dims7n(::Int64)
+        nomethod: g7n(::Int64) has no method (string:16)
+Z8    a checked package's non-public declared function, reached from no entry    must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8B), mod
+        check_fully_typed(Main.MR_PZ8B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h8(::Int64)
+        nomethod: g8(::Int64) has no method (string:7)
+        nomethod: _hidden8(::Int64) has no method (string:13)
+Z8b   a checked package's non-public @declare'd function, reached from no entry  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8bB is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8bB), m
+        check_fully_typed(Main.MR_PZ8bB), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h8b(::Int64)
+        nomethod: g8b(::Int64) has no method (string:8)
+        nomethod: hidden8b(::Int64) has no method (string:14)
+Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse FAIL  defines; program: false is false
+rows: 12 of 13 pass
+## probe S (the surface's name check)
+┌ Warning: SurfaceError: the module Main.SurfP sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 2 names outside it:
+│   `Core.eval` is not in the fully typed surface (probe_surface.jl:13)
+│   `similar` is not in the fully typed surface (probe_surface.jl:14)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fts3-root/wt/fts3-tw/src/traitbase.jl:337
+use: `Core.eval` is not in the fully typed surface (probe_surface.jl:13)
+use: `similar` is not in the fully typed surface (probe_surface.jl:14)
+S6 `using TraitWorld, TraitBase`: ArgumentError: Package TraitBase not found in current path, maybe you meant `import/using .TraitBase`.
+- Otherwise, run 
+check_fully_typed(SurfP): fully typed true

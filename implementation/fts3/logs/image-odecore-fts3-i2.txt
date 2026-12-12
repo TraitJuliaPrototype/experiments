@@ -1,0 +1,153 @@
+[package check] ODECore: 128 entries in 66.52 s; fully typed false; walk readings from the check 8940, apart 564; narrowed 152
+┌ Warning: @warn_not_fully_typed: check_fully_typed(ODECore), mode off: 52 surface faults; 128 entries checked at their check signatures, 55 not fully typed there
+│   rule 5: EnteredCallbacks{U, T, P}() where {U, T, P} (core.jl:179): no declared signature contains it: its result is not written
+│       write `EnteredCallbacks{U, T, P}()::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+│   rule 5: StepCallbacks{U, T}() where {U, T} (core.jl:232): no declared signature contains it: its result is not written
+│       write `StepCallbacks{U, T}()::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+│   rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepEvent{U, T}) where {U, T} (core.jl:235): no declared signature contains it: its result is not written
+│       write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepEvent{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+│   rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::StepCallback{U, T}) where {U, T} (core.jl:236): no declared signature contains it: its result is not written
+│       write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::StepCallback{U, T})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+│   rule 5: enter_step_callback!(::StepCallbacks{U, T}, ::All{StepCallback{U, T}, StepEvent{U, T}}) where {U, T} (core.jl:237): no declared signature contains it: its result is not written
+│       write `enter_step_callback!(cs::StepCallbacks{U, T}, cb::All{Tuple{StepCallback{U, T}, StepEvent{U, T}}})::StepCallbacks{U, T} where {U, T}` (proposed, not applied)
+│   rule 5: CoreSolution{T}(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) where {T} (core.jl:283): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: dense_step(::Vector{Float64}, ::Float64) (core.jl:289): no declared signature contains it: its result is not written
+│       write `dense_step(ends::Vector{Float64}, τ::Float64)::Int64` (proposed, not applied)
+│   rule 5: Tsit5Steps{T}() where {T} (core.jl:305): no declared signature contains it: its result is not written
+│       write `Tsit5Steps{T}()::Tsit5Steps{T} where {T}` (proposed, not applied)
+│   rule 5: push_step!(::Tsit5Steps{T}, ::Float64, ::Float64, ::Float64, ::Array{T, 1}, ::NTuple{7, Array{T, 1}}) where {T} (core.jl:307): no declared signature contains it: its result is not written
+│       write `push_step!(d::Tsit5Steps{T}, t0::Float64, t1::Float64, dt::Float64, u0::Vector{T}, k::Tuple{Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}, Vector{T}})::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: no_jacobian(::Any, ::Any, ::Any, ::Any) (core.jl:503): no declared signature contains it: its result is not written
+│       write `no_jacobian(J, u, p, t)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: core_problem(::ODEProblem{T, P, F, J}) where {T, P, F, J} (core.jl:589): no declared signature contains it: its result is not written
+│       no proposal: no check signature ()
+│   rule 5: core_problem(::ODEProblemTrait{T, P}) where {T, P} (core.jl:599): no declared signature contains it: its result is not written
+│       write `core_problem(prob::ODEProblemTrait{T, P})::CoreProblem{T, Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}, Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}} where {T, P}` (proposed, not applied)
+│   rule 5: DiscreteCallback(::Any, ::Any) (core.jl:621): no declared signature contains it: its result is not written
+│       write `DiscreteCallback(c, a)::DiscreteCallback` (proposed, not applied; the result, DiscreteCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+│   rule 5: ContinuousCallback(::Any, ::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+│       write `ContinuousCallback(c, a, an)::ContinuousCallback` (proposed, not applied; the result, ContinuousCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+│   rule 5: ContinuousCallback(::Any, ::Any) (core.jl:629): no declared signature contains it: its result is not written
+│       write `ContinuousCallback(c, a)::ContinuousCallback` (proposed, not applied; the result, ContinuousCallback, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+│   rule 5: VectorContinuousCallback(::Any, ::Any, ::Integer) (core.jl:645): no declared signature contains it: its result is not written; argument 3::Integer
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: no_initialize(::Any, ::Any, ::Any) (core.jl:649): no declared signature contains it: its result is not written
+│       write `no_initialize(u, t, integ)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:664): no declared signature contains it: its result is not written
+│       write `FunctionCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Bool}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Bool}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+│   rule 5: FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:680): no declared signature contains it: its result is not written
+│       write `FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, an::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionEventCallback{U, T, P, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Float64}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+│   rule 5: FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, ::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, ::Int64, ::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}) where {U, T, P} (core.jl:697): no declared signature contains it: its result is not written
+│       write `FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}(c::Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}}, a::Union{Compiled{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}, Dynamic{<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}}}, len::Int64, i::Union{Compiled{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}}})::FunctionVectorEventCallback{U, T, P, Callable{Tuple{Vector{Float64}, U, T, IntegratorView{U, T, P}}, Nothing}, Callable{Tuple{IntegratorView{U, T, P}, Vector{Int8}}, Nothing}, Callable{Tuple{U, T, IntegratorView{U, T, P}}, Nothing}} where {U, T, P}` (proposed, not applied)
+│   rule 5: enter_callbacks(::Any, ::Type{U}, ::Type{P}) where {U, P} (core.jl:722): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: enter_callbacks!(::EnteredCallbacks, ::Nothing) (core.jl:723): no declared signature contains it: its result is not written
+│       write `enter_callbacks!(e::EnteredCallbacks, ::Nothing)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+│   rule 5: enter_callbacks!(::EnteredCallbacks, ::Tuple) (core.jl:724): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: enter_callbacks!(::EnteredCallbacks, ::AbstractVector) (core.jl:725): no declared signature contains it: its result is not written; argument 2::AbstractVector
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: enter_callbacks!(::EnteredCallbacks{U, T, P}, ::EnteredCallbacks{U, T, P}) where {U, T, P} (core.jl:726): no declared signature contains it: its result is not written
+│       write `enter_callbacks!(e::EnteredCallbacks{U, T, P}, cbs::EnteredCallbacks{U, T, P})::EnteredCallbacks{U, T, P} where {U, T, P}` (proposed, not applied)
+│   rule 5: enter_callbacks!(::EnteredCallbacks, ::EnteredCallbacks) (core.jl:728): no declared signature contains it: its result is not written
+│       write `enter_callbacks!(e::EnteredCallbacks, cbs::EnteredCallbacks)::EnteredCallbacks{A1, A2, A3} where {A1, A2, A3}` (proposed, not applied)
+│   rule 5: enter_callbacks!(::EnteredCallbacks, ::Any) (core.jl:734): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: adapt_callbacks(::Any, ::Type{U}, ::P) where {U, P} (core.jl:897): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:931): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: SolverOptions(::Any, ::Any, ::Any, ::Any, ::Any, ::Any) (core.jl:932): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: parameters_at(::ODESolution{T, P}, ::Real) where {T, P} (core.jl:1021): no declared signature contains it: its result is not written; argument 2::Real
+│       write `parameters_at(s::ODESolution{T, P}, τ::Real)::P where {T, P}` (proposed, not applied)
+│   rule 5: getseries(::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, ::Symbol) where {U} (core.jl:1040): no declared signature contains it: its result is not written
+│       write `getseries(s::Union{Compiled{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}, Dynamic{<:All{Trajectory{U, Float64}, IndexProvider{Symbol}}}}, sym::Symbol)::Vector where {U}` (proposed, not applied; the result, Vector, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: Newton() (core.jl:1122): no declared signature contains it: its result is not written
+│       write `Newton()::Newton{DenseLU}` (proposed, not applied; the keywords are not written: declare them with the method's)
+│   rule 5: solve_ode(::Any, ::ODEAlgorithm, ::Any, ::SolverOptions) (core.jl:1386): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: solve_ode(::Any, ::ODEAlgorithm, ::EnteredCallbacks, ::SolverOptions) (core.jl:1388): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: init_ode(::Any, ::ODEStepper, ::Any, ::SolverOptions) (core.jl:1407): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: init_ode(::Any, ::ODEStepper, ::EnteredCallbacks, ::SolverOptions) (core.jl:1409): no declared signature contains it: its result is not written
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: step!(::ParamIntegrator) (core.jl:1434): no declared signature contains it: its result is not written
+│       write `step!(i::ParamIntegrator)::Nothing` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 5: step!(::ParamIntegrator{U, T}, ::Real, ::Bool) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: step!(::ParamIntegrator{U, T}, ::Real) where {U, T} (core.jl:1435): no declared signature contains it: its result is not written; argument 2::Real
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: ODEFunction(::Any) (frontend.jl:25): no declared signature contains it: its result is not written
+│       write `ODEFunction(f)::ODEFunction{_A, Nothing} where _A` (proposed, not applied; the result, ODEFunction{_A, Nothing} where _A, names none of the method's variables: a concrete type promised for every one; the keywords are not written: declare them with the method's)
+│   rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, P, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any, ::P) where {T, P} (frontend.jl:69): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: ODEProblem(::Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Nothing, Float64}, Nothing}}}, ::AbstractArray{T, 1}, ::Any) where {T} (frontend.jl:74): no declared signature contains it: its result is not written; argument 2::AbstractArray{T, 1}
+│       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+│   rule 5: remake(::ODEProblem) (frontend.jl:130): no declared signature contains it: its result is not written
+│       write `remake(prob::ODEProblem)::Union{ODEProblem{Float64, TraitWorld.Opaque{2}, Compiled{T}, _A} where {T<:(PartialFn{_A, TraitWorld.Opaque{2}} where _A), _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}, ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODETag, Float64, 8}}, Float64}, Nothing}}}, _A} where _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}, ODEProblem{Float64, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}}, _A} where _A<:Callable{Tuple{Matrix{Float64}, Vector{Float64}, Float64}, Nothing}}` (proposed, not applied; the keywords are not written: declare them with the method's)
+│   rule 8: field `sys::Any` of ODECore.ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `prob::Any` of ODECore.ParamIntegrator: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `sys::Any` of ODECore.ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `jac_prototype::Any` of ODECore.ODEFunction: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `sys::Any` of ODECore.ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `mass_matrix::Any` of ODECore.ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `jac_prototype::Any` of ODECore.ODEProblem: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 8: field `sys::Any` of ODECore.ODESolution: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 7: _equation_value(::var"##F#148", ::Type{IntegratorView{U, T, P}}) where {var"##F#148", U, T, P}
+│       ##F#148 (open): parametric
+[... truncated before commit: 3640 lines in all; the key lines follow, then the last 50 ...]
+E-581 image odecore-fts3: julia db73dcb128*; node csp14c02; load 90.58 91.13 91.41 90/3778 2353401
+[...]
+  TraitWorld.FieldDecl                                                        1 instances         60 bytes of code  1 with native code
+  TraitWorld.#_trait##11                                                      1 instances         58 bytes of code  1 with native code
+  TraitWorld._MemberAt                                                        1 instances         57 bytes of code  1 with native code
+  Base.haskey                                                                 1 instances         45 bytes of code  1 with native code
+  Base.==                                                                     1 instances         32 bytes of code  1 with native code
+  Base.Iterators.IteratorEltype                                               1 instances          0 bytes of code  1 with native code
+  TraitWorld._signatures                                                      6 instances          0 bytes of code  6 with native code
+  TraitWorld.Dynamic                                                         13 instances          0 bytes of code  13 with native code
+  Base.throw_boundserror                                                     15 instances          0 bytes of code  15 with native code
+  Base.isless                                                                 1 instances          0 bytes of code  1 with native code
+  TraitArrayTools.state                                                       1 instances          0 bytes of code  1 with native code
+  Base.convert                                                                1 instances          0 bytes of code  1 with native code
+  TraitWorld._fwd                                                             1 instances          0 bytes of code  1 with native code
+  Base.collect_to!                                                            1 instances          0 bytes of code  1 with native code
+  TraitWorld._operation_entry                                                 1 instances          0 bytes of code  1 with native code
+the image's own methods: 546; their instances 854; code instances 291, 46212 bytes of code; extext methods 546
+  their code instances by cache owner:
+  nothing (Julia's cache)                                                   269 instances      46212 bytes of code  104 with native code
+  Symbol                                                                     22 instances          0 bytes of code  0 with native code
+module ODECore: its largest globals (not functions, types, modules): __tw_residuals__ 101109546, ##meta#14 151824, #261#val 120, DEFAULT_OPTIONS 120, #140#val 8, DUAL_CHUNK 8, a21 8, a31 8, a32 8, a41 8
+residuals in ODECore: 227 entries; by length: 4: 227
+  distinct patterns 119; distinct (function, pattern) 119; entries holding a stand-in type 0; bytes of text 31374; summarysize of the vector without the methods it names: 60543
+  by function, the first 15: getproperty 81, getindex 32, convert 17, iterate 13, isempty 12, setproperty! 12, push! 7, indexed_iterate 6, eachindex 5, DataType 5, _equation_value 5, * 4, copy 3, append! 3, hasproperty 3
+  e.g. (remake(prob::ODECore.ODEProblem; u0, tspan, p, callback) @ ODECore /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/frontend.jl:130, getproperty, Tuple{typeof(getproperty), ODECore.ODEProblem{V1, V2, Core.Dynamic{Core.Callable{Tuple{Vector{V1}, Vector{V1}, Float64}, Not
+  e.g. (remake(prob::ODECore.ODEProblem; u0, tspan, p, callback) @ ODECore /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/frontend.jl:130, DataType, Tuple{DataType, Vector{V1}} where V1, "Base's `Vector{Float64}` at (::DataType)(::Vector{Opaque{1}}) in _state (frontend.jl:115
+  e.g. (remake(prob::ODECore.ODEProblem; u0, tspan, p, callback) @ ODECore /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/frontend.jl:130, getproperty, Tuple{typeof(getproperty), ODECore.ODEProblem{V1, V2, Core.Dynamic{Core.Callable{Tuple{Vector{V1}, Vector{V1}, Float64}, Not
+the own methods' instances: no stand-in, with code 248; at a stand-in, with code 10; no stand-in, no code 596
+own instances no stand-in, with code: 248, summarysize 90917197
+    Tuple{typeof(ODECore.enter_callbacks!), ODECore.EnteredCallbacks{Vector{Float64}, Float64, Vector{Float64}}, Nothing}
+    Tuple{ODECore.var"#39#40", Core.Dynamic{ODECore.IntegratorView{Vector{Float64}, Float64, Vector{Float64}}}}
+    Tuple{typeof(ODECore.event_affect!), ODECore.FunctionEventCallback{Vector{Float64}, Float64, Vector{Float64}, Core.Dynamic{Core.Callable{Tuple{Vector{Float64}, Float64, Core.Dynamic{ODECore.IntegratorView{Vector{Float64}
+    Tuple{typeof(ODECore.step_event_affect!), ODECore.ParamEvent{Vector{Float64}, Float64, Vector{Float64}}, Core.Dynamic{ODECore.StepView{Vector{Float64}, Float64}}, Vector{Int8}}
+own instances at a stand-in, with code: 10, summarysize 14402
+    Tuple{typeof(ODECore.rhs_function), ODECore.ODEProblem{TraitWorld.Opaque{100123}, TraitWorld.Opaque{100124}, TraitWorld.StandIns.Opaque_100125_under_CoreCallableTupleVectorTraitWorldOpaque1, TraitWorld.StandIns.Opaque_10
+    Tuple{typeof(ODECore.rhs_function), ODECore.ODEProblem{TraitWorld.Opaque{100131}, TraitWorld.Opaque{100132}, TraitWorld.StandIns.Opaque_100133_under_CoreCallableTupleVectorTraitWorldOpaque1, TraitWorld.StandIns.Opaque_10
+    Tuple{typeof(ODECore.jacobian!), ODECore.ODEProblem{TraitWorld.Opaque{100123}, TraitWorld.Opaque{100124}, TraitWorld.StandIns.Opaque_100125_under_CoreCallableTupleVectorTraitWorldOpaque1, TraitWorld.StandIns.Opaque_10012
+    Tuple{typeof(ODECore.jacobian!), ODECore.ODEProblem{TraitWorld.Opaque{100131}, TraitWorld.Opaque{100132}, TraitWorld.StandIns.Opaque_100133_under_CoreCallableTupleVectorTraitWorldOpaque1, TraitWorld.StandIns.Opaque_10013
+own instances no stand-in, no code: 596, summarysize 569825
+    Tuple{typeof(ODECore._state), Array{ForwardDiff.Dual{V100140, V100141, V100142}, 1} where {V100140, V100141, V100142}}
+    Tuple{typeof(ODECore._core_jacobian), Any, V2, Vector{Float64}} where V2
+    Tuple{typeof(ODECore._core_jacobian), Any, V2, Vector{V100139}} where {V2, V100139<:AbstractFloat}
+    Tuple{typeof(ODECore._core_jacobian), Any, V2, Array{ForwardDiff.Dual{V100140, V100141, V100142}, 1}} where {V2, V100140, V100141, V100142}
+external code instances no stand-in: 365, summarysize 90465828
+serialized: own instances no stand-in, with code, their types: 16736 bytes
+serialized: own instances at a stand-in, with code, their types: 1049 bytes
+serialized: own instances no stand-in, no code, their types: 77185 bytes
+external code instances the image without the check lacks: 0 (); their types serialized: 11 bytes; their methods: 
+serialized: residuals without the methods and functions: 48188 bytes
+back-edges of the own instances: 22: code instance, owner Symbol 16; code instance, owner nothing 6
+code instances in the own caches by owner: Symbol, ended 6 (0 bytes); Symbol 16 (0 bytes); nothing, ended 248 (44431 bytes); nothing 21 (1781 bytes)

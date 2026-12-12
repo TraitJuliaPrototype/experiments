@@ -135,4 +135,41 @@ for m in ms, mi in Base.specializations(m)
 end
 println("after a check by hand: code instances of the check left in the caches: ", left)
 @test left == 0
+
+# The image itself (the review of FT-S3, §6; T-194): restored from its file with `completeinfo` in a process of its own, its
+# external code instances counted: none at a stand-in, and none of the check's own machinery (compiled into the library's
+# image, and the module end's checks run outside the package's image)
+let ji = first(Base.find_all_in_cache_path(Base.PkgId(LeavesP))), so = Base.ocachefile_from_cachefile(ji)
+    child = raw"""
+    ji, so = ARGS
+    io = open(ji); Base.isvalid_cache_header(io); _, _, deps, _ = Base.parse_cache_header(io, ji); close(io)
+    depmods = Any[Base.require(k) for (k, _) in deps]
+    sv = ccall(:jl_restore_package_image_from_file, Any, (Cstring, Any, Cint, Cstring, Cint), so, depmods, 1, "LeavesP", 0)
+    sv isa Exception && (println("RESTORE FAILED ", sv); exit(1))
+    cis = sv[5]
+    st = 0; mach = String[]
+    MACH = (:check_signature, :MethodCheck, :SurfaceFault, :_build_base, :_check_methods, :_walk_tests, :_walk_instance,
+            :_package_check_at_end, :check_fully_typed, :_walk_and_narrow!, :_boundary!, :_module_end_hook)
+    for ci in cis
+        ci isa Core.CodeInstance || continue
+        mi = Base.Compiler.get_ci_mi(ci)
+        ccall(:jl_has_standin_type, Cint, (Any, Cint), mi.specTypes, 0) != 0 && (st += 1)
+        m = mi.def
+        m isa Method && nameof(Base.moduleroot(m.module)) === :TraitWorld && m.name in MACH && push!(mach, string(m.name))
+    end
+    println("IMAGE ", length(cis), " ", st, " ", join(unique(mach), ","))
+    """
+    out = read(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) -e $child $ji $so`,
+                      "JULIA_DEPOT_PATH" => join(DEPOT_PATH, ":")), String)
+    m = match(r"IMAGE (\d+) (\d+) (.*)", out)
+    @test m !== nothing
+    if m !== nothing
+        println("LeavesP's image: ", m.captures[1], " external code instances; at a stand-in: ", m.captures[2],
+                "; of the check's machinery: ", isempty(m.captures[3]) ? "none" : m.captures[3])
+        @test m.captures[2] == "0"
+        @test isempty(m.captures[3])
+    else
+        println(first(out, 2000))
+    end
+end
 println("n85_check_leaves_nothing: OK")

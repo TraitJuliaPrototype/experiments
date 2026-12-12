@@ -83,6 +83,15 @@ names `report` (a pirate's method reported to it, the package not refused).
 | Y5 | no false answer: `Equatable`'s box hashes and `isequal`s as its object | pass | the review of FT-S2 (U3) |
 | YK | no false refusal: declared calls at two variables, through closures, a result naming the variable, at `Equatable`'s box | pass | the review of FT-S2 |
 | Y6 | a plain pirate's `==(::Int, ::String) = missing` breaks a package bounded by `Equatable` (file `yz_…`, last: the pirate stays in the process) | refuse; compiler C-184's expected failure (the pirate is reported where it is defined; the build reads no declaration at a call it resolves by concrete types) | the review of FT-S2 (U4) |
+| Z5 | a declared higher-order function (`sprint`) calls back the module's named function | refuse | the review of FT-S3, V1 |
+| Z5b | the same with a capturing closure, at concrete types | refuse | the review of FT-S3, V1 |
+| Z6 | X3's closure passed to `sprint` at an open value (the walk's stop) | refuse | the review of FT-S3, V1 |
+| Z7 | the stop narrows by `findsup`'s one method at an abstract argument (Julia's cache primed) | refuse | the review of FT-S3, V2 |
+| Z7n | Z7 without the cache primed (run alone) | refuse | the review of FT-S3, V2 |
+| Z8 | a checked package's non-public function with a written result, called qualified | refuse | the review of FT-S3, V3 |
+| Z8b | the same with `@declare` (trusted by the module's mark, never checked) | refuse | the review of FT-S3, V3 |
+| Z9 | the owner's later method within the declaration, outside the narrowed result | refuse | the review of FT-S3, V5 |
+| Z10 | a residual carried up two hops, through a generic relay | refuse | the review of FT-S3, V4 |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).

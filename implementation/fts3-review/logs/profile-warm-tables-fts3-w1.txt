@@ -1,0 +1,150 @@
+E-581 profile tables-fts3-warm: julia 48533642e9*, TraitWorld 6bf33de (/p/projects/coen/julia-trait-bound/wt/fts3-tw); module TraitTables.TableCore; node csp14c01; load 94.99 95.19 95.54 95/5519 3089127; threads 4
+warm-up run (cold, the profile.jl setting): 12.0 s
+check: 18.1 s; entries 21; narrowed lines 6; entries with a fault 3; closed checks 7; walked instances 276
+
+## 1. samples inside the check: 385 (0.005 s each: 1.9 s), each at its innermost phase
+  closed check        186   48.3 %   inference 27.8 %; optimizer 20.3 %; other 0.3 %
+  walk: instances     113   29.4 %   inference 13.5 %; optimizer 11.2 %; other 4.7 %
+  walk: driver         19    4.9 %   other 4.7 %; inference 0.3 %
+  boundary hook        58   15.1 %   
+  verifier              0    0.0 %   
+  bookkeeping           9    2.3 %   other 2.3 %
+  by the level of narrowing: 0: 0.8 %; 1: 83.4 %; 2: 15.3 %; 3: 0.5 %
+  in the walk's driver and the bookkeeping, the innermost function of the library, the first 15:
+    walk: driver  #_check_methods#382 (package.jl)                            3.1 %
+    bookkeeping   #_check_methods#382 (package.jl)                            1.0 %
+    walk: driver  #_walk_and_narrow!#425 (package.jl)                         0.8 %
+    walk: driver  _open_places (standin.jl)                                   0.8 %
+    bookkeeping   _package_methods (surface.jl)                               0.5 %
+    bookkeeping   _raises_in (package.jl)                                     0.5 %
+    bookkeeping   _written (surface.jl)                                       0.3 %
+    walk: driver  _raises_in (package.jl)                                     0.3 %
+
+## 2. the closed check's code instances by the owner of their method (recorded self-time: inference and optimization)
+  recorded (less the boundary hook run in each frame, 0.4 s timed): 2.6 s over 6087 code instances; the closed check sampled (its inference and optimizer): 0.9 s. The recorded times are wall time and include constant propagation's frames and pauses; only their proportions are used below
+  by owner:
+  Base and Core                                2.57 s   97.7 %   5949 instances
+  the module (TableCore)                       0.06 s    2.3 %   134 instances
+  the library (TraitWorld, BaseTraits)          0.0 s    0.0 %   2 instances
+  standard libraries                            0.0 s    0.0 %   2 instances
+  level 1: 1.3 s; Base and Core 96.3 %; the module (TableCore) 3.7 %; the library (TraitWorld, BaseTraits) 0.0 %; standard libraries 0.0 %
+  level 2: 1.3 s; Base and Core 99.3 %; the module (TableCore) 0.7 %
+  level 3: 0.0 s; the module (TableCore) 66.5 %; Base and Core 33.5 %
+  outside Base and the module, by package:
+  TraitWorld                                    0.0 s    0.0 %   2 instances
+  LinearAlgebra                                 0.0 s    0.0 %   2 instances
+
+## 3. the walk's instances by the owner of their method (timed, each with the readings it makes apart)
+  timed: 1.7 s over 276 instances; the walk sampled: 0.6 s
+  by owner:
+  the module (TableCore)                       1.66 s   97.7 %   36 instances
+  Base and Core                                0.04 s    2.3 %   240 instances
+
+## 4. the check by owner: the closed check's sampled time split by the recorded proportions, the walked instances' by their timed proportions; the boundary hook, the verifier, the walk's driver and the bookkeeping are the check's machinery
+  Base and Core                                         0.9 s   47.8 %
+  the module (TableCore)                                0.6 s   29.8 %
+  the check's machinery: boundary hook                  0.3 s   15.1 %
+  the check's machinery: walk: driver                   0.1 s    4.9 %
+  the check's machinery: bookkeeping                    0.0 s    2.3 %
+  the library (TraitWorld, BaseTraits)                  0.0 s    0.0 %
+  standard libraries                                    0.0 s    0.0 %
+  the check's machinery: verifier                       0.0 s    0.0 %
+  Base, Core and the standard libraries together: 47.8 % of the check (0.9 s of 1.9 s)
+  the closed check's own inference of Base, Core and the standard libraries: 47.2 %
+
+## 5. Base's recorded inference time by the function of Base called into from outside Base (2.6 s), the first 40:
+  Base.string  (from the module (TableCore))                                                     1.2 s   46.8 %  1003
+  Base.Sort.sortperm  (from the module (TableCore))                                             1.01 s   39.1 %  3004
+  Base.push!  (from the module (TableCore))                                                     0.19 s    7.3 %  693
+  Base.sizehint!  (from the module (TableCore))                                                 0.06 s    2.3 %  389
+  Base.Set  (from the module (TableCore))                                                       0.04 s    1.7 %  206
+  Base.getindex  (from the module (TableCore))                                                  0.03 s    1.0 %  170
+  (reached only from Base's code, or as an entry itself)                                        0.02 s    0.6 %  88
+  Base.iterate  (from the module (TableCore))                                                   0.01 s    0.3 %  107
+  Base.length  (from the module (TableCore))                                                     0.0 s    0.2 %  66
+  Base.Colon  (from the module (TableCore))                                                      0.0 s    0.1 %  35
+  Base.setindex!  (from the module (TableCore))                                                  0.0 s    0.1 %  18
+  Base.join  (from the module (TableCore))                                                       0.0 s    0.1 %  17
+  Base.findfirst  (from the module (TableCore))                                                  0.0 s    0.1 %  13
+  Base./  (from the module (TableCore))                                                          0.0 s    0.1 %  15
+  Base.collect  (from the module (TableCore))                                                    0.0 s    0.0 %  9
+  Base.copy  (from the module (TableCore))                                                       0.0 s    0.0 %  16
+  Base._array_for  (from the module (TableCore))                                                 0.0 s    0.0 %  14
+  Base.*  (from the module (TableCore))                                                          0.0 s    0.0 %  8
+  Base.eachindex  (from the module (TableCore))                                                  0.0 s    0.0 %  9
+  Base.Math.sqrt  (from the module (TableCore))                                                  0.0 s    0.0 %  7
+  Base.first  (from the module (TableCore))                                                      0.0 s    0.0 %  7
+  Base.==  (from the module (TableCore))                                                         0.0 s    0.0 %  8
+  Base.LinearIndices  (from the module (TableCore))                                              0.0 s    0.0 %  6
+  Base.OneTo  (from standard libraries)                                                          0.0 s    0.0 %  5
+  Base.in  (from the module (TableCore))                                                         0.0 s    0.0 %  2
+  Core.Array  (from the module (TableCore))                                                      0.0 s    0.0 %  4
+  Base.>  (from the module (TableCore))                                                          0.0 s    0.0 %  5
+  Base.min  (from the module (TableCore))                                                        0.0 s    0.0 %  3
+  Base.-  (from the module (TableCore))                                                          0.0 s    0.0 %  4
+  Base.IteratorSize  (from the module (TableCore))                                               0.0 s    0.0 %  3
+  Base.+  (from the module (TableCore))                                                          0.0 s    0.0 %  3
+  Core.ArgumentError  (from the module (TableCore))                                              0.0 s    0.0 %  3
+  Base.isempty  (from the module (TableCore))                                                    0.0 s    0.0 %  1
+  Base.Val  (from the module (TableCore))                                                        0.0 s    0.0 %  1
+  Base.getproperty  (from the module (TableCore))                                                0.0 s    0.0 %  1
+  Base.DimensionMismatch  (from the module (TableCore))                                          0.0 s    0.0 %  1
+  Base.NoEquation  (from the module (TableCore))                                                 0.0 s    0.0 %  1
+  Core.String  (from the module (TableCore))                                                     0.0 s    0.0 %  1
+
+## 5b. the calls from outside Base into the five costliest of them: caller, callee's types, Base time below it
+  Base.Sort.sortperm <- TraitTables.TableCore.sortperm_col at Tuple{typeof(sortperm), Vector}                                                                                                                                                         1.09 s  1
+  Base.string <- TraitTables.TableCore.floats at Tuple{typeof(string), String, Int64, String}                                                                                                                                                         1.09 s  2
+  Base.push! <- TraitTables.TableCore.othersummary at Tuple{typeof(push!), Set{TraitWorld.Opaque{2}}, TraitWorld.Opaque{2}}                                                                                                                           0.13 s  1
+  Base.Set <- TraitTables.TableCore.othersummary at Tuple{Type{Set{_A}} where _A}                                                                                                                                                                     0.13 s  1
+  Base.push! <- TraitTables.TableCore.othersummary at Tuple{typeof(push!), Set, Any}                                                                                                                                                                  0.12 s  1
+  Base.push! <- TraitTables.TableCore.othersummary at Tuple{typeof(push!), Set{TraitWorld.OpaqueBits{2}}, TraitWorld.OpaqueBits{2}}                                                                                                                   0.12 s  1
+  Base.sizehint! <- TraitTables.TableCore.floats at Tuple{typeof(sizehint!), Vector{Float64}, Int64}                                                                                                                                                  0.07 s  3
+  Base.string <- TraitTables.TableCore.addcolumn! at Tuple{typeof(string), String, String, String, Int64, String, Int64}                                                                                                                              0.07 s  1
+  Base.string <- TraitTables.TableCore.cellstring at Tuple{typeof(string), TraitWorld.Opaque{2}}                                                                                                                                                      0.06 s  1
+  Base.string <- TraitTables.TableCore.summarize at Tuple{typeof(string), DataType}                                                                                                                                                                   0.06 s  1
+  Base.string <- TraitTables.TableCore.summarize at Tuple{typeof(string), Type{TraitWorld.Opaque{2}}}                                                                                                                                                 0.06 s  1
+  Base.string <- TraitTables.TableCore.summarize at Tuple{typeof(string), Type{TraitWorld.OpaqueBits{2}}}                                                                                                                                             0.04 s  1
+  Base.string <- TraitTables.TableCore.summarize at Tuple{typeof(string), Type{TraitWorld.StandIns.Opaque_100050_under_Real}}                                                                                                                         0.03 s  1
+  Base.push! <- TraitTables.TableCore.describe at Tuple{typeof(push!), Vector{ColSummary}, ColSummary}                                                                                                                                                0.01 s  1
+  Base.string <- TraitTables.TableCore.addcolumn! at Tuple{typeof(string), String, String, String}                                                                                                                                                    0.01 s  1
+  Base.string <- TraitTables.TableCore.colindex at Tuple{typeof(string), Vararg{String, 4}}                                                                                                                                                           0.01 s  1
+  Base.push! <- TraitTables.TableCore.rows at Tuple{typeof(push!), Vector{Column}, Vector}                                                                                                                                                             0.0 s  1
+  Base.push! <- TraitTables.TableCore.addcolumn! at Tuple{typeof(push!), Vector{Column}, Dynamic{Column{TraitWorld.Opaque{2}}}}                                                                                                                        0.0 s  1
+  Base.push! <- TraitTables.TableCore.addcolumn! at Tuple{typeof(push!), Vector{String}, String}                                                                                                                                                       0.0 s  1
+  Base.Set <- TraitTables.TableCore.othersummary at Tuple{Type{Set{TraitWorld.OpaqueBits{2}}}}                                                                                                                                                         0.0 s  1
+  Base.Set <- TraitTables.TableCore.othersummary at Tuple{Type{Set{TraitWorld.Opaque{2}}}}                                                                                                                                                             0.0 s  1
+
+## 6. Base's functions by their own recorded inference time, the first 30:
+  Base.sizeof                                                     1.01 s   39.2 %  23
+  Base.Sort.#_sort!#20                                            0.18 s    6.8 %  64
+  Base.Sort._sort!                                                0.15 s    5.9 %  177
+  Base.unsafe_copyto!                                             0.07 s    2.7 %  63
+  Base.#eachsplit#414                                             0.03 s    1.4 %  1
+  Base.iterate                                                    0.03 s    1.1 %  153
+  Base.getindex                                                   0.03 s    1.1 %  170
+  Base.Sort._issorted                                             0.03 s    1.1 %  52
+  Base._unsetindex!                                               0.03 s    1.0 %  24
+  Base.string                                                     0.02 s    0.9 %  29
+  Base.print_to_string                                            0.02 s    0.9 %  21
+  Base.Sort.partition!                                            0.02 s    0.9 %  26
+  Base.copyto!                                                    0.02 s    0.9 %  33
+  Base._string                                                    0.02 s    0.8 %  24
+  Core._typeof_captured_variable                                  0.02 s    0.8 %  28
+  Base.typejoin                                                   0.02 s    0.8 %  5
+  Base.GenericIOBuffer                                            0.02 s    0.8 %  6
+  Base.reinterpret                                                0.02 s    0.8 %  24
+  Core.Typeof                                                     0.02 s    0.8 %  34
+  Base.checkbounds                                                0.02 s    0.8 %  141
+  Base.#with_output_color#877                                     0.02 s    0.7 %  2
+  Base._getindex_ra                                               0.02 s    0.7 %  6
+  Base.isempty                                                    0.02 s    0.6 %  47
+  Base.convert                                                    0.01 s    0.6 %  162
+  Base.Order.lt                                                   0.01 s    0.5 %  60
+  Base._copyto_impl!                                              0.01 s    0.5 %  16
+  Base._growend!                                                  0.01 s    0.5 %  13
+  Base.rehash!                                                    0.01 s    0.5 %  3
+  Base.unsafe_convert                                             0.01 s    0.5 %  76
+  Base.ndigits0zpb                                                0.01 s    0.5 %  8
+
+load after: 94.92 95.16 95.52 95/5521 3089173

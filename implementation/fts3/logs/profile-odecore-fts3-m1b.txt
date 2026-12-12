@@ -1,0 +1,170 @@
+E-581 profile odecore-fts3: julia f12d47db46*, TraitWorld 6bf33de (/p/projects/coen/julia-trait-bound/wt/fts3-tw); module ODECore; node csp14c07; load 6.91 4.75 2.23 7/4122 1703193; threads 4
+check: 132.7 s; entries 128; narrowed lines 156; entries with a fault 47; closed checks 51; walked instances 9936
+
+## 1. samples inside the check: 18305 (0.005 s each: 91.5 s), each at its innermost phase
+  closed check       3410   18.6 %   inference 12.9 %; optimizer 5.5 %; other 0.2 %
+  walk: instances    8724   47.7 %   inference 28.1 %; other 14.6 %; optimizer 4.9 %
+  walk: driver       1787    9.8 %   other 7.3 %; inference 1.4 %; optimizer 1.0 %
+  boundary hook      3207   17.5 %   
+  verifier            202    1.1 %   
+  bookkeeping         975    5.3 %   other 4.1 %; inference 0.7 %; optimizer 0.5 %
+  by the level of narrowing: 0: 0.9 %; 1: 34.6 %; 2: 38.4 %; 3: 26.2 %
+  in the walk's driver and the bookkeeping, the innermost function of the library, the first 15:
+    walk: driver  _open_places (standin.jl)                                   4.6 %
+    walk: driver  #_walk_and_narrow!#425 (package.jl)                         2.3 %
+    bookkeeping   _open_places (standin.jl)                                   1.3 %
+    bookkeeping   #_check_methods#382 (package.jl)                            1.1 %
+    walk: driver  #_walk_tests#318 (standin.jl)                               1.0 %
+    walk: driver  #_check_methods#382 (package.jl)                            0.9 %
+    bookkeeping   _runtime_site (runtime.jl)                                  0.7 %
+    walk: driver  _raises_in (package.jl)                                     0.4 %
+    bookkeeping   #409 (package.jl)                                           0.2 %
+    bookkeeping   #_package_methods##0 (surface.jl)                           0.2 %
+    bookkeeping   _overlay_eval (buildbase.jl)                                0.1 %
+    walk: driver  _check_reach (package.jl)                                   0.1 %
+    bookkeeping   _raises_in (package.jl)                                     0.1 %
+    bookkeeping   #propose_declaration#334 (surface.jl)                       0.1 %
+    walk: driver  _walk_tests (standin.jl)                                    0.1 %
+
+## 2. the closed check's code instances by the owner of their method (recorded self-time: inference and optimization)
+  recorded (less the boundary hook run in each frame, 21.8 s timed): 31.1 s over 75869 code instances; the closed check sampled (its inference and optimizer): 17.0 s. The recorded times are wall time and include constant propagation's frames and pauses; only their proportions are used below
+  by owner:
+  Base and Core                               24.36 s   78.3 %   73436 instances
+  the module (ODECore)                         6.55 s   21.1 %   1781 instances
+  standard libraries                           0.18 s    0.6 %   469 instances
+  the library (TraitWorld, BaseTraits)         0.01 s    0.0 %   93 instances
+  other packages                               0.01 s    0.0 %   90 instances
+  level 1: 8.2 s; the module (ODECore) 69.7 %; Base and Core 29.6 %; standard libraries 0.6 %; the library (TraitWorld, BaseTraits) 0.1 %; other packages 0.1 %
+  level 2: 9.5 s; Base and Core 96.7 %; the module (ODECore) 2.5 %; standard libraries 0.8 %; other packages 0.0 %; the library (TraitWorld, BaseTraits) 0.0 %
+  level 3: 13.4 s; Base and Core 94.9 %; the module (ODECore) 4.7 %; standard libraries 0.4 %; other packages 0.0 %; the library (TraitWorld, BaseTraits) 0.0 %
+  outside Base and the module, by package:
+  LinearAlgebra                                0.17 s    0.5 %   397 instances
+  Dates                                        0.01 s    0.0 %   72 instances
+  TraitWorld                                   0.01 s    0.0 %   93 instances
+  TraitIndexing                                 0.0 s    0.0 %   80 instances
+  TraitArrayTools                               0.0 s    0.0 %   10 instances
+
+## 3. the walk's instances by the owner of their method (timed, each with the readings it makes apart)
+  timed: 61.0 s over 9936 instances; the walk sampled: 43.6 s
+  by owner:
+  the module (ODECore)                        32.42 s   53.1 %   1111 instances
+  Base and Core                               24.77 s   40.6 %   8610 instances
+  standard libraries                           3.13 s    5.1 %   63 instances
+  other packages                               0.46 s    0.8 %   89 instances
+  the library (TraitWorld, BaseTraits)         0.24 s    0.4 %   63 instances
+
+## 4. the check by owner: the closed check's sampled time split by the recorded proportions, the walked instances' by their timed proportions; the boundary hook, the verifier, the walk's driver and the bookkeeping are the check's machinery
+  Base and Core                                        31.1 s   33.9 %
+  the module (ODECore)                                 26.8 s   29.2 %
+  the check's machinery: boundary hook                 16.0 s   17.5 %
+  the check's machinery: walk: driver                   8.9 s    9.8 %
+  the check's machinery: bookkeeping                    4.9 s    5.3 %
+  standard libraries                                    2.3 s    2.5 %
+  the check's machinery: verifier                       1.0 s    1.1 %
+  other packages                                        0.3 s    0.4 %
+  the library (TraitWorld, BaseTraits)                  0.2 s    0.2 %
+  Base, Core and the standard libraries together: 36.5 % of the check (33.4 s of 91.5 s)
+  the closed check's own inference of Base, Core and the standard libraries: 14.7 %
+
+## 5. Base's recorded inference time by the function of Base called into from outside Base (24.4 s), the first 40:
+  Base.convert  (from the module (ODECore))                                                     7.51 s   30.7 %  14529
+  Base.range  (from standard libraries)                                                         6.22 s   25.5 %  19986
+  (reached only from Base's code, or as an entry itself)                                        2.32 s    9.5 %  3534
+  Base.push!  (from the module (ODECore))                                                       1.12 s    4.6 %  4556
+  Base.StepRangeLen  (from standard libraries)                                                  1.01 s    4.1 %  3303
+  Base.deepcopy  (from the module (ODECore))                                                    0.98 s    4.0 %  4511
+  Base.append!  (from the module (ODECore))                                                     0.82 s    3.4 %  4086
+  Base.string  (from the library)                                                               0.72 s    2.9 %  572
+  Base.+  (from standard libraries)                                                             0.71 s    2.9 %  2499
+  Base.iterate  (from the module (ODECore))                                                     0.34 s    1.4 %  2797
+  Base.getindex  (from the module (ODECore))                                                    0.33 s    1.4 %  2238
+  Base.Math.^  (from the module (ODECore))                                                       0.3 s    1.2 %  878
+  Base.IteratorsMD.view  (from standard libraries)                                              0.27 s    1.1 %  1066
+  Base.string  (from the module (ODECore))                                                      0.26 s    1.0 %  1169
+  Base.view  (from standard libraries)                                                          0.22 s    0.9 %  1115
+  Base.copy  (from the module (ODECore))                                                        0.18 s    0.7 %  1155
+  Base.setproperty!  (from the module (ODECore))                                                0.16 s    0.6 %  478
+  Base.Array  (from the module (ODECore))                                                       0.11 s    0.5 %  513
+  Base.*  (from standard libraries)                                                              0.1 s    0.4 %  128
+  Base.sum  (from the module (ODECore))                                                          0.1 s    0.4 %  433
+  Base.*  (from the module (ODECore))                                                           0.09 s    0.4 %  374
+  Base.GMP.+  (from standard libraries)                                                         0.07 s    0.3 %  404
+  Base.copy  (from other packages)                                                              0.04 s    0.1 %  251
+  Base.insert!  (from the module (ODECore))                                                     0.04 s    0.1 %  120
+  Base.collect  (from the module (ODECore))                                                     0.03 s    0.1 %  147
+  Base.diff_names  (from standard libraries)                                                    0.03 s    0.1 %  39
+  Base.promote_op  (from standard libraries)                                                    0.03 s    0.1 %  187
+  Base.getproperty  (from standard libraries)                                                   0.03 s    0.1 %  143
+  Base.all  (from standard libraries)                                                           0.02 s    0.1 %  184
+  Base.unsafe_convert  (from standard libraries)                                                0.02 s    0.1 %  65
+  Base.popfirst!  (from the module (ODECore))                                                   0.01 s    0.1 %  40
+  Base.hasproperty  (from the module (ODECore))                                                 0.01 s    0.1 %  63
+  Core.Array  (from the module (ODECore))                                                       0.01 s    0.0 %  39
+  Base.==  (from standard libraries)                                                            0.01 s    0.0 %  45
+  Base.zeros  (from the module (ODECore))                                                       0.01 s    0.0 %  75
+  Base.isempty  (from the module (ODECore))                                                     0.01 s    0.0 %  157
+  Base.map  (from the module (ODECore))                                                         0.01 s    0.0 %  54
+  Core.Dynamic  (from the module (ODECore))                                                     0.01 s    0.0 %  109
+  Base.>  (from the module (ODECore))                                                           0.01 s    0.0 %  28
+  Base.getproperty  (from the module (ODECore))                                                 0.01 s    0.0 %  160
+
+## 5b. the calls from outside Base into the five costliest of them: caller, callee's types, Base time below it
+  Base.range <- LinearAlgebra.diagind at Tuple{typeof(Core.kwcall), NamedTuple{(:step, :length), <:Tuple{Any, Any}}, typeof(range), Int64}                                                                                                            9.29 s  8
+  Base.push! <- ODECore.save_discretes! at Tuple{typeof(push!), Vector{Float64}, Float64}                                                                                                                                                             4.05 s  69
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{VectorEventCallback{DenseLU, Float64, TraitWorld.Opaque{2}}}}, Vector{VectorEventCallback{DenseLU, Float64, TraitWo                                                  3.53 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{Callback{DenseLU, Float64, TraitWorld.Opaque{2}}}}, Vector{Callback{DenseLU, Float64, TraitWorld.Opaque{2}}}}                                                        3.49 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{EventCallback{DenseLU, Float64, TraitWorld.Opaque{2}}}}, Vector{EventCallback{DenseLU, Float64, TraitWorld.Opaque{2                                                  3.49 s  6
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepCallback{TraitWorld.Opaque{1}, Float64}}}, Vector{StepCallback{TraitWorld.Opaque{1}, Float64}}}                                                                      3.4 s  5
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepEvent{TraitWorld.Opaque{1}, Float64}}}, Vector{StepEvent{TraitWorld.Opaque{1}, Float64}}}                                                                            3.4 s  5
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepEvent{DenseLU, Float64}}}, Vector{StepEvent{DenseLU, Float64}}}                                                                                                     3.36 s  4
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepCallback{DenseLU, Float64}}}, Vector{StepCallback{DenseLU, Float64}}}                                                                                               3.32 s  4
+  Base.StepRangeLen <- LinearAlgebra.diagind at Tuple{Type{StepRangeLen}, CartesianIndex{2}, CartesianIndex{2}, Integer}                                                                                                                              2.81 s  8
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{Callback{Newton, Float64, TraitWorld.Opaque{2}}}}, Vector{Callback{Newton, Float64, TraitWorld.Opaque{2}}}}                                                          2.55 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{EventCallback{Newton, Float64, TraitWorld.Opaque{2}}}}, Vector{EventCallback{Newton, Float64, TraitWorld.Opaque{2}}                                                  2.54 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{VectorEventCallback{Newton, Float64, TraitWorld.Opaque{2}}}}, Vector{VectorEventCallback{Newton, Float64, TraitWorl                                                  2.54 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{Callback{ODETag, Float64, TraitWorld.Opaque{2}}}}, Vector{Callback{ODETag, Float64, TraitWorld.Opaque{2}}}}                                                          2.52 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{VectorEventCallback{Tsit5, Float64, TraitWorld.Opaque{2}}}}, Vector{VectorEventCallback{Tsit5, Float64, TraitWorld.                                                  2.49 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{Callback{Tsit5, Float64, TraitWorld.Opaque{2}}}}, Vector{Callback{Tsit5, Float64, TraitWorld.Opaque{2}}}}                                                            2.48 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{EventCallback{ODETag, Float64, TraitWorld.Opaque{2}}}}, Vector{EventCallback{ODETag, Float64, TraitWorld.Opaque{2}}                                                  2.48 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{EventCallback{Tsit5, Float64, TraitWorld.Opaque{2}}}}, Vector{EventCallback{Tsit5, Float64, TraitWorld.Opaque{2}}}}                                                  2.48 s  6
+  Base.convert <- ODECore.EnteredCallbacks at Tuple{typeof(convert), Type{Vector{VectorEventCallback{ODETag, Float64, TraitWorld.Opaque{2}}}}, Vector{VectorEventCallback{ODETag, Float64, TraitWorl                                                  2.48 s  6
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepEvent{Newton, Float64}}}, Vector{StepEvent{Newton, Float64}}}                                                                                                       2.39 s  4
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepCallback{Newton, Float64}}}, Vector{StepCallback{Newton, Float64}}}                                                                                                 2.37 s  4
+  Base.push! <- ODECore.save_discretes! at Tuple{typeof(push!), Vector{TraitWorld.Opaque{2}}, TraitWorld.Opaque{2}}                                                                                                                                   2.36 s  44
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepCallback{Tsit5, Float64}}}, Vector{StepCallback{Tsit5, Float64}}}                                                                                                   2.32 s  4
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepEvent{Tsit5, Float64}}}, Vector{StepEvent{Tsit5, Float64}}}                                                                                                         2.32 s  4
+  Base.convert <- ODECore.StepCallbacks at Tuple{typeof(convert), Type{Vector{StepCallback{ODETag, Float64}}}, Vector{StepCallback{ODETag, Float64}}}                                                                                                 2.32 s  4
+
+## 6. Base's functions by their own recorded inference time, the first 30:
+  Base.sizeof                                                     4.07 s   16.7 %  374
+  Base.rm_singleton_indices                                       1.01 s    4.1 %  56
+  Base._reinterpret                                               0.94 s    3.9 %  361
+  Base.typejoin                                                   0.85 s    3.5 %  170
+  Base.unsafe_copyto!                                              0.7 s    2.9 %  700
+  Base._growend_internal!                                         0.67 s    2.7 %  297
+  Base.unsafe_convert                                             0.59 s    2.4 %  2129
+  Base._reinterpret_padding                                       0.49 s    2.0 %  361
+  Base._copyto_impl!                                              0.46 s    1.9 %  407
+  Base.padding                                                    0.42 s    1.7 %  494
+  Base.aligned_sizeof                                             0.42 s    1.7 %  648
+  Base.getindex                                                   0.37 s    1.5 %  2016
+  Base.datatype_arrayelem                                         0.36 s    1.5 %  665
+  Base.convert                                                    0.32 s    1.3 %  2563
+  Base.iterate                                                    0.32 s    1.3 %  1604
+  Base.padding!                                                   0.31 s    1.2 %  247
+  Base.copyto!                                                    0.27 s    1.1 %  797
+  Base._growend!                                                  0.27 s    1.1 %  297
+  Base.print_to_string                                            0.25 s    1.0 %  218
+  Base.promote_result                                             0.23 s    0.9 %  607
+  Base.string                                                     0.22 s    0.9 %  269
+  Base.reinterpret                                                0.22 s    0.9 %  389
+  Base._string                                                    0.22 s    0.9 %  203
+  Base.checkbounds                                                0.21 s    0.9 %  1547
+  Base.Float64                                                    0.21 s    0.9 %  104
+  Base.setindex!                                                  0.19 s    0.8 %  179
+  Base.setproperty!                                               0.18 s    0.7 %  361
+  Base._push!                                                     0.18 s    0.7 %  271
+  Base.StepRangeLen                                               0.17 s    0.7 %  232
+  Base.ispacked                                                   0.16 s    0.6 %  200
+
+load after: 3.53 5.02 3.07 2/4033 1704810
