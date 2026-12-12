@@ -103,8 +103,8 @@ Compute nodes, QoS standby.
 | all4 | every gate | **134 of 134, stage gates 9 of 9** | `logs/gates-all4.log` |
 | libeach | the library's 26 files | 26 of 26 | `logs/libeach-r3.log` |
 | r1 | the ODE port's suite; the forks' session check; the four programs trimmed | **pass; pass; 0 errors each, each output (and PNG) the session's**; 4.5, 7.2, 6.8, 6.5 MB | `logs/suites-r1.log`, `logs/m-builds-r1.log` |
-| m1 | `julia-next` rebuilt at f961bb34bd | (fill) | `logs/build-m1.out` |
-| m1 | on the merged heads: the corpus, the library's files, gates n97, n83, n36 | (fill) | `logs/merged-m1.log` |
+| m1 | `julia-next` rebuilt at f961bb34bd | built, 888 s (every image stage: `toplevel.c` changed) | `logs/build-m1.out` |
+| m1 | on the merged heads (`m-smoke.sh`): the corpus, gates n97, n83, n36, the library's files | **38 of 39 and X14's expected failure; 3 of 3; 26 of 26** | `logs/merged-m1.log` |
 
 ## The choices
 
