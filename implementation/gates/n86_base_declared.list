@@ -9,8 +9,24 @@
 Set{Tuple{String,String,Symbol}}([
     # &: 1
     ("&", "Tuple{typeof(&), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
-    # ==: 76
+    # ==: 86
     ("==", "Tuple{typeof(==), AbstractFloat, Rational}", :wider),   # Any, Base, rational.jl:444
+    # (FT-T2: `Equatable` holds sets as members, `IntegerLike` and `FloatLike`, through which an abstract type could reach
+    # it: so these meet the declaration at two `Equatable`s. A type under them that joined such a set would be refused at
+    # its membership's check, `==` at two members a `Bool`; Base's members of those sets are its concrete numbers)
+    ("==", "Tuple{typeof(==), AbstractArray, AbstractArray}", :wider),   # Union{Missing, Bool}, Base, abstractarray.jl:3054
+    ("==", "Tuple{typeof(==), T, T} where T<:LinearAlgebra.Factorization", :wider),   # Union{Missing, Bool}, LinearAlgebra, factorization.jl:116
+    # (FT-T2: `Ordered`'s kept forms forward `==` unasserted, a `BoolLike` at an object that is no `Equatable`; where they
+    # meet `==`'s declaration at two `Equatable`s, the joint method at `All{Equatable, Ordered}` is more specific and
+    # asserts the `Bool`, so these run only at an object that is no `Equatable`)
+    ("==", "Tuple{typeof(==), Compiled{<:Ordered}, Compiled{<:Ordered}}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Compiled{<:Ordered}, Dynamic{<:Ordered}}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Compiled{<:Ordered}, Ordered}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Dynamic{<:Ordered}, Compiled{<:Ordered}}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Dynamic{<:Ordered}, Dynamic{<:Ordered}}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Dynamic{<:Ordered}, Ordered}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Ordered, Compiled{<:Ordered}}", :wider),   # Any, Base, declared.jl
+    ("==", "Tuple{typeof(==), Ordered, Dynamic{<:Ordered}}", :wider),   # Any, Base, declared.jl
     ("==", "Tuple{typeof(==), AbstractMatrix, LinearAlgebra.AbstractQ}", :wider),   # Any, LinearAlgebra, abstractq.jl:70
     ("==", "Tuple{typeof(==), AbstractMatrix, LinearAlgebra.UniformScaling}", :wider),   # Any, LinearAlgebra, uniformscaling.jl:347
     ("==", "Tuple{typeof(==), AbstractString, AbstractString}", :wider),   # Any, Base, basic.jl:335

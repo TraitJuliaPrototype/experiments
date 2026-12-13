@@ -1,5 +1,5 @@
 # U11 (the review of FT-T1): U10's control, `<=` in place of `==`: `IntegerLike`'s contract has `<=`.
-(id = "U11", way = "no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength", finding = "FT-T1 review", expect = :pass, deviation = "T-199",
+(id = "U11", way = "no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength", finding = "FT-T1 review", expect = :pass,
  package = raw"""
 module MR_PU11
 using TraitWorld
