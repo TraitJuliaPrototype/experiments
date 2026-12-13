@@ -14,6 +14,7 @@ for e in "lib $R/wt/fta1-tw TraitWorld" "forks $H/env-forks CSV DataFrames"; do
   JULIA_MEMBERSHIP_MOVE1=11 JULIA_DEPOT_PATH=$R/wt/fta1-depot:$R/.julia-depot: nice $R/wt/fta1-julia/julia --startup-file=no --project=$P $D $O/switch-$ld.txt "$@" >> $L 2>&1
   echo "## $ld: heads (A) against the switch (B): $(nice $R/wt/fta1-julia/julia --startup-file=no $H/statecmp.jl $O/heads-$ld.txt $O/switch-$ld.txt)" >> $L
   nice $R/wt/fta1-julia/julia --startup-file=no $H/statecmp.jl $O/switch-$ld.txt $O/heads-$ld.txt list | grep 'stale fast path' | sed 's/stale fast path/cleared by the switch only/' | head -30 > $O/cost-$ld.txt
+  nice $R/wt/fta1-julia/julia --startup-file=no $H/statecmp.jl $O/heads-$ld.txt $O/switch-$ld.txt list | grep 'missing interference' > $O/missing-$ld.txt
   rm -f $O/heads-$ld.txt $O/switch-$ld.txt
 done
 cat $L
