@@ -4,21 +4,25 @@ Stage FT-A1 of W-192: move 1 of [the architecture plan](../../../writeup/plans/2
 [Fable review of the architecture](../../../writeup/reviews/2026-12-13-architecture-fable.md) §4 specifies it (§4.1 the
 supertrait channel, §4.2, §4.4 the rule "dispatch's state does not depend on the memberships in force", §4.5 the model,
 its risk and its migration; probes 1 and 4 of §10). [Open issue 284](../../../writeup/open-issues.md). By one Opus agent,
-no further agent. **Status:** built and run in full (§6), not merged; an Opus review follows before the merge.
+no further agent. **Status:** built and run in full (§6); after the Opus review of FT-A1, its findings built (§9), and
+the review's rule 8a withdrawn as unsound (§9.2, probe P8): **not merged**, a departure from the review on a rule, for the
+main session's decision.
 
 | Repository | Branch | Head | Base | Worktree |
 |---|---|---|---|---|
-| julia | `fta1` | cb54270936 | `next` 311b2950c3 | `wt/fta1-julia` |
-| TraitWorld | `fta1` | 328d25d | `unified` 1dc4205 | `wt/fta1-tw` |
+| julia | `fta1` | 0e78c4c9cd | `next` 311b2950c3 | `wt/fta1-julia` |
+| TraitWorld | `fta1` | 34ab773 | `unified` 1dc4205 | `wt/fta1-tw` |
 | TraitDifferentialEquations | — (no change: §3) | | `unified` 21797a5 | `wt/fta1-tde` (its `Project.toml` names `../fta1-tw`, not committed) |
-| experiments | `fta1` | | `main` e5b3a80 | `wt/fta1-root/experiments` (a root of its own) |
-| writeup | `fta1-writeup` | | `main` 3986bb7 | `wt/fta1-writeup` (E-593, E-594 registered first) |
+| experiments | `fta1-clean` (§9.7; `fta1` holds the 20 MB blob) | | `main` e5b3a80 | `wt/fta1-root/experiments` (a root of its own) |
+| writeup | `fta1-writeup` | | `main` 4bdee55 | `wt/fta1-writeup` (E-593, E-594 registered first; the references' text after the review) |
 
 Julia's commits: d549a3919d (parts 2 to 5: the could-join mode, the insertion's second pass, the guards, (B), the
 switch, the shadow log), a110e913a3 (an insertion's search for the cache entries it meets, by could join), cb54270936
 (the shadow log's instances by path). Rows 313 to 319 of [Julia's changes](../../../writeup/design/julia-changes.md).
 TraitWorld's: 33aa31d (part 1), b473483 (the report names the pair), 9cbd068 and 328d25d (gate n36: the joined sets'
-walk as typed code). The builds: b1 d549a3919d's first form, b2 d549a3919d, b3 a110e913a3, b4 cb54270936.
+walk as typed code). The builds: b1 d549a3919d's first form, b2 d549a3919d, b3 a110e913a3, b4 cb54270936. After the
+review (§9): julia 1ceb8e0a7b, 095d5a2cb0, 6812fe8c41, 0e78c4c9cd (Julia's changes 320 to 324); TraitWorld d5186f2,
+34ab773; builds b5 to b9.
 
 ## 1. What each part became
 
@@ -319,6 +323,166 @@ clears are right (harm 0), and the ended instances are those of the present walk
 construction for what a later membership adds: in the could-join mode every type that is no `never_member` meets every
 set (patterns and bounded variables included: a variable's bound is a subtype question asked in the mode), and no
 intersection is unmet. It is not a bound for a membership taken back (§7 choice 4), whose walk is kept.
+
+## 9. After the Opus review of FT-A1
+
+[The review](../../../writeup/reviews/2026-12-13-fta1.md) (merge after changes) and the main session's decisions on it:
+H1 and H2 block, H3 is decided (a pair holds already only by the declarer's dependency closure), H4 is fixed if small,
+H5 is a Deviations row, M1, M2 and choice 7 are built, and the load's next rules (§8 of the review: 8a, 8b) are built in
+this stage. Its probes Q1 to Q7 are in `../fta1-review/` (merged from its branch); their runs here are `r5`.
+
+| Build | julia | TraitWorld | What it adds |
+|---|---|---|---|
+| b5, b6 | 1ceb8e0a7b | d5186f2 | H1 to H3, M1 (the library); H4, M2, 8a, 8b, `jl_set_entries_at` (Julia); b6 a GC root of 8b's shadow branch |
+| b7 | 095d5a2cb0 | 34ab773 | 8b by the least fixpoint, a derived walk never narrowed (the corpus's W2 failed on b6) |
+| b8 | 6812fe8c41 | 34ab773 | 8b's satisfaction asked at an entry whose set instance shares the member's variables |
+| b9 | 0e78c4c9cd | 34ab773 | **8a withdrawn** (probe P8): every derived pattern is walked |
+
+### 9.1 What each finding became
+
+- **H1, a trait declared a member** (built). Its members are read from the entries at the set and, through each subset, at
+  the sets under it (`_members_under`, `jl_set_entries_at`): a subtrait's member, a family, a closed abstract type, a
+  subset, at the part of each under the trait; a set's kept forms left out. At an image's load under strict mode every
+  membership whose pair written is owned is asked, with the image's other memberships as pending entries
+  (`_image_pending`; the early return for an owned member is gone).
+- **H2, at the instance** (built). The sets a declaration joins: an entry's set instance at the member, by intersection
+  with its pattern (`_instance_at`), then each set's set-in-set entries (`_sets_over`); a pair's holding: the same walk from
+  the pair's member, a reached instance of the pair's set by subtyping between instances of one set (`_holds_by`).
+- **H3, holding by the dependency closure** (decided by the main session, built). `_dep_closure`: Julia, the declarer's
+  owner, a package's `Project.toml` dependencies transitively (an extension's parent and triggers, from Base's record),
+  at the prompt the modules a module imports or uses.
+- **M1** (built): the warning's text is taken before the declaration (`_declare_pirate!`).
+- **The probes** (`../fta1-review/logs/*-r5.log`, b9): **Q2** 12 of 12 told, strict mode's caller unchanged in each (8 not
+  told before); **Q3** owner-first accepted (the owner is a dependency), owner-last warned with the pair named (M1),
+  `names` accepted (`Int <: OldY` false); **Q1, Q7** stale 0 under 11, 7, 0; **Q6** stale 0 under 11 and 0 (H4); **Q5b**
+  2 disagreements under 11 and 0 (H5, C-191).
+- **H4, the removal walk** (fixed, `membership_removal_unorder`): a set taken back out of a set clears the fast paths of
+  the methods at the member set (and the sets under it) and at the closure's sets, of each pair of one function meeting in
+  the could-join mode, at the methods and their instances, records each in the other's list of interferences, ends the
+  instances of each at the other's signature with their callers, and lowers the functions' cache entries. Gate
+  `n106_removal_unorders` (from Q6, with a caller compiled before the removal).
+- **H5** (older, not this stage's fix): compiler's Deviations row C-191, Q5b its expected failure.
+- **M2** (built): `jl_promote_mi_to_current` sets the instance's fast path only at one match of the lookup at its
+  signature in the could-join mode, with no cache, where the function has a method at a set (counter 15 of
+  `jl_membership_shadow_stat`: 0 refusals at the five loads).
+- **Choice 7** (built): `tools/cachecheck` asks with the fast stop off.
+- **Gates:** `n105_pairs_rule` (H1's four cases by default and under strict mode, H2, H3, M1), `n106_removal_unorders`,
+  `n107_derived_pattern_older_instance` (P8).
+
+### 9.2 The load's rules: 8b built, 8a withdrawn
+
+- **Rule 8b, a pair that holds already is no pair,** built by the least fixpoint (compiler §5.5):
+  - an entry the world before already satisfies (its member, for every value of its variables there, under its set) is
+    not walked, derived patterns included: subtyping is the least relation closed under the entries, and the old one is
+    closed under it. An entry whose set instance shares the member's variables (a kept form) is asked at both at once,
+    `Tuple{P, Type{I}} <: Tuple{T, Type{S}} where T<:S where S`;
+  - for a member whose types are fixed (no set in it, a variable's bounds included, or a set), the sets of the closure it
+    was under are left out, with their variable replays, and the derived patterns are searched from the other sets (the
+    search adds back each set a derived pattern's own closure reaches);
+  - **a derived walk is never narrowed.** The review's wording, "a set of the closure at which the member, at its instance
+    and for every value of its variables, was under it", asked at a derived pattern, quantifies over the old values of its
+    variables, which the membership grows: on b6 the corpus's row W2 failed in a session (40 patterns `B_k{Z} where Z<:S`
+    and `Int` joining `S`: `B_k{Int}` kept `f(::Any)`). The pattern held already as a pattern; its new instance did not.
+- **Rule 8a is unsound and is withdrawn** (b9). "A derived kept-form pattern bounded by an image's own set is a new-side
+  pair" (its bottom instance holds no value) does not hold: the pattern's instances at the member's types are older types
+  whose values older code holds. Probe P8 (`probes/p8.jl`, `pkgs/Q8D`, `Q8P`; `p8.sh`): an image's set `S8` joins the
+  older set `X8` with an older method `k(::X8)`; `H8{Z}`, `Compiled{Z}` and `Dynamic{Z}`, each bounded by `S8`, are members
+  of `S8`; the older type `M8` joins `S8`. On b8 (8a built), as an image under the switch, older code at `H8{M8}`,
+  `Compiled{M8}` (what `compiled_for` makes) and `Dynamic{M8}` keeps `k(::Any)`: **3 stale**; in a session and under 7 and 0,
+  0 (`logs/p8-b8.log`). On b9, 0 in every mode (`logs/p8-b9.log`). At the top level such a pattern is left out because the
+  members' own walks and their derived patterns cover those instances; leaving the derived walks out loses them. The
+  library's loads did not show it, since no older code there is at such a type.
+- **The principled form of what 8a aimed at** (a proposal, open issue 284): rule 8b at a derived pattern's new instances,
+  the pattern with its bounded variable at the types the membership adds (`Dynamic{Z} where Z<:AbstractVector` for
+  `AbstractVector` joining `Indexable`), asked in the world before at each set of the derived walk's closure. At the
+  library's load each such instance was under `HasTLength{Int}` already, by Base's kept forms. The nested case (a kept
+  form's own instances joining the set, `Dynamic{Dynamic{M}}`) is the design question it leaves.
+
+### 9.3 The recount after H1 to H3
+
+`pairs.sh b6` (`logs/pairs-b6.txt`, `pairs-b6.log`; julia 1ceb8e0a7b, TraitWorld d5186f2, a fresh depot): **the rule
+refuses no declaration of the library, the demonstrators, the forks or NetworkDynamics** (0 pairs at each precompile and
+load). The library's tests log 14, all their deliberate pirates (9 pairs written, 5 beyond it). No port changes.
+
+### 9.4 The replays per load (E-593; b9, `logs/loads-l6.txt`)
+
+Replays at each load, one fresh process each, images written (julia 0e78c4c9cd, TraitWorld 34ab773; csp14c01, load 65
+to 69 of 128). 0: the present walk; 11: the switch (the build's default). b4: the switch before the review (§4); b8: with
+rule 8a (`logs/loads-l5.txt`, the library, the late load and the ODE port only, before the job was stopped for b9).
+
+| Load | 0 | 11, b4 | 11, b8 (8a and 8b) | **11, b9 (8b)** | ended instances, 0 / 11 | shadow (7) | harm |
+|---|---|---|---|---|---|---|---|
+| `using TraitWorld` | 1,392 | 1,156 | 272 | **839** (30 s, 809 v) | 36 / 36 | 0 | 0 of 73 |
+| the library late | 2,526 | 2,290 | 524 | **1,658** | 12 / 12 | 0 | 0 of 126 |
+| the ODE port | 1,392 | 1,156 | 272 | **839** | 739 / 739 | 0 | 0 of 300 |
+| the forks | 12,628 | 11,911 | — | **11,579** | 622 / 618 | 0 | 0 of 187 |
+| NetworkDynamics | 1,392 | 1,156 | — | **839** | 1,695 / 1,695 | 0 | 0 of 597 |
+
+- **What 8b removes at the library's load** (839 against b4's 1,156): the walks of the library's memberships of Base's
+  types whose closure reaches Base's sets they were under (`AbstractVector` at `HasTLength{Int}`), each at those sets
+  with its variable replays.
+- **What stays** (`loads-l6/walks-lib-11.txt`): `Callable`'s kept forms (`Dynamic{Z} where Z<:Callable` and `Compiled`,
+  136 replays: a new pair, declared by the library for Core's set), `HasTLength`'s kept forms (136: Base's own entries,
+  derived again where a derived pattern of the image's sets adds `HasTLength{L}` back to the search), and the derived
+  kept forms of the image's own sets at older sets (`Dynamic{Z} where Z<:Indexable` at `HasTLength{Int}`, about 570: the
+  96 derived patterns rule 8a took, each changing nothing here only because its instances at the member's types were
+  under those sets already). The last two are what §9.2's proposal (8b at a derived pattern's new instances) would remove.
+- The counters (`count.jl`): derived patterns the activation's test for a member calls new (8a's, walked) 96 at the
+  library's, the ODE port's and NetworkDynamics' loads, 170 at the forks'; walks of an entry already satisfied 0 (the
+  library declares no redundant membership); sets left out as held 6; M2's refusals 0, 13 at the ODE port's load, 3 at
+  NetworkDynamics'.
+- statediff 7 against 11, the direction that matters: the fast paths the switch leaves set and the full walk clears are
+  all right (harm, asked with the fast stop off); the full walk adds 2 interferences a load, of pairs meeting in every
+  world, as at b4.
+
+### 9.5 The timings (E-594; b9)
+
+`times2.sh t3` (`logs/times2-t3.txt`): the heads (julia `next` 311b2950c3, TraitWorld 1dc4205) and the stage (julia
+0e78c4c9cd, TraitWorld 34ab773, the switch) in one job, alternating, two runs each after a warm-up; E-588's form (one
+thread, an image already written); csp14c01, load 64 to 66 of 128 from others' jobs.
+
+| Load | Dates alone | Stage (b9) | Heads |
+|---|---|---|---|
+| (Dates, in the same job) | 37.3 to 46.2 ms | | |
+| `using TraitWorld` | | **185, 199 ms** | 203, 216 ms |
+| the library late | | **206, 249 ms** | 241, 267 ms |
+| the ODE port | | **516, 570 ms** | 709, 790 ms |
+| the forks | | **1,439, 1,636 ms** | 1,476, 1,743 ms |
+| NetworkDynamics | | **2,624, 2,985 ms** | 3,095, 3,326 ms |
+
+- Every load is shorter than the heads' (the ODE port by a quarter, the others by 2 to 15 %, within a run's spread for
+  the forks); about as E-594's b4 numbers (§5: 184, 192 ms for the library; 604, 624 ms for the ODE port), the node
+  busier.
+- The library's load stays about 4 to 5 times Dates': its 839 replays (§9.4). The next step for it is `Callable`'s kept
+  forms in the system image, then 8b at a derived pattern's new instances (open issue 284).
+
+### 9.6 The test matrix on b9
+
+julia 0e78c4c9cd, TraitWorld 34ab773 (b9); compute nodes csp14c01 and csp14c02, load 55 to 69 of 128 from others' jobs.
+
+| Run | Result | Log |
+|---|---|---|
+| the corpus, through `after.jl` | 98 of 103 (the 5 expected failures of deviation rows: N13, N14 T-200, X14 T-193, Y6 C-184, Z9 T-195); W2 passes again (it failed on b6); cachecheck 0 stale; the shadow log empty | `logs/check-r4.log` |
+| the library's 26 files | 26 of 26; cachecheck 0 stale; the shadow log empty | `logs/check-r4.log` |
+| every gate in force and every stage gate | 143 of 143 (with `n105_pairs_rule`, `n106_removal_unorders`, `n107_derived_pattern_older_instance`), 9 of 9 | `logs/gates-r4.log` |
+| the ODE port's suite | passes | `logs/tde-r4.log`, `logs/suites-r4.log` |
+| the forks' session check | passes | `logs/forks-r4.log` |
+| the four trimmed programs | table, report, plot, ode: 0 errors, each binary's output equal to a session's (the plots' PNGs equal) | `logs/m-builds-r4.log` |
+| NetworkDynamics' subset | as before: massmatrix 6, doctor 26, callbacks 14, fixpoint 3 pass; diffusion 108 pass, 1 fail, 1 error, 24 broken; inhomogeneous 39 pass, 1 error, 12 broken (its two known failures) | `logs/ndsubset-r4.log` |
+| the library's ownership tests | 44 of 44 | `logs/probes-b9.log` |
+| the review's probes Q1 to Q7 | §9.1 | `../fta1-review/logs/*-r5.log` |
+| probe P8 | stale 0 under 11, 7, 0, as an image and in a session | `logs/p8-b9.log` |
+| the pair recount | §9.3 (b6) | `logs/pairs-b6.*` |
+
+The same matrix ran on b7 (the corpus 98 of 103, the library 26 of 26, NetworkDynamics' subset, the probes; the full run
+stopped for b8) and on b8 (the corpus, the library, the probes, NetworkDynamics' subset; stopped for b9).
+
+### 9.7 The 20 MB log
+
+The branch `fta1-clean` (experiments) is `fta1` rewritten as the review's §9 gives it, without a force push: the first
+three commits cherry-picked onto `e5b3a809` with the truncated log in 57db2bfd's place (`git diff fta1 fta1-clean`:
+empty; no blob over 1 MB in `e5b3a809..fta1-clean`), then the review's probes merged and this section's work on top.
+`fta1` on the remote still holds the blob until it is deleted; `fta1-clean` is the branch to merge.
 
 ## How to run
 
