@@ -2,15 +2,16 @@
 
 Stage FT-T1 of W-192, item (2b): the first tier of the fully typed surface `TraitBase` (traits §10.5, §10.6), built on
 the design the main session wrote from the study of other languages' standard libraries ([the comparison](../../../writeup/design/other-languages.md)
-§14; traits §10.1, §10.4, §10.6; the design note, rule 26). By one Opus agent, no further agent. **Status:** built, not
-merged; an Opus review follows before the merge, and reviews the §10.6 decisions it rests on. After the review: §8.
+§14; traits §10.1, §10.4, §10.6; the design note, rule 26). By one Opus agent, no further agent. **Status:** reviewed
+([the Opus review of FT-T1](../../../writeup/reviews/2026-12-13-ftt1.md): merge after changes), the main session's decisions
+applied (§8), merged. The sections before §8 describe the stage as first built.
 
 | Repository | Branch | Head | Base | Worktree |
 |---|---|---|---|---|
-| julia | `ftt1` | 1f234612ea | `next` e968151ac8 | `wt/ftt1-julia` |
-| TraitWorld | `ftt1` | e9a1185 | `unified` fcb56af | `wt/ftt1-tw` |
-| experiments | `ftt1` | this commit | `main` df58725 | `wt/ftt1-root/experiments` (a root of its own for `run_all.sh`) |
-| writeup | `ftt1-writeup` | | `main` 7b1f8b8 | `wt/ftt1-writeup` |
+| julia | `ftt1`, merged into `next` fa961aba29 | 43038c15eb | `next` e968151ac8 | `wt/ftt1-julia` |
+| TraitWorld | `ftt1`, merged into `unified` 4fc42fa | d7ff98f | `unified` fcb56af | `wt/ftt1-tw` |
+| experiments | `ftt1`, merged into `main` 371b835 | | `main` df58725 | `wt/ftt1-root/experiments` (a root of its own for `run_all.sh`) |
+| writeup | `ftt1-writeup`, merged into `main` | | `main` 7b1f8b8 | `wt/ftt1-writeup` |
 | TraitDifferentialEquations | `ftt1`, unchanged but for its manifest (the library at `wt/ftt1-tw`, not committed) | 21a5aa5 | | `wt/ftt1-tde` |
 
 Julia's commits on `ftt1`: 595378f5c8 (Base's declarations), ee813308ce (a declared signature of a type's constructor),
