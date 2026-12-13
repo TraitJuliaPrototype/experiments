@@ -13,6 +13,7 @@ Base.:+(a::J, b::J) = J(a.v + b.v)
 Base.:-(a::J, b::J) = J(a.v - b.v)
 Base.:*(a::J, b::J) = J(a.v * b.v)
 Base.zero(::J) = J(0)
+Base.zero(::Type{J}) = J(0)
 Base.one(::J) = J(1)
 Base.oftype(::J, n::Int) = J(n)
 Base.:(==)(a::J, b::J) = a.v == b.v
