@@ -7,7 +7,7 @@
 # One job at a time, niced; no core file. (As f-builds.sh, which builds with the library of a worktree.)
 set -u; ulimit -c 0
 H=$(cd "$(dirname "$0")/../w158" && pwd); source "$H/env.sh"; R=$TW_ROOT
-L=$1; shift; APPS=${@:-table report plot ode}; T=wt/ftl-julia
+L=$1; shift; APPS=${@:-table report plot ode}; T=${JT:-wt/ftl-julia}
 LOG=$R/experiments/implementation/ftl/logs/m-builds-$L.log; P=$R/experiments/implementation/ftl/env-demo; W=$R/experiments/implementation/w166; O=$(mktemp -d)
 D=$(mktemp -d); awk 'BEGIN { print "id,x,y,name"; for (i = 1; i <= 500; i++) printf "%d,%.3f,%.3f,n%d\n", i, i*0.1, 100-i*0.05, i%7 }' > "$D/t.csv"
 CSV=$R/experiments/interfaces/App/data/sample.csv

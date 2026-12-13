@@ -10,7 +10,7 @@
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); label=$1; shift
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_PKG_OFFLINE=true
-T=wt/ftl-julia; J=$R/$T/julia; DEP=$R/wt/ftl-depot-suites; mkdir -p $DEP
+T=${JT:-wt/ftl-julia}; J=$R/$T/julia; DEP=$R/wt/ftl-depot-suites; mkdir -p $DEP
 S=$H/logs/suites-$label.log
 note() { echo "$*" | tee -a "$S"; }
 rev() { git -C "$R/$1" log -1 --format=%h; }
