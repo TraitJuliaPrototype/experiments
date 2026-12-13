@@ -30,7 +30,22 @@ function _cc_visit(f, x)
     end
     nothing
 end
+# the lookup's fast stop off while the check asks (a fast path left set would answer for itself in the check's own
+# lookup); a build without the switch (`jl_set_dispatch_fast_stop`) is asked as it is: -1
+_cc_fast_stop(on::Integer) = try
+    Int(ccall(:jl_set_dispatch_fast_stop, Cint, (Cint,), on))
+catch
+    -1
+end
 function cachecheck(; io = stdout, verbose = true)
+    last = _cc_fast_stop(0)
+    try
+        return _cachecheck(io, verbose)
+    finally
+        last >= 0 && _cc_fast_stop(last)
+    end
+end
+function _cachecheck(io, verbose)
     w = Base.get_world_counter()
     n = Ref(0); bad = Ref(0)
     _cc_visit(Core.methodtable.cache.cache) do e

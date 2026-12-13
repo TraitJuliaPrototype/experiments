@@ -1,0 +1,23 @@
+=== move1=11 run: memory
+Q5b memory move1=11: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+=== move1=11 run: callable
+Q5b callable move1=11: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+=== move1=0 run: memory
+Q5b memory move1=0: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+=== move1=0 run: callable
+Q5b callable move1=0: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+=== move1=11 run: 
+Q1dbg invalidation log at QH's load: 0 items
+Q1dbg h@RX: worlds 40754:0 edges svec(CodeInstance for MethodInstance for getproperty(::Module, ::Symbol), Tuple{typeof(Core.implements), Type{X}, Type{S}} where {X<:QA.RX, S}, Core.methodtable is a Core.MethodTable with 25623 methods., 0, Tuple{typeof(Core.implements), Type{X}, Type{S}} where {X<:QA.RX, S}, CodeInstance for MethodInstance for QA.g(::QA.RX)) flags 8
+=== move1=11 run: 
+Q5 move1=11: f(m) = mem, k(m) = nomethod, isx(m) = false (want mem, and k, isx as Memory{Int} <: X says): stale 0
+=== move1=0 run: 
+Q5 move1=0: f(m) = mem, k(m) = nomethod, isx(m) = false (want mem, and k, isx as Memory{Int} <: X says): stale 0
+=== move1=11 run: e-first
+Q5i e-first move1=11: Memory{Int} <: X false; f(m) = mem, k(m) = nomethod (want mem, and k as Memory{Int} <: X says): stale 0
+=== move1=11 run: k-first
+Q5i k-first move1=11: Memory{Int} <: X false; f(m) = mem, k(m) = nomethod (want mem, and k as Memory{Int} <: X says): stale 0
+=== move1=0 run: e-first
+Q5i e-first move1=0: Memory{Int} <: X false; f(m) = mem, k(m) = nomethod (want mem, and k as Memory{Int} <: X says): stale 0
+=== move1=0 run: k-first
+Q5i k-first move1=0: Memory{Int} <: X false; f(m) = mem, k(m) = nomethod (want mem, and k as Memory{Int} <: X says): stale 0
