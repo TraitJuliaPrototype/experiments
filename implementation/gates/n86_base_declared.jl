@@ -104,4 +104,19 @@ end
     @test isempty(faults)
     @test isempty(stale)
 end
+# `convert`'s identity at every concrete type (traits §10.6): the methods listed `vacuous` against it return their
+# argument where it is already a `T`, a more specific identity method of Julia's taking it or the method returning `x`.
+# A value of each family the list names, and of Base's common types
+@testset "convert's identity at the vacuous methods' families" begin
+    LA = getglobal(Main, :LinearAlgebra)
+    SA = getglobal(Main, :SparseArrays)
+    A = [1.0 2.0 0.0; 3.0 4.0 5.0; 0.0 6.0 7.0]
+    samples = Any[1, 1.5, big(2), 2//3, 'c', "str", SubString("str", 1, 2), trues(3), falses(2, 2), VecElement(1.0),
+                  LA.Bidiagonal(A, :U), LA.SymTridiagonal(A + A'), LA.Tridiagonal(A), LA.Diagonal(A),
+                  LA.LowerTriangular(A), LA.UpperTriangular(A), LA.UnitLowerTriangular(A), LA.UnitUpperTriangular(A),
+                  SA.sparsevec([1, 3], [1.0, 2.0], 4)]
+    for x in samples
+        @test convert(typeof(x), x) === x
+    end
+end
 println("n86_base_declared: OK")

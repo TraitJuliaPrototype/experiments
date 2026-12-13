@@ -1,9 +1,11 @@
 # project: TraitWorld
 # Gate (W-192 FT-T1; traits §10.1, §10.4, §10.5, §10.6): the surface's first tier.
-# - Base declares no method of `convert` at a kept form, so a conversion at a value known by a set stays static (T-198);
+# - Base declares no method of `convert` at a kept form, so a conversion at a value known by a set stays static, and a
+#   box of `ConvertsTo` is refused where it is made (T-198);
 # - Base declares `convert`'s identity, `convert(::Type{T}, x::T)::T`, and `IteratorSize`, `IteratorEltype`, `IndexStyle`
 #   at a type with their small unions; `ConvertsTo{T}` is Base's open set, its target an input, its operation `convert`;
-# - `TraitBase` holds them, `Reiterable` and `iterstate`, and the values of the trait functions;
+# - `TraitBase` holds them, `Reiterable` and `iterstate`, and the values of the trait functions; `surface = TraitBase`
+#   binds its names in the module;
 # - a module restricted to the surface reads and writes fields of its own types, converts at its declared results and
 #   iterates a stream (`Iterable`, one pass) and a collection twice (`Reiterable`), in `@enforce_fully_typed`, with no use
 #   outside the surface; its package check enters no frame of Julia's `getproperty`, `setproperty!` or `convert`;
@@ -37,11 +39,10 @@ cv103(x::Shp103) = convert(Union{Nothing, Shp103}, x)
 code103 = code_typed(cv103, (Shp103,))[1].first.code
 @test !any(st -> Meta.isexpr(st, :call) && st.args[1] == GlobalRef(Main, :convert), code103)
 @test !any(m -> m.module === Base && occursin("Dynamic", string(m.sig)), methods(convert))
-# T-198's expected failure: a box of `ConvertsTo{T}` is no member and has no conversion (traits §10.6 says it converts
-# the value it holds); a gate flips it where the deviation is retired
-b103 = Dynamic{ConvertsTo{Float64}}(Int8(3))
-@test !(b103 isa ConvertsTo{Float64})
-@test_throws MethodError convert(Float64, b103)
+# T-198's expected failure: no box of `ConvertsTo{T}` exists (traits §10.6 says one converts the value it holds); the
+# box is refused where it is made, naming the deviation (open issue 282's interim). A gate flips it where T-198 is retired
+@test_throws ArgumentError Dynamic{ConvertsTo{Float64}}(Int8(3))
+@test occursin("T-198", try Dynamic{ConvertsTo{Float64}}(Int8(3)); "" catch e; sprint(showerror, e) end)
 
 # 2. the surface's names
 ex = IdSet{Any}(getglobal(TB, n) for n in names(TB) if isdefined(TB, n))
@@ -87,6 +88,8 @@ end
 end
 """)
 @test isempty(TW.surface_uses(Tier1))
+# the option binds the surface's names in the module (`using TraitBase`): one TraitWorld does not export
+@test Base.invokelatest(getglobal, Tier1, :IteratorTraits) === TB.IteratorTraits
 calls = TW.surface_calls(Tier1)
 for (m, tt) in calls
     println("  surface call: ", m.name, " -> ", tt)
