@@ -118,3 +118,27 @@ All after `source env.sh`, `ulimit -c 0`, on a compute node:
 | `bisect.sh <commit>`, `bisect-all.sh [commits]` | a build of `wt/ftl-bisect` at the commit and E-531's library's load on it |
 | `cmp.sh <label> [tree]` | `ftl-load`: the library's load under each mask (`CUTS`), the late session and the ports' loads with the cut on and off, the invalidated instances compared |
 | `loads.sh <label> [tree]` | E-588 |
+
+## 5. After the Opus review of the cut (2026-12-13): (C) and C-186, merged
+
+[The review](../../../writeup/reviews/2026-12-13-activation-load-cut.md) (probes R1 to R12 and `statediff` in
+`../ftl-load-review/`): parts 1 and 3 take; parts 2 and 4 left dispatch's fast path set (R8, R9 a wrong method, R10 a
+missed ambiguity); a hole of the walk itself (R11, C-186). Built on `ftl-load`:
+- **(C)** (1c5b5a157e): a membership part 4 leaves out walks in a clear-only mode (the walk's targets, its variable-bound
+  methods and its derived patterns found as for a walk; each target's fast path cleared; no table scan); a variable replay
+  part 2 leaves out clears its methods' fast paths.
+- **C-186** (1c5b5a157e, 8bff51f9dd): a replay where a method more specific than the replayed one meets the member's
+  signature treats the replayed method's instances there as replaced (cache entries lowered, instance fast path cleared).
+  At an activation the image's own methods are inserted in the entries' world, which the replay at the world before does
+  not see: the activation indexes them by name and the replay asks them too; a membership part 4 leaves out lowers each
+  target's instances at the member's signature (conservative: it does not ask which method is more specific).
+- The tool for C-186's pattern: [`tools/cachecheck`](../../tools/cachecheck/README.md) (on the heads: R11's entry only).
+
+| Check (b5, julia `ftl-load` 8bff51f9dd) | Result |
+|---|---|
+| R1 to R12, masks 0 5 15 2 8 and the session (`../ftl-load-review/logs/summary-b5.txt`) | every probe as the session: R8, R9 0 stale, R10 ambiguous, R11 0 stale |
+| `statediff`, masks 5 and 15 against 0 (`../ftl-load-review/logs/statediff-b5.txt`) | 0 differences at the library's load (27,929 methods) and the ODE port's (32,361) |
+| the loads, mask 15 against 0, 2 runs (3 for the library), 4 threads (`logs/cmp-b5.txt`) | the library 0.184–0.215 s (0.641–0.680); late 261–273 ms (1,563–1,608), 12 ended either way; the ODE port 674–702 ms (4,298–4,399); the forks 1,335–1,388 ms (2,973–2,983); NetworkDynamics 3,466–3,661 ms (8,799–8,839) |
+| the ended instances, mask 15 against 0 | equal at the library's load and the forks'; at the ODE port's and NetworkDynamics' the 2 TraitIndexing instances the review found benign (§5.2) |
+| (C)'s cost: b4 (C without the activation's R11) against b3 (no C) | the ODE port 602–644 ms against 426–439 ms; the library 0.197–0.216 s against 0.168–0.169 s |
+| the corpus with R8 to R11 (`logs/check-r2.log`) | 83 of 89, the 6 expected failures |
