@@ -11,6 +11,9 @@ and no guard signature of the entry excludes the meeting.
 
     include("cachecheck.jl"); cachecheck()   # -> (entries = n, stale = k), and a line per stale entry
 
+The check asks with the lookup's fast stop off (`jl_set_dispatch_fast_stop`, on builds that have it): a method whose fast
+path is left set wrongly would otherwise answer for itself in the check's own lookup.
+
 `run.sh <label> [julia tree]` (on a compute node) runs it at the end of R11 (as an image and in a session), of the
 library loaded late after E-515's plain work, and of the ODE port's load after the library and a solve.
 

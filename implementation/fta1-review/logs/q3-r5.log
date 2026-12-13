@@ -1,0 +1,16 @@
+# q3.jl r5 2026-12-13T16:21:56+01:00 csp14c01 load 35.65 34.39 35.75 | julia wt/fta1-julia 1ceb8e0a7b TraitWorld d5186f2 masks 11
+=== move1=11 run: owner-first
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:46 =# @implement OldY Int in Main.PA: error none; warnings none
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:46 =# @implement N Int in Main.PB: error none; warnings none
+Q3 owner-first: PB's `@implement N Int` accepted; Int <: N: true; caller(1) = set
+exit 0
+=== move1=11 run: owner-last
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:48 =# @implement N Int in Main.PB: error none; warnings @implement Main.PB.N Int64 in Main.PB makes Int64 a member of Main.PA.OldY (owned by Main.PA), and Int64 is owned by Julia: Main.PB owns neither side of that pa
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:48 =# @implement OldY Int in Main.PA: error none; warnings none
+Q3 owner-last: PB's `@implement N Int` warned; Int <: N: true; caller(1) = set
+exit 0
+=== move1=11 run: names
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:60 =# @implement PA.OldY N{:x} in Main.PN: error none; warnings none
+  #= /p/projects/coen/julia-trait-bound/wt/fta1-root/experiments/implementation/fta1-review/probes/q3.jl:61 =# @implement N{:y} Int in Main.PN: error none; warnings none
+Q3 names: PN's `@implement N{:y} Int` accepted; Int <: N{:y}: true; Int <: OldY: false; caller(1) = 0
+exit 0

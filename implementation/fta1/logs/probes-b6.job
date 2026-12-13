@@ -1,0 +1,46 @@
+# probes b6 2026-12-13T16:21:06+01:00 csp14c01 load 33.43 33.85 35.67 | julia 1ceb8e0a7b TraitWorld d5186f2
+## ownership.jl
+Test Summary: | Pass  Total  Time
+ownership     |   43     43  2.8s
+## ownership.jl exit 0
+## q2.jl
+Q2 direct default: caller changed: true; told (warning or error): true
+Q2 direct strict: caller changed: false; told (warning or error): true
+Q2 cand default: caller changed: true; told (warning or error): true
+Q2 cand strict: caller changed: false; told (warning or error): true
+Q2 sub default: caller changed: true; told (warning or error): true
+Q2 sub strict: caller changed: false; told (warning or error): true
+Q2 family default: caller changed: true; told (warning or error): true
+Q2 family strict: caller changed: false; told (warning or error): true
+Q2 abstract default: caller changed: true; told (warning or error): true
+Q2 abstract strict: caller changed: false; told (warning or error): true
+Q2 instance default: caller changed: true; told (warning or error): true
+Q2 instance strict: caller changed: false; told (warning or error): true
+## q3.jl
+Q3 owner-first: PB's `@implement N Int` accepted; Int <: N: true; caller(1) = set
+Q3 owner-last: PB's `@implement N Int` warned; Int <: N: true; caller(1) = set
+Q3 names: PN's `@implement N{:y} Int` accepted; Int <: N{:y}: true; Int <: OldY: false; caller(1) = 0
+## q6.jl
+Q6 move1=11: f6(S6()) = ambiguous (want ambiguous): stale 0
+Q6 fast stop off: f6(S6()) = ambiguous, isambiguous true, matches at Tuple{typeof(f6), S6}: 0
+Q6 move1=0: f6(S6()) = ambiguous (want ambiguous): stale 0
+Q6 fast stop off: f6(S6()) = ambiguous, isambiguous true, matches at Tuple{typeof(f6), S6}: 0
+## q5b.jl
+Q5b memory move1=11: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+Q5b callable move1=11: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+Q5b memory move1=0: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+Q5b callable move1=0: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+## q1.jl
+Q1 o1 move1=11: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+Q1 o2 move1=11: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+Q1 o1 move1=7: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+Q1 o2 move1=7: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+Q1 o1 move1=0: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+Q1 o2 move1=0: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+## q7.jl
+Q7 promote move1=11: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+Q7 nopromote move1=11: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+Q7 promote move1=7: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+Q7 nopromote move1=7: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+Q7 promote move1=0: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+Q7 nopromote move1=0: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
