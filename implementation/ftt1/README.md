@@ -3,7 +3,7 @@
 Stage FT-T1 of W-192, item (2b): the first tier of the fully typed surface `TraitBase` (traits §10.5, §10.6), built on
 the design the main session wrote from the study of other languages' standard libraries ([the comparison](../../../writeup/design/other-languages.md)
 §14; traits §10.1, §10.4, §10.6; the design note, rule 26). By one Opus agent, no further agent. **Status:** built, not
-merged; an Opus review follows before the merge, and reviews the §10.6 decisions it rests on.
+merged; an Opus review follows before the merge, and reviews the §10.6 decisions it rests on. After the review: §8.
 
 | Repository | Branch | Head | Base | Worktree |
 |---|---|---|---|---|
@@ -271,8 +271,67 @@ Compute nodes, QoS standby, 4 to 32 cores. Builds b1 (failed: a constructor's de
 | m2 | b5 | E-584 | §5 | `logs/measure-m2.txt`, `logs/warm-*-m2.txt`, `logs/cold-*-m2.txt` |
 | l1, l2, p2 | b5 | the library's load: heads, stage, the stage's Julia with the heads' library; a profile | 0.69, 1.14, 0.69 s; the activation walk (GT-42) | `logs/load-l1.txt`, `load-l2.txt`, `load-profile-*-p2.txt` |
 
+After the review (§8): builds b6 676dcf4169, b7 43038c15eb (the kept forms' cut).
+
+| Run | Build | What | Result | Log |
+|---|---|---|---|---|
+| w2 | b5 | the walk's targets by owner | the methods naming the library's sets are its membership methods | `logs/diag_walk-w2.log` |
+| c6 | b6 | corpus, library | corpus 77 of 83 (X14, Y6, Z9, U10, U11, U12 the expected failures); library 25 of 26 (`basetraits.jl`'s pairs: the joint method, `logs/diag_amb-a1.log`) | `logs/check-c6.log` |
+| all6 | b6 | every gate | 137 of 139 (n102: the review's decisions; n36: the edit hook's run-time sites), stage gates 9 of 9 | `logs/gates-all6.log` |
+| g6 | b6 | the load, the walk (E-585, the first cut) | 0.96 s against the heads' 0.68 s; 8 memberships not walked, 27,050 replays | `logs/load-g6-*.txt`, `logs/walk-g6.txt` |
+| sagc | b6 | the static check of GC roots, `datatype.c`, `gf.c` | 0 findings | `logs/sagc-b6.log` |
+| g7 | b7 | the load, the walk (E-585); `ODECore`'s cold report | 0.629 to 0.646 s against the heads' 0.697 to 0.713 s; 27 of 64 not walked, 15,164 replays; the fault kinds as §8 | `logs/load-g7-*.txt`, `logs/walk-g7.txt`, `logs/cold-odecore-ftt1-g7.txt` |
+| c7, c8 | b7 | corpus, library (TraitWorld 81595ee, d7ff98f) | **corpus 77 of 83** (the six expected failures); **library 26 of 26** | `logs/check-c7.log`, `logs/check-c8.log` |
+| all7, n36b | b7 | every gate; n36 on d7ff98f | **138 of 139, n36 then passed (1 of 1); stage gates 9 of 9** | `logs/gates-all7.log`, `logs/gates-n36b.log`, `logs/diag_n36b-d2.log` |
+| s7 | b7 | the ODE suite, the forks' session check, the four programs trimmed | **pass; pass; 0 errors each, outputs equal, PNGs equal** (4.8, 7.4, 7.0, 6.7 MB; TraitWorld d7ff98f) | `logs/suites-s7.log`, `logs/m-builds-s7.log` |
+
 The suites ran on b4 (bf80a686d3); b5 adds only an analyzer annotation (`JL_PROPAGATES_ROOT`, `JL_NOTSAFEPOINT`), which
 changes no generated code. The m-builds log names the tree's head at its start (1f234612ea); its binary was b4's.
+
+## 8. After the review
+
+[The Opus review of FT-T1](../../../writeup/reviews/2026-12-13-ftt1.md) (merge after changes; rows U1 to U13, merged from
+`ftt1-review`) and the main session's decisions on it (writeup main 4319807, traits §10.1, §10.6 as written there). Built on
+the stage's branches: julia 676dcf4169, 43038c15eb (b6, b7); TraitWorld ff53eb7, 0904952, 81595ee, d7ff98f.
+
+- **H1 (the crash in rule 10's message at a constructor's method):** every reader of the declared entries takes the callee
+  called (`_entries_at`, `_callee_object`, `_callee_module`); rows U2, U3 pass. The pattern's tool:
+  [`tools/callee_lint`](../../tools/callee_lint/README.md), 4 findings at e9a1185, 0 after.
+- **H2 (field access at another package's type, a later `getproperty` by its owner):** the check notes field access at a
+  concrete type of another package that is not fully typed as a residual on `getproperty` (`setproperty!`) at that type,
+  kept for rule 19's net, and as a key of the reach indexed by the type's TypeName, so a later method of it in a session
+  checks the entries again (`_property_key`, `_edit_keys`); row U7 passes (reported to the type's owner).
+- **H3 and D6:** the state is no parameter of `Iterable`, `Reiterable`, `Indexable`, `MutableIndexable`; `iterstate` is per
+  member, `Any` unless its owner declares it, checked at the membership's check (`_check_iterstate!`); no family states it.
+  Row U8 is a pass row: a package's string with a `UInt` state is a member and iterates through `Dynamic{Iterable{Char}}`.
+- **H4: a deviation row,** traits T-199 (an associated parameter read at its box, so a same-type operation is a call at a box
+  and a value known only by its trait). Not small: the fix is a stand-in under the bound that the compiler takes as a
+  member of `IntegerLike`. It comes first in the numeric tier. Rows U10 (also `==` outside `IntegerLike`'s contract, D7),
+  U11, U12 are its expected failures.
+- **D9:** Base's floats out of `ConvertsTo`'s integer targets (Julia 302); `check_laws`' conversion law under `isequal`
+  (`NaN32` to `Float64` passes, `-0.0` to `0` fails); gate n102 follows.
+- **D4, D7, D10** wait for the tiers that build `Ordered`, the numeric hierarchy and `string`; this tier builds none of them.
+- **Choice 6:** no kept forms is the interim; a box of `ConvertsTo{T}`, or of an intersection with it, is refused where it is
+  made (`ArgumentError` naming T-198; Julia 302). The library's box of a `Callable` from a function met it as an ambiguity
+  (`basetraits.jl`'s pairs): the joint method, the library's, refuses the same way (rule 3). Open issue 282 (b) Planned.
+- **Choice 9:** `@trait_module surface = M` binds the surface's names (`using M`); `TraitBase` exports `IteratorTraits`.
+- **Choice 10:** gate n86 runs `convert(typeof(x), x) === x` at a value of each family its `vacuous` entries name.
+- **GT-42, built and closed** (E-585): an image's activation does not walk a membership whose member is a set of the image or
+  a pattern bounded by one (compiler §5.5, Julia 301). The review's proposal (walk only the methods of earlier images) is not
+  sound: the methods that name the library's sets are its membership methods, which the index leaves out
+  (`diag_walk_targets.jl`, `logs/diag_walk-w2.log`), so the replays are of Base's methods with a variable bound by another
+  argument and of methods at Base's sets, which a membership of the image does change. The first cut (b6) took a kept form
+  only where its bounded variable is the outermost one and left out 8 memberships: 0.96 s. The second (b7) takes a direct
+  parameter bounded by such a set: 27 of 64 left out, 15,164 replays (29,981 before; the heads 17,861), the load 0.629 to
+  0.646 s against the heads' 0.697 to 0.713 s (two runs of 4 processes, `logs/load-g7-*.txt`, `logs/walk-g7.txt`).
+- **`ODECore`'s changed fault kinds** (the review's §8; `fault_kinds.sh`, the heads' m2 report against b7's g7): the new
+  `<` (4) and `<=` (2) refusals are not H4. They are at `x::Int < y` with `y` an argument typed by an abstract type that is no
+  set (`Real` in `step!`, `Integer` in `VectorContinuousCallback`), already a rule 7 fault: Base's promotion converts `y` by
+  `convert(Real, y)`, now read at the identity's declared result `Real`, and the comparison after it is unresolved. The heads
+  reported the same sites one call earlier (`convert(` 4 to 2, "only raises" 80 to 74; the new "no method"s of `step!` and
+  `Int64(` follow from it). The `getproperty` refusals (12 to 16) are at the heads' sites (field access at a box of a trait
+  without `HasProperty`: `core_problem`, `parameters_at`, `parameter_values`, `_mass_matrix`, `_again`,
+  `_user_jacobian`); no site is new.
 
 ## How to run
 
