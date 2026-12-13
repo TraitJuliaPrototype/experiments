@@ -1,0 +1,173 @@
+# R1-R12 sh3 move1=7 julia wt/fta1-julia a110e913a3
+# probes fta1-sh3 2026-12-13T13:33:53+01:00 csp14c01 load 53.23 45.96 45.53 julia wt/fta1-julia a110e913a3
+R1 cut 15: stale 0
+R2 cut 15: stale 0
+R4 cut 15: stale 0
+R5 cut 15: stale 0
+R6 cut 15: stale 0
+R2s cut -: stale 0
+R4s cut -: stale 0
+R5s cut -: stale 0
+R6s cut -: stale 0
+# after 52.49 45.93 45.52
+# R7 fta1-sh3 2026-12-13T13:34:03+01:00 csp14c01 load 51.73 45.88 45.51 julia wt/fta1-julia a110e913a3
+R7 image cut 15: stale 0
+R7 session cut -: stale 0
+# R8 R9 fta1-sh3 2026-12-13T13:34:05+01:00 csp14c01 load 50.87 45.80 45.49 julia wt/fta1-julia a110e913a3
+R8 image cut 15: stale 0
+R8 session cut -: stale 0
+R9 image cut 15: stale 0
+R9 session cut -: stale 0
+R10 image cut 15: answer ambiguous
+R10 session cut -: answer ambiguous
+# R11 fta1-sh3 2026-12-13T13:34:08+01:00 csp14c01 load 50.87 45.80 45.49 julia wt/fta1-julia a110e913a3
+R11 image cut 15: stale 0
+R11 session cut -: stale 0
+# R12 fta1-sh3 2026-12-13T13:34:11+01:00 csp14c01 load 50.08 45.72 45.46 julia wt/fta1-julia a110e913a3
+R12 image cut 15: h2 ambiguous, h3 xs
+R12 session cut -: h2 ambiguous, h3 xs
+## shadow disagreements: 0
+# R1-R12 sw3 move1=11 julia wt/fta1-julia a110e913a3
+# probes fta1-sw3 2026-12-13T13:34:13+01:00 csp14c01 load 50.08 45.72 45.46 julia wt/fta1-julia a110e913a3
+R1 cut 15: stale 0
+R2 cut 15: stale 0
+R4 cut 15: stale 0
+R5 cut 15: stale 0
+R6 cut 15: stale 0
+R2s cut -: stale 0
+R4s cut -: stale 0
+R5s cut -: stale 0
+R6s cut -: stale 0
+# after 49.35 45.64 45.44
+# R7 fta1-sw3 2026-12-13T13:34:23+01:00 csp14c01 load 48.68 45.57 45.41 julia wt/fta1-julia a110e913a3
+R7 image cut 15: stale 0
+R7 session cut -: stale 0
+# R8 R9 fta1-sw3 2026-12-13T13:34:24+01:00 csp14c01 load 48.68 45.57 45.41 julia wt/fta1-julia a110e913a3
+R8 image cut 15: stale 0
+R8 session cut -: stale 0
+R9 image cut 15: stale 0
+R9 session cut -: stale 0
+R10 image cut 15: answer ambiguous
+R10 session cut -: answer ambiguous
+# R11 fta1-sw3 2026-12-13T13:34:28+01:00 csp14c01 load 48.15 45.51 45.40 julia wt/fta1-julia a110e913a3
+R11 image cut 15: stale 0
+R11 session cut -: stale 0
+# R12 fta1-sw3 2026-12-13T13:34:30+01:00 csp14c01 load 47.66 45.45 45.38 julia wt/fta1-julia a110e913a3
+R12 image cut 15: h2 ambiguous, h3 xs
+R12 session cut -: h2 ambiguous, h3 xs
+## shadow disagreements: 0
+=== p1i-b3.log
+# p1i b3 2026-12-13T13:34:49+01:00 csp14c01 | julia wt/fta1-julia a110e913a3
+┌ Warning: @implement PB1.N Int64 in PB1 makes Int64 a member of PA1.OldY (owned by PA1), and Int64 is owned by Julia: PB1 owns neither side of that pair (a declaration makes a pair for the set written and for each set it joins): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trai
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta1-root/wt/fta1-tw/src/ownership.jl:456
+  1 dependency had output during precompilation:
+┌ PB1
+│  [Output was shown above]
+└  
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins), declared by PB1, which owns neither the trait nor the type. It ended 1 instance: PC1.caller. It is followed, as plain Julia follows it: that code i
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta1-root/wt/fta1-tw/src/report.jl:138
+pair log at PB1's precompile: joined	@implement PB1.N Int64 in PB1 makes Int64 a member of PA1.OldY (owned by PA1), and Int64 is owned by Julia: PB1 owns neither side of that pair (a declaration makes a pair for the set written an
+  P1i default: before: caller(1) = 0
+  log: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins), declared by PB1, which owns neither the trait nor the type. It ended 1 instance: PC1.caller. It is followed, as plain Julia follow
+P1i default: after: caller(1) = set, Int <: OldY: true (want set, true)
+  P1i strict: before: caller(1) = 0
+  log: PirateError: strict mode refuses the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins: a declaration makes a pair for each), declared by PB1.   It would change the call `d(::Int64)`, which code compiled by facts relies on (in `PC1.caller`).   PB1 owns neither the trait nor the
+P1i strict: after: caller(1) = 0, Int <: OldY: false (want 0, false)
+=== p1-b3.log
+# p1.jl b3 2026-12-13T13:34:32+01:00 csp14c01 load 47.66 45.45 45.38 | julia wt/fta1-julia a110e913a3 TraitWorld b473483 MOVE1=default
+=== run: default sub
+=== mode default, through the new subtrait
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: none
+  warnings: @implement Main.PB.N Int64 in Main.PB makes Int64 a member of Main.PA.OldY (owned by Main.PA), and Int64 is owned by Julia: Main.PB owns neither side of that pair (a declaration makes a pair for the set written and for each set it joins): a pirate's membership. It is followed; code that relied on its absence is compi
+after:  caller(1) = set   Int <: OldY: true
+  after: CI worlds 40798:inf facts=true deepG2=true
+  after: CI worlds 40780:40797 facts=true deepG2=true
+exit 0
+=== run: default direct
+=== mode default, the direct membership (control)
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: none
+  warnings: @implement Main.PA.OldY Int64 in Main.PB: Main.PB owns neither the trait (owned by Main.PA) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension 
+after:  caller(1) = set   Int <: OldY: true
+  after: CI worlds 40798:inf facts=true deepG2=true
+  after: CI worlds 40780:40797 facts=true deepG2=true
+exit 0
+=== run: strict sub
+=== mode strict, through the new subtrait
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: PirateError: strict mode refuses the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins: a declaration makes a pair for each), declared by Main.PB.
+  It would change the call `d(::Int64)`, which code compiled by facts relies on (in `Main.PC.caller`).
+  Main.PB owns neither the trait nor the type (a pirate's membership). The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension; or name the declarer a joint owner (`@joint_owners`), or turn strict mode off (`TraitWorld.strict!(false)`).
+  warnings: none
+after:  caller(1) = 0   Int <: OldY: false
+  after: CI worlds 40780:inf facts=true deepG2=true
+exit 0
+=== run: strict direct
+=== mode strict, the direct membership (control)
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: PirateError: strict mode refuses the membership of `Int64` in `OldY`, declared by Main.PB.
+  It would change the call `d(::Int64)`, which code compiled by facts relies on (in `Main.PC.caller`).
+  Main.PB owns neither the trait nor the type (a pirate's membership). The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension; or name the declarer a joint owner (`@joint_owners`), or turn strict mode off (`TraitWorld.strict!(false)`).
+  warnings: none
+after:  caller(1) = 0   Int <: OldY: false
+  after: CI worlds 40780:inf facts=true deepG2=true
+exit 0
+=== p4-b3-11.log
+# p4.jl b3-11 2026-12-13T13:34:40+01:00 csp14c01 load 46.39 45.25 45.31 | julia wt/fta1-julia a110e913a3 TraitWorld b473483 MOVE1=11
+=== run: 
+move1 mask: 11
+cache entry: Tuple{typeof(g), RX} guards svec(Tuple{typeof(g), AbsOld})
+the membership of M in RX: replays, instances replaced, cache entries lowered, fast paths cleared, set entries replaced: [186, 30, 0, 0, 10]
+shadow (interference, fast path, spurious, cache, spurious, instance): [0, 0, 0, 0, 0, 0]
+invalidation log entries: 0 
+entry after:  max_world inf
+g(M()) = abs   (a closed type is more specific than an open set: :abs)
+exit 0
+=== p4-b3-7.log
+# p4.jl b3-7 2026-12-13T13:34:42+01:00 csp14c01 load 46.39 45.25 45.31 | julia wt/fta1-julia a110e913a3 TraitWorld b473483 MOVE1=7
+=== run: 
+move1 mask: 7
+cache entry: Tuple{typeof(g), RX} guards svec(Tuple{typeof(g), AbsOld})
+the membership of M in RX: replays, instances replaced, cache entries lowered, fast paths cleared, set entries replaced: [186, 30, 0, 0, 10]
+shadow (interference, fast path, spurious, cache, spurious, instance): [0, 0, 0, 0, 0, 0]
+invalidation log entries: 0 
+entry after:  max_world inf
+g(M()) = abs   (a closed type is more specific than an open set: :abs)
+exit 0
+=== p4i-b3.log
+# p4i b3 2026-12-13T13:34:44+01:00 csp14c01 | julia wt/fta1-julia a110e913a3
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  1 dependency had output during precompilation:
+┌ P4A
+│  [Output was shown above]
+└  
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 image: before: g(S0()) cache entry: Tuple{typeof(P4D.g), P4D.RX} guards svec(); k(S0(), 1) = set
+  P4 image: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 0]
+P4 image move1=0: stale 0
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 session: before: g(S0()) cache entry: Tuple{typeof(Main.P4D.g), Main.P4D.RX} guards svec(); k(S0(), 1) = set
+  P4 session: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 0]
+P4 session move1=0: stale 0
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 image: before: g(S0()) cache entry: Tuple{typeof(P4D.g), P4D.RX} guards svec(Tuple{typeof(P4D.g), P4D.AbsOld}); k(S0(), 1) = set
+  P4 image: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 0]
+P4 image move1=7: stale 0
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 session: before: g(S0()) cache entry: Tuple{typeof(Main.P4D.g), Main.P4D.RX} guards svec(Tuple{typeof(Main.P4D.g), Main.P4D.AbsOld}); k(S0(), 1) = set
+  P4 session: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 0]
+P4 session move1=7: stale 0
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 image: before: g(S0()) cache entry: Tuple{typeof(P4D.g), P4D.RX} guards svec(Tuple{typeof(P4D.g), P4D.AbsOld}); k(S0(), 1) = set
+  P4 image: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 1]
+P4 image move1=11: stale 0
+WARNING: method k at k(P4D.RX, Int64) is ambiguous for P4A.M, a member of P4D.RX, with the method at k(P4D.AbsOld, Any); a method at k(All{P4D.AbsOld, P4D.RX}, Int64) would resolve it
+  P4 session: before: g(S0()) cache entry: Tuple{typeof(Main.P4D.g), Main.P4D.RX} guards svec(Tuple{typeof(Main.P4D.g), Main.P4D.AbsOld}); k(S0(), 1) = set
+  P4 session: after: g(M()) abs (want abs), k(M(), 1) ambiguous (want ambiguous), g(S0()) set (want set); shadow [0, 0, 0, 0, 0, 0, 0]
+P4 session move1=11: stale 0

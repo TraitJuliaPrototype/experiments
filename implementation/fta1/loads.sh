@@ -26,11 +26,19 @@ for ld in ${@:-lib late ode forks nd}; do
     echo "## $ld move1=$m: $(grep '^COUNT ' $O/count-$ld-$m.txt | tr '\n' ' ')" >> $L
     echo "   replays by kind: $(grep -oE '^replay [svo]' $O/replay-$ld-$m.txt | sort | uniq -c | tr '\n' ' ')  shadow lines $(grep -c '^shadow disagreement' $O/replay-$ld-$m.txt)" >> $L
     # (the replay log is large: kept as its summary only)
-    grep -E '^(shadow|walk|activation)' $O/replay-$ld-$m.txt > $O/walks-$ld-$m.txt; rm -f $O/replay-$ld-$m.txt
+    grep -E '^(shadow|walk|activation)' $O/replay-$ld-$m.txt | cut -c1-600 > $O/walks-$ld-$m.txt
+    grep -q '^COUNT ' $O/count-$ld-$m.txt || tail -c 3000 $O/replay-$ld-$m.txt > $O/failed-$ld-$m.txt
+    rm -f $O/replay-$ld-$m.txt
+    [ -f $O/dump-$ld-$m.txt.ended ] && mv $O/dump-$ld-$m.txt.ended $O/ended-$ld-$m.txt
   done
   echo "## $ld statediff 7 against 11: $(jl $H/statecmp.jl $O/dump-$ld-7.txt $O/dump-$ld-11.txt)" >> $L
   jl $H/statecmp.jl $O/dump-$ld-7.txt $O/dump-$ld-11.txt list > $O/statediff-$ld.txt
   JULIA_MEMBERSHIP_MOVE1=11 jl --project=$P $H/harm.jl $O/statediff-$ld.txt $A >> $L 2>&1
+  echo "## $ld could join's cost, the present walk (0) against the switch (11): $(jl $H/statecmp.jl $O/dump-$ld-0.txt $O/dump-$ld-11.txt)" >> $L
+  for a in 0 7; do
+    echo "## $ld ended instances, $a against 11: only in $a $(comm -23 $O/ended-$ld-$a.txt $O/ended-$ld-11.txt | wc -l), only in 11 $(comm -13 $O/ended-$ld-$a.txt $O/ended-$ld-11.txt | wc -l)" >> $L
+    comm -3 $O/ended-$ld-$a.txt $O/ended-$ld-11.txt | sed "s/^\t/  only in 11: /; t; s/^/  only in $a: /" | head -40 >> $L
+  done
   rm -f $O/dump-$ld-*.txt
 done
 echo "# after $(cut -d' ' -f1-3 /proc/loadavg)" >> $L

@@ -10,5 +10,5 @@ st(w) = Int(ccall(:jl_membership_stat, Csize_t, (Cint,), w))
 m1 = ccall(:jl_set_membership_move1, Cint, (Cint,), 0); ccall(:jl_set_membership_move1, Cint, (Cint,), m1)
 println("move1 ", m1,
         ": shadow interference ", sh(0), ", fast path ", sh(1), " (spurious ", sh(2), "), cache ", sh(3), " (spurious ", sh(4),
-        "), instance ", sh(5), ", interference whose pair meets with no membership ", sh(10), "; walks left out (new member) ", sh(6), ", sets left out (new set) ", sh(7),
+        "), instance ", sh(5), " (the walk's own ", sh(11), "), interference whose pair meets with no membership ", sh(10), "; walks left out (new member) ", sh(6), ", sets left out (new set) ", sh(7),
         "; replays older-older or session ", sh(8), ", at a new side ", sh(9), "; replays in all ", st(1))

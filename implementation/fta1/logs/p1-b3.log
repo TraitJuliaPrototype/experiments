@@ -1,0 +1,43 @@
+# p1.jl b3 2026-12-13T13:34:32+01:00 csp14c01 load 47.66 45.45 45.38 | julia wt/fta1-julia a110e913a3 TraitWorld b473483 MOVE1=default
+=== run: default sub
+=== mode default, through the new subtrait
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: none
+  warnings: @implement Main.PB.N Int64 in Main.PB makes Int64 a member of Main.PA.OldY (owned by Main.PA), and Int64 is owned by Julia: Main.PB owns neither side of that pair (a declaration makes a pair for the set written and for each set it joins): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in th | a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins), declared by Main.PB, which owns neither the trait nor the type. It ended 1 instance: Main.PC.caller. It is followed, as plain Julia follows it: that code is compiled again. The trait's owner or the type's owner declares the member
+after:  caller(1) = set   Int <: OldY: true
+  after: CI worlds 40798:inf facts=true deepG2=true
+  after: CI worlds 40780:40797 facts=true deepG2=true
+exit 0
+=== run: default direct
+=== mode default, the direct membership (control)
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: none
+  warnings: @implement Main.PA.OldY Int64 in Main.PB: Main.PB owns neither the trait (owned by Main.PA) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension | a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: the membership of `Int64` in `OldY`, declared by Main.PB, which owns neither the trait nor the type. It ended 1 instance: Main.PC.caller. It is followed, as plain Julia follows it: that code is compiled again. The trait's owner or the type's owner declares the membership, or names the declarer a joint owner
+after:  caller(1) = set   Int <: OldY: true
+  after: CI worlds 40798:inf facts=true deepG2=true
+  after: CI worlds 40780:40797 facts=true deepG2=true
+exit 0
+=== run: strict sub
+=== mode strict, through the new subtrait
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: PirateError: strict mode refuses the membership of `Int64` in `OldY`, made by `@implement N` (a set it joins: a declaration makes a pair for each), declared by Main.PB.
+  It would change the call `d(::Int64)`, which code compiled by facts relies on (in `Main.PC.caller`).
+  Main.PB owns neither the trait nor the type (a pirate's membership). The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension; or name the declarer a joint owner (`@joint_owners`), or turn strict mode off (`TraitWorld.strict!(false)`).
+  warnings: none
+after:  caller(1) = 0   Int <: OldY: false
+  after: CI worlds 40780:inf facts=true deepG2=true
+exit 0
+=== run: strict direct
+=== mode strict, the direct membership (control)
+before: caller(1) = 0   Int <: OldY: false
+  before: CI worlds 40780:inf facts=true deepG2=true
+  error: PirateError: strict mode refuses the membership of `Int64` in `OldY`, declared by Main.PB.
+  It would change the call `d(::Int64)`, which code compiled by facts relies on (in `Main.PC.caller`).
+  Main.PB owns neither the trait nor the type (a pirate's membership). The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension; or name the declarer a joint owner (`@joint_owners`), or turn strict mode off (`TraitWorld.strict!(false)`).
+  warnings: none
+after:  caller(1) = 0   Int <: OldY: false
+  after: CI worlds 40780:inf facts=true deepG2=true
+exit 0
