@@ -1,0 +1,39 @@
+# corpus N1-N12 2026-12-13T09:53:41+01:00 julia 912a0f4c10 TraitWorld 7bad0b9
+csp14c01
+must-refuse corpus: julia 912a0f4c10*, TraitWorld 7bad0b9, 11 rows
+N10   T <: Ordered bound at its kept form, the boxes holding two members         must refuse FAIL  defines; program: let P = MR_ProgN10; !isfullytyped(fully_typed(P.main, (Vector{String},))) || (try P.main(String[]) isa Int catch; false end) end is false
+┌ Warning: Main.MR_PN12 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Dynamic{IntegerLike}, Dynamic{IntegerLike}}` from ex2 (string:26)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+N12   x + y at two values known only by IntegerLike, the result Additive         must refuse FAIL  defines; program: let P = MR_ProgN12; isfullytyped(fully_typed(P.main, (Vector{String},))) && (try P.main(String[]) isa Int catch; false end) end is false
+N1    no false refusal: a + b at two values of T <: IntegerLike, the result a T  must pass   PASS  defines; program: fully typed
+N2    a + b with a::T (T <: IntegerLike) and b known only by IntegerLike         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN2), mode 
+        check_fully_typed(Main.MR_PN2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: mixb(::T<:IntegerLike, ::IntegerLike) where {T<:IntegerLike}
+        nomethod: +(::Opaque_1_under_IntegerLike, ::Dynamic{IntegerLike}) has no method (string:6)
+        existential: rule 16: +(::Opaque_1_under_IntegerLike, ::Dynamic{IntegerLike}) lies in no declared signature of `+`, in mixb (string:6)
+N3    a + b with a::T, b::S, both bounded by IntegerLike, the result declared T  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN3), mode 
+        check_fully_typed(Main.MR_PN3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: twovars(::T<:IntegerLike, ::S<:IntegerLike) where {T<:IntegerLike, S<:IntegerLike}
+        nomethod: +(::Opaque_1_under_IntegerLike, ::Opaque_2_under_IntegerLike) has no method (string:6)
+        existential: rule 16: +(::Opaque_1_under_IntegerLike, ::Opaque_2_under_IntegerLike) lies in no declared signature of `+`, in twovars (string:6)
+N4    no false refusal: isless at two values of T <: Ordered in a branch         must pass   PASS  defines; program: fully typed
+N5    no false refusal: isnan, /, eps and + at T <: FloatLike                    must pass   PASS  defines; program: fully typed
+┌ Warning: `==(a::Main.MR_SymN6.Num, b::Main.MR_SymN6.Num)` at string:13 (Main.MR_SymN6) returns Main.MR_SymN6.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:174). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/declared.jl:572
+N6    no false refusal: a symbolic Num (== an expression) passes as Arithmetic   must pass   PASS  defines; program: fully typed
+┌ Warning: `==(a::Main.MR_SymN7.Num, b::Main.MR_SymN7.Num)` at string:13 (Main.MR_SymN7) returns Main.MR_SymN7.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:174). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/declared.jl:572
+N7    a branch on == at T <: Arithmetic (a symbolic Num's == is an expression)   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN7), mode 
+        check_fully_typed(Main.MR_PN7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: iszeroish(::T<:Arithmetic) where {T<:Arithmetic}
+N8    a symbolic Num (== an expression) declared Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_SymN8.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_SymN8.Num, Main.MR_SymN8.Num} infers Main.MR_SymN8.Num, outside B
+N9    T <: IntegerLike bound at its kept form: a + b at two boxes (both holding Int8) must refuse FAIL  defines; program: let P = MR_ProgN9; !isfullytyped(fully_typed(P.main, (Vector{String},))) || (try P.main(String[]) isa Int catch; false end) end is false
+rows: 8 of 11 pass
+exit 0
+== N11 alone
+must-refuse corpus: julia 912a0f4c10*, TraitWorld 7bad0b9, 1 rows
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+N11   T <: Arithmetic bound at its kept form: the program's check gives a verdict must refuse FAIL  defines; program: raises LoadError: StackOverflowError:
+rows: 0 of 1 pass
+exit 0
