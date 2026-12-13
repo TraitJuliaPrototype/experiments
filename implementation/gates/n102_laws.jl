@@ -1,9 +1,9 @@
 # project: TraitWorld
 # Gate (W-192 FT-T1; traits §10.6, "Laws"): the laws' test over Base's members. Each trait the surface's first tier
 # touches has its laws tested over sample values of Base's types (`check_laws`): `Iterable` (each item a `T`, each state an
-# `S = iterstate(Self)`, Base's trait functions at their declared values), `Reiterable` (two passes the same), `HasTLength`
+# `iterstate(Self)` where the member declares one, Base's trait functions at their declared values), `Reiterable` (two passes the same), `HasTLength`
 # (`length` counts the items, a finite `IteratorSize`), `Indexable`, `MutableIndexable`, `Resizable`, `Keyed`, and
-# `ConvertsTo{T}` (a `T` or a raise, lossless where it returns, the identity) at Base's numbers. The control: a member
+# `ConvertsTo{T}` (a `T` or a raise, lossless under `isequal` where it returns: `NaN32` widens to `Float64`; the identity) at Base's numbers. The control: a member
 # that breaks each law is found (a collection whose second pass differs, a length that miscounts, a lossy conversion).
 #     julia --project=<TraitWorld> n102_laws.jl
 using TraitWorld, Test
@@ -28,17 +28,19 @@ end
 for x in samples[Iterable]
     @test x isa Iterable && !(x isa Reiterable)
 end
-@test "héllo" isa Reiterable{Char, Int} && [1, 2] isa Reiterable{Int, Any} && [1, 2] isa Indexable{Int}
+@test "héllo" isa Reiterable{Char} && [1, 2] isa Reiterable{Int} && [1, 2] isa Indexable{Int}
 # `ConvertsTo{T}` at Base's numbers: the members Base declares, each lawful at sample values
-convs = Any[(Int, Any[Int8(3), true, Int32(-5), UInt8(200), 7, 2.0, -0.0, 3.5, Float32(1.0), big(9)]),
-            (Int8, Any[Int(3), 300, 2.0]), (Float64, Any[Int8(3), Int32(-7), UInt16(9), Float32(0.5), true, 1.5]),
-            (BigInt, Any[1, 2.0, UInt128(7)]), (Bool, Any[0, 1, 2, 1.0])]
+convs = Any[(Int, Any[Int8(3), true, Int32(-5), UInt8(200), 7, big(9)]),
+            (Int8, Any[Int(3), 300]), (Float64, Any[Int8(3), Int32(-7), UInt16(9), Float32(0.5), NaN32, -0.0f0, true, 1.5]),
+            (BigInt, Any[1, UInt128(7)]), (Bool, Any[0, 1, 2])]
 for (T, xs) in convs
     fs = check_laws(ConvertsTo{T}, xs)
     isempty(fs) || foreach(println, fs)
     @test isempty(fs)
 end
 @test !(Int <: ConvertsTo{Float64})           # the conversion rounds: no member
+@test !(Float64 <: ConvertsTo{Int}) && !(Float32 <: ConvertsTo{Int8})   # a float to an integer: -0.0 becomes 0, no member
+@test !isempty(check_laws(ConvertsTo{Int}, Any[-0.0]))                  # (a sample that is no member)
 @test !(Float64 <: ConvertsTo{Float32})
 @test Int32 <: ConvertsTo{Float64} && Float16 <: ConvertsTo{Float64}
 
