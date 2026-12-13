@@ -8,7 +8,7 @@ merged; an Opus review follows before the merge, and reviews the §10.6 decision
 | Repository | Branch | Head | Base | Worktree |
 |---|---|---|---|---|
 | julia | `ftt1` | 1f234612ea | `next` e968151ac8 | `wt/ftt1-julia` |
-| TraitWorld | `ftt1` | see `git log` | `unified` fcb56af | `wt/ftt1-tw` |
+| TraitWorld | `ftt1` | e9a1185 | `unified` fcb56af | `wt/ftt1-tw` |
 | experiments | `ftt1` | this commit | `main` df58725 | `wt/ftt1-root/experiments` (a root of its own for `run_all.sh`) |
 | writeup | `ftt1-writeup` | | `main` 7b1f8b8 | `wt/ftt1-writeup` |
 | TraitDifferentialEquations | `ftt1`, unchanged but for its manifest (the library at `wt/ftt1-tw`, not committed) | 21a5aa5 | | `wt/ftt1-tde` |
@@ -59,6 +59,11 @@ forms), 1f234612ea (an analyzer annotation; no generated code changes). Rows 298
   box methods, not Julia's): unchanged.
 - E-583: field access and assignment were 241 of `ODECore`'s 446 uses outside the surface and 15 of `TableCore`'s 55;
   now none (§4).
+- **The verdicts on the cores** (the precompile's report, warn mode): the same counts (55 of 128, 3 of 21). Within
+  `ODECore`'s report faults change: 13 of rule 16 (`convert` at an open value outside the identity, the design working;
+  and `IteratorSize(v)` at a value, outside its declaration at a type: open issue 283, a proposal to declare the value
+  forms), 4 "needs a method", 15 more "no method"; one refusal and two "only raises" faults the heads report and the stage
+  does not are not traced (`logs/cold-odecore-*-m2.txt`): a question for the review.
 
 ### 3. Iteration (traits §10.1, §10.6; T-197 retired)
 
@@ -196,7 +201,36 @@ The next tier the table asks: the numeric trait's names (`/`, `<`, `>`, `max`, `
 
 ## 5. The cost (E-584)
 
-(to be filled from `measure.sh m2`.)
+`measure.sh m2`: julia `ftt1` 1f234612ea, TraitWorld `ftt1` e9a1185 against the heads (julia `next` e968151ac8,
+TraitWorld `unified` fcb56af), one job on csp14c01, load 8.6 to 9.9 of 128, 4 cores. Cold: `gt39.jl`, the package
+precompiled twice without and twice with the check. Warm: `timed.jl`, the check three times in one session; run 1 is a
+first run in its process.
+
+| | `TableCore` heads | stage | `ODECore` heads | stage |
+|---|---|---|---|---|
+| precompile without the check | 3.3, 3.3 s | 3.9, 3.8 s | 6.4, 6.4 s | 6.9, 6.9 s |
+| precompile with the check | 10.5, 10.6 s | 10.9, 10.8 s | 84.9, 72.9 s | **57.8, 57.6 s** |
+| the check warm, run 1 | 11.95 s | 11.73 s | 96.5 s | 79.7 s |
+| the check warm, runs 2 and 3 | 2.21, 2.15 s | 2.15, 2.07 s | 57.6, 58.6 s | **45.8, 43.2 s** |
+| the image with the check (`.so`) | 1.55 MB | 1.63 MB | 5.85, 5.87 MB | 5.84 MB |
+| the image without the check | 1.29 MB | 1.35 MB | 3.79 MB | 3.79 MB |
+| entries not fully typed (warn mode); narrowed | 3 of 21; 6 | 3 of 21; 6 | 55 of 128; 152 | 55 of 128; 144 |
+
+- **`ODECore`'s check is 21 % shorter cold** (against the heads' second precompile; the first, 84.9 s, is a first run on
+  the node) **and 23 % warm.** The registered criterion was `convert`'s share of Base's time in the warm profile, 37 %:
+  most of it, since the identity settles the conversions at typed places; the conversions outside it at concrete types
+  are inferred as before (T-196). `TableCore`'s check costs the same: its Base time was `sortperm`, `push!` and
+  `string`, none in this tier.
+- **The precompile without the check grew by 0.5 to 0.6 s,** and so did the image of `TableCore` without the check
+  (65 KB). It is the library's load: `using TraitWorld` takes 1.14 s against 0.69 s (`load.sh l1`, 4 fresh processes
+  each), and the stage's Julia with the heads' library 0.69 s (`load2.sh l2`): Base's declarations cost nothing at load.
+  A profile of the load (`load_profile.jl`, `logs/load-profile-*-p2.txt`) puts the difference in the activation walk of
+  the library's memberships, `jl_memberships_activated` → `jl_membership_dispatch_walk`, 840 samples against 492: the
+  iteration traits' memberships of Base's types (`Reiterable` at four abstract types, `Iterable` by supertrait, the three
+  streams) each walk the methods that dispatch on them. Recorded as GT-42 with three proposals (Base declares them in its
+  image, as `HasTLength`; the walk skips what the image rests on not; measure per membership).
+- GT-39's factor: ×2.8 (`TableCore`, 10.85 / 3.85) and ×8.4 (`ODECore`, 57.7 / 6.9), against ×3.2 and ×11.4 on the
+  heads on the same node (the larger "without" lowers the stage's factor too).
 
 ## 6. Proposals (rules beyond what the references say; not decided)
 
@@ -232,7 +266,13 @@ Compute nodes, QoS standby, 4 to 32 cores. Builds b1 (failed: a constructor's de
 | s3 | b4 | the ODE port's suite; the forks' session check; the four programs trimmed | **pass; pass; 0 errors each, each output equal to the session's, the PNGs equal** (4.8, 7.4, 7.0, 6.7 MB) | `logs/suites-s3.log`, `logs/m-builds-s3.log` |
 | sagc | b4, b5 | the static check of GC roots, `datatype.c` | 2 findings, then 0 | `logs/sagc-datatype-b*.log` |
 
-(the full gate run and E-584 on b5: to be filled.)
+| c4 | b5 | the corpus, the library's files | **corpus 67 of 70** (the same three expected failures); **library 26 of 26** | `logs/check-c4.log` |
+| all2 | b5 | every gate | **139 of 139 in force (n102, n103 new), stage gates 9 of 9** | `logs/gates-all2.log` |
+| m2 | b5 | E-584 | §5 | `logs/measure-m2.txt`, `logs/warm-*-m2.txt`, `logs/cold-*-m2.txt` |
+| l1, l2, p2 | b5 | the library's load: heads, stage, the stage's Julia with the heads' library; a profile | 0.69, 1.14, 0.69 s; the activation walk (GT-42) | `logs/load-l1.txt`, `load-l2.txt`, `load-profile-*-p2.txt` |
+
+The suites ran on b4 (bf80a686d3); b5 adds only an analyzer annotation (`JL_PROPAGATES_ROOT`, `JL_NOTSAFEPOINT`), which
+changes no generated code. The m-builds log names the tree's head at its start (1f234612ea); its binary was b4's.
 
 ## How to run
 
