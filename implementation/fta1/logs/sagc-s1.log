@@ -1,0 +1,197 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:3145:29: error: call to undeclared function 'jl_set_dispatch_fast_stop'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+ 3145 |             int last_stop = jl_set_dispatch_fast_stop(0);
+      |                             ^
+1 error generated.
+### datatype.c
+### subtype.c
+### staticdata.c
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3553:17: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 3553 |                 jl_array_ptr_1d_push(ext_memberships, jl_member_check_owner_sym());
+      |                 ^                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3432:9: note: Assuming field 'strip_ir' is 0
+ 3432 |     if (jl_options.strip_ir || jl_options.trim) {
+      |         ^~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3432:9: note: Left side of '||' is false
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3432:32: note: Assuming field 'trim' is 0
+ 3432 |     if (jl_options.strip_ir || jl_options.trim) {
+      |                                ^~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3432:5: note: Taking false branch
+ 3432 |     if (jl_options.strip_ir || jl_options.trim) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3448:9: note: Assuming 'emit_split' is 0
+ 3448 |     if (emit_split) {
+      |         ^~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3448:5: note: Taking false branch
+ 3448 |     if (emit_split) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3460:5: note: GC frame changed here
+ 3460 |     JL_GC_PUSH5(&mod_array, &extext_methods, &new_ext_cis, &ext_foreign_cis, &ext_memberships);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3465:9: note: Assuming 'worklist' is non-null
+ 3465 |     if (worklist) {
+      |         ^~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3465:5: note: Taking true branch
+ 3465 |     if (worklist) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3466:13: note: Assuming '_native_data' is equal to NULL
+ 3466 |         if (_native_data != NULL) {
+      |             ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3466:9: note: Taking false branch
+ 3466 |         if (_native_data != NULL) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3471:9: note: Calling 'jl_write_header_for_incremental'
+ 3471 |         jl_write_header_for_incremental(f, worklist, mod_array, udeps, srctextpos, &checksumpos);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3422:19: note: Calling 'write_dependency_list'
+ 3422 |     *srctextpos = write_dependency_list(f, worklist, udeps);  // srctextpos: position of srctext entry in header index (update later)
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:828:5: note: GC frame changed here
+  828 |     JL_GC_PUSH5(&depots, &prefs_blob, &unique_func, &replace_depot_func, &normalize_depots_func);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:835:9: note: Assuming 'udeps' is null
+  835 |     if (udeps) {
+      |         ^~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:835:5: note: Taking false branch
+  835 |     if (udeps) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:857:19: note: 'udeps' is null
+  857 |     size_t i, l = udeps ? jl_array_nrows(udeps) : 0;
+      |                   ^~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:857:19: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:858:5: note: Loop condition is false. Execution continues on line 897
+  858 |     for (i = 0; i < l; i++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:900:12: note: Assuming 'jl_base_module' is non-null
+  900 |     assert(jl_base_module);
+      |            ^~~~~~~~~~~~~~
+/usr/include/assert.h:106:11: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |           ^~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:900:5: note: Taking true branch
+  900 |     assert(jl_base_module);
+      |     ^
+/usr/include/assert.h:106:7: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |       ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:903:12: note: Assuming 'get_preferences_blob' is non-null
+  903 |     assert(get_preferences_blob);
+      |            ^~~~~~~~~~~~~~~~~~~~
+/usr/include/assert.h:106:11: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |           ^~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:903:5: note: Taking true branch
+  903 |     assert(get_preferences_blob);
+      |     ^
+/usr/include/assert.h:106:7: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |       ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:906:5: note: Assuming the condition is true
+  906 |     JL_TYPECHK(write_dependency_list, string, prefs_blob);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2229:10: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |          ^~~~~~~~~~~~~~~
+<scratch space>:156:1: note: expanded from here
+  156 | jl_is_string
+      | ^
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1703:30: note: expanded from macro 'jl_is_string'
+ 1703 | #define jl_is_string(v)      jl_typetagis(v,jl_string_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:906:5: note: Taking false branch
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2229:5: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata_utils.c:914:5: note: GC frame changed here
+  914 |     JL_GC_POP(); // for depots, prefs_blob
+      |     ^~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3422:19: note: Returning from 'write_dependency_list'
+ 3422 |     *srctextpos = write_dependency_list(f, worklist, udeps);  // srctextpos: position of srctext entry in header index (update later)
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3471:9: note: Returning from 'jl_write_header_for_incremental'
+ 3471 |         jl_write_header_for_incremental(f, worklist, mod_array, udeps, srctextpos, &checksumpos);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3472:13: note: 'emit_split' is 0
+ 3472 |         if (emit_split) {
+      |             ^~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3472:9: note: Taking false branch
+ 3472 |         if (emit_split) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3484:9: note: '_native_data' is equal to NULL
+ 3484 |     if (_native_data != NULL)
+      |         ^~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3484:5: note: Taking false branch
+ 3484 |     if (_native_data != NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3490:12: note: Assuming the condition is true
+ 3490 |     assert((ct->reentrant_timing & 0b1110) == 0);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/assert.h:106:11: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |           ^~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3490:5: note: Taking true branch
+ 3490 |     assert((ct->reentrant_timing & 0b1110) == 0);
+      |     ^
+/usr/include/assert.h:106:7: note: expanded from macro 'assert'
+  106 |       if (expr)                                                         \
+      |       ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3492:9: note: 'worklist' is non-null
+ 3492 |     if (worklist) {
+      |         ^~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3492:5: note: Taking true branch
+ 3492 |     if (worklist) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3496:13: note: Assuming 'native_functions' is null
+ 3496 |         if (native_functions) {
+      |             ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3496:9: note: Taking false branch
+ 3496 |         if (native_functions) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3519:13: note: Assuming 'ext_foreign_cis' is null
+ 3519 |         if (ext_foreign_cis) {
+      |             ^~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3519:9: note: Taking false branch
+ 3519 |         if (ext_foreign_cis) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3533:13: note: Assuming 'jl_declared_memberships' is equal to NULL
+ 3533 |         if (jl_declared_memberships != NULL) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3533:9: note: Taking false branch
+ 3533 |         if (jl_declared_memberships != NULL) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3551:13: note: GC frame changed here
+ 3551 |             JL_GC_PUSH1(&cis);
+      |             ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3552:17: note: Assuming the condition is true
+ 3552 |             if (jl_array_nrows(cis) > 0) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1295:27: note: expanded from macro 'jl_array_nrows'
+ 1295 | #define jl_array_nrows(a) (((jl_array_t*)(a))->dimsize[0])
+      |                           ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3552:13: note: Taking true branch
+ 3552 |             if (jl_array_nrows(cis) > 0) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3553:55: note: Started tracking value here
+ 3553 |                 jl_array_ptr_1d_push(ext_memberships, jl_member_check_owner_sym());
+      |                                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/staticdata.c:3553:17: note: Passing non-rooted value as argument to function that may GC
+ 3553 |                 jl_array_ptr_1d_push(ext_memberships, jl_member_check_owner_sym());
+      |                 ^                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+1 error generated.
+### gc-stock.c
+## summary
+gf.c: 1 findings
+staticdata.c: 1 findings
+checked: 5 files; findings: 2

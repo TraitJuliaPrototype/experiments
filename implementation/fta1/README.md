@@ -5,8 +5,9 @@ Stage FT-A1 of W-192: move 1 of [the architecture plan](../../../writeup/plans/2
 supertrait channel, §4.2, §4.4 the rule "dispatch's state does not depend on the memberships in force", §4.5 the model,
 its risk and its migration; probes 1 and 4 of §10). [Open issue 284](../../../writeup/open-issues.md). By one Opus agent,
 no further agent. **Status:** built and run in full (§6); after the Opus review of FT-A1, its findings built (§9), and
-the review's rule 8a withdrawn as unsound (§9.2, probe P8): **not merged**, a departure from the review on a rule, for the
-main session's decision.
+the review's rule 8a withdrawn as unsound (§9.2, probe P8), a departure from the review on a rule that the main session
+accepted. **Merged:** julia `next` 12e5027c34, TraitWorld `unified` 05cd994, experiments `main` 4cc299be (from
+`fta1-clean`); the smoke run on the merged heads: §9.8.
 
 | Repository | Branch | Head | Base | Worktree |
 |---|---|---|---|---|
@@ -484,6 +485,23 @@ three commits cherry-picked onto `e5b3a809` with the truncated log in 57db2bfd's
 empty; no blob over 1 MB in `e5b3a809..fta1-clean`), then the review's probes merged and this section's work on top.
 `fta1` on the remote still holds the blob until it is deleted; `fta1-clean` is the branch to merge.
 
+### 9.8 The merge and the smoke run on the merged heads
+
+The main session accepted the departure on 8a (it removes a skip: the walk only does more) and the merge: julia `fta1`
+into `next` (12e5027c34), TraitWorld `fta1` into `unified` (05cd994), experiments `fta1-clean` into `main` (4cc299be),
+each merge commit's tree the branch's, no blob over 1 MB in any merged range. `smoke.sh` on the merged heads (`julia-next`
+built on a compute node, `build-m1.out`; the workspace's depot):
+
+| Run | julia-next | Corpus | n105, n106, n107, n76, n25, n56, n72 | Static check of GC roots (gf.c, datatype.c, subtype.c, staticdata.c, gc-stock.c) |
+|---|---|---|---|---|
+| s1 | 12e5027c34 | 98 of 103 | all pass | 2 findings (gf.c stopped at an undeclared `jl_set_dispatch_fast_stop`; staticdata.c an unrooted symbol, from 4704f101b2) |
+| s2 | f704c65154 (both fixed) | 98 of 103 | all pass | 3 (gf.c read whole: values rooted by a caller, read from a static global or a struct field) |
+| s3 | fbf12a7546 (promised rooted) | 98 of 103 | all pass | **0** |
+
+Logs: `logs/smoke-s1.log` to `smoke-s3.log`, `logs/sagc-s1.log` to `sagc-s3.log`, `logs/build-m1.out` to `build-m3.out`.
+The remote experiments branch `fta1` (the stage's first four commits; its tree that of 6ef4f5a3 in `main`; the 20 MB blob)
+is deleted after the merge.
+
 ## How to run
 
 All on a compute node (`tools-local/onnode.sh`, QoS standby), after `source env.sh`; `ulimit -c 0`. The scripts resolve the
@@ -503,3 +521,6 @@ root as `wt/fta1-root` (`TW_ROOT` follows it), each setting a depot of its own (
 | `headscmp.sh <label>` | dispatch's state after the same loads on the heads and on the switch |
 | `gates.sh`, `suites.sh`, `m-builds.sh`, `fullrun.sh` | FT-T2's, on the stage's trees |
 | `times.sh <label>` | E-594 |
+| `times2.sh <label>` | E-594: the heads and the stage alternating, with Dates alone |
+| `b5probes.sh <label>`, `p8.sh <label>`, `ndsub.sh <label>` | after the review: the ownership tests and Q1 to Q7; probe P8 under 11, 7, 0; NetworkDynamics' subset |
+| `smoke.sh <label>` | the smoke run on the merged heads (§9.8) |
