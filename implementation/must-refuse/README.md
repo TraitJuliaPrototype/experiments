@@ -105,6 +105,12 @@ names `report` (a pirate's method reported to it, the package not refused).
 | U11 | U10 with `<=` | pass | the review of FT-T1, H4 |
 | U12 | no false refusal: traits §10.1's own example `length(xs) + one(length(xs))` | pass | the review of FT-T1, H4 |
 | U13 | no false refusal: a complete case analysis over `IteratorSize`'s union | pass | the review of FT-T1 |
+| N9 | a variable bounded by `IntegerLike` bound at its kept form: `a + b` at two boxes (the program's check stops at the declaration) | refuse (the program), or run | the review of FT-T2, H1 |
+| N10 | N9 at `Comparable`, the boxes holding a package's member and an `Int` | refuse (the program), or run | the review of FT-T2, H1 |
+| N11 | N9 at `Arithmetic`: the program's check gives a verdict (it overflows the stack) | refuse (the program), or run | the review of FT-T2, H2 |
+| N12 | `x + y` at two values known only by `IntegerLike`, the result `Additive` | refuse (the package) | the review of FT-T2, H3 |
+| N13 | no false refusal: `typemax(a) - a` at `T <: All{IntegerLike, Bounded}` | pass | the review of FT-T2, H4 |
+| N14 | no false refusal: `a + a` at `T <: All{Arithmetic, Comparable}` | pass | the review of FT-T2, H4 |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).
@@ -151,3 +157,11 @@ package.
 | julia `next` f961bb34bd, TraitWorld `unified` d0428e1 (the current heads) | rows F6A to F7B: **1 of 4** (F7B; F6A and F6B refused, "unresolved call: `_declared_result`"; F7A refused, `Num` at `Equatable`'s `Bool`) | `logs/run-heads-r4.log` |
 | julia `fts2` 0aaa0e079c, TraitWorld `fts2` b4c2f37 (FT-S2) | **42 of 43, X14 T-193's expected failure** | `../fts2/logs/check-c7.log` |
 | julia `fts2` 60bfafe97e, TraitWorld `fts2` 3e28b1c (FT-S2 after its review: a branch needs a `Bool`, a declared call needs a method at the stand-in, the equality family at `Equatable`'s box) | **48 of 50**, X14 and Y6 the expected failures of traits T-193 and compiler C-184; Y1 to Y4 refused for their reasons ("a branch needs a `Bool`", "has no method at the open value"), Y5 and YK pass | `../fts2/logs/check-r3.log` (`-v`: `check-r1.log`) |
+
+#### 2026-12-13: rows N9 to N14 (the review of FT-T2, branch `ftt2-review`)
+
+| Build | Result | Log |
+|---|---|---|
+| julia `ftt2` 912a0f4c10, TraitWorld `ftt2` 7bad0b9 (FT-T2, not merged) | rows N1 to N14: **8 of 14** (N1 to N8 as the stage reports); N9, N10 define and their programs pass `fully_typed`, then raise `MethodError` in the package's code; N11's program check overflows the stack; N12 defines; N13, N14 refused (the intersection read at its box) | `../ftt2/logs/corpus-review.log`, `../ftt2/logs/corpus-review-2.log` (on this branch) |
+| julia `ftt2` decdc142f0, TraitWorld `ftt2` 9931561 (FT-T2 after its review: H1, H3; H4 as T-200) | **98 of 103**: N9 to N11 refused by the program's check (the kept-form binding), N12 refused at its package; X14, Y6, Z9, N13, N14 the expected failures of traits T-193, compiler C-184, traits T-195, T-200 | `../ftt2/logs/check-r3.log` |
+| julia `ftt2` decdc142f0 (merged as `next` 311b2950c3), TraitWorld `ftt2` 9396f54 (the check's closures compiled once) | **98 of 103**, the same | `../ftt2/logs/check-r4.log` |

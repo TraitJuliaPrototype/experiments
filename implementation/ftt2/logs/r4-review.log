@@ -1,0 +1,15 @@
+# r4 2026-12-13T10:02:27+01:00 julia 912a0f4c10 TraitWorld 7bad0b9
+csp14c01
+== R14: T <: All{IntegerLike, Bounded}, typemax(a) - a (no false refusal?)
+┌ Warning: Main.Q14P sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(typemax), Dynamic{All{Bounded, IntegerLike}}}` from room (none:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  refused: PackageCheckError: the module Main.Q14P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q14P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: room(::T<:All{Bounded, IntegerLike}) where {T<:All{Bounded, IntegerLike}} |       T (trait): bounded |       boundary: rule 13: -(::Bounded, ::Dynamic{All{Bounded, IntegerLike}}) passes a value known by its trait to `-`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or keep it internal; in room ( |       existential: rule 16: convert(::Type{Dynamic{All{Bounded, IntegerLike}}}, ::Additive) lies in no declared signature of `convert`, in room (none:6)
+  room(Int8(100)) = 27
+== R15: T <: All{Arithmetic, Ordered}, a + b in a branch on isless (no false refusal?)
+┌ Warning: Main.Q15P sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Dynamic{All{Arithmetic, Ordered}}, Dynamic{All{Arithmetic, Ordered}}}` from mx (none:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  refused: PackageCheckError: the module Main.Q15P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q15P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: mx(::T<:All{Arithmetic, Ordered}, ::T<:All{Arithmetic, Ordered}) where {T<:All{Arithmetic, Ordered}} |       T (trait): bounded |       existential: rule 16: convert(::Type{Dynamic{All{Arithmetic, Ordered}}}, ::Additive) lies in no declared signature of `convert`, in mx (none:6)
+done
+exit 0

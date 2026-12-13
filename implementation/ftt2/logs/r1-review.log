@@ -1,0 +1,95 @@
+# r1 2026-12-13T09:50:34+01:00 julia 912a0f4c10 TraitWorld 7bad0b9
+csp14c01
+== memberships
+Dynamic{Arithmetic} <: Arithmetic = true
+Dynamic{IntegerLike} <: IntegerLike = true
+Dynamic{Ordered} <: Ordered = true
+Bool <: IntegerLike = false
+BigInt <: Bounded = false
+Rational{Int} <: Base.Equatable = true
+Complex{Int} <: Base.Equatable = true
+Rational{Int} <: Ordered = true
+Float64 <: Bounded = false
+UInt8 <: Bounded = true
+Rational{Bool} <: Arithmetic = false
+== R1: T <: Arithmetic bound at the box (a member by the kept form's membership)
+  defines
+  defines
+WARNING: Detected access to binding `Main.R1Prog` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+  program: check raises StackOverflowError
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+  run: raises NotFullyTypedError: NotFullyTypedError: not fully typed: poly(::Dynamic{Arithmetic})
+== R2: T <: IntegerLike bound at the box, both boxes holding one type
+  defines
+  defines
+WARNING: Detected access to binding `Main.R2Prog` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program: isfullytyped = true
+  run: raises MethodError: MethodError: no method matching +(::Int8, ::Dynamic{IntegerLike})
+The function `+` exists, but no method is defined for this combination of argument types.
+Hint: `+` is declared `+(a::IntegerLike, b::
+== R3: T <: Ordered bound at the box, the boxes holding two members (a package's and Int)
+  defines
+  defines
+  Ver(1) a member: true
+  ordd(Ver(1), Ver(2)): Main.R3Ver.Ver(2)
+  defines
+WARNING: Detected access to binding `Main.R3Prog` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program: isfullytyped = true
+  run: raises MethodError: MethodError: no method matching isless(::Main.R3Ver.Ver, ::Int64)
+The function `isless` exists, but no method is defined for this combination of argument types.
+Hint: `isless` is declared `isless(a::O
+== R4: an owner-only helper with a method at Int only, called at T <: IntegerLike (must refuse)
+  refused: PackageCheckError: the module Main.R4P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.R4P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: r4(::T<:IntegerLike) where {T<:IntegerLike} |       T (member): bounded |       nomethod: helper(::Opaque_1_under_IntegerLike) has no method (none:7)
+== R5: the package's own function, a method at the set and a more specific one at Int (must refuse)
+┌ Warning: Main.R5P sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Int64, Int64}` from r5 (none:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  refused: PackageCheckError: the module Main.R5P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.R5P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: r5(::T<:Arithmetic) where {T<:Arithmetic} |       T (member): bounded |       folded: a value computed from an open type (statement 5 in r5 (none:7)) folds at the stand-in and reaches a call: test the type (`isa`), or bound the variable by a trait |       nomethod [dispatch: gg(::Int64) takes gg(::Opaque_1_under_Arithmetic) where the open type is Int64, in r5 (none:7) → Int64]: +(::String, ::Int64) has no method (none:8) |       narrowed: dispatch: gg(::Int64) takes gg(::Opaque_1_under_Arithmetic) where the open type is Int64, in r5 (none:7) → Int64: 1 fault
+== R6: an isa branch at T <: IntegerLike whose Int branch returns no T (must refuse)
+┌ Warning: Main.R6P sees only the fully typed surface; its package check entered 2 frames of Julia's code no declaration settled (traits §13):
+│   `Tuple{Type{Int8}, Int64}` from r6 (none:5)
+│   `Tuple{typeof(convert), Type{Int64}, Int8}` from r6 (none:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  defines
+== R7: a member whose + returns another type (must refuse at the membership)
+  refused: ImplementError: Main.R7W.W7 cannot be a member of Arithmetic |   - +'s method at Main.R7W.W7 infers its result as Int64, outside the declared Self = Main.R7W.W7
+  first use: false
+== R8a: choice 8, a + n::Int returning the member itself (intended to pass)
+  defines
+  first use: true
+== R8b: choice 8, a + n::Int returning a type that is no member (must refuse)
+  refused: ImplementError: Main.R8b.I8b cannot be a member of IntegerLike |   - +'s method at Main.R8b.I8b infers its result as Float64, outside the declared IntegerLike
+  first use: false
+== R9: == at two variables bounded by IntegerLike, in a branch (no false refusal)
+  defines
+== R10: 1 + a, the variable on the right (a false refusal?)
+  defines
+== R11: the boxes' same-type operations directly
+  A(3) * A(3): raises MethodError: MethodError: no method matching *(::Int64, ::Dynamic{Arithmetic})
+The function `*` exists, but no method is defined for this combination of argument types.
+Hint: `*` is declared `*(a::IntegerLike, b::
+  I(1) + I(2): raises MethodError: MethodError: no method matching +(::Int64, ::Dynamic{IntegerLike})
+The function `+` exists, but no method is defined for this combination of argument types.
+Hint: `+` is declared `+(a::IntegerLike, b:
+  one(A(3)): 1
+  typeof(A(3) + 4): Int64
+  isless(O(1), O(2.0)): true
+  I(Int8(1)) <= I(2): true
+done
+exit 0

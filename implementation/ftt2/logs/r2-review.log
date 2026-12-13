@@ -1,0 +1,56 @@
+# r2 2026-12-13T09:52:03+01:00 julia 912a0f4c10 TraitWorld 7bad0b9
+csp14c01
+== R1 again: where fully_typed overflows at poly(::Dynamic{Arithmetic})
+  defines
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+  poly: raises StackOverflowError; frames:
+    iterate_compact ir.jl:1932
+    iterate_compact ir.jl:1933
+    iterate ir.jl:1889
+    adce_pass! passes.jl:2162
+    run_passes_ipo_safe optimize.jl:1087
+    run_passes_ipo_safe optimize.jl:1100
+    optimize_passes optimize.jl:1067
+    optimize optimize.jl:1061
+    finish_nocycle typeinfer.jl:260
+    typeinf abstractinterpretation.jl:6787
+    typeinf_ext typeinfer.jl:1539
+    #compile!#214 typeinfer.jl:1864
+    compile! typeinfer.jl:1844
+    #closed_check#217 typeinfer.jl:2522
+    closed_check typeinfer.jl:2475
+    #132 fullytyped.jl:181
+    _with_build_settings buildbase.jl:106
+    #_build_sites#123 fullytyped.jl:181
+    _build_sites fullytyped.jl:166
+    #fully_typed_by_type#116 fullytyped.jl:134
+    fully_typed_by_type fullytyped.jl:130
+    #fully_typed#114 fullytyped.jl:121
+    fully_typed fullytyped.jl:121
+    top-level scope r2.jl:29
+    eval boot.jl:569
+    include_string loading.jl:3048
+    _include loading.jl:3108
+    include Base.jl:322
+    exec_options client.jl:344
+    _start client.jl:577
+  sq: isfullytyped = true
+== R6b: an isa branch at T <: IntegerLike returning a String (must refuse)
+  refused: PackageCheckError: the module Main.Q6P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q6P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: r6(::T<:IntegerLike) where {T<:IntegerLike} |       T (member): bounded |       nomethod [isa(TraitWorld.StandIns.Opaque_1_under_IntegerLike, Int64) at r6 (none:5) → Int64]: convert(::Type{Int64}, ::String) has no method (none:6) |       narrowed: isa(TraitWorld.StandIns.Opaque_1_under_IntegerLike, Int64) at r6 (none:5) → Int64: 1 fault
+== R12: two existentials of a same-type trait, x + y (the contract: same type only)
+  defines
+┌ Warning: Main.Q12P sees only the fully typed surface; its package check entered 2 frames of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Dynamic{IntegerLike}, Dynamic{IntegerLike}}` from ex2 (none:5)
+│   `Tuple{typeof(convert), Type{IntegerLike}, IntegerLike}` from ex2 (none:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  refused: PackageCheckError: the module Main.Q12P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q12P), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: ex2(::IntegerLike, ::IntegerLike) |       arg 1 (trait): bounded |       arg 2 (trait): bounded |       existential: rule 16: convert(::Type{IntegerLike}, ::Additive) lies in no declared signature of `convert`, in ex2 (none:6)
+== R13: a fully typed package binds T at the box in its own code (package check)
+┌ Warning: Main.Q13P sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Dynamic{IntegerLike}, Dynamic{IntegerLike}}` from addi (none:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/traitbase.jl:394
+  refused: PackageCheckError: the module Main.Q13P is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q13P), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there |   rule 7: twice(::Dynamic{IntegerLike}) |       existential: rule 16: convert(::Type{Dynamic{IntegerLike}}, ::Additive) lies in no declared signature of `convert`, in addi (none:6)
+  run: raises MethodError: MethodError: no method matching +(::Int8, ::Dynamic{IntegerLike})
+The function `+` exists, but no method is defined for this combination of argument types.
+Hint
+done
+exit 0

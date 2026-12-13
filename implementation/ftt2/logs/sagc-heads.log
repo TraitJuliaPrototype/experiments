@@ -1,0 +1,206 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5303:23: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 5303 |         if (c != m && jl_type_morespecific(c->sig, m->sig) && !jl_has_empty_intersection(c->sig, sig))
+      |                       ^                    ~~~~~~
+./jl_internal_funcs.inc:491:30: note: expanded from macro 'jl_type_morespecific'
+  491 | #define jl_type_morespecific ijl_type_morespecific
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5296:9: note: Started tracking value here
+ 5296 |     if (activation_new_by_name == NULL)
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5296:9: note: Assuming 'activation_new_by_name' is not equal to NULL
+ 5296 |     if (activation_new_by_name == NULL)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5296:5: note: Taking false branch
+ 5296 |     if (activation_new_by_name == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5298:21: note: No Root to propagate. Tracking
+ 5298 |     jl_value_t *l = jl_eqtable_get(activation_new_by_name, (jl_value_t*)m->name, NULL);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:113:24: note: expanded from macro 'jl_eqtable_get'
+  113 | #define jl_eqtable_get ijl_eqtable_get
+      |                        ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5299:9: note: Assuming 'l' is not equal to NULL
+ 5299 |     if (l == NULL)
+      |         ^~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5299:5: note: Taking false branch
+ 5299 |     if (l == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5301:24: note: Assuming the condition is true
+ 5301 |     for (size_t i = 0; i < jl_array_nrows((jl_array_t*)l); i++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5301:5: note: Loop condition is true.  Entering loop body
+ 5301 |     for (size_t i = 0; i < jl_array_nrows((jl_array_t*)l); i++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5302:40: note: No Root to propagate. Tracking
+ 5302 |         jl_method_t *c = (jl_method_t*)jl_array_ptr_ref((jl_array_t*)l, i);
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5303:13: note: Assuming 'c' is not equal to 'm'
+ 5303 |         if (c != m && jl_type_morespecific(c->sig, m->sig) && !jl_has_empty_intersection(c->sig, sig))
+      |             ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5303:13: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5303:44: note: No Root to propagate. Tracking
+ 5303 |         if (c != m && jl_type_morespecific(c->sig, m->sig) && !jl_has_empty_intersection(c->sig, sig))
+      |                                            ^~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5303:23: note: Passing non-rooted value as argument to function that may GC
+ 5303 |         if (c != m && jl_type_morespecific(c->sig, m->sig) && !jl_has_empty_intersection(c->sig, sig))
+      |                       ^                    ~~~~~~
+./jl_internal_funcs.inc:491:30: note: expanded from macro 'jl_type_morespecific'
+  491 | #define jl_type_morespecific ijl_type_morespecific
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5324:5: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 5324 |     jl_array_ptr_1d_push(activation_walked, member);
+      |     ^
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:9: note: Assuming 'clear_only' is 0
+ 5640 |     if (!clear_only && activation_walked_already(member, set_instance))
+      |         ^~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:24: note: Calling 'activation_walked_already'
+ 5640 |     if (!clear_only && activation_walked_already(member, set_instance))
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:9: note: Assuming the condition is false
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:9: note: Left side of '||' is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:42: note: Assuming the condition is false
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:9: note: Left side of '||' is false
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:72: note: Started tracking value here
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |                                                                        ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:72: note: Assuming 'activation_walked' is not equal to NULL
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |                                                                        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5317:5: note: Taking false branch
+ 5317 |     if (activation_blob == ~(size_t)0 || !(activation_cut_mask & 4) || activation_walked == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5319:24: note: Assuming the condition is false
+ 5319 |     for (size_t i = 0; i + 1 < jl_array_nrows(activation_walked); i += 2)
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5319:5: note: Loop condition is false. Execution continues on line 5324
+ 5319 |     for (size_t i = 0; i + 1 < jl_array_nrows(activation_walked); i += 2)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5324:5: note: Passing non-rooted value as argument to function that may GC
+ 5324 |     jl_array_ptr_1d_push(activation_walked, member);
+      |     ^                    ~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5362:13: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 5362 |             jl_array_ptr_1d_push(activation_vpairs, member);
+      |             ^
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:9: note: Assuming 'clear_only' is 0
+ 5640 |     if (!clear_only && activation_walked_already(member, set_instance))
+      |         ^~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5640:5: note: Taking false branch
+ 5640 |     if (!clear_only && activation_walked_already(member, set_instance))
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5647:5: note: GC frame changed here
+ 5647 |     JL_GC_PUSHARGS(gc, 14);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1172:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1172 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5648:24: note: Assuming the condition is true
+ 5648 |     uint64_t walk_t0 = membership_replay_log() ? jl_hrtime() : 0;
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5648:24: note: '?' condition is true
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5653:24: note: Assuming the condition is true
+ 5653 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5653:5: note: Loop condition is true.  Entering loop body
+ 5653 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5656:28: note: Assuming the condition is false
+ 5656 |         for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |                            ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5656:9: note: Loop condition is false. Execution continues on line 5653
+ 5656 |         for (size_t i = 0; i < jl_array_nrows(ms); i++) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5653:24: note: Assuming the condition is false
+ 5653 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5653:5: note: Loop condition is false. Execution continues on line 5666
+ 5653 |     for (size_t s = 0; s < jl_array_nrows(sets); s++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5674:10: note: 'clear_only' is 0
+ 5674 |     if (!clear_only) {
+      |          ^~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5674:5: note: Taking true branch
+ 5674 |     if (!clear_only) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5676:53: note: Calling 'activation_variable_sets'
+ 5676 |         vsets = (jl_array_t*)(gc[12] = (jl_value_t*)activation_variable_sets(member, sets, cut));
+      |                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5338:9: note: Assuming the condition is false
+ 5338 |     if (activation_blob == ~(size_t)0 || activation_cut_mask == 0)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5338:9: note: Left side of '||' is false
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5338:42: note: Assuming 'activation_cut_mask' is not equal to 0
+ 5338 |     if (activation_blob == ~(size_t)0 || activation_cut_mask == 0)
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5338:5: note: Taking false branch
+ 5338 |     if (activation_blob == ~(size_t)0 || activation_cut_mask == 0)
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5341:5: note: GC frame changed here
+ 5341 |     JL_GC_PUSH1(&vsets);
+      |     ^~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5342:24: note: Assuming the condition is true
+ 5342 |     for (size_t k = 0; k < jl_array_nrows(sets); k++) {
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5342:5: note: Loop condition is true.  Entering loop body
+ 5342 |     for (size_t k = 0; k < jl_array_nrows(sets); k++) {
+      |     ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5345:14: note: Assuming the condition is false
+ 5345 |         if ((activation_cut_mask & 2) && jl_is_datatype(Xuw)) {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5345:39: note: Left side of '&&' is false
+ 5345 |         if ((activation_cut_mask & 2) && jl_is_datatype(Xuw)) {
+      |                                       ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5354:14: note: Assuming the condition is true
+ 5354 |         if ((activation_cut_mask & 1) && activation_vpairs != NULL) {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5354:13: note: Left side of '&&' is true
+ 5354 |         if ((activation_cut_mask & 1) && activation_vpairs != NULL) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5354:42: note: Started tracking value here
+ 5354 |         if ((activation_cut_mask & 1) && activation_vpairs != NULL) {
+      |                                          ^~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5354:42: note: Assuming 'activation_vpairs' is not equal to NULL
+ 5354 |         if ((activation_cut_mask & 1) && activation_vpairs != NULL) {
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5354:9: note: Taking true branch
+ 5354 |         if ((activation_cut_mask & 1) && activation_vpairs != NULL) {
+      |         ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5356:32: note: Assuming the condition is false
+ 5356 |             for (size_t i = 0; i + 1 < jl_array_nrows(activation_vpairs) && !seen; i += 2)
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5356:74: note: Left side of '&&' is false
+ 5356 |             for (size_t i = 0; i + 1 < jl_array_nrows(activation_vpairs) && !seen; i += 2)
+      |                                                                          ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5358:17: note: 'seen' is 0
+ 5358 |             if (seen) {
+      |                 ^~~~
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5358:13: note: Taking false branch
+ 5358 |             if (seen) {
+      |             ^
+/p/projects/coen/julia-trait-bound/julia-next/src/gf.c:5362:13: note: Passing non-rooted value as argument to function that may GC
+ 5362 |             jl_array_ptr_1d_push(activation_vpairs, member);
+      |             ^                    ~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:28:30: note: expanded from macro 'jl_array_ptr_1d_push'
+   28 | #define jl_array_ptr_1d_push ijl_array_ptr_1d_push
+      |                              ^
+3 errors generated.
+## summary
+gf.c: 3 findings
+checked: 1 files; findings: 3

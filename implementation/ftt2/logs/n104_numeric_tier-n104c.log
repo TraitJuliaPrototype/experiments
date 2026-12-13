@@ -1,0 +1,48 @@
+# n104_numeric_tier.jl n104c 2026-12-13T09:08:55+01:00 csp14c01 load 98.91 100.91 100.62 | julia wt/ftt2-julia 912a0f4c10 TraitWorld f9a4c95
+ERROR: LoadError: Some tests did not pass: 9 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:110
+Test Summary:                    | Pass  Total  Time
+the hierarchy and Base's members |   49     49  0.0s
+Test Summary:                | Pass  Total  Time
+the laws over Base's members |    7      7  2.2s
+
+the controls: a member that breaks each law is found: Test Failed at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:123
+  Expression: isempty(check_laws(FloatLike, fl(:ok)))
+   Evaluated: isempty(LawFailure[LawFailure(FloatLike, a FW{:ok}: the laws of FloatLike run; MethodError: no method matching isinf(::FW{:ok})
+The function `isinf` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isinf(!Matched::BigFloat)
+   @ Base mpfr.jl:1130
+  isinf(!Matched::Missing)
+   @ Base missing.jl:103
+  isinf(!Matched::Complex)
+   @ Base complex.jl:152
+  ...
+)])
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:111
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:123 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+
+the controls: a member that breaks each law is found: Test Failed at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:124
+  Expression: found(FloatLike, fl(:nan), "isnan(a) == !(a == a)")
+   Evaluated: found(FloatLike, Any[FW{:nan}(0.0), FW{:nan}(1.5), FW{:nan}(NaN), FW{:nan}(-2.0)], "isnan(a) == !(a == a)")
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:111
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:124 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+Test Summary:                                        | Pass  Fail  Total  Time
+the controls: a member that breaks each law is found |    9     2     11  2.7s
+RNG of the outermost testset: Random.Xoshiro(0x32e1c38d19ef9447, 0xcc4f294d8c426c86, 0xd826643ad3d2ee86, 0x5ce6e47112bc36e7, 0x5adf73b364fb02c8)
+exit 1

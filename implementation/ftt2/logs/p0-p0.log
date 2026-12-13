@@ -1,0 +1,36 @@
+# p0.jl p0 2026-12-13T07:47:05+01:00 csp14c02 load 120.88 120.64 120.25 | julia wt/ftt2-julia 383cadce0e TraitWorld 4fc42fa
+WARNING: Detected access to binding `Main.P0A` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.P0B` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.P0C` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+== P0A: onemore(xs::X) where {X <: HasLength} = length(xs) + one(length(xs))
+  defines
+== P0B: addi(a::T, b::T)::T where {T <: IntegerLike} = a + b
+  refused: UndefVarError: `T` not defined in `Main.P0B`
+Suggestion: check for spelling errors or missing imports.
+== P0C: lesseq(a::T, b::T)::Bool where {T <: IntegerLike} = a <= b
+  refused: UndefVarError: `T` not defined in `Main.P0C`
+Suggestion: check for spelling errors or missing imports.
+== a fresh type under IntegerLike
+TraitWorld.StandIns.Opaque_9_under_IntegerLike
+S <: IntegerLike = true
+S <: Base.Equatable = false
+isconcretetype(S) = true
+TW.is_standin(S) = false
+Base.return_types(one, (S,)) = Any[]
+Base.return_types(+, (S, S)) = Any[]
+exit 0

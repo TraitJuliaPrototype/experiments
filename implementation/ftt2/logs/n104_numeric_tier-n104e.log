@@ -1,0 +1,46 @@
+# n104_numeric_tier.jl n104e 2026-12-13T10:52:38+01:00 csp14c01 load 67.82 69.02 72.46 | julia wt/ftt2-julia decdc142f0 TraitWorld 9931561
+┌ Warning: `==(a::Num, b::Num)` at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:141 (Main) returns Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt2-root/wt/ftt2-tw/src/declared.jl:572
+ERROR: LoadError: Some tests did not pass: 3 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:168
+Test Summary:                    | Pass  Total  Time
+the hierarchy and Base's members |   50     50  0.0s
+Test Summary:                | Pass  Total  Time
+the laws over Base's members |    7      7  2.2s
+Test Summary:                                        | Pass  Total  Time
+the controls: a member that breaks each law is found |   11     11  1.2s
+Test Summary:     | Pass  Total  Time
+a symbolic number |    2      2  0.0s
+Test Summary: | Pass  Total  Time
+boxes         |   11     11  0.6s
+
+FloatLike's operations and defaults: Error During Test at /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:172
+  Test threw exception
+  Expression: (x ^ -1).x === -0.5 && ((clamp(x, FW{:ok}(-1.0), FW{:ok}(1.0))).x === -1.0 && isnan((max(FW{:ok}(NaN), x)).x))
+  MethodError: no method matching inv(::FW{:ok})
+  The function `inv` exists, but no method is defined for this combination of argument types.
+  Closest candidates are:
+    inv(!Matched::Missing)
+     @ Base missing.jl:103
+    inv(!Matched::BigFloat)
+     @ Base mpfr.jl:679
+    inv(!Matched::ComplexF64)
+     @ Base complex.jl:472
+    ...
+  Stacktrace:
+   [1] literal_pow(f::typeof(^), x::FW{:ok}, ::Val{-1})
+     @ Base ./intfuncs.jl:483
+   [2] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:169
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:172 [inlined]
+   [5] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:755 [inlined]
+   [6] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ftt2-root/experiments/implementation/gates/n104_numeric_tier.jl:172 [inlined]
+Test Summary:                       | Pass  Error  Total  Time
+FloatLike's operations and defaults |    3      1      4  1.1s
+RNG of the outermost testset: Random.Xoshiro(0x20a989b3c131160e, 0xdce3e845bb2649ca, 0x29ac13726e87658e, 0xfe92e7e2f52c8992, 0x7db5faf5cf80b230)
+exit 1
