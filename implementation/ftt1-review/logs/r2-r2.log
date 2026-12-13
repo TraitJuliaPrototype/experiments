@@ -1,0 +1,46 @@
+# r2 r2 2026-12-13T01:36:32+01:00 csp14c01 load 8.00 7.37 7.42 | julia 1f234612ea TraitWorld e9a1185
+## rows
+┌ Warning: Main.MR_PU10 sees only the fully typed surface; its package check entered 2 frames of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(length), Dynamic{HasTLength{Dynamic{IntegerLike}}}}` from noneof (string:5)
+│   `Tuple{typeof(zero), Dynamic{IntegerLike}}` from noneof (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/traitbase.jl:391
+┌ Warning: Main.MR_PU11 sees only the fully typed surface; its package check entered 2 frames of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(length), Dynamic{HasTLength{Dynamic{IntegerLike}}}}` from noneof11 (string:5)
+│   `Tuple{typeof(zero), Dynamic{IntegerLike}}` from noneof11 (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/traitbase.jl:391
+must-refuse corpus: julia 1f234612ea*, TraitWorld e9a1185, 3 rows
+U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength     must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PU10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU10), mod
+        check_fully_typed(Main.MR_PU10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: noneof(::X<:(HasTLength{L} where L<:IntegerLike)) where {X<:(HasTLength{L} where L<:IntegerLike)}
+U11   no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength     must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PU11 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU11), mod
+        check_fully_typed(Main.MR_PU11), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: noneof11(::X<:(HasTLength{L} where L<:IntegerLike)) where {X<:(HasTLength{L} where L<:IntegerLike)}
+        boundary: rule 13: <=(::Dynamic{IntegerLike}, ::IntegerLike) passes a value known by its trait to `<=`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cann
+U9    no false refusal: isequal and hash at values known by a set, in a program  must pass   PASS  defines; program: fully typed
+rows: 1 of 3 pass
+## U8's first use
+isa Reiterable{Char, Int}                true
+check_member                             ["iterate's method at StrU8 infers its result as Union{Nothing, Tuple{Char, UInt64}}, outside the declared Union{Nothing, Tuple{T, S}} = Union{Nothing, Tuple{Char, Int64}}"]
+countc(StrU8)                            2
+Dynamic{Iterable{Char, Int}}(StrU8)      Dynamic{Iterable{Char, Int64}}
+check_laws(Reiterable, [StrU8])          LawFailure[LawFailure(Reiterable, a StrU8: each state is an S = iterstate(Self); state 1 is a UInt64, S = Int64)]
+## invalidations at the load, heads
+load 0.733 s; invalidation log entries 94; method instances 43; of them in TraitWorld's modules 0
+  MethodInstance for (::Base.SessionStore.var"#write_list##2#write_list##3")(::Any)
+  MethodInstance for iterate(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter{Base.Ses
+  MethodInstance for join(::IOBuffer, ::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter
+  MethodInstance for Base.var"#sprint#431"(::Nothing, ::Int64, ::typeof(sprint), ::typeof(join), ::Base.Generator{I, Base.SessionStore.var"#wr
+  MethodInstance for sprint(::typeof(join), ::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.
+  MethodInstance for Base._join_preserve_annotations(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.I
+  MethodInstance for join(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter{Base.Sessio
+  MethodInstance for Base.SessionStore.write_list(::String, ::String)
+## invalidations at the load, ftt1
+load 1.151 s; invalidation log entries 94; method instances 43; of them in TraitWorld's modules 0
+  MethodInstance for (::Base.SessionStore.var"#write_list##2#write_list##3")(::Any)
+  MethodInstance for iterate(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter{Base.Ses
+  MethodInstance for join(::IOBuffer, ::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter
+  MethodInstance for Base.var"#sprint#431"(::Nothing, ::Int64, ::typeof(sprint), ::typeof(join), ::Base.Generator{I, Base.SessionStore.var"#wr
+  MethodInstance for sprint(::typeof(join), ::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.
+  MethodInstance for Base._join_preserve_annotations(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.I
+  MethodInstance for join(::Base.Generator{I, Base.SessionStore.var"#write_list##2#write_list##3"} where I<:(Base.Iterators.Filter{Base.Sessio
+  MethodInstance for Base.SessionStore.write_list(::String, ::String)

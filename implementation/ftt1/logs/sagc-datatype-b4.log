@@ -1,0 +1,265 @@
+### datatype.c
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:61: error: Argument value may have been GCed [julia.GCChecker]
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |                                                             ^                  ~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1662:25: note: Started tracking value here
+ 1662 |     jl_typename_t *tn = declared_callee(f, &ft);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1663:9: note: Assuming 'tn' is not equal to NULL
+ 1663 |     if (tn == NULL)
+      |         ^~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1663:5: note: Taking false branch
+ 1663 |     if (tn == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1665:5: note: Assuming the condition is true
+ 1665 |     JL_TYPECHK(jl_declare_signature, simplevector, entry);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:2229:10: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |          ^~~~~~~~~~~~~~~
+<scratch space>:223:1: note: expanded from here
+  223 | jl_is_simplevector
+      | ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1655:31: note: expanded from macro 'jl_is_simplevector'
+ 1655 | #define jl_is_simplevector(v) jl_is_svec(v)
+      |                               ^~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1654:30: note: expanded from macro 'jl_is_svec'
+ 1654 | #define jl_is_svec(v)        jl_typetagis(v,jl_simplevector_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1665:5: note: Taking false branch
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:2229:5: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1666:9: note: Assuming field 'length' is equal to 6
+ 1666 |     if (jl_svec_len(entry) != 6)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1251:37: note: expanded from macro 'jl_svec_len'
+ 1251 | #define jl_svec_len(t)              (((jl_svec_t*)(t))->length)
+      |                                     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1666:5: note: Taking false branch
+ 1666 |     if (jl_svec_len(entry) != 6)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:9: note: Left side of '||' is false
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:36: note: Assuming field 'length' is >= 1
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |                                    ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1286:24: note: expanded from macro 'jl_nparams'
+ 1286 | #define jl_nparams(t)  jl_svec_len(((jl_datatype_t*)(t))->parameters)
+      |                        ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1251:37: note: expanded from macro 'jl_svec_len'
+ 1251 | #define jl_svec_len(t)              (((jl_svec_t*)(t))->length)
+      |                                     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:9: note: Left side of '||' is false
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1673:10: note: 'ft' is equal to NULL
+ 1673 |         (ft != NULL ? jl_tparam0(usig) != ft :
+      |          ^~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1673:10: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:25: note: Left side of '&&' is true
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:62: note: Value may have been GCed here
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:486:24: note: expanded from macro 'jl_types_equal'
+  486 | #define jl_types_equal ijl_types_equal
+      |                        ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:23: note: Assuming the condition is false
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:5: note: Taking false branch
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1676:25: note: Left side of '&&' is false
+ 1676 |     if (!jl_is_type(rt) && !jl_is_typevar(rt))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1678:9: note: Assuming 'kw' is equal to 'jl_nothing'
+ 1678 |     if (kw != jl_nothing && !(jl_is_type(kw) && jl_is_namedtuple_type(jl_unwrap_unionall(kw))))
+      |         ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1678:26: note: Left side of '&&' is false
+ 1678 |     if (kw != jl_nothing && !(jl_is_type(kw) && jl_is_namedtuple_type(jl_unwrap_unionall(kw))))
+      |                          ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1680:10: note: Assuming the condition is true
+ 1680 |     if (!jl_is_module(jl_svecref(entry, 3)))
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1699:30: note: expanded from macro 'jl_is_module'
+ 1699 | #define jl_is_module(v)      jl_typetagis(v,jl_module_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1680:5: note: Taking false branch
+ 1680 |     if (!jl_is_module(jl_svecref(entry, 3)))
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:9: note: Assuming the condition is true
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:178:30: note: expanded from macro 'jl_generating_output'
+  178 | #define jl_generating_output ijl_generating_output
+      |                              ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:9: note: Left side of '&&' is true
+./jl_internal_funcs.inc:178:30: note: expanded from macro 'jl_generating_output'
+  178 | #define jl_generating_output ijl_generating_output
+      |                              ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:35: note: Assuming field 'incremental' is not equal to 0
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:9: note: Left side of '&&' is true
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |         ^
+./jl_internal_funcs.inc:178:30: note: expanded from macro 'jl_generating_output'
+  178 | #define jl_generating_output ijl_generating_output
+      |                              ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:61: note: Argument value may have been GCed
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |                                                             ^                  ~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1689:43: error: Creating derivative of value that may have been GCed [julia.GCChecker]
+ 1689 |         old = jl_atomic_load_acquire(&tn->declared);
+      |                                       ~~~~^~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia_atomics.h:317:32: note: expanded from macro 'jl_atomic_load_acquire'
+  317 | #define jl_atomic_load_acquire jl_atomic_load
+      |                                ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia_atomics.h:316:40: note: expanded from macro 'jl_atomic_load'
+  316 | #define jl_atomic_load(obj)         (*(obj))
+      |                                        ^~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1662:25: note: Started tracking value here
+ 1662 |     jl_typename_t *tn = declared_callee(f, &ft);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1663:9: note: Assuming 'tn' is not equal to NULL
+ 1663 |     if (tn == NULL)
+      |         ^~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1663:5: note: Taking false branch
+ 1663 |     if (tn == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1665:5: note: Assuming the condition is true
+ 1665 |     JL_TYPECHK(jl_declare_signature, simplevector, entry);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:2229:10: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |          ^~~~~~~~~~~~~~~
+<scratch space>:223:1: note: expanded from here
+  223 | jl_is_simplevector
+      | ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1655:31: note: expanded from macro 'jl_is_simplevector'
+ 1655 | #define jl_is_simplevector(v) jl_is_svec(v)
+      |                               ^~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1654:30: note: expanded from macro 'jl_is_svec'
+ 1654 | #define jl_is_svec(v)        jl_typetagis(v,jl_simplevector_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1665:5: note: Taking false branch
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:2229:5: note: expanded from macro 'JL_TYPECHK'
+ 2229 |     if (!jl_is_##type(v)) {                                        \
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1666:9: note: Assuming field 'length' is equal to 6
+ 1666 |     if (jl_svec_len(entry) != 6)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1251:37: note: expanded from macro 'jl_svec_len'
+ 1251 | #define jl_svec_len(t)              (((jl_svec_t*)(t))->length)
+      |                                     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1666:5: note: Taking false branch
+ 1666 |     if (jl_svec_len(entry) != 6)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:9: note: Left side of '||' is false
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:36: note: Assuming field 'length' is >= 1
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |                                    ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1286:24: note: expanded from macro 'jl_nparams'
+ 1286 | #define jl_nparams(t)  jl_svec_len(((jl_datatype_t*)(t))->parameters)
+      |                        ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1251:37: note: expanded from macro 'jl_svec_len'
+ 1251 | #define jl_svec_len(t)              (((jl_svec_t*)(t))->length)
+      |                                     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:9: note: Left side of '||' is false
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1673:10: note: 'ft' is equal to NULL
+ 1673 |         (ft != NULL ? jl_tparam0(usig) != ft :
+      |          ^~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1673:10: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:25: note: Left side of '&&' is true
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:62: note: Value may have been GCed here
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:486:24: note: expanded from macro 'jl_types_equal'
+  486 | #define jl_types_equal ijl_types_equal
+      |                        ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1674:23: note: Assuming the condition is false
+ 1674 |                       !(jl_is_type_type(jl_tparam0(usig)) && jl_types_equal(jl_tparam0(jl_tparam0(usig)), f))))
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1672:5: note: Taking false branch
+ 1672 |     if (!jl_is_tuple_type(usig) || jl_nparams(usig) < 1 ||
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1676:25: note: Left side of '&&' is false
+ 1676 |     if (!jl_is_type(rt) && !jl_is_typevar(rt))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1678:9: note: Assuming 'kw' is equal to 'jl_nothing'
+ 1678 |     if (kw != jl_nothing && !(jl_is_type(kw) && jl_is_namedtuple_type(jl_unwrap_unionall(kw))))
+      |         ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1678:26: note: Left side of '&&' is false
+ 1678 |     if (kw != jl_nothing && !(jl_is_type(kw) && jl_is_namedtuple_type(jl_unwrap_unionall(kw))))
+      |                          ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1680:10: note: Assuming the condition is true
+ 1680 |     if (!jl_is_module(jl_svecref(entry, 3)))
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:1699:30: note: expanded from macro 'jl_is_module'
+ 1699 | #define jl_is_module(v)      jl_typetagis(v,jl_module_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1680:5: note: Taking false branch
+ 1680 |     if (!jl_is_module(jl_svecref(entry, 3)))
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:9: note: Assuming the condition is false
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+./jl_internal_funcs.inc:178:30: note: expanded from macro 'jl_generating_output'
+  178 | #define jl_generating_output ijl_generating_output
+      |                              ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1683:32: note: Left side of '&&' is false
+ 1683 |     if (jl_generating_output() && jl_options.incremental && jl_object_in_image((jl_value_t*)tn))
+      |                                ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1687:5: note: GC frame changed here
+ 1687 |     JL_GC_PUSH2(&nw, &old);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1688:5: note: Loop condition is true.  Entering loop body
+ 1688 |     while (1) {
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/datatype.c:1689:43: note: Creating derivative of value that may have been GCed
+ 1689 |         old = jl_atomic_load_acquire(&tn->declared);
+      |                                       ~~~~^~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia_atomics.h:317:32: note: expanded from macro 'jl_atomic_load_acquire'
+  317 | #define jl_atomic_load_acquire jl_atomic_load
+      |                                ^
+/p/projects/coen/julia-trait-bound/wt/ftt1-julia/src/julia_atomics.h:316:40: note: expanded from macro 'jl_atomic_load'
+  316 | #define jl_atomic_load(obj)         (*(obj))
+      |                                        ^~~
+2 errors generated.
+## summary
+datatype.c: 2 findings
+checked: 1 files; findings: 2

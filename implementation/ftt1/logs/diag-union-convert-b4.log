@@ -1,0 +1,90 @@
+# julia ftt1 bf80a686d3 (no kept forms of ConvertsTo)
+## diag_union_convert6 (the lookup)
+max_methods of convert: 0
+limit 1: Tuple{UnionAll, Bool}[(Tuple{typeof(convert), Type{T}, T} where T>:Nothing, 1)]
+limit 3: Tuple{UnionAll, Bool}[(Tuple{typeof(convert), Type{T}, T} where T>:Nothing, 1)]
+limit -1: Tuple{UnionAll, Bool}[(Tuple{typeof(convert), Type{T}, T} where T>:Nothing, 1)]
+all matching (ambiguity included): UnionAll[Tuple{typeof(convert), Type{T}, T} where T>:Nothing]
+## diag_union_convert5 exact (a forwarder at the exact box added)
+exact: Any[:(Main.convert(Union{Nothing, Shp}, %17)), :(return %19)]
+  box forwards: true
+## diag_union_convert2 (fully_typed)
+mk: fully typed true
+fully typed: mk(::Vector{Shp})
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/ftt1-root/experiments/implementation/ftt1/diag_union_convert2.jl:12  Holder(::Shp)
+  the result is Any: the result of a call dispatched when it runs: `Holder(…)` is Any
+CodeInfo(
+1 ─ %1  = $(Expr(:boundscheck, true))::Bool
+└──       goto #6 if not %1
+2 ─ %3  = intrinsic Base.sub_int(1, 1)::Int64
+│   %4  = intrinsic Base.bitcast(Base.UInt, %3)::UInt64
+│   %5  =   builtin Base.getfield(v, :size)::Tuple{Int64}
+│   %6  =   builtin Core.getfield(%5, 1)::Int64
+│   %7  = intrinsic Base.bitcast(Base.UInt, %6)::UInt64
+│   %8  = intrinsic Base.ult_int(%4, %7)::Bool
+└──       goto #4 if not %8
+3 ─       goto #5
+4 ─ %11 =   builtin Core.tuple(1)::Tuple{Int64}
+│            invoke Base.throw_boundserror(v::Vector{Shp}, %11::Tuple{Int64})::Union{}
+└──       unreachable
+5 ─       nothing::Nothing
+6 ┄ %15 =   builtin Base.getfield(v, :ref)::MemoryRef{Shp}
+│   %16 =   builtin Base.memoryrefnew(%15, 1, false)::MemoryRef{Shp}
+│   %17 =   builtin Base.memoryrefget(%16, :not_atomic, false)::Shp
+└──       goto #7
+7 ─ %19 = %new(Main.Holder, %17)::Holder
+└──       return %19
+) => Holder
+cv: fully typed true
+fully typed: cv(::Vector{Shp})
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/ftt1-root/experiments/implementation/ftt1/diag_union_convert2.jl:13  convert(::Type{Union{Nothing, Shp}}, ::Shp)
+  the result is Any: the result of a call dispatched when it runs: `convert(…)` is Any
+CodeInfo(
+1 ─ %1  = $(Expr(:boundscheck, true))::Bool
+└──       goto #6 if not %1
+2 ─ %3  = intrinsic Base.sub_int(1, 1)::Int64
+│   %4  = intrinsic Base.bitcast(Base.UInt, %3)::UInt64
+│   %5  =   builtin Base.getfield(v, :size)::Tuple{Int64}
+│   %6  =   builtin Core.getfield(%5, 1)::Int64
+│   %7  = intrinsic Base.bitcast(Base.UInt, %6)::UInt64
+│   %8  = intrinsic Base.ult_int(%4, %7)::Bool
+└──       goto #4 if not %8
+3 ─       goto #5
+4 ─ %11 =   builtin Core.tuple(1)::Tuple{Int64}
+│            invoke Base.throw_boundserror(v::Vector{Shp}, %11::Tuple{Int64})::Union{}
+└──       unreachable
+5 ─       nothing::Nothing
+6 ┄ %15 =   builtin Base.getfield(v, :ref)::MemoryRef{Shp}
+│   %16 =   builtin Base.memoryrefnew(%15, 1, false)::MemoryRef{Shp}
+│   %17 =   builtin Base.memoryrefget(%16, :not_atomic, false)::Shp
+└──       goto #7
+7 ─       return %17
+) => Shp
+cv2: fully typed true
+fully typed: cv2(::Vector{Shp})
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/ftt1-root/experiments/implementation/ftt1/diag_union_convert2.jl:14  convert(::Type{Shp}, ::Shp)
+  the result is Any: the result of a call dispatched when it runs: `convert(…)` is Any
+CodeInfo(
+1 ─ %1  = $(Expr(:boundscheck, true))::Bool
+└──       goto #6 if not %1
+2 ─ %3  = intrinsic Base.sub_int(1, 1)::Int64
+│   %4  = intrinsic Base.bitcast(Base.UInt, %3)::UInt64
+│   %5  =   builtin Base.getfield(v, :size)::Tuple{Int64}
+│   %6  =   builtin Core.getfield(%5, 1)::Int64
+│   %7  = intrinsic Base.bitcast(Base.UInt, %6)::UInt64
+│   %8  = intrinsic Base.ult_int(%4, %7)::Bool
+└──       goto #4 if not %8
+3 ─       goto #5
+4 ─ %11 =   builtin Core.tuple(1)::Tuple{Int64}
+│            invoke Base.throw_boundserror(v::Vector{Shp}, %11::Tuple{Int64})::Union{}
+└──       unreachable
+5 ─       nothing::Nothing
+6 ┄ %15 =   builtin Base.getfield(v, :ref)::MemoryRef{Shp}
+│   %16 =   builtin Base.memoryrefnew(%15, 1, false)::MemoryRef{Shp}
+│   %17 =   builtin Base.memoryrefget(%16, :not_atomic, false)::Shp
+└──       goto #7
+7 ─       return %17
+) => Shp

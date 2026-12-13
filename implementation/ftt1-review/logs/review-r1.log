@@ -1,0 +1,91 @@
+# review r1 2026-12-13T01:32:09+01:00 csp14c01 load 5.75 6.17 7.22 | julia 1f234612ea TraitWorld e9a1185 experiments 06f8f05
+## rows
+┌ Warning: Main.MR_PT2 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(getproperty), Module, Symbol}` from countit (string:8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/traitbase.jl:391
+┌ Warning: `convert(::Type{Main.MR_PU5P.FooU5}, x::Main.MR_PU5P.FooU5)` at string:5 (Main.MR_PU5P) returns Main.MR_PU5P.BarU5, outside Main.MR_PU5P.FooU5, the declared result of `convert(::Type{T}, ::T)::T where {T}` (Base, declared.jl:178). Return within Main.MR_PU5P.FooU5 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/declared.jl:568
+┌ Warning: Main.MR_PU7 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Int64, Int64}` from nextx (string:9)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/traitbase.jl:391
+must-refuse corpus: julia 1f234612ea*, TraitWorld e9a1185, 15 rows
+T1    X14 restricted to the surface: something(x) is outside TraitBase           must refuse PASS  refused at its package: SurfaceError: the module Main.MR_PT1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it: `something` is not in th
+        `something` is not in the fully typed surface (string:6)
+T2    Base's trait function, declared: a case analysis over its values           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PT2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PT2), mode 
+        check_fully_typed(Main.MR_PT2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countit(::T) where {T}
+        T (open): fault
+        nomethod: only_int(::Opaque{1}) has no method (string:7)
+T3    convert(Float64, x) at an unbounded variable: outside the identity         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PT3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PT3), mode 
+        check_fully_typed(Main.MR_PT3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tofloat(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Float64}, ::Opaque{1}) has no method (string:6)
+        existential: rule 16: convert(::Type{Float64}, ::Opaque{1}) lies in no declared signature of `convert`, in tofloat (string:6)
+        needs_method: convert(::Type{Float64}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in tofloat (string:5)
+T4    no false refusal: convert's identity at an unbounded variable              must pass   PASS  defines; program: fully typed
+T5    a HasTLength member whose IteratorSize is SizeUnknown                      must refuse PASS  refused at its package: ImplementError: Main.MR_PT5.Lines cannot be a member of HasTLength{Int64} - `Base.IteratorSize(Main.MR_PT5.Lines)` is `Base.SizeUnknown()`, and a member of `Has
+T6    no false refusal: field access and assignment in the surface               must pass   PASS  defines; program: fully typed
+T7    no false refusal: ConvertsTo{Float64}'s operation at a bounded variable    must pass   PASS  defines; program: fully typed
+U1    ConvertsTo{T} in an intersection with an erasing trait: the forwarder's box has no conversion must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU1), mode 
+        check_fully_typed(Main.MR_PU1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: scaledU1(::Union{Compiled{<:All{ConvertsTo{Float64}, ShpU1}}, Dynamic{<:All{ConvertsTo{Float64}, ShpU1}}})
+        nomethod: convert(::Type{Float64}, ::Dynamic{All{ConvertsTo{Float64}, ShpU1}}) has no method (string:9)
+U2    a plain method of IteratorSize(::Type) outside the declared union, reported must refuse FAIL  refused at its package: ERROR UndefRefError: access to undefined reference
+U3    a new subtype of Base.IteratorSize returned for a package's type           must refuse FAIL  refused at its package: ERROR UndefRefError: access to undefined reference
+U4    a fully typed convert(::Type{Foo}, ::Foo) returning another type           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU4), mode 
+        check_fully_typed(Main.MR_PU4), mode enforce: 1 surface fault; 3 entries checked at their check signatures, 0 not fully typed there
+        rule 10: convert(::Type{FooU4}, ::FooU4) (string:7): `convert(::Type{Main.MR_PU4.FooU4}, x::Main.MR_PU4.FooU4)` at string:7 (Main.MR_PU4) returns Main.MR_PU4.BarU4, outside Main.MR_PU4.FooU4, the declared result of `convert(::Type
+U5    a plain convert(::Type{Foo}, ::Foo) returning another type, reported       must refuse PASS  defines; program: check_declared(MR_PU5P): disjoint
+U6    an owner's iterstate that iterate does not return                          must refuse PASS  refused at its package: ImplementError: Main.MR_PU6.ItU6 cannot be a member of Iterable{Float64} - iterate's method at Main.MR_PU6.ItU6 infers its result as Tuple{Float64, Int64}, outs
+        - no method serves iterate(c::Iterable, state::S)::Union{Nothing, Tuple{T, S}} at Main.MR_PU6.ItU6; its methods there: iterate(::Main.MR_PU6.ItU6, s::Int64) @ Main.MR_PU6 string:7; iterate(::Main.MR_PU6.ItU6) @ Main.MR_PU6 string:
+U7    the type's owner adds getproperty after a fully typed module read p.x      must report FAIL  defines; program: no method +(::String, ::Int64) (string:9)
+        U8: true
+U8    a package's AbstractString whose iterate state is not an Int               must pass   PASS  defines; program: the declaration holds
+rows: 12 of 15 pass
+## probes
+┌ Warning: SurfaceError: the module Main.PD sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+│   `Base.similar` is not in the fully typed surface (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ftt1-root/wt/ftt1-tw/src/traitbase.jl:356
+## A. the state's type as a parameter of a box (choice 1)
+Dynamic{Iterable{Float64, Any}}([1.0])                           Dynamic{Iterable{Float64, Any}}
+Dynamic{Iterable{Float64}}([1.0])                                raises ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+Dynamic{Iterable{Char, Any}}("abc")                              raises TypeError: TypeError: in new, expected Iterable{Char, Any}, got a value of type String
+Dynamic{Iterable{Char, Int}}("abc")                              Dynamic{Iterable{Char, Int64}}
+Dynamic{Iterable{Char, Int}}(['a'])                              raises TypeError: TypeError: in new, expected Iterable{Char, Int64}, got a value of type Vector{Char}
+Dynamic{Iterable{String, Any}}(eachline(..))                     raises TypeError: TypeError: in new, expected Iterable{String, Any}, got a value of type Base.EachLine{IOBuffer}
+"abc" isa Iterable{Char, Any}                                    false
+['a'] isa Iterable{Char, Int}                                    false
+Dynamic{Indexable{Float64, Any}}(1.0:2.0)                        Dynamic{Indexable{Float64, Any}}
+Dynamic{HasLength}([1])                                          raises ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+Dynamic{Iterable{Char, Any}}[['a'], "b"]                         raises TypeError: TypeError: in new, expected Iterable{Char, Any}, got a value of type String
+iterate(box) inferred                                            Any[Union{Nothing, Tuple{Float64, Any}}]
+sum over box                                                     3.0
+## B. ConvertsTo's law at the sign of zero and at NaN (choice 5)
+convert(Int, -0.0)                                               0
+Float64 <: ConvertsTo{Int}                                       true
+isequal(convert(Float64, convert(Int, -0.0)), -0.0)              false
+check_laws(ConvertsTo{Int}, [-0.0, 2.0])                         LawFailure[]
+check_laws(ConvertsTo{Float64}, [NaN32, NaN16, 1f0])             LawFailure[LawFailure(ConvertsTo{Float64}, a Float32: convert(T, x) is lossless where it returns; NaN became NaN), LawFailure(ConvertsTo{Float64}, a Float16: convert(T, x) is lossless where it returns; NaN became NaN)]
+check_laws(ConvertsTo{UInt8}, [-0.0])                            LawFailure[]
+Int <: ConvertsTo{Float64}                                       false
+convert(Bool, 1.0), Float64 <: ConvertsTo{Bool}                  (true, true)
+## C. open issue 282 (c): Equatable's kept forms and a call at a value known by a set
+  convert(Union{Nothing,ShpC}, x) at ::ShpC                      dynamic calls left: 0
+  isequal(x, x) at ::ShpC                                        dynamic calls left: 1 Main.isequal(_2, _2)
+  hash(x) at ::ShpC                                              dynamic calls left: 1 Main.hash(_2)
+  x == x at ::ShpC                                               dynamic calls left: 1 _2 == _2
+  convert(ShpC, x) at ::ShpC                                     dynamic calls left: 0
+  lookup isequal(ShpC, ShpC)                                     matches 12, ambiguous true
+  lookup hash(ShpC)                                              matches 3, ambiguous false
+  lookup ==(ShpC, ShpC)                                          matches 16, ambiguous true
+  lookup convert(Type{Union{Nothing,ShpC}}, ShpC)                matches 1, ambiguous false
+## D. the surface's name check: a module reached through a local (field access admitted)
+surface_uses(PD)                                                 ["Base.similar (line 5)"]
+## E. Base's trait functions: a constructor's entries beside its instances' calls
+declared_signatures(IteratorSize)                                DeclaredSignature[DeclaredSignature(Base.IteratorSize, Tuple{Type{Base.IteratorSize}, Type}, Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, nothing, Base, Symbol("declared.jl"), 183)]
+IteratorSize(Vector{Int})                                        Base.HasShape{1}()
+return_type IteratorSize(::Type{T}) at a free T                  Any[Union{}, Base.HasShape{0}, Base.SizeUnknown, Base.SizeUnknown, Base.SizeUnknown, Any, Base.SizeUnknown, Base.SizeUnknown, Base.SizeUnknown, Any, Any, Base.HasShape{0}, Base.SizeUnknown, Base.HasShape{2}, Any, Any, Base.SizeUnknown, Base.IsInfinite, Any, Any, Any, Base.HasShape{0}, Union{Base.IsInfinite, Base.SizeUnknown}, Base.HasLength, Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown}, Base.HasShape, Union{Base.HasLength, Base.SizeUnknown}, Any, Base.IsInfinite, Base.SizeUnknown, Base.SizeUnknown, Base.HasLength, Any, Base.SizeUnknown, Base.IsInfinite, Base.SizeUnknown, Base.SizeUnknown, Union{Base.IsInfinite, Base.SizeUnknown}, Base.IsInfinite, Base.HasShape{0}, Base.SizeUnknown, Base.SizeUnknown, Base.SizeUnknown, Base.SizeUnknown, Base.SizeUnknown, Base.HasShape, Base.HasLength]
+## walk heads: 57 memberships walked; # total: load 0.68 s; declares replays visits morespec_skips spec_invalidations cache_lowerings latest_only_clears = [57, 17861, 7074, 1076, 2714, 0, 0]
+## walk ftt1: 64 memberships walked; # total: load 1.13 s; declares replays visits morespec_skips spec_invalidations cache_lowerings latest_only_clears = [64, 29981, 11932, 1796, 4544, 0, 0]
+# end 2026-12-13T01:32:34+01:00 load 5.84 6.16 7.18

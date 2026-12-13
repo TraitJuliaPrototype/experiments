@@ -92,6 +92,19 @@ names `report` (a pirate's method reported to it, the package not refused).
 | Z8b | the same with `@declare` (trusted by the module's mark, never checked) | refuse | the review of FT-S3, V3 |
 | Z9 | the owner's later method within the declaration, outside the narrowed result | refuse | the review of FT-S3, V5 |
 | Z10 | a residual carried up two hops, through a generic relay | refuse | the review of FT-S3, V4 |
+| U1 | `ConvertsTo{Float64}` in an intersection with an erasing trait: the forwarder's box has no conversion (T-198) | refuse | the review of FT-T1 |
+| U2 | a plain method of `IteratorSize(::Type)` outside its union (a type returned for its instance) | refuse (reported) | the review of FT-T1, H1 |
+| U3 | a fully typed module's own subtype of `Base.IteratorSize` returned for its type | refuse | the review of FT-T1, H1 |
+| U4 | a fully typed `convert(::Type{Foo}, ::Foo)` returning another type | refuse | the review of FT-T1 |
+| U5 | the same in a plain module | refuse (reported) | the review of FT-T1 |
+| U6 | an owner's `iterstate` that `iterate` does not return | refuse | the review of FT-T1 |
+| U7 | the type's owner (a plain package) adds `getproperty` after a fully typed module read `p.x` | report | the review of FT-T1, H2 |
+| U8 | a package's `AbstractString` whose `iterate` state is a `UInt`, a member of `Reiterable{Char, Int}` by BaseTraits' family | refuse (no member, or `ImplementError` at its use) | the review of FT-T1, H3 |
+| U9 | no false refusal: `isequal` and `hash` at values known by a set, in a program (open issue 282 (c)) | pass | the review of FT-T1 |
+| U10 | no false refusal: `length(xs) == zero(length(xs))` in a branch, `xs` bounded by `HasLength` | pass | the review of FT-T1, H4 |
+| U11 | U10 with `<=` | pass | the review of FT-T1, H4 |
+| U12 | no false refusal: traits §10.1's own example `length(xs) + one(length(xs))` | pass | the review of FT-T1, H4 |
+| U13 | no false refusal: a complete case analysis over `IteratorSize`'s union | pass | the review of FT-T1 |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).

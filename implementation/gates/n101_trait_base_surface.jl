@@ -27,10 +27,11 @@ for n in names(TB)
     Base.binding_module(TB, n) === Base && @test getglobal(Base, n) === v
 end
 for f in (show, print, println, repr, hash, isequal, ==, isless, iterate, getindex, setindex!, length, firstindex, push!,
-          Base.Equatable, Base.BoolLike, Iterable, Indexable, MutableIndexable, HasLength, IntegerLike)
+          Base.Equatable, Base.BoolLike, Iterable, Indexable, MutableIndexable, HasLength, IntegerLike,
+          convert, Base.IteratorSize, Base.IteratorEltype, IndexStyle, Reiterable, ConvertsTo)   # (the first tier, FT-T1)
     @test f in exported
 end
-for f in (similar, convert, sum, map, string)
+for f in (similar, sum, map, string)
     @test !(f in exported)
 end
 nown = Ref(0)

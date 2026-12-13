@@ -1,0 +1,10 @@
+# review r8 2026-12-13T01:40:23+01:00 csp14c01 load 38.14 16.46 10.60 | julia 1f234612ea TraitWorld e9a1185 experiments 06f8f05
+## rows
+must-refuse corpus: julia 1f234612ea*, TraitWorld e9a1185, 2 rows
+U12   no false refusal: length(xs) + one(length(xs)), xs bounded by HasLength (traits §10.1) must pass   FAIL  refused at its package: PackageCheckError: the module Main.MR_PU12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU12), mod
+        check_fully_typed(Main.MR_PU12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: onemore(::X<:(HasTLength{L} where L<:IntegerLike)) where {X<:(HasTLength{L} where L<:IntegerLike)}
+        boundary: rule 13: +(::Dynamic{IntegerLike}, ::IntegerLike) passes a value known by its trait to `+`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot
+U8    a package's AbstractString whose iterate state is not an Int               must refuse FAIL  defines; program: try !(MR_PU8.StrU8("ab") isa TraitWorld.Iterable{Char}) || (for _ in TraitWorld.Dynamic{TraitWorld.Iterable{Char, Int}}(MR_PU8.StrU8("ab")); end; false) catch e; e isa TraitWorld.ImplementError end is false
+rows: 0 of 2 pass
+# end 2026-12-13T01:40:31+01:00 load 43.35 18.29 11.26
