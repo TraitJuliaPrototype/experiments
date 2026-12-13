@@ -1,0 +1,54 @@
+W1    the activation: a pattern's bottom instance, compiled before the image     must pass   PASS  defines; program: the declaration holds
+W2    the activation: 40 patterns bounded by a set, a member walked through each must pass   PASS  defines; program: the declaration holds
+rows: 2 of 2 pass
+gates: 1 passed, 0 failed 
+gates: 1 passed, 0 failed 
+gates: 1 passed, 0 failed 
+gates: 1 passed, 0 failed 
+# E-588 loads heads 2026-12-13T05:30:34+01:00 csp14c01 load 75.42 78.27 77.98 | julia julia-next 295757faa7 TraitWorld 4fc42fa1fc TraitDifferentialEquations 21a5aa57cf forks c85c758d20 ndport e8e1e00b78 experiments addf4f6; product, strict off, -t 1
+## run 1, load 80.84
+Dates alone: 39.5 ms
+LOAD walk TraitWorld | TraitWorld 620.6 ms | total 620.6 ms | log entries 103 | instances in the log 36 (distinct 36)
+session (first):
+  using TraitWorld 618.46 ms
+  using CSV, DataFrames 1195.94 ms
+  first work 2898.78 ms, compile 2893.06 ms
+session (late):
+  using CSV, DataFrames 1038.0 ms
+  first work 2902.23 ms, compile 2898.4 ms
+  using TraitWorld (late) 1526.17 ms
+  ended by the library's load: 12 of 121821 | Base 12
+  work after the library's load 1.27 ms, compile 0.0 ms
+LOAD walk TraitDifferentialEquations | TraitDifferentialEquations 4354.3 ms | total 4354.3 ms | log entries 3058 | instances in the log 731 (distinct 731)
+LOAD walk CSV+DataFrames | CSV 1243.7 ms, DataFrames 2084.2 ms | total 3327.9 ms | log entries 2405 | instances in the log 607 (distinct 607)
+LOAD walk NetworkDynamics | NetworkDynamics 8640.9 ms | total 8640.9 ms | log entries 6799 | instances in the log 1681 (distinct 1681)
+## run 2, load 81.04
+Dates alone: 35.7 ms
+LOAD walk TraitWorld | TraitWorld 624.1 ms | total 624.1 ms | log entries 103 | instances in the log 36 (distinct 36)
+session (first):
+  using TraitWorld 619.47 ms
+  using CSV, DataFrames 1169.57 ms
+  first work 2901.36 ms, compile 2896.43 ms
+session (late):
+  using CSV, DataFrames 998.24 ms
+  first work 2899.03 ms, compile 2895.41 ms
+  using TraitWorld (late) 1538.25 ms
+  ended by the library's load: 12 of 121821 | Base 12
+  work after the library's load 1.57 ms, compile 0.0 ms
+LOAD walk TraitDifferentialEquations | TraitDifferentialEquations 4351.4 ms | total 4351.4 ms | log entries 3058 | instances in the log 731 (distinct 731)
+LOAD walk CSV+DataFrames | CSV 1231.7 ms, DataFrames 2078.2 ms | total 3309.9 ms | log entries 2405 | instances in the log 607 (distinct 607)
+LOAD walk NetworkDynamics | NetworkDynamics 8594.8 ms | total 8594.8 ms | log entries 6799 | instances in the log 1681 (distinct 1681)
+## the ODE port's load, the activation's parts (JULIA_MEMBERSHIP_REPLAY_LOG; the log's own cost is in the walks)
+  activation TraitNonlinearSolve: methods_ns=4123866 memberships=20 entries_ns=23751 walks_ns=4019034564
+  activation ODECore: methods_ns=12838167 memberships=77 entries_ns=92343 walks_ns=2659204889
+  activation TraitWorld: methods_ns=12560335 memberships=64 entries_ns=60923 walks_ns=1581106047
+  activation TraitRodas: methods_ns=595184 memberships=5 entries_ns=8140 walks_ns=394205419
+  activation TraitIndexing: methods_ns=1746810 memberships=12 entries_ns=17251 walks_ns=96875697
+  activation TraitArrayTools: methods_ns=621805 memberships=3 entries_ns=4451 walks_ns=24297367
+  activation StaticArraysCore: methods_ns=303532 memberships=0 entries_ns=40 walks_ns=30
+  activation SpecialFunctions: methods_ns=371965 memberships=0 entries_ns=20 walks_ns=30
+  activation OpenLibm_jll: methods_ns=4070 memberships=0 entries_ns=20 walks_ns=30
+  activation MacroTools: methods_ns=141915 memberships=0 entries_ns=30 walks_ns=30
+  activation JLLWrappers: methods_ns=15951 memberships=0 entries_ns=20 walks_ns=30
+  activation IrrationalConstants: methods_ns=3456589 memberships=0 entries_ns=20 walks_ns=30
+# after 77.06 78.27 77.96

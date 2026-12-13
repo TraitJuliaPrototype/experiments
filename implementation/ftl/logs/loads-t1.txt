@@ -1,0 +1,47 @@
+# E-588 loads t1 2026-12-13T04:39:28+01:00 csp14c01 load 80.74 79.11 78.55 | julia wt/ftl-julia f8be36adae TraitWorld 4fc42fa1fc TraitDifferentialEquations 21a5aa57cf forks c85c758d20 ndport e8e1e00b78 experiments addf4f6; product, strict off, -t 1
+## run 1, load 83.44
+Dates alone: 40.9 ms
+LOAD walk TraitWorld | TraitWorld 632.6 ms | total 632.6 ms | log entries 103 | instances in the log 36 (distinct 36)
+session (first):
+  using TraitWorld 623.2 ms
+  using CSV, DataFrames 1130.82 ms
+  first work 2895.17 ms, compile 2890.47 ms
+session (late):
+  using CSV, DataFrames 968.59 ms
+  first work 2890.49 ms, compile 2886.15 ms
+  using TraitWorld (late) 1525.55 ms
+  ended by the library's load: 12 of 121959 | Base 12
+  work after the library's load 1.29 ms, compile 0.0 ms
+LOAD walk TraitDifferentialEquations | TraitDifferentialEquations 4341.5 ms | total 4341.5 ms | log entries 3058 | instances in the log 731 (distinct 731)
+LOAD walk CSV+DataFrames | CSV 1198.4 ms, DataFrames 2025.0 ms | total 3223.3 ms | log entries 2399 | instances in the log 607 (distinct 607)
+LOAD walk NetworkDynamics | NetworkDynamics 8621.4 ms | total 8621.4 ms | log entries 6778 | instances in the log 1673 (distinct 1673)
+## run 2, load 79.65
+Dates alone: 29.1 ms
+LOAD walk TraitWorld | TraitWorld 618.7 ms | total 618.7 ms | log entries 103 | instances in the log 36 (distinct 36)
+session (first):
+  using TraitWorld 616.84 ms
+  using CSV, DataFrames 1005.28 ms
+  first work 2893.27 ms, compile 2888.78 ms
+session (late):
+  using CSV, DataFrames 962.83 ms
+  first work 2896.03 ms, compile 2892.68 ms
+  using TraitWorld (late) 1535.89 ms
+  ended by the library's load: 12 of 121959 | Base 12
+  work after the library's load 1.52 ms, compile 0.0 ms
+LOAD walk TraitDifferentialEquations | TraitDifferentialEquations 4350.0 ms | total 4350.0 ms | log entries 3058 | instances in the log 731 (distinct 731)
+LOAD walk CSV+DataFrames | CSV 1185.8 ms, DataFrames 2013.8 ms | total 3199.6 ms | log entries 2399 | instances in the log 607 (distinct 607)
+LOAD walk NetworkDynamics | NetworkDynamics 8633.5 ms | total 8633.5 ms | log entries 6778 | instances in the log 1673 (distinct 1673)
+## the ODE port's load, the activation's parts (JULIA_MEMBERSHIP_REPLAY_LOG; the log's own cost is in the walks)
+  activation TraitNonlinearSolve: methods_ns=4078394 memberships=20 entries_ns=24231 walks_ns=3989834674
+  activation ODECore: methods_ns=12898890 memberships=77 entries_ns=96784 walks_ns=2647121201
+  activation TraitWorld: methods_ns=12932691 memberships=64 entries_ns=62732 walks_ns=1606804854
+  activation TraitRodas: methods_ns=582573 memberships=5 entries_ns=8121 walks_ns=392173707
+  activation TraitIndexing: methods_ns=1772211 memberships=12 entries_ns=17721 walks_ns=99089079
+  activation TraitArrayTools: methods_ns=619125 memberships=3 entries_ns=5000 walks_ns=24911093
+  activation SpecialFunctions: methods_ns=375025 memberships=0 entries_ns=30 walks_ns=30
+  activation Preferences: methods_ns=39762 memberships=0 entries_ns=20 walks_ns=30
+  activation OpenSpecFun_jll: methods_ns=6791 memberships=0 entries_ns=20 walks_ns=30
+  activation OpenLibm_jll: methods_ns=4500 memberships=0 entries_ns=20 walks_ns=30
+  activation NaNMath: methods_ns=33341 memberships=0 entries_ns=20 walks_ns=30
+  activation LogExpFunctions: methods_ns=39641 memberships=0 entries_ns=20 walks_ns=30
+# after 79.59 80.20 79.23
