@@ -1,0 +1,81 @@
+# probes b8 2026-12-13T17:01:08+01:00 csp14c01 load 69.97 66.30 57.90 | julia 6812fe8c41 TraitWorld 34ab773
+## ownership.jl
+┌ Warning: @implement Main.OwnValueTrait.Kind Type{Int8} in Main.OwnThird: Main.OwnThird owns neither the trait (owned by Main.OwnValueTrait) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta1-root/wt/fta1-tw/src/ownership.jl:676
+Test Summary: | Pass  Total  Time
+ownership     |   44     44  3.5s
+## ownership.jl exit 0
+## q2.jl
+=== move1=11 run: direct default
+Q2 direct default: caller changed: true; told (warning or error): true
+=== move1=11 run: direct strict
+Q2 direct strict: caller changed: false; told (warning or error): true
+=== move1=11 run: cand default
+Q2 cand default: caller changed: true; told (warning or error): true
+=== move1=11 run: cand strict
+Q2 cand strict: caller changed: false; told (warning or error): true
+=== move1=11 run: sub default
+Q2 sub default: caller changed: true; told (warning or error): true
+=== move1=11 run: sub strict
+Q2 sub strict: caller changed: false; told (warning or error): true
+=== move1=11 run: family default
+Q2 family default: caller changed: true; told (warning or error): true
+=== move1=11 run: family strict
+Q2 family strict: caller changed: false; told (warning or error): true
+=== move1=11 run: abstract default
+Q2 abstract default: caller changed: true; told (warning or error): true
+=== move1=11 run: abstract strict
+Q2 abstract strict: caller changed: false; told (warning or error): true
+=== move1=11 run: instance default
+Q2 instance default: caller changed: true; told (warning or error): true
+=== move1=11 run: instance strict
+Q2 instance strict: caller changed: false; told (warning or error): true
+## q3.jl
+=== move1=11 run: owner-first
+Q3 owner-first: PB's `@implement N Int` accepted; Int <: N: true; caller(1) = set
+=== move1=11 run: owner-last
+Q3 owner-last: PB's `@implement N Int` warned; Int <: N: true; caller(1) = set
+=== move1=11 run: names
+Q3 names: PN's `@implement N{:y} Int` accepted; Int <: N{:y}: true; Int <: OldY: false; caller(1) = 0
+## q6.jl
+=== move1=11 run: 
+Q6 move1=11: f6(S6()) = ambiguous (want ambiguous): stale 0
+Q6 fast stop off: f6(S6()) = ambiguous, isambiguous true, matches at Tuple{typeof(f6), S6}: 0
+=== move1=0 run: 
+Q6 move1=0: f6(S6()) = ambiguous (want ambiguous): stale 0
+Q6 fast stop off: f6(S6()) = ambiguous, isambiguous true, matches at Tuple{typeof(f6), S6}: 0
+## q5b.jl
+=== move1=11 run: memory
+Q5b memory move1=11: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+=== move1=11 run: callable
+Q5b callable move1=11: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+=== move1=0 run: memory
+Q5b memory move1=0: compiled call(v) = other, dispatched hX(v) = other; compiled t(v) = false, isa false: disagreements 0
+=== move1=0 run: callable
+Q5b callable move1=0: compiled call(v) = x, dispatched hX(v) = other; compiled t(v) = true, isa false: disagreements 2
+## q1.jl
+=== move1=11 run: o1
+Q1 o1 move1=11: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+=== move1=11 run: o2
+Q1 o2 move1=11: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+=== move1=7 run: o1
+Q1 o1 move1=7: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+=== move1=7 run: o2
+Q1 o2 move1=7: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+=== move1=0 run: o1
+Q1 o1 move1=0: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+=== move1=0 run: o2
+Q1 o2 move1=0: g(M()) = abs, h(M()) = abs, h2(M()) = abs (want abs, abs, abs): stale 0
+## q7.jl
+=== move1=11 run: promote
+Q7 promote move1=11: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+=== move1=11 run: nopromote
+Q7 nopromote move1=11: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+=== move1=7 run: promote
+Q7 promote move1=7: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+=== move1=7 run: nopromote
+Q7 nopromote move1=7: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+=== move1=0 run: promote
+Q7 promote move1=0: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0
+=== move1=0 run: nopromote
+Q7 nopromote move1=0: g(M()) = abs, h3(M()) = abs (want abs, abs): stale 0

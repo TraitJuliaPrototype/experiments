@@ -24,19 +24,23 @@ walk as typed code). The builds: b1 d549a3919d's first form, b2 d549a3919d, b3 a
 
 ### 1.1 Ownership over every pair a declaration makes (part 1; traits §12.1)
 
-- **The rule as built.** A declaration `@implement X S` makes a pair (S, Y) for the set written and for each set `Y` that
-  `X` joins (its supertraits, transitively, by the set-in-set entries in force). Where the member is a trait, each of its
-  declared members (`members_of`) in each of those sets too. Each pair is declared by the owner of its member or of its
-  set; a pair other than the one written may also hold already (`M <: Y` before the declaration). A pair by neither owner
-  is a pirate's: the warning names it, `no_pirates` refuses it (`OwnershipError`), strict mode refuses it where it would
-  change code compiled by facts (`PirateError`, naming the pair and the set written).
-- **Where.** `_check_membership_owner` asks `_pirate_joined_pairs` beside the pair written (`src/ownership.jl`); strict
-  mode's `_declare_pirate!` names the pair; at an image's load under strict mode, `_strict_image_refusals` reads the image's
-  own set-in-set memberships from its membership methods (they are not in force while the hook runs) and asks the same
-  (`_image_joined_pirate`); the report of a pirate that ended deep code asks the pairs with "holds already" asked in the world
+- **The rule as built** (after the Opus review of FT-A1, H1 to H3; §9). A declaration `@implement X P` makes the pair
+  written, (P, X), and, at the instances it names: (P, Z) for each set instance Z that X is under (an entry's set instance
+  at the member, by intersection with its pattern, then each set's set-in-set entries); and for a trait P, (Q, X) and (Q, Z)
+  for each member Q under P by the entries in force (`jl_set_entries_at`: a type, a family, a closed abstract type, a
+  subset and its members, at the part of each under P), a set's kept forms left out. A pair other than the one written is
+  a pirate's where the declarer owns neither side and it does not hold already by a declaration of Julia, of the declarer
+  or of a package in its dependency closure (`_dep_closure`: the `Project.toml` dependencies, transitively; an extension's
+  parent and triggers; at the prompt, the modules a module imports or uses). A pirate's pair: the warning names it,
+  `no_pirates` refuses it (`OwnershipError`), strict mode refuses it where it would change code compiled by facts
+  (`PirateError`, naming the pair and the set written); a followed pair's warning names it (its text taken before the
+  declaration).
+- **Where.** `_check_membership_owner` asks `_pirate_joined_pairs` beside the pair written (`_sets_over`,
+  `_members_under`, `_holds_by`, `_dep_closure` in `src/ownership.jl`); strict mode's `_declare_pirate!` names the pair; at
+  an image's load under strict mode, `_strict_image_refusals` asks every membership of the image whose pair written is
+  owned, with the image's other memberships as pending entries (`_image_pending`, `_image_joined_pirate`: they are not in
+  force while the hook runs); the report of a pirate that ended deep code asks the pairs with "holds already" in the world
   before the membership's method (`_membership_method_pirate`, `_membership_method_pm`).
-- **The sets a declaration joins are taken by type names** (`_sets_joined`): every set whose type name the written set's
-  reaches through the set-in-set entries in force, the reachability compiler §4.5 prunes by. See §7, choice 1.
 - **A tool:** `JULIA_TW_PAIR_LOG=<file>` logs each pirate's membership declared, in a session or while an image is
   written, by kind (`written`, `joined`).
 - **Probe 1** (`probes/p1.jl`, the review's source; `logs/p1-b2.log`): by default the warning names the pair (`Int64`,
@@ -44,7 +48,9 @@ walk as typed code). The builds: b1 d549a3919d's first form, b2 d549a3919d, b3 a
   0, as the control. **As images** (`probes/p1i.jl`, `pkgs/PA1`, `PB1`, `PC1`; `logs/p1i-b2.log`): the pair is logged at
   PB1's precompile; at load by default the report names `PC1.caller` ended; under strict mode the image's membership is
   refused at load and `caller(1)` stays 0.
-- **The library's test set** "a pair through a set the trait joins" (`test/ownership.jl`, 10 tests).
+- **The library's test sets** "a pair through a set the trait joins" and "the pairs at the instance, a trait's members,
+  holding by dependencies" (`test/ownership.jl`); gate `n105_pairs_rule` (H1's four cases by default and under strict
+  mode, H2, H3, M1).
 
 ### 1.2 The could-join mode, and cache guards by it (part 2; compiler §4.7, §5.5)
 
@@ -264,10 +270,14 @@ and the workspace's environments, against julia `fta1` cb54270936 under the swit
    (`membership_superset_sets`) answers by subtyping of instances and misses an entry that holds at some instances of a
    pattern written with its variables; the type names over-approximate, which can only refuse more (a parametric
    supertrait joined at some instances only is asked at every instance). Reached through a run-time site (gate n36).
+   **Changed after the review (H2, §9):** the names both missed a pair and asked one the declaration does not make; the
+   sets and "holds already" are now asked at the instance.
 2. **"Holds already" exempts the pairs other than the one written.** A redeclaration of the pair written by neither owner
    stays a pirate's: it ends the entry in force and can change how the member serves the trait (its forwarding). A trait
    declared a member brings its declared members (`members_of`); a closed abstract type declared a member does not bring
-   its subtypes: each chose its supertype, and the review names traits only (§4.1).
+   its subtypes: each chose its supertype, and the review names traits only (§4.1). **Changed after the review (H1, H3,
+   §9):** a trait's members are read from its entries (every member, a subtrait's, families, closed abstract types), not
+   from the candidates; "holds already" only by the declarer's dependency closure.
 3. **(B) built and on** (mask bit 2). The review (§4.4) calls (B) optional once dispatch's state is by "could join"; for
    code it is not. An image that defines a set, a method of an older function at it and a membership of an older type in
    it changes code compiled before the image through the image's own method: probe P5 (`probes/p5.jl`, `logs/p5-b3.log`):
@@ -275,26 +285,31 @@ and the workspace's environments, against julia `fta1` cb54270936 under the swit
    With (B) that is Julia's own insertion, as for a method defined after a declaration.
 4. **The removal's walk unchanged, with its state updates.** Taking back a set-in-set membership can make two sets' methods
    unordered, which no could-join bound covers (could join bounds what a later membership adds). Memberships taken back
-   are rare (traits §5.13).
+   are rare (traits §5.13). **Changed after the review (H4, §9):** the removal's walk kept no dispatch state at all; a set
+   taken back out of a set now unorders the methods at its two sides (gate n106).
 5. **A session's declaration walks every pair** (the switch acts at an activation only): a type defined in the session may
    have code at it, and a session has no image boundary. Its walk keeps no state either: the shadow log over the corpus and
-   the library's files, all in sessions, finds no disagreement (§2).
+   the library's files, all in sessions, finds no disagreement (§2). **After the review (§9):** a session's declaration
+   leaves out what holds already too (rule 8b, which holds by the least fixpoint wherever a membership is declared).
 6. **The instance-level fast path set at an image's validation** (`jl_promote_mi_to_current`) is set without a lookup and
    not by "could join". Reasoned, not probed: it serves `verify_call`'s dispatch-edge shortcut; a match dropped at an unmet
    intersection is covered by the absence edge the caller recorded (compiler §5.6), which a later member's membership
-   method meets. For the review.
+   method meets. For the review. **Changed after the review (M2, §9):** set by one match in the could-join mode, as
+   `cache_method`'s.
 7. **The shadow log's definitions** (§1.5): an interference counts only where the pair meets through a membership (upstream
    leaves out pairs a more specific method covers); an ended instance only where a caller's dispatch or missing-method edge
    at the member's signature is ended, at a pair with a new side (the walk's own bounding of the replayed method's
    instances, which an insertion keeps as plain Julia does, and its conservative passes, which end every specialization
-   they meet, are counted apart). Both first counted more and were refined on what they found (§2).
+   they meet, are counted apart). Both first counted more and were refined on what they found (§2). **After the review:**
+   `tools/cachecheck` asks with the fast stop off, as `harm.jl` does.
 8. **The old walk's parts kept, inert under the default.** The packet allows the removal in this stage only if the switch is
    clean. It is clean on every case run (§2), but the shadow log works by running the present walk's state updates and
    noting what they would change, and mask 0 is the present mechanism: removing them now removes what the review needs to
    rerun the log on its own cases. The removal (the cut's bits 2 and 8, the clear-only walks `jl_membership_walk_fast_paths`,
    `membership_lower_at_member`, the walk's state updates, the masks) is left to the small stage after the review.
 9. **The library's closure is not the runtime's export.** b1 exported `jl_membership_superset_sets` for the library; the
-   library asks by type names instead (choice 1), and b2 removed the export.
+   library asks by type names instead (choice 1), and b2 removed the export. **After the review (§9):** the library walks
+   the entries at the instance itself (`_sets_over`); the runtime gives it the entries naming a set (`jl_set_entries_at`).
 
 ## 8. The stop rule
 
