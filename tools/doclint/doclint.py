@@ -29,6 +29,8 @@ HISTORY = [
 # Plans and reviews a current document may link to.
 LIVE = [
     "plans/2026-11-15-next-iteration.md", "plans/2026-11-14-synthesis.md", "plans/2026-11-22-upstream-series.md",
+    "plans/2026-12-09-fully-typed-packages.md", "plans/2026-12-09-fully-typed-packages-implementation.md",
+    "plans/2026-12-13-architecture-moves.md",
     "reviews/2026-11-15-conceptual-design.md",
 ]
 
