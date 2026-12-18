@@ -73,6 +73,19 @@ const UNSETTLED = (:rtsite, :dynamic, :nomethod, :uncompileable)
 
 has_typevar(sp) = any(x -> x isa TypeVar, sp)
 const REV = get(ENV, "FTA3_REV", "1") == "1"
+# the first reading of B3 (a lookup with two matches at signatures that are no dispatch tuple left to dispatch), refuted on
+# `ODECore` by E-597 run q2 (402 verifier faults lost): this Julia's inliner splits such a lookup (`compute_inlining_cases`
+# tests `validate_sparams` and `spec_types <: sig`, not dispatch tuples). Kept as `FTA3_B3=1` for the record
+const B3 = get(ENV, "FTA3_B3", "0") == "1"
+# B3's rule as named by E-597 run q6: a call left to dispatch reaches only the cases the inliner emits (rule 8)
+const RULE8 = get(ENV, "FTA3_RULE8", "1") in ("1", "2")
+# `FTA3_RULE8=2`: rule 8 at a splat of unknown length, a lookup that does not cover and an ambiguous one, not at a lookup
+# with unknown static parameters, which a closed build invokes at the call's types (compiler §7.6; E-597 run q7 lost 134
+# of the verifier's faults with it)
+const RULE8_TV = get(ENV, "FTA3_RULE8", "1") == "1"
+# `FTA3_AMBTARGETS=1`: an ambiguous lookup keeps its targets (E-597 run q9: whether the closed build compiles them, open
+# issue 282's `convert(Union{Nothing, X}, x)`)
+const AMB_TARGETS = get(ENV, "FTA3_AMBTARGETS", "0") == "1"
 # (revision, B3) the union split's rule (`analyze_single_call!`): every match at a dispatch tuple is a case the inliner
 # tests by `isa`; one match at a signature that is no dispatch tuple, covering, is the fallback it invokes; a second such
 # match, or one that does not cover, leaves the call to dispatch, and its instances are not compiled through this call
@@ -91,18 +104,20 @@ function kind_of_matches(info)
     if info isa CC.MethodMatchInfo
         r = info.results
         isempty(r.matches) && return :nomethod
-        # (revision, B5) a lookup flagged ambiguous that covers the call at types that are no dispatch tuple is left to
-        # dispatch (open issue 282: the member's own method may take it when it runs); at a dispatch tuple, no method
-        r.ambig && return (REV && info.fullmatch && !Base.isdispatchtuple(info.atype)) ? :dynamic : :nomethod
+        # (revision, B5) a lookup flagged ambiguous is left to dispatch: the inliner has no case for it
+        # (`compute_inlining_cases` returns nothing) and the code's `nodyncall` is cleared; at a dispatch tuple it is also
+        # rule 15's "no method" (compiler §2.7). (E-597 run q2 read it as "no method" at a dispatch tuple: rows U1 and U9's
+        # six cleared bits stayed unexplained)
+        r.ambig && return REV ? :dynamic : :nomethod
         info.fullmatch || return :dynamic
-        REV && split_bails(Any[info]) && return :dynamic
+        REV && B3 && split_bails(Any[info]) && return :dynamic
         any(m -> has_typevar((m::Core.MethodMatch).sparams), r.matches) && return :uncompileable
         return :fact
     elseif info isa CC.UnionSplitInfo
         ks = Symbol[kind_of_matches(x) for x in info.split]
         :dynamic in ks && return :dynamic
         :nomethod in ks && return (all(==(:nomethod), ks) ? :nomethod : :dynamic)
-        REV && split_bails(info.split) && return :dynamic
+        REV && B3 && split_bails(info.split) && return :dynamic
         :uncompileable in ks && return :uncompileable
         return :fact
     end
@@ -189,6 +204,16 @@ end
 function stmt_targets(s)
     out = Any[]
     info = s.info
+    # (revision, rule 3) a call inference evaluated to a constant the optimizer puts in its place reaches nothing
+    if REV && hasproperty(s, :rt) && hasproperty(s, :effects) && s.rt isa Core.Const && CC.is_effect_free(s.effects) &&
+       CC.is_nothrow(s.effects) && (isbits(s.rt.val) || s.rt.val isa Symbol || s.rt.val isa Type)
+        return out
+    end
+    # (revision, rule 8) a splat left to dispatch (an argument of unknown length) reaches nothing
+    if REV && RULE8 && (info isa CC.ApplyCallInfo || info isa CC.UnionSplitApplyCallInfo) && hasproperty(s, :calls) &&
+       !isempty(s.calls) && s.calls[1].f === Core._apply_iterate && !splat_known(s.calls[1], info)
+        return out
+    end
     if info isa CC.UnionSplitApplyCallInfo
         for x in info.infos
             append!(out, stmt_targets((; info = x.call)))
@@ -204,15 +229,19 @@ function stmt_targets(s)
         # inlined; such a call is the one the record marks to be inlined
         if REV && info.call isa CC.MethodMatchInfo && CTX[] !== nothing
             ms = info.call.results.matches
-            if length(ms) == length(info.results) && !split_bails(Any[info.call])
+            if length(ms) == length(info.results) && !(B3 && split_bails(Any[info.call]))
                 for (i, m) in enumerate(ms)
                     e = i <= length(info.call.edges) ? info.call.edges[i] : nothing
                     inst = e isa Core.CodeInstance ? e : CC.specialize_method(m::Core.MethodMatch)
                     cr = info.results[i]
-                    if cr isa CC.ConstPropResult && reads_constant_frame(m::Core.MethodMatch, cr.result, inst)
-                        push!(out, cr.result); MARKED[] += 1
+                    cfr = cr isa CC.ConstPropResult ? cr.result : cr isa CC.VolatileInferenceResult ? cr.inf_result : nothing
+                    if cfr !== nothing && reads_constant_frame(m::Core.MethodMatch, cfr, inst)
+                        push!(out, cfr); MARKED[] += 1
                     else
                         push!(out, inst)
+                        # (revision, B2's completion) where neither the constant's frame nor the instance is settled below,
+                        # the build may compile either (it inlines the frame or invokes the instance): the record reads both
+                        (BOTH_UNSETTLED && cfr !== nothing && both_unsettled(cfr, inst)) && (push!(out, cfr); BOTH[] += 1)
                     end
                 end
                 return out
@@ -233,14 +262,36 @@ function stmt_targets(s)
     end
     if info isa CC.MethodMatchInfo || info isa CC.UnionSplitInfo
         xs = info isa CC.MethodMatchInfo ? Any[info] : Any[info.split...]
-        bails = REV && split_bails(xs)
+        bails = REV && B3 && split_bails(xs)
         nall = sum(x -> length(x.results.matches), xs)
+        # (revision, B3's rule, rule 8) a lookup the inliner does not split whole (not covering; static parameters unknown
+        # at more than the one covering match it revisits; ambiguous) keeps only the cases at dispatch tuples with known
+        # static parameters (`compute_inlining_cases`: `filter!(isdispatchtuple, cases)`); the rest is left to dispatch
+        # and the build compiles nothing through it
+        if REV && RULE8
+            ninvalid = 0; covered = true; anyamb = false
+            for x in xs
+                x.results.ambig && (anyamb = true)
+                x.fullmatch || (covered = false)
+                for m in x.results.matches
+                    has_typevar(m.sparams) && (m.fully_covers ? (ninvalid += 1) : (covered = false))
+                end
+            end
+            if anyamb || !covered || (RULE8_TV && ninvalid >= 2)
+                for x in xs, (i, m) in enumerate(x.results.matches)
+                    (anyamb || (RULE8_TV && has_typevar(m.sparams)) || !Base.isdispatchtuple(m.spec_types)) && continue
+                    e = i <= length(x.edges) ? x.edges[i] : nothing
+                    push!(out, e isa Core.CodeInstance ? e : CC.specialize_method(m::Core.MethodMatch))
+                end
+                return out
+            end
+        end
         for x in xs, (i, m) in enumerate(x.results.matches)
             # (revision, B3) a call left to dispatch reaches only the cases the inliner emits: the matches at dispatch
             # tuples; a single match whose static parameters are unknown is left to dispatch and reaches nothing
             REV && bails && !Base.isdispatchtuple(m.spec_types) && continue
             REV && nall == 1 && has_typevar(m.sparams) && continue
-            REV && x.results.ambig && continue
+            REV && !AMB_TARGETS && x.results.ambig && continue
             e = i <= length(x.edges) ? x.edges[i] : nothing
             push!(out, e isa Core.CodeInstance ? e : CC.specialize_method(m::Core.MethodMatch))
         end
@@ -280,7 +331,8 @@ function settled_below(rec)
         end
         for t in stmt_targets(s)
             tr = target_record(t, owner, idx)
-            if !settled_below(tr)
+            # (a callee with no record, compiled before the record was on: its code's own bits, the design's `below`)
+            if !(tr === nothing ? settled_by_bits(t, rec.facts) : settled_below(tr))
                 ok = false; break
             end
         end
@@ -288,6 +340,10 @@ function settled_below(rec)
     end
     SETTLED_MEMO[rec] = ok
     return ok
+end
+function settled_by_bits(t, facts::Bool)
+    b = instance_bits(t, facts, Base.get_world_counter())
+    return b !== nothing && CC.is_nortsite(b) && CC.is_nodyncall(b)
 end
 # the callee can be inlined: not declared `@noinline`, no generated function, its static parameters known
 function inlinable(m::Core.MethodMatch)
@@ -298,13 +354,24 @@ function inlinable(m::Core.MethodMatch)
     src === nothing && return true
     return ccall(:jl_ir_flag_inlining, UInt8, (Any,), src) != 0x02
 end
+const BOTH_UNSETTLED = get(ENV, "FTA3_BOTH", "1") == "1"
+const BOTH = Ref(0)
+function both_unsettled(cres, inst)
+    owner, idx = CTX[]
+    crec = get(tbl().by_result, cres, nothing)
+    crec === nothing && return false
+    irec = target_record(inst, owner, idx)
+    isettled = irec === nothing ? settled_by_bits(inst, crec.facts) : settled_below(irec)
+    return !settled_below(crec) && !isettled
+end
 function reads_constant_frame(m::Core.MethodMatch, cres, inst)
     owner, idx = CTX[]
     inlinable(m) || return false
     crec = get(tbl().by_result, cres, nothing)
     crec === nothing && return false
     irec = target_record(inst, owner, idx)
-    return settled_below(crec) && !settled_below(irec)
+    isettled = irec === nothing ? settled_by_bits(inst, crec.facts) : settled_below(irec)
+    return settled_below(crec) && !isettled
 end
 # records by owner and instance (not constants' frames): the last one wins
 function index_records(recs)
@@ -504,6 +571,170 @@ function record_keys(recs, package::Bool)
                                    ") info ", nameof(typeof(s.info)), " in ", r.mi)
     end
     return keys
+end
+
+# (revision, B3) the frontier between the record's reach and the build's code: the instances whose code the build compiled
+# or inlined (the verifier's code instances and every inlining scope in their debug information); each row of a frame the
+# build has whose target the build has not, classified. The record's faults named alone lie past such rows.
+function build_instances(codeinfos)
+    out = IdSet{Any}()
+    for x in codeinfos
+        x isa Core.CodeInstance || continue
+        mi = CC.get_ci_mi(x)
+        push!(out, mi)
+        di = isdefined(x, :debuginfo) ? x.debuginfo : nothing
+        src = nothing
+        i = findfirst(y -> y === x, codeinfos)
+        i !== nothing && i < length(codeinfos) && codeinfos[i+1] isa Core.CodeInfo && (src = codeinfos[i+1])
+        src === nothing && continue
+        for j in 1:length(src.code)
+            nodes = try Base.IRShow.buildLineInfoNode(src.debuginfo, mi, j) catch; Any[] end
+            for n in nodes
+                m = n.method
+                m isa Core.MethodInstance && push!(out, m)
+                m isa Core.CodeInstance && push!(out, CC.get_ci_mi(m))
+            end
+        end
+    end
+    return out
+end
+function print_frontier(owner, mis, codeinfos, idx, recs, rk, vk)
+    have = build_instances(codeinfos)
+    reached = IdSet{Any}(r.mi for r in recs)
+    say("      (revision) the build has ", length(have), " instances (compiled or inlined); the record reaches ", length(reached),
+        ", of which the build has ", count(mi -> mi in have, reached))
+    kinds = Dict{String,Int}(); n = 0
+    for r in recs
+        r.mi in have || continue
+        flags = r.src.ssaflags
+        for (pc, s) in stmts(r)
+            for t in stmt_targets(s)
+                tr = target_record(t, owner, idx)
+                tr === nothing && continue
+                tr.mi in have && continue
+                unused = pc <= length(flags) && (flags[pc] & CC.IR_FLAG_UNUSED) != 0
+                cres = s.info isa CC.ConstCallInfo ? join(unique(string(nameof(typeof(x))) for x in s.info.results), "/") : "-"
+                key = string(stmt_kind(r, s), " ", nameof(typeof(s.info)), " const ", cres, unused ? " unused" : "",
+                             CC.is_removable_if_unused(s.effects) ? " removable" : "", s.rt === Union{} ? " raises" : "",
+                             t isa CC.InferenceResult ? " constframe" : "", Base.isdispatchtuple(tr.mi.specTypes) ? "" : " target-abstract")
+                kinds[key] = get(kinds, key, 0) + 1
+                n += 1
+                if kinds[key] <= 3
+                    c1 = isempty(s.calls) ? nothing : s.calls[1]
+                    say("      (revision) frontier ", key, ": ", rec_loc(r, pc), " in ", r.mi, " calls ",
+                        c1 === nothing ? "?" : c1.f, " into ", tr.mi)
+                end
+            end
+        end
+    end
+    say("      (revision) frontier rows ", n, " by kind: ", sort!(collect(kinds); by = x -> -x[2]))
+    # the record's faults named alone, in frames the build has, and in frames it has not
+    only = setdiff(keys(rk), keys(vk))
+    inb = 0; outb = 0
+    for r in recs, (pc, s) in stmts(r)
+        k = stmt_kind(r, s)
+        (k in SETTLED || k === :open) && continue
+        cls = k === :nomethod ? :nomethod : s.rt === Union{} ? :raises : :unresolved
+        f, l = rec_loc(r, pc)
+        (f, l, cls) in only || continue
+        r.mi in have ? (inb += 1) : (outb += 1)
+    end
+    say("      (revision) the record's faults named alone: in frames the build has ", inb, ", in frames it has not ", outb)
+    # each fault named alone in a frame the build has not, attributed to the first frontier row on a path to it
+    parent = IdDict{Any,Any}()
+    queue = Any[r for r in recs if r.mi in have]
+    for r in queue; parent[r] = nothing; end
+    i = 1
+    while i <= length(queue)
+        r = queue[i]; i += 1
+        for (pc, s) in stmts(r), t in stmt_targets(s)
+            tr = target_record(t, owner, idx)
+            (tr === nothing || haskey(parent, tr)) && continue
+            parent[tr] = (r, pc, s, t)
+            push!(queue, tr)
+        end
+    end
+    att = Dict{String,Int}()
+    for r in recs
+        r.mi in have && continue
+        haskey(parent, r) || continue
+        nfaults = 0
+        for (pc, s) in stmts(r)
+            k = stmt_kind(r, s)
+            (k in SETTLED || k === :open) && continue
+            cls = k === :nomethod ? :nomethod : s.rt === Union{} ? :raises : :unresolved
+            f, l = rec_loc(r, pc)
+            (f, l, cls) in only && (nfaults += 1)
+        end
+        nfaults == 0 && continue
+        x = r
+        while parent[x] !== nothing && !(parent[x][1].mi in have)
+            x = parent[x][1]
+        end
+        parent[x] === nothing && continue
+        (p, ppc, ps, t) = parent[x]
+        flags = p.src.ssaflags
+        unused = ppc <= length(flags) && (flags[ppc] & CC.IR_FLAG_UNUSED) != 0
+        cres = ps.info isa CC.ConstCallInfo ? join(unique(string(nameof(typeof(y))) for y in ps.info.results), "/") : "-"
+        key = string(stmt_kind(p, ps), " ", nameof(typeof(ps.info)), " const ", cres, unused ? " unused" : "",
+                     CC.is_removable_if_unused(ps.effects) ? " removable" : "", t isa CC.InferenceResult ? " constframe" : "")
+        att[key] = get(att, key, 0) + nfaults
+        if att[key] == nfaults
+            c1 = isempty(ps.calls) ? nothing : ps.calls[1]
+            say("      (revision) attribution ", key, ": ", rec_loc(p, ppc), " in ", p.mi, " calls ", c1 === nothing ? "?" : c1.f,
+                " into ", x.mi)
+        end
+    end
+    say("      (revision) the faults named alone past the frontier, by the frontier row's kind: ", sort!(collect(att); by = y -> -y[2]))
+end
+# (revision) each fault the verifier names and the record does not: its statement's inlining stack, each frame with whether
+# the check made a record of that instance and whether the record's reach has it
+function diagnose_verifier_only(owner, errors, recs, rk, parents = nothing)
+    reached = IdSet{Any}(r.mi for r in recs)
+    recorded = IdSet{Any}(r.mi for r in tbl().records if r.owner === owner)
+    constrec = IdSet{Any}(r.mi for r in tbl().records if r.owner === owner && r.constprop)
+    for (warn, e) in errors
+        site = e isa V.NoMethod ? e.site : e isa V.CallMissing ? e : nothing
+        site === nothing && continue
+        frames = V.verify_create_stackframes(site.codeinst, site.stmtidx, V.ParentMap())
+        isempty(frames) && continue
+        cls = e isa V.NoMethod ? :nomethod : warn ? :raises : :unresolved
+        key = (basename(string(frames[1].file)), Int(frames[1].line), cls)
+        key in keys(rk) && continue
+        mi0 = CC.get_ci_mi(site.codeinst)
+        nodes = try Base.IRShow.buildLineInfoNode(site.codeinfo.debuginfo, mi0, site.stmtidx) catch; Any[] end
+        say("      (revision) verifier only ", key, " in the code of ", mi0, " (reached ", mi0 in reached, "); its inlining stack:")
+        for n in nodes
+            m = n.method
+            mi = m isa Core.MethodInstance ? m : m isa Core.CodeInstance ? CC.get_ci_mi(m) : nothing
+            say("        ", m isa Symbol ? m : mi === nothing ? m : mi, " at ", basename(string(n.file)), ":", n.line,
+                mi === nothing ? "" : string(": recorded ", mi in recorded, ", a constant's frame recorded ", mi in constrec, ", reached ", mi in reached))
+        end
+        # the build's callers of the code, three up, each with the record's rows at the calling line
+        parents === nothing && continue
+        ci = site.codeinst
+        for depth in 1:3
+            up = get(parents, ci, nothing)
+            up === nothing && break
+            (pci, pidx) = up
+            pmi = CC.get_ci_mi(pci)
+            pfr = V.verify_create_stackframes(pci, pidx, V.ParentMap())
+            loc = isempty(pfr) ? ("?", 0) : (basename(string(pfr[1].file)), Int(pfr[1].line))
+            say("        called by ", pmi, " at ", loc, " (reached ", pmi in reached, ")")
+            for r in tbl().records
+                (r.owner === owner && r.mi === pmi) || continue
+                for (pc, st) in stmts(r)
+                    rec_loc(r, pc) == loc || continue
+                    c1 = isempty(st.calls) ? nothing : st.calls[1]
+                    say("          the record's row: ", stmt_kind(r, st), " ", nameof(typeof(st.info)),
+                        st.info isa CC.ConstCallInfo ? string(" ", [nameof(typeof(x)) for x in st.info.results]) : "",
+                        " calls ", c1 === nothing ? "?" : c1.f, " targets ", length(stmt_targets(st)),
+                        r.constprop ? " (a constant's frame)" : "")
+                end
+            end
+            ci = pci
+        end
+    end
 end
 
 # (revision) keys with the callee's name: a second call at one line and class is told apart
@@ -881,6 +1112,8 @@ function analyse_runs(label, r0, r1, t0, t1)
             miss > 0 ? string(", ", miss, " targets without a record") : "")
         c = compare_keys(pkg ? "(package)" : "(program)", vk, rk)
         get(ENV, "FTA3_PATHS", "0") == "1" && k == 1 && print_paths(owner, mis, codeinfos, idx, recs, vk, rk)
+        get(ENV, "FTA3_FRONTIER", "0") == "1" && k <= 2 && print_frontier(owner, mis, codeinfos, idx, recs, rk, vk)
+        diagnose_verifier_only(owner, errors, recs, rk, parents)
         tot!(pkg ? "reader 4, package" : "reader 4, program", c...)
         # (revision) keyed by callee as well as file, line and class; and the calls read at their constant's frame (B2)
         vf = verifier_keys_fine(errors); rf = record_keys_fine(recs)
@@ -891,6 +1124,7 @@ function analyse_runs(label, r0, r1, t0, t1)
         for (n, x) in enumerate(sort!(collect(rfo))); n > 25 && (say("      …"); break); say("      record only (callee)   ", x, ": ", rf[x]); end
         tot!(pkg ? "rev: by callee, package" : "rev: by callee, program", length(vf), length(rf), length(bf), length(vfo), length(rfo))
         tot!("rev: read at the constant's frame", MARKED[] - m0)
+        tot!("rev: read at both, neither settled", BOTH[])
         # (review) the reach pruned by `below`
         prec = record_reach_pruned(owner, mis, codeinfos, idx)
         pk = record_keys(prec, pkg)
@@ -1387,7 +1621,7 @@ end
 # the registered rows; then N2, X4, Z2 (rules 16, 13 and 14 of the boundary pass), added after the first run met one use
 const ROWS = ["A1", "E", "X6", "Y4", "Z3", "Z5", "N9", "N12", "P1", "N2", "X4", "Z2"]
 what = isempty(ARGS) ? "rows" : ARGS[1]
-say("# E-597 probe (the revision's rules ", REV ? "on" : "off", ") ", what, CONSTFRAME ? " (variant: calls of a function that forces constant propagation read at the constant's frame)" : "", ": julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
+say("# E-597 probe (the revision's rules ", REV ? "on" : "off", "; rule 8 ", RULE8 ? (RULE8_TV ? "1" : "2") : "off", "; ambiguous targets ", AMB_TARGETS ? "kept" : "cut", "; both frames where neither is settled ", BOTH_UNSETTLED, ") ", what, CONSTFRAME ? " (variant: calls of a function that forces constant propagation read at the constant's frame)" : "", ": julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
     readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", node ", gethostname(), ", load ",
     strip(read("/proc/loadavg", String)), ", threads ", Threads.nthreads())
 record_on!()

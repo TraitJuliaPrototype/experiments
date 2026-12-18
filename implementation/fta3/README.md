@@ -1,4 +1,4 @@
-# FT-A3: the record of each inferred call (E-596)
+# FT-A3: the record of each inferred call (E-596, E-597)
 
 The probe of [move 3's design](../../../writeup/plans/2026-12-18-fta3-record-of-calls.md) (W-192 FT-A3; the registry's
 E-596). Its question: does a record of the design's schema, written by inference, answer what the present readers
@@ -77,3 +77,44 @@ Logs: `logs/probe-<case>-t10.log` (the final rules), `logs/probe-<case>-t9cf.log
 - **The first run** (`t3`): one call the record settled and the verifier refused, row Y4's program (`["a", args...]`, a
   splat of a `Vector{String}`), before the record stated a splat's rule; and a probe bug (no targets through a union split
   of a splat).
+
+## E-597: the record's rules after the review of the design
+
+[The Opus review](../../../writeup/reviews/2026-12-18-fta3-design.md) (its probes: `../fta3-review/`) asked for rules the
+design lacked. `probe2.jl` is the review's probe (`../fta3-review/probe.jl`) with the revision's rules, each marked
+`(revision)` and on by default (`FTA3_REV=0` turns them off):
+- **B2,** a call read at its constant's frame where that frame is settled below and the instance is not, and the callee
+  can be inlined (a `ConstPropResult` or a `VolatileInferenceResult`); a callee without a record is judged by its code's
+  bits;
+- **rule 3,** a call inference evaluated to a constant the optimizer puts in its place reaches nothing;
+- **rule 6 (B5),** a lookup flagged ambiguous is left to dispatch (`FTA3_AMBTARGETS=1` keeps its targets);
+- **rule 8 (B3),** a call left to dispatch reaches only the cases the inliner emits (`FTA3_RULE8=1`, the default;
+  `=2` without the cut at unknown static parameters; `=0` off); the first reading of B3 (`FTA3_B3=1`: a lookup with two
+  matches at signatures that are no dispatch tuple left to dispatch) is refuted (run q2);
+- **B4,** julia `fta3` 15e592fb49: the writer records a call of a callee that is no constant;
+- keys by callee as well as file, line and class; `FTA3_FRONTIER=1`: the frontier between the record's reach and the
+  build's code, and each fault the record names alone attributed to the first row past it; each fault the verifier names
+  alone with its inlining stack.
+
+    tools-local/onnode.sh -c 4 -m 48G -t 0:59:00 -- bash <this>/run2.sh <tag> [cprows allrows tablecore odecore session session2 …]
+
+### 2026-12-18
+
+julia `fta3` 15e592fb49, TraitWorld `fta3` 458a20f, TraitTables e1ec1f4, TraitDifferentialEquations 21797a5; one
+thread; nodes csp14c01, csp14c02 (loads 7 to 45 of 128); one run each. Logs `logs/probe2-<case>-<tag>.log`.
+
+| Run | Rules | Case | Result |
+|---|---|---|---|
+| q6 | the design's (B2, rules 3 and 6, B4; no rule 8) | CP1 to CP4 | reader 4: package 1 of 1 (by callee 2 of 2), programs 0 of 0; 10 calls read at their constant's frame |
+| q6 | the same | every corpus row (103) | reader 4: package 37 of 37, programs 39 of 39 (by callee 39 of 39, 40 of 40), none either way; reader 5: 49 of 49; reader 12: the walk 9 sites, the record 12, both 9 (the root cause's class 7 of 9); row Z1 passes; reader 1, the design's `below`: 255 of 6,417 instances differ (234 Base `isequal`/`==` at `WeakRef`, 12 `hash`, 6 rows U1 and U9, 3 Base printing) |
+| q6 | the same | `TableCore` | reader 4: 3 of 3 (by callee 3 of 3); reader 5: 25 of 25; 148 calls read at their constant's frame; size 98,816 against 373,502 bytes (26 %) |
+| q6 | the same | `RT12`; `RT12b` | 4 of 4; verifier 0, record 1 (a set by use) |
+| q6 | the same | `ODECore` (43 checks) | reader 4: verifier 541, record 1,871, both 539, **verifier only 2**, record only 1,332; by callee 748, 2,852, 730, 18, 2,122; 593 calls read at their constant's frame; size 3,557,144 against 10,616,395 (34 %); the first check's frontier: the build has 1,465 instances, the record reaches 4,005; of the 655 faults it names alone, 634 lie in frames the build has not, past rows the record classes as not settled (a splat of unknown length 374, a lookup with unknown static parameters 211, another lookup left to dispatch 49) |
+| q7 | q6 with rule 8 | `ODECore` | reader 4: verifier 541, record 779, both 407, **verifier only 134**, record only 372 (the closed build compiles through calls Julia's inliner leaves) |
+| q7 | q6 with rule 8 | corpus, `TableCore`, CP rows, sessions | as q6 |
+| q8 | rule 8 without the cut at unknown static parameters | `ODECore` | as q7 |
+| q9 | q6 keeping an ambiguous lookup's targets | `ODECore` | as q6: the 2 faults the verifier names alone stay |
+| q10 | q6, with the build's callers of each fault the verifier names alone | `ODECore` | `some.jl:35` is in `convert(::Type{Union{Nothing, Dynamic{…}}}, ::Any)`, which the build reaches from `setproperty!` at a constant name inlined into `_sync_in!` and `attach!`; the record read `setproperty!`'s instance (whose `convert` at the union of the field types is left to dispatch and has no target), the build its constant's frame: neither is settled |
+| **q11** | **q6 with B2's completion: both frames read where neither is settled (the design's final rules)** | `ODECore` | reader 4: verifier 541, record 1,873, both 541, **none the verifier names alone**, 1,332 the record alone; by callee 748, 2,854, 732, 16 (two lines where both name a fault, the callee named apart), 2,122; 593 calls read at their constant's frame; size 3,614,184 against 10,740,743 (34 %); reader 5 2,131 of 2,131 without module prefixes |
+| **q11** | the same | corpus; `TableCore`; CP rows; `RT12`; `RT12b` | reader 4: 37 of 37 and 39 of 39 (by callee 39 of 39, 40 of 40); 3 of 3; CP 1 of 1 and 0 of 0; 4 of 4; 0 against 1; reader 5 49 of 49 and 25 of 25; sizes 30 % and 26 % |
+| q2 | the first reading of B3 | `ODECore` | verifier only 402: refuted |

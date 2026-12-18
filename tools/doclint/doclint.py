@@ -32,6 +32,7 @@ LIVE = [
     "plans/2026-12-09-fully-typed-packages.md", "plans/2026-12-09-fully-typed-packages-implementation.md",
     "plans/2026-12-13-architecture-moves.md",
     "plans/2026-12-18-fta3-record-of-calls.md",
+    "reviews/2026-12-18-fta3-design.md",
     "reviews/2026-11-15-conceptual-design.md",
 ]
 
