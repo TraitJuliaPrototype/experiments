@@ -2,7 +2,7 @@
 # each code instance a check makes, and in a session into the code of a method in a fully typed mode (the mode value's
 # `record`), never into other session code; its rows read each call by the rules on a call as written: a splat of
 # unknown length is left to dispatch, of known length settled; `!==` a builtin; a call evaluated to a constant is the
-# constant and reaches nothing; a call no method takes is "no method"; a lookup flagged ambiguous is left to dispatch; a
+# constant and reaches nothing; a call no method takes, or ambiguous where the lookup lists none, is "no method"; a
 # call into which constants propagated is read at its constant's frame where that frame is settled below and the
 # instance is not, and marked to be inlined; a call left to dispatch keeps its callee, argument types and each argument's
 # reaching definition (an element of the container a loop iterates). And the mode value: one per interpreter, of four
@@ -30,7 +30,7 @@ onlystr(s::String) = s
 callsnomethod(x::Int) = onlystr(x)
 amb(x::Integer, y) = 1
 amb(x, y::Integer) = 2
-callsamb(x::Integer, y::Integer) = amb(x, y)       # (ambiguous at Int, Int)
+callsamb(v::Vector{Integer}) = amb(v[1], v[2])     # (ambiguous at Integer, Integer)
 @inline pick1(k::Int, v::Vector{Any}) = k == 1 ? (v[2]::Float64) : Float64(v[1] + 1)
 cp1(v::Vector{Any}) = pick1(1, v)
 function loop(v::Vector{Any})
@@ -82,9 +82,11 @@ let (recs, _) = checked(G108.callsnomethod, (Int,))
     r = firstrow(recs[:callsnomethod])
     @assert r.kind === CC.CR_NOMETHOD && r.flags & CC.CRF_RAISES != 0 && r.callee === G108.onlystr "no method, only raises, its callee kept"
 end
-let (recs, _) = checked(G108.callsamb, (Int, Int))
-    r = firstrow(recs[:callsamb])
-    @assert r.kind === CC.CR_DYNAMIC && r.flags & CC.CRF_AMBIGUOUS != 0 && isempty(r.targets) "an ambiguous lookup is left to dispatch (rule 6)"
+let (recs, _) = checked(G108.callsamb, (Vector{Integer},))
+    r = [row for row in rows(recs[:callsamb]) if row.callee === G108.amb][1]
+    # (an ambiguous call where the lookup lists no method is "no method", compiler §2.7; one that lists the covering
+    # method with the flag, at a value known by a set, is left to dispatch: rule 6, open issue 282, the corpus' U1, U9)
+    @assert r.kind === CC.CR_NOMETHOD && r.flags & CC.CRF_RAISES != 0 && isempty(r.targets) "an ambiguous call with no method listed: no method: kind $(r.kind), flags $(r.flags), $(length(r.targets)) targets"
 end
 let (recs, _) = checked(G108.cp1, (Vector{Any},))
     r = firstrow(recs[:cp1])
