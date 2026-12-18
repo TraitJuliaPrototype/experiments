@@ -1,0 +1,764 @@
+# E-596 (W-192 FT-A3, move 3's design probe): the record of each inferred call against the present readers.
+# The record is written by inference (julia branch `fta3`, `Compiler.CALL_RECORD`); the design's columns are derived from
+# it here, and each reader's answer is compared with a query on them. Counts, no timings. See README.md.
+#     julia -t1 --startup-file=no --project=<env> probe.jl rows|box|tablecore [row ids…]
+using TraitWorld, Test
+const CC = Base.Compiler
+const TW = TraitWorld
+const V = CC.TrimVerifier
+const HERE = @__DIR__
+const CORPUS = joinpath(HERE, "..", "must-refuse", "rows")
+
+isdefined(CC, :CALL_RECORD) || error("this Julia has no call record (julia branch fta3)")
+isdefined(TW, :_BOUNDARY_TAP) || error("this TraitWorld has no boundary tap (TraitWorld branch fta3)")
+tbl() = CC.CALL_RECORD[]::CC.CallRecordTable
+record_on!() = (CC.CALL_RECORD[] = CC.CallRecordTable(); TW._BOUNDARY_TAP[] = Any[]; nothing)
+
+const OUT = Ref{IO}(stdout)
+say(xs...) = (println(OUT[], xs...); flush(OUT[]))
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The record's derived columns
+
+meth(rec) = rec.mi.def isa Method ? rec.mi.def::Method : nothing
+function rec_loc(rec, pc::Int)
+    nodes = try Base.IRShow.buildLineInfoNode(rec.src.debuginfo, nothing, pc) catch; Any[] end
+    m = meth(rec)
+    isempty(nodes) && return (m === nothing ? "?" : basename(string(m.file)), m === nothing ? 0 : Int(m.line))
+    n = last(nodes)
+    return (basename(string(n.file)), Int(n.line))
+end
+
+# the statements of the code as written on a path that returns (a statement typed `Union{}` ends its block's flow)
+function returning_mask(src::Core.CodeInfo)
+    code = src.code
+    n = length(code)
+    sv = src.ssavaluetypes isa Vector ? src.ssavaluetypes : Any[Any for _ in 1:n]
+    cfg = CC.compute_basic_blocks(code)
+    nb = length(cfg.blocks)
+    bot(i) = (i <= length(sv) && sv[i] === Union{})
+    hasbot = [any(bot, cfg.blocks[b].stmts) for b in 1:nb]
+    term(b) = code[last(cfg.blocks[b].stmts)]
+    retb(b) = (t = term(b); t isa Core.ReturnNode && isdefined(t, :val))
+    cont = falses(nb)
+    changed = true
+    while changed
+        changed = false
+        for b in nb:-1:1
+            cont[b] && continue
+            hasbot[b] && continue
+            if retb(b) || any(s -> s >= 1 && cont[s], cfg.blocks[b].succs)
+                cont[b] = true; changed = true
+            end
+        end
+    end
+    mask = falses(n)
+    for b in 1:nb
+        tail_ok = retb(b) || any(s -> s >= 1 && cont[s], cfg.blocks[b].succs)
+        for i in reverse(cfg.blocks[b].stmts)
+            bot(i) && (tail_ok = false)
+            mask[i] = tail_ok
+        end
+    end
+    return mask
+end
+
+const SETTLED = (:fact, :split_closed, :operation, :declared, :callable, :builtin, :folded)
+const UNSETTLED = (:rtsite, :dynamic, :nomethod, :uncompileable)
+
+has_typevar(sp) = any(x -> x isa TypeVar, sp)
+function kind_of_matches(info)
+    if info isa CC.MethodMatchInfo
+        r = info.results
+        isempty(r.matches) && return :nomethod
+        r.ambig && return :nomethod
+        info.fullmatch || return :dynamic
+        any(m -> has_typevar((m::Core.MethodMatch).sparams), r.matches) && return :uncompileable
+        return :fact
+    elseif info isa CC.UnionSplitInfo
+        ks = Symbol[kind_of_matches(x) for x in info.split]
+        :dynamic in ks && return :dynamic
+        :nomethod in ks && return (all(==(:nomethod), ks) ? :nomethod : :dynamic)
+        :uncompileable in ks && return :uncompileable
+        return :fact
+    end
+    return :other
+end
+
+const LATEST = (Core._call_latest, Core.invoke_in_world)
+# what settled a statement's call (the design's column `kind`), from its info, callee and the frame's policy
+function stmt_kind(rec, s)
+    info = s.info
+    f = isempty(s.calls) ? nothing : s.calls[1].f
+    if info isa CC.DeclaredResultInfo
+        return info.open ? :open : info.declared ? :declared : :operation
+    elseif info isa CC.SplitCallInfo
+        return info.closed ? :split_closed : :operation
+    elseif info isa CC.CallableCallInfo
+        return info.open ? :open : :callable
+    elseif info isa CC.ConstCallInfo
+        return kind_of_matches(info.call)
+    elseif info isa CC.MethodMatchInfo || info isa CC.UnionSplitInfo
+        return kind_of_matches(info)
+    elseif info isa CC.InvokeCallInfo
+        return has_typevar(info.match.sparams) ? :uncompileable : :fact
+    elseif info isa CC.ApplyCallInfo
+        k = stmt_kind(rec, (; info = info.call, calls = s.calls[2:end], rt = s.rt, effects = s.effects))
+        return k === :other ? :fact : k
+    elseif info isa CC.UnionSplitApplyCallInfo
+        ks = Symbol[stmt_kind(rec, (; info = x, calls = s.calls, rt = s.rt, effects = s.effects)) for x in info.infos]
+        for k in (:dynamic, :nomethod, :uncompileable, :rtsite)
+            k in ks && return k
+        end
+        return :fact
+    elseif info isa CC.NoCallInfo
+        if f isa Core.Builtin || f isa Core.IntrinsicFunction
+            f === Core._apply_iterate && return :dynamic
+            any(g -> g === f, LATEST) && return :dynamic
+            f === Core.invoke && return :dynamic
+            return :builtin
+        end
+        rec.facts && !CC.is_nortsite(s.effects) && return :rtsite
+        return :dynamic
+    elseif info isa CC.ReturnTypeCallInfo || info isa CC.GlobalAccessInfo || info isa CC.FinalizerInfo ||
+           info isa CC.ModifyOpInfo || info isa CC.OpaqueClosureCreateInfo
+        return :builtin
+    elseif info isa CC.MethodResultPure || info isa CC.OpaqueClosureCallInfo || info isa CC.InvokeCICallInfo ||
+           info isa CC.VirtualMethodMatchInfo
+        return :fact
+    end
+    return :other
+end
+
+# the code instances (and constant results) a statement's call reaches, by the code as written: the instance a call
+# invokes, never a constant's frame (a call not inlined runs the instance's code, every branch of it)
+function stmt_targets(s)
+    out = Any[]
+    info = s.info
+    info isa CC.ApplyCallInfo && (info = info.call)
+    info isa CC.SplitCallInfo && (info = info.info)
+    if info isa CC.ConstCallInfo
+        # a call evaluated at inference (its result a constant) is its constant
+        all(r -> r isa CC.ConcreteResult, info.results) && return out
+        info = info.call
+    end
+    if info isa CC.MethodMatchInfo
+        for (i, m) in enumerate(info.results.matches)
+            e = i <= length(info.edges) ? info.edges[i] : nothing
+            push!(out, e isa Core.CodeInstance ? e : CC.specialize_method(m::Core.MethodMatch))
+        end
+    elseif info isa CC.UnionSplitInfo
+        for x in info.split, (i, m) in enumerate(x.results.matches)
+            e = i <= length(x.edges) ? x.edges[i] : nothing
+            push!(out, e isa Core.CodeInstance ? e : CC.specialize_method(m::Core.MethodMatch))
+        end
+    elseif info isa CC.InvokeCallInfo
+        push!(out, info.edge isa Core.CodeInstance ? info.edge : CC.specialize_method(info.match))
+    end
+    return out
+end
+
+# records by owner and instance (not constants' frames): the last one wins
+function index_records(recs)
+    idx = IdDict{Any,IdDict{Any,Any}}()
+    for r in recs
+        (r.constprop || r.limited) && continue
+        d = get!(() -> IdDict{Any,Any}(), idx, r.owner)
+        d[r.mi] = r
+    end
+    return idx
+end
+function target_record(t, owner, idx)
+    if t isa Core.CodeInstance
+        r = get(tbl().by_ci, t, nothing)
+        r === nothing || return r
+        t = CC.get_ci_mi(t)
+    end
+    d = get(idx, owner, nothing)
+    d === nothing && return nothing
+    return get(d, t, nothing)
+end
+
+stmts(rec) = ((pc, s) for (pc, s) in enumerate(rec.stmts) if s !== nothing && s.done)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reader 4: the verifier in a check, against the record's calls not settled
+
+function verifier_keys(errors)
+    keys = Dict{Tuple{String,Int,Symbol},String}()
+    for (warn, e) in errors
+        e isa V.DeclaredWider && continue
+        site, cls = e isa V.NoMethod ? (e.site, :nomethod) : e isa V.CallMissing ? (e, warn ? :raises : :unresolved) : (nothing, :other)
+        if site === nothing
+            keys[("?", 0, cls)] = sprint(show, e)
+            continue
+        end
+        frames = V.verify_create_stackframes(site.codeinst, site.stmtidx, V.ParentMap())
+        f, l = isempty(frames) ? ("?", 0) : (basename(string(frames[1].file)), Int(frames[1].line))
+        txt = string(site.desc, ": ", replace(sprint(io -> V.verify_print_stmt(io, site.codeinfo, site.sptypes, site.stmtidx)), r"\s+" => " "))
+        keys[(f, l, cls)] = first(txt, 200)
+    end
+    return keys
+end
+
+function record_reach(owner, mis, codeinfos, idx)
+    start = Any[]
+    for i in 1:length(codeinfos)
+        ci = codeinfos[i]
+        ci isa Core.CodeInstance || continue
+        CC.get_ci_mi(ci) in mis || continue
+        r = target_record(ci, owner, idx)
+        r === nothing || push!(start, r)
+    end
+    seen = IdSet{Any}(); work = copy(start); missing_ = 0
+    while !isempty(work)
+        r = pop!(work)
+        r in seen && continue
+        push!(seen, r)
+        for (pc, s) in stmts(r)
+            for t in stmt_targets(s)
+                tr = target_record(t, owner, idx)
+                tr === nothing ? (missing_ += 1) : push!(work, tr)
+            end
+        end
+    end
+    return collect(seen), missing_
+end
+
+function record_keys(recs, package::Bool)
+    keys = Dict{Tuple{String,Int,Symbol},String}()
+    for r in recs, (pc, s) in stmts(r)
+        k = stmt_kind(r, s)
+        (k in SETTLED || k === :open) && continue
+        k === :other && (k = :dynamic)
+        cls = k === :nomethod ? :nomethod : s.rt === Union{} ? :raises : :unresolved
+        f, l = rec_loc(r, pc)
+        c = isempty(s.calls) ? nothing : s.calls[1]
+        keys[(f, l, cls)] = string(k, " ", c === nothing ? "?" : string(c.f), "(",
+                                   c === nothing ? "" : join((string(CC.widenconst(a)) for a in c.argtypes[2:end]), ", "),
+                                   ") info ", nameof(typeof(s.info)), " in ", r.mi)
+    end
+    return keys
+end
+
+function compare_keys(tag, vk, rk)
+    both = intersect(keys(vk), keys(rk))
+    vonly = setdiff(keys(vk), keys(rk)); ronly = setdiff(keys(rk), keys(vk))
+    # a "no method" the verifier names below a call that only raises is named by the record at the same line as a call that
+    # only raises: the same call, met at the row's own types
+    say("    reader 4 ", tag, ": verifier ", length(vk), ", record ", length(rk), "; both ", length(both),
+        ", verifier only ", length(vonly), ", record only ", length(ronly))
+    for k in sort!(collect(vonly)); say("      verifier only ", k, ": ", vk[k]); end
+    for k in sort!(collect(ronly)); say("      record only   ", k, ": ", rk[k]); end
+    return (length(vk), length(rk), length(both), length(vonly), length(ronly))
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reader 5: the boundary pass, replayed from the record's calls
+
+function replay_boundary(keep, st, recs, world)
+    interp = CC.NativeInterpreter(world; closed = keep)
+    st2 = TW._BoundaryState(st.root, st.strict_base, TW.BoundaryUse[], Set{Any}())
+    nrows = 0
+    for r in recs
+        r.owner === keep || continue
+        m = meth(r); m === nothing && continue
+        for (pc, s) in stmts(r)
+            _, line = rec_loc(r, pc)
+            for c in s.calls
+                nrows += 1
+                f = c.f
+                if c.kind === :known
+                    (f isa Core.Builtin || f isa Core.IntrinsicFunction) && continue
+                    any(i -> (a = c.argtypes[i]; p = CC.isvarargtype(a) ? CC.unwrapva(a) : CC.widenconst(a);
+                              CC.declared_open_argument(interp, p)), 2:length(c.argtypes)) || continue
+                    TW._boundary_at!(st2, r.mi, m, line, f, c.argtypes)
+                elseif c.kind === :gf && c.covering && keep.package
+                    (f === nothing || f isa Core.Builtin || f isa Core.IntrinsicFunction) && continue
+                    any(i -> (a = c.argtypes[i]; !CC.isvarargtype(a) && CC.closed_abstract_argument(interp, CC.widenconst(a))),
+                        2:length(c.argtypes)) || continue
+                    TW._boundary_abstract_at!(st2, r.mi, m, line, f, c.argtypes)
+                end
+            end
+        end
+    end
+    ukey(u) = (u.rule, u.kind, replace(u.what, r"Opaque\{1\d{5}\}" => "Opaque{…}"))
+    a = Set(ukey(u) for u in st.uses); b = Set(ukey(u) for u in st2.uses)
+    return a, b, nrows
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Readers 12 and 1: the session walk's sites and root causes; the facts inference's bits
+
+function origin_class(r, @nospecialize(x), depth::Int = 0)
+    depth > 6 && return :value
+    m = meth(r)
+    src = r.src
+    if x isa Core.SlotNumber
+        nargs = m === nothing ? 0 : Int(m.nargs)
+        assigns = Int[i for (i, st) in enumerate(src.code) if Meta.isexpr(st, :(=)) && st.args[1] == x]
+        (x.id <= nargs && isempty(assigns)) && return :argument
+        isempty(assigns) && return :value
+        ts = unique!(Any[CC.widenconst(src.ssavaluetypes[i]) for i in assigns])
+        length(ts) > 1 && return :phi
+        return origin_class(r, src.code[assigns[1]].args[2], depth + 1)
+    elseif x isa Core.Argument
+        return :argument
+    elseif x isa GlobalRef
+        return :global
+    elseif x isa Core.SSAValue
+        st = src.code[x.id]
+        Meta.isexpr(st, :(=)) && (st = st.args[2])
+        if Meta.isexpr(st, :call)
+            s = r.stmts[x.id]
+            f = s === nothing || isempty(s.calls) ? nothing : s.calls[1].f
+            if (f === getfield || f === getproperty) && length(st.args) >= 3
+                return :field
+            elseif f === getindex && s !== nothing && length(s.calls[1].argtypes) >= 2 &&
+                   CC.widenconst(s.calls[1].argtypes[2]) <: Union{AbstractArray, AbstractDict}
+                return :element
+            elseif s !== nothing && (s.info isa CC.DeclaredResultInfo || s.info isa CC.SplitCallInfo)
+                return :operation
+            elseif s !== nothing && s.info isa CC.NoCallInfo
+                return :dispatched
+            end
+            return :returns
+        elseif Meta.isexpr(st, :new)
+            return :new
+        elseif st isa Core.SlotNumber || st isa Core.SSAValue || st isa GlobalRef
+            return origin_class(r, st, depth + 1)
+        end
+        return :value
+    end
+    return :value
+end
+function cause_class(c::AbstractString)
+    startswith(c, "the argument") && return :argument
+    startswith(c, "the global") && return :global
+    startswith(c, "a variable whose type differs") && return :phi
+    startswith(c, "field `") && return :field
+    startswith(c, "an element of") && return :element
+    occursin("an operation declared", c) && return :operation
+    occursin("dispatched when it runs", c) && return :dispatched
+    occursin(" returns ", c) && return :returns
+    startswith(c, "a new ") && return :new
+    return :value
+end
+
+function record_sites(recs)
+    sites = Dict{Tuple{String,Int,Symbol},Symbol}()
+    for r in recs
+        mask = returning_mask(r.src)
+        for (pc, s) in stmts(r)
+            mask[pc] || continue
+            st = r.src.code[pc]; Meta.isexpr(st, :(=)) && (st = st.args[2])
+            Meta.isexpr(st, :call) || continue
+            c = s.calls[1]
+            f = c.kind === :known ? c.f : nothing
+            ft = c.kind === :known ? Core.Typeof(c.f) : CC.widenconst(c.argtypes[1])
+            kind = TW._site_kind(s.info, f, ft)
+            kind in (:none, :resolved) && continue
+            # the first abstract argument's origin (`_site`'s first cause)
+            cls = :none
+            if kind === :callee
+                cls = origin_class(r, st.args[1])
+            elseif kind === :dispatch
+                for k in 2:length(st.args)
+                    k <= length(c.argtypes) || break
+                    TW.ft_abstract(CC.widenconst(c.argtypes[k])) || continue
+                    cls = origin_class(r, st.args[k]); break
+                end
+            end
+            f_, l = rec_loc(r, pc)
+            sites[(f_, l, kind)] = cls
+        end
+    end
+    return sites
+end
+function walk_sites(w)
+    sites = Dict{Tuple{String,Int,Symbol},Symbol}()
+    for x in w.sites
+        cls = :none
+        if x.kind === :callee && length(x.cause) >= 2
+            cls = cause_class(x.cause[2])
+        elseif x.kind === :dispatch && length(x.cause) >= 2 && startswith(x.cause[1], "argument")
+            cls = cause_class(x.cause[2])
+        end
+        sites[(basename(string(x.file)), x.line, x.kind)] = cls
+    end
+    return sites
+end
+
+# reader 1: each session code instance's bits, against the rows that explain them
+function facts_bits(recs)
+    n = 0; agree_rt = 0; agree_dyn = 0; dis = String[]
+    for r in recs
+        (r.owner === nothing && !r.constprop && !r.limited) || continue
+        isdefined(r.result, :ci) || continue
+        ci = r.result.ci
+        ci.max_world == typemax(UInt) || continue
+        e = CC.decode_effects(ci.ipo_purity_bits)
+        mask = returning_mask(r.src)
+        rt_row = false; dyn_row = false
+        for (pc, s) in stmts(r)
+            k = stmt_kind(r, s)
+            (k === :rtsite || !CC.is_nortsite(s.effects)) && (rt_row = true)
+            if mask[pc] && s.rt !== Union{} && (k in (:dynamic, :uncompileable) || (r.facts ? false : k === :rtsite))
+                dyn_row = true
+            end
+            mask[pc] && !CC.is_nodyncall(s.effects) && s.rt !== Union{} && (dyn_row = true)
+        end
+        n += 1
+        a1 = (!CC.is_nortsite(e)) == rt_row
+        a2 = (!CC.is_nodyncall(e)) == dyn_row
+        agree_rt += a1; agree_dyn += a2
+        a1 || push!(dis, string("nortsite: code ", !CC.is_nortsite(e) ? "cleared" : "set", ", record ", rt_row ? "a site" : "none", " in ", r.mi))
+        a2 || push!(dis, string("nodyncall: code ", !CC.is_nodyncall(e) ? "cleared" : "set", ", record ", dyn_row ? "a dynamic call" : "none", " in ", r.mi))
+    end
+    return n, agree_rt, agree_dyn, dis
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Sizes (K3): the compact record against the compressed typed code as written
+
+function record_size(recs; package::Bool = false, interp = nothing)
+    rows = 0; typed = 0; bytes = 0; code = 0; nrec = 0
+    decl = 0; body = 0       # calls whose result rests on a declaration (an operation, a declared function), or on a callee's code
+    for r in recs
+        m = meth(r); m === nothing && continue
+        nrec += 1
+        cb = try length(ccall(:jl_compress_ir, Any, (Any, Any), m, r.src)::String) catch; 0 end
+        code += cb
+        for (pc, s) in stmts(r)
+            k = stmt_kind(r, s)
+            k in (:declared, :operation, :open, :callable) && (decl += 1)
+            k in (:fact, :uncompileable) && (body += 1)
+            for c in s.calls
+                c.kind === :gf && c.f !== nothing && continue      # (the same call as its `:known` entry)
+                rows += 1
+                bytes += 12
+                open_ = interp !== nothing && any(a -> CC.declared_open_argument(interp, CC.widenconst(a)), c.argtypes)
+                if k in UNSETTLED || k === :other || s.rt === Union{} || open_
+                    typed += 1
+                    bytes += 8 * length(c.argtypes) + (k in UNSETTLED ? 4 * (length(c.argtypes) - 1) : 0)
+                end
+            end
+        end
+    end
+    return (; records = nrec, rows, typed, bytes, code, decl, body)
+end
+
+# the edges a verdict would carry: the distinct signatures and instances outside the check's own code
+function verdict_edges(owner, codeinfos)
+    own = IdSet{Any}()
+    for x in codeinfos
+        x isa Core.CodeInstance && push!(own, CC.get_ci_mi(x))
+    end
+    sigs = Set{Any}(); mis = IdSet{Any}(); standin = 0
+    for x in codeinfos
+        x isa Core.CodeInstance || continue
+        es = isdefined(x, :edges) ? x.edges : Core.svec()
+        for e in es
+            if e isa Core.CodeInstance
+                mi = CC.get_ci_mi(e)
+                (e.owner === owner || mi in own) || push!(mis, mi)
+            elseif e isa Core.MethodInstance
+                e in own || push!(mis, e)
+            elseif e isa Type
+                if !(e in sigs)
+                    push!(sigs, e)
+                    CC.has_standin(e) && (standin += 1)
+                end
+            end
+        end
+    end
+    return (; sigs = length(sigs), standin_sigs = standin, instances = length(mis))
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The cases
+
+const TOTALS = Dict{String,Vector{Int}}()
+tot!(k, v...) = (t = get!(() -> zeros(Int, length(v)), TOTALS, k); t .+= collect(v); nothing)
+
+function analyse_runs(label, r0, r1, t0, t1)
+    T = tbl()
+    world = Base.get_world_counter()
+    idx = index_records(T.records)
+    taps = TW._BOUNDARY_TAP[]::Vector{Any}
+    for (k, run) in enumerate(T.runs[r0+1:r1])
+        owner, mis, codeinfos, errors, parents = run
+        pkg = owner isa CC.ClosedCheck && owner.package
+        recs, miss = record_reach(owner, mis, codeinfos, idx)
+        vk = verifier_keys(errors)
+        rk = record_keys(recs, pkg)
+        say("  ", label, " run ", k, " (", pkg ? "package" : "program", "'s check): ", length(mis), " entries, ",
+            count(x -> x isa Core.CodeInstance, codeinfos), " code instances verified, ", length(recs), " records reached",
+            miss > 0 ? string(", ", miss, " targets without a record") : "")
+        c = compare_keys(pkg ? "(package)" : "(program)", vk, rk)
+        tot!(pkg ? "reader 4, package" : "reader 4, program", c...)
+        for (keep, st) in taps[t0+1:t1]
+            keep === owner || continue
+            a, b, nrows = replay_boundary(keep, st, T.records, world)
+            both = intersect(a, b)
+            say("    reader 5: the hook's uses ", length(a), ", replayed from ", nrows, " recorded calls ", length(b),
+                "; both ", length(both), ", hook only ", length(setdiff(a, b)), ", record only ", length(setdiff(b, a)))
+            for u in setdiff(a, b); say("      hook only   ", u); end
+            for u in setdiff(b, a); say("      record only ", u); end
+            tot!("reader 5", length(a), length(b), length(both), length(setdiff(a, b)), length(setdiff(b, a)))
+        end
+        if pkg
+            interp = CC.NativeInterpreter(world; closed = owner)
+            sz = record_size(recs; package = true, interp)
+            ve = verdict_edges(owner, codeinfos)
+            say("    size: ", sz.records, " frames, ", sz.rows, " calls, ", sz.typed, " with types; compact ", sz.bytes,
+                " bytes against ", sz.code, " bytes of compressed code; a verdict's edges: ", ve.sigs, " signatures (",
+                ve.standin_sigs, " with a stand-in), ", ve.instances, " instances; statements whose result rests on a declaration ",
+                sz.decl, ", on a callee's code ", sz.body)
+            tot!("size (package checks)", sz.records, sz.rows, sz.typed, sz.bytes, sz.code)
+            tot!("declaration/body", sz.decl, sz.body)
+        end
+    end
+end
+
+function load_row(id)
+    for f in sort(readdir(CORPUS))
+        endswith(f, ".jl") || continue
+        r = Base.include(Module(), joinpath(CORPUS, f))
+        r.id == id && return r
+    end
+    error("no row $id")
+end
+
+function run_row(id)
+    r = load_row(id)
+    say("\n== row ", id, ": ", r.way)
+    T = tbl(); taps = TW._BOUNDARY_TAP[]::Vector{Any}
+    r0, t0 = length(T.runs), length(taps)
+    # (warn, not enforce: the package defines, so that its program is checked too; the check is the same)
+    src = replace(r.package, "@enforce_fully_typed" => "@warn_not_fully_typed")
+    try
+        Test.collect_test_logs(() -> include_string(Main, src))
+    catch e
+        say("  the package raised: ", first(sprint(showerror, e), 200))
+    end
+    analyse_runs("package", r0, length(T.runs), t0, length(taps))
+    haskey(r, :program) || return
+    Test.collect_test_logs(() -> include_string(Main, r.program))
+    pname = Symbol(match(r"module\s+(\w+)", r.program).captures[1])
+    P = Base.invokelatest(getglobal, Main, pname)
+    mainf = Base.invokelatest(getglobal, P, :main)
+    sig = Tuple{typeof(mainf), Vector{String}}
+    # reader 1: the session's code, compiled
+    q0 = length(T.records)
+    Base.invokelatest(precompile, mainf, (Vector{String},))
+    # reader 12: the walk, and the record's sites from the frames it inferred
+    world = Base.get_world_counter()
+    w0 = length(T.records)
+    w = Base.invokelatest(TW._walk, sig, world)
+    wrecs = Any[x for x in T.records[w0+1:end] if x.owner === nothing && x.facts && !x.constprop]
+    ws = walk_sites(w); rs = record_sites(wrecs)
+    both = intersect(keys(ws), keys(rs))
+    agree = count(k -> ws[k] === rs[k], both)
+    say("  reader 12: the walk's sites ", length(ws), " (", length(w.seen), " signatures read), the record's ", length(rs),
+        "; both ", length(both), " (root cause's class agrees at ", agree, "), walk only ", length(setdiff(keys(ws), keys(rs))),
+        ", record only ", length(setdiff(keys(rs), keys(ws))))
+    for k in setdiff(keys(ws), keys(rs)); say("      walk only   ", k, " ", ws[k]); end
+    for k in setdiff(keys(rs), keys(ws)); say("      record only ", k, " ", rs[k]); end
+    for k in both; ws[k] === rs[k] || say("      cause differs ", k, ": walk ", ws[k], ", record ", rs[k]); end
+    tot!("reader 12", length(ws), length(rs), length(both), agree)
+    n, a1, a2, dis = facts_bits(T.records[q0+1:w0])
+    say("  reader 1: ", n, " session code instances; nortsite explained by a row in ", a1, ", nodyncall in ", a2)
+    for d in dis; say("      ", d); end
+    tot!("reader 1", n, a1, a2)
+    # (for the store across sessions: the session code's calls whose result rests on a declaration, or on a callee's code)
+    nd = 0; nb = 0
+    for x in T.records[q0+1:w0]
+        (x.owner === nothing && !x.constprop) || continue
+        for (pc, s) in stmts(x)
+            k = stmt_kind(x, s)
+            k in (:declared, :operation, :callable) && (nd += 1)
+            k in (:fact, :uncompileable) && (nb += 1)
+        end
+    end
+    say("  session code: calls whose result rests on a declaration ", nd, ", on a callee's code ", nb)
+    tot!("session declaration/body", nd, nb)
+    # readers 2 and 4: the program's check
+    r1 = length(T.runs)
+    rep = try Base.invokelatest(fully_typed, mainf, (Vector{String},)) catch e; say("  fully_typed raised: ", first(sprint(showerror, e), 200)); nothing end
+    rep === nothing || say("  the program's check: fully typed ", Base.invokelatest(isfullytyped, rep))
+    analyse_runs("program", r1, length(T.runs), length(taps), length(taps))
+end
+
+# Reader 10: the box check on open issue 251's cases (experiments/implementation/w158/g-probes/artifacts.jl's module)
+const BOX_CASES = raw"""
+module A251
+using TraitWorld
+@trait_module bounded = false
+struct Sol{T}; u::Vector{T}; end
+@trait Y begin
+    yv(y::Y)::Float64
+end
+@trait X begin
+    xv(t::X)::Float64
+    xs(t::X)::Sol
+    xu(t::X)::Union{Int, Float64}
+    xy(t::X)::Y
+end
+struct Circ; r::Float64; end
+yv(c::Circ) = c.r
+@implement Y Circ
+struct M; end
+xv(::M) = 1.0; xs(::M) = Sol([1.0]); xu(::M) = 1; xy(::M) = Circ(1.0)
+@implement X M
+wsol(s::Sol{Float64}, t::X) = 1.0
+p1_split(t::X) = wsol(xs(t), t)
+gu(x::Int, t::X) = 1.0
+gu(x::Float64, t::X) = 2.0
+p2_covered(t::X) = gu(xu(t), t)
+gu1(x::Int, t::X) = 1.0
+p2_part(t::X) = gu1(xu(t), t)
+bad(t) = error("not supported: ", t)
+@inline kk(x, t) = x isa Int ? 1.0 : bad(t)
+@noinline kkn(x, t) = x isa Int ? 1.0 : bad(t)
+p3_inlined(t::X) = kk(xu(t), t)
+p3_not_inlined(t::X) = kkn(xu(t), t)
+@inline g4(t, k::Int) = k > 0 ? xv(t) : sum(t)
+@noinline g4n(t, k::Int) = k > 0 ? xv(t) : sum(t)
+p4_inlined(t::X, k::Int) = g4(t, k)
+p4_not_inlined(t::X, k::Int) = g4n(t, k)
+p5_assert(t::X) = (t::M; 1.0)
+p6_error(t::X) = xv(t) > 0 ? xv(t) : error("negative: ", t)
+p6_throw(t::X) = xv(t) > 0 ? xv(t) : throw(ArgumentError(string("negative: ", t)))
+@inline g7(t, k::Int) = k == 1 ? xv(t) : sum(t)
+@noinline g7n(t, k::Int) = k == 1 ? xv(t) : sum(t)
+p7_inlined(t::X) = g7(t, 1)
+p7_not_inlined(t::X) = g7n(t, 1)
+onlycirc(c::Circ) = c.r
+p8_one(t::X) = onlycirc(xy(t))
+struct C2; end; struct C3; end; struct C4; end; struct C5; end
+five(c::Circ) = 1.0; five(c::C2) = 2.0; five(c::C3) = 3.0; five(c::C4) = 4.0; five(c::C5) = 5.0
+p8_five(t::X) = five(xy(t))
+@inline thr(x) = x isa Float64 ? x : throw(ArgumentError("no"))
+p9_throw_builtin(t::X) = thr(xu(t))
+gint(x::Int, t::X) = 1.0
+p10_none(t::X) = gint(xs(t), t)
+end
+"""
+
+atbox(T) = TW._at_box_value(CC.widenconst(T))
+# the design's on-demand record: an instance without one (cached before the record was on) inferred again with it on
+const ONDEMAND = Ref(0)
+function ondemand_record(t, facts::Bool, world::UInt)
+    mi = t isa Core.CodeInstance ? CC.get_ci_mi(t) : t
+    mi isa Core.MethodInstance || return nothing
+    try
+        Base.code_typed_by_type(mi.specTypes; interp = CC.NativeInterpreter(world; facts), optimize = false)
+    catch
+        return nothing
+    end
+    ONDEMAND[] += 1
+    for x in Iterators.reverse(tbl().records)
+        (x.mi === mi && x.owner === nothing && !x.constprop && !x.limited) && return x
+    end
+    return nothing
+end
+# the record's box faults of one frame: "no method" at a value at the box, or a call that only raises with such a
+# "no method" below it along the row's target, or a call left to run time with no method at the types known
+function record_box_faults(r, idx, world, seen = IdSet{Any}())
+    out = Tuple{Symbol,Int}[]
+    push!(seen, r)
+    for (pc, s) in stmts(r)
+        c = s.calls[1]
+        f = c.kind === :known ? c.f : nothing
+        ats = c.argtypes[2:end]
+        any(atbox, ats) || continue
+        _, line = rec_loc(r, pc)
+        k = stmt_kind(r, s)
+        if k === :nomethod
+            push!(out, (:nomethod, line)); continue
+        end
+        (f isa Core.Builtin || f isa Core.IntrinsicFunction || f === Base.kwerr) && continue
+        if s.rt === Union{}
+            below = false
+            for t in stmt_targets(s)
+                tr = target_record(t, r.owner, idx)
+                tr === nothing && r.owner === nothing && (tr = ondemand_record(t, r.facts, world))
+                (tr === nothing || tr in seen) && continue
+                any(x -> x[1] === :nomethod, record_box_faults(tr, idx, world, seen)) && (below = true)
+            end
+            push!(out, (below ? :nomethod : :throws, line))
+            continue
+        end
+        if s.info isa CC.NoCallInfo
+            ms = try Base._methods_by_ftype(Tuple{Any[CC.widenconst(a) for a in c.argtypes]...}, -1, world) catch; nothing end
+            ms isa Vector && isempty(ms) && push!(out, (:nomethod, line))
+        end
+    end
+    return out
+end
+
+function run_box()
+    say("\n== open issue 251's cases: the box check (reader 10)")
+    T = tbl()
+    include_string(Main, BOX_CASES)
+    A = Base.invokelatest(getglobal, Main, :A251)
+    world = Base.get_world_counter()
+    for n in sort!([n for n in names(A; all = true) if startswith(string(n), "p") && occursin('_', string(n))]; by = string)
+        f = Base.invokelatest(getglobal, A, n)
+        f isa Function || continue
+        m = only(methods(f))
+        sig = TW.box_signature(m)
+        q0 = length(T.records)
+        fs = Base.invokelatest(TW.check_at_box, m)
+        idx = index_records(T.records)
+        r = nothing
+        for x in Iterators.reverse(T.records)
+            (x.owner === nothing && !x.constprop && x.mi.specTypes == sig) && (r = x; break)
+        end
+        opt = fs === nothing ? Tuple{Symbol,Int}[] : sort!([(u.kind, Int(u.line)) for u in fs])
+        rec = r === nothing ? nothing : sort!(record_box_faults(r, idx, Base.get_world_counter()))
+        same = rec !== nothing && opt == rec
+        say("  ", rpad(string(n), 18), " optimized: ", isempty(opt) ? "none" : join(("$k@$l" for (k, l) in opt), " "),
+            "; record: ", rec === nothing ? "no record" : isempty(rec) ? "none" : join(("$k@$l" for (k, l) in rec), " "),
+            same ? "" : "   <- differs")
+        tot!("reader 10", 1, same)
+    end
+    say("  records inferred on demand (an instance cached before the record was on): ", ONDEMAND[])
+end
+
+function run_tablecore()
+    say("\n== TableCore's package check (the two cores' smaller one)")
+    T = tbl(); taps = TW._BOUNDARY_TAP[]::Vector{Any}
+    @eval Main using TraitTables
+    M = Base.invokelatest(getglobal, Main, :TraitTables).TableCore
+    r0, t0 = length(T.runs), length(taps)
+    rep = Base.invokelatest(TW.check_fully_typed, M; own = true)
+    say("  check_fully_typed(TableCore): fully typed ", Base.invokelatest(isfullytyped, rep))
+    analyse_runs("TableCore", r0, length(T.runs), t0, length(taps))
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+
+const ROWS = ["A1", "E", "X6", "Y4", "Z3", "Z5", "N9", "N12", "P1"]
+what = isempty(ARGS) ? "rows" : ARGS[1]
+say("# E-596 probe ", what, ": julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
+    readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", node ", gethostname(), ", load ",
+    strip(read("/proc/loadavg", String)), ", threads ", Threads.nthreads())
+record_on!()
+if what == "rows"
+    for id in (length(ARGS) > 1 ? ARGS[2:end] : ROWS)
+        try
+            run_row(id)
+        catch e
+            say("  row ", id, " failed: ", first(sprint(showerror, e, catch_backtrace()), 1500))
+        end
+    end
+elseif what == "box"
+    run_box()
+elseif what == "tablecore"
+    run_tablecore()
+end
+say("\n# totals")
+for k in sort!(collect(keys(TOTALS))); say(rpad(k, 24), " ", TOTALS[k]); end
+say("# records ", length(tbl().records), ", closed check runs ", length(tbl().runs))
