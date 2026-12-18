@@ -15,7 +15,8 @@ written and compared. The registry's E-598.
 
 Julia's commits: 5d93a19eab (step (e)), 4d004a7616 and b0c39fb980 (step (a)); rows 326 and 327 of
 [Julia's changes](../../../writeup/design/julia-changes.md). TraitWorld's: 74ce776 (the probe's split of the boundary
-pass, E-596, cherry-picked from `fta3`), bf1bbe1 (readers 5 and 12 in shadow).
+pass, E-596, cherry-picked from `fta3`), bf1bbe1, b577e5a, f5dd4f1 (readers 5 and 12 in shadow), a1892da (a comment's
+code name, after the runs of §2.6).
 
 ## How to run
 
@@ -88,7 +89,7 @@ first stage had read before they were made: the image holds no record; TraitWorl
 | What | Result | Log |
 |---|---|---|
 | the must-refuse corpus | 98 of 103; X14, Y6, Z9, N13, N14 the expected failures | `logs/check-e1.log` |
-| the gates | 142 of 143 and the 9 stage gates; `n75_load_compiles` fails, and fails alike on `next` fbf12a7546 with a fresh depot in front of the workspace's (8 compiles at the load, Base's own: `iterate(::Dict{String,Any})`, `_atexit` recompiled; the gate's bound is 4) | `logs/check-e1.log`, `logs/gate-n75-e1.log`, `logs/gate-n75-ctl-next.log` |
+| the gates | 142 of 143 and the 9 stage gates; `n75_load_compiles` fails, and fails alike on `next` fbf12a7546 with a fresh depot in front of the workspace's and with the workspace's own (8 compiles at the load, Base's own: `iterate(::Dict{String,Any})`, `_atexit` recompiled; the gate's bound is 4; open issue 289) | `logs/check-e1.log`, `logs/gate-n75-e1.log`, `logs/gate-n75-ctl-next.log`, `logs/gate-n75-next-wsdepot.log` |
 | the four trimmed programs | 0 errors, each output equal to a session's, both PNGs equal; sizes within 2.3 KB of `next`'s on the same library (the same order as two runs of one build, FT-S3's five runs: 2.2 KB) | `logs/m-builds-e1.log`, `logs/m-builds-ctl-next.log` |
 
 ## 2. Step (a): the record of each inferred call, written and compared in shadow
@@ -269,6 +270,8 @@ typed code is not kept here, so not again. No timing was taken: no number here d
 ### 2.5 What did not hold, or is open
 
 - **An asserted result is a class the record has no rule for** (one line in I1's direction on `ODECore`; open issue 287).
+  Not K1, the main session decided (2026-12-19): an asserted wider result is a build's warning, not a refusal (compiler
+  §7.6); the record names asserted and disjoint results before reader 4 switches (step (c)).
 - **Reader 1's classes** (open issue 288): in a package's check the bits count the calls the check leaves to the
   program's members, which the verifier takes as resolved; inference's `nodyncall` is merged from every call's effects,
   on paths that only raise too, where the design's rule is by path; constant frames, cycles (B6), ambiguous lookups (B5).
@@ -281,21 +284,21 @@ typed code is not kept here, so not again. No timing was taken: no number here d
 
 ### 2.6 The checks of the merge candidate (julia `fta3a` 61c6ba31b3 in `wt/fta3a-julia`, TraitWorld `fta3a` f5dd4f1)
 
-**Paused 2026-12-18 21:39 CET (the user asked to pause; the main session resumes the work).** Where the work stands:
-- **Done:** steps (e) and (a) built (julia 5d93a19eab … 61c6ba31b3, TraitWorld bf1bbe1 … f5dd4f1); the shadow over the
-  comparison set (runs `s7`, `g7`, §2.2); step (e)'s checks (§1); gate `n108_call_record` passes on 4d004a7616
-  (`logs/gate-n108-a1.log`; not run again on 61c6ba31b3).
-- **The run `f2` on the head** (`check.sh f2 corpus lib all`, job 4070187): the corpus 98 of 103 (the five expected
-  failures), the library's 26 files pass, the gates were running (129 passed, none failed, when the pause came; left to
-  finish, its log `logs/check-f2.log`). **`suites.sh f2`** (job 4070191): the ODE port's suite passes, the forks' session
-  check passes (`logs/tde-f2.log`, `logs/forks-f2.log`); NetworkDynamics' subset and the four trimmed builds were running
-  and were **cancelled** at the pause.
-- **The exact next step:** read the end of `logs/check-f2.log` (every gate in force, `n75_load_compiles` expected to fail
-  as on `next` with a fresh depot); run `n108` again on the head (`gate1.sh n108-f2 …/gates/n108_call_record.jl`); run
-  `suites.sh f2 nd mbuilds` again (`tools-local/onnode.sh -c 16 -t 2:00:00 -- bash <this>/suites.sh f2b nd mbuilds`); then
-  fill this section, commit and push, and stop before the merge for the Opus review.
-- **Half-made:** the writeup branch's records are written (E-598's outcome and evidence row, open issues 287 and 288,
-  286's line, the decision row, open issues §3, C-187, compiler §2.7's code names and §3.4's status, Julia's changes 326
-  and 327); the session note `session-notes/2026-12-18-fta3a.md` is not written yet. The second Julia tree
-  `wt/fta3a-julia-s` (detached at 61c6ba31b3, built) served the shadow runs; it can be removed once the main session no
-  longer needs it.
+One run each, compute nodes csp14c01 to csp14c04 (QoS standby, loads 40 to 68 of 128); the shadow log off. The work was
+paused on 2026-12-18 at 21:39 CET (the user's pause) with the gates of `f2` running, left to finish, and its suites'
+last two steps cancelled; they were run again after the restart (`f2b`).
+
+| What | Result | Log |
+|---|---|---|
+| the must-refuse corpus | 98 of 103; X14, Y6, Z9, N13, N14 the expected failures | `logs/check-f2.log` |
+| the library's 26 test files, each in a process of its own | 26 pass | `logs/check-f2.log` |
+| the gates | 142 of 143 and the 9 stage gates; `n75_load_compiles` fails as on `next` fbf12a7546, with a fresh depot and with the workspace's own (open issue 289) | `logs/check-f2.log`, `logs/gate-n75-*.log` |
+| gate `n108_call_record` | passes | `logs/gate-n108-f2.log` |
+| the ODE port's suite | passes | `logs/tde-f2.log` |
+| the forks' session check | passes | `logs/forks-f2.log` |
+| NetworkDynamics' subset | its six files as on FT-A1's run: the two known failures (`diffusion_test` 108 pass, 1 fail, 1 error; `inhomogeneous_test` 39 pass, 1 error), the others pass | `logs/nd-f2b.log` |
+| the four trimmed programs | 0 errors, each output equal to a session's, both PNGs equal | `logs/m-builds-f2b.log` |
+| the comparison set with the shadow log on (E-598) | §2.2 | `logs/run-*-s7.log`, `logs/shadow-*-s7.log`, `logs/check-g7.log` |
+
+Julia's static check of GC roots: not run, no file in `src/` changed. The stage stops here, before the merge, for the
+Opus review; the main session merges.
