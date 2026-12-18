@@ -1,0 +1,382 @@
+# E-596 probe rows (variant: calls of a function that forces constant propagation read at the constant's frame): julia c110601b7d*, TraitWorld 458a20f, node csp14c01, load 29.08 22.93 21.10 33/5655 1051233, threads 1
+
+== row A1: dispatch: an owner-only helper's second method, at Int
+  package run 1 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 0 method-table signatures (1 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 3 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 2 frames, 2 calls, 2 with types; compact 64 bytes against 235 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (1 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+WARNING: Detected access to binding `MR_PA1.pick` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 2 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 5 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 2 frames, 3 calls, 1 with types; compact 68 bytes against 219 bytes of compressed code; a verdict's edges: 1 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for Base.collect_to_with_first!(::Vector, ::Any, ::Base.Generator{Vector{Int64}, TraitWorld.var"#410#411"{IdDict{Any, Int64}, Vector{Any}}}, ::Int64)
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for sprint(::TraitWorld.var"#422#423"{Module, Base.Compiler.TrimVerifier.CallMissing})
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for Base.visit(::TraitWorld.var"#_package_methods##0#_package_methods##1"{Module, Set{Method}, Vector{Tuple{Method, Symbol}}, IdDict{Any, Module}}, ::Core.MethodTable)
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for (::Base.var"#avisit#visit##0")(::TraitWorld.var"#_package_methods##0#_package_methods##1"{Module, Set{Method}, Vector{Tuple{Method, Symbol}}, IdDict{Any, Module}}, ::Memory{Any})
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for Base.visit(::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64}, ::Core.MethodTable)
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for (::Base.var"#avisit#visit##0")(::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64}, ::Memory{Any})
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for Base.collect_to_with_first!(::Vector, ::Any, ::Base.Generator{Vector{Any}, TraitWorld.var"#_surface_calls_report##0#_surface_calls_report##1"}, ::Int64)
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Method, ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Method, ::WeakRef)
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Main.MR_PA1.var"#helper", ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Main.MR_PA1.var"#helper", ::WeakRef)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for Base.var"#sprint#431"(::Pair{Symbol, Bool}, ::Int64, ::typeof(sprint), ::typeof(show), ::Type)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for Base.var"#sprint#431"(::Pair{Symbol, Module}, ::Int64, ::typeof(sprint), ::typeof(show), ::Type)
+      (review) the design's below differs: code nortsite false nodyncall false; from the instances' bits a site false, a dynamic call true in MethodInstance for replay_boundary(::Compiler.ClosedCheck, ::TraitWorld._BoundaryState, ::Vector{Any}, ::UInt64)
+  reader 1: 2314 session code instances; nortsite explained by a row in 2314, nodyncall in 2311 (review: cumulative bits cleared Dict(:design_agree => 2300, :ondemand => 8, :dyn_own => 153, :dyn_callee_only => 212, :dyn_cleared => 365, :design_differs => 14, :rt_cleared => 61))
+      nodyncall: code cleared, record none in MethodInstance for Base.Experimental.overlay_def!(::GlobalRef, ::Expr)
+      nodyncall: code cleared, record none in MethodInstance for ==(::Method, ::WeakRef)
+      nodyncall: code cleared, record none in MethodInstance for ==(::Main.MR_PA1.var"#helper", ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+  program run 1 (program's check): 1 entries, 2 code instances verified, 7 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 7 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 8, :nomethod): nomethod convert(Type{Int64}, String) info MethodMatchInfo in MethodInstance for Main.MR_PA1.pick(::Int64)
+    review, a verdict's edges flattened over the reach: 7 code instances; 6 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row E: a builtin that raises at the stand-in: getfield(x, 1)
+  package run 1 (package's check): 1 entries, 1 code instances verified, 1 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 1 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 1 code instances; 0 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 1 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 1 frames, 1 calls, 1 with types; compact 36 bytes against 182 bytes of compressed code; a verdict's edges: 0 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 0
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for Core.kwcall(::@NamedTuple{context::Pair{Symbol, Bool}}, ::typeof(sprint), ::typeof(show), ::TypeVar)
+  reader 1: 56 session code instances; nortsite explained by a row in 56, nodyncall in 56 (review: cumulative bits cleared Dict(:design_agree => 2355, :ondemand => 8, :dyn_own => 160, :dyn_callee_only => 233, :dyn_cleared => 393, :design_differs => 15, :rt_cleared => 79))
+  session code: calls whose result rests on a declaration 0, on a callee's code 2
+  the program's check: fully typed false
+WARNING: Detected access to binding `MR_PE.firstf` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program run 1 (program's check): 1 entries, 2 code instances verified, 6 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 6 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 8, :nomethod): nomethod only_this(Int64, Int64) info MethodMatchInfo in MethodInstance for Main.MR_PE.firstf(::Tuple{Int64, Int64})
+    review, a verdict's edges flattened over the reach: 6 code instances; 5 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row X6: dispatch at a splatted call
+  package run 1 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 0 method-table signatures (1 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 5 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 2 frames, 4 calls, 4 with types; compact 136 bytes against 287 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (1 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+WARNING: Detected access to binding `MR_PX6.picks` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 2 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 7 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 2 frames, 5 calls, 1 with types; compact 92 bytes against 271 bytes of compressed code; a verdict's edges: 1 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Main.MR_PX6.var"#helper", ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Main.MR_PX6.var"#helper", ::WeakRef)
+  reader 1: 57 session code instances; nortsite explained by a row in 57, nodyncall in 56 (review: cumulative bits cleared Dict(:design_agree => 2410, :ondemand => 8, :dyn_own => 166, :dyn_callee_only => 251, :dyn_cleared => 417, :design_differs => 17, :rt_cleared => 79))
+      nodyncall: code cleared, record none in MethodInstance for ==(::Main.MR_PX6.var"#helper", ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+  program run 1 (program's check): 1 entries, 2 code instances verified, 7 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 7 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 9, :nomethod): nomethod convert(Type{Int64}, String) info MethodMatchInfo in MethodInstance for Main.MR_PX6.picks(::Int64)
+    review, a verdict's edges flattened over the reach: 7 code instances; 6 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row Y4: a package's declared signature no method covers, at an unbounded variable
+  package run 1 (package's check): 1 entries, 1 code instances verified, 1 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 1 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 1 code instances; 0 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 0 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 1 frames, 0 calls, 0 with types; compact 0 bytes against 28 bytes of compressed code; a verdict's edges: 0 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 0
+  package run 2 (package's check): 1 entries, 3 code instances verified, 12 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 12 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 10 code instances; 10 instances and 0 method-table signatures (7 holding a stand-in)
+    reader 5: the hook's uses 1, replayed from 46 recorded calls 1; both 1, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 12 frames, 30 calls, 14 with types; compact 688 bytes against 1609 bytes of compressed code; a verdict's edges: 3 instances and 0 method-table signatures (2 holding a stand-in); statements whose result rests on a declaration 1, on a callee's code 10
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::typeof(getindex), ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::typeof(getindex), ::WeakRef)
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Main.MR_PY4a.var"#tagp", ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Main.MR_PY4a.var"#tagp", ::WeakRef)
+  reader 1: 790 session code instances; nortsite explained by a row in 790, nodyncall in 788 (review: cumulative bits cleared Dict(:design_agree => 3196, :ondemand => 11, :dyn_own => 219, :dyn_callee_only => 327, :dyn_cleared => 546, :design_differs => 21, :rt_cleared => 83))
+      nodyncall: code cleared, record none in MethodInstance for ==(::typeof(getindex), ::WeakRef)
+      nodyncall: code cleared, record none in MethodInstance for ==(::Main.MR_PY4a.var"#tagp", ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+WARNING: Detected access to binding `MR_ProgY4.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `MR_PY4.tagfirst` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program run 1 (program's check): 1 entries, 4 code instances verified, 44 records reached
+    reader 4 (program): verifier 2, record 2; both 2, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 44 records; record keys 1 of 2; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 13, :nomethod): nomethod tagp(String) info MethodMatchInfo in MethodInstance for Main.MR_PY4.tagfirst(::Vector{String})
+    review, a verdict's edges flattened over the reach: 41 code instances; 43 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row Z3: a declared signature no method covers, at concrete types (Base's isless)
+WARNING: Detected access to binding `MR_PZ3.smaller3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 1 (package's check): 2 entries, 2 code instances verified, 2 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 2 of 2 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 0 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 2 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 2 frames, 1 calls, 1 with types; compact 44 bytes against 308 bytes of compressed code; a verdict's edges: 0 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 0
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Core.TypeName, ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Core.TypeName, ::WeakRef)
+  reader 1: 49 session code instances; nortsite explained by a row in 49, nodyncall in 48 (review: cumulative bits cleared Dict(:design_agree => 3243, :ondemand => 11, :dyn_own => 221, :dyn_callee_only => 338, :dyn_cleared => 559, :design_differs => 23, :rt_cleared => 83))
+      nodyncall: code cleared, record none in MethodInstance for ==(::Core.TypeName, ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+  program run 1 (program's check): 1 entries, 2 code instances verified, 7 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 7 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 6, :nomethod): nomethod isless(Main.MR_PZ3.P3, Main.MR_PZ3.P3) info MethodMatchInfo in MethodInstance for Main.MR_PZ3.smaller3(::Main.MR_PZ3.P3, ::Main.MR_PZ3.P3)
+    review, a verdict's edges flattened over the reach: 7 code instances; 6 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row Z5: a declared higher-order function calls back the module's own code (sprint)
+WARNING: Detected access to binding `Base.#(overlay (globalref #<julia: TraitWorld> _BUILD_BASE) sprint)#984` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 1 (package's check): 1 entries, 5 code instances verified, 40 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 40 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("juliac-trim-base.jl", 80, :nomethod): nomethod _apply_iterate(typeof(iterate), Main.MR_PZ5.var"#show_s5", Tuple{IOBuffer}, Tuple{Int64}) info UnionSplitApplyCallInfo in MethodInstance for Base.var"#(overlay (globalref #<julia: TraitWorld> _BUILD_BASE) sprint)#984"(::Nothing, ::Int64, ::typeof(sprint), ::Main.MR_PZ5.var"#show_s5", ::Int64)
+    review, a verdict's edges flattened over the reach: 36 code instances; 40 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 818 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 40 frames, 176 calls, 8 with types; compact 2376 bytes against 10603 bytes of compressed code; a verdict's edges: 5 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 41
+
+== row N9: T <: IntegerLike bound at its kept form: a + b at two boxes (both holding Int8)
+  package run 1 (package's check): 1 entries, 1 code instances verified, 1 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 1 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 1 code instances; 0 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 2 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 1 frames, 2 calls, 2 with types; compact 72 bytes against 197 bytes of compressed code; a verdict's edges: 0 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 1, on a callee's code 0
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::typeof(+), ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::typeof(+), ::WeakRef)
+  reader 1: 224 session code instances; nortsite explained by a row in 224, nodyncall in 223 (review: cumulative bits cleared Dict(:design_agree => 3465, :ondemand => 11, :dyn_own => 240, :dyn_callee_only => 361, :dyn_cleared => 601, :design_differs => 25, :rt_cleared => 88))
+      nodyncall: code cleared, record none in MethodInstance for ==(::typeof(+), ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 11
+  the program's check: fully typed false
+WARNING: Detected access to binding `MR_ProgN9.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program run 1 (program's check): 1 entries, 4 code instances verified, 15 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 15 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 15 code instances; 16 instances and 2 method-table signatures (0 holding a stand-in)
+
+== row N12: x + y at two values known only by IntegerLike, the result Additive
+WARNING: Detected access to binding `MR_PN12.ex2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 1 (package's check): 1 entries, 1 code instances verified, 1 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 1 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 1 code instances; 0 instances and 2 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 2 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 1 frames, 1 calls, 1 with types; compact 44 bytes against 150 bytes of compressed code; a verdict's edges: 0 instances and 2 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 0
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+  reader 1: 102 session code instances; nortsite explained by a row in 102, nodyncall in 102 (review: cumulative bits cleared Dict(:design_agree => 3567, :ondemand => 11, :dyn_own => 254, :dyn_callee_only => 374, :dyn_cleared => 628, :design_differs => 25, :rt_cleared => 88))
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+  program run 1 (program's check): 1 entries, 4 code instances verified, 11 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 11 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 28, :nomethod): nomethod +(Main.MR_JN12.J, Int8) info MethodMatchInfo in MethodInstance for Main.MR_PN12.ex2(::Main.MR_JN12.J, ::Int8)
+    review, a verdict's edges flattened over the reach: 11 code instances; 13 instances and 3 method-table signatures (0 holding a stand-in)
+
+== row P1: no false refusal: a raise on purpose beside a narrowed branch
+  package run 1 (package's check): 1 entries, 2 code instances verified, 3 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 3 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 3 code instances; 2 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 6 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 3 frames, 4 calls, 3 with types; compact 104 bytes against 255 bytes of compressed code; a verdict's edges: 2 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 2
+  package run 2 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 4 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 2 frames, 3 calls, 0 with types; compact 36 bytes against 212 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+
+== row N2: a + b with a::T (T <: IntegerLike) and b known only by IntegerLike
+WARNING: Detected access to binding `MR_PN2.mixb` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 1 (package's check): 1 entries, 1 code instances verified, 1 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 1 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 1 code instances; 0 instances and 1 method-table signatures (1 holding a stand-in)
+    reader 5: the hook's uses 1, replayed from 2 recorded calls 1; both 1, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 1 frames, 1 calls, 1 with types; compact 44 bytes against 150 bytes of compressed code; a verdict's edges: 0 instances and 1 method-table signatures (1 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 0
+
+== row X4: dispatch: a callable struct's second method, at Int
+  package run 1 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 0 method-table signatures (1 holding a stand-in)
+    reader 5: the hook's uses 1, replayed from 3 recorded calls 1; both 1, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 2 frames, 2 calls, 2 with types; compact 64 bytes against 235 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (1 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+WARNING: Detected access to binding `MR_PX4.pickf` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 2 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 5 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 2 frames, 3 calls, 1 with types; compact 68 bytes against 219 bytes of compressed code; a verdict's edges: 1 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for hash(::Tuple{Method, Int64, Main.MR_PX4.Helper, Vector{Any}})
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Main.MR_PX4.Helper, ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Main.MR_PX4.Helper, ::WeakRef)
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::Main.MR_PX4.Helper, ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::Main.MR_PX4.Helper, ::WeakRef)
+  reader 1: 80 session code instances; nortsite explained by a row in 80, nodyncall in 78 (review: cumulative bits cleared Dict(:design_agree => 3642, :ondemand => 11, :dyn_own => 264, :dyn_callee_only => 406, :dyn_cleared => 670, :design_differs => 30, :rt_cleared => 88))
+      nodyncall: code cleared, record none in MethodInstance for ==(::Main.MR_PX4.Helper, ::WeakRef)
+      nodyncall: code cleared, record none in MethodInstance for ==(::Main.MR_PX4.Helper, ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 3
+  the program's check: fully typed false
+  program run 1 (program's check): 1 entries, 2 code instances verified, 7 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 7 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 10, :nomethod): nomethod convert(Type{Int64}, String) info MethodMatchInfo in MethodInstance for Main.MR_PX4.pickf(::Int64)
+    review, a verdict's edges flattened over the reach: 7 code instances; 6 instances and 1 method-table signatures (0 holding a stand-in)
+
+== row Z2: a residual of a settled callee carried up (the second net at a settled call)
+  package run 1 (package's check): 1 entries, 1 code instances verified, 2 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 2 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 2 code instances; 1 instances and 0 method-table signatures (1 holding a stand-in)
+    reader 5: the hook's uses 1, replayed from 3 recorded calls 1; both 1, hook only 0, record only 0
+    reader 6's inputs: 1 branches in the module's frames at a stand-in, 1 with a recorded call as their condition; 1 type tests as builtin rows
+    size: 2 frames, 2 calls, 2 with types; compact 64 bytes against 236 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (1 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 1
+  package run 2 (package's check): 3 entries, 3 code instances verified, 4 records reached
+    reader 4 (package): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 3 of 4 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 4 code instances; 1 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 5 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 4 frames, 4 calls, 0 with types; compact 48 bytes against 389 bytes of compressed code; a verdict's edges: 1 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 1, on a callee's code 1
+WARNING: Detected access to binding `MR_PZ2A.unsome2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 3 (package's check): 1 entries, 1 code instances verified, 3 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 3 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 3 code instances; 2 instances and 1 method-table signatures (0 holding a stand-in)
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 3 frames, 5 calls, 1 with types; compact 92 bytes against 332 bytes of compressed code; a verdict's edges: 1 instances and 1 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 2
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::typeof(something), ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::typeof(something), ::WeakRef)
+      (review) the design's below differs: code nortsite true nodyncall true; from the instances' bits a site false, a dynamic call true in MethodInstance for isequal(::typeof(something), ::Any)
+      (review) the design's below differs: code nortsite true nodyncall false; from the instances' bits a site false, a dynamic call false in MethodInstance for ==(::typeof(something), ::WeakRef)
+  reader 1: 112 session code instances; nortsite explained by a row in 112, nodyncall in 110 (review: cumulative bits cleared Dict(:design_agree => 3750, :ondemand => 11, :dyn_own => 277, :dyn_callee_only => 450, :dyn_cleared => 727, :design_differs => 34, :rt_cleared => 90))
+      nodyncall: code cleared, record none in MethodInstance for ==(::typeof(something), ::WeakRef)
+      nodyncall: code cleared, record none in MethodInstance for ==(::typeof(something), ::WeakRef)
+  session code: calls whose result rests on a declaration 0, on a callee's code 5
+  the program's check: fully typed true
+  program run 1 (program's check): 1 entries, 3 code instances verified, 10 records reached
+    reader 4 (program): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 10 records; record keys 0 of 1; keys both readers had that the pruned reach loses 1
+      lost by pruning ("string", 6, :nomethod): nomethod convert(Type{Main.MR_PZ2B.S2}, Int64) info MethodMatchInfo in MethodInstance for Main.MR_PZ2A.unsome2(::Main.MR_PZ2B.S2)
+    review, a verdict's edges flattened over the reach: 10 code instances; 9 instances and 1 method-table signatures (0 holding a stand-in)
+
+# totals
+declaration/body         [3, 64]
+reader 1                 [3784, 3784, 3772]
+reader 12                [0, 0, 0, 0]
+reader 12, own rule      [0, 0]
+reader 4, package        [8, 8, 8, 0, 0]
+reader 4, program        [10, 10, 10, 0, 0]
+reader 5                 [4, 4, 4, 0, 0]
+reader 6 inputs          [7, 7, 7]
+review: flat verdict edges [79, 63, 9, 12]
+review: pruned, package  [8, 7, 1]
+review: pruned, program  [10, 2, 8]
+session declaration/body [0, 36]
+size (package checks)    [85, 249, 45, 4140, 16117]
+verdict edges            [20, 9, 7]
+# records 15100, closed check runs 28

@@ -1,0 +1,82 @@
+# E-596 probe cprows (variant: calls of a function that forces constant propagation read at the constant's frame): julia c110601b7d*, TraitWorld 458a20f, node csp14c01, load 14.46 17.92 20.00 14/5564 1047346, threads 1
+
+== row CP1: an @inline helper at a constant flag; its other branch leaves a call to dispatch
+WARNING: Detected access to binding `CP_P1.pick1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  package run 1 (package's check): 1 entries, 3 code instances verified, 12 records reached
+    reader 4 (package): verifier 0, record 1; both 0, verifier only 0, record only 1
+      record only   ("string", 5, :unresolved): dynamic Float64(Any) info NoCallInfo in MethodInstance for Main.CP_P1.pick1(::Int64, ::Vector{Any})
+    review, reader 4 with the reach pruned by `below`: 2 of 12 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 12 code instances; 11 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 53 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 12 frames, 32 calls, 4 with types; compact 476 bytes against 1650 bytes of compressed code; a verdict's edges: 2 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 12
+  reader 12, the record's own rule: 1 calls not settled on returning paths at 1 lines; the walk's lines among them 1; lines only the record names: 
+  reader 12: the walk's sites 1 (23 signatures read), the record's 1; both 1 (root cause's class agrees at 1), walk only 0, record only 0
+  reader 1: 6 session code instances; nortsite explained by a row in 6, nodyncall in 6 (review: cumulative bits cleared Dict(:dyn_own => 0, :dyn_callee_only => 1, :dyn_cleared => 1, :rt_cleared => 1))
+  session code: calls whose result rests on a declaration 0, on a callee's code 10
+  the program's check: fully typed true
+  program run 1 (program's check): 1 entries, 3 code instances verified, 32 records reached
+    reader 4 (program): verifier 0, record 1; both 0, verifier only 0, record only 1
+      record only   ("string", 5, :unresolved): dynamic Float64(Any) info NoCallInfo in MethodInstance for Main.CP_P1.pick1(::Int64, ::Vector{Any})
+    review, reader 4 with the reach pruned by `below`: 1 of 32 records; record keys 0 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 30 code instances; 35 instances and 0 method-table signatures (0 holding a stand-in)
+
+== row CP2: Base's @inline ntuple(f, n) at a constant n; its instance splats a Vector
+  package run 1 (package's check): 1 entries, 1 code instances verified, 156 records reached
+    reader 4 (package): verifier 0, record 1; both 0, verifier only 0, record only 1
+      record only   ("ntuple.jl", 39, :unresolved): dynamic _apply_iterate(typeof(iterate), typeof(tuple), Vector{Float64}) info UnionSplitApplyCallInfo in MethodInstance for Base._ntuple(::Main.CP_P2.var"#cp2##0#cp2##1"{Float64}, ::Int64)
+    review, reader 4 with the reach pruned by `below`: 8 of 156 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 154 code instances; 158 instances and 3 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 828 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 156 frames, 483 calls, 5 with types; compact 5916 bytes against 28405 bytes of compressed code; a verdict's edges: 3 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 2, on a callee's code 225
+  reader 12, the record's own rule: 1 calls not settled on returning paths at 1 lines; the walk's lines among them 0; lines only the record names: ntuple.jl:39 dynamic
+  reader 12: the walk's sites 3 (82 signatures read), the record's 3; both 3 (root cause's class agrees at 3), walk only 0, record only 0
+  reader 1: 40 session code instances; nortsite explained by a row in 40, nodyncall in 40 (review: cumulative bits cleared Dict(:dyn_own => 1, :dyn_callee_only => 2, :dyn_cleared => 3, :rt_cleared => 1))
+  session code: calls whose result rests on a declaration 0, on a callee's code 145
+  the program's check: fully typed true
+  program run 1 (program's check): 1 entries, 1 code instances verified, 161 records reached
+    reader 4 (program): verifier 0, record 1; both 0, verifier only 0, record only 1
+      record only   ("ntuple.jl", 39, :unresolved): dynamic _apply_iterate(typeof(iterate), typeof(tuple), Vector{Float64}) info UnionSplitApplyCallInfo in MethodInstance for Base._ntuple(::Main.CP_P2.var"#cp2##0#cp2##1"{Float64}, ::Int64)
+    review, reader 4 with the reach pruned by `below`: 1 of 161 records; record keys 0 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 158 code instances; 162 instances and 3 method-table signatures (0 holding a stand-in)
+
+== row CP3: a user's getproperty with a branch that leaves a call to dispatch, at a constant name
+  package run 1 (package's check): 3 entries, 5 code instances verified, 14 records reached
+    reader 4 (package): verifier 1, record 1; both 1, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 3 of 14 records; record keys 1 of 1; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 13 code instances; 11 instances and 0 method-table signatures (0 holding a stand-in)
+    reader 5: the hook's uses 0, replayed from 54 recorded calls 0; both 0, hook only 0, record only 0
+    reader 6's inputs: 0 branches in the module's frames at a stand-in, 0 with a recorded call as their condition; 0 type tests as builtin rows
+    size: 14 frames, 38 calls, 4 with types; compact 548 bytes against 2078 bytes of compressed code; a verdict's edges: 4 instances and 0 method-table signatures (0 holding a stand-in); statements whose result rests on a declaration 0, on a callee's code 12
+  reader 12, the record's own rule: 0 calls not settled on returning paths at 0 lines; the walk's lines among them 0; lines only the record names: 
+  reader 12: the walk's sites 0 (1 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+  reader 1: 5 session code instances; nortsite explained by a row in 5, nodyncall in 5 (review: cumulative bits cleared Dict(:dyn_own => 1, :dyn_callee_only => 3, :dyn_cleared => 4, :rt_cleared => 2))
+  session code: calls whose result rests on a declaration 0, on a callee's code 8
+  the program's check: fully typed true
+  program run 1 (program's check): 1 entries, 1 code instances verified, 15 records reached
+    reader 4 (program): verifier 0, record 0; both 0, verifier only 0, record only 0
+    review, reader 4 with the reach pruned by `below`: 1 of 15 records; record keys 0 of 0; keys both readers had that the pruned reach loses 0
+    review, a verdict's edges flattened over the reach: 11 code instances; 15 instances and 0 method-table signatures (0 holding a stand-in)
+
+# totals
+declaration/body         [2, 249]
+reader 1                 [51, 51, 51]
+reader 12                [4, 4, 4, 4]
+reader 12, own rule      [2, 1]
+reader 4, package        [1, 3, 1, 0, 2]
+reader 4, program        [0, 2, 0, 0, 2]
+reader 5                 [0, 0, 0, 0, 0]
+reader 6 inputs          [0, 0, 0]
+review: flat verdict edges [179, 180, 3, 0]
+review: pruned, package  [3, 3, 0]
+review: pruned, program  [2, 0, 0]
+session declaration/body [0, 163]
+size (package checks)    [182, 553, 13, 6940, 32133]
+verdict edges            [9, 0, 0]
+# records 12900, closed check runs 6
