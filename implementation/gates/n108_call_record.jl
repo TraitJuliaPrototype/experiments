@@ -6,7 +6,7 @@
 # call into which constants propagated is read at its constant's frame where that frame is settled below and the
 # instance is not, and marked to be inlined; a call left to dispatch keeps its callee, argument types and each argument's
 # reaching definition (an element of the container a loop iterates). And the mode value: one per interpreter, of four
-# kinds.
+# kinds. C-188's expected failure: a session's call into Base's constant frame, read at its instance.
 const CC = Base.Compiler
 
 # (1) the mode value
@@ -108,5 +108,19 @@ precompile(ft108, (Vector{Any},)); precompile(plain108, (Vector{Any},))
 code(f, T) = (mi = instance(f, T); ci = mi.cache; while ci.owner !== nothing; ci = ci.next; end; ci)
 @assert CC.call_record(code(ft108, (Vector{Any},))) !== nothing "a method in a fully typed mode: its code carries a record"
 @assert CC.call_record(code(plain108, (Vector{Any},))) === nothing "plain session code carries none"
+
+# (4) C-188's expected failure: in a session, Base's constant frame has no record (`ntuple` is in no fully typed mode), so a
+# fully typed caller's call `ntuple(f, 3)` is read at its instance, which splats a Vector (a call left to dispatch below),
+# and is not marked to be inlined, though the session's code inlines the settled frame. A fix (a frame read by its bits)
+# flips both: the row marked, nothing left to dispatch below it.
+eval(Base.pushmeta!(:(cp2_108(x::Float64) = sum(ntuple(i -> x * i, 3))), :fully_typed_warn))
+precompile(cp2_108, (Float64,))
+let r = CC.call_record(code(cp2_108, (Float64,)))
+    @assert r !== nothing
+    isnt(t) = (mi = t isa Core.CodeInstance ? CC.get_ci_mi(t) : t; mi isa Core.MethodInstance && mi.def isa Method && mi.def.name === :ntuple)
+    nt = [row for row in rows(r) if any(isnt, row.targets)]
+    @assert length(nt) == 1 "one row calls ntuple"
+    @assert nt[1].flags & CC.CRF_INLINE == 0 && nt[1].below & CC.CRB_DYNCALL != 0 "C-188: read at the instance (a fix flips this)"
+end
 
 println("n108_call_record: OK")

@@ -13,7 +13,8 @@ written and compared. The registry's E-598.
 | experiments | `fta3a` | `main` 55aaceb2 | `wt/fta3a-exp` (this directory; gate `n108_call_record`) |
 | writeup | `fta3a-writeup` | `main` 28240f6 | `wt/fta3a-writeup` |
 
-Julia's commits: 5d93a19eab (step (e)), 4d004a7616 and b0c39fb980 (step (a)); rows 326 and 327 of
+Julia's commits: 5d93a19eab (step (e)); 4d004a7616, b0c39fb980, 5bda08058a, 56f8af870e, 9eb2783636, e249541750 and
+61c6ba31b3 (step (a)); rows 326 and 327 of
 [Julia's changes](../../../writeup/design/julia-changes.md). TraitWorld's: 74ce776 (the probe's split of the boundary
 pass, E-596, cherry-picked from `fta3`), bf1bbe1, b577e5a, f5dd4f1 (readers 5 and 12 in shadow), a1892da (a comment's
 code name, after the runs of §2.6).
@@ -79,9 +80,16 @@ trees (`JT=julia-next` for a control on `next`).
   of one check or build (set when no round adds a member), and its readers (`closed_member_type`, `operation_split_type`)
   have no interpreter. The design (§5, after B11) lists it as a switch.
 - **E4. `return_type`'s answers read declarations in frames of a fully typed mode**, as before (the design's table says
-  none): behaviour unchanged, `RETURN_TYPE.declarations` is `:fully_typed`.
+  none): behaviour unchanged. `RETURN_TYPE.declarations` is `:fully_typed`, but no code reads the field (nor
+  `members_final`): `reads_declarations` and `closed_program` decide as before (the review's S2: wire them or remove the
+  fields before step (c)).
 - **E5. The build's mode has the method's policy** (as before: a build infers each method by its policy, and crosses
   policies, §2.4), where the design's table gives a program `plain`; a program's check stays plain.
+- **E6. Saturation is per check** (the one change of behaviour): the saturated sets (`CLOSED_SATURATED`) were a process
+  global that only a build emptied, so a set saturated in one check stayed saturated, its call dynamic, in every later
+  check of the session; now each check starts with its own tables, unless it is kept. No gate exercises saturation (it
+  needs 1,024 members or growth past 16 rounds), and no document relied on the old behaviour (compiler §7.6 and C-182
+  speak of a build's rounds). The other tables were emptied at each check's start or end, or are only a build's.
 
 **The checks** (julia `fta3a` 5d93a19eab, built from a tree that already held (a)'s first edits, which the build's
 first stage had read before they were made: the image holds no record; TraitWorld bf1bbe1; one run each):
@@ -124,8 +132,10 @@ first stage had read before they were made: the image holds no record; TraitWorl
   a callee without a record by its code's bits; a record met again while deciding counts as settled.
 - **Where it is written** (the mode's `record`): every frame of a check (`:every`); in a session the frames of a method
   in a fully typed mode (`:fully_typed`); none for `return_type`'s answers and a build under `--trim` (§3.4 names a check
-  and fully typed session code; nothing in a build reads it until reader 4's switch). Session records go into package
-  images with their code (the four trimmed programs load such images: §2.4).
+  and fully typed session code; nothing in a build reads it until reader 4's switch). Session records go into a
+  package's image with its code: the review's small package in a fully typed mode keeps its 7 records through its image
+  and loads them intact (E-606, P2). No package of the ports is in a fully typed mode, so their images hold none, and the
+  four trimmed programs say nothing about records in images.
 - **An on-demand record** (`call_record_on_demand`): the instance inferred again at a policy, with the record on, into
   no cache, and checked against the session's code for it (result type and effects equal, B10), `:same` or `:differs`.
 - **The shadow log** (`JULIA_RECORD_SHADOW=<file>`, off by default; the readers never throw into a check or inference):
@@ -171,7 +181,8 @@ the frame, the statement's index in its code as written and the callee; by file 
   line here).
 - **Constant frames** (§2.3): 275 calls read at their constant's frame and marked to be inlined in `ODECore`'s checks,
   70 in `TableCore`'s, 34 in the corpus', 7 in the CP rows', 626 in the gates'; 2,061 read at both in `ODECore`'s.
-  No line in I1's direction of the class rule 12 names (a marked call the optimizer did not inline).
+  Rule 12 (a marked call the optimizer does not inline) is not compared per call by the shadow log; the review's probe
+  measured it: 62 of 62 marked calls inlined, none leaving an `:invoke` of the callee at its statement (E-606, P7).
 
 **Reader 5, the boundary pass**, the uses the hook recorded against the pass replayed from the rows at an open value:
 the corpus 49 of 49; `TableCore` 25 of 25; `ODECore` 2,131 of 2,131; the gates 102 of 102 (none either way, with or
@@ -205,7 +216,7 @@ against; in the CP rows and the sessions 6 the same; in the gates 430, 6, 65):
 |---|---|---|---|
 | package checks (corpus, CP, `TableCore`, `ODECore`) | 54,553 | 52,678 | 1,114 a call left to the program's members (the check types it by a declaration and the bit counts it a call left to dispatch; the verifier does not); 303 a call left to dispatch on a path that only raises (inference's effects merge every call, the record's rule is by path); 180 a constant's frame; 44 a recursion cycle (B6); 42 a lookup's cases (B5); 192 other |
 | programs' checks (corpus, CP, sessions) | 4,415 | 4,415 | none |
-| session code in a fully typed mode | 159 | 152 | rows U1 and U9 (B5), a constant's frame |
+| session code in a fully typed mode | 159 | 152 | five in rows U1 and U9 (B5); two in CP2 (`ntuple(f, 3)`) and CP4 (`setproperty!` at a constant name): Base's constant frame has no record in a session, so the call is read at its instance (C-188) |
 | the gates (every mode) | — | — | 146 package (131 left to the program's members), 147 program (54 other, 29 the record names a call the code does not, 18 lookups, 24 constant frames, 16 paths that only raise, 6 cycles), 11 session |
 
 Reader 1 switches at step (c), after B5 and B6 (the design §4): these are its inputs (open issue 288).
@@ -220,8 +231,12 @@ row, 8 an argument type, 4 a target, no images):
 | `ODECore`, first check | 3,981 | 23,177 | 5,260 | 16,031 | 12,324 | 548,376 |
 | `ODECore`, 43 checks | 36,775 | 195,553 | 53,600 | 161,095 | 100,865 | 4,821,068 |
 
-The design's K3 (the record against the compressed typed code it summarizes) was measured by E-597 (26 %, 34 %); the
-typed code is not kept here, so not again. No timing was taken: no number here decides on time.
+These count the records reached from the entries, by a packing model; every code instance of a check carries a record.
+**The record as built is not the packed one** (targets as objects, A2; a vector per row; every constant frame's record
+held by its row): about 124 to 153 bytes a row, 4.7 to 6.8 times the compressed code it summarizes; a check allocates
++3 to 4 %, and a kept check retains +33 % (`TableCore`, +9.2 MiB) and +27 % (`ODECore`, +54.3 MiB) (the review's
+probes, E-606, P3 and P9). The design's K3 was measured on E-597's packed record (26 %, 34 %), not on the record as built,
+which exceeds its bound about tenfold: open issue 290. No timing was taken here.
 
 ### 2.3 Choices (mine)
 
@@ -232,7 +247,8 @@ typed code is not kept here, so not again. No timing was taken: no number here d
   else the match (a lookup whose result became `Any` before inference reached the match: the build compiles it all the
   same; read at the instance the build compiled, where the record is read), and a constant's frame's record where the call
   is read there. Every one but the last names one of the code's edges (I4); the frame is the instance's edge read at its
-  constant.
+  constant. A departure from the main session's decision on the design review's B9 (targets as a range): the record as
+  built costs 4.7 to 6.8 times the code it summarizes (E-606; open issue 290).
 - **A3. An edge made for a result inference did not cache** (`codeinst_as_edge`: no code, no record, no bits) names its
   instance: "settled below" and `below` read the instance's cached code. Before this, 74 of the verifier's `ODECore`
   faults were past such edges (§2.5).
@@ -276,6 +292,11 @@ typed code is not kept here, so not again. No timing was taken: no number here d
   program's members, which the verifier takes as resolved; inference's `nodyncall` is merged from every call's effects,
   on paths that only raise too, where the design's rule is by path; constant frames, cycles (B6), ambiguous lookups (B5).
   Step (c) needs a rule for each before reader 1 moves.
+- **A constant's frame without a record is never read at the frame** (C-188): in a session, Base's constant frames have no
+  record, so a fully typed caller's call into `ntuple(f, 3)` or `setproperty!` at a constant name is read at its
+  instance (CP2, CP4: two of fully typed session code's seven unlike instances). The proposal (the review's S4): read such
+  a frame by its effect bits. Gate `n108_call_record` carries it as an expected failure.
+- **"Settled below" depends on the order of the questions** and is kept in images (the review's S3): before (b) or (c).
 - **Reader 12** names more sites than the record's query where the walk reads an instance the code does not run (a
   constant's frame inlined, `!==`), and fewer where the record follows calls the walk misses (T-202): step (b)'s question.
 - **Open issue 286 stands:** `ODECore`'s 4,751 faults the record names alone past rows it leaves to dispatch.
@@ -302,3 +323,16 @@ last two steps cancelled; they were run again after the restart (`f2b`).
 
 Julia's static check of GC roots: not run, no file in `src/` changed. The stage stops here, before the merge, for the
 Opus review; the main session merges.
+
+### 2.7 After the Opus review of the build (`writeup/reviews/2026-12-19-fta3a.md`: merge after changes)
+
+The review's findings F1 to F6, L1, L2 and L4 corrected in the write-up (this README, open issues 287 to 290, E-598's
+row, the evidence row, compiler §2.7's and §3.4's status lines, C-188, the decision row, open issues §3); S1 to S4 and the
+record's form entered in the design's order of the steps (§4) as preconditions of (b) and (c), S1 as a follow-up. No code
+change; gate `n108_call_record` gains C-188's expected failure (run on 61c6ba31b3: `logs/gate-n108-r1.log`).
+
+**Old probes that read globals step (e) removed** (L4; history, not fixed: they fail on a build with step (e)):
+- `experiments/implementation/e566/callers.jl` (`CLOSED_REPORT`);
+- `experiments/implementation/w139/dbg_used.jl` (`CLOSED_USED_TYPES`);
+- `experiments/implementation/w190/odecb/session_trace.jl`, `g10_probe.jl` (`CLOSED_CANDIDATE_COUNTS`, `CLOSED_NO_MEMBER`);
+- `experiments/implementation/w158/*/patch_*.jl` and `w158/probes/rounds.jl`, `flowdebug.jl` (the `CLOSED_*` tables).
