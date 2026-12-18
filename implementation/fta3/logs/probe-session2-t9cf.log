@@ -1,0 +1,25 @@
+# E-596 probe session2 (variant: calls of a function that forces constant propagation read at the constant's frame): julia c110601b7d*, TraitWorld 458a20f, node csp14c01, load 22.46 21.68 21.44 21/5655 1027529, threads 1
+
+== a program a closed build resolves by a set by use (reader 4)
+  reader 12, the record's own rule: 1 calls not settled on returning paths at 1 lines; the walk's lines among them 0; lines only the record names: string:11 dynamic
+  reader 12: the walk's sites 0 (36 signatures read), the record's 0; both 0 (root cause's class agrees at 0), walk only 0, record only 0
+  reader 1: 6 session code instances; nortsite explained by a row in 6, nodyncall in 6
+  session code: calls whose result rests on a declaration 0, on a callee's code 10
+  the program's check: fully typed true
+WARNING: Detected access to binding `RT12b.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  program run 1 (program's check): 1 entries, 3 code instances verified, 60 records reached
+    reader 4 (program): verifier 0, record 1; both 0, verifier only 0, record only 1
+      record only   ("string", 11, :unresolved): dynamic g(Any) info MethodMatchInfo in MethodInstance for Main.RT12b.main(::Vector{String})
+
+# totals
+reader 1                 [6, 6, 6]
+reader 12                [0, 0, 0, 0]
+reader 12, own rule      [1, 0]
+reader 4, program        [0, 1, 0, 0, 1]
+session declaration/body [0, 10]
+# records 7037, closed check runs 1

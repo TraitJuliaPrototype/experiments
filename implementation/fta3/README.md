@@ -25,24 +25,55 @@ answer? Counts, no timings.
     the frames it inferred;
   - reader 1 (the facts inference): each session code instance's `nortsite` and `nodyncall` against the rows that explain
     them;
-  - reader 10 (the box check): open issue 251's ten cases (`../w158/g-probes/artifacts.jl`), faults by kind and line;
+  - reader 10 (the box check): open issue 251's sixteen methods in ten cases (`../w158/g-probes/artifacts.jl`), faults by kind and line;
   - the size: the compact record (12 bytes a call, types only where a query names them) against the compressed typed code
     as written; the edges a verdict would carry; the calls whose result rests on a declaration or on a callee's code.
-- **The rows:** A1, E, X6, Y4, Z3, Z5, N9, N12, P1 of the must-refuse corpus (`../must-refuse/rows/`), each package
-  checked in `@warn_not_fully_typed` (the same check; the package defines, so its program is checked too); and
-  `TableCore`'s package check.
+- **The cases:** `rows`: A1, E, X6, Y4, Z3, Z5, N9, N12, P1 of the must-refuse corpus (`../must-refuse/rows/`), the
+  registered ones, and N2, X4, Z2 (added after the first run, whose rows met the boundary pass once), each package checked
+  in `@warn_not_fully_typed` (the same check; the package defines, so its program is checked too); `box`: open issue 251's
+  cases; `tablecore`: `TableCore`'s package check; `session` and `session2`: two programs with calls a session leaves to
+  run time (the registered rows' programs have none), for readers 12, 1 and 4 (added after the first run).
+- **A variant** (`FTA3_CONSTFRAME=1`): a call of a function that forces constant propagation (`getproperty`,
+  `setproperty!`) read at its constant's frame, as the design's §2.1 proposes.
 
 ## How to run
 
 On a compute node, from the workspace root:
 
 ```
-tools-local/onnode.sh -c 4 -t 0:45:00 -- bash <experiments tree>/implementation/fta3/run.sh <tag> [rows|box|tablecore]
+tools-local/onnode.sh -c 4 -t 0:45:00 -- bash <experiments tree>/implementation/fta3/run.sh <tag> [rows|box|tablecore|session|session2 …]
+FTA3_CONSTFRAME=1 tools-local/onnode.sh … run.sh <tag> rows tablecore     # the variant
 ```
 
-`env/` names TraitWorld `wt/fta3-tw` and TraitTables; the depot is `wt/fta3-depot` (seeded from the workspace's). Each
-case writes `logs/probe-<case>-<tag>.log`: per row and reader the counts and every disagreement, then the totals.
+`env/` names TraitWorld `wt/fta3-tw` and TraitTables; the depot `wt/fta3-depot` comes first, the workspace's after it (the
+library is compiled there once). Each case writes `logs/probe-<case>-<tag>.log`: per row and reader the counts and every
+disagreement, then the totals. Each case starts afresh: a preempted job is run again with the same tag.
 
 ## Results
 
-*To be completed.*
+### 2026-12-18
+
+julia `fta3` c110601b7d (off `next` fbf12a7546), TraitWorld `fta3` 458a20f (off `unified` 05cd994), TraitTables
+e1ec1f4; one thread; nodes csp14c01, csp14c02 (QoS standby, 4 cores, loads 9 to 25 of 128); one run each (counts).
+Logs: `logs/probe-<case>-t10.log` (the final rules), `logs/probe-<case>-t9cf.log` (the variant),
+`logs/probe-rows-t3.log` (the first run, before the record stated the optimizer's rules on a call as written).
+
+| Reader | Cases | Count | Disagreements |
+|---|---|---|---|
+| 4, the verifier in a package's check | 12 rows (21 checks); `TableCore` (7 checks) | rows: verifier 8, record 9, both 8; `TableCore`: verifier 3, record 10, both 3 | none where the record settles a call the verifier refuses; 8 the other way, all `setproperty!`/`setindex!` instances at a field name that is no constant. **Variant: rows 8 of 8, `TableCore` 3 of 3** |
+| 4, the verifier in a program's check | 9 rows' programs; `RT12`; `RT12b` | 10 of 10; 4 of 4; verifier 0, record 1 | `RT12b`: a set by use (the build branches over the types counted at a `Vector{Any}`'s elements) |
+| 5, the boundary pass | Y4, N2, X4, Z2; `TableCore` | 29 uses; replayed from the record 29; both 29 | none |
+| 12, the session walk | `RT12` (48 signatures read); `RT12b` | sites 4 of 4; the first root cause's class 4 of 4 | `RT12b`: the record names a call the walk misses (a match that does not cover the call; the code's `nodyncall` is cleared): traits T-202 |
+| 1, the facts inference's bits | the programs' session code | 47 code instances; `nortsite` and `nodyncall` explained by a row in 47 and 47 | none |
+| 10, the box check | 251's 16 cases | 14 of 16 | `p3_inlined`, `p4_inlined`: the optimized reading's fault is in the inlined callee; 251's reading (b) on the record: 6 of 16 with a fault, each inlined and not-inlined twin alike |
+| 6, the walk's inputs | rows; `TableCore` | branches in the module's frames at a stand-in 7 and 42, each with a recorded call as its condition; type tests as builtin rows 7 and 29 | not compared |
+
+- **Size:** `TableCore`'s check, 2,326 frames, 9,666 calls, 1,145 with types; the compact record 142,628 bytes against
+  503,658 bytes of compressed typed code (28 %); the rows 4,272 against 16,470 (26 %).
+- **A verdict's edges** (`TableCore`'s first check, 21 entries): 289 instances, 6 method-table signatures, 61 holding a
+  stand-in.
+- **Calls resting on a declaration, or on a callee's code:** `TableCore`'s check 105 and 5,136; the rows' checks 3 and 68;
+  the session code 0 and 66.
+- **The first run** (`t3`): one call the record settled and the verifier refused, row Y4's program (`["a", args...]`, a
+  splat of a `Vector{String}`), before the record stated a splat's rule; and a probe bug (no targets through a union split
+  of a splat).

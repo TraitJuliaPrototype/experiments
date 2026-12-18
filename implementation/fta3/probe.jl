@@ -87,9 +87,39 @@ end
 
 const LATEST = (Core._call_latest, Core.invoke_in_world)
 # what settled a statement's call (the design's column `kind`), from its info, callee and the frame's policy
+# a splat the optimizer rewrites into a direct call (`inline_apply!`): every splatted argument of known length (a tuple
+# type without a vararg, a constant tuple, or an iteration inference completed)
+function splat_known(c, info)
+    for i in 4:length(c.argtypes)
+        a = c.argtypes[i]
+        a isa Core.Const && (a.val isa Tuple || a.val isa Core.SimpleVector) && continue
+        t = CC.widenconst(a)
+        (t isa DataType && t.name === Tuple.name && !Base.isvatuple(t)) && continue
+        if info isa CC.ApplyCallInfo && i - 3 <= length(info.arginfo)
+            ai = info.arginfo[i-3]
+            (ai !== nothing && ai.complete) && continue
+        end
+        return false
+    end
+    return true
+end
+# the forms the optimizer makes builtins of (`late_inline_special_case!`): `!==`, `>:`, `TypeVar`, `UnionAll`
+special_builtin(@nospecialize(f), n::Int) =
+    (n == 3 && (f === Core.:(!==) || f === Core.:(>:))) || f === TypeVar || f === UnionAll
 function stmt_kind(rec, s)
     info = s.info
     f = isempty(s.calls) ? nothing : s.calls[1].f
+    c1 = isempty(s.calls) ? nothing : s.calls[1]
+    if c1 !== nothing && c1.kind === :known
+        special_builtin(f, length(c1.argtypes)) && return :builtin
+        f === Core._apply_iterate && (info isa CC.ApplyCallInfo || info isa CC.UnionSplitApplyCallInfo) &&
+            !splat_known(c1, info) && return :dynamic
+    end
+    # a call inference evaluated to a small constant, with effects that let the optimizer fold it
+    if s.rt isa Core.Const && CC.is_effect_free(s.effects) && CC.is_nothrow(s.effects) &&
+       (isbits(s.rt.val) || s.rt.val isa Symbol || s.rt.val isa Type)
+        return :folded
+    end
     if info isa CC.DeclaredResultInfo
         return info.open ? :open : info.declared ? :declared : :operation
     elseif info isa CC.SplitCallInfo
@@ -135,11 +165,28 @@ end
 function stmt_targets(s)
     out = Any[]
     info = s.info
+    if info isa CC.UnionSplitApplyCallInfo
+        for x in info.infos
+            append!(out, stmt_targets((; info = x.call)))
+        end
+        return out
+    end
     info isa CC.ApplyCallInfo && (info = info.call)
     info isa CC.SplitCallInfo && (info = info.info)
     if info isa CC.ConstCallInfo
         # a call evaluated at inference (its result a constant) is its constant
         all(r -> r isa CC.ConcreteResult, info.results) && return out
+        # the variant rule (`FTA3_CONSTFRAME=1`): a call of a function that forces constant propagation (Base's field
+        # accessors by name, `getproperty`, `setproperty!`) is read at its constant's frame
+        if CONSTFRAME && info.call isa CC.MethodMatchInfo
+            ms = info.call.results.matches
+            if length(ms) == length(info.results) && all(i -> info.results[i] isa CC.ConstPropResult && forces_constprop(ms[i].method), 1:length(ms))
+                for r in info.results
+                    push!(out, (r::CC.ConstPropResult).result)
+                end
+                return out
+            end
+        end
         info = info.call
     end
     if info isa CC.MethodMatchInfo
@@ -158,6 +205,14 @@ function stmt_targets(s)
     return out
 end
 
+const CONSTFRAME = get(ENV, "FTA3_CONSTFRAME", "0") == "1"
+function forces_constprop(m::Method)
+    u = Base.unwrap_unionall(m.sig)
+    (u isa DataType && !isempty(u.parameters)) || return false
+    F = u.parameters[1]
+    F isa DataType || return false
+    return F.name.constprop_heuristic == Core.FORCE_CONST_PROP
+end
 # records by owner and instance (not constants' frames): the last one wins
 function index_records(recs)
     idx = IdDict{Any,IdDict{Any,Any}}()
@@ -169,6 +224,7 @@ function index_records(recs)
     return idx
 end
 function target_record(t, owner, idx)
+    t isa CC.InferenceResult && return get(tbl().by_result, t, nothing)
     if t isa Core.CodeInstance
         r = get(tbl().by_ci, t, nothing)
         r === nothing || return r
@@ -290,18 +346,30 @@ end
 # ---------------------------------------------------------------------------------------------------------------------
 # Readers 12 and 1: the session walk's sites and root causes; the facts inference's bits
 
-function origin_class(r, @nospecialize(x), depth::Int = 0)
+# an assignment's value: the statement itself where it holds the call (`x = f(y)` is one statement in lowered code)
+_rhs(st, i::Int) = (v = st.args[2]; v isa Expr ? Core.SSAValue(i) : v)
+# the origin of an argument in the code as written; `at`: the statement that reads it (a variable's reaching definition:
+# the last assignment before it in its block, where there is one; else every assignment)
+function origin_class(r, @nospecialize(x), depth::Int = 0; at::Int = 0)
     depth > 6 && return :value
     m = meth(r)
     src = r.src
     if x isa Core.SlotNumber
         nargs = m === nothing ? 0 : Int(m.nargs)
+        if at > 0
+            cfg = CC.compute_basic_blocks(src.code)
+            b = CC.block_for_inst(cfg, at)
+            for i in (at - 1):-1:first(cfg.blocks[b].stmts)
+                st = src.code[i]
+                (Meta.isexpr(st, :(=)) && st.args[1] == x) && return origin_class(r, _rhs(st, i), depth + 1; at = i)
+            end
+        end
         assigns = Int[i for (i, st) in enumerate(src.code) if Meta.isexpr(st, :(=)) && st.args[1] == x]
         (x.id <= nargs && isempty(assigns)) && return :argument
         isempty(assigns) && return :value
         ts = unique!(Any[CC.widenconst(src.ssavaluetypes[i]) for i in assigns])
         length(ts) > 1 && return :phi
-        return origin_class(r, src.code[assigns[1]].args[2], depth + 1)
+        return origin_class(r, _rhs(src.code[assigns[1]], assigns[1]), depth + 1; at = assigns[1])
     elseif x isa Core.Argument
         return :argument
     elseif x isa GlobalRef
@@ -326,7 +394,7 @@ function origin_class(r, @nospecialize(x), depth::Int = 0)
         elseif Meta.isexpr(st, :new)
             return :new
         elseif st isa Core.SlotNumber || st isa Core.SSAValue || st isa GlobalRef
-            return origin_class(r, st, depth + 1)
+            return origin_class(r, st, depth + 1; at = x.id)
         end
         return :value
     end
@@ -361,12 +429,12 @@ function record_sites(recs)
             # the first abstract argument's origin (`_site`'s first cause)
             cls = :none
             if kind === :callee
-                cls = origin_class(r, st.args[1])
+                cls = origin_class(r, st.args[1]; at = pc)
             elseif kind === :dispatch
                 for k in 2:length(st.args)
                     k <= length(c.argtypes) || break
                     TW.ft_abstract(CC.widenconst(c.argtypes[k])) || continue
-                    cls = origin_class(r, st.args[k]); break
+                    cls = origin_class(r, st.args[k]; at = pc); break
                 end
             end
             f_, l = rec_loc(r, pc)
@@ -448,29 +516,28 @@ function record_size(recs; package::Bool = false, interp = nothing)
     return (; records = nrec, rows, typed, bytes, code, decl, body)
 end
 
-# the edges a verdict would carry: the distinct signatures and instances outside the check's own code
+# the edges a verdict would carry: the check's own frames are dropped at its end, so a verdict rests on every dispatch
+# target and every method table signature its frames' edges name, each signature that holds a stand-in generalized
 function verdict_edges(owner, codeinfos)
-    own = IdSet{Any}()
-    for x in codeinfos
-        x isa Core.CodeInstance && push!(own, CC.get_ci_mi(x))
-    end
     sigs = Set{Any}(); mis = IdSet{Any}(); standin = 0
     for x in codeinfos
         x isa Core.CodeInstance || continue
         es = isdefined(x, :edges) ? x.edges : Core.svec()
         for e in es
             if e isa Core.CodeInstance
-                mi = CC.get_ci_mi(e)
-                (e.owner === owner || mi in own) || push!(mis, mi)
+                push!(mis, CC.get_ci_mi(e))
             elseif e isa Core.MethodInstance
-                e in own || push!(mis, e)
+                push!(mis, e)
             elseif e isa Type
-                if !(e in sigs)
-                    push!(sigs, e)
-                    CC.has_standin(e) && (standin += 1)
-                end
+                push!(sigs, e)
             end
         end
+    end
+    for mi in mis
+        CC.has_standin(mi.specTypes) && (standin += 1)
+    end
+    for t in sigs
+        CC.has_standin(t) && (standin += 1)
     end
     return (; sigs = length(sigs), standin_sigs = standin, instances = length(mis))
 end
@@ -508,15 +575,38 @@ function analyse_runs(label, r0, r1, t0, t1)
             tot!("reader 5", length(a), length(b), length(both), length(setdiff(a, b)), length(setdiff(b, a)))
         end
         if pkg
+            # reader 6's inputs in the module's own frames at a stand-in: its branches, and how many of their conditions are
+            # a recorded call (a test as a builtin row: `isa`, `===`, `<:`, `typeof`, or a function's result)
+            nb = 0; nbc = 0; ntest = 0
+            root = (owner::CC.ClosedCheck).root
+            for x in recs
+                m = meth(x)
+                (m !== nothing && root isa Module && TW._within_module(m.module, root) && CC.has_standin(x.mi.specTypes)) || continue
+                for (i, st) in enumerate(x.src.code)
+                    if st isa Core.GotoIfNot
+                        nb += 1
+                        c = st.cond
+                        (c isa Core.SSAValue && x.stmts[c.id] !== nothing) && (nbc += 1)
+                    end
+                end
+                for (pc, st) in stmts(x)
+                    f = st.calls[1].f
+                    (f === isa || f === Core.:(===) || f === (<:) || f === typeof) && (ntest += 1)
+                end
+            end
+            say("    reader 6's inputs: ", nb, " branches in the module's frames at a stand-in, ", nbc,
+                " with a recorded call as their condition; ", ntest, " type tests as builtin rows")
+            tot!("reader 6 inputs", nb, nbc, ntest)
             interp = CC.NativeInterpreter(world; closed = owner)
             sz = record_size(recs; package = true, interp)
             ve = verdict_edges(owner, codeinfos)
             say("    size: ", sz.records, " frames, ", sz.rows, " calls, ", sz.typed, " with types; compact ", sz.bytes,
-                " bytes against ", sz.code, " bytes of compressed code; a verdict's edges: ", ve.sigs, " signatures (",
-                ve.standin_sigs, " with a stand-in), ", ve.instances, " instances; statements whose result rests on a declaration ",
+                " bytes against ", sz.code, " bytes of compressed code; a verdict's edges: ", ve.instances, " instances and ", ve.sigs,
+                " method-table signatures (", ve.standin_sigs, " holding a stand-in); statements whose result rests on a declaration ",
                 sz.decl, ", on a callee's code ", sz.body)
             tot!("size (package checks)", sz.records, sz.rows, sz.typed, sz.bytes, sz.code)
             tot!("declaration/body", sz.decl, sz.body)
+            tot!("verdict edges", ve.instances, ve.sigs, ve.standin_sigs)
         end
     end
 end
@@ -544,6 +634,10 @@ function run_row(id)
     end
     analyse_runs("package", r0, length(T.runs), t0, length(taps))
     haskey(r, :program) || return
+    run_program(r)
+end
+function run_program(r)
+    T = tbl(); taps = TW._BOUNDARY_TAP[]::Vector{Any}
     Test.collect_test_logs(() -> include_string(Main, r.program))
     pname = Symbol(match(r"module\s+(\w+)", r.program).captures[1])
     P = Base.invokelatest(getglobal, Main, pname)
@@ -556,8 +650,28 @@ function run_row(id)
     world = Base.get_world_counter()
     w0 = length(T.records)
     w = Base.invokelatest(TW._walk, sig, world)
-    wrecs = Any[x for x in T.records[w0+1:end] if x.owner === nothing && x.facts && !x.constprop]
+    wsigs = Set{Any}(w.seen)
+    wrecs = Any[x for x in T.records[w0+1:end] if x.owner === nothing && x.facts && !x.constprop && x.mi.specTypes in wsigs &&
+                meth(x) !== nothing && meth(x).module !== TraitWorld]
     ws = walk_sites(w); rs = record_sites(wrecs)
+    # the record's own rule (a call not settled on a returning path: a run-time site, a call left to dispatch, "no method"),
+    # beside the walk's rule read from the record's columns (`_site_kind`, above)
+    own = Dict{Tuple{String,Int},Symbol}()
+    for x in wrecs
+        mask = returning_mask(x.src)
+        for (pc, st) in stmts(x)
+            mask[pc] || continue
+            k = stmt_kind(x, st)
+            k in UNSETTLED || continue
+            st.rt === Union{} && continue
+            own[rec_loc(x, pc)] = k
+        end
+    end
+    wl = Set((k[1], k[2]) for k in keys(ws))
+    say("  reader 12, the record's own rule: ", length(own), " calls not settled on returning paths at ", length(unique(keys(own))),
+        " lines; the walk's lines among them ", length(intersect(wl, keys(own))), "; lines only the record names: ",
+        join((string(k[1], ":", k[2], " ", own[k]) for k in setdiff(keys(own), wl)), ", "))
+    tot!("reader 12, own rule", length(own), length(intersect(wl, keys(own))))
     both = intersect(keys(ws), keys(rs))
     agree = count(k -> ws[k] === rs[k], both)
     say("  reader 12: the walk's sites ", length(ws), " (", length(w.seen), " signatures read), the record's ", length(rs),
@@ -665,7 +779,9 @@ function ondemand_record(t, facts::Bool, world::UInt)
 end
 # the record's box faults of one frame: "no method" at a value at the box, or a call that only raises with such a
 # "no method" below it along the row's target, or a call left to run time with no method at the types known
-function record_box_faults(r, idx, world, seen = IdSet{Any}())
+# `follow`: open issue 251's proposed reading (b): a call that passes a value at the box is followed into its callee's
+# record, whether or not it only raises; a "no method" at a value at the box there is the caller's fault at its line
+function record_box_faults(r, idx, world, seen = IdSet{Any}(); follow::Bool = false)
     out = Tuple{Symbol,Int}[]
     push!(seen, r)
     for (pc, s) in stmts(r)
@@ -685,10 +801,20 @@ function record_box_faults(r, idx, world, seen = IdSet{Any}())
                 tr = target_record(t, r.owner, idx)
                 tr === nothing && r.owner === nothing && (tr = ondemand_record(t, r.facts, world))
                 (tr === nothing || tr in seen) && continue
-                any(x -> x[1] === :nomethod, record_box_faults(tr, idx, world, seen)) && (below = true)
+                any(x -> x[1] === :nomethod, record_box_faults(tr, idx, world, seen; follow)) && (below = true)
             end
             push!(out, (below ? :nomethod : :throws, line))
             continue
+        end
+        if follow
+            below = false
+            for t in stmt_targets(s)
+                tr = target_record(t, r.owner, idx)
+                tr === nothing && r.owner === nothing && (tr = ondemand_record(t, r.facts, world))
+                (tr === nothing || tr in seen) && continue
+                any(x -> x[1] === :nomethod, record_box_faults(tr, idx, world, seen; follow)) && (below = true)
+            end
+            below && (push!(out, (:nomethod, line)); continue)
         end
         if s.info isa CC.NoCallInfo
             ms = try Base._methods_by_ftype(Tuple{Any[CC.widenconst(a) for a in c.argtypes]...}, -1, world) catch; nothing end
@@ -704,7 +830,7 @@ function run_box()
     include_string(Main, BOX_CASES)
     A = Base.invokelatest(getglobal, Main, :A251)
     world = Base.get_world_counter()
-    for n in sort!([n for n in names(A; all = true) if startswith(string(n), "p") && occursin('_', string(n))]; by = string)
+    for n in sort!([n for n in Base.invokelatest(names, A; all = true) if startswith(string(n), "p") && occursin('_', string(n))]; by = string)
         f = Base.invokelatest(getglobal, A, n)
         f isa Function || continue
         m = only(methods(f))
@@ -718,20 +844,77 @@ function run_box()
         end
         opt = fs === nothing ? Tuple{Symbol,Int}[] : sort!([(u.kind, Int(u.line)) for u in fs])
         rec = r === nothing ? nothing : sort!(record_box_faults(r, idx, Base.get_world_counter()))
+        recb = r === nothing ? nothing : sort!(unique!(record_box_faults(r, idx, Base.get_world_counter(); follow = true)))
         same = rec !== nothing && opt == rec
-        say("  ", rpad(string(n), 18), " optimized: ", isempty(opt) ? "none" : join(("$k@$l" for (k, l) in opt), " "),
-            "; record: ", rec === nothing ? "no record" : isempty(rec) ? "none" : join(("$k@$l" for (k, l) in rec), " "),
-            same ? "" : "   <- differs")
-        tot!("reader 10", 1, same)
+        fmt(v) = v === nothing ? "no record" : isempty(v) ? "none" : join(("$k@$l" for (k, l) in v), " ")
+        say("  ", rpad(string(n), 18), " optimized: ", fmt(opt), "; record: ", fmt(rec), same ? "" : "   <- differs",
+            "; record, callees followed (251's (b)): ", fmt(recb))
+        tot!("reader 10", 1, same, recb !== nothing && !isempty(recb))
     end
     say("  records inferred on demand (an instance cached before the record was on): ", ONDEMAND[])
+end
+
+# a program with run-time sites in a session (readers 12 and 1): the registered rows' programs have none
+const SESSION_PROGRAM = raw"""
+module RT12
+using TraitWorld
+@trait_module
+export g
+struct Holder; data::AbstractVector; end
+g(x::Int) = x + 1
+g(x::Float64) = x + 2.0
+hidden(x::Int) = x + 1                 # owner-only (not exported): a fact at any signature, two methods
+hidden(x::Float64) = x + 2.0
+@noinline mk(b::Bool) = Holder(b ? [1, 2] : [1.0, 2.0])
+const TABLE = Any[1, 2.0]
+function main(args::Vector{String})
+    v = Any[1, 2.0]
+    s = 0.0
+    for x in v
+        s += g(x)
+        s += abs(x)
+    end
+    h = mk(isempty(args))
+    s += sum(h.data)
+    s += hidden(TABLE[1])
+    return s
+end
+end
+"""
+# a program a closed build resolves by a set by use (an owner-only function at a value read from a `Vector{Any}`), which a
+# session leaves to dispatch: the closed build branches over the types counted at the place (compiler §7.6)
+const SESSION_PROGRAM_2 = raw"""
+module RT12b
+using TraitWorld
+@trait_module
+g(x::Int) = x + 1
+g(x::Float64) = x + 2.0
+function main(args::Vector{String})
+    v = Any[1, 2.0, "x"]
+    s = 0.0
+    for x in v
+        x isa String && continue
+        s += g(x)
+    end
+    return s
+end
+end
+"""
+function run_session2()
+    say("\n== a program a closed build resolves by a set by use (reader 4)")
+    run_program((; id = "RT12b", way = "a set by use", package = "", program = SESSION_PROGRAM_2))
+end
+function run_session()
+    say("\n== a program with run-time sites in a session (readers 12, 1 and 4)")
+    r = (; id = "RT12", way = "a program with run-time sites", package = "", program = SESSION_PROGRAM)
+    run_program(r)
 end
 
 function run_tablecore()
     say("\n== TableCore's package check (the two cores' smaller one)")
     T = tbl(); taps = TW._BOUNDARY_TAP[]::Vector{Any}
     @eval Main using TraitTables
-    M = Base.invokelatest(getglobal, Main, :TraitTables).TableCore
+    M = Base.invokelatest(getglobal, Base.invokelatest(getglobal, Main, :TraitTables), :TableCore)
     r0, t0 = length(T.runs), length(taps)
     rep = Base.invokelatest(TW.check_fully_typed, M; own = true)
     say("  check_fully_typed(TableCore): fully typed ", Base.invokelatest(isfullytyped, rep))
@@ -740,9 +923,10 @@ end
 
 # ---------------------------------------------------------------------------------------------------------------------
 
-const ROWS = ["A1", "E", "X6", "Y4", "Z3", "Z5", "N9", "N12", "P1"]
+# the registered rows; then N2, X4, Z2 (rules 16, 13 and 14 of the boundary pass), added after the first run met one use
+const ROWS = ["A1", "E", "X6", "Y4", "Z3", "Z5", "N9", "N12", "P1", "N2", "X4", "Z2"]
 what = isempty(ARGS) ? "rows" : ARGS[1]
-say("# E-596 probe ", what, ": julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
+say("# E-596 probe ", what, CONSTFRAME ? " (variant: calls of a function that forces constant propagation read at the constant's frame)" : "", ": julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
     readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", node ", gethostname(), ", load ",
     strip(read("/proc/loadavg", String)), ", threads ", Threads.nthreads())
 record_on!()
@@ -758,6 +942,10 @@ elseif what == "box"
     run_box()
 elseif what == "tablecore"
     run_tablecore()
+elseif what == "session"
+    run_session()
+elseif what == "session2"
+    run_session2()
 end
 say("\n# totals")
 for k in sort!(collect(keys(TOTALS))); say(rpad(k, 24), " ", TOTALS[k]); end

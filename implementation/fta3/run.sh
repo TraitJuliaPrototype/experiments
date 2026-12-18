@@ -5,6 +5,7 @@
 H=$(cd "$(dirname "$0")" && pwd); W=/p/projects/coen/julia-trait-bound
 source "$W/env.sh" > /dev/null 2>&1; ulimit -c 0; export JULIA_PKG_OFFLINE=true
 tag=$1; shift
+[ -n "${FTA3_CONSTFRAME:-}" ] && export FTA3_CONSTFRAME
 cases=${@:-rows box tablecore}
 J=${J_FTA3:-$W/wt/fta3-julia/julia}
 export JULIA_DEPOT_PATH=$W/wt/fta3-depot:$W/.julia-depot:
