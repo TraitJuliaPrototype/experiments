@@ -35,6 +35,8 @@ record alone (a site the record names, the walk not):
   R3  I4     in the instances the code's own edges name (compiled at a `@nospecialize` signature or at a value known by
              its trait, the ODE front end), below calls the walk does not follow or reads at another instance (W4's
              forwarder call); the record follows the code's edges
+note: R4 and W6 match on names (the kernels, `_problem_of`, ODECore's frames): a new member of either pattern lands there
+  unflagged, so each of their lines is checked by hand (the review of open issue 294's fix).
 cause differs (a site both name, the root causes differ):
   C1  §2.1   a joined variable's types, listed in another order
   C2  §2.1   a value from `iterate`, followed to its container (the walk: a field of the iteration's tuple)

@@ -99,7 +99,7 @@ compileability of a match in a session (the review of the rule, F1).
   cover clears it where the predicate fails (so a match at an abstract signature in a session clears it, as on `next`);
   a call that only raises clears nothing. **At a covering lookup inference clears nothing, as before** (mine): where the
   call stays dynamic the optimizer's half clears the bit (the review's p2 RV), and clearing it in inference would clear
-  it for a covering call the session inlines (`getproperty(x, f)` at a value typed `Any`), so the bits would be wider than
+  it for a covering call the session inlines at an abstract signature (the review's S2ci; `getproperty(x, f)` at `Any` is no example: it has more methods than inference splits, p1b S11), so the bits would be wider than
   the code. Rule 4's fix is the record's.
 - **The optimizer's half** (`facts.jl`, `note_dynamic_calls!`): no change of code. `Core.throw_methoderror` is a builtin
   not in its list, typed `Union{}`, in a block that ends unreachable; a dynamic call the inliner leaves still clears it.
