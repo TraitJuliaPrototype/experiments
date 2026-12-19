@@ -1,0 +1,50 @@
+# q1_session.jl next 2026-12-19T11:45:36+01:00 csp14c01 load 18.97 19.51 20.29 | julia julia-next 9f91f7c2b1 TraitWorld 929d206 args 
+# q1: julia 9f91f7c2b1*
+(a) further argument abstract, two returns
+  code of opa(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Float64
+    28: (isa)(%17, MC1) :: Bool
+    30: Core.typeassert(1, Float64) :: Float64
+    41: Core.typeassert(%40, Float64) :: Float64
+    44: φ (%27 => %26, %32 => %31, %39 => %38, %43 => %42) :: Float64
+    45: return %44 :: Any
+  opa: within (2.0 :: Float64)
+  opa: within (2.0 :: Float64)
+  code of opa2(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Float64
+    28: (isa)(%17, MC1) :: Bool
+    30: Core.typeassert(1, Float64) :: Float64
+    41: Core.typeassert(%40, Float64) :: Float64
+    44: φ (%27 => %26, %32 => %31, %39 => %38, %43 => %42) :: Float64
+    46: return %45 :: Any
+  opa2: within (2.5 :: Float64)
+(b) where variable, two returns
+  code of opb(Vector{OW1}, Int64) (Union{Float64, Int64}):
+    19: (isa)(%17, OWB1) :: Bool
+    21: Base.slt_int(0, _3) :: Bool
+    25: φ (%23 => "s", %24 => 1.0) :: Union{Float64, Int64}
+    33: Core.typeassert(%32, Union{Float64, Int64}) :: Union{Float64, Int64}
+    37: Core.typeassert(%36, Union{Float64, Int64}) :: Union{Float64, Int64}
+    40: φ (%26 => %25, %35 => %34, %39 => %38) :: Union{Float64, Int64}
+    41: return %40 :: Any
+  opb: HOLE ("s" :: String)
+(c) control: one return outside
+  code of opc(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Float64
+    28: (isa)(%17, MC1) :: Bool
+    30: Core.typeassert(1, Float64) :: Float64
+    41: Core.typeassert(%40, Float64) :: Float64
+    44: φ (%27 => %26, %32 => %31, %39 => %38, %43 => %42) :: Float64
+    45: return %44 :: Any
+  opc: checked (TypeError: in typeassert, expected Float64, got a value of type Int64 :: TypeError)
+plain Julia's answers (the dynamic call): mst1(MA1(), 1.0) = 1, mst1(MA1(), -1.0) = 2.0, owop1(OWB1(), 1) = "s"
+inferred: opa Any[Float64], opb Any[Union{Float64, Int64}]
+q1 verdicts: a within, b HOLE, c checked
+q1: done
+exit 0 (3 s)
