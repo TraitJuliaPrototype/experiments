@@ -1,0 +1,38 @@
+# p7_followups.jl r1 2026-12-19T10:13:06+01:00 csp14c01 load 15.83 14.77 13.67 | julia wt/fc1-julia 3e65f9e96e TraitWorld 929d206 records 0 args 
+ERROR: LoadError: invalid `optimize_until` argument, no such optimization pass
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] run_passes_ipo_safe(ci::Core.CodeInfo, sv::Compiler.OptimizationState{Compiler.NativeInterpreter}, optimize_until::String)
+    @ Compiler ./../usr/share/julia/Compiler/src/optimize.jl:1101
+  [3] typeinf_ircode(interp::Compiler.NativeInterpreter, mi::Core.MethodInstance, optimize_until::String)
+    @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1409
+  [4] typeinf_ircode(interp::Compiler.NativeInterpreter, match::Core.MethodMatch, optimize_until::String)
+    @ Compiler ./../usr/share/julia/Compiler/src/typeinfer.jl:1396
+  [5] invoke_in_typeinf_world(::Function, ::Vararg{Any})
+    @ Base ./reflection.jl:293
+  [6] invoke_default_compiler(::Symbol, ::Compiler.NativeInterpreter, ::Vararg{Any})
+    @ Base ./reflection.jl:298
+  [7] invoke_interp_compiler(::Nothing, ::Symbol, ::Compiler.NativeInterpreter, ::Vararg{Any})
+    @ Base ./reflection.jl:306
+  [8] code_ircode_by_type(tt::Type; world::UInt64, interp::Nothing, optimize_until::String)
+    @ Base ./reflection.jl:498
+  [9] top-level scope
+    @ /p/projects/coen/julia-trait-bound/wt/fc1-review-exp/implementation/fc1-review/p7_followups.jl:75
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:322
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [12] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/fc1-review-exp/implementation/fc1-review/p7_followups.jl:74
+# p7: julia 3e65f9e96e*
+## (a) the mixed cycle fm2 <-> gm2; fs2 alone
+fm2: policy facts true | nortsite false nodyncall false | record: own rows 3, cycle 0, record_answer 3 | rows ["3:1/101/0", "9:1/100/2", "10:8/0/0", "11:8/0/0", "12:6/2/0", "15:1/101/0", "21:1/101/0", "22:1/8101/0", "23:8/1/0"]
+gm2: policy facts false | nortsite false nodyncall false | no record
+fs2: policy facts true | nortsite false nodyncall false | record: own rows 1, cycle 0, record_answer 1 | rows ["3:1/101/0", "9:1/100/2", "10:8/0/0", "11:8/0/0", "12:6/2/0", "15:1/101/0"]
+gm2's optimized code (plain): $(Expr(:invoke, CodeInstance for MethodInstance for fm2(::Int64, ::Vector{Any}), :(Main.fm2), Core.Argument(2), Core.Argument(3))) ; return %1
+fm2: isfullytyped(session = true) false; session sites ["+(::Any, ::Int64)"]
+fs2: isfullytyped(session = true) false; session sites String[]
+## (b) the case kinds of p2's members
+exit 1 (6 s)
