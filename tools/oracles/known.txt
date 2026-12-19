@@ -1,0 +1,26 @@
+# The oracles' known exceptions (W-195a): `<oracle> <issue> <regular expression>`, the expression searched in each
+# failing item of the oracle (<out>/<oracle>.fails). Each names its open issue (a number), its deviation row (T-, F-,
+# C-, L-) or, where neither exists, the experiment that shows the line is no defect of the design (E-n). An item no line
+# here names is a FAIL. Keep each expression as narrow as the item: a class of lines is no exception.
+#
+# the must-refuse corpus: the five rows that fail by a deviation row (the corpus marks them XFAIL with it)
+corpus T-200 ^N13 XFAIL \(T-200\)$
+corpus T-200 ^N14 XFAIL \(T-200\)$
+corpus T-193 ^X14 XFAIL \(T-193\)$
+corpus C-184 ^Y6 XFAIL \(C-184\)$
+corpus T-195 ^Z9 XFAIL \(T-195\)$
+# the gates: a load of the trait forks compiles 8 instances, Base's own
+gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
+# NetworkDynamics' subset: its two known failures (an allocation test; a DAE at an algorithm without mass matrices),
+# named by no open issue: E-373, E-523
+suites E-373 ^nd diffusion_test\.jl fail=1 error=1$
+suites E-373 ^nd inhomogeneous_test\.jl fail=0 error=1$
+# Base's tests: Base's declared traits make four pairs of Base's methods ambiguous
+base 304 ^base ambiguous:
+base 304 ^base detect_ambiguities\(Base\): 4 against vanilla's 0
+# the φ-type scan: TraitCSV's readtable in the build's check (adce_pass! narrows the φ at a set)
+scan 301 ^scan (table|report): check \| disjoint \| MethodInstance for readtable\(::String, ::UInt8, ::Vector\{CSVColumn\}\) \| stmt [0-9]+ CSVCore\.jl:131 \|
+# the φ-type scan: Base's promote_type at Bool, vanilla's own correlated narrowing (E-615, probe q7)
+scan E-615 ^scan ode: check \| wider \| MethodInstance for promote_type\(::Type\{Bool\}, ::Type\{<:Integer\}\) \|
+scan E-615 ^scan ode: check \| wider \| MethodInstance for promote_type\(::Type\{<:Integer\}, ::Type\{Bool\}\) \|
+# the record against the code: (none yet)
