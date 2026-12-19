@@ -1,0 +1,86 @@
+# q6_readtable.jl fix 2026-12-19T12:16:02+01:00 csp14c01 load 21.46 17.66 16.94 | julia wt/c192-julia 6e824067fa TraitWorld 929d206 args /p/projects/coen/julia-trait-bound/experiments/implementation/w135/apps/table.jl
+ERROR: BoundsError: attempt to access 0-element Vector{String} at index [1]
+Stacktrace:
+ [1] throw_boundserror(A::Vector{String}, I::Tuple{Int64})
+   @ Base ./essentials.jl:14
+ [2] checkbounds
+   @ ./essentials.jl:389 [inlined]
+ [3] getindex
+   @ ./essentials.jl:978 [inlined]
+ [4] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/experiments/implementation/w135/apps/table.jl:9
+ [5] _start()
+   @ Base ./client.jl:583
+# q6: julia 6e824067fa*
+the check's code of MethodInstance for readtable(::String, ::UInt8, ::Vector{CSVColumn}): 2 site(s)
+  φ at statement 360 in block 125 (preds [16, 112, 123]): φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn
+    edge from block 112 (stmts 323:1:323, preds [111]): value %95; its terminator: goto %359
+    edge from block 123 (stmts 356:1:357, preds [122]): value TraitCSV.CSVCore.nothing; its terminator: goto %359 if not %356
+      condition %356 = Base.not_int(%354) :: Bool
+    edge from block 16 (stmts 58:1:59, preds [15]): value TraitCSV.CSVCore.nothing; its terminator: goto %359 if not %58
+      condition %58 = Base.not_int(%53) :: Bool
+    345: Base.getfield(_4, :ref) :: MemoryRef{CSVColumn}
+    346: Base.memoryrefnew(%345, %61, false) :: MemoryRef{CSVColumn}
+    347: Base.memoryrefget(%346, :not_atomic, false) :: CSVColumn
+    348: goto %349 :: Any
+    349: Base.add_int(%61, 1) :: Int64
+    350: goto %352 :: Any
+    351: goto %352 :: Any
+    352: φ (%350 => %347) :: CSVColumn
+    353: φ (%350 => %349) :: Int64
+    354: φ (%350 => false, %351 => true) :: Bool
+    355: goto %356 :: Any
+    356: Base.not_int(%354) :: Bool
+    357: goto %359 if not %356 :: Any
+    358: goto %60 :: Any
+    359: φ (%323 => %94, %357 => true, %59 => true) :: Bool
+    360: φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn
+    361: goto %384 if not %359 :: Any
+    362: $(Expr(:boundscheck, true)) :: Bool
+    363: goto %376 if not %362 :: Any
+    364: Base.sub_int(%23, 1) :: Int64
+    365: Base.bitcast(Base.UInt, %364) :: UInt64
+    366: Base.getfield(%2, :size) :: Tuple{Int64}
+    367: Core.getfield(%366, 1) :: Int64
+    368: Base.bitcast(Base.UInt, %367) :: UInt64
+    369: Base.ult_int(%365, %368) :: Bool
+    370: goto %372 if not %369 :: Any
+    371: goto %375 :: Any
+    372: Core.tuple(%23) :: Tuple{Int64}
+  φ at statement 360 in block 125 (preds [16, 112, 123]): φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn
+    edge from block 112 (stmts 323:1:323, preds [111]): value %95; its terminator: goto %359
+    edge from block 123 (stmts 356:1:357, preds [122]): value TraitCSV.CSVCore.nothing; its terminator: goto %359 if not %356
+      condition %356 = Base.not_int(%354) :: Bool
+    edge from block 16 (stmts 58:1:59, preds [15]): value TraitCSV.CSVCore.nothing; its terminator: goto %359 if not %58
+      condition %58 = Base.not_int(%53) :: Bool
+    345: Base.getfield(_4, :ref) :: MemoryRef{CSVColumn}
+    346: Base.memoryrefnew(%345, %61, false) :: MemoryRef{CSVColumn}
+    347: Base.memoryrefget(%346, :not_atomic, false) :: CSVColumn
+    348: goto %349 :: Any
+    349: Base.add_int(%61, 1) :: Int64
+    350: goto %352 :: Any
+    351: goto %352 :: Any
+    352: φ (%350 => %347) :: CSVColumn
+    353: φ (%350 => %349) :: Int64
+    354: φ (%350 => false, %351 => true) :: Bool
+    355: goto %356 :: Any
+    356: Base.not_int(%354) :: Bool
+    357: goto %359 if not %356 :: Any
+    358: goto %60 :: Any
+    359: φ (%323 => %94, %357 => true, %59 => true) :: Bool
+    360: φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn
+    361: goto %384 if not %359 :: Any
+    362: $(Expr(:boundscheck, true)) :: Bool
+    363: goto %376 if not %362 :: Any
+    364: Base.sub_int(%23, 1) :: Int64
+    365: Base.bitcast(Base.UInt, %364) :: UInt64
+    366: Base.getfield(%2, :size) :: Tuple{Int64}
+    367: Core.getfield(%366, 1) :: Int64
+    368: Base.bitcast(Base.UInt, %367) :: UInt64
+    369: Base.ult_int(%365, %368) :: Bool
+    370: goto %372 if not %369 :: Any
+    371: goto %375 :: Any
+    372: Core.tuple(%23) :: Tuple{Int64}
+the session's code (Table): 0 site(s) with the tested classes: Tuple{Int64, Any, Any, Any, Symbol}[]
+q6: done
+exit 1 (6 s)
