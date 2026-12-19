@@ -15,9 +15,13 @@ walk alone (a site the walk names, the record not):
   W4  rule 4 a call whose lookup covers it with one case: a callee value of a concrete type, a type's constructor
              (the walk reads the call left in its own code by facts as dispatched)
 record alone (a site the record names, the walk not):
-  R1  rule 5 a lookup that does not cover the call leaves the rest to dispatch (T-202's class)
+  R1  rule 5 a lookup that does not cover the call leaves the rest to dispatch (T-202's class; where every match is a
+             case the optimizer puts a `MethodError` in the rest, which the walk reads as no call, and the code's bits
+             count as left to dispatch: `memoryref` at a union in Base's `_copyto_impl!`)
   R2  the walk at its bound (400 signatures): the record reads on
-  R3  below a call the walk names as a site and does not follow (W4's constructor call); the record follows it
+  R3  I4     in the instances the code's own edges name (compiled at a `@nospecialize` signature or at a value known by
+             its trait, the ODE front end), below calls the walk does not follow or reads at another instance (W4's
+             forwarder call); the record follows the code's edges
 cause differs (a site both name, the root causes differ):
   C1  §2.1   a joined variable's types, listed in another order
   C2  §2.1   a value from `iterate`, followed to its container (the walk: a field of the iteration's tuple)
@@ -50,11 +54,11 @@ def walk_only(entry, frame, kind, cls, text):
 
 
 def record_only(entry, frame, text, walked, walk_callee_sites):
-    if re.search(r'(RT12\.hidden|RT12b\.g|PAbs\.width)\(::Any\)', text):
+    if re.search(r'(RT12\.hidden|RT12b\.g|PAbs\.width)\(::Any\)', text) or re.search(r' memoryref\(::Union\{', text):
         return 'R1'
     if walked >= 400:
         return 'R2'
-    if walk_callee_sites:
+    if walk_callee_sites or re.search(r'MethodInstance for ODECore\._', frame):
         return 'R3'
     return None
 
