@@ -11,7 +11,7 @@ const CC = Base.Compiler
 module G115
 using TraitWorld
 @trait_module
-export Sh115, A115, B115, g115
+export Sh115, A115, B115
 @trait Sh115 begin
     ar115(s::Sh115)::Float64
 end
@@ -23,14 +23,20 @@ end
 @implement Sh115 B115 begin
     ar115(s) = s.b
 end
-g115(x::Sh115, y::Int) = 1          # at the set
-g115(x::A115, y) = 2                # at one member: ambiguous with the first at (A115, Int) only
+end
+# (owner-only functions of a module that declares facts: the call at the set is a lookup by facts, compiler §1.3)
+module F115
+Base.Experimental.@compiler_options facts=true owner_only=true
+using ..G115
+g115(x::G115.Sh115, y::Int) = 1          # at the set
+g115(x::G115.A115, y) = 2                # at one member: ambiguous with the first at (A115, Int) only
 end
 using .G115
-eval(Base.pushmeta!(:(fsh(v::Vector{G115.Sh115}) = G115.g115(v[1], 1)), :fully_typed_warn))
-eval(Base.pushmeta!(:(fconc(v::Vector{G115.A115}) = G115.g115(v[1], 1)), :fully_typed_warn))
+eval(Base.pushmeta!(:(fsh(v::Vector{G115.Sh115}) = F115.g115(v[1], 1)), :fully_typed_warn))
+eval(Base.pushmeta!(:(fconc(v::Vector{G115.A115}) = F115.g115(v[1], 1)), :fully_typed_warn))
 const VB = G115.Sh115[G115.B115(1.0)]
 @assert fsh(VB) == 1 "at a member the ambiguity does not meet, the member's own method takes the call"
+@assert precompile(fconc, (Vector{G115.A115},))
 
 instance(f, T) = CC.specialize_method(only(Base._methods_by_ftype(Tuple{typeof(f), T...}, 1, Base.get_world_counter()))::Core.MethodMatch)
 function code(f, T)
@@ -44,13 +50,13 @@ nodyncall(ci) = CC.is_nodyncall(CC.decode_effects(ci.ipo_purity_bits))
 val(a) = a isa GlobalRef ? getglobal(a.mod, a.name) : a isa QuoteNode ? a.value : a
 leaves_call(f, T) = (src = only(Base.code_typed_by_type(Tuple{typeof(f), T...}; optimize = true,
                                 interp = CC.NativeInterpreter(Base.get_world_counter(); facts = true)))[1];
-                     any(st -> Meta.isexpr(st, :call) && val(st.args[1]) === G115.g115, src.code))
+                     any(st -> Meta.isexpr(st, :call) && val(st.args[1]) === F115.g115, src.code))
 function grow(ci)
     r = CC.call_record(ci)
     @assert r !== nothing "a method in fully typed mode has a record in the session"
     for x in r.rows
         x.flags & CC.CRF_NESTED == 0 || continue
-        x.callee === G115.g115 && return x
+        x.callee === F115.g115 && return x
     end
     return nothing
 end
@@ -58,7 +64,7 @@ end
 # (1) at a value known by the set: the lookup is flagged ambiguous; the record leaves the call to dispatch, the bit is
 # cleared, the code keeps the call
 let T = (Vector{G115.Sh115},), ci = code(fsh, T), r = grow(ci)
-    ms = Base._methods_by_ftype(Tuple{typeof(G115.g115), G115.Sh115, Int}, -1, Base.get_world_counter())
+    ms = Base._methods_by_ftype(Tuple{typeof(F115.g115), G115.Sh115, Int}, -1, Base.get_world_counter())
     @assert r !== nothing "the call's row keeps its callee (a call not settled)"
     @assert r.flags & CC.CRF_AMBIGUOUS != 0 "the lookup is flagged ambiguous: flags $(string(r.flags; base = 16))"
     @assert r.kind === CC.CR_DYNAMIC "left to dispatch, not no method: kind $(r.kind)"

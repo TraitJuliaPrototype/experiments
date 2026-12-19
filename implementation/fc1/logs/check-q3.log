@@ -1,0 +1,44 @@
+# check q3 2026-12-19T08:34:26+01:00 csp14c01 load 24.99 23.79 21.05 | julia wt/fc1-julia d4c1f34eef TraitWorld 929d206 experiments fe911afe shadow 0
+## the stage's gates n10[89]_*
+PASS n108_call_record.jl
+PASS n109_settled_below.jl
+gates: 2 passed, 0 failed (the stage's)
+## the stage's gates n11[0-6]_*
+PASS n110_session_sites.jl
+PASS n111_uncovered_lookup.jl
+PASS n112_covering_lookup.jl
+FAIL n113_marking_order.jl (exit 1)
+         first order  answer 0 Tuple{Int64, UInt16}[(9, 0x0040)]
+         second order answer 0 Tuple{Int64, UInt16}[]
+    ERROR: LoadError: AssertionError: Dict, the target last: 11 of 1177 records differ between the orders, e.g. MethodInstance for Base._checkaxs(::Tuple{Base.OneTo{Int64}}, ::Tuple{Base.OneTo{Int64}})
+    Stacktrace:
+     [1] compare(what::String, m1::Dict{String, Any}, m2::Dict{String, Any})
+       @ Main /p/projects/coen/julia-trait-bound/wt/fc1-exp/implementation/gates/n113_marking_order.jl:85
+     [2] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/fc1-exp/implementation/gates/n113_marking_order.jl:93
+     [3] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [4] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [5] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fc1-exp/implementation/gates/n113_marking_order.jl:93
+PASS n114_cycle_shares.jl
+FAIL n115_ambiguous_lookup.jl (exit 1)
+    │       its argument types are not known when compiled
+    │       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+    │   the result is Any: the result of a call dispatched when it runs: `g115(…)` is Any
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/fullytyped.jl:1105
+    ERROR: LoadError: AssertionError: the lookup is flagged ambiguous: flags 1
+    Stacktrace:
+     [1] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/fc1-exp/implementation/gates/n115_ambiguous_lookup.jl:63
+     [2] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [3] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [4] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/fc1-exp/implementation/gates/n115_ambiguous_lookup.jl:60
+PASS n116_declared_results_named.jl
+gates: 5 passed, 2 failed (the stage's)

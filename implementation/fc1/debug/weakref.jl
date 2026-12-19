@@ -46,20 +46,38 @@ function valid_codes(mi)
     return out
 end
 const DYNB = (Core._apply_iterate, Core.invoke, Core._call_latest, Core.invoke_in_world)
-# the calls the optimized code keeps (a generic call, a dynamic builtin; as the optimizer's half reads them)
-function own_calls(ci)
-    src = try Base._uncompressed_ir(ci, ci.inferred) catch; nothing end
-    src isa Core.CodeInfo || return ["(no code)"]
+# the calls the code keeps on a path that returns, re-derived at its policy (the session keeps no trees of compiled code)
+function own_calls(mi, ci)
+    interp = CC.NativeInterpreter(Base.get_world_counter(); facts = CC.ci_policy_facts(ci))
+    ir, _ = try CC.typeinf_ircode(interp, mi, nothing) catch err; (err, nothing) end
+    ir isa CC.IRCode || return ["(not re-derived)"]
     out = String[]
-    for (i, st) in enumerate(src.code)
+    for i in 1:length(ir.stmts)
+        inst = ir.stmts[i]; st = inst[:stmt]
         Meta.isexpr(st, :call) || continue
-        src.ssavaluetypes isa Vector && src.ssavaluetypes[i] === Union{} && continue
-        f = try CC.singleton_type(CC.argextype(st.args[1], src, CC.VarState[])) catch; nothing end
+        inst[:type] === Union{} && continue
+        f = CC.singleton_type(CC.argextype(st.args[1], ir))
         (f isa Core.Builtin && !(f in DYNB)) && continue
         f === Core.throw_methoderror && continue
         push!(out, string(st))
     end
     return out
+end
+# the record's answer without what its cycle shares: its own rows, and below its calls outside the cycle
+function own_answer(rec)
+    a = 0x00
+    for row in rec.rows
+        row.flags & CC.CRF_NESTED == 0 || continue
+        k = row.kind
+        returns = row.flags & CC.CRF_RETURNS != 0 && row.flags & CC.CRF_RAISES == 0
+        k === CC.CR_RTSITE && (a |= CC.CRB_RTSITE)
+        (returns && (k === CC.CR_RTSITE || k === CC.CR_DYNAMIC)) && (a |= CC.CRB_DYNCALL)
+        if CC.cr_settled(k) && k !== CC.CR_BUILTIN && k !== CC.CR_CONSTANT && row.flags & CC.CRF_CYCLE == 0
+            a |= row.below & CC.CRB_RTSITE
+            returns && (a |= row.below & CC.CRB_DYNCALL)
+        end
+    end
+    return a
 end
 isweak(mi) = (m = mi.def; m isa Method && (m.name === :(==) || m.name === :isequal || m.name === :hash) &&
               any(p -> p === WeakRef, Base.unwrap_unionall(mi.specTypes).parameters))
@@ -73,21 +91,20 @@ for m in Iterators.flatten((methods(==), methods(isequal), methods(hash)))
             dyn && continue
             counts["nodyncall cleared"] = get(counts, "nodyncall cleared", 0) + 1
             rec = CC.call_record(ci)
-            calls = own_calls(ci)
-            callees = String[]
-            cleared_callee = false
-            for e in ci.edges
-                e isa Core.CodeInstance || continue
-                b = bits(e)
-                b[2] || (cleared_callee = true; push!(callees, string(CC.get_ci_mi(e))))
+            why = if rec === nothing
+                calls = own_calls(mi, ci)
+                isempty(calls) ? "no record, no call in its code (unexplained)" : "no record (image code): a call its code keeps"
+            elseif own_answer(rec) & CC.CRB_DYNCALL != 0
+                "its record: a row, or below a call outside its cycle"
+            elseif rec.cycle & CC.CRB_DYNCALL != 0
+                "its record: the answer its recursion cycle shares (rule 11)"
+            else
+                "its record names none (unexplained)"
             end
-            ans = rec === nothing ? "-" : string("record answer ", CC.record_answer(rec), " cycle ", rec.cycle)
-            why = !isempty(calls) ? "its own code" : cleared_callee ? "a callee's bit" : "its recursion cycle"
             counts[why] = get(counts, why, 0) + 1
-            rec === nothing || (counts[string("record explains: ", CC.record_answer(rec) & CC.CRB_DYNCALL != 0)] =
-                                get(counts, string("record explains: ", CC.record_answer(rec) & CC.CRB_DYNCALL != 0), 0) + 1)
-            say(mi, " | policy facts ", CC.ci_policy_facts(ci), " | ", why, " | ", ans, " | own calls ", calls,
-                " | callees with the bit cleared ", callees)
+            rows = rec === nothing ? own_calls(mi, ci) :
+                   [string(x.pc, ":", x.kind, "/", string(x.flags; base = 16), "/", x.below) for x in rec.rows if x.flags & CC.CRF_NESTED == 0]
+            say(mi, " | policy facts ", CC.ci_policy_facts(ci), " | ", why, " | ", rec === nothing ? "" : string("cycle ", rec.cycle, " rows "), rows)
         end
     end
 end

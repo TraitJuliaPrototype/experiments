@@ -8,9 +8,11 @@
 H=$(cd "$(dirname "$0")" && pwd); R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0; export JULIA_PKG_OFFLINE=true
 label=$1; shift
+# (SESSION_ALL=1: the session records every frame, JULIA_RECORD_SESSION, so reader 1 compares plain session code too)
+[ "${SESSION_ALL:-0}" = 1 ] && export JULIA_RECORD_SESSION=1
 JT=${JT:-wt/fc1-julia}; J=$R/$JT/julia
 export JULIA_DEPOT_PATH=$R/${DEPOT:-wt/fc1-depot-sh}:$R/.julia-depot:
-echo "# shadow $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT $(git -C $R/$JT log -1 --format=%h)$(git -C $R/$JT diff --quiet || echo +dirty) TraitWorld $(git -C $R/wt/fc1-tw96 log -1 --format=%h) depot ${DEPOT:-wt/fc1-depot-sh}"
+echo "# shadow $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT $(git -C $R/$JT log -1 --format=%h)$(git -C $R/$JT diff --quiet || echo +dirty) TraitWorld $(git -C $R/wt/fc1-tw96 log -1 --format=%h) depot ${DEPOT:-wt/fc1-depot-sh} session-records ${JULIA_RECORD_SESSION:-0}"
 for c in ${@:-cprows session rows tablecore odecore}; do
   env=$H/env; [ $c = odecore ] && env=$H/env-odecore
   export JULIA_RECORD_SHADOW=$H/logs/shadow-$c-$label.log; : > $JULIA_RECORD_SHADOW
