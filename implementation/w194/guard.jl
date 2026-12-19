@@ -23,7 +23,8 @@ end
 function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Union{Nothing,AbstractString} = nothing)
     out = log === nothing ? tempname() : log
     # a process group of its own, so that every process the command starts is measured and killed with it
-    p = run(pipeline(`setsid $cmd`; stdout = out, stderr = out); wait = false)
+    inner = Cmd(Cmd(["setsid", cmd.exec...]); env = cmd.env, dir = cmd.dir)
+    p = run(pipeline(inner; stdout = out, stderr = out); wait = false)
     sleep(0.3)
     pgid = getpid(p)
     t0 = time(); peak = 0; status = :ok

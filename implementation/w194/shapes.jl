@@ -61,11 +61,18 @@ function main(args)
     println("# shape ", name, ": julia ", Base.GIT_VERSION_INFO.commit_short, trim ? ", TRIM_SAFE" : ", TRIM_NO")
     flush(stdout)
     t0 = time()
-    code = CC.typeinf_ext_toplevel(Any[Core.svec(Any, sig)], [Base.get_world_counter()],
-                                   trim ? CC.TRIM_SAFE : CC.TRIM_NO, false)
+    # (as a trimmed build's queue, the verifier runs once the queue has ended, and raises where it found errors: the
+    # queue ended all the same)
+    code = try
+        CC.typeinf_ext_toplevel(Any[Core.svec(Any, sig)], [Base.get_world_counter()],
+                                trim ? CC.TRIM_SAFE : CC.TRIM_NO, false)
+    catch e
+        println("the verifier: ", first(split(sprint(showerror, e), '\n')))
+        nothing
+    end
     t = time() - t0
     n = sum(f -> sum(m -> count(mi -> mi isa Core.MethodInstance, Base.specializations(m)), methods(f)), fs)
-    println("shape ", name, ": ended in ", round(t, digits = 2), " s, ", length(code), " entries, ", n,
+    println("shape ", name, ": ended in ", round(t, digits = 2), " s, ", code === nothing ? "-" : length(code), " entries, ", n,
             " instances of its methods, rss ", Sys.maxrss() ÷ 2^20, " MB")
 end
 isinteractive() || main(ARGS)

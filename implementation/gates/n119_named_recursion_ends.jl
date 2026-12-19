@@ -16,39 +16,42 @@ const W = let p = joinpath(@__DIR__, "..", "w194"); isdir(p) ? p : @__DIR__ end
 include(joinpath(W, "guard.jl"))
 fails = String[]
 
-# (1) the statement of Compiler/test/inference.jl, with the method it compiles, read from the file
+# (1) the statement of Compiler/test/inference.jl, with the method it compiles, read from the file and evaluated in a
+# process of its own, in a module with the test file's names (`Test`, `Compiler`)
 let path = joinpath(TREE, "Compiler", "test", "inference.jl")
     isfile(path) || (path = joinpath(Sys.BINDIR, Base.DATAROOTDIR, "julia", "Compiler", "test", "inference.jl"))
+    script = tempname() * ".jl"
+    write(script, """
+    using Test
+    path = $(repr(path))
     top = Meta.parseall(read(path, String); filename = path)
     body = only(filter(x -> x isa Expr && x.head === :module, top.args)).args[3].args
     names(x) = x isa Symbol ? Symbol[x] : x isa Expr ? reduce(vcat, map(names, x.args); init = Symbol[]) : Symbol[]
-    picked = Any[]; line = 0
-    for (i, st) in enumerate(body)
+    M = Module(:n119)
+    Core.eval(M, :(using Test; const Compiler = Base.Compiler))
+    ts = Test.DefaultTestSet("n119")
+    Test.push_testset(ts)
+    picked = 0; line = 0; lnn = nothing
+    for st in body
+        st isa LineNumberNode && (global lnn = st; continue)
         st isa Expr && :tt57873 in names(st) || continue
-        i > 1 && body[i-1] isa LineNumberNode && push!(picked, body[i-1])
-        push!(picked, st)
-        occursin("typeinf_ext_toplevel", string(st)) && i > 1 && body[i-1] isa LineNumberNode && (line = body[i-1].line)
+        global picked += 1
+        occursin("typeinf_ext_toplevel", string(st)) && lnn !== nothing && (global line = lnn.line)
+        Core.eval(M, Expr(:toplevel, lnn, st))
     end
-    stmts = filter(x -> x isa Expr, picked)
-    @assert length(stmts) == 2 "expected the method and its statement, found $(length(stmts)) expressions naming tt57873"
-    @assert any(s -> occursin("typeinf_ext_toplevel", string(s)), stmts) "the statement does not run typeinf_ext_toplevel"
-    script = tempname() * ".jl"
-    open(script, "w") do io
-        println(io, "using Test; const Compiler = Base.Compiler")
-        println(io, "ts = Test.DefaultTestSet(\"n119\")")
-        println(io, "Test.push_testset(ts)")
-        for x in picked
-            x isa LineNumberNode ? println(io, "# ", x.file, ":", x.line) : println(io, x)
-        end
-        println(io, "Test.pop_testset()")
-        println(io, "r = only(ts.results); println(r isa Test.Pass ? \"statement: passed\" : \"statement: \$r\")")
-        println(io, "exit(r isa Test.Pass ? 0 : 1)")
-    end
+    Test.pop_testset()
+    println("statement at line ", line, ", ", picked, " expressions naming tt57873")
+    ok = picked == 2 && line > 0 && length(ts.results) == 1 && only(ts.results) isa Test.Pass
+    println(ok ? "statement: passed" : "statement: \$(ts.results)")
+    exit(ok ? 0 : 1)
+    """)
     status, peak, dt, out = guarded(`$J --startup-file=no $script`; rss_mb = 3000, seconds = 120)
-    verdict = filter(l -> startswith(l, "statement"), split(out, '\n'))
-    println("inference.jl:", line, " (#57873): ", status, ", ", round(dt, digits = 1), " s, peak ", peak, " MB; ",
-            isempty(verdict) ? "no verdict" : last(verdict))
-    status === :ok || push!(fails, "inference.jl:$line ($status after $(round(dt, digits = 1)) s, peak $peak MB)")
+    lines = split(out, '\n')
+    at = filter(l -> startswith(l, "statement at"), lines)
+    verdict = filter(l -> startswith(l, "statement:"), lines)
+    println("inference.jl (#57873): ", status, ", ", round(dt, digits = 1), " s, peak ", peak, " MB; ",
+            isempty(at) ? "" : last(at), "; ", isempty(verdict) ? "no verdict" : last(verdict))
+    status === :ok || (println(join(last(lines, 10), '\n')); push!(fails, "inference.jl's #57873 statement ($status after $(round(dt, digits = 1)) s, peak $peak MB)"))
 end
 
 # (2) the shapes, plainly and as a trimmed build's queue
