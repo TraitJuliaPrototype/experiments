@@ -24,7 +24,9 @@ function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Uni
     out = log === nothing ? tempname() : log
     # a process group of its own, so that every process the command starts is measured and killed with it
     inner = Cmd(Cmd(["setsid", cmd.exec...]); env = cmd.env, dir = cmd.dir)
-    p = run(pipeline(inner; stdout = out, stderr = out); wait = false)
+    # (one handle for both streams: a file named twice would be opened twice, each writing over the other)
+    io = open(out, "w")
+    p = run(pipeline(inner; stdout = io, stderr = io); wait = false)
     sleep(0.3)
     pgid = getpid(p)
     t0 = time(); peak = 0; status = :ok
@@ -43,6 +45,7 @@ function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Uni
         sleep(0.2)
     end
     wait(p)
+    close(io)
     dt = time() - t0
     status === :ok && !success(p) && (status = :failed)
     text = isfile(out) ? read(out, String) : ""

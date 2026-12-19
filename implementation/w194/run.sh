@@ -6,6 +6,8 @@
 #   gates    the stage's gates n119 to n121 (../gates/)
 #   tt8      prog/tt8.jl as a trimmed build (the n99 driver), its verifier and, if built, its binary against a session
 #            (E-619, p3)
+#   pred     the predicate's probe table (E-619, p4, p5): predicate.jl (each condition of follow_named_instance), the
+#            shapes nsi and alt end to end (each instance listed with whether it has code), image_contents.jl
 #   base     Base's subtype, core, ambiguous, worlds (../e262_suites.sh), Compiler/inline and Compiler/inference, one
 #            file at a time, each under `timeout` (TLIMIT s, default 1200); detect_ambiguities(Base) (E-621). The job's
 #            memory limit (-m) bounds them.
@@ -19,6 +21,12 @@ for what in "$@"; do
     shapes)
       L=$H/logs/shapes-$label.log
       nice -n 10 $J --startup-file=no $H/probe_shapes.jl $label > $L 2>&1; cat $L ;;
+    pred)
+      L=$H/logs/pred-$label.log; hdr pred ${T#$R/} > $L
+      nice -n 10 $J --startup-file=no $H/predicate.jl >> $L 2>&1; echo "predicate.jl exit $?" >> $L
+      nice -n 10 $J --startup-file=no $H/probe_shapes.jl $label-pred nsi alt len mutual >> $L 2>&1
+      nice -n 10 $J --startup-file=no $H/image_contents.jl >> $L 2>&1
+      cat $L ;;
     gates)
       L=$H/logs/gates-$label.log; hdr gates ${T#$R/} > $L
       for g in n119_named_recursion_ends n120_named_recursion_image n121_named_recursion_trim; do
