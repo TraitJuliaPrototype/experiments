@@ -26,9 +26,10 @@ tools-local/onnode.sh -c 4 -t 0:40:00 -m 24G -- wt/fta2-exp/implementation/ne1/r
 
 ## Results, 2026-12-19
 
-julia `next` d5d6167518 (`wt/w197-julia`, read-only); TraitWorld `fta2` (the engine uncommitted in the runs: the logs'
-first line says `+dirty`; the code as run is the commit after them, see the stage's commits); node csp14c01, load 19 to 23
-of 128, 4 cores, QoS standby; one run each. The final runs: `logs/corpus-r3.log`, `logs/cores-r3.log` (the harness,
+julia `next` d5d6167518 (`wt/w197-julia`, read-only); TraitWorld `fta2` on 47e4f2b with the engine uncommitted (the
+logs' first line: `+dirty`). The engine is committed as c7f229e; the r3 runs lack its last two changes (the test by
+methods asked before the library's forwarders; one stand-in per narrowed type, after `ODECore`'s run that did not end),
+r4 has them. Node csp14c01, load 19 to 24 of 128, 4 cores, QoS standby; one run each. The final runs: `logs/corpus-r3.log`, `logs/cores-r3.log` (the harness,
 the profile, `TableCore`), `logs/cores-r4.log` (`ODECore`).
 
 ### E-646: the corpus
@@ -62,7 +63,10 @@ check passes 18, E-645).
   `string`): typed at the bound by Julia's own inference, which states nothing in the variable's terms, so the code after
   is typed at the bound. `cell`, `addcolumn!`, `rows`, `head`, `sortby`, `summarize`, `describe`, `cellstring`. The
   present check reads Base's bodies at the stand-in there. Open issue 319.
-- `ODECore`: `grep '^ODECore' logs/cores-r4.log`.
+- **`ODECore`: the pass does not end.** With a line per method (`FTA2_PROGRESS=1`, `grep '\[bounds\]' logs/cores-r5.log`):
+  70 methods in 23.8 s, then the entry `SolverOptions` (`core.jl:935`) runs past the job's 20 minutes. An earlier
+  non-termination (a fresh stand-in per narrowing at a recursive call) is fixed; this one is not located. A hang on code a
+  user writes: open issue 318.
 
 ### E-648: the cost, and K3
 
