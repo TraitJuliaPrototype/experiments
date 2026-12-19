@@ -1,0 +1,59 @@
+# final 2026-12-19T15:50:21+01:00 csp14c01 load 14.41 13.92 14.36
+instances.jl: 78161 code instances, packages ; julia b56b254372*
+instances.jl: 82025 code instances, packages TraitWorld TraitTables; julia b56b254372*
+instances.jl: 78187 code instances, packages ; julia 6e824067fa*
+instances.jl: 82048 code instances, packages TraitWorld TraitTables; julia 6e824067fa*
+from the system image: next 20955, fix 20956; 11 only on next, 12 only on the fix; outside the compiler: 3 and 1
+from the packages' images: next 1014, fix 1014; 1 only on next, 1 only on the fix
+# probe_rshapes fix-closed-nsig: julia b56b254372* csp14c01 load 14.32 14.03 14.34; limits 3000 MB, 90 s
+closed nsig     ok         2.7 s, peak   250 MB, 1 instances; named 0, followed 0, left 0; verifier: Core.TrimFailure()
+# probe_rshapes vanilla-closed-nsig: julia 45b6d15e34* csp14c01 load 14.38 14.04 14.35; limits 3000 MB, 90 s
+closed nsig     ok         2.7 s, peak   236 MB, 1 instances; named 0, followed 0, left 0; verifier: Core.TrimFailure()
+# probe_rshapes next-closed-nsig: julia 6e824067fa* csp14c01 load 14.43 14.06 14.35; limits 3000 MB, 60 s
+closed nsig     ok         2.7 s, peak   256 MB, 1 instances; named 0, followed 0, left 0; verifier: Core.TrimFailure()
+p_fullytyped fix (julia b56b254372):
+  guard: ok, 5.6 s, peak 290 MB
+WARNING: Detected access to binding `tt8_ft.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `tt_ft.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+tt8: fully typed false (2.83 s)
+not fully typed: main(::Vector{String})
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt8.jl:7  tt8((…)::Vector{String}, (…)::Tuple{String, String, String})::Vector{String}
+      unresolved invoke
+      ← reached from tt8 at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt8.jl:7
+      ← reached from main at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt8.jl:12
+      (a closed build cannot compile this call)
+tt: fully typed false (1.95 s)
+not fully typed: main(::Vector{String})
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt.jl:7  tt57873((…)::Vector{String}, (…)::Tuple{String, String, String})::Vector{String}
+      unresolved invoke
+      ← reached from tt57873 at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt.jl:7
+      ← reached from main at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194/prog/tt.jl:12
+      (a closed build cannot compile this call)
+  (the record's query stopped after 400 records, 1 more not read: the verdict is the build's check, whole; the sites and causes above may be cut)
+p_fullytyped: done
+p_fullytyped next (julia 6e824067fa):
+  guard: memory, 82.4 s, peak 4081 MB
+WARNING: Detected access to binding `tt8_ft.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `tt_ft.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
