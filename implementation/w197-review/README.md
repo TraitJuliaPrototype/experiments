@@ -75,9 +75,19 @@ level); a session starts from that image, and a process started from it writes a
   answers: 1; at Shape: Sq{Int64}=passed`; on `next` `__init__ ran: false`, `cursor 0 of 64`, `kept answers: 0`. So the
   member's answer is made in the writing process and goes into the image.
 - **A process started from the `.ji`** compiles all it runs: the session did not end in 900 s on `next`
-  (`sysimg-next.log`: `exit 137 after 900 s`); the runs were stopped. `sysimg2.sh` (`--compile=min`) and `sysimg3.sh`
-  (an image with native code, linked as Julia links its own) are the same probe for the processes started from it.
-  Their logs state what they reached.
+  (`sysimg-next.log`: `exit 137 after 900 s`); the runs were stopped, and `sysimg2.sh` (`--compile=min`) after 11
+  minutes.
+- **An image with native code** (`sysimg3.sh`, `logs/sysimg3-fix.log`; written in 103 s at 8 threads):
+  - a session started from it: `__init__ ran: true`, every hook installed, `kept answers carried: 1; at Shape:
+    Sq{Int64}=passed`, and a method that would break that check is refused (`area(::Sq{Int64}) returning an Int, defined
+    after: refused: ImplementError`);
+  - **a process started from it that writes an output: no hook** (`hooks: member=none … check_endings=false`), while it
+    prints `__init__ ran: true` and `library callbacks 5; hints 3`: the callbacks and hints the writing process
+    installed are in the image, and the runtime's `__init__` of the image's modules is deferred there (`init.c`), where
+    `jl_run_library_initializer` is not called.
+  - `next` as the control (`logs/sysimg3-next.log`): the writing process has no hook and makes no answer; the session
+    started from the image has the hooks and refuses the breaking method too; the process started from it that writes
+    an output has none (`__init__ ran: false`, `library callbacks 0`).
 
 ## 3. Where the builds' time and size go (E-639; `logs/locate-{table,ode}.log`, `logs/symbols.txt`)
 
