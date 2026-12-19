@@ -58,3 +58,39 @@ What they show (the review, F1, F2, F5, F6):
   program's `fillcolumn`).
 - The same holds at rule 4 on both builds (S2c, RV).
 - `lookup_cases_settle` accepts a lookup at a vararg signature, which the inliner never splits (S4s, p5).
+
+## The fix (2026-12-19, julia `f294` 69996fbfb2; the first rule 5ea522da68 in `wt/f294-julia-b`; `next` 2f63aac852; TraitWorld 929d206; one run each, csp14c01)
+
+The review's addendum checks the stage's fix (experiments `f294` 173b75a5). Labels: `fix` (69996fbfb2), `first`
+(5ea522da68), `next`. New probes:
+- `p1b.jl`: p1's shapes and the fix's boundary: a covering abstract match inlined (S2ci), Base's `getproperty` at `Any`
+  (S11), the constant paths (C1 a constant-propagated result, C2 cached code with a constant result, C3 a constant result
+  that may throw, C5 abstract matches with constant results). Its `settle` column reads one `CallInfo` per statement and
+  does not unwrap a `UnionSplitApplyCallInfo`: for S4s it shows another statement's lookup (the stage's `debug/s4s.jl`
+  reads the splat's own).
+- `p3b.jl` (demo environment): `datalimits`' session code at its policy for `Lines`, `Scatter`, `Bars`, `VLines`.
+- `p6.jl`, `p6b.jl`: a plain recursion cycle `ca` <-> `cb` whose `cb` keeps a covering `@noinline` call at `Integer`
+  (rule 4's shape), and a fully typed caller; p6b without a constant to propagate into the cycle.
+- `p7.jl` (TraitWorld): a trait module's `main` calling that cycle, `fully_typed`'s answer.
+- `gates.sh` now runs n111, n112, n110 from the worktree `wt/f294-exp` (173b75a5).
+
+| Probe | `next` | `first` | `fix` |
+|---|---|---|---|
+| gates n111, n112, n110 (`gates-g*.log`) | fail at n111 (1), n112's first case, n110 RT12b | fail at n111 (5) (record kind 1), n112's first case (kind 1), n110 RA | **all pass** |
+| p1b S2, S2n, S10 (abstract `@noinline`, not covering) | record dynamic; code a call | record fact; code a call | **record dynamic; code a call** |
+| p1b S2c (covering abstract `@noinline`, rule 4) | record fact; code a call | the same | **record dynamic; code a call** |
+| p1b S1, S2k, S4, S5b, S5u, S7, S9 | record dynamic, bits cleared; code cases, raising rest | settled, bits set | settled, bits set |
+| p1b C5 (abstract matches, constant results) | record dynamic, bits cleared; code constants, raising rest | settled | **settled, bits set** |
+| p1b C2 (covering abstract, constant result) | no call in the code, bits set | the same | the same |
+| p1b C1, C3 (no constant taken; may throw) | dynamic; code a call | record fact; code a call | **record dynamic; code a call** |
+| p1b S2i (abstract matches, inlined) | record dynamic, bits cleared; code raising rest | settled | record dynamic, bits cleared (the cost) |
+| p1b S2ci (covering abstract, inlined) | record fact, bits set; no call | the same | record dynamic, bits set (the cost, the record only) |
+| p1b S11 (`getproperty(::Any, ::Symbol)`, plain) | dynamic (more methods than inference splits); code a call | the same | the same |
+| p2 RA, RC, RV (`p2-fix.log`) | sites `g(::Any)`, `g(::Any)`; RV fully typed in a session (false) | RA, RC, RV fully typed in a session (RA, RV false) | **sites `g(::Any)` (RA), `g(::Integer)` (RV); RC fully typed in a session** |
+| p3 the report program | 22 sites | 15 | **20: `fillcolumn` back, `px`, `py` gone, `limits` 2, `barlimits`, `vlimits` new** |
+| p3b `datalimits` | | | each keeps `limits(%1)`, `barlimits(%1, %2)`, `vlimits(%1)` a dynamic call; record kind 9, covering |
+| p4 (60 of `keys-f2.tsv`, the fix's 440) | | | 60 set, none with a call left on a path that returns |
+| p5 S2, S4s inference's half alone | cleared | set | **cleared** |
+| **p6b, p7 (a plain cycle, rule 4's shape in `cb`)** | `cb` nodyncall false, `ca` true, the fully typed caller true; p7 fully typed in a session, no site | | **the same** |
+
+The last row is no change the fix made: the hole it shows is the cycle's (the review's addendum).
