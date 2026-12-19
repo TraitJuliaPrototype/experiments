@@ -1,0 +1,26 @@
+# rshape intmut: julia b56b254372*, TRIM_SAFE
+named instances: 3, followed 2, left unresolved 1
+  left: intg(Base.Val{4}, Int64) from intg(Base.Val{N}, Int64) where {N}
+    named by intf(Base.Val{3}, Int64) from intf(Base.Val{N}, Int64) where {N}
+    more complex than intg(Base.Val{2}, Int64) from intg(Base.Val{N}, Int64) where {N}
+Error #1: unresolved invoke from statement intg(Val{4}()::Val{4}, (…)::Int64)::Any
+
+Stacktrace:
+ [1] intf(::Val{3}, n::Int64)
+   @ Main /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194-review/rshapes.jl:28
+ [2] intg(::Val{2}, n::Int64)
+   @ Main /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194-review/rshapes.jl:29
+ [3] intf(::Val{1}, n::Int64)
+   @ Main /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/w194-review/rshapes.jl:28
+
+Trim verify finished with 1 error, 0 warnings.
+the verifier: Core.TrimFailure()
+rshape intmut: ended in 1.9 s, - entries, 8 instances of its methods, rss 256 MB
+  instance with code    Tuple{typeof(intf), Val{1}, Int64}
+  instance with code    Tuple{typeof(intf), Val{3}, Int64}
+  instance with code    Tuple{typeof(intf), Val, Int64}
+  instance without code Tuple{typeof(intf), Val{5}, Int64}
+  instance with code    Tuple{typeof(intg), Val{2}, Int64}
+  instance without code Tuple{typeof(intg), Val{4}, Int64}
+  instance with code    Tuple{typeof(intg), Val, Int64}
+  instance without code Tuple{typeof(intg), Val{6}, Int64}

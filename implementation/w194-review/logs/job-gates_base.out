@@ -1,0 +1,89 @@
+# gates_base 2026-12-19T15:45:42+01:00 csp14c01 load 14.99 14.92 14.80
+PASS fix n119_named_recursion_ends (42 s)
+    inference.jl (#57873): ok, 0.4 s, peak 232 MB; statement at line 6620, 2 expressions naming tt57873; statement: passed
+    plain len     ok, 1.1 s, peak 236 MB, 6 instances
+    plain len8    ok, 1.1 s, peak 232 MB, 6 instances
+    plain len64   ok, 1.1 s, peak 239 MB, 6 instances
+    plain nest    ok, 0.9 s, peak 238 MB, 7 instances
+    plain ref     ok, 1.1 s, peak 236 MB, 6 instances
+    plain union   ok, 1.1 s, peak 236 MB, 5 instances
+    plain val     ok, 0.9 s, peak 235 MB, 5 instances
+    plain mutual  ok, 1.1 s, peak 237 MB, 12 instances
+    plain vararg  ok, 0.9 s, peak 236 MB, 3 instances
+    trim len      ok, 2.9 s, peak 255 MB, 6 instances
+    trim len8     ok, 2.9 s, peak 261 MB, 6 instances
+    trim len64    ok, 2.9 s, peak 261 MB, 6 instances
+    trim nest     ok, 2.7 s, peak 251 MB, 7 instances
+    trim ref      ok, 2.9 s, peak 253 MB, 6 instances
+    trim union    ok, 2.9 s, peak 250 MB, 5 instances
+    trim val      ok, 2.9 s, peak 247 MB, 5 instances
+    trim mutual   ok, 2.9 s, peak 252 MB, 12 instances
+    trim vararg   ok, 2.7 s, peak 256 MB, 3 instances
+    n119_named_recursion_ends: OK
+PASS fix n120_named_recursion_image (2 s)
+    PkgGrow: ok, 0.7 s, peak 347 MB, images ["9DTCH_6RqdJ.so"]
+        loaded after 0.6 s
+        tt: 0, mutual: 4, grow: 3
+    n120_named_recursion_image: OK
+PASS fix n121_named_recursion_trim (41 s)
+    tt.jl: failed, 40.1 s, peak 1269 MB, verifier errors 2, the recursion's call named unresolved: true
+        Error #1: unresolved invoke from statement tt57873((…)::Vector{String}, (…)::Tuple{String, String, String})::Vector{String}
+        Error #2: unresolved invoke from statement tt57873((…)::Vector{String}, (…)::Tuple{String, String, String})::Vector{String}
+    n121_named_recursion_trim: OK
+PASS vanilla n119_named_recursion_ends (40 s)
+    inference.jl (#57873): ok, 0.4 s, peak 219 MB; statement at line 6620, 2 expressions naming tt57873; statement: passed
+    plain len     ok, 0.7 s, peak 217 MB, 4 instances
+    plain len8    ok, 0.7 s, peak 212 MB, 4 instances
+    plain len64   ok, 0.7 s, peak 214 MB, 4 instances
+    plain nest    ok, 0.7 s, peak 203 MB, 5 instances
+    plain ref     ok, 0.7 s, peak 216 MB, 5 instances
+    plain union   ok, 0.7 s, peak 210 MB, 4 instances
+    plain val     ok, 0.7 s, peak 215 MB, 4 instances
+    plain mutual  ok, 0.7 s, peak 215 MB, 6 instances
+    plain vararg  ok, 0.7 s, peak 215 MB, 3 instances
+    trim len      ok, 2.9 s, peak 241 MB, 4 instances
+    trim len8     ok, 2.9 s, peak 239 MB, 4 instances
+    trim len64    ok, 2.9 s, peak 234 MB, 4 instances
+    trim nest     ok, 2.9 s, peak 234 MB, 5 instances
+    trim ref      ok, 2.9 s, peak 246 MB, 5 instances
+    trim union    ok, 2.9 s, peak 238 MB, 4 instances
+    trim val      ok, 2.9 s, peak 234 MB, 4 instances
+    trim mutual   ok, 2.9 s, peak 240 MB, 6 instances
+    trim vararg   ok, 2.9 s, peak 241 MB, 3 instances
+    n119_named_recursion_ends: OK
+PASS vanilla n120_named_recursion_image (2 s)
+    PkgGrow: ok, 0.7 s, peak 341 MB, images ["9DTCH_hyR6v.so"]
+        loaded after 0.5 s
+        tt: 0, mutual: 4, grow: 3
+    n120_named_recursion_image: OK
+PASS vanilla n121_named_recursion_trim (2 s)
+    tt.jl: failed, 2.0 s, peak 252 MB, verifier errors 2, the recursion's call named unresolved: true
+        Error #1: unresolved invoke from statement tt57873((…)::Vector{String}, (…)::Tuple{String, String})::Vector{String}
+        Error #2: unresolved invoke from statement tt57873((…)::Vector{String}, (…)::Tuple{String, String})::Vector{String}
+    n121_named_recursion_trim: OK
+FAIL next n120_named_recursion_image (exit 1, 39 s)
+    PkgGrow: memory, 37.4 s, peak 3003 MB, images String[]
+    ERROR: LoadError: n120_named_recursion_image: the package's load and image: memory after 37.4 s, peak 3003 MB; no image written; the package's functions do not return Julia's values
+    Stacktrace:
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/gates/n120_named_recursion_image.jl:33
+FAIL next n121_named_recursion_trim (exit 1, 187 s)
+    tt.jl: memory, 184.2 s, peak 6009 MB, verifier errors 0, the recursion's call named unresolved: false
+    ERROR: LoadError: n121_named_recursion_trim: the build does not end: memory after 184.2 s, peak 6009 MB
+    Stacktrace:
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w194-review-exp/implementation/gates/n121_named_recursion_trim.jl:30
+fix ambiguous | exit 1 | 10 s |  ambiguous | 153 6 3 162 3.5s  FAILURE 
+detect_ambiguities(Base): 4
+  pair: implements(X::Type{Base.Comparable}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Comparable}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+  pair: implements(X::Type{Base.Arithmetic}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Arithmetic}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+  pair: implements(X::Type{Base.Equatable}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Equatable}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+  pair: Core.Dynamic{X}(w::Core.Compiled) where X @ Core boot.jl:482  <>  Core.Dynamic{X}(x) where X<:ConvertsTo @ Base declared.jl:617
+next ambiguous | exit 1 | 10 s |  ambiguous | 153 6 3 162 3.4s  FAILURE 
+detect_ambiguities(Base): 4
+  pair: Core.Dynamic{X}(w::Core.Compiled) where X @ Core boot.jl:482  <>  Core.Dynamic{X}(x) where X<:ConvertsTo @ Base declared.jl:617
+  pair: implements(X::Type{Base.Equatable}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Equatable}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+  pair: implements(X::Type{Base.Comparable}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Comparable}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+  pair: implements(X::Type{Base.Arithmetic}, S::Type{S}) where S<:IntegerLike @ Base declared.jl:432  <>  implements(X::Type{Base.Arithmetic}, S::Type{S}) where S<:FloatLike @ Base declared.jl:464
+vanilla ambiguous | exit 0 | 8 s |  Overall | 155 3 158 3.6s  SUCCESS 
+detect_ambiguities(Base): 0
+fix Compiler/inference | exit 0 | 77 s |  Overall | 1846 10 1856 1m13.0s  SUCCESS 
+vanilla Compiler/inference | exit 0 | 67 s |  Overall | 1846 10 1856 1m03.3s  SUCCESS 
