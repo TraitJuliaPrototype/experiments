@@ -91,7 +91,8 @@ function checked(mainf)
     return named, flagged
 end
 
-# (Wide: the build names nothing, the record flags the instance's wider result: a flag the build's code does not need)
+# (Wide: the build names nothing, the record flags the instance's wider result, which the build's code does need: the
+# inlined body's two returns are joined at the declared result, so the build neither asserts nor refuses it, C-192)
 for (mainf, want) in ((ProgOdd116.main, :disjoint), (ProgWide116.main, :asserted), (ProgFine116.main, nothing),
                       (Semi116.main, :disjoint), (Prop116.main, :disjoint), (Conc116.main, :disjoint), (Wide116.main, :any))
     named, flagged = checked(mainf)
