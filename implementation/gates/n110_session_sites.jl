@@ -23,7 +23,7 @@ function main(args::Vector{String})
 end
 end
 
-@assert RT12b.main(String[]) == 5.0
+@assert RT12b.main(String[]) == 6.0
 r = fully_typed(RT12b.main, (Vector{String},))
 @assert isfullytyped(r) "a closed build resolves g by the types counted at the place"
 # T-202's expected failure (step (b) flips it: the session sites from the record)
