@@ -144,6 +144,7 @@ backwards over the check's records, one memo per order. julia `fta3b` 0b58fe1504
 | `b3` | julia 85af4bf40d, TraitWorld 96a41bb | as `b2` | as `b2` | `logs/quick-b3.log`, `logs/s3order-b3.log`, `logs/vmprobe-b3.log` |
 | `s3`, `g3` | the same | the shadow log over the comparison set | **no line in I1's direction but `ODECore`'s asserted result** (open issue 287); reader 12's 182 lines each of a named class (§9) | `logs/shadow-*-s3.log`, `logs/shadow-g3.log`, `logs/check-g3.log` |
 | `2` | julia 85af4bf40d, TraitWorld 386e514 (the switch) | the merge candidate (`final.sh 2`): §11 | §11 | `logs/c2.out`, `logs/check-c2.log`, `logs/m-builds-2.log`, `logs/reports-2.log`, `logs/suites-2.log` |
+| `c3`, `b4`, `reports-3` | julia 2f63aac852, TraitWorld 59fb616 | the corpus, the library's files, the gates reading `fully_typed`, the stage's gates, E-599, E-601 | all pass (§12) | `logs/c3.out`, `logs/check-c3.log`, `logs/quick-b4.log`, `logs/reports-3.log` |
 
 **Reader 4 on `s3`, `g3`** (every record of a check's reach, unpruned, keyed by frame, statement and callee; julia
 85af4bf40d, TraitWorld 96a41bb, one thread, one run each):
@@ -276,4 +277,8 @@ build and not built into it), TraitWorld `fta3b` 386e514, TraitDifferentialEquat
 - **Two changes:** the record's origin names no field at a module's property (a module's binding read by `getproperty`
   is the call's result; julia 2f63aac852); the test asserts that the session's sites are in the cycle's code and that no
   cause names a module's binding a field (TraitWorld 59fb616, mine).
-- **Rechecked** on julia 2f63aac852 and TraitWorld 59fb616: (running).
+- **Rechecked** on julia 2f63aac852 and TraitWorld 59fb616 (`c3`, `b4`, `reports-3`), the parts the two changes touch: the
+  corpus 98 of 103 (the five expected); **the library's 26 files pass**; gates n9, n74, n83 to n85, n95, n101 and the
+  stage's n108, n109, n110 pass; E-599 as before (0 answers that depend on the order); the probe of `verify_main` as
+  `b3`; E-601's reports equal to the merge candidate's. The trimmed builds and the suites read no root cause and were
+  not run again.
