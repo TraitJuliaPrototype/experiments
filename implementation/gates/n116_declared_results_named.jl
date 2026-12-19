@@ -3,8 +3,9 @@
 # operation's split in a closed build is flagged `CRF_ASSERTED` where a branch's result is wider than the operation's
 # declared result (the build's branch is `Core._declared_wider`, a warning every build names) and `CRF_DISJOINT` where it
 # is disjoint (`Core._declared_disjoint`, refused where the program asks), as the build's inliner decides each case.
-# Gate n89's shapes, checked by the build's own check (`Compiler.closed_check`): every asserted or disjoint result the
-# verifier names lies at a flagged row of the record (the frame and the statement of the code as written).
+# Gate n89's shapes and the review of stage fc1's p2 (F3: a semi-concrete case, constant propagation, a concrete result,
+# the instance alone), checked by the build's own check (`Compiler.closed_check`): every asserted or disjoint result the
+# verifier names lies at a row of the record flagged with its class (the frame and the statement of the code as written).
 using TraitWorld
 const CC = Base.Compiler
 
@@ -19,6 +20,35 @@ struct Wide <: IO end
 Base.write(::Wide, b::UInt8) = Base.inferencebarrier(1)   # wider: Any
 struct Holder; io::IO; end
 main(args::Vector{String}) = (h = Holder(isempty(args) ? stdout : Wide()); write(h.io, 0x01) % Int)
+end
+# (the review of stage fc1, F3, p2's shapes) a member's method whose result at its signature is `Union{Int, String}` (only
+# wider) and "one" (disjoint) where the byte is the constant 0x01, by each kind of case result inference makes:
+# semi-concrete (a struct with a field, the method foldable), constant propagation (a side effect), concrete (a
+# singleton, every argument constant), and the instance's alone (the byte not constant)
+const G116 = Ref(0)
+module Semi116
+struct S <: IO; x::Int; end
+Base.write(s::S, b::UInt8) = b == 0x01 ? "one" : s.x
+struct Holder; io::IO; end
+main(args::Vector{String}) = (h = Holder(isempty(args) ? stdout : S(length(args))); write(h.io, 0x01) % Int)
+end
+module Prop116
+struct S <: IO; x::Int; end
+Base.write(s::S, b::UInt8) = (Main.G116[] += 1; b == 0x01 ? "one" : s.x)
+struct Holder; io::IO; end
+main(args::Vector{String}) = (h = Holder(isempty(args) ? stdout : S(length(args))); write(h.io, 0x01) % Int)
+end
+module Conc116
+struct S <: IO end
+Base.write(s::S, b::UInt8) = b == 0x01 ? "one" : 1
+struct Holder; io::IO; end
+main(args::Vector{String}) = (h = Holder(isempty(args) ? stdout : S()); write(h.io, 0x01) % Int)
+end
+module Wide116
+struct S <: IO; x::Int; end
+Base.write(s::S, b::UInt8) = b == 0x01 ? "one" : s.x
+struct Holder; io::IO; end
+main(args::Vector{String}) = (h = Holder(isempty(args) ? stdout : S(length(args))); write(h.io, UInt8(length(args))) % Int)
 end
 module ProgFine116
 struct Holder; io::IO; end
@@ -61,11 +91,13 @@ function checked(mainf)
     return named, flagged
 end
 
-for (mainf, want) in ((ProgOdd116.main, :disjoint), (ProgWide116.main, :asserted), (ProgFine116.main, nothing))
+# (Wide: the build names nothing, the record flags the instance's wider result: a flag the build's code does not need)
+for (mainf, want) in ((ProgOdd116.main, :disjoint), (ProgWide116.main, :asserted), (ProgFine116.main, nothing),
+                      (Semi116.main, :disjoint), (Prop116.main, :disjoint), (Conc116.main, :disjoint), (Wide116.main, :any))
     named, flagged = checked(mainf)
     if want === nothing
         @assert isempty(named) "$(parentmodule(mainf)): the build names no asserted or disjoint result: $named"
-    else
+    elseif want !== :any
         @assert any(x -> x[3] === want, named) "$(parentmodule(mainf)): the build names a $want result"
         @assert any(x -> x[3] === want, flagged) "$(parentmodule(mainf)): the record flags a $want result"
     end

@@ -79,4 +79,16 @@ let T = (Vector{G115.A115},), ci = code(fconc, T), r = grow(ci)
     @assert try fconc([G115.A115(1.0)]); false catch e; e isa MethodError end "Julia raises the ambiguity's MethodError"
 end
 
+# (3) C-189, an expected failure: an operation's call on a value known by its trait is no fault of the modes (compiler
+# §2.7), and the record reads it settled; the bit counts the dynamic call the split leaves past its cases, so the code
+# starts with the check (which asks the build's check). Retiring C-189 flips this case.
+eval(Base.pushmeta!(:(fop(v::Vector{G115.Sh115}) = G115.ar115(v[1])), :fully_typed_warn))
+@assert precompile(fop, (Vector{G115.Sh115},))
+let ci = code(fop, (Vector{G115.Sh115},)), r = CC.call_record(ci)
+    rows = [x for x in r.rows if x.flags & CC.CRF_NESTED == 0 && x.kind === CC.CR_OPERATION]
+    @assert !isempty(rows) "the record reads the call as an operation's (settled)"
+    @assert CC.record_answer(r) & CC.CRB_DYNCALL == 0 "the record names no call left to dispatch"
+    @assert !nodyncall(ci) "C-189: the bit counts the operation's dynamic call past its cases (an expected failure)"
+end
+
 println("n115_ambiguous_lookup: OK")

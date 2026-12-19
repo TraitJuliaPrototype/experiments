@@ -12,9 +12,10 @@ label=$1; shift
 [ "${SESSION_ALL:-0}" = 1 ] && export JULIA_RECORD_SESSION=1
 JT=${JT:-wt/fc1-julia}; J=$R/$JT/julia
 export JULIA_DEPOT_PATH=$R/${DEPOT:-wt/fc1-depot-sh}:$R/.julia-depot:
-echo "# shadow $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT $(git -C $R/$JT log -1 --format=%h)$(git -C $R/$JT diff --quiet || echo +dirty) TraitWorld $(git -C $R/wt/fc1-tw96 log -1 --format=%h) depot ${DEPOT:-wt/fc1-depot-sh} session-records ${JULIA_RECORD_SESSION:-0}"
+echo "# shadow $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT $(git -C $R/$JT log -1 --format=%h)$(git -C $R/$JT diff --quiet || echo +dirty) TraitWorld $(git -C $R/$( [ "${ENVS:-}" = 929 ] && echo TraitWorld || echo wt/fc1-tw96) log -1 --format=%h) depot ${DEPOT:-wt/fc1-depot-sh} session-records ${JULIA_RECORD_SESSION:-0}"
 for c in ${@:-cprows session rows tablecore odecore}; do
-  env=$H/env; [ $c = odecore ] && env=$H/env-odecore
+  # (ENVS=929: TraitWorld unified 929d206, the workspace's, for readers 1 and 4; else 96a41bb as E-604 ran it)
+  env=$H/env${ENVS:-}; [ $c = odecore ] && env=$H/env${ENVS:-}-odecore
   export JULIA_RECORD_SHADOW=$H/logs/shadow-$c-$label.log; : > $JULIA_RECORD_SHADOW
   t0=$(date +%s)
   nice -n 10 $J -t1 --startup-file=no --project=$env $H/../fta3b/shadow.jl $c > $H/logs/run-$c-$label.log 2>&1

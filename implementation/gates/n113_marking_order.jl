@@ -9,7 +9,8 @@
 # - a recursion cycle whose members call each other with constants, as entries in either order (rule 11: a call into a
 #   member of its frame's own cycle is read at its instance and has the cycle's answer below). Through an entry outside
 #   the cycle, whether inference propagates constants into its call of a member depends on what it inferred first (open
-#   issue 297): the gate allows exactly that difference, a statement with a constant's frame in one order only.
+#   issue 297): the gate allows exactly that difference, a statement with constant frames in one order and none in the
+#   other, at an equal answer.
 const CC = Base.Compiler
 
 module G113
@@ -77,20 +78,18 @@ function nocode(mis)
     CC.closed_drop!(keep, world)
     return out
 end
-# (a difference explained by inference alone: at each statement whose marking differs, inference made a constant's
-# frame in one order and not in the other, open issue 297; the record reads what inference made)
+# (a difference explained by inference alone, open issue 297: at each statement that differs, inference made a constant's
+# frame in one order and none in the other; the record's answer the same. The record reads what inference made)
 function by_inference(e1, e2)
     (length(e1) == 1 && length(e2) == 1) || return false
     (v1, a1), (v2, a2) = first(e1), first(e2)
-    length(v1) == length(v2) || return false
-    marks = true
+    (length(v1) == length(v2) && a1 == a2) || return false
     for (x, y) in zip(v1, v2)
         x[1] == y[1] || return false
-        x[2] == y[2] && continue
-        x[3] != y[3] || return false
-        marks = false
+        x == y && continue
+        (x[3] == 0) != (y[3] == 0) || return false
     end
-    return !marks || a1 == a2      # (the same reading at every statement: the same answer)
+    return true
 end
 function compare(what, m1, m2; constprop::Bool = false)
     common = intersect(keys(m1), keys(m2))

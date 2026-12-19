@@ -109,8 +109,9 @@ n99.
   | the same instance, bit set by `fc1` only | — | 0 |
   | **fully typed mode's checks** | **11** | **11** |
 
-  Each of the 89, re-derived alone at its policy, keeps no call on a path that returns (`logs/verify-c1.txt`): the call is
-  in another member of its cycle. `debug/cycle89.jl` shows one: `isequal(::K, ::Any)` and `==(::K, ::WeakRef)` (Base:
+  Each of the 89, re-derived alone at its policy, keeps no call on a path that returns (`logs/verify-c1.txt`): each is a
+  member of a cycle whose other member's code dispatches, or a caller of one (at least 11 callers: `haskey`, `in`,
+  `Base.ht_keyindex`, `Base._isequal` reaching `isequal(::T, ::Any)`; the review, F2). `debug/cycle89.jl` shows one: `isequal(::K, ::Any)` and `==(::K, ::WeakRef)` (Base:
   `==(w, v::WeakRef) = isequal(w, v.value)`) are inferred together; `==(::K, ::WeakRef)`'s bit is cleared on both builds
   (in the cycle its code keeps `isequal` at `(K, Any)` as a call: the callee had no code to inline or invoke yet), and
   `isequal(::K, ::Any)`'s bit is set on `next` and cleared on `fc1`, though its code branches into `==(::K, ::WeakRef)`.
@@ -173,6 +174,8 @@ n99.
     call (`Dict` 31 records, the cycle 2, the outer entry 3: `outer`'s call of `c1` has a frame where `outer` is inferred
     first and none where `c1`'s code exists already, `logs/order4-d4.log`). The gate allows exactly a statement with a
     constant's frame in one order only; [open issue 297](../../../writeup/open-issues.md#5-implementation-and-measurements).
+    After the review (F7) the gate allows only a statement with constant frames in one order and none in the other, at an
+    equal answer of the record.
 
 ## 7. The shadow log by reader and class (E-612)
 
@@ -221,7 +224,7 @@ n99.
 | the library's 26 files | 26 of 26 | the same |
 | every gate (the workspace's `run_all.sh`) | 147 of 148: `n75_load_compiles` (open issue 289, as on the base) | the same |
 | the 9 stage gates; n108 to n116 (this branch's) | pass | the same |
-| the four trimmed builds (the demo environment: TraitWorld 929d206, TDE 21797a5, TraitMakie 1888698, TraitTables e1ec1f4) | 0 errors each; every output equal to the session's, PNGs equal; table 4,877,832, report 7,502,552, plot 7,115,128, ode 6,784,808 bytes (against f294's `m2` on 69996fbfb2: +336, −600, +408, −15,344) | `logs/m-builds-m1.log` |
+| the four trimmed builds (the demo environment: TraitWorld 929d206, TDE 21797a5, TraitMakie 1888698, TraitTables e1ec1f4) | 0 errors each; every output equal to the session's, PNGs equal; table 4,877,832, report 7,502,552, plot 7,115,128, ode 6,784,808 bytes (against the base, f294's `m2` on 69996fbfb2: +856, −384, +2,224, −1,440; the size changes are not explained, the review's candidate `closed_nospecializeinfer_call`, which reads `nodyncall`) | `logs/m-builds-m1.log` |
 | the ODE port's suite | passes (64 s) | `logs/suites-s1.log`, `logs/tde-s1.log` |
 | the forks' session check | pass | `logs/forks-s1.log` |
 | NetworkDynamics' subset | the two known failures (`diffusion_test.jl`, `inhomogeneous_test.jl`: an algorithm without mass matrices at a DAE) | `logs/nd-s1.log` |
@@ -252,3 +255,29 @@ n99.
   constant propagation still is not (open issue 297).
 - Reader 1's lines do not fall to F5, F6 and open issue 286 alone: they fall to open issue 288's classes, each named
   (§7), but two lines of the session-wide sample.
+
+## 11. After the Opus review ([the review](../../../writeup/reviews/2026-12-19-fc1.md), merge after changes; its probes `../fc1-review/`, E-613)
+
+| Finding | What was done | Where |
+|---|---|---|
+| F1 | the trimmed builds compared with the base, f294's `m2` on 69996fbfb2 (§8): +856, −384, +2,224, −1,440 bytes on 3e65f9e96e; not explained (candidate: `closed_nospecializeinfer_call`, which reads `nodyncall`) | §8 |
+| F2 | the 89: each a member of a cycle whose other member's code dispatches, or a caller of one (at least 11 callers) | §3; E-608, the evidence row, the design's rule 11, the ledger's 296 |
+| **F3** | **julia 9f91f7c2b1:** `split_result_flags` reads a semi-concrete case's result (`ir_result_type` of its code, which `semiconcrete_result_item` inlines) beside the instance's, and a concrete result the inliner does not put in place (`may_inline_concrete_result` false) by its edge's result. Gate n116 gains the review's p2 shapes (`Semi116`, `Prop116`, `Conc116`, `Wide116`); the review's p2 on the fix: `Semi` named disjoint and flagged disjoint (and asserted, the instance's), `Wide` named nothing and flagged asserted (`logs/p2_split-q8.log`) | `logs/check-q8.log` |
+| F4, F5, F6 | open issues 298 (a member without a record joins by the merged bits), 299 (a session's undecided row read as nothing below), 300 (the end-of-check reading one pass, the shares not computed again); compiler §3.4's sentence on order weakened to what is shown | the design repository |
+| F7 | gate n113 allows only a statement with constant frames in one order and none in the other, at an equal answer | `../gates/n113_marking_order.jl` |
+| F8 | compiler C-189 (an operation's or declared call past its cases: no fault in §2.7, counted by `nodyncall`); its expected failure, gate n115 (3) | the reference |
+| F11 | open issue 288 names the `!==(::Any, ::Nothing)` class (facts leaves it uninferred, a run-time site; the record and the code read the builtin) | the design repository |
+| F12 | W-192's row: the count of fully typed checks in one port session with move 4's measurement | the work queue |
+| F13 | reader 1 and reader 4 on TraitWorld 929d206 (`t929`, `ENVS=929 shadow.sh`): line for line as on 96a41bb | `logs/shadow-*-t929.log` |
+| F14 | the comparisons with `next` moved out of the evidence rows (E-604's, E-608's) into the registry | the design repository |
+
+**The checks on 9f91f7c2b1** (the fix touches only the record's flags in a check, which the library's tests and the
+suites do not read: neither was run again; the corpus and the gates run checks, so they exercise the new code):
+
+| Check | Result | Log |
+|---|---|---|
+| the corpus; every gate; the 9 stage gates; n108 to n116 (`c3`) | 98 of 103 (X14, Y6, Z9, N13, N14); 147 of 148 (`n75`, open issue 289); 9 of 9; n108 to n116 pass | `logs/check-c3.log` |
+| reader 4, the comparison set (`f3`) | 1,096 of 1,096 and 46 of 46, none the verifier alone; the record alone 4,392 | `logs/shadow-*-f3.log` |
+| reader 4, the gates (`gf3`) | 17 of 17 and 9 of 9, none the verifier alone; the nine gates pass | `logs/shadow-gf3.log`, `logs/check-gf3.log` |
+| reader 1, the comparison set | as on 3e65f9e96e, every line in I1's direction named | the same |
+| the four trimmed builds (`m2`) | 0 errors, outputs and PNGs equal; table 4,883,808, report 7,517,440, plot 7,130,752, ode 6,786,920 bytes: +5,976, +14,888, +15,624, +2,112 against 3e65f9e96e, though the fix changes nothing a build keeps (a check's record only): a difference between two builds of the system image, as open issue 292 records for a check, not attributed | `logs/m-builds-m2.log` |
