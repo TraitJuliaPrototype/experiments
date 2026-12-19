@@ -2,7 +2,8 @@
 # types ends, and names what it leaves. The build's queue follows an instance an invoke names only where it is no more
 # complex than the instance of its method that reached it, so JuliaLang/julia#57873's recursion (`../w194/prog/tt.jl`:
 # a tuple one element longer at each step) leaves its next instance unresolved, and the verifier names that call, as
-# Julia without the trait design names it. The build (a plain build, the n99 driver) under 6 GB and 600 s
+# Julia without the trait design names it. Its pass condition is open issue 303's refusal: a recursion that ends
+# (`prog/tt8.jl`) is refused as on vanilla, not compiled at the signature inference limited it to. The build (a plain build, the n99 driver) under 6 GB and 600 s
 # (`../w194/guard.jl`).
 #     julia n121_named_recursion_trim.jl
 const J = joinpath(Sys.BINDIR, Base.julia_exename())
