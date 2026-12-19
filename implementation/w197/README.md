@@ -109,7 +109,7 @@ fails, its use is left to dispatch, and the build refuses the call (§3): nothin
 |---|---|---|
 | `next` b56b254372 (`logs/build-next.log`) | exit 0, 0 verifier errors, no member check; the binary prints `3.0` | exit 0; binary `18.0`; no member check |
 | julia `w197` 9bf5e22fcd (`logs/build-fix.log`) | exit 1, 4 verifier errors (`unresolved call … gtwice((…)::FW{Int64})`, the `print` of its result); 53 checks, 12 failed | exit 0, binary `18.0`; 52 checks, 11 failed |
-| julia `w197` d5d6167518 (`logs/build-fix3.log`) | exit 1, 4 errors, the member named with its failure; 53 checks, 12 failed | exit 0, binary `18.0`; 52 checks, 42 passed, 11 failed, 1 at dispatch |
+| julia `w197` d5d6167518 (`logs/build-fix3.log`) | exit 1, 4 errors, the member named with its failure; 53 checks, 12 failed | exit 0, binary `18.0`; 53 checks (52 by the queue, 1 at dispatch), 42 passed, 11 failed |
 
 The 11 checks that fail in every build are Base's `Rational{S}` at `Equatable` ([open issue 314](../../../writeup/open-issues.md#5-implementation-and-measurements),
 §4); no output of the two programs needs them. (`hookstate`'s `DIFFERENT` is its session's `hookstate:` lines on
@@ -132,6 +132,9 @@ stderr beside `18.0`.)
 | the output's start (a binary, a system image) | `__init__` again: run twice | callbacks and hints twice | each once |
 | a process that writes an output: the library's branches | `jl_generating_output()` read as an image's build | 20 sites, 0 read the kind of output | [open issue 315](../../../writeup/open-issues.md#5-implementation-and-measurements) |
 | a session: Base's own pattern members at `Equatable` | the library's check at their first use | refused (314) | refused (314) |
+| a process that starts from a system image holding the library and writes an output | the image's modules' `__init__`, which Julia runs at the start only where no output, or an incremental one, is written | **no hook** | **no hook**: open issue 312 stays open for it (the review's E-638, `../w197-review/logs/sysimg3-fix.log`) |
+| the binary's own start | `__init__` at the output's start | hooks whose functions the trimmed binary does not hold | the same (nothing compiles there) |
+| an operation's call at an explicit box, or at a value read from a field typed by the trait | a member noted where the box is made, the declared result asserted | the failed member's result taken (`1.5`) | the same: [open issue 316](../../../writeup/open-issues.md#5-implementation-and-measurements) |
 
 - Code a session compiles before it loads the library uses Base's pattern members with no check. Base's patterns are
   closed families of Base's own types (`Rational{S}`, `Complex{S}` of Base's numbers; the kept forms of `Equatable`'s
@@ -166,6 +169,14 @@ stderr beside `18.0`.)
 
 Both are listed in `../gates/` as gates in force (`n*`).
 
+- **For later** (the review, F12): n123's cases could add the store into a field (`../w197-review/prog/split.jl`), the
+  forwarder and `Callable` (each refused or raising on the fix, wrong on `next`), and the box as an expected failure
+  naming open issue 316.
+- **"`__init__` ran"** in `prog/hookstate.jl` and `prog/faultmember.jl` is read from the runtime's list of hooks where
+  the runtime has it (the member hook installed), else from the library's load callback. The logs above were written
+  with the callback's reading; an image written by a process with the library installed carries the callback, so a
+  process started from it reads `true` with no hook (the review's F7). In every way logged here the `hooks:` line agrees.
+
 ## 6. Choices (mine)
 
 - **Where:** the installation is a rule of the runtime at the library's module's load (`jl_init_restored_module`,
@@ -188,23 +199,26 @@ Both are listed in `../gates/` as gates in force (`n*`).
 `JULIA_MEMBER_CHECKS_REPORT=1`; julia `w197` d5d6167518 with TraitWorld `w197` c5445ac (`logs/m-builds-fix2.log`; the
 build logs' headers name `TraitWorld 929d206`, the workspace's checkout `build_c.sh` reads, not the environment's library):
 
-| Program | Verifier errors | Output, PNG | Member checks (queue; passed, failed) | Bytes (julia `m305` fe608c8e02) | Object (s) |
+| Program | Verifier errors | Output, PNG | Member checks (queue; passed, failed) | Bytes (julia `m305` 46468e4086) | Object (s) |
 |---|---|---|---|---|---|
 | table | 0 | equal | 52; 41, 11 | 4,918,776 (4,877,928) | 80 (46) |
 | report | 0 | equal, equal | 52; 41, 11 | 7,556,600 (7,515,176) | 88 (50) |
 | plot | 0 | equal, equal | 52; 41, 11 | 7,158,888 (7,128,688) | 82 (48) |
 | ode | 0 | equal | 54; 43, 11 | 6,848,864 (6,787,632) | 84 (54) |
 
-- Each binary's output equals its session's and `m305`'s binary's (`logs/build/m-fix2-*.bin.out` against
+- Each binary's output equals its session's and `m305`'s binary's (julia 46468e4086, `../m305/logs/m-builds-fix.log`) (`logs/build/m-fix2-*.bin.out` against
   `../m305/logs/build/m-fix-*.bin.out`: `cmp` equal, four of four). On julia `m305` the builds checked no member (§1).
 - **The 11 failed checks in each build are open issue 314's:** the table's build noted the same 52 members as
   `hookstate.jl`'s, Base's 26 numbers at `Equatable` and `Comparable` (`logs/m-builds-fix-trace.log`, MCR=2; the members
   compared with `logs/build-fix3-hookstate.build.log`), and of those only the 11 `Rational{S}` at `Equatable` fail
   (`logs/basechecks-fix.log`). No output needs them. A finding for the review, not repaired at the case.
 - **The builds changed beside their outputs:** the binaries 0.4 to 0.9 % larger, the objects about 30 s longer
-  (`m305`'s at a load of 12 to 15, these at 11 to 20). Not located. The library's `__init__` now runs in the build's
-  process and its state and its once-helpers reach the binary's start; the load-time work a session does at each package
-  (the library's check at a package's load, its records) now runs in the build's process too.
+  (`m305`'s at a load of 12 to 15, these at 11 to 20). Located by the review (E-639, `../w197-review/logs/locate-table.log`,
+  `locate-ode.log`; one node, one build after another): the table's build 47.9 s on `next` fe608c8e02, 93.4 s on the fix;
+  the ODE program's 57.8 s, 83.7 s. About 26 s are the definition hook's rule 10 over the build script's replacements of
+  Base's methods (`juliac-trim-base.jl`), 18 s the 52 member checks in the table's output phase; the bytes are
+  `__init__`'s code and the checks' and the definition hook's data. A tension:
+  [GT-43](../../../writeup/open-issues.md#gt-43-a-builds-process-with-the-librarys-hooks-costs-the-build-up-to-twice-its-time).
 - With TraitWorld 175795a (`logs/m-builds-fix.log`): the same errors, outputs and member checks.
 
 ## 8. The checks (E-637)

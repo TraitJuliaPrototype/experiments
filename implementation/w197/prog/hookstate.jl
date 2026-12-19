@@ -28,7 +28,12 @@ let pkg = Base.PkgId(TraitWorld), o = get(Base.pkgorigins, pkg, nothing)
     hs("process: generating output ", ccall(:jl_generating_output, Cint, ()), ", incremental ",
        Base.JLOptions().incremental, ", trim ", Base.JLOptions().trim)
     hs("loaded from: ", o === nothing || o.cachepath === nothing ? "source" : basename(dirname(o.cachepath)) * "/" * basename(o.cachepath))
-    hs("__init__ ran: ", any(f -> f === TraitWorld._check_at_load!, Base.package_callbacks))
+    # the runtime's list of hooks where the runtime has it (the member hook installed); else the library's load callback,
+    # which an image written by a process with the library installed also carries (the review of w197, F7, F12)
+    let p = rtsym(:jl_library_hooks)
+        hs("__init__ ran: ", p === nothing ? any(f -> f === TraitWorld._check_at_load!, Base.package_callbacks) :
+                                               (ccall(p, Any, ())::Core.SimpleVector)[2] !== nothing)
+    end
     p = rtsym(:jl_is_library_module)
     hs("library module: ", p === nothing ? "unknown (no jl_is_library_module)" : ccall(p, Cint, (Any,), TraitWorld) != 0)
     p = rtsym(:jl_library_hooks)
