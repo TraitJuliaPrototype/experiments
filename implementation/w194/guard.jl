@@ -20,6 +20,20 @@ function group_rss_mb(pgid::Integer)
     return total ÷ 1024
 end
 
+function pid_rss_mb(pid::Integer)
+    for l in (try eachline("/proc/$pid/status") catch; String[] end)
+        startswith(l, "VmRSS:") && return parse(Int, split(l)[2]) ÷ 1024
+    end
+    return 0
+end
+
+# the process group of process `pid` (the fifth field of /proc/<pid>/stat), or -1
+function pgrp_of(pid::Integer)
+    st = try read("/proc/$pid/stat", String) catch; return -1 end
+    rest = split(st[findlast(')', st)+2:end])
+    return length(rest) >= 3 ? parse(Int, rest[3]) : -1
+end
+
 function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Union{Nothing,AbstractString} = nothing)
     out = log === nothing ? tempname() : log
     # a process group of its own, so that every process the command starts is measured and killed with it
@@ -28,10 +42,13 @@ function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Uni
     io = open(out, "w")
     p = run(pipeline(inner; stdout = io, stderr = io); wait = false)
     sleep(0.3)
-    pgid = getpid(p)
+    pid = try getpid(p) catch; -1 end
+    # the command's own group, never this process's (a group kill there would end the caller)
+    pgid = pid > 0 ? pgrp_of(pid) : -1
+    (pgid <= 1 || pgid == pgrp_of(getpid())) && (pgid = -1)
     t0 = time(); peak = 0; status = :ok
     while process_running(p)
-        m = group_rss_mb(pgid)
+        m = pgid > 0 ? group_rss_mb(pgid) : pid > 0 ? pid_rss_mb(pid) : 0
         peak = max(peak, m)
         if m > rss_mb
             status = :memory
@@ -39,7 +56,7 @@ function guarded(cmd::Cmd; rss_mb::Integer = 3000, seconds::Real = 120, log::Uni
             status = :time
         end
         if status !== :ok
-            run(ignorestatus(`kill -KILL -$pgid`))
+            pgid > 0 ? run(ignorestatus(`kill -KILL -$pgid`)) : pid > 0 && run(ignorestatus(`kill -KILL $pid`))
             break
         end
         sleep(0.2)

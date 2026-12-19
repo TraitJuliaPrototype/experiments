@@ -1,14 +1,21 @@
-named instances: 2, followed 1, left unresolthe verifier: Core.TrimFailure()
-shape union: ended in 1.91 s, - entries, 5 instances of its methods, rss 255 MB
-l{N}, Int64) where {T, N}
+# shape union: julia b56b254372*, TRIM_SAFE
+named instances: 2, followed 1, left unresolved 1
+  left: union(Type{Union{Base.Val{1}, Base.Val{2}, Int64}}, Base.Val{3}, Int64) from union(Type{T}, Base.Val{N}, Int64) where {T, N}
     named by union(Type{Union{Base.Val{1}, Int64}}, Base.Val{2}, Int64) from union(Type{T}, Base.Val{N}, Int64) where {T, N}
     more complex than union(Type{Union{Base.Val{1}, Int64}}, Base.Val{2}, Int64) from union(Type{T}, Base.Val{N}, Int64) where {T, N}
 Error #1: unresolved invoke from statement union(Union{Val{1}, Val{2}, Int64}::Type{Union{Val{1}, Val{2}, Int64}}, Val{3}()::Val{3}, (…)::Int64)::Int64
 
 Stacktrace:
  [1] union(::Type{Union{Val{1}, Int64}}, ::Val{2}, n::Int64)
-   @ Main /p/projects/coen/julia-trait-bound/wt/w194-exp/implementation/w194/shapes.jl:41
+   @ Main /p/projects/coen/julia-trait-bound/wt/w194-exp/implementation/w194/shapes.jl:44
  [2] union(::Type{Int64}, ::Val{1}, n::Int64)
-   @ Main /p/projects/coen/julia-trait-bound/wt/w194-exp/implementation/w194/shapes.jl:41
+   @ Main /p/projects/coen/julia-trait-bound/wt/w194-exp/implementation/w194/shapes.jl:44
 
 Trim verify finished with 1 error, 0 warnings.
+the verifier: Core.TrimFailure()
+shape union: ended in 1.91 s, - entries, 5 instances of its methods, rss 254 MB
+  instance with code    Tuple{typeof(union), Type{Int64}, Val{1}, Int64}
+  instance with code    Tuple{typeof(union), Type, Val, Int64}
+  instance without code Tuple{typeof(union), Type{Union{Val{1}, Val{2}, Val{3}, Int64}}, Val{4}, Int64}
+  instance without code Tuple{typeof(union), Type{Union{Val{1}, Val{2}, Int64}}, Val{3}, Int64}
+  instance with code    Tuple{typeof(union), Type{Union{Val{1}, Int64}}, Val{2}, Int64}

@@ -1,0 +1,42 @@
+# pred fix 2026-12-19T14:46:33+01:00 csp14c01 load 16.46 17.66 18.79 | julia wt/w194-julia b56b254372
+C1  agree    rule: follow, code: follow; C1 holds: the method on no instance of the chain
+C2  agree    rule: follow, code: follow; C2 holds: tt on the chain, reached from mf; named by mg (the edge mg→tt does not repeat)
+C2  agree    rule: follow, code: follow; C2 holds: a direct recursion's first step (the root has no caller: no edge before it)
+C3  agree    rule: follow, code: follow; C3 holds: direct, the named no more complex than the caller (Float32 after Float64); compared with Tuple{typeof(fl), Float64}
+C3  agree    rule: leave , code: leave ; C3 fails: direct, a tuple one longer (#57873); compared with Tuple{typeof(tt), Vector{String}, Tuple{String, String}}
+C3  agree    rule: follow, code: follow; C3 holds: direct, a tuple one shorter; compared with Tuple{typeof(tt), Vector{String}, Tuple{String, String}}
+C3  agree    rule: leave , code: leave ; C3 fails: direct, one level deeper; compared with Tuple{typeof(nest), Tuple{Int64}}
+C3  agree    rule: leave , code: leave ; C3 fails: direct, a union one component wider; compared with Tuple{typeof(uv), Type{Union{Val{1}, Int64}}, Val{2}}
+C3  agree    rule: leave , code: leave ; C3 fails: direct, an integer parameter one larger; compared with Tuple{typeof(vv), Val{2}}
+C3  agree    rule: follow, code: follow; C3 holds: direct, an integer parameter smaller; compared with Tuple{typeof(vv), Val{2}}
+C4  agree    rule: leave , code: leave ; C4 fails: through mf and mg, a tuple one longer than mg's earlier instance's; compared with Tuple{typeof(mg), Vector{String}, Tuple{String, Int64}}
+C4  agree    rule: follow, code: follow; C4 holds: through mf and mg, as complex as mg's earlier instance; compared with Tuple{typeof(mg), Vector{String}, Tuple{String, Int64}}
+predicate: 12 of 12 cases agree
+predicate.jl exit 0
+# probe_shapes fix-pred: julia b56b254372* csp14c01 load 16.46 17.66 18.79
+plain nsi     ok         0.9 s, peak   234 MB, 2 instances; named 0, followed 0, left 0
+plain alt     ok         0.9 s, peak   230 MB, 1 instances; named 0, followed 0, left 0
+plain len     ok         1.1 s, peak   239 MB, 6 instances; named 2, followed 1, left 1
+plain mutual  ok         1.1 s, peak   239 MB, 12 instances; named 3, followed 2, left 1
+trim nsi      ok         2.9 s, peak   254 MB, 2 instances; named 0, followed 0, left 0
+trim alt      ok         2.9 s, peak   257 MB, 1 instances; named 0, followed 0, left 0
+trim len      ok         3.1 s, peak   256 MB, 6 instances; named 2, followed 1, left 1
+trim mutual   ok         3.1 s, peak   253 MB, 12 instances; named 3, followed 2, left 1
+# image_contents: julia b56b254372*
+precompile: ok, 0.7 s, peak 326 MB
+loaded: with code    Tuple{String}
+loaded: with code    Tuple{String, String}
+loaded: without code Tuple{String, String, String}
+loaded: with code    Tuple{String, Vararg{String}}
+loaded: without code NTuple{4, String}
+loaded: with code    Tuple{String, String, Vararg{String}}
+called: with code    Tuple{String}
+called: with code    Tuple{String, String}
+called: with code    Tuple{String, String, String}
+called: with code    Tuple{String, Vararg{String}}
+called: with code    NTuple{4, String}
+called: with code    Tuple{String, String, Vararg{String}}
+called: without code NTuple{5, String}
+called: with code    Tuple{String, String, String, Vararg{String}}
+called: without code NTuple{6, String}
+called: with code    Tuple{String, String, String, String, Vararg{String}}
