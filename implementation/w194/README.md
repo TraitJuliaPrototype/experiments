@@ -117,7 +117,7 @@ rule (`logs/pred-fix.log`: `predicate: 12 of 12 cases agree`).
 | C2 | `predicate.jl` two cases (`C2 holds`): follow, follow. End to end: `prog/alt.jl` trimmed, 5 named, 5 followed, 0 errors, the session's `5` (`logs/progs-fix.log`: `alt: build exit 0`); the shape `mutual`'s first steps, 3 named, 2 followed (`logs/shapes-fix.log`: `plain mutual`) | the edge repeats: C3, C4 |
 | C3 | `predicate.jl`: `Float32` after `Float64`, a tuple one shorter, `Val{0}` after `Val{2}`: follow, follow (`logs/pred-fix.log`: `C3 holds`) | `predicate.jl`: a tuple one longer, one level deeper, a union one component wider, `Val{3}` after `Val{2}`: leave, leave (`C3 fails`). End to end: the shapes `len`, `len8`, `len64`, `nest`, `ref`, `union`, `val`, plainly and as a trimmed build's queue: each ends, 2 named, 1 followed, 1 left (`logs/shapes-fix.log`: `plain len`, `trim len`, …); `prog/tt8.jl` and `prog/tt.jl` trimmed: the build ends and names the call left (`logs/progs-fix.log`: `tt8: build exit 1`, `unresolved invoke`); gate n121 |
 | C4 | `predicate.jl`: as complex as the earlier instance: follow, follow (`C4 holds`) | `predicate.jl`: a tuple one longer: leave, leave (`C4 fails`). End to end: the shape `mutual`, `mutual_g(…, Tuple{Int64, Int64, Float64, Int64})` left, compared with `mutual_g(…, Tuple{Int64, Int64})` (`logs/shapes-fix-pred/plain-mutual.log`: `left: mutual_g`) |
-| I | `image_contents.jl`: after `using PkgGrow`, `tt`'s instances at `Tuple{String}` and `Tuple{String, String}` have code from the image (`logs/pred-fix.log`: `loaded: with code    Tuple{String, String}`); Julia's image has `Tuple{String}` only (`logs/pred-vanilla.log`: `loaded: without code Tuple{String, String}`) | the instance past the bound has no code in the image and is compiled at the call (`logs/pred-fix.log`: `loaded: without code Tuple{String, String, String}`, then `called: with code    Tuple{String, String, String}`); gate n120 |
+| I | `image_contents.jl` (on `next` no image: its precompile not ended in 120 s, `logs/pred-next.log`: `precompile: time`): after `using PkgGrow`, `tt`'s instances at `Tuple{String}` and `Tuple{String, String}` have code from the image (`logs/pred-fix.log`: `loaded: with code    Tuple{String, String}`); Julia's image has `Tuple{String}` only (`logs/pred-vanilla.log`: `loaded: without code Tuple{String, String}`) | the instance past the bound has no code in the image and is compiled at the call (`logs/pred-fix.log`: `loaded: without code Tuple{String, String, String}`, then `called: with code    Tuple{String, String, String}`); gate n120 |
 
 ## 4. The growing recursions and the gates (E-619)
 
@@ -148,7 +148,8 @@ clean run; an earlier one, `logs/first/gates-next.log`, holds the same verdicts)
   `PkgGrow: time`); vanilla `PASS` (`logs/first/gates-vanilla.log`: `PASS n120`).
 - `n121_named_recursion_trim`: `prog/tt.jl` as a trimmed build under 6 GB and 600 s: the build ends and the verifier
   names the recursion's call. The fix `PASS` (41 s; `logs/gates-fix.log`: `PASS n121`); `next` `FAIL`, killed at 6 GB in
-  185 s (`logs/first/gates-next.log`: `tt.jl: memory`); vanilla `PASS` (3 s).
+  185 s and 192 s in two runs (`logs/first/gates-next.log`, `logs/gates-next.log`: `tt.jl: memory`); vanilla `PASS` (3 s;
+  `logs/first/gates-vanilla.log`: `PASS n121`).
 
 **A recursion that ends at run time** (`prog/tt8.jl`, p3; `logs/progs-<tree>.log`): vanilla refuses it, the verifier
 naming the call at `Tuple{String, String}` (`tt8: build exit 1`); `next` builds it and the binary prints the session's
