@@ -19,7 +19,7 @@ cmd = addenv(`$J --startup-file=no -e $code`, "JULIA_DEPOT_PATH" => depot * ":",
              "JULIA_LOAD_PATH" => joinpath(W, "pkg") * ":@stdlib")
 status, peak, dt, out = guarded(cmd; rss_mb = 3000, seconds = 120)
 images = let d = joinpath(depot, "compiled")
-    isdir(d) ? [f for (r, _, fs) in walkdir(d) for f in fs if startswith(f, "PkgGrow") && endswith(f, ".so")] : String[]
+    isdir(d) ? [f for (r, _, fs) in walkdir(d) for f in fs if basename(r) == "PkgGrow" && endswith(f, ".so")] : String[]
 end
 println("PkgGrow: ", status, ", ", round(dt, digits = 1), " s, peak ", peak, " MB, images ", images)
 for l in split(out, '\n')

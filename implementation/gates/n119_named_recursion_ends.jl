@@ -17,35 +17,10 @@ include(joinpath(W, "guard.jl"))
 fails = String[]
 
 # (1) the statement of Compiler/test/inference.jl, with the method it compiles, read from the file and evaluated in a
-# process of its own, in a module with the test file's names (`Test`, `Compiler`)
+# process of its own (`../w194/stmt57873.jl`)
 let path = joinpath(TREE, "Compiler", "test", "inference.jl")
     isfile(path) || (path = joinpath(Sys.BINDIR, Base.DATAROOTDIR, "julia", "Compiler", "test", "inference.jl"))
-    script = tempname() * ".jl"
-    write(script, """
-    using Test
-    path = $(repr(path))
-    top = Meta.parseall(read(path, String); filename = path)
-    body = only(filter(x -> x isa Expr && x.head === :module, top.args)).args[3].args
-    names(x) = x isa Symbol ? Symbol[x] : x isa Expr ? reduce(vcat, map(names, x.args); init = Symbol[]) : Symbol[]
-    M = Module(:n119)
-    Core.eval(M, :(using Test; const Compiler = Base.Compiler))
-    ts = Test.DefaultTestSet("n119")
-    Test.push_testset(ts)
-    picked = 0; line = 0; lnn = nothing
-    for st in body
-        st isa LineNumberNode && (global lnn = st; continue)
-        st isa Expr && :tt57873 in names(st) || continue
-        global picked += 1
-        occursin("typeinf_ext_toplevel", string(st)) && lnn !== nothing && (global line = lnn.line)
-        Core.eval(M, Expr(:toplevel, lnn, st))
-    end
-    Test.pop_testset()
-    println("statement at line ", line, ", ", picked, " expressions naming tt57873")
-    ok = picked == 2 && line > 0 && length(ts.results) == 1 && only(ts.results) isa Test.Pass
-    println(ok ? "statement: passed" : "statement: \$(ts.results)")
-    exit(ok ? 0 : 1)
-    """)
-    status, peak, dt, out = guarded(`$J --startup-file=no $script`; rss_mb = 3000, seconds = 120)
+    status, peak, dt, out = guarded(`$J --startup-file=no $(joinpath(W, "stmt57873.jl")) $path`; rss_mb = 3000, seconds = 120)
     lines = split(out, '\n')
     at = filter(l -> startswith(l, "statement at"), lines)
     verdict = filter(l -> startswith(l, "statement:"), lines)

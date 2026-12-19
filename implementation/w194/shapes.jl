@@ -14,6 +14,8 @@
 #   val      an integer parameter that grows: f(Val(N + 1))
 #   mutual   two methods, each calling the other with a tuple one longer
 #   vararg   a varargs call that grows by one argument: f(xs..., 1)
+#   closure  (the pattern, E-622) a closure kept in a field, whose body calls the method with a tuple one level deeper:
+#            the queue that compiles a function value made by `new` ahead (Julia's own, for every native output)
 const CC = Base.Compiler
 
 function len(a::Vector{String}, pref)
@@ -41,6 +43,8 @@ val(::Val{N}, n::Int) where {N} = n <= 0 ? N : val(Val(N + 1), n - 1)
 mutual_f(a::Vector{Int}, pref) = isempty(a) ? length(pref) : mutual_g(a[2:end], (pref..., 1))
 mutual_g(a::Vector{Int}, pref) = isempty(a) ? length(pref) : mutual_f(a[2:end], (pref..., 2.0))
 vararg(n::Int, xs...) = n <= 0 ? length(xs) : vararg(n - 1, xs..., 1)
+struct Holder; f::Function; end
+closure(x, n::Int) = n <= 0 ? Holder(() -> 0) : Holder(() -> closure((x,), n - 1))
 
 const SHAPES = Dict{String,Tuple{Any,Any,Vector{Function}}}(
     "len"    => (len, Tuple{typeof(len), Vector{String}, Tuple{String}}, Function[len]),
@@ -52,6 +56,7 @@ const SHAPES = Dict{String,Tuple{Any,Any,Vector{Function}}}(
     "val"    => (val, Tuple{typeof(val), Val{1}, Int}, Function[val]),
     "mutual" => (mutual_f, Tuple{typeof(mutual_f), Vector{Int}, Tuple{Int}}, Function[mutual_f, mutual_g]),
     "vararg" => (vararg, Tuple{typeof(vararg), Int, Int}, Function[vararg]),
+    "closure" => (closure, Tuple{typeof(closure), Int, Int}, Function[closure]),
 )
 
 function main(args)
