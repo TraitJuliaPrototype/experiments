@@ -59,7 +59,7 @@ o_corpus() {
 # --- the gates in force and the stage gates (as implementation/gates/run_all.sh, each under its limits) --------------
 gate_one() {   # <name> <script> <project> [verdict]
   local name=$1 g=$2 proj=$3 v=${4:-} log=$OUT/gates/$1.log p rc
-  case $proj in stub) p="--project=$U" ;; TraitWorld) p="--project=$LIB" ;; none) p="" ;; esac
+  case $proj in stub) p="--project=$TW_ROOT/experiments/implementation" ;; stubhere) p="--project=$U" ;; TraitWorld) p="--project=$LIB" ;; none) p="" ;; esac
   local s=$(date +%s)
   lim ${TL_GATE:-1800} ${ML_GATE:-24} $log -- nice -n 10 $J --startup-file=no $p $g < /dev/null; rc=$?
   if [ $rc = 0 ] && [ "$v" = verdict ] && ! grep -v '^LIMIT:' $log | tail -1 | grep -q ': OK'; then rc=verdict; fi
@@ -69,17 +69,27 @@ gate_one() {   # <name> <script> <project> [verdict]
 export -f gate_one lim; export OUT U LIB J LIM
 o_gates() {
   local t0=$(date +%s); mkdir -p $OUT/gates
-  { for g in $U/gates/*.jl; do
+  # (the workspace's gates: several find the workspace from their own path; then the gate files only this experiments
+  # tree has, a stage's new gates, from here)
+  local W=$R/experiments/implementation
+  { for g in $W/gates/*.jl; do
       [ "$(basename $g)" = util.jl ] && continue
       grep -q '^# project: TraitWorld' $g && p=TraitWorld || p=stub
       echo "$(basename $g) $g $p"
     done
+    if [ "$U" != "$W" ]; then
+      for g in $U/gates/*.jl; do
+        [ -f $W/gates/$(basename $g) ] && continue
+        grep -q '^# project: TraitWorld' $g && p=TraitWorld || p=stubhere
+        echo "$(basename $g) $g $p"
+      done
+    fi
     while read -r path proj flags; do
       case $path in ''|'#'*) continue ;; esac
       if [[ " $flags " == *" long "* ]] && [ "${ALL:-0}" != 1 ]; then echo "SKIP $path" >&2; continue; fi
       v=; [[ " $flags " == *" verdict "* ]] && v=verdict
-      echo "stage:$(echo $path | tr / :) $U/$path $proj $v"
-    done < $U/gates/stage_gates.txt; } 2> $OUT/gates.skipped > $OUT/gates.list
+      echo "stage:$(echo $path | tr / :) $W/$path $proj $v"
+    done < $W/gates/stage_gates.txt; } 2> $OUT/gates.skipped > $OUT/gates.list
   xargs -P $PAR -L 1 bash -c 'gate_one "$@"' _ < $OUT/gates.list > $OUT/gates.txt
   sort -k2 -o $OUT/gates.txt $OUT/gates.txt
   grep '^FAIL' $OUT/gates.txt | sed 's/ [0-9]*$//' > $OUT/gates.fails
@@ -142,7 +152,7 @@ base_tree() {   # <julia> <prefix>: one line per file, `<file> | exit <n> | <cou
   for t in subtype core ambiguous worlds Compiler/inline Compiler/inference; do
     f=$pre-$(echo $t | tr / _).log
     lim ${TL_BASE:-1500} ${ML_BASE:-24} $f -- nice -n 10 $JJ --startup-file=no -e "Base.runtests([\"$t\"]; ncores=1)"; rc=$?
-    local sum=$(grep -A3 -E '^Test Summary' $f | grep '|' | tail -1 | sed -E 's/[0-9]+m?[0-9.]*s / /; s/[0-9.]+s$//' | tr -s ' ' | cut -d'|' -f2)
+    local sum=$(grep -A3 -E '^Test Summary' $f | grep '|' | tail -1 | sed -E 's/ +[0-9]+m[0-9.]+s *$//; s/ +[0-9.]+s *$//' | tr -s ' ' | cut -d'|' -f2)
     echo "$t | exit $rc |$sum| $(grep -oE 'SUCCESS|FAILURE' $f | tail -1) $(grep '^LIMIT: killed' $f | sed 's/^LIMIT: //')"
   done
   lim ${TL_BASE:-1500} ${ML_BASE:-24} $pre-detect.log -- nice -n 10 $JJ --startup-file=no -e 'using Test; println("detect_ambiguities(Base): ", length(Test.detect_ambiguities(Base)))'
@@ -161,8 +171,8 @@ o_base() {
   : > $OUT/base.fails
   while IFS= read -r l; do
     k=${l%% |*}; v=$(grep -F "$k |" $vref | head -1)
-    a=$(echo "$l" | cut -d'|' -f2-3 | tr -s ' '); b=$(echo "$v" | cut -d'|' -f2-3 | tr -s ' ')
-    [ "$a" = "$b" ] || echo "base $k:$a against vanilla's$b $(echo "$l" | grep -o 'killed.*')" >> $OUT/base.fails
+    a=$(echo "$l" | cut -d'|' -f2-3 | tr -s ' ' | sed -E 's/ [0-9]+m *$/ /; s/ *$//'); b=$(echo "$v" | cut -d'|' -f2-3 | tr -s ' ' | sed -E 's/ [0-9]+m *$/ /; s/ *$//')
+    [ "$a" = "$b" ] || echo "base $k:$a against vanilla's$b $(echo "$l" | grep -o 'killed.*')" | tr -s ' ' >> $OUT/base.fails
   done < $OUT/base.txt
   awk -F'|' '{printf "%s:%s%s; ", $1, $2, $3}' $OUT/base.txt | tr -s ' ' > $OUT/base.counts
   finish_ base $(( $(date +%s) - t0 ))

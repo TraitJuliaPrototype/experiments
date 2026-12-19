@@ -82,8 +82,25 @@ function returning_blocks(src::Core.CodeInfo)
     return blocks, normal
 end
 
-singleton(src, sptypes, @nospecialize(a)) = (try CC.singleton_type(CC.argextype(a, src, sptypes)) catch; nothing end)
-widetype(src, sptypes, @nospecialize(a)) = (try CC.widenconst(CC.argextype(a, src, sptypes)) catch; Any end)
+# an argument's type: the instance's signature (the kept code's slot types are not reliable), else `argextype`
+const SIG = Ref{Any}(nothing)
+function argtype(src, sptypes, @nospecialize(a))
+    if a isa Core.Argument && SIG[] isa DataType
+        ps = (SIG[]::DataType).parameters
+        n = a.n
+        if n <= length(ps)
+            p = ps[n]
+            return p isa Core.TypeofVararg ? (n == length(ps) ? Tuple : Any) : p
+        end
+    end
+    return CC.argextype(a, src, sptypes)
+end
+singleton(src, sptypes, @nospecialize(a)) = (try CC.singleton_type(argtype(src, sptypes, a)) catch; nothing end)
+widetype(src, sptypes, @nospecialize(a)) = (try CC.widenconst(argtype(src, sptypes, a)) catch; Any end)
+setsig!(mi::Core.MethodInstance) = (SIG[] = Base.unwrap_unionall(mi.specTypes); nothing)
+# the oracle's own code (this file, session.jl), which a session records too
+const HERE = @__DIR__
+own(mi::Core.MethodInstance) = mi.def isa Method && startswith(string(mi.def.file), HERE)
 const DYN_BUILTINS = (Core.invoke, Core._call_latest, Core.invoke_in_world)
 
 # what a statement of optimized code is: (:dynamic, why), (:invoke, code instance), or nothing
@@ -179,6 +196,7 @@ function dispatches(B::Below, ci::Core.CodeInstance)
     mi = CC.get_ci_mi(ci)
     rec = CC.call_record(ci)
     sptypes = CC.sptypes_from_meth_instance(mi)
+    setsig!(mi)
     blocks, normal = returning_blocks(src)
     types = src.ssavaluetypes
     found = nothing
@@ -198,6 +216,7 @@ function dispatches(B::Below, ci::Core.CodeInstance)
                 found = (ci, i, c[2], stmtstr(src, i)); break
             else
                 d = dispatches(B, c[2]::Core.CodeInstance)
+                setsig!(mi)
                 (d === nothing || d === missing) && continue
                 found = d; break
             end
@@ -220,6 +239,7 @@ One code instance's record against its kept code: a line per dynamic call in I1'
 function check(io::IO, case::String, ci::Core.CodeInstance, rec, src::Core.CodeInfo, B::Below)
     mi = CC.get_ci_mi(ci)
     sptypes = CC.sptypes_from_meth_instance(mi)
+    setsig!(mi)
     blocks, normal = returning_blocks(src)
     types = src.ssavaluetypes
     named = Set{Int}()                       # the pcs at which the code dispatches (the other direction)
@@ -257,6 +277,7 @@ function check(io::IO, case::String, ci::Core.CodeInstance, rec, src::Core.CodeI
                 any(r -> !settled(r.kind) || r.below & CRB_DYNCALL != 0, rows) && continue
                 all(r -> r.kind == CR_OPERATION || r.kind == CR_SPLIT, rows) && continue
                 d = dispatches(B, c[2]::Core.CodeInstance)
+                setsig!(mi)
                 d === missing && (count!("invokes whose target's code is not kept"); continue)
                 d === nothing && continue
                 (wci, wi, why, wst) = d
@@ -297,7 +318,9 @@ function scan(io::IO, case::String)
                 if ci.owner === nothing && ci.max_world == typemax(UInt) && !(ci in seen)
                     push!(seen, ci); n += 1
                     rec = CC.call_record(ci)
-                    if rec !== nothing && !rec.constframe
+                    if rec !== nothing && own(mi)
+                        count!("the oracle's own code (not read)")
+                    elseif rec !== nothing && !rec.constframe
                         nrec += 1
                         src = kept_code(ci)
                         if src === nothing
