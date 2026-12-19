@@ -1,0 +1,264 @@
+node csp14c01, load 21.32 21.35 22.36, 2026-12-19T21:27:33+01:00, TraitWorld 47e4f2b+dirty
+must-refuse corpus: julia d5d6167518*, TraitWorld 47e4f2b, 103 rows
+A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA1 refused 1 of 1 methods pick: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSt
+        pick: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+A2    dispatch: an owner-only helper's second method, at AbstractString          must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA2 refused 1 of 1 methods firsttwice!: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infe
+        firsttwice!: dispatch: left to dispatch: Tuple{typeof(length), AbstractString} (string:6)
+        firsttwice!: result: returns Any, outside the declared Vector{TraitWorld.Opaque{1}} (string:7)
+A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA3 refused 1 of 1 methods width: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        width: result: returns Any, outside the declared Int64 (string:7)
+A4    dispatch: in an owner-only callee of the entry                             must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA4 refused 1 of 1 methods total: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        total: result: returns Any, outside the declared Int64 (string:8)
+A5    dispatch: an owner-only helper's second method, at AbstractVector          must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA5 refused 1 of 1 methods count1: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        count1: result: returns Any, outside the declared Int64 (string:7)
+A6    dispatch: an owner-only helper's second method, at Tuple                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA6 refused 1 of 1 methods count2: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        count2: result: returns Any, outside the declared Int64 (string:7)
+B2    an abstract bound: a fresh subtype takes only the helper's generic method  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnB2 refused 1 of 1 methods keep: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        keep: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+C2    rule 10: a callee's more specific method defined after the method          must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PC2 refused 2 of 2 methods Sq: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceStat
+        describe: result: returns Any, outside the declared String (string:8)
+C     rule 10: a callee defined below the method, its result outside             must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PC refused 2 of 2 methods Sq: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState
+        describe: result: returns Any, outside the declared String (string:7)
+C-ok  rule 10: a callee defined below the method, its result within              must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PCok refused 2 of 2 methods Sq: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSta
+        describe: result: returns Any, outside the declared String (string:7)
+D1    rule 10: a narrowed branch returns its field                               must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnD1 refused 1 of 1 methods keepd: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        keepd: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+D2    rule 10: a narrowed branch returns another type                            must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnD2 refused 1 of 1 methods keepe: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        keepe: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+D3    rule 10: the narrowing test is in a callee of the same module              must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnD3 refused 1 of 1 methods keepc: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        keepc: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+E     a builtin that raises at the stand-in: getfield(x, 1)                      must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PE refused 1 of 1 methods firstf: builtin: getfield at the stand-in TraitWorld.Opaque{1}: its fields and layout ar
+        firstf: result: returns Any, outside the declared Int64 (string:6)
+F6A   no false refusal: a generic method that compares, hashes and prints        must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PF6A refused 3 of 3 methods countsame: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infer
+        countsame: result: returns Any, outside the declared Int64 (string:5)
+        digest: result: returns Any, outside the declared UInt64 (string:12)
+        describe: result: returns Any, outside the declared Nothing (string:19)
+F6B   no false refusal: declared functions called at an unbounded variable       must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnF6B refused 2 of 2 methods tag: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        tag: result: returns Any, outside the declared String (string:6)
+        keepv: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:8)
+F7A   no false refusal: a Num <: Real whose == returns an expression, a BoolLike must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PF7A refused 5 of 5 methods Num: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSt
+        ==: result: returns Any, outside the declared Base.BoolLike (string:7)
+        !: result: returns Any, outside the declared Base.BoolLike (string:8)
+        &: result: returns Any, outside the declared Base.BoolLike (string:9)
+        |: result: returns Any, outside the declared Base.BoolLike (string:10)
+F7B   a Num whose == returns an expression joins Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_PF7B.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_PF7B.Num, Main.MR_PF7B.Num} infers Main.MR_PF7B.Num, outside Bool,
+L1    a method added later by the owner, after the module's end                  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PL1 refused 1 of 1 methods pickl: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        pickl: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+N10   T <: Comparable bound at its kept form, the boxes holding two members      must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN10 refused 1 of 1 methods ordd: nomethod: a declared call no method takes for some type under the bound: Tuple{t
+        ordd: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(isless), TraitWorld.StandIns.Opaque_1_under_Comparable, TraitWorld.StandIns.Opaque_1_under_Comparable} (string:14)
+        ordd: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_Comparable (string:13)
+N11   T <: Arithmetic bound at its kept form: the program's check gives a verdict must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN11 refused 1 of 1 methods poly: nomethod: no method for some type under the bound: Tuple{typeof(*), TraitWorld.S
+        poly: nomethod: no method for some type under the bound: Tuple{typeof(*), TraitWorld.StandIns.Opaque_1_under_Arithmetic, TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:6)
+        poly: nomethod: no method for some type under the bound: Tuple{typeof(one), TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:6)
+        poly: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_Arithmetic (string:5)
+N12   x + y at two values known only by IntegerLike, the result Additive         must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN12 refused 1 of 1 methods ex2: nomethod: no method: Tuple{typeof(+), Dynamic{IntegerLike}, Dynamic{IntegerLike}}
+        ex2: nomethod: no method: Tuple{typeof(+), Dynamic{IntegerLike}, Dynamic{IntegerLike}} (string:28)
+        ex2: result: returns Any, outside the declared Additive (string:27)
+N13   no false refusal: typemax(a) - a at T <: All{IntegerLike, Bounded}         must pass   XFAIL (T-200)  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN13 refused 1 of 1 methods room: nomethod: no method: Tuple{typeof(-), Bounded, Dynamic{All{Bounded, IntegerLike}
+        room: nomethod: no method: Tuple{typeof(-), Bounded, Dynamic{All{Bounded, IntegerLike}}} (string:6)
+        room: result: returns Any, outside the declared Dynamic{All{Bounded, IntegerLike}} (string:5)
+N14   no false refusal: a + a at T <: All{Arithmetic, Comparable}                must pass   XFAIL (T-200)  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN14 refused 1 of 1 methods mx: nomethod: no method: Tuple{typeof(+), Dynamic{All{Arithmetic, Comparable}}, Dynami
+        mx: nomethod: no method: Tuple{typeof(+), Dynamic{All{Arithmetic, Comparable}}, Dynamic{All{Arithmetic, Comparable}}} (string:6)
+        mx: result: returns Any, outside the declared Dynamic{All{Arithmetic, Comparable}} (string:5)
+N1    no false refusal: a + b at two values of T <: IntegerLike, the result a T  must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN1 refused 1 of 1 methods addi: nomethod: no method for some type under the bound: Tuple{typeof(+), TraitWorld.St
+        addi: nomethod: no method for some type under the bound: Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_IntegerLike, TraitWorld.StandIns.Opaque_1_under_IntegerLike} (string:6)
+        addi: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_IntegerLike (string:5)
+N2    a + b with a::T (T <: IntegerLike) and b known only by IntegerLike         must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN2 refused 1 of 1 methods mixb: nomethod: no method under the bound: Tuple{typeof(+), TraitWorld.StandIns.Opaque_
+        mixb: nomethod: no method under the bound: Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_IntegerLike, Dynamic{IntegerLike}} (string:6)
+        mixb: result: returns Any, outside the declared IntegerLike (string:5)
+N3    a + b with a::T, b::S, both bounded by IntegerLike, the result declared T  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN3 refused 1 of 1 methods twovars: openvalue: outside every declared signature of typeof(convert): Tuple{typeof(c
+        twovars: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_IntegerLike (string:5)
+N4    no false refusal: isless at two values of T <: Comparable in a branch      must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN4 refused 1 of 1 methods larger: nomethod: a declared call no method takes for some type under the bound: Tuple{
+        larger: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(isless), TraitWorld.StandIns.Opaque_1_under_Comparable, TraitWorld.StandIns.Opaque_1_under_Comparable} (string:6)
+        larger: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_Comparable (string:5)
+N5    no false refusal: isnan, /, eps and + at T <: FloatLike                    must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN5 refused 1 of 1 methods safediv: nomethod: no method for some type under the bound: Tuple{typeof(isnan), TraitW
+        safediv: nomethod: no method for some type under the bound: Tuple{typeof(isnan), TraitWorld.StandIns.Opaque_1_under_FloatLike} (string:6)
+        safediv: nomethod: no method for some type under the bound: Tuple{typeof(eps), TraitWorld.StandIns.Opaque_1_under_FloatLike} (string:7)
+        safediv: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_FloatLike (string:5)
+┌ Warning: `==(a::Main.MR_SymN6.Num, b::Main.MR_SymN6.Num)` at string:14 (Main.MR_SymN6) returns Main.MR_SymN6.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/declared.jl:572
+N6    no false refusal: a symbolic Num (== an expression) passes as Arithmetic   must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN6 refused 1 of 1 methods poly: nomethod: no method for some type under the bound: Tuple{typeof(*), TraitWorld.St
+        poly: nomethod: no method for some type under the bound: Tuple{typeof(*), TraitWorld.StandIns.Opaque_1_under_Arithmetic, TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:22)
+        poly: nomethod: no method for some type under the bound: Tuple{typeof(one), TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:22)
+        poly: nomethod: no method for some type under the bound: Tuple{typeof(zero), TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:22)
+        poly: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_Arithmetic (string:21)
+┌ Warning: `==(a::Main.MR_SymN7.Num, b::Main.MR_SymN7.Num)` at string:14 (Main.MR_SymN7) returns Main.MR_SymN7.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/declared.jl:572
+N7    a branch on == at T <: Arithmetic (a symbolic Num's == is an expression)   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN7 refused 1 of 1 methods iszeroish: nomethod: no method for some type under the bound: Tuple{typeof(zero), Trait
+        iszeroish: nomethod: no method for some type under the bound: Tuple{typeof(zero), TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:22)
+        iszeroish: result: returns Any, outside the declared Bool (string:21)
+N8    a symbolic Num (== an expression) declared Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_SymN8.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_SymN8.Num, Main.MR_SymN8.Num} infers Main.MR_SymN8.Num, outside B
+N9    T <: IntegerLike bound at its kept form: a + b at two boxes (both holding Int8) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PN9 refused 1 of 1 methods addi: nomethod: no method for some type under the bound: Tuple{typeof(+), TraitWorld.St
+        addi: nomethod: no method for some type under the bound: Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_IntegerLike, TraitWorld.StandIns.Opaque_1_under_IntegerLike} (string:6)
+        addi: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_IntegerLike (string:5)
+P1    no false refusal: a raise on purpose beside a narrowed branch              must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PkP1 refused 1 of 1 methods onlyint: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferen
+        onlyint: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:13)
+P2    no false refusal: a helper's second method that agrees                     must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PP2 refused 1 of 1 methods describe2: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infere
+        describe2: result: returns Any, outside the declared String (string:7)
+R1    reflection: fieldcount(T) decides a branch                                 must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PR1 refused 1 of 1 methods firstint: builtin: getfield at the stand-in TraitWorld.Opaque{1}: its fields and layout
+        firstint: result: returns Any, outside the declared Int64 (string:6)
+R2    reflection: isbitstype(T) decides a branch                                 must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PR2 refused 1 of 1 methods bitsize: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PR2.on
+        bitsize: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PR2.only_int), TraitWorld.Opaque{1}} (string:7)
+        bitsize: result: returns Any, outside the declared Int64 (string:6)
+T1    X14 restricted to the surface: something(x) is outside TraitBase           must refuse PASS  refused at its package: SurfaceError: the module Main.MR_PT1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it: `something` is not in th
+        `something` is not in the fully typed surface (string:6)
+T2    Base's trait function, declared: a case analysis over its values           must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT2 refused 1 of 1 methods countit: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PT2._l
+        countit: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PT2._len), Any, TraitWorld.Opaque{1}} (string:9)
+        countit: dispatch: at Tuple{typeof(Main.MR_PT2._len), Base.IteratorSize, Any} dispatch does not choose Tuple{typeof(Main.MR_PT2._len), Base.IteratorSize, Any} (an ambiguity or another method) (string:9)
+        countit: result: returns Any, outside the declared Int64 (string:8)
+T3    convert(Float64, x) at an unbounded variable: outside the identity         must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT3 refused 1 of 1 methods tofloat: nomethod: a declared call no method takes for some type under the bound: Tuple
+        tofloat: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(convert), Type{Float64}, TraitWorld.Opaque{1}} (string:6)
+        tofloat: result: returns Any, outside the declared Float64 (string:5)
+T4    no false refusal: convert's identity at an unbounded variable              must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT4 refused 1 of 1 methods same: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSt
+        same: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+T5    a HasTLength member whose IteratorSize is SizeUnknown                      must refuse PASS  refused at its package: ImplementError: Main.MR_PT5.Lines cannot be a member of HasTLength{Int64} - `Base.IteratorSize(Main.MR_PT5.Lines)` is `Base.SizeUnknown()`, and a member of `Has
+T6    no false refusal: field access and assignment in the surface               must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT6 refused 3 of 3 methods Cell: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSt
+        getv: result: returns Any, outside the declared Float64 (string:6)
+        setv!: result: returns Any, outside the declared Nothing (string:7)
+T7    no false refusal: ConvertsTo{Float64}'s operation at a bounded variable    must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT7 refused 1 of 1 methods tofloat: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength     must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU10 refused 1 of 1 methods noneof: dispatch: left to dispatch: Tuple{typeof(zero), Any} (string:6) noneof: notyet
+        noneof: dispatch: left to dispatch: Tuple{typeof(zero), Any} (string:6)
+        noneof: result: returns Any, outside the declared Bool (string:5)
+U11   no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength     must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU11 refused 1 of 1 methods noneof11: dispatch: left to dispatch: Tuple{typeof(zero), Any} (string:6) noneof11: di
+        noneof11: dispatch: left to dispatch: Tuple{typeof(zero), Any} (string:6)
+        noneof11: dispatch: left to dispatch: Tuple{typeof(<=), Any, Any} (string:6)
+        noneof11: result: returns Any, outside the declared Bool (string:5)
+U12   no false refusal: length(xs) + one(length(xs)), xs bounded by HasLength (traits §10.1) must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU12 refused 1 of 1 methods onemore: dispatch: left to dispatch: Tuple{typeof(one), Any} (string:6) onemore: dispa
+        onemore: dispatch: left to dispatch: Tuple{typeof(one), Any} (string:6)
+        onemore: dispatch: left to dispatch: Tuple{typeof(+), Any, Any} (string:6)
+        onemore: result: returns Any, outside the declared IntegerLike (string:5)
+U13   no false refusal: a complete case analysis over IteratorSize's union       must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU13 refused 1 of 1 methods sizekind: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infere
+        sizekind: result: returns Any, outside the declared Int64 (string:9)
+U1    ConvertsTo{T} in an intersection with an erasing trait: the forwarder's box has no conversion must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU1 refused 1 of 1 methods scaledU1: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferen
+        scaledU1: result: returns Any, outside the declared Float64 (string:9)
+┌ Warning: `IteratorSize(::Type{Main.MR_PU2P.WU2})` at string:5 (Main.MR_PU2P) returns Type{Base.HasLength}, outside Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, the declared result of `IteratorSize(::Type)::Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}` (Base, declared.jl:208). Return within Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape} (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/declared.jl:572
+U2    a plain method of IteratorSize(::Type) outside the declared union, reported must refuse PASS  defines; program: check_declared(MR_PU2P): disjoint
+U3    a new subtype of Base.IteratorSize returned for a package's type           must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU3 refused 4 of 4 methods WU3: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSta
+        IteratorSize: result: returns Any, outside the declared Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape} (string:9)
+U4    a fully typed convert(::Type{Foo}, ::Foo) returning another type           must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU4 refused 3 of 3 methods FooU4: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        convert: result: returns Any, outside the declared Main.MR_PU4.FooU4 (string:7)
+┌ Warning: `convert(::Type{Main.MR_PU5P.FooU5}, x::Main.MR_PU5P.FooU5)` at string:5 (Main.MR_PU5P) returns Main.MR_PU5P.BarU5, outside Main.MR_PU5P.FooU5, the declared result of `convert(::Type{T}, ::T)::T where {T}` (Base, declared.jl:203). Return within Main.MR_PU5P.FooU5 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/declared.jl:572
+U5    a plain convert(::Type{Foo}, ::Foo) returning another type, reported       must refuse PASS  defines; program: check_declared(MR_PU5P): disjoint
+U6    an owner's iterstate that iterate does not return                          must refuse PASS  refused at its package: ImplementError: Main.MR_PU6.ItU6 cannot be a member of Iterable{Float64} - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type In
+        - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type Int64: declare `iterstate` as the state `iterate` returns
+U7    the type's owner adds getproperty after a fully typed module read p.x      must report PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU7 refused 1 of 1 methods nextx: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        nextx: result: returns Any, outside the declared Int64 (string:9)
+U8    a package's AbstractString whose iterate state is not an Int               must pass   PASS  defines; program: the declaration holds
+U9    no false refusal: isequal and hash at values known by a set, in a program  must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PU9 refused 5 of 5 methods CirU9: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        samekey: result: returns Any, outside the declared Bool (string:16)
+V1    rule 10: Union{} at the stand-in, a builtin that raises there              must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_OwnV1 refused 1 of 1 methods firstof: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infere
+        firstof: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+V2    rule 10: Union{} at the stand-in, a function with no method there          must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PkV2 refused 1 of 1 methods conv: nomethod: a declared call no method takes for some type under the bound: Tuple{t
+        conv: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Main.MR_PkV2.Yours} (string:13)
+        conv: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:13)
+V3    rule 10 in a plain module: Union{} at the stand-in by a branch fault       must refuse PASS  defines; program: check_declared(MR_PlainV3): vacuous
+R10   the activation's cut keeps an ambiguity the membership makes (R10)         must pass   PASS  defines; program: the declaration holds
+R11   a membership lowers a cache entry at the set the member's own method now meets (R11) must pass   PASS  defines; program: the declaration holds
+W1    the activation: a pattern's bottom instance, compiled before the image     must pass   PASS  defines; program: the declaration holds
+W2    the activation: 40 patterns bounded by a set, a member walked through each must pass   PASS  defines; program: the declaration holds
+R8    the activation's cut keeps dispatch's fast path (R8)                       must pass   PASS  defines; program: the declaration holds
+R9    the activation's cut keeps dispatch's fast path (R9)                       must pass   PASS  defines; program: the declaration holds
+X1    dispatch: a keyword call's second method, at Int                           must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX1 refused 1 of 1 methods pickk: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (strin
+        pickk: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:6)
+        pickk: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+X2    dispatch inside a closure that captures the open value                     must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX2 refused 1 of 1 methods pickc: openvalue: outside every declared signature of typeof(convert): Tuple{typeof(con
+        pickc: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+X3    dispatch inside a capturing closure passed to an owner-only function       must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX3 refused 1 of 1 methods pickm: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        pickm: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:8)
+X4    dispatch: a callable struct's second method, at Int                        must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX4 refused 1 of 1 methods pickf: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        pickf: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:9)
+X5    dispatch below an invoke                                                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX5 refused 1 of 1 methods picki: notyet: not yet: invoke at an open value (string:9) picki: openvalue: outside ev
+        picki: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:8)
+X6    dispatch at a splatted call                                                must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX6 refused 1 of 1 methods picks: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        picks: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+X7    a test met at the third level of narrowing                                 must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX7 refused 1 of 1 methods pickd: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        pickd: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+X8    a branch on ismutable in a callee that has a second method                 must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX8 refused 1 of 1 methods nameof8: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        nameof8: result: returns Any, outside the declared String (string:8)
+X9    reflection into a value: _f(Val(isbitstype(T)), x)                         must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX9 refused 1 of 1 methods bitsy: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PX9._f),
+        bitsy: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PX9._f), Val, TraitWorld.Opaque{1}} (string:9)
+        bitsy: result: returns Any, outside the declared Int64 (string:8)
+X10   dispatch: an exact binding at Vector{Union{Int, Missing}}                  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX10 refused 1 of 1 methods pickv: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        pickv: result: returns Any, outside the declared Vector{TraitWorld.Opaque{1}} (string:7)
+X12   an isa the check cannot follow: x isa Tuple                                must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX12 refused 1 of 1 methods lenof: notyet: not yet: narrowing to Tuple (string:7) lenof: nomethod: no method for s
+        lenof: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PX12.only_str), TraitWorld.Opaque{1}} (string:7)
+        lenof: result: returns Any, outside the declared Int64 (string:6)
+X14   dispatch in Base's undeclared function: something(x)                       must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX14 refused 1 of 1 methods unsome: openvalue: outside every declared signature of typeof(convert): Tuple{typeof(c
+        unsome: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+X15   Base's trait function selects the package's other method                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX15 refused 1 of 1 methods countit: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PX15.
+        countit: nomethod: no method for some type under the bound: Tuple{typeof(Main.MR_PX15._len), Any, TraitWorld.Opaque{1}} (string:9)
+        countit: dispatch: at Tuple{typeof(Main.MR_PX15._len), Base.IteratorSize, Any} dispatch does not choose Tuple{typeof(Main.MR_PX15._len), Base.IteratorSize, Any} (an ambiguity or another method) (string:9)
+        countit: result: returns Any, outside the declared Int64 (string:8)
+X16   another module adds a method to an owner-only function after the end       must report PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX16 refused 1 of 1 methods pick16: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        pick16: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+X17   another module adds a constructor of the package's type after the end      must report PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX17 refused 1 of 1 methods boxit: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        boxit: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+X18   dispatch: an ambiguity at Int                                              must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX18 refused 1 of 1 methods picka: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        picka: result: returns Any, outside the declared Int64 (string:7)
+X21   dispatch: a method that asks three variables (three levels)                must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX21 refused 1 of 1 methods pick3: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        pick3: result: returns Any, outside the declared Int64 (string:7)
+Y1    a branch on == at an unbounded variable (BoolLike), at Union{Int, Missing} must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PY1 refused 1 of 1 methods countsame7: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infer
+        countsame7: result: returns Any, outside the declared Int64 (string:5)
+Y2    && on == at an unbounded variable (BoolLike), at Missing                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PY2 refused 1 of 1 methods andeq: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        andeq: result: returns Any, outside the declared Bool (string:5)
+Y3    a declared signature no method covers (Base's isless) at an unbounded variable must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PY3 refused 1 of 1 methods smaller: nomethod: a declared call no method takes for some type under the bound: Tuple
+        smaller: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(isless), TraitWorld.Opaque{1}, TraitWorld.Opaque{1}} (string:6)
+        smaller: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+Y4    a package's declared signature no method covers, at an unbounded variable  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PY4a refused 1 of 1 methods tagp: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        tagp: result: returns Any, outside the declared String (string:6)
+Y5    no false answer: Equatable's box hashes and isequals as its object         must pass   PASS  defines; program: the declaration holds
+YK    no false refusal: declared calls at two variables, through closures, at the box must pass   FAIL  refused at its package: BoundsCheckError: the bounds check of Main.MR_PYKa refused 1 of 1 methods keepk: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        keepk: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+Y6    a plain pirate's == on two Equatable members breaks a bounded package      must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PY6 refused 1 of 1 methods countsame9: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Infer
+        countsame9: result: returns Any, outside the declared Int64 (string:5)
+Z10   a residual carried up two hops (through a generic relay)                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ10A refused 1 of 1 methods unsome10: openvalue: outside every declared signature of typeof(convert): Tuple{typeo
+        unsome10: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+┌ Warning: BoundsCheckError: the bounds check of Main.MR_PZ1A refused 1 of 1 methods
+│   f: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, Core.CodeInstance}) is ambiguous.
+│ 
+│ Candidates:
+│   finishinfer!(me::Compiler (string:6)
+│   f: result: returns Any, outside the declared Int64 (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:901
+Z1    a callee whose package check did not pass is not trusted                   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ1B refused 1 of 1 methods h: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceStat
+        h: result: returns Any, outside the declared Int64 (string:13)
+Z2    a residual of a settled callee carried up (the second net at a settled call) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ2A refused 1 of 1 methods unsome2: openvalue: outside every declared signature of typeof(convert): Tuple{typeof(
+        unsome2: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+Z3    a declared signature no method covers, at concrete types (Base's isless)   must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ3 refused 2 of 2 methods P3: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceStat
+        smaller3: nomethod: a declared call no method takes: Tuple{typeof(isless), Main.MR_PZ3.P3, Main.MR_PZ3.P3} (string:6)
+        smaller3: result: returns Any, outside the declared Main.MR_PZ3.P3 (string:6)
+┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:169). Return within UInt64 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/declared.jl:572
+Z4    a plain method that breaks Base's declaration, reported to its author      must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ4 refused 1 of 1 methods digest4: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        digest4: result: returns Any, outside the declared UInt64 (string:10)
+Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ5 refused 1 of 1 methods describe5: notyet: not yet: a declared function given the module's code (a Callable bou
+        describe5: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (string:6)
+        describe5: result: returns Any, outside the declared String (string:6)
+Z5b   a declared higher-order function calls back a capturing closure (sprint), concrete types must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ5b refused 1 of 1 methods describe5b: notyet: not yet: a declared function given the module's code (a Callable b
+        describe5b: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (string:6)
+        describe5b: result: returns Any, outside the declared String (string:6)
+Z6    dispatch inside a capturing closure passed to a declared function (sprint) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ6 refused 1 of 1 methods tag6: notyet: not yet: a declared function given the module's code (a Callable bound): 
+        tag6: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (string:8)
+        tag6: result: returns Any, outside the declared String (string:7)
+Z7    the stop narrows by findsup's one method at an abstract argument (cache primed) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ7 refused 1 of 1 methods dims7: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        dims7: result: returns Any, outside the declared Int64 (string:19)
+Z7n   Z7 without the cache primed (the verdict must not depend on the cache)     must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ7n refused 1 of 1 methods dims7n: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inferenc
+        dims7n: result: returns Any, outside the declared Int64 (string:14)
+Z8    a checked package's non-public declared function, reached from no entry    must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ8A refused 1 of 1 methods ok8: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceSt
+        ok8: result: returns Any, outside the declared Int64 (string:5)
+Z8b   a checked package's non-public @declare'd function, reached from no entry  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ8bA refused 2 of 2 methods ok8b: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.Inference
+        ok8b: result: returns Any, outside the declared Int64 (string:5)
+        hidden8b: result: returns Any, outside the declared Int64 (string:8)
+Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ9 refused 2 of 2 methods T9: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceStat
+        same9: result: returns Any, outside the declared Int64 (string:6)
+not yet: 0 rows refused only for constructs the engine does not handle yet (counted as refused above)
+rows: 82 of 103 pass; 2 expected failures of a deviation row
+must-refuse corpus: julia d5d6167518*, TraitWorld 47e4f2b, 2 rows
+G1    a generated function at an open value: its generator reads the type        must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PG1 refused 1 of 1 methods pickg: notyet: not yet: a generated function at an open value, gsel (string:7) pickg: n
+        pickg: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+H1    a test by methods: applicable(helper, x) decides a branch                  must refuse PASS  refused at its package: BoundsCheckError: the bounds check of Main.MR_PH1 refused 1 of 1 methods pickh: notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceS
+        pickh: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:6)
+not yet: 0 rows refused only for constructs the engine does not handle yet (counted as refused above)
+rows: 2 of 2 pass

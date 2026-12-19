@@ -1,0 +1,791 @@
+node csp14c01, load 20.81 21.24 22.31, 2026-12-19T21:27:42+01:00, TraitWorld 47e4f2b+dirty
+=== cost: probe 3's harness
+trivial K=10: plain inference 0.49 ms (0.0489 ms/entry); bounds check 137.5 ms (13.754 ms/entry, ratio 281.1), again 93.3 ms (9.332 ms/entry, ratio 190.7); pass 0 of 10
+trivial K=40: plain inference 1.37 ms (0.0343 ms/entry); bounds check 167.0 ms (4.175 ms/entry, ratio 121.8), again 152.3 ms (3.808 ms/entry, ratio 111.1); pass 0 of 40
+typical K=10: plain inference 1.76 ms (0.1763 ms/entry); bounds check 128.3 ms (12.831 ms/entry, ratio 72.8), again 138.4 ms (13.838 ms/entry, ratio 78.5); pass 0 of 10
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (string:5)
+typical K=40: plain inference 3.12 ms (0.0780 ms/entry); bounds check 207.8 ms (5.195 ms/entry, ratio 66.6), again 209.8 ms (5.246 ms/entry, ratio 67.2); pass 0 of 40
+ Count  Overhead File                                     Line Function
+ =====  ======== ====                                     ==== ========
+     8         0 @Compiler/src/typeinfer.jl              1908 typeinf_ext_toplevel
+     8         8 @Compiler/src/typeinfer.jl              1901 add_codeinsts_to_jit!(interp::Compiler.NativeInterpreter, ci::Core.CodeInstance, source_mode::UInt8)
+     9         0 @Compiler/src/abstractinterpretation.jl 3422 const_prop_call(interp::Compiler.NativeInterpreter, mi::Core.MethodInstance, result::Compiler.MethodCallResult, arginfo::Compil…
+     9         6 @Base/runtime_internals.jl              1854 visit(f::TraitWorld.var"#_package_methods##0#_package_methods##1"{Module, Set{Method}, Vector{Tuple{Method, Symbol}}, IdDict{An…
+     9         0 @Base/runtime_internals.jl              1840 visit(f::Function, mc::Core.TypeMapLevel)
+    10         0 @Base/errorshow.jl                       489 showerror_ambiguous(io::IOBuffer, meths::Base.MethodList, f::Any, args::Type)
+    10         0 @Compiler/src/abstractinterpretation.jl 2936 abstract_call_method_with_const_args(interp::Compiler.NativeInterpreter, result::Compiler.MethodCallResult, f::Any, arginfo::Co…
+    10         0 @TraitWorld/src/package.jl               412 package_entries
+    10         0 @TraitWorld/src/package.jl               414 package_entries(M::Module; own::Bool)
+    10         0 @TraitWorld/src/surface.jl               138 _package_methods(M::Module)
+    10         0 @Base/runtime_internals.jl              1818 visit(f::Function, mt::Core.MethodTable)
+    10         0 @Base/runtime_internals.jl              1832 (::Base.var"#avisit#visit##0")(f::Function, e::Memory{Any})
+    11         0 @Compiler/src/abstractinterpretation.jl 2059 (::Compiler.var"#handle1#166"{Int64, Compiler.Future{Compiler.MethodCallResult}, Int64, Vector{Union{Nothing, Core.CodeInstance…
+    11         0 @Compiler/src/abstractinterpretation.jl 2905 abstract_call_method_with_const_args
+    12         0 @Base/show.jl                            840 show_typealias(io::IOBuffer, x::Type)
+    12         0 @Base/show.jl                            787 show_typealias(io::IOBuffer, name::GlobalRef, x::Type, env::Core.SimpleVector, wheres::Vector{TypeVar})
+    12         0 @Base/show.jl                            754 show_typeparams(io::IOContext{IOBuffer}, env::Core.SimpleVector, orig::Core.SimpleVector, wheres::Vector{TypeVar})
+    12         0 @Base/methodshow.jl                       69 arg_decl_parts(m::Method, html::Bool)
+    12         0 @Base/methodshow.jl                       46 argtype_decl(env::Base.ImmutableDict{Symbol, Any}, n::Symbol, sig::DataType, i::Int64, nargs::Int32, isva::Bool)
+    12         0 @Base/strings/io.jl                      162 string_with_env(env::Base.ImmutableDict{Symbol, Any}, xs::Type)
+    12         0 @Compiler/src/abstractinterpretation.jl 2275 abstract_call_gf_by_type(interp::Compiler.NativeInterpreter, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, atype…
+    14         0 @Base/errorshow.jl                       476 showerror_ambiguous(io::IOBuffer, meths::Base.MethodList, f::Any, args::Type)
+    15         0 @Base/methodshow.jl                      221 show_method(io::IOBuffer, m::Method; modulecolor::Symbol, digit_align_width::Int64, print_signature_only::Bool)
+    15         0 @Base/methodshow.jl                       56 arg_decl_parts
+    16         0 @Compiler/src/abstractinterpretation.jl 1829 abstract_call_gf_by_type
+    18         0 @Base/errorshow.jl                       481 showerror_ambiguous(io::IOBuffer, meths::Base.MethodList, f::Any, args::Type)
+    18         0 @Base/methodshow.jl                      218 show_method
+    18        18 @Base/show.jl                            658 make_typealias(x::Type)
+    18         0 @Compiler/src/abstractinterpretation.jl 5474 abstract_eval_call
+    18         0 @Compiler/src/abstractinterpretation.jl 4841 abstract_call_known
+    22         0 @Compiler/src/optimize.jl               1061 optimize(interp::Compiler.NativeInterpreter, opt::Compiler.OptimizationState{Compiler.NativeInterpreter}, caller::Compiler.Infe…
+    22         0 @Compiler/src/optimize.jl               1067 optimize_passes
+    22         0 @Compiler/src/optimize.jl               1100 run_passes_ipo_safe
+    22         0 @Compiler/src/optimize.jl               1087 run_passes_ipo_safe(ci::Core.CodeInfo, sv::Compiler.OptimizationState{Compiler.NativeInterpreter}, optimize_until::Nothing)
+    23         0 @Compiler/src/typeinfer.jl               266 finish_nocycle(::Compiler.NativeInterpreter, frame::Compiler.InferenceState, time_before::UInt64)
+    24         0 @Base/show.jl                           2527 show_tuple_as_call
+    24         0 @Base/show.jl                           2560 show_tuple_as_call(out::IOBuffer, name::Symbol, sig::Type; demangle::Bool, kwargs::Nothing, argnames::Nothing, qualified::Bool,…
+    24         0 @Base/show.jl                           2692 kwcall(::@NamedTuple{use_color::Bool}, ::typeof(Base.print_type_bicolor), io::IOContext{IOBuffer}, type::Type)
+    24         0 @Base/show.jl                           2693 #print_type_bicolor#507
+    24         0 @Base/strings/io.jl                      109 sprint(f::typeof(show), args::Type; context::IOContext{IOBuffer}, sizehint::Int64)
+    26         0 @Base/strings/io.jl                      104 sprint
+    26         0 @TraitWorld/src/bounds.jl                459 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    28         0 @Compiler/src/abstractinterpretation.jl 6912 typeinf(interp::Compiler.NativeInterpreter, frame::Compiler.InferenceState)
+    29        15 @Base/set.jl                             137 push!(s::Set{Any}, x::Type)
+    30        30 @Base/show.jl                            676 make_typealias(x::Type)
+    30         1 @TraitWorld/src/standin.jl               407 _open_places(sig::Any)
+    32         0 @TraitWorld/src/bounds.jl                785 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+    32         0 @TraitWorld/src/standin.jl               467 _place_seeds(sig::Any, nopen::Int64)
+    34        22 @Base/show.jl                            657 make_typealias(x::Type)
+    40         0 @Base/show.jl                            656 make_typealias(x::Type)
+    40         0 @Base/runtime_internals.jl               124 unsorted_names
+    40        40 @Base/runtime_internals.jl               124 #unsorted_names#4
+    43         0 @Base/strings/io.jl                      104 sprint(f::Function, args::MethodError)
+    43         0 @Base/strings/io.jl                      111 sprint(f::typeof(showerror), args::MethodError; context::Nothing, sizehint::Int64)
+    43         0 @Base/errorshow.jl                       326 showerror(io::IO, ex::MethodError)
+    43         0 @Compiler/src/typeinfer.jl              1907 typeinf_ext_toplevel
+    43         0 @Compiler/src/typeinfer.jl              1567 typeinf_ext(interp::Compiler.NativeInterpreter, mi::Core.MethodInstance, source_mode::UInt8)
+    45         1 @TraitWorld/src/bounds.jl                804 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+    51         0 @Compiler/src/typeinfer.jl              1921 typeinf_ext_toplevel(mi::Core.MethodInstance, world::UInt64, source_mode::UInt8, trim_mode::UInt8, facts::Bool)
+    83         0 @TraitWorld/src/bounds.jl                495 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    95         0 @Base/strings/io.jl                      145 print_to_string(::String, ::Vararg{Any})
+    95         0 @Base/show.jl                           1005 _show_type(io::IOBuffer, x::Type)
+    95         0 @Base/show.jl                           1158 show_datatype
+    95         0 @Base/show.jl                           1233 show_datatype(io::IOBuffer, x::DataType, wheres::Vector{TypeVar})
+    95         0 @Base/show.jl                            997 show(io::IOBuffer, x::Type)
+    96         0 @TraitWorld/src/bounds.jl                512 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    96         1 @Base/strings/io.jl                      186 string(::String, ::Module, ::Vararg{Any})
+   107         0 @Base/strings/io.jl                       35 print(io::IOBuffer, x::Type)
+   109        72 @TraitWorld/src/bounds.jl                265 under_bound(st::TraitWorld.Bounds.State, sig::Any)
+   129         0 @Base/show.jl                           1002 _show_type(io::IOBuffer, x::Type)
+   129         0 @Base/show.jl                            837 show_typealias(io::IOContext{IOBuffer}, x::Type)
+   131         0 @Base/show.jl                            997 show
+   215         1 @TraitWorld/src/bounds.jl                421 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+   218         0 @Compiler/src/abstractinterpretation.jl 4841 abstract_call_known(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compi…
+   219         0 @Compiler/src/abstractinterpretation.jl 5474 abstract_eval_call(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceStat…
+   219         0 @Compiler/src/abstractinterpretation.jl 5017 abstract_call_known_impl(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::…
+   221         0 @TraitWorld/src/bounds.jl                801 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+   221         0 @Compiler/src/typeinfer.jl              1424 typeinf_frame(interp::TraitWorld.Bounds.BoundsInterp, mi::Core.MethodInstance, run_optimizer::Bool)
+   223         0 @Compiler/src/abstractinterpretation.jl 5301 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceS…
+   224         0 @Compiler/src/abstractinterpretation.jl 6741 typeinf_local(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+   224         0 @Compiler/src/abstractinterpretation.jl 6192 abstract_eval_basic_statement
+   224         0 @Compiler/src/abstractinterpretation.jl 6235 abstract_eval_basic_statement
+   224         0 @Compiler/src/abstractinterpretation.jl 5838 abstract_eval_statement_expr(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.Inf…
+   224         0 @Compiler/src/abstractinterpretation.jl 5454 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.…
+   224         0 @Compiler/src/abstractinterpretation.jl 5294 abstract_call
+   226         0 @Compiler/src/abstractinterpretation.jl 6905 typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+   311         0 @TraitWorld/src/bounds.jl                754 check_bounds(M::Module)
+   318         0 @Base/Base.jl                            368 (::Base.var"#start_profile_listener##0#start_profile_listener##1"{Base.AsyncCondition})()
+   318         0 @Base/Base.jl                            348 profile_printing_listener(cond::Base.AsyncCondition)
+   318         0 @Base/asyncevent.jl                      186 _trywait(t::Base.AsyncCondition)
+   318         0 @Base/condition.jl                       136 wait
+   318         0 @Base/condition.jl                       141 wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+   318         0 @Base/client.jl                          577 _start()
+   318         0 @Base/client.jl                          344 exec_options(opts::Base.JLOptions)
+   318         0 @Base/Base.jl                            322 include(mod::Module, _path::String)
+   318         0 @Base/loading.jl                        3108 _include(mapexpr::Function, mod::Module, _path::String)
+   318         0 @Base/loading.jl                        3048 include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+   318         6 @Base/boot.jl                            569 eval(m::Module, e::Any)
+   952         0 @Base/task.jl                           1274 wait_forever()
+  1270      1270 @Base/task.jl                           1375 wait()
+Total snapshots: 2541. Utilization: 50% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.
+=== TableCore
+_equation_value(TraitWorld.Opaque{1}, Type{Main.TableCore.Column{TraitWorld.Opaque{2}}})             notyet  obligations 1, residuals 0, calls 1
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:19)
+nrows(Vector{TraitWorld.Opaque{1}})                                                                  notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:25)
+cell(Vector{TraitWorld.Opaque{1}}, Int64)                                                            notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:26)
+Table(Vector{String}, Vector{Main.TableCore.Column})                                                 notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:33)
+emptytable()                                                                                         notyet  obligations 2, residuals 0, calls 3
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:37)
+ncol(Main.TableCore.Table)                                                                           notyet  obligations 2, residuals 0, calls 2
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:38)
+nrow(Main.TableCore.Table)                                                                           notyet  obligations 5, residuals 0, calls 6
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:39)
+colnames(Main.TableCore.Table)                                                                       notyet  obligations 2, residuals 0, calls 2
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:40)
+colindex(Main.TableCore.Table, String)                                                               notyet  obligations 7, residuals 0, calls 7
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:41)
+column(Main.TableCore.Table, String)                                                                 notyet  obligations 8, residuals 0, calls 9
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:46)
+addcolumn!(Main.TableCore.Table, String, Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})       notyet  obligations 6, residuals 0, calls 8
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:49)
+select(Main.TableCore.Table, Vector{String})                                                         notyet  obligations 14, residuals 0, calls 15
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:59)
+rows(Main.TableCore.Table, Vector{Int64})                                                            notyet  obligations 3, residuals 0, calls 4
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:73)
+head(Main.TableCore.Table, Int64)                                                                    notyet  obligations 5, residuals 0, calls 7
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:80)
+sortby(Main.TableCore.Table, String)                                                                 notyet  obligations 8, residuals 0, calls 10
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:91)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Bool)                                   notyet  obligations 0, residuals 0, calls 2
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:99)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})                                         notyet  obligations 0, residuals 0, calls 3
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:113)
+ColSummary(String, String, Int64, Bool, Float64, Float64, Float64, Float64, Float64, Int64, Int64)   notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:120)
+summarize(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, String)                              notyet  obligations 0, residuals 0, calls 2
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:167)
+describe(Main.TableCore.Table)                                                                       notyet  obligations 5, residuals 0, calls 7
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.TableCore.ColSummary}} (TableCore.jl:187)
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:186)
+cellstring(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Int64)                              notyet  obligations 0, residuals 0, calls 2
+    notyet: not yet: the pass raised MethodError: finishinfer!(::Compiler.InferenceState, ::TraitWorld.Bounds.BoundsInterp, ::Int64, ::IdDict{Core.MethodInstance, (TableCore.jl:195)
+TableCore: 21 methods (entries and barriers' callees): pass 0, refused 0, not yet 21; obligations 68, residuals 2; faults by kind Dict(:notyet => 22); 0.03 s
+TableCore cost: 21 entries; plain inference of 21 of them at Float64 17.1 ms (0.816 ms/entry); the bounds check first 1161.4 ms, warm 37.5 ms (1.78 ms/entry, ratio 2.2), from the verdict cache 8.18 ms
+=== ODECore
+
+[899742] signal 15: Terminated
+in expression starting at /p/projects/coen/julia-trait-bound/wt/fta2-exp/implementation/ne1/cores.jl:110
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/gc-stock.c:3769
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/gc-stock.c:3769
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/gc-stock.c:3769
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/scheduler.c:614
+wait at ./task.jl:1375
+wait_forever at ./task.jl:1274
+jfptr_wait_forever_78986 at /p/projects/coen/julia-trait-bound/wt/w197-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/task.c:1293
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/scheduler.c:614
+wait at ./task.jl:1375
+wait_forever at ./task.jl:1274
+jfptr_wait_forever_78986 at /p/projects/coen/julia-trait-bound/wt/w197-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/task.c:1293
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/scheduler.c:614
+wait at ./task.jl:1375
+wait_forever at ./task.jl:1274
+jfptr_wait_forever_78986 at /p/projects/coen/julia-trait-bound/wt/w197-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/task.c:1293
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/scheduler.c:614
+wait at ./task.jl:1375
+wait_forever at ./task.jl:1274
+jfptr_wait_forever_78986 at /p/projects/coen/julia-trait-bound/wt/w197-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/julia.h:2398 [inlined]
+start_task at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/task.c:1293
+unknown function (ip: (nil)) at (unknown file)
+next_union_state at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:188 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2994
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2795
+subtype_ccheck at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:822
+var_gt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:937
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2946
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:767 [inlined]
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2405 [inlined]
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2487 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:579
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jltypes.c:1009
+var_lt at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:908
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2903 [inlined]
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2897 [inlined]
+subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1090
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:1097
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2964 [inlined]
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/subtype.c:3466
+jl_f_issubtype at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/builtins.c:586
+⊑ at ./../usr/share/julia/Compiler/src/abstractlattice.jl:167 [inlined]
+⊑ at ./../usr/share/julia/Compiler/src/typelattice.jl:539 [inlined]
+⊑ at ./../usr/share/julia/Compiler/src/typelattice.jl:517
+tmerge_fast_path at ./../usr/share/julia/Compiler/src/typelimits.jl:413 [inlined]
+tmerge at ./../usr/share/julia/Compiler/src/typelimits.jl:689
+tmerge at ./../usr/share/julia/Compiler/src/typelimits.jl:540
+tmerge at ./../usr/share/julia/Compiler/src/typelimits.jl:500 [inlined]
+smerge at ./../usr/share/julia/Compiler/src/typelattice.jl:727 [inlined]
+stupdate! at ./../usr/share/julia/Compiler/src/typelattice.jl:750
+update_bbstate! at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6456 [inlined]
+typeinf_local at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6791
+unknown function (ip: 0x7f26859975af) at (unknown file)
+typeinf at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6905
+typeinf_ext at ./../usr/share/julia/Compiler/src/typeinfer.jl:1567
+typeinf_type at ./../usr/share/julia/Compiler/src/typeinfer.jl:1596
+#julia_rt##0 at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:402
+get! at ./dict.jl:460
+unknown function (ip: 0x7f26939056ed) at (unknown file)
+julia_rt at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:395
+unknown function (ip: 0x7f2685a072d6) at (unknown file)
+#abstract_call_gf_by_type#18 at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:515
+unknown function (ip: 0x7f26859ffc4e) at (unknown file)
+abstract_call_gf_by_type at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:421
+abstract_call_known_impl at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5017
+abstract_call_known at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:4841
+abstract_call at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5301
+abstract_call at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5294 [inlined]
+abstract_call at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5454
+abstract_eval_call at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5474
+abstract_eval_statement_expr at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:5838
+abstract_eval_basic_statement at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6235 [inlined]
+abstract_eval_basic_statement at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6192 [inlined]
+typeinf_local at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6741
+unknown function (ip: 0x7f26938bb4af) at (unknown file)
+typeinf at ./../usr/share/julia/Compiler/src/abstractinterpretation.jl:6905
+typeinf_frame at ./../usr/share/julia/Compiler/src/typeinfer.jl:1424
+unknown function (ip: 0x7f2693891b54) at (unknown file)
+#check_bounds#54 at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:801
+check_bounds at /p/projects/coen/julia-trait-bound/wt/fta2-tw/src/bounds.jl:754
+#core#5 at /p/projects/coen/julia-trait-bound/wt/fta2-exp/implementation/ne1/cores.jl:53
+core at /p/projects/coen/julia-trait-bound/wt/fta2-exp/implementation/ne1/cores.jl:50
+unknown function (ip: 0x7f2685968916) at (unknown file)
+invokelatest at ./Base_compiler.jl:258
+unknown function (ip: 0x7f268593fc2d) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/interpreter.c:695
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/toplevel.c:760
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/toplevel.c:772
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/toplevel.c:817
+eval at ./boot.jl:569
+include_string at ./loading.jl:3048
+_include at ./loading.jl:3108
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_63209 at /p/projects/coen/julia-trait-bound/wt/w197-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/julia.h:2398 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w197-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/w197-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/w197-julia/julia (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 92612911 (Pool: 92611854; Big: 1057); GC: 70

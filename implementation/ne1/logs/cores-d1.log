@@ -1,0 +1,42 @@
+node csp14c01, load 20.66 21.32 23.06, 2026-12-19T21:20:34+01:00, TraitWorld 47e4f2b+dirty
+=== cost: probe 3's harness
+trivial K=10: plain inference 0.54 ms (0.0544 ms/entry); bounds check 131.6 ms (13.160 ms/entry, ratio 241.9), again 93.2 ms (9.316 ms/entry, ratio 171.3); pass 10 of 10
+trivial K=40: plain inference 1.33 ms (0.0332 ms/entry); bounds check 136.1 ms (3.404 ms/entry, ratio 102.6), again 134.8 ms (3.371 ms/entry, ratio 101.6); pass 40 of 40
+typical K=10: plain inference 1.94 ms (0.1937 ms/entry); bounds check 134.7 ms (13.474 ms/entry, ratio 69.6), again 128.4 ms (12.837 ms/entry, ratio 66.3); pass 10 of 10
+typical K=40: plain inference 3.26 ms (0.0814 ms/entry); bounds check 190.6 ms (4.765 ms/entry, ratio 58.5), again 180.7 ms (4.517 ms/entry, ratio 55.5); pass 40 of 40
+=== TableCore
+_equation_value(TraitWorld.Opaque{1}, Type{Main.TableCore.Column{TraitWorld.Opaque{2}}})             pass  obligations 1, residuals 0, calls 1
+nrows(Vector{TraitWorld.Opaque{1}})                                                                  pass  obligations 0, residuals 1, calls 1
+cell(Vector{TraitWorld.Opaque{1}}, Int64)                                                            pass  obligations 0, residuals 1, calls 1
+Table(Vector{String}, Vector{Main.TableCore.Column})                                                 pass  obligations 0, residuals 0, calls 0
+emptytable()                                                                                         notyet  obligations 1, residuals 0, calls 3
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.TableCore.Column}} (TableCore.jl:37)
+ncol(Main.TableCore.Table)                                                                           pass  obligations 2, residuals 0, calls 2
+nrow(Main.TableCore.Table)                                                                           refused  obligations 4, residuals 0, calls 5
+    dispatch: left to dispatch: Tuple{typeof(Main.TableCore.nrows), Any} (TableCore.jl:39)
+colnames(Main.TableCore.Table)                                                                       pass  obligations 2, residuals 0, calls 2
+colindex(Main.TableCore.Table, String)                                                               refused  obligations 7, residuals 0, calls 7
+    dispatch: left to dispatch: Tuple{typeof(string), String, String, String, Union{Base.AnnotatedString{String}, String}} (TableCore.jl:43)
+column(Main.TableCore.Table, String)                                                                 refused  obligations 9, residuals 0, calls 10
+    dispatch: left to dispatch: Tuple{typeof(string), String, String, String, Union{Base.AnnotatedString{String}, String}} (TableCore.jl:43)
+addcolumn!(Main.TableCore.Table, String, Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})       pass  obligations 11, residuals 1, calls 17
+select(Main.TableCore.Table, Vector{String})                                                         notyet  obligations 11, residuals 0, calls 15
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base._array_for), Type{Main.TableCore.Column}, Vector{String}, Base (TableCore.jl:59)
+rows(Main.TableCore.Table, Vector{Int64})                                                            refused  obligations 10, residuals 0, calls 14
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.TableCore.Column}} (TableCore.jl:74)
+    dispatch: left to dispatch: Tuple{typeof(Main.TableCore.take), Compiled, Vector{Int64}} (TableCore.jl:76)
+head(Main.TableCore.Table, Int64)                                                                    pass  obligations 3, residuals 0, calls 5
+sortby(Main.TableCore.Table, String)                                                                 refused  obligations 1, residuals 0, calls 4
+    dispatch: left to dispatch: Tuple{typeof(Main.TableCore.sortperm_col), Compiled} (TableCore.jl:91)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Bool)                                   refused  obligations 8, residuals 1, calls 12
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:109)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})                                         pass  obligations 0, residuals 0, calls 1
+ColSummary(String, String, Int64, Bool, Float64, Float64, Float64, Float64, Float64, Int64, Int64)   pass  obligations 0, residuals 0, calls 0
+summarize(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, String)                              pass  obligations 7, residuals 1, calls 21
+describe(Main.TableCore.Table)                                                                       refused  obligations 17, residuals 0, calls 20
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.TableCore.ColSummary}} (TableCore.jl:187)
+    dispatch: left to dispatch: Tuple{typeof(Main.TableCore.summarize), Compiled, Any} (TableCore.jl:189)
+cellstring(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Int64)                              refused  obligations 1, residuals 1, calls 3
+    dispatch: left to dispatch: Tuple{Type{String}, Any} (TableCore.jl:195)
+TableCore: 21 methods (entries and barriers' callees): pass 11, refused 8, not yet 2; obligations 95, residuals 6; faults by kind Dict(:notyet => 4, :nomethod => 1, :dispatch => 7); 0.02 s
+TableCore cost: 21 entries; plain inference of 21 of them at Float64 17.3 ms (0.825 ms/entry); the bounds check first 7000.5 ms, warm 23.7 ms (1.13 ms/entry, ratio 1.4), from the verdict cache 7.94 ms
