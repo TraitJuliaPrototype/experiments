@@ -1,0 +1,205 @@
+# E-601 reports: julia 0b58fe1504*, TraitWorld 8708302, node csp14c03
+
+== fully_typed(total)
+not fully typed: total(::Holder)
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:14  sum(::typeof(sink), ::AbstractVector)
+      argument 2 is AbstractVector
+      ← `getproperty` returns AbstractVector at getproperty(::Holder, ::Symbol)
+      ← a field of Holder, read by a name not known when compiled
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  the result is Any: the result of a call dispatched when it runs: `sum(…)` is Any
+-- isfullytyped: false, in a session: false; sites 1, session sites 0, pirates 0, nomethods 0, complete true
+   site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:14 sum(::typeof(sink), ::AbstractVector) | argument 2 is AbstractVector <- `getproperty` returns AbstractVector at getproperty(::Holder, ::Symbol) <- a field of Holder, read by a name not known when compiled
+   result Any: the result of a call dispatched when it runs: `sum(…)` is Any
+
+== fully_typed(nested)
+not fully typed: nested(::Holder)
+  2 calls are left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:16  first(
+  getfield(h::Holder, :data::Symbol)::AbstractVector
+)::Any
+      unresolved call
+      ← reached from nested at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:15
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:16  +(
+  first(
+    getfield(h::Holder, :data::Symbol)::AbstractVector
+  )::Any,
+  1::Int64
+)::Any
+      unresolved call
+      ← reached from nested at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:15
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  the result is Any: `deeper` returns Any at deeper(::Holder)
+-- isfullytyped: false, in a session: false; sites 2, session sites 0, pirates 0, nomethods 0, complete true
+   site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:16 first(
+  getfield(h::Holder, :data::Symbol)::AbstractVector
+)::Any | unresolved call <- reached from nested at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:15
+   site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:16 +(
+  first(
+    getfield(h::Holder, :data::Symbol)::AbstractVector
+  )::Any,
+  1::Int64
+)::Any | unresolved call <- reached from nested at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:15
+   result Any: `deeper` returns Any at deeper(::Holder)
+
+== fully_typed(getdata)
+fully typed: getdata(::Holder)
+  the result is AbstractVector: `getproperty` returns AbstractVector at getproperty(::Holder, ::Symbol) ← a field of Holder, read by a name not known when compiled
+-- isfullytyped: true, in a session: true; sites 0, session sites 0, pirates 0, nomethods 0, complete true
+   result AbstractVector: `getproperty` returns AbstractVector at getproperty(::Holder, ::Symbol) <- a field of Holder, read by a name not known when compiled
+
+== fully_typed(pick)
+not fully typed: pick(::Vector{Any}, ::Bool)
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:18  +(::Any, ::Int64)
+      argument 1 is Any
+      ← a variable whose type differs between paths: Any, Float64
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  the result is Any: the result of a call dispatched when it runs: `+(…)` is Any
+-- isfullytyped: false, in a session: false; sites 1, session sites 0, pirates 0, nomethods 0, complete true
+   site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:18 +(::Any, ::Int64) | argument 1 is Any <- a variable whose type differs between paths: Any, Float64
+   result Any: the result of a call dispatched when it runs: `+(…)` is Any
+
+== fully_typed(viaglobal)
+not fully typed: viaglobal()
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:19  +(::Any, ::Int64)
+      argument 1 is Any
+      ← `getindex` returns Any at getindex(::RefValue{Any})
+      ← `getproperty` returns Any at getproperty(::RefValue{Any}, ::Symbol)
+      ← a field of Base.RefValue{Any}, read by a name not known when compiled
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  the result is Any: the result of a call dispatched when it runs: `+(…)` is Any
+-- isfullytyped: false, in a session: false; sites 1, session sites 0, pirates 0, nomethods 0, complete true
+   site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:19 +(::Any, ::Int64) | argument 1 is Any <- `getindex` returns Any at getindex(::RefValue{Any}) <- `getproperty` returns Any at getproperty(::RefValue{Any}, ::Symbol) <- a field of Base.RefValue{Any}, read by a name not known when compiled
+   result Any: the result of a call dispatched when it runs: `+(…)` is Any
+
+== fully_typed(eany)
+fully typed: eany(::Vector{Any})
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:27  Main.llen(::Any)
+  the result is Any: the result of a call dispatched when it runs: `llen(…)` is Any
+-- isfullytyped: true, in a session: false; sites 0, session sites 1, pirates 0, nomethods 0, complete true
+   session site dispatch /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:27 Main.llen(::Any) | argument 1 is Any <- an element of Vector{Any}, whose element type is Any
+   result Any: the result of a call dispatched when it runs: `llen(…)` is Any
+
+== fully_typed(usespf)
+fully typed: usespf(::Int64)
+  settled at a pirate's method (a later change by the pirate ends the code; strict mode refuses a pirate defined after the code):
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:39  pf(::Int64)
+      selects a pirate's method, defined by Main.PirOther: pf at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:34
+-- isfullytyped: true, in a session: true; sites 0, session sites 0, pirates 1, nomethods 0, complete true
+
+== fully_typed(nomethod_int)
+not fully typed: nomethod_int(::Int64)
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:40  +(::Int64, ::String)
+      no method: no method of the call applies at the types it knows (the program's own code, which asks to be fully typed)
+      (the owners of the call's function and argument types: Base, Core)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+-- isfullytyped: false, in a session: false; sites 0, session sites 0, pirates 0, nomethods 1, complete true
+
+== fully_typed(RT12.main)
+not fully typed: main(::Vector{String})
+  6 calls are left to run time, which a closed build refuses:
+  string:16  +(::Any, ::Any)
+      argument 1 is Any
+      ← a variable whose type differs between paths: Float64, Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  string:17  abs(::Any)
+      argument 1 is Any
+      ← an element of Vector{Any}, whose element type is Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  string:17  +(::Any, ::Any)
+      argument 1 is Any
+      ← the result of a call dispatched when it runs: `+(…)` is Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  string:20  sum(::Vector)
+      argument 1 is Vector
+      ← `getproperty` returns Vector at getproperty(::Holder, ::Symbol)
+      ← a field of Holder, read by a name not known when compiled
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  string:20  +(::Any, ::Any)
+      argument 1 is Any
+      ← a variable whose type differs between paths: Float64, Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  string:21  +(::Any, ::Union{Float64, Int64})
+      argument 1 is Any
+      ← the result of a call dispatched when it runs: `+(…)` is Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  string:16  Main.RT12.g(::Any)
+  string:21  Main.RT12.hidden(::Any)
+  the result is Any: the result of a call dispatched when it runs: `+(…)` is Any
+-- isfullytyped: false, in a session: false; sites 6, session sites 2, pirates 0, nomethods 0, complete true
+   site dispatch string:16 +(::Any, ::Any) | argument 1 is Any <- a variable whose type differs between paths: Float64, Any
+   site dispatch string:17 abs(::Any) | argument 1 is Any <- an element of Vector{Any}, whose element type is Any
+   site dispatch string:17 +(::Any, ::Any) | argument 1 is Any <- the result of a call dispatched when it runs: `+(…)` is Any
+   site dispatch string:20 sum(::Vector) | argument 1 is Vector <- `getproperty` returns Vector at getproperty(::Holder, ::Symbol) <- a field of Holder, read by a name not known when compiled
+   site dispatch string:20 +(::Any, ::Any) | argument 1 is Any <- a variable whose type differs between paths: Float64, Any
+   site dispatch string:21 +(::Any, ::Union{Float64, Int64}) | argument 1 is Any <- the result of a call dispatched when it runs: `+(…)` is Any
+   session site dispatch string:16 Main.RT12.g(::Any) | argument 1 is Any <- an element of Vector{Any}, whose element type is Any
+   session site dispatch string:21 Main.RT12.hidden(::Any) | argument 1 is Any <- an element of Vector{Any}, whose element type is Any
+   result Any: the result of a call dispatched when it runs: `+(…)` is Any
+
+== fully_typed(RT12b.main)
+fully typed: main(::Vector{String})
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  string:11  Main.RT12b.g(::Any)
+-- isfullytyped: true, in a session: false; sites 0, session sites 1, pirates 0, nomethods 0, complete true
+   session site dispatch string:11 Main.RT12b.g(::Any) | argument 1 is Any <- an element of Vector{Any}, whose element type is Any
+
+== verify_main(main1)
+verify_main: main1(::Int64)
+  35 targets, 3 of them entry points, 0 run-time sites
+-- targets: Tuple{Type{Float64}, Int64}; Tuple{Type{Memory{Shape2}}, UndefInitializer, Int64}; Tuple{Type{Sq}, Float64}; Tuple{Type{Vector{Shape2}}, UndefInitializer, Int64}; Tuple{typeof(*), Float64, Float64}; Tuple{typeof(*), Int64, Float64}; Tuple{typeof(+), Float64, Float64}; Tuple{typeof(+), Int64, Int64}; Tuple{typeof(Base._iterate_abstractarray), Vector{Shape2}, Int64}; Tuple{typeof(Base._promote), Int64, Float64}; Tuple{typeof(Base.indexed_iterate), Tuple{Float64, Float64}, Int64, Int64}; Tuple{typeof(Base.indexed_iterate), Tuple{Float64, Float64}, Int64}; Tuple{typeof(Base.literal_pow), typeof(^), Float64, Val{2}}; Tuple{typeof(applyf), Dynamic{Callable{Tuple{Float64}, Float64}}, Float64}; Tuple{typeof(applyf), typeof(double), Float64}; Tuple{typeof(area2), Circ}; Tuple{typeof(area2), Sq}; Tuple{typeof(checkbounds), Type{Bool}, Vector{Shape2}, Int64}; Tuple{typeof(checkbounds), Vector{Shape2}, Int64}; Tuple{typeof(convert), Type{Float64}, Float64}; Tuple{typeof(convert), Type{Float64}, Int64}; Tuple{typeof(double), Float64}; Tuple{typeof(getindex), Type{Shape2}, Circ, Sq}; Tuple{typeof(getindex), Vector{Shape2}, Int64}; Tuple{typeof(getproperty), Circ, Symbol}; Tuple{typeof(getproperty), Sq, Symbol}; Tuple{typeof(iterate), Vector{Shape2}, Int64}; Tuple{typeof(iterate), Vector{Shape2}}; Tuple{typeof(length), Vector{Shape2}}; Tuple{typeof(main1), Int64}; Tuple{typeof(memoryref), Memory{Shape2}}; Tuple{typeof(prod), Tuple{Int64}}; Tuple{typeof(promote), Int64, Float64}; Tuple{typeof(size), Vector{Shape2}}; Tuple{typeof(total2), Vector{Shape2}}
+-- entrypoints: Tuple{typeof(area2), Circ}; Tuple{typeof(area2), Sq}; Tuple{typeof(double), Float64}
+
+== verify_main(sloppy)
+verify_main: sloppy(::Vector{Any})
+  66 targets, 0 of them entry points, 5 run-time sites
+  reduce.jl:440  (op::typeof(Base.add_sum))(
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any
+      unresolved call
+  reduce.jl:443  (op::typeof(Base.add_sum))(
+  :(φ (%117 => %117, %142 => %141))::Any,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any
+      unresolved call
+  reduce.jl:261  (op::typeof(Base.add_sum))(
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any
+      unresolved call
+  reduce.jl:264  (op::typeof(Base.add_sum))(
+  :(φ (%128 => %112, %173 => %170))::Any,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any
+      unresolved call
+  reduce.jl:272  (op::typeof(Base.add_sum))(
+  mapreduce_impl(f::typeof(identity), op::typeof(Base.add_sum), A::Vector{Any}, ifirst::Int64, (…)::Int64, blksize::Int64)::Any,
+  mapreduce_impl(f::typeof(identity), op::typeof(Base.add_sum), A::Vector{Any}, (…)::Int64, ilast::Int64, blksize::Int64)::Any
+)::Any
+      unresolved call
+-- targets: Tuple{Base.var"##_sum#751", Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}, typeof(Base._sum), Vector{Any}, Colon}; Tuple{Base.var"##_sum#752", Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}, typeof(Base._sum), typeof(identity), Vector{Any}, Colon}; Tuple{Base.var"##mapreduce#742", Colon, Base._InitialValue, typeof(mapreduce), typeof(identity), typeof(Base.add_sum), Vector{Any}}; Tuple{Base.var"##sum#749", Colon, Base.Pairs{Symbol, Union{}, Nothing, @NamedTuple{}}, typeof(sum), Vector{Any}}; Tuple{Colon, Int64, Int64}; Tuple{Type{Integer}, Int64}; Tuple{Type{LinearIndices}, Tuple{Base.OneTo{Int64}}}; Tuple{Type{LinearIndices}, Vector{Any}}; Tuple{Type{UnitRange{Int64}}, Int64, Int64}; Tuple{typeof(+), Int64, Int64}; Tuple{typeof(-), Int64, Int64}; Tuple{typeof(-), Int64}; Tuple{typeof(<), Int64, Int64}; Tuple{typeof(<<), Int64, UInt64}; Tuple{typeof(<=), Int64, Int64}; Tuple{typeof(==), Int64, Int64}; Tuple{typeof(>), Int64, Int64}; Tuple{typeof(>=), Int64, Int64}; Tuple{typeof(>>), Int64, Int64}; Tuple{typeof(>>), Int64, UInt64}; Tuple{typeof(Base.SimdLoop.simd_index), UnitRange{Int64}, Int64, Int64}; Tuple{typeof(Base.SimdLoop.simd_inner_length), UnitRange{Int64}, Int64}; Tuple{typeof(Base._getindex), UnitRange{Int64}, Int64}; Tuple{typeof(Base._in_unit_range), UnitRange{Int64}, Int64, Int64}; Tuple{typeof(Base._mapreduce), typeof(identity), typeof(Base.add_sum), IndexLinear, Vector{Any}}; Tuple{typeof(Base._mapreduce_dim), typeof(identity), typeof(Base.add_sum), Base._InitialValue, Vector{Any}, Colon}; Tuple{typeof(Base._sum), Vector{Any}, Colon}; Tuple{typeof(Base._sum), typeof(identity), Vector{Any}, Colon}; Tuple{typeof(Base.axes1), Base.OneTo{Int64}}; Tuple{typeof(Base.mapreduce_impl), typeof(identity), typeof(Base.add_sum), Vector{Any}, Int64, Int64, Int64}; Tuple{typeof(Base.mapreduce_impl), typeof(identity), typeof(Base.add_sum), Vector{Any}, Int64, Int64}; Tuple{typeof(Base.unchecked_oneto), Int64}; Tuple{typeof(Base.unitrange_last), Int64, Int64}; Tuple{typeof(axes), Base.OneTo{Int64}}; Tuple{typeof(axes), Vector{Any}}; Tuple{typeof(checkbounds), Type{Bool}, Vector{Any}, Int64}; Tuple{typeof(checkbounds), Vector{Any}, Int64}; Tuple{typeof(convert), Type{Int64}, Int64}; Tuple{typeof(first), UnitRange{Int64}}; Tuple{typeof(getindex), Tuple{Base.OneTo{Int64}}, Int64}; Tuple{typeof(getindex), Tuple{Int64}, Int64}; Tuple{typeof(getindex), UnitRange{Int64}, Int64}; Tuple{typeof(getindex), Vector{Any}, Int64}; Tuple{typeof(getproperty), Base.OneTo{Int64}, Symbol}; Tuple{typeof(getproperty), LinearIndices{1, Tuple{Base.OneTo{Int64}}}, Symbol}; Tuple{typeof(getproperty), UnitRange{Int64}, Symbol}; Tuple{typeof(ifelse), Bool, Int64, Int64}; Tuple{typeof(last), Base.OneTo{Int64}}; Tuple{typeof(last), LinearIndices{1, Tuple{Base.OneTo{Int64}}}}; Tuple{typeof(last), UnitRange{Int64}}; Tuple{typeof(length), Base.OneTo{Int64}}; Tuple{typeof(length), LinearIndices{1, Tuple{Base.OneTo{Int64}}}}; Tuple{typeof(length), UnitRange{Int64}}; Tuple{typeof(length), Vector{Any}}; Tuple{typeof(map), typeof(Base.unchecked_oneto), Tuple{Int64}}; Tuple{typeof(map), typeof(length), Tuple{Base.OneTo{Int64}}}; Tuple{typeof(mapreduce), typeof(identity), typeof(Base.add_sum), Vector{Any}}; Tuple{typeof(prod), Tuple{Int64}}; Tuple{typeof(reinterpret), Type{UInt64}, Int64}; Tuple{typeof(rem), Int64, Type{Int64}}; Tuple{typeof(size), Base.OneTo{Int64}}; Tuple{typeof(size), LinearIndices{1, Tuple{Base.OneTo{Int64}}}}; Tuple{typeof(size), Vector{Any}}; Tuple{typeof(sloppy), Vector{Any}}; Tuple{typeof(sum), Vector{Any}}; Tuple{typeof(unsigned), Int64}
+-- entrypoints: 
+
+== verify_main(wrapsum)
+verify_main: wrapsum(::Vector{Shape2})
+  24 targets, 4 of them entry points, 0 run-time sites
+-- targets: Tuple{typeof(*), Float64, Float64}; Tuple{typeof(+), Float64, Float64}; Tuple{typeof(+), Int64, Int64}; Tuple{typeof(Base._iterate_abstractarray), Vector{Shape2}, Int64}; Tuple{typeof(Base.literal_pow), typeof(^), Float64, Val{2}}; Tuple{typeof(area2), Circ}; Tuple{typeof(area2), Compiled{Circ}}; Tuple{typeof(area2), Compiled{Sq}}; Tuple{typeof(area2), Sq}; Tuple{typeof(checkbounds), Type{Bool}, Vector{Shape2}, Int64}; Tuple{typeof(checkbounds), Vector{Shape2}, Int64}; Tuple{typeof(compiled_for), Circ}; Tuple{typeof(compiled_for), Sq}; Tuple{typeof(getindex), Vector{Shape2}, Int64}; Tuple{typeof(getproperty), Circ, Symbol}; Tuple{typeof(getproperty), Sq, Symbol}; Tuple{typeof(iterate), Vector{Shape2}, Int64}; Tuple{typeof(iterate), Vector{Shape2}}; Tuple{typeof(length), Vector{Shape2}}; Tuple{typeof(prod), Tuple{Int64}}; Tuple{typeof(scaled2), Compiled{Circ}, Float64}; Tuple{typeof(scaled2), Compiled{Sq}, Float64}; Tuple{typeof(size), Vector{Shape2}}; Tuple{typeof(wrapsum), Vector{Shape2}}
+-- entrypoints: Tuple{typeof(compiled_for), Circ}; Tuple{typeof(compiled_for), Sq}; Tuple{typeof(scaled2), Compiled{Circ}, Float64}; Tuple{typeof(scaled2), Compiled{Sq}, Float64}
+
+== verify_main(usespf)
+verify_main: usespf(::Int64)
+  1 targets, 0 of them entry points, 0 run-time sites
+  1 call at a pirate's method:
+  /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:39  pf(::Int64)
+      selects a pirate's method, defined by Main.PirOther: pf at /p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/reports.jl:34
+-- targets: Tuple{typeof(usespf), Int64}
+-- entrypoints: 
+exit 0

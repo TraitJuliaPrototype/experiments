@@ -59,3 +59,74 @@ Each writes `logs/<what>-<label>.log`; a preempted job is run again with the sam
   neither is (`row_targets!`).
 - Gate `n108_call_record` (4) flipped: `cp2_108`'s row is marked, its target the frame's bits, nothing left to dispatch
   below it.
+
+## 3. Step (b): `fully_typed`'s session sites and root causes from the record (TraitWorld `src/fullytyped.jl`)
+
+- **The query** (`_record_sites`, the design's §3, reader 12): from the record of the entry's code compiled by facts,
+  else one made on demand and checked against the session's code of the same policy (B10), down each settled call whose
+  `below` says a fault lies in the code it reaches, to each call left to run time on a path that returns (`CR_RTSITE`,
+  `CR_DYNAMIC`): a site, keyed by its place in the code as written (instance, statement). Its kind from the row's callee
+  (an unknown function value, a splat, a call in the latest world, else a dispatch); its call at the types the row keeps;
+  its root cause the origin of its function value or of its first argument of an abstract type, in the code's own terms
+  (`_origin_text`): an argument, a global, a joined variable with its types, a field's declared type, a container's
+  element type, an operation's declared result, a call dispatched when it runs, a new value, or a call's result followed
+  into the callee's record (through up to three callees). The entry's abstract result: the origin of the first value its
+  code returns of an abstract type (the record's `result`). At most 400 records are read (`complete`, `unread`).
+- **The report** (`fully_typed_by_type`, `_build_sites`): the build's own check gives the verdict and the faults, as
+  before; each fault is reported at the session's site for the same call or the nearest call above it in the check's
+  chain of callers, by the place in the code as written of each frame of each statement's inlining scope
+  (`_written_frames`, `_chain_places`), not by file and line; a call with no such site as the build names it. The
+  session's sites no fault names are the calls a build resolves and a session leaves to run time (T-202: the record's
+  rule is the code's bits' rule, so a lookup that does not cover its call is a site).
+- **Pirates** (`_pirate_sites`): the dispatch edges of the code the build's check made (compiler §3.1, read through
+  `ForwardToBackedgeIterator`), at a method neither owned nor Julia's whose definer holds no stake in the call's
+  signature; named at the line of the row whose targets reach it, else at the caller's method (a call folded to a
+  constant reaches nothing).
+- **What the record keeps for it** (julia 0b58fe1504, 33b6b999d7, 7a4553cdfb): the origin of each value the code returns
+  whose type is not concrete (`CallRecord.result`), a joined variable's types and the function of the call that made a
+  value (in the origin's tuple); a field read by Base's `getproperty` (`x.f`) named as a field (step (a)'s origin
+  compared the compiler's own `getproperty`, which is `getfield`, so every `x.f` was a call's result); a variable's origin
+  its reaching definitions over the frame's blocks (step (a) took every assignment of the variable across blocks: the
+  convert of a declared result, `f(x::Int)::Int = g_z1(…)`, read its own result as a second definition); a record made on
+  demand checked against the session's code at the policy it was inferred at (step (a) compared a plain method's
+  on-demand record by facts with its plain code, so refused it: `deeper(::Holder)`).
+- **Removed:** the session walk's sites, root causes, result cause and pirates (`_site`, `_origin`, `_return_cause`,
+  `_lineof`, `_note_pirate!`, the sites and pirates of `_scan!`), the join by file and line, reader 12's shadow. What is
+  left of the walk reads `verify_main`'s targets alone (`_verify_walk`, `_scan_targets!`; open issue 291, §5 below).
+
+## 4. E-599: "settled below" and the order of the questions (`s3order.jl`)
+
+Nine program checks (the review's case, a cycle of two records whose first has a later call left to dispatch; CP1, CP2,
+CP4; Base's `sort!`, `string`, `Dict`, `join`, `sprint(show, ::Tuple)`), every record of each asked forwards and
+backwards over the check's records, one memo per order. julia `fta3b` 0b58fe1504 (`logs/s3order-b1.log`) and `next`
+61c6ba31b3 (`logs/s3order-base.log`, step (a)'s marking); one thread.
+
+| Checks | Records | Rows | Step (a)'s memo: records whose answer depends on the order | The components' rule: the same | The memo settled where the rule is not | Not known (a target with no code) | Marked to be inlined | Read at both |
+|---|---|---|---|---|---|---|---|---|
+| the nine | 5,408 | 23,815 | **1** (the cycle: `b` settled asked after `a`, not asked first) | **0** | 18 (the cycle's `b`; 17 records of `Dict`'s check that reach a target with no code) | 17 | 105 (105 on `next`) | 48 (37 on `next`: `Dict`'s check 47 against 36) |
+
+- In Base's code the order never changed an answer: a cycle's member decided settled before a later part of the cycle
+  is found not settled is rare; the 17 records of `Dict`'s check that the memo called settled reach a target with no code
+  (a match inference did not reach), which the rule reads as not known.
+- Gate `n109_settled_below` holds the cycle (both members not settled in either order; the memo's answer differs), every
+  record of the check forwards and backwards, the check's own memo alike, a target with no code not settled, and no memo
+  field in the record.
+
+## 5. `verify_main`: its targets still the walk's (open issue 291)
+
+- `verify_main` shared the session walk with `fully_typed`. Its holes and pirates now are `fully_typed`'s (the build's
+  check, the record's root causes, the check's edges). Its `targets` and `entrypoints` are not on the record: an
+  operation's call, a `Callable`'s call and a wrapper's call are settled rows, which keep no callee and no types, so the
+  record cannot name their members; and the build's own check, which holds the members by its splits, gives other
+  targets and fewer entry points (`logs/vmprobe-b1.log`: `double(::Float64)` is reached by the box's call method's fact,
+  `compiled_for` is compiled once at `Shape2`). Read from the check, the report would change; so the walk is kept for
+  `verify_main`'s targets alone (`_verify_walk`, `_scan_targets!`: no sites, no root causes, no pirates), and the change is
+  open issue 291 for the main session (mine).
+
+## 6. The runs
+
+| Run | Trees | What | Result | Log |
+|---|---|---|---|---|
+| `b1` | julia 0b58fe1504, TraitWorld 6c0c01b | gates n108, n109 (the stage's), E-599 | n108, n109 pass; n110 failed on the gate's own sum (fixed: 6.0) | `logs/quick-b1.log`, `logs/s3order-b1.log` |
+| `c1` | julia 0b58fe1504, TraitWorld 6c0c01b | the corpus, the library's 26 files, every gate | the corpus 98 of 103 (X14, Y6, Z9, N13, N14 expected); 26 files pass; the gates: see below | `logs/check-c1.log` |
+| `s1`, `g1` | the same | the shadow log over the comparison set | reader 4: `ODECore` as E-598 (1 in I1's direction, the asserted result); the gates' program checks **2 in I1's direction** (`convert` below `setproperty!`, gate n74): a limited frame read by its bits; fixed (33b6b999d7) | `logs/shadow-*-s1.log`, `logs/shadow-g1.log` |

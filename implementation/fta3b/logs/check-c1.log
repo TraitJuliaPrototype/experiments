@@ -1,0 +1,949 @@
+# check c1 2026-12-19T01:38:36+01:00 csp14c01 load 20.21 18.33 19.79 | julia wt/fta3b-julia 0b58fe1504 TraitWorld 6c0c01b experiments 09cd3dca shadow 0
+## corpus
+must-refuse corpus: julia 0b58fe1504*, TraitWorld 6c0c01b, 103 rows
+A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
+        check_fully_typed(Main.MR_PA1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pick(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64: 1 fault
+A2    dispatch: an owner-only helper's second method, at AbstractString          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA2), mode 
+        check_fully_typed(Main.MR_PA2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firsttwice!(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: ncodeunits(::Opaque_1000
+        nomethod [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: length(::Opaque_100001_u
+        throws [dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString]: length(::Opaque_100001_und
+        narrowed: dispatch: norm1(::AbstractString) takes norm1(::Opaque{1}) where the open type is a subtype of AbstractString, in firsttwice! (string:7) → TraitWorld.StandIns.Opaque_100001_under_AbstractString: 3 faults
+        narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA3), mode 
+        check_fully_typed(Main.MR_PA3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: width(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64: 1 fault
+A4    dispatch: in an owner-only callee of the entry                             must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA4), mode 
+        check_fully_typed(Main.MR_PA4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: total(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64]: +(::Int64, ::String) has no method (string:7)
+        nomethod [dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64]: step(::Int64, ::Float64) has no method (string:11)
+        narrowed: dispatch: conv(::Float64) takes conv(::Opaque{1}) where the open type is Float64, in step (string:7) → Float64: 2 faults
+A5    dispatch: an owner-only helper's second method, at AbstractVector          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA5), mode 
+        check_fully_typed(Main.MR_PA5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: count1(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100003_under_AbstractVectorTraitWorldOpaque100002]: convert
+        narrowed: dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100003_under_AbstractVectorTraitWorldOpaque100002: 1 fault
+A6    dispatch: an owner-only helper's second method, at Tuple                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA6), mode 
+        check_fully_typed(Main.MR_PA6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: count2(::T) where {T}
+        T (open): fault
+        dispatch: dispatch: size2(::Tuple) takes size2(::Opaque{1}) where the open type is a subtype of Tuple, in count2 (string:7): the check cannot narrow to it (Tuple): bound the variable by a trait, or test a type it can stand under
+        narrowed: dispatch: size2(::Tuple) takes size2(::Opaque{1}) where the open type is a subtype of Tuple, in count2 (string:7): not followed (Tuple)
+B2    an abstract bound: a fresh subtype takes only the helper's generic method  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsB2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsB2
+        check_fully_typed(Main.MR_UnitsB2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keep(::T<:Unit) where {T<:Main.MR_UnitsB2.Unit} (string:17): `keep(x::T) where T<:Main.MR_UnitsB2.Unit` at string:17 (Main.MR_UnitsB2) returns Main.MR_UnitsB2.Meters (where T is Feet), outside Main.MR_UnitsB2.Feet, the de
+C2    rule 10: a callee's more specific method defined after the method          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PC2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PC2), mode 
+        check_fully_typed(Main.MR_PC2), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 10: describe(::Sq) (string:8): `describe(x::Main.MR_PC2.Sq)` at string:8 (Main.MR_PC2) returns Int64, outside String, the declared result of `describe(::Main.MR_PC2.Sq)::String` (Main.MR_PC2, string:7). Return within String (
+        exempt from rule 5, checked at their callers: Sq(::Any) at string:5
+C     rule 10: a callee defined below the method, its result outside             must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PC is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PC), mode en
+        check_fully_typed(Main.MR_PC), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 10: describe(::Sq) (string:7): `describe(x::Main.MR_PC.Sq)` at string:7 (Main.MR_PC) returns Int64, outside String, the declared result of `describe(::Main.MR_PC.Sq)::String` (Main.MR_PC, string:6). Return within String (trai
+        exempt from rule 5, checked at their callers: Sq(::Any) at string:5
+C-ok  rule 10: a callee defined below the method, its result within              must pass   PASS  defines; program: the declaration holds
+D1    rule 10: a narrowed branch returns its field                               must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD1
+        check_fully_typed(Main.MR_UnitsD1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepd(::T<:U) where {T<:Main.MR_UnitsD1.U} (string:15): `keepd(x::T) where T<:Main.MR_UnitsD1.U` at string:15 (Main.MR_UnitsD1) infers its result as Main.MR_UnitsD1.U (where T is Wrap), wider than Main.MR_UnitsD1.Wrap, th
+D2    rule 10: a narrowed branch returns another type                            must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD2
+        check_fully_typed(Main.MR_UnitsD2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepe(::T<:U) where {T<:Main.MR_UnitsD2.U} (string:16): `keepe(x::T) where T<:Main.MR_UnitsD2.U` at string:16 (Main.MR_UnitsD2) infers its result as Union{Main.MR_UnitsD2.M, T} (where T is a subtype of Main.MR_UnitsD2.Imp
+D3    rule 10: the narrowing test is in a callee of the same module              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD3
+        check_fully_typed(Main.MR_UnitsD3), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepc(::T<:U) where {T<:Main.MR_UnitsD3.U} (string:16): `keepc(x::T) where T<:Main.MR_UnitsD3.U` at string:16 (Main.MR_UnitsD3) infers its result as Main.MR_UnitsD3.U (where T is Wrap), wider than Main.MR_UnitsD3.Wrap, th
+E     a builtin that raises at the stand-in: getfield(x, 1)                      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PE is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PE), mode en
+        check_fully_typed(Main.MR_PE), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstf(::T) where {T}
+        T (open): fault
+        throws: getfield(::Opaque{1}, 1) only raises at the open value and may return at its bound, in firstf (string:6)
+F6A   no false refusal: a generic method that compares, hashes and prints        must pass   PASS  defines; program: fully typed
+F6B   no false refusal: declared functions called at an unbounded variable       must pass   PASS  defines; program: fully typed
+F7A   no false refusal: a Num <: Real whose == returns an expression, a BoolLike must pass   PASS  defines; program: the declaration holds
+F7B   a Num whose == returns an expression joins Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_PF7B.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_PF7B.Num, Main.MR_PF7B.Num} infers Main.MR_PF7B.Num, outside Bool,
+L1    a method added later by the owner, after the module's end                  must refuse PASS  refused at its edit: PackageCheckError: the module Main.MR_PL1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PL1), mode 
+        check_fully_typed(Main.MR_PL1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickl(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pickl (string:6) → Int64]: convert(::Type{Int64}, ::String) has no method (string:7)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pickl (string:6) → Int64: 1 fault
+N10   T <: Comparable bound at its kept form, the boxes holding two members      must refuse PASS  defines; program: the declaration holds
+N11   T <: Arithmetic bound at its kept form: the program's check gives a verdict must refuse PASS  defines; program: the declaration holds
+N12   x + y at two values known only by IntegerLike, the result Additive         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN12), mod
+        check_fully_typed(Main.MR_PN12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: ex2(::IntegerLike, ::IntegerLike)
+        nomethod: +(::Dynamic{IntegerLike}, ::Dynamic{IntegerLike}) has no method (string:28)
+N13   no false refusal: typemax(a) - a at T <: All{IntegerLike, Bounded}         must pass   XFAIL (T-200)  refused at its package: PackageCheckError: the module Main.MR_PN13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN13), mod
+        check_fully_typed(Main.MR_PN13), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: room(::T<:All{Bounded, IntegerLike}) where {T<:All{Bounded, IntegerLike}}
+        nomethod: -(::Bounded, ::Dynamic{All{Bounded, IntegerLike}}) has no method (string:6)
+        boundary: rule 13: -(::Bounded, ::Dynamic{All{Bounded, IntegerLike}}) passes a value known by its trait to `-`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this ch
+N14   no false refusal: a + a at T <: All{Arithmetic, Comparable}                must pass   XFAIL (T-200)  refused at its package: PackageCheckError: the module Main.MR_PN14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN14), mod
+        check_fully_typed(Main.MR_PN14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: mx(::T<:All{Arithmetic, Comparable}, ::T<:All{Arithmetic, Comparable}) where {T<:All{Arithmetic, Comparable}}
+        nomethod: +(::Dynamic{All{Arithmetic, Comparable}}, ::Dynamic{All{Arithmetic, Comparable}}) has no method (string:6)
+N1    no false refusal: a + b at two values of T <: IntegerLike, the result a T  must pass   PASS  defines; program: fully typed
+N2    a + b with a::T (T <: IntegerLike) and b known only by IntegerLike         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN2), mode 
+        check_fully_typed(Main.MR_PN2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: mixb(::T<:IntegerLike, ::IntegerLike) where {T<:IntegerLike}
+        nomethod: +(::Opaque_1_under_IntegerLike, ::Dynamic{IntegerLike}) has no method (string:6)
+        existential: rule 16: +(::Opaque_1_under_IntegerLike, ::Dynamic{IntegerLike}) lies in no declared signature of `+`, in mixb (string:6)
+N3    a + b with a::T, b::S, both bounded by IntegerLike, the result declared T  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN3), mode 
+        check_fully_typed(Main.MR_PN3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: twovars(::T<:IntegerLike, ::S<:IntegerLike) where {T<:IntegerLike, S<:IntegerLike}
+        nomethod: +(::Opaque_1_under_IntegerLike, ::Opaque_2_under_IntegerLike) has no method (string:6)
+        existential: rule 16: +(::Opaque_1_under_IntegerLike, ::Opaque_2_under_IntegerLike) lies in no declared signature of `+`, in twovars (string:6)
+N4    no false refusal: isless at two values of T <: Comparable in a branch      must pass   PASS  defines; program: fully typed
+N5    no false refusal: isnan, /, eps and + at T <: FloatLike                    must pass   PASS  defines; program: fully typed
+N6    no false refusal: a symbolic Num (== an expression) passes as Arithmetic   must pass   PASS  defines; program: fully typed
+N7    a branch on == at T <: Arithmetic (a symbolic Num's == is an expression)   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PN7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PN7), mode 
+        check_fully_typed(Main.MR_PN7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: iszeroish(::T<:Arithmetic) where {T<:Arithmetic}
+N8    a symbolic Num (== an expression) declared Equatable                       must refuse PASS  refused at its package: ImplementError: Main.MR_SymN8.Num cannot be a member of Base.Equatable - `==` at Tuple{Main.MR_SymN8.Num, Main.MR_SymN8.Num} infers Main.MR_SymN8.Num, outside B
+N9    T <: IntegerLike bound at its kept form: a + b at two boxes (both holding Int8) must refuse PASS  defines; program: the declaration holds
+P1    no false refusal: a raise on purpose beside a narrowed branch              must pass   PASS  defines; program: the declaration holds
+P2    no false refusal: a helper's second method that agrees                     must pass   PASS  defines; program: fully typed
+R1    reflection: fieldcount(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR1), mode 
+        check_fully_typed(Main.MR_PR1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstint(::T) where {T}
+        T (open): fault
+R2    reflection: isbitstype(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR2), mode 
+        check_fully_typed(Main.MR_PR2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsize(::T) where {T}
+        T (open): fault
+T1    X14 restricted to the surface: something(x) is outside TraitBase           must refuse PASS  refused at its package: SurfaceError: the module Main.MR_PT1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it: `something` is not in th
+        `something` is not in the fully typed surface (string:6)
+T2    Base's trait function, declared: a case analysis over its values           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PT2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PT2), mode 
+        check_fully_typed(Main.MR_PT2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countit(::T) where {T}
+        T (open): fault
+        nomethod: only_int(::Opaque{1}) has no method (string:7)
+T3    convert(Float64, x) at an unbounded variable: outside the identity         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PT3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PT3), mode 
+        check_fully_typed(Main.MR_PT3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tofloat(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Float64}, ::Opaque{1}) has no method (string:6)
+        existential: rule 16: convert(::Type{Float64}, ::Opaque{1}) lies in no declared signature of `convert`, in tofloat (string:6)
+        needs_method: convert(::Type{Float64}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in tofloat (string:5)
+T4    no false refusal: convert's identity at an unbounded variable              must pass   PASS  defines; program: fully typed
+T5    a HasTLength member whose IteratorSize is SizeUnknown                      must refuse PASS  refused at its package: ImplementError: Main.MR_PT5.Lines cannot be a member of HasTLength{Int64} - `Base.IteratorSize(Main.MR_PT5.Lines)` is `Base.SizeUnknown()`, and a member of `Has
+T6    no false refusal: field access and assignment in the surface               must pass   PASS  defines; program: fully typed
+T7    no false refusal: ConvertsTo{Float64}'s operation at a bounded variable    must pass   PASS  defines; program: fully typed
+U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength     must pass   PASS  defines; program: fully typed
+U11   no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength     must pass   PASS  defines; program: fully typed
+U12   no false refusal: length(xs) + one(length(xs)), xs bounded by HasLength (traits §10.1) must pass   PASS  defines; program: fully typed
+U13   no false refusal: a complete case analysis over IteratorSize's union       must pass   PASS  defines; program: fully typed
+U1    ConvertsTo{T} in an intersection with an erasing trait: the forwarder's box has no conversion must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU1), mode 
+        check_fully_typed(Main.MR_PU1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: scaledU1(::Union{Compiled{<:All{ConvertsTo{Float64}, ShpU1}}, Dynamic{<:All{ConvertsTo{Float64}, ShpU1}}})
+        nomethod: convert(::Type{Float64}, ::Dynamic{All{ConvertsTo{Float64}, ShpU1}}) has no method (string:9)
+U2    a plain method of IteratorSize(::Type) outside the declared union, reported must refuse PASS  defines; program: check_declared(MR_PU2P): disjoint
+U3    a new subtype of Base.IteratorSize returned for a package's type           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU3), mode 
+        check_fully_typed(Main.MR_PU3), mode enforce: 1 surface fault; 4 entries checked at their check signatures, 0 not fully typed there
+        rule 10: IteratorSize(::Type{WU3}) (string:9): `IteratorSize(::Type{Main.MR_PU3.WU3})` at string:9 (Main.MR_PU3) returns Main.MR_PU3.ChunkedU3, outside Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, the d
+U4    a fully typed convert(::Type{Foo}, ::Foo) returning another type           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU4), mode 
+        check_fully_typed(Main.MR_PU4), mode enforce: 1 surface fault; 3 entries checked at their check signatures, 0 not fully typed there
+        rule 10: convert(::Type{FooU4}, ::FooU4) (string:7): `convert(::Type{Main.MR_PU4.FooU4}, x::Main.MR_PU4.FooU4)` at string:7 (Main.MR_PU4) returns Main.MR_PU4.BarU4, outside Main.MR_PU4.FooU4, the declared result of `convert(::Type
+U5    a plain convert(::Type{Foo}, ::Foo) returning another type, reported       must refuse PASS  defines; program: check_declared(MR_PU5P): disjoint
+U6    an owner's iterstate that iterate does not return                          must refuse PASS  refused at its package: ImplementError: Main.MR_PU6.ItU6 cannot be a member of Iterable{Float64} - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type In
+        - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type Int64: declare `iterstate` as the state `iterate` returns
+U7    the type's owner adds getproperty after a fully typed module read p.x      must report PASS  reported at its edit to the module that answers for it; defines; program: no method +(::String, ::Int64) (string:9)
+U8    a package's AbstractString whose iterate state is not an Int               must pass   PASS  defines; program: the declaration holds
+U9    no false refusal: isequal and hash at values known by a set, in a program  must pass   PASS  defines; program: fully typed
+V1    rule 10: Union{} at the stand-in, a builtin that raises there              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PkV1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PkV1), mod
+        check_fully_typed(Main.MR_PkV1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: firstof(::T<:PkT) where {T<:Main.MR_PkV1.PkT} (string:14): `firstof(x::T) where T<:Main.MR_PkV1.PkT` at string:14 (Main.MR_PkV1) only raises where its variables are opaque (its result is Union{}), by a call its package ch
+        rule 7: firstof(::T<:PkT) where {T<:Main.MR_PkV1.PkT}
+        T (under): fault
+        throws: getfield(::TraitWorld.StandIns.Opaque_1_under_MainMRPkV1PkT, 1) only raises at the open value and may return at its bound, in firstof (string:14)
+V2    rule 10: Union{} at the stand-in, a function with no method there          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PkV2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PkV2), mod
+        check_fully_typed(Main.MR_PkV2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: conv(::Type{T}, ::Yours) where {T} (string:13): `conv(::Type{T}, y::Main.MR_PkV2.Yours) where T` at string:13 (Main.MR_PkV2) only raises where its variables are opaque (its result is Union{}), by a call its package check 
+        rule 7: conv(::Type{T}, ::Yours) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Opaque{1}}, ::Yours) has no method (string:13)
+        existential: rule 16: convert(::Type{Opaque{1}}, ::Yours) lies in no declared signature of `convert`, in conv (string:13)
+        needs_method: convert(::Type{Opaque{1}}, ::Yours) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in conv (string:13)
+V3    rule 10 in a plain module: Union{} at the stand-in by a branch fault       must refuse PASS  defines; program: check_declared(MR_PlainV3): vacuous
+R10   the activation's cut keeps an ambiguity the membership makes (R10)         must pass   PASS  defines; program: the declaration holds
+R11   a membership lowers a cache entry at the set the member's own method now meets (R11) must pass   PASS  defines; program: the declaration holds
+W1    the activation: a pattern's bottom instance, compiled before the image     must pass   PASS  defines; program: the declaration holds
+W2    the activation: 40 patterns bounded by a set, a member walked through each must pass   PASS  defines; program: the declaration holds
+R8    the activation's cut keeps dispatch's fast path (R8)                       must pass   PASS  defines; program: the declaration holds
+R9    the activation's cut keeps dispatch's fast path (R9)                       must pass   PASS  defines; program: the declaration holds
+X1    dispatch: a keyword call's second method, at Int                           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX1), mode 
+        check_fully_typed(Main.MR_PX1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickk(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: kwcall(::NamedTuple, ::typeof(helper), ::Int64) takes kwcall(::@NamedTuple{k::Int64}, ::typeof(helper), ::Opaque{1}) where the open type is Int64, in pickk (string:7) → Int64]: convert(::Type{Int64}, ::String) 
+        narrowed: dispatch: kwcall(::NamedTuple, ::typeof(helper), ::Int64) takes kwcall(::@NamedTuple{k::Int64}, ::typeof(helper), ::Opaque{1}) where the open type is Int64, in pickk (string:7) → Int64: 1 fault
+X2    dispatch inside a closure that captures the open value                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX2), mode 
+        check_fully_typed(Main.MR_PX2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickc(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickc##0 (string:8) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickc##0 (string:8) → Int64: 1 fault
+X3    dispatch inside a capturing closure passed to an owner-only function       must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX3), mode 
+        check_fully_typed(Main.MR_PX3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickm(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickm##0 (string:9) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #pickm##0 (string:9) → Int64: 1 fault
+X4    dispatch: a callable struct's second method, at Int                        must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX4), mode 
+        check_fully_typed(Main.MR_PX4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickf(::T) where {T}
+        T (open): fault
+        boundary: rule 14: (::Helper)(::Opaque{1}) passes a value whose type holds an open variable to `Main.MR_PX4.Helper()`, whose result is not declared in terms of it; in pickf (string:10)
+        nomethod [dispatch: (::Helper)(::Int64) takes (::Helper)(::Opaque{1}) where the open type is Int64, in pickf (string:9) → Int64]: convert(::Type{Int64}, ::String) has no method (string:10)
+        narrowed: dispatch: (::Helper)(::Int64) takes (::Helper)(::Opaque{1}) where the open type is Int64, in pickf (string:9) → Int64: 1 fault
+X5    dispatch below an invoke                                                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX5), mode 
+        check_fully_typed(Main.MR_PX5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picki(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: inner(::Int64) takes inner(::Opaque{1}) where the open type is Int64, in outer (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        ┌ Warning: Main.MR_PN13 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(typemax), Dynamic{All{Bounded, IntegerLike}}}` from room (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: `==(a::Main.MR_SymN6.Num, b::Main.MR_SymN6.Num)` at string:14 (Main.MR_SymN6) returns Main.MR_SymN6.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: `==(a::Main.MR_SymN7.Num, b::Main.MR_SymN7.Num)` at string:14 (Main.MR_SymN7) returns Main.MR_SymN7.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: Main.MR_PT2 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(getproperty), Module, Symbol}` from countit (string:8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: Main.MR_PU10 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(length), Dynamic{HasTLength{TraitWorld.StandIns.Opaque_2_under_IntegerLike}}}` from noneof (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: Main.MR_PU11 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(length), Dynamic{HasTLength{TraitWorld.StandIns.Opaque_2_under_IntegerLike}}}` from noneof11 (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: Main.MR_PU13 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(getproperty), Module, Symbol}` from sizekind (string:9)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: `IteratorSize(::Type{Main.MR_PU2P.WU2})` at string:5 (Main.MR_PU2P) returns Type{Base.HasLength}, outside Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, the declared result of `IteratorSize(::Type)::Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}` (Base, declared.jl:208). Return within Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape} (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: `convert(::Type{Main.MR_PU5P.FooU5}, x::Main.MR_PU5P.FooU5)` at string:5 (Main.MR_PU5P) returns Main.MR_PU5P.BarU5, outside Main.MR_PU5P.FooU5, the declared result of `convert(::Type{T}, ::T)::T where {T}` (Base, declared.jl:203). Return within Main.MR_PU5P.FooU5 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: Main.MR_PU7 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(+), Int64, Int64}` from nextx (string:9)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/traitbase.jl:394
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `==(::Int64, ::String)`, defined by Main.MR_PY6pirate in Main.MR_PY6pirate, which owns neither the function nor a type in it. It ended 1 instance: Main.MR_PYK.k6. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/report.jl:138
+┌ Warning: `==(a::Int64, b::String)` at string:14 (Main.MR_PY6pirate) returns Missing, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Base.Equatable}` (Base, declared.jl:172). Return within Bool (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.MR_PZ1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::Int64)
+│       refusal: unresolved call: convert(
+│   Int::Type{Int64},
+│   g_z1((…)::Main.MR_PZ1A.Q)::Any
+│ )::Any at string:6 below f (string:6)
+│       refusal: unresolved call: (undefined_z1::Any)(q::Main.MR_PZ1A.Q)::Any at string:7 below g_z1 (string:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/package.jl:1008
+┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:169). Return within UInt64 (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+narrowed: dispatch: inner(::Int64) takes inner(::Opaque{1}) where the open type is Int64, in outer (string:7) → Int64: 1 fault
+X6    dispatch at a splatted call                                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX6), mode 
+        check_fully_typed(Main.MR_PX6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picks(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64: 1 fault
+X7    a test met at the third level of narrowing                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX7), mode 
+        check_fully_typed(Main.MR_PX7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickd(::T) where {T}
+        T (open): fault
+        depth [isa(TraitWorld.StandIns.Opaque_100005_under_Integer, Signed) at pickd (string:7) → TraitWorld.StandIns.Opaque_100006_under_Signed]: dispatch: helper(::Int64) takes helper(::Opaque_100006_under_Signed) where the open type is
+        narrowed: isa(Opaque{1}, Integer) at pickd (string:7) → TraitWorld.StandIns.Opaque_100005_under_Integer: 1 fault
+        narrowed: isa(TraitWorld.StandIns.Opaque_100005_under_Integer, Signed) at pickd (string:7) → TraitWorld.StandIns.Opaque_100006_under_Signed: 1 fault
+X8    a branch on ismutable in a callee that has a second method                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX8), mode 
+        check_fully_typed(Main.MR_PX8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: nameof8(::T) where {T}
+        T (open): fault
+        narrowed: dispatch: helper(::Float64) takes helper(::Opaque{1}) where the open type is Float64, in nameof8 (string:8) → Float64: 0 faults
+X9    reflection into a value: _f(Val(isbitstype(T)), x)                         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX9), mode 
+        check_fully_typed(Main.MR_PX9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsy(::T) where {T}
+        T (open): fault
+X10   dispatch: an exact binding at Vector{Union{Int, Missing}}                  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX10), mod
+        check_fully_typed(Main.MR_PX10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickv(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Vector{Union{Missing, Int64}}) takes helper(::Vector{Opaque{1}}) where the open type is Union{Missing, Int64}, in pickv (string:7) → Union{Missing, Int64}]: convert(::Type{Vector{Union{Missing, Int64}}
+        narrowed: dispatch: helper(::Vector{Union{Missing, Int64}}) takes helper(::Vector{Opaque{1}}) where the open type is Union{Missing, Int64}, in pickv (string:7) → Union{Missing, Int64}: 1 fault
+X12   an isa the check cannot follow: x isa Tuple                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX12), mod
+        check_fully_typed(Main.MR_PX12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: lenof(::T) where {T}
+        T (open): fault
+X14   dispatch in Base's undeclared function: something(x)                       must refuse XFAIL (T-193)  defines; program: no method convert(::Type{Some{Int64}}, ::Int64) (string:6)
+X15   Base's trait function selects the package's other method                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX15 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX15), mod
+        check_fully_typed(Main.MR_PX15), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countit(::T) where {T}
+        T (open): fault
+        nomethod: only_int(::Opaque{1}) has no method (string:7)
+X16   another module adds a method to an owner-only function after the end       must report PASS  reported at its edit to the module that answers for it; defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+X17   another module adds a constructor of the package's type after the end      must report PASS  reported at its edit to the module that answers for it; defines; program: no method unbox(::String) (string:8)
+X18   dispatch: an ambiguity at Int                                              must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX18), mod
+        check_fully_typed(Main.MR_PX18), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picka(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64, ::Any) takes helper(::Opaque{1}, ::Int64) where the open type is Int64, in picka (string:7) → Int64]: helper(::Int64, ::Int64) has no method (string:8)
+        narrowed: dispatch: helper(::Int64, ::Any) takes helper(::Opaque{1}, ::Int64) where the open type is Int64, in picka (string:7) → Int64: 1 fault
+X21   dispatch: a method that asks three variables (three levels)                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX21 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX21), mod
+        check_fully_typed(Main.MR_PX21), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pick3(::T, ::U, ::V) where {T, U, V}
+        T (open): fault
+        U (open): fault
+        V (open): fault
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Int
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opaque{2}, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Opa
+        depth [dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Opaque{1}, ::Int64, ::Opaque{3}) where the open type is Int64, in pick3 (string:7) → Int64]: dispatch: helper(::Int64, ::Int64, ::Int64) takes helper(::Int64, ::Int
+Y1    a branch on == at an unbounded variable (BoolLike), at Union{Int, Missing} must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY1), mode 
+        check_fully_typed(Main.MR_PY1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: countsame7(::Array{T, 1}, ::T) where {T}
+        T (open): fault
+Y2    && on == at an unbounded variable (BoolLike), at Missing                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY2), mode 
+        check_fully_typed(Main.MR_PY2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: andeq(::T, ::T) where {T}
+        T (open): fault
+Y3    a declared signature no method covers (Base's isless) at an unbounded variable must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY3), mode 
+        check_fully_typed(Main.MR_PY3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: smaller(::T, ::T) where {T}
+        T (open): fault
+        needs_method: isless(::Opaque{1}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in smaller (string:5)
+Y4    a package's declared signature no method covers, at an unbounded variable  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PY4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PY4), mode 
+        check_fully_typed(Main.MR_PY4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tagfirst(::Array{T, 1}) where {T}
+        T (open): fault
+        needs_method: tagp(::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in tagfirst (string:12)
+Y5    no false answer: Equatable's box hashes and isequals as its object         must pass   PASS  defines; program: the declaration holds
+YK    no false refusal: declared calls at two variables, through closures, at the box must pass   PASS  defines; program: fully typed
+Y6    a plain pirate's == on two Equatable members breaks a bounded package      must refuse XFAIL (C-184)  defines; program: raises LoadError: TypeError: non-boolean (Missing) used in boolean context
+Z10   a residual carried up two hops (through a generic relay)                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ10C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ10C), m
+        check_fully_typed(Main.MR_PZ10C), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: useit10(::S10)
+        boundary: rule 19: the call relay10(::S10) is settled at Main.MR_PZ10B.relay10's declaration, whose check rests on a function another package can change; at the call's types it is not fully typed: convert(::Type{S10}, ::Int64) has
+        exempt from rule 5, checked at their callers: S10(::Any) at string:21
+Z1    a callee whose package check did not pass is not trusted                   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ1B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ1B), mod
+        check_fully_typed(Main.MR_PZ1B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h(::Int64)
+        refusal: unresolved call: convert(
+Z2    a residual of a settled callee carried up (the second net at a settled call) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ2B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ2B), mod
+        check_fully_typed(Main.MR_PZ2B), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: useit(::S2)
+        boundary: rule 19: the call unsome2(::S2) is settled at Main.MR_PZ2A.unsome2's declaration, whose check rests on a function another package can change; at the call's types it is not fully typed: convert(::Type{S2}, ::Int64) has no
+        exempt from rule 5, checked at their callers: S2(::Any) at string:13
+Z3    a declared signature no method covers, at concrete types (Base's isless)   must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ3), mode 
+        check_fully_typed(Main.MR_PZ3), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: smaller3(::P3, ::P3)
+        nomethod: isless(::P3, ::P3) has no method (string:6)
+        exempt from rule 5, checked at their callers: P3(::Any) at string:5
+Z4    a plain method that breaks Base's declaration, reported to its author      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ4), mode 
+        check_fully_typed(Main.MR_PZ4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: digest4(::T4)
+        nomethod: convert(::Type{UInt64}, ::String) has no method (string:10)
+Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ5), mode 
+        check_fully_typed(Main.MR_PZ5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: describe5(::Int64)
+        nomethod: sprint(::typeof(show_s5), ::Int64) has no method (string:6)
+Z5b   a declared higher-order function calls back a capturing closure (sprint), concrete types must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ5b is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ5b), mod
+        check_fully_typed(Main.MR_PZ5b), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: describe5b(::Int64)
+        nomethod: show_s5b(::IOBuffer, ::Int64) has no method (string:6)
+        nomethod: sprint(::var"#describe5b##0#describe5b##1"{Int64}) has no method (string:6)
+Z6    dispatch inside a capturing closure passed to a declared function (sprint) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ6), mode 
+        check_fully_typed(Main.MR_PZ6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tag6(::T) where {T}
+        T (open): fault
+        narrowed: dispatch: helper6(::Int64) takes helper6(::Opaque{1}) where the open type is Int64, in #tag6##0 (string:8) → Int64: 0 faults
+Z7    the stop narrows by findsup's one method at an abstract argument (cache primed) must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ7), mode 
+        check_fully_typed(Main.MR_PZ7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: dims7(::Int64)
+        nomethod: g7(::Int64) has no method (string:21)
+Z7n   Z7 without the cache primed (the verdict must not depend on the cache)     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ7n is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ7n), mod
+        check_fully_typed(Main.MR_PZ7n), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: dims7n(::Int64)
+        nomethod: g7n(::Int64) has no method (string:16)
+Z8    a checked package's non-public declared function, reached from no entry    must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8B), mod
+        check_fully_typed(Main.MR_PZ8B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: h8(::Int64)
+        nomethod: g8(::Int64) has no method (string:7)
+        nomethod: _hidden8(::Int64) has no method (string:13)
+Z8b   a checked package's non-public @declare'd function, reached from no entry  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8bA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8bA), m
+        check_fully_typed(Main.MR_PZ8bA), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: hidden8b(::Int64)
+        nomethod: g8b(::Int64) has no method (string:8)
+Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse XFAIL (T-195)  defines; program: false is false
+rows: 98 of 103 pass; 5 expected failures of a deviation row
+## libeach
+WARNING: method amb at amb(hints.Bb) is ambiguous for hints.Both, a member of hints.Bb, with the method at amb(hints.Aa); a method at amb(All{hints.Aa, hints.Bb}) would resolve it
+WARNING: method tie at tie(Core.Callable{Tuple{Int64}, Int64}) is ambiguous for verify.Wrap9{F} where F, a member of Core.Callable{A, S} where S where A<:Tuple, with the method at tie(Core.Callable{Tuple{String}, String}); a method at tie(All{Core.Callable{Tuple{Int64}, Int64}, Core.Callable{Tuple{String}, String}}) would resolve it
+WARNING: method tie at tie(Core.Callable{Tuple{Int64}, Int64}) is ambiguous for verify.Far11, a member of Core.Callable{A, S} where S where A<:Tuple, with the method at tie(Core.Callable{Tuple{String}, String}); a method at tie(All{Core.Callable{Tuple{Int64}, Int64}, Core.Callable{Tuple{String}, String}}) would resolve it
+WARNING: method tie at tie(Core.Callable{Tuple{Int64}, Int64}) is ambiguous for verify.Near11, a member of Core.Callable{A, S} where S where A<:Tuple, with the method at tie(Core.Callable{Tuple{String}, String}); a method at tie(All{Core.Callable{Tuple{Int64}, Int64}, Core.Callable{Tuple{String}, String}}) would resolve it
+WARNING: method tie at tie(Core.Callable{Tuple{Int64}, Int64}) is ambiguous for verify.Rec12a{F} where F, a member of Core.Callable{A, S} where S where A<:Tuple, with the method at tie(Core.Callable{Tuple{String}, String}); a method at tie(All{Core.Callable{Tuple{Int64}, Int64}, Core.Callable{Tuple{String}, String}}) would resolve it
+WARNING: method tie at tie(Core.Callable{Tuple{Int64}, Int64}) is ambiguous for verify.Rec12b{F} where F, a member of Core.Callable{A, S} where S where A<:Tuple, with the method at tie(Core.Callable{Tuple{String}, String}); a method at tie(All{Core.Callable{Tuple{Int64}, Int64}, Core.Callable{Tuple{String}, String}}) would resolve it
+WARNING: Detected access to binding `Main.StrictLib6` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: method k at k(strict_membership.XR) is ambiguous for strict_membership.SR, a member of strict_membership.XR, with the method at k(strict_membership.YR); a method at k(All{strict_membership.XR, strict_membership.YR}) would resolve it
+WARNING: method fa at fa(declared.YF) is ambiguous for declared.SF3, a member of declared.YF, with the method at fa(declared.XF); a method at fa(All{declared.XF, declared.YF}) would resolve it
+┌ Warning: @implement Main.OwnValueTrait.Kind Type{Int8} in Main.OwnThird: Main.OwnThird owns neither the trait (owned by Main.OwnValueTrait) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/ownership.jl:676
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `abs2(::Float64)`, defined by Main.PirateF in Main.PirateF, which owns neither the function nor a type in it. It ended 6 instances: Main.StrictLib.sq; 4 of the library's own. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/report.jl:138
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `helper(::T)`, defined by Main.OOThird in Main.OOThird, which does not own the function: `helper` is an owner-only function of Main.OOLib (neither exported nor declared `public`): only Main.OOLib adds methods to it, whatever types they are for. It ended 1 instance: Main.OOLib.useall. It is followed, as plain Julia follows it: that code is compiled again. To let other modules add methods, Main.OOLib declares it `public` or exports it, or names Main.OOThird a joint owner (`@joint_owners`). Otherwise define a function of your own; strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/report.jl:138
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `S(::T)`, defined by Main.OOThird in Main.OOThird, which does not own the function: `S` is a type of Main.OOCtor (neither exported nor declared `public`), so its constructor is owner-only: only Main.OOCtor adds constructor methods to it. It ended 1 instance: Main.OOCtor.mks. It is followed, as plain Julia follows it: that code is compiled again. To let other modules add methods, Main.OOCtor declares it `public` or exports it, or names Main.OOThird a joint owner (`@joint_owners`). Otherwise define a function of your own; strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/report.jl:138
+┌ Warning: TraitWorld: a deletion (msz(::Main.recheck.MC) @ Main.recheck /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/recheck.jl:79) changed the member Main.recheck.MC's call of Main.recheck.Meas's msz(x::Meas)::Int: it is served by no single method (none, or an ambiguity). Each call through the trait asserts the declared result.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/checkinstance.jl:213
+┌ Warning: `deq(a, b)` at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/declsigs.jl:25 (Main.declsigs.DQ) returns Missing, outside Bool, the declared result of `deq(::A, ::B)::Bool where {A <: Main.declsigs.DQ.DEq, B <: Main.declsigs.DQ.DEq}` (Main.declsigs.DQ, declsigs.jl:23). Return within Bool (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: `vconv(::Type{T}, ::Main.declsigs.DW.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/declsigs.jl:122 (Main.declsigs.DW) returns Int64, outside T, the declared result of `vconv(::Type{T}, ::Any)::T where {T}` (Main.declsigs.DV, declsigs.jl:113). Return within T (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: `vwrap(::Type{T}, ::Main.declsigs.DW.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/declsigs.jl:123 (Main.declsigs.DW) returns Vector{Any}, outside Vector{T}, the declared result of `vwrap(::Type{T}, ::Any)::Array{T, 1} where {T}` (Main.declsigs.DV, declsigs.jl:114). Return within Vector{T} (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: `vpick(::Type{T}, ::Main.declsigs.DW.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/declsigs.jl:126 (Main.declsigs.DW) returns Int64 (where T is a subtype of Integer), outside T, the declared result of `vpick(::Type{T}, ::Any)::T where {T}` (Main.declsigs.DV, declsigs.jl:115). Return within T (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: vapply(f::Callable{Tuple{T}, S}, ::Type{S}, x::T) where {T, S} (where `f` is boxed or compiled) at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/declsigs.jl:140 (Main.declsigs.DV) returns Int64, outside S, the declared result of `vapply(::Callable{Tuple{T}, S}, ::Type{S}, ::T)::S where {T, S}` (Main.declsigs.DV, declsigs.jl:116). Return within S (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/declared.jl:572
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.surface.S1), mode warn: 5 surface faults; 8 entries checked at their check signatures, 0 not fully typed there
+│   rule 5: f5(::Int64) (surface.jl:16): no declared signature contains it: its result is not written
+│       write `f5(x::Int64)::Int64` (proposed, not applied)
+│   rule 6: g6(::Vector{Real}) (surface.jl:17): argument 1::Vector{Real}
+│   rule 5: idv(::Array{T, 1}) where {T} (surface.jl:22): no declared signature contains it: its result is not written
+│       write `idv(v::Vector{T})::T where {T}` (proposed, not applied)
+│   rule 5: firstcell(::Vector{Any}) (surface.jl:23): no declared signature contains it: its result is not written; argument 1::Vector{Any}
+│       no proposal: the result at the check signature is `Any`
+│   rule 8: field `data::AbstractVector` of Main.surface.S1.T8: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+│   rule 7: idv(::Array{T, 1}) where {T}
+│       T (open): parametric
+│       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in idv (surface.jl:22)
+│   exempt from rule 5, checked at their callers: Sq(::Any) at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/surface.jl:13; T8(::Any) at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/surface.jl:19
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/package.jl:1008
+┌ Warning: @warn_not_fully_typed @trait_module: a fully typed module runs under `no_pirates` (traits §14.2, rule 12): a pirate's method would change what its checked code runs. Remove `no_pirates = false`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/scope.jl:48
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.surface.S12), mode warn: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+│   rule 12: Main.surface.S12: a module in a fully typed mode runs under `no_pirates`; this one declares `no_pirates = false`
+│       remove `no_pirates = false` from `@trait_module`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/package.jl:1008
+Test Summary: | Pass  Total  Time
+overview      |    8      8  0.1s
+Test Summary: | Pass  Total  Time
+parameters    |    8      8  0.0s
+Test Summary: | Pass  Total  Time
+refusals      |    6      6  0.1s
+Test Summary: | Pass  Total  Time
+fields        |    3      3  0.0s
+Test Summary:        | Pass  Total  Time
+block and forwarding |   15     15  1.9s
+Test Summary:            | Pass  Total  Time
+forwarding at the member |    4      4  0.0s
+Test Summary: | Pass  Total  Time
+supertraits   |    3      3  0.0s
+Test Summary: | Pass  Total  Time
+Dynamic       |   13     13  0.2s
+Test Summary:             | Pass  Total  Time
+withfields on a kept form |   12     12  0.3s
+Test Summary: | Pass  Total  Time
+families      |    3      3  0.0s
+Test Summary: | Pass  Total  Time
+dispatch      |    4      4  0.0s
+Test Summary: | Pass  Total  Time
+first use     |   12     12  0.3s
+Test Summary:        | Pass  Total  Time
+Union-bounded family |    2      2  0.0s
+Test Summary: | Pass  Total  Time
+intersections |    8      8  0.0s
+Test Summary: | Pass  Total  Time
+override rule |    5      5  0.1s
+Test Summary: | Pass  Total  Time
+module end    |    2      2  0.1s
+Test Summary:     | Pass  Total  Time
+operation results |    7      7  0.0s
+Test Summary: | Pass  Total  Time
+split         |    3      3  0.6s
+Test Summary: | Pass  Total  Time
+table         |    3      3  0.1s
+Test Summary:   | Pass  Total  Time
+declared fields |    8      8  0.0s
+Test Summary:  | Pass  Total  Time
+classification |   10     10  0.8s
+Test Summary:                 | Pass  Total  Time
+classification: further rules |    6      6  0.1s
+Test Summary:                     | Pass  Total  Time
+a family's variables in its block |    2      2  0.0s
+Test Summary:                               | Pass  Total  Time
+Dynamic{All{Callable…}} at either signature |    5      5  0.3s
+Test Summary:                 | Pass  Total  Time
+a docstring in a trait's body |    6      6  0.1s
+Test Summary:                             | Pass  Total  Time
+F1: a trait stands wherever a type stands |   10     10  0.1s
+Test Summary:                                                | Pass  Total  Time
+F2, F3: the bare name is a UnionAll; parameters follow Julia |    5      5  0.0s
+Test Summary:                                | Pass  Total  Time
+F4: a member's value is a value of the trait |    3      3  0.0s
+Test Summary:                  | Pass  Total  Time
+F5: supertraits are supertypes |    2      2  0.0s
+Test Summary:           | Pass  Total  Time
+F6: dispatch is Julia's |    2      2  0.0s
+Test Summary: | Pass  Total  Time
+F7: storage   |    4      4  0.0s
+Test Summary:                                   | Pass  Total  Time
+F8: defaults and forwarding reach plain callers |    4      4  0.0s
+Test Summary:                                      | Pass  Total  Time
+F10: a family's member is checked at its first use |    6      6  0.0s
+Test Summary:                                                                    | Pass  Total  Time
+F10b (compiler C-71): a failed member's uses through the trait raise its failure |    3      3  0.0s
+Test Summary:                                   | Pass  Total  Time
+F11: a generic implementation is a set in a set |    3      3  0.0s
+Test Summary: | Pass  Total  Time
+F14: errors   |    3      3  0.0s
+Test Summary:       | Pass  Total  Time
+the trait's default |    9      9  0.1s
+Test Summary:                       | Pass  Total  Time
+a struct parameter records the form |    5      5  0.1s
+Test Summary: | Pass  Total  Time
+trait modules |    9      9  0.0s
+Test Summary:             | Pass  Total  Time
+bounded in a trait module |   10     10  0.1s
+Test Summary: | Pass  Total  Time
+Callable      |   17     17  0.2s
+Test Summary:                                     | Pass  Total  Time
+a Callable's S that no argument binds (traits §9) |   15     15  1.5s
+Test Summary:    | Pass  Total  Time
+fully typed mode |   27     27  2.6s
+Test Summary:  | Pass  Total  Time
+concrete parts |   15     15  0.4s
+Test Summary:                                      | Pass  Total  Time
+a record built from a value the code does not know |    4      4  0.0s
+Test Summary:             | Pass  Total  Time
+concreteness for a module |    3      3  0.2s
+Test Summary:                           | Pass  Total  Time
+the report: session-only calls, pirates |    7      7  0.2s
+Test Summary:              | Pass  Total  Time
+a call in the latest world |    1      1  0.0s
+Test Summary:                       | Pass  Total  Time
+the build's settings, for the check |    2      2  0.0s
+Test Summary:                        | Pass  Total  Time
+a recursion cycle through plain code |    3      3  0.0s
+Test Summary:           | Pass  Total  Time
+a walk cut at its bound |    3      3  0.1s
+Test Summary:                       | Pass  Total  Time
+the closed check kept between calls |    5      5  0.0s
+Test Summary:          | Pass  Total  Time
+a call no method takes |    5      5  0.3s
+Test Summary:                               | Pass  Total  Time
+a package's check at a trait with no member |    4      4  0.0s
+Test Summary: | Pass  Total  Time
+ownership     |    8      8  0.1s
+Test Summary: | Pass  Total  Time
+pirates       |    7      7  0.0s
+Test Summary:                     | Pass  Total  Time
+a type value is owned as its type |    3      3  0.0s
+Test Summary:                        | Pass  Total  Time
+a pair through a set the trait joins |   10     10  0.3s
+Test Summary:                                                         | Pass  Total  Time
+the pairs at the instance, a trait's members, holding by dependencies |   16     16  0.3s
+Test Summary: | Pass  Total  Time
+hints         |    8      8  1.3s
+Test Summary: | Pass  Total  Time
+verify_main   |    7      7  0.2s
+Test Summary:                      | Pass  Total  Time
+verify_main: the wrapper's members |    7      7  0.2s
+Test Summary:                             | Pass  Total  Time
+verify_main: the wrappers of five members |    4      4  0.2s
+Test Summary:                                | Pass  Total  Time
+verify_main: a value known only by its trait |    3      3  0.0s
+Test Summary:                           | Pass  Total  Time
+verify_main: entry points and the bound |    4      4  0.0s
+Test Summary:                    | Pass  Total  Time
+verify_main: withfields on a box |    4      4  0.2s
+Test Summary:                                     | Pass  Total  Time
+verify_main: the member's type chooses the method |    4      4  0.2s
+Test Summary:                                                      | Pass  Total  Time
+closed check: the members by the types that flow to a set instance |   13     13  1.3s
+Test Summary:                                 | Pass  Total  Time
+closed check: the kept form by use; no member |    7      7  0.2s
+Test Summary:                                                    | Pass  Total  Time
+closed check: the call of a function known only by its signature |    7      7  0.3s
+Test Summary:                                  | Pass  Total  Time
+closed check: a constant's fields hold members |    5      5  0.1s
+Test Summary:                                                          | Pass  Total  Time
+closed check: two arguments where the member's type chooses the method |    3      3  0.0s
+Test Summary:                                | Pass  Total  Time
+the box's forwarding method reads its object |    3      3  0.0s
+Test Summary:                                                                          | Pass  Total  Time
+closed check: a member of every instance is a member by use; the call of bare Callable |    7      7  0.3s
+Test Summary:                                                               | Pass  Total  Time
+closed check: a method at a union of records is chosen by the member's type |    2      2  0.1s
+Test Summary:                           | Pass  Total  Time
+a default's method reads a box's object |    5      5  0.2s
+Test Summary:                                                             | Pass  Total  Time
+closed check: an operation's results are forgotten at its declared result |    3      3  0.1s
+Test Summary:                                   | Pass  Total  Time
+closed check: a declared field written at a box |    2      2  0.2s
+Test Summary:                                                                   | Pass  Total  Time
+closed check: past the product's bound, the forwarder boxes each argument apart |    5      5  0.8s
+Test Summary:              | Pass  Total  Time
+BaseTraits: Base's members |   17     17  0.2s
+Test Summary:                                             | Pass  Total  Time
+BaseTraits: one pass and repetition (traits §10.1, §10.6) |    9      9  0.5s
+Test Summary:             | Pass  Total  Time
+BaseTraits: element types |    5      5  0.1s
+Test Summary:          | Pass  Total  Time
+BaseTraits: algorithms |    3      3  0.0s
+Test Summary:              | Pass  Total  Time
+BaseTraits: linear algebra |    8      8  1.3s
+Test Summary:           | Pass  Total  Time
+BaseTraits: BoundedText |    8      8  0.0s
+Test Summary:                                         | Pass  Total  Time
+BaseTraits: a fallback that takes any receiver serves |    3      3  0.1s
+Test Summary:                            | Pass  Total  Time
+BaseTraits: HasProperty at several names |   14     14  0.0s
+Test Summary:                                      | Pass  Total  Time
+the traits' operations: pairs with no joint method |    1      1  0.3s
+Test Summary:                                           | Pass  Total  Time
+a kept form's forwarding method: the declared signature |    5      5  0.1s
+Test Summary:                       | Pass  Total  Time
+BaseTraits: HasTLength, IntegerLike |   12     12  0.1s
+Test Summary:                                                          | Pass  Total  Time
+BaseTraits: a wide range's check at HasTLength{Int} fails at first use |    4      4  0.0s
+Test Summary:                      | Pass  Total  Time
+strict mode: a pirate's membership |   18     18  0.3s
+Test Summary: | Pass  Total  Time
+strict mode   |   33     33  0.3s
+Test Summary:               | Pass  Total  Time
+strict mode at a membership |   13     13  0.1s
+Test Summary:                                                                 | Pass  Total  Time
+strict mode refuses the membership that creates an ambiguity, not a later one |    4      4  0.0s
+Test Summary:       | Pass  Total  Time
+the pirate's report |   21     21  0.5s
+Test Summary:        | Pass  Total  Time
+owner-only functions |   22     22  0.2s
+Test Summary:           | Pass  Total  Time
+owner-only constructors |   15     15  0.0s
+Test Summary:                                   | Pass  Total  Time
+the messages at an owner-only function's pirate |   20     20  0.1s
+Test Summary:                                        | Pass  Total  Time
+a trait's operation is not owner-only by the default |   20     20  0.3s
+Test Summary:           | Pass  Total  Time
+a membership taken back |   27     27  0.3s
+Test Summary:                                  | Pass  Total  Time
+a declaration's mark takes its membership back |    6      6  0.1s
+Test Summary:  | Pass  Total  Time
+a redefinition |    7      7  0.1s
+Test Summary:          | Pass  Total  Time
+a more specific method |    5      5  0.0s
+Test Summary:                | Pass  Total  Time
+an abstract further argument |    2      2  0.0s
+Test Summary:                      | Pass  Total  Time
+a method defined in another module |    2      2  0.0s
+Test Summary:              | Pass  Total  Time
+an ambiguity at the member |    2      2  0.0s
+Test Summary:                                | Pass  Total  Time
+deleted, then defined again (Revise's order) |    4      4  0.0s
+Test Summary:                     | Pass  Total  Time
+a pattern member at its first use |    6      6  0.0s
+Test Summary:       | Pass  Total  Time
+a forwarding member |    3      3  0.0s
+Test Summary:            | Pass  Total  Time
+the second trait's block |    3      3  0.0s
+Test Summary:  | Pass  Total  Time
+redeclarations |    9      9  0.1s
+Test Summary:            | Pass  Total  Time
+a supertrait's operation |    7      7  0.0s
+Test Summary:              | Pass  Total  Time
+a declared subtype's entry |    2      2  0.0s
+Test Summary:                          | Pass  Total  Time
+parameters from the declared supertype |    6      6  0.0s
+Test Summary:      | Pass  Total  Time
+an input left open |    2      2  0.0s
+Test Summary:                 | Pass  Total  Time
+an abstract member's subtypes |    3      3  0.0s
+Test Summary:                         | Pass  Total  Time
+a forwarding member by its definition |    2      2  0.0s
+Test Summary:              | Pass  Total  Time
+used before its @implement |    9      9  0.0s
+Test Summary:                     | Pass  Total  Time
+strict mode at a declared subtype |    6      6  0.0s
+Test Summary:      | Pass  Total  Time
+the messages' form |    8      8  0.2s
+Test Summary:                | Pass  Total  Time
+a signature prints as a call |    4      4  0.0s
+Test Summary:                                 | Pass  Total  Time
+the bounded check names the method as written |   24     24  1.2s
+Test Summary:                                        | Pass  Total  Time
+the bounded check at a name its module never defines |   16     16  0.5s
+Test Summary:                                          | Pass  Total  Time
+the bounded check reads a split as the call as written |    7      7  0.5s
+Test Summary:                                            | Pass  Total  Time
+no hint at an operation that is another owner's function |    4      4  0.5s
+Test Summary:                                          | Pass  Total  Time
+a check's error has the user's line as its first frame |    4      4  0.1s
+Test Summary:                                      | Pass  Total  Time
+an operation called outside its declared signature |    5      5  0.2s
+Test Summary:                | Pass  Total  Time
+storage keeps the form given |    8      8  0.2s
+Test Summary:                                            | Pass  Total  Time
+make_executable, make_library: the checks before a build |    7      7  0.5s
+Test Summary:                                               | Pass  Total  Time
+a function written at the prompt: the session's definitions |    5      5  0.6s
+Test Summary: | Pass  Total  Time
+the wrapper   |   11     11  0.1s
+Test Summary:                            | Pass  Total  Time
+the trait's default as generated methods |   21     21  0.2s
+Test Summary:                                                     | Pass  Total  Time
+a function of Self that an equation names, through the kept forms |   23     23  0.1s
+Test Summary:            | Pass  Total  Time
+storage typed by the box |    4      4  0.1s
+Test Summary:                         | Pass  Total  Time
+the check reads the method at the box |    5      5  0.1s
+Test Summary:                          | Pass  Total  Time
+deleting a method takes its forwarders |    6      6  0.1s
+Test Summary:                             | Pass  Total  Time
+a method at a member's wrapper is refused |    3      3  0.0s
+Test Summary:                                     | Pass  Total  Time
+a function known only by its signature, passed on |   17     17  0.3s
+Test Summary:                      | Pass  Total  Time
+the controls: the box, the wrapper |    3      3  0.0s
+Test Summary:                                                      | Pass  Total  Time
+an operation's result its members' check does not reach, passed on |    3      3  0.0s
+Test Summary:                                                          | Pass  Total  Time
+every declared result read at a set, passed on; Core.invoke's constant |    9      9  0.1s
+Test Summary: | Pass  Total  Time
+operations    |   68     68  7.5s
+Test Summary:                        | Pass  Total  Time
+the check instance of a checked call |    2      2  0.0s
+Test Summary:                                       | Pass  Total  Time
+a method below the body: found after its definition |    5      5  0.0s
+Test Summary:      | Pass  Total  Time
+the two-line order |    3      3  0.0s
+Test Summary:                             | Pass  Total  Time
+an abstract call: a method that covers it |    2      2  0.0s
+Test Summary:                      | Pass  Total  Time
+the serving method deleted: warned |    2      2  0.0s
+Test Summary:                  | Pass  Total  Time
+a later membership: taken back |    3      3  0.0s
+Test Summary:                            | Pass  Total  Time
+a supertrait's operation, below the body |    2      2  0.0s
+Test Summary:         | Pass  Total  Time
+inside a trait module |    2      2  0.0s
+Test Summary:       | Pass  Total  Time
+declared signatures |   11     11  1.0s
+Test Summary:                                       | Pass  Total  Time
+Base's declared signatures: ==, Equatable, BoolLike |    7      7  0.1s
+Test Summary:                  | Pass  Total  Time
+rule 10 at the check signature |    7      7  2.0s
+Test Summary:            | Pass  Total  Time
+rule 6: is_declared_type |    8      8  0.0s
+check_fully_typed(Main.surface.S1), mode warn: 5 surface faults; 8 entries checked at their check signatures, 0 not fully typed there
+  rule 5: f5(::Int64) (surface.jl:16): no declared signature contains it: its result is not written
+      write `f5(x::Int64)::Int64` (proposed, not applied)
+  rule 6: g6(::Vector{Real}) (surface.jl:17): argument 1::Vector{Real}
+  rule 5: idv(::Array{T, 1}) where {T} (surface.jl:22): no declared signature contains it: its result is not written
+      write `idv(v::Vector{T})::T where {T}` (proposed, not applied)
+  rule 5: firstcell(::Vector{Any}) (surface.jl:23): no declared signature contains it: its result is not written; argument 1::Vector{Any}
+      no proposal: the result at the check signature is `Any`
+  rule 8: field `data::AbstractVector` of Main.surface.S1.T8: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+  rule 7: idv(::Array{T, 1}) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in idv (surface.jl:22)
+  exempt from rule 5, checked at their callers: Sq(::Any) at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/surface.jl:13; T8(::Any) at /p/projects/coen/julia-trait-bound/wt/fta3b-tw/test/surface.jl:19
+Test Summary:                                 | Pass  Total  Time
+check_fully_typed: one violation of each rule |   15     15  0.3s
+Test Summary: | Pass  Total  Time
+rule 12       |    3      3  0.5s
+Test Summary:                                 | Pass  Total  Time
+the fix-it at a trait argument and a stand-in |    2      2  0.3s
+PASS overview.jl
+PASS core.jl
+PASS acceptance.jl
+PASS trait_modules.jl
+PASS callable.jl
+PASS fullytyped.jl
+PASS ownership.jl
+PASS hints.jl
+PASS verify.jl
+PASS basetraits.jl
+PASS strict.jl
+PASS strict_membership.jl
+PASS report.jl
+PASS owner_only.jl
+PASS delete.jl
+PASS recheck.jl
+PASS declared.jl
+PASS messages.jl
+PASS storage.jl
+PASS build.jl
+PASS bytype.jl
+PASS trusted.jl
+PASS operations.jl
+PASS check_instances.jl
+PASS declsigs.jl
+PASS surface.jl
+files: 26 passed, 0 failed
+## gates (all)
+PASS f1_facts_sites.jl
+PASS f2_policy_flags.jl
+PASS f3_policy_code.jl
+PASS f4_g2_bit.jl
+PASS f5_return_type.jl
+PASS f6_reach_policy.jl
+PASS f7_membership_edges.jl
+PASS m1_audit_probes.jl
+PASS m1_compiled_isa.jl
+PASS m1_late_implement.jl
+PASS m1_late_open_stale.jl
+PASS m1_no_wrappers.jl
+PASS m1_open_family_fold.jl
+PASS m1_parametric_member.jl
+PASS m1_parametric_set.jl
+PASS m1_typevalue_isa.jl
+PASS m1_union_isa.jl
+PASS m1_worlds_minworld.jl
+PASS m2_abstract_query.jl
+PASS m2_ambiguity_arity.jl
+PASS m2_ambiguity_called_before.jl
+PASS m2_ambiguity_declared_super.jl
+PASS m2_ambiguity_predates.jl
+PASS m2_ambiguity_report.jl
+PASS m2_closed_open_order.jl
+PASS m2_dispatch_worlds.jl
+PASS m2_future_min_worlds.jl
+PASS m2_parametric_replay.jl
+PASS m2_post_declare_infer.jl
+PASS m2_query_world_task.jl
+PASS m2_set_in_set.jl
+PASS m2_set_query_split.jl
+PASS m2_stale_caller.jl
+PASS m2_typemap_linear.jl
+PASS m2_union_normal_form.jl
+PASS m2_vararg_union_worlds.jl
+PASS m2_volume.jl
+PASS n100_equality_family.jl
+PASS n101_trait_base_surface.jl
+PASS n102_laws.jl
+PASS n103_surface_first_tier.jl
+PASS n104_numeric_tier.jl
+PASS n105_pairs_rule.jl
+PASS n106_removal_unorders.jl
+PASS n107_derived_pattern_older_instance.jl
+FAIL n108_call_record.jl (exit 1)
+    ERROR: LoadError: AssertionError: one row calls ntuple
+    Stacktrace:
+     [1] top-level scope
+       @ /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n108_call_record.jl:122
+     [2] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [3] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [4] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n108_call_record.jl:118
+PASS n10_inputs.jl
+PASS n11_late_shadow.jl
+PASS n12_image_instances.jl
+PASS n13_attribute_free_vars.jl
+PASS n14_callable_args.jl
+PASS n15_image_policy.jl
+PASS n16_declared_result.jl
+PASS n17_rtsite_targets.jl
+PASS n18_closed_after_load.jl
+PASS n19_io_trait.jl
+PASS n20_unmet_lookup.jl
+PASS n21_callsig_backedge.jl
+PASS n22_declared_assert.jl
+PASS n23_contract_image.jl
+PASS n24_hook_compile_queue.jl
+PASS n25_image_before_set_method.jl
+PASS n26_callable_late_method.jl
+PASS n27_invariant_parameter.jl
+PASS n28_wide_caller.jl
+PASS n29_membership_method.jl
+PASS n2_all_dispatch.jl
+PASS n2_all_form.jl
+PASS n2_all_probe.jl
+PASS n2_all_rank.jl
+PASS n2_open_abstract.jl
+PASS n2_set_order_late.jl
+PASS n30_where_variable.jl
+PASS n31_isa_narrows.jl
+PASS n32_nested_set.jl
+PASS n33_compiled_as_julia.jl
+PASS n34_closed_invoke_compiled.jl
+PASS n35_trusted_result.jl
+PASS n36_library_deep.jl
+PASS n37_absence_worlds.jl
+PASS n38_lower_bound_entries.jl
+PASS n39_could_join_shapes.jl
+PASS n3_image_memberships.jl
+PASS n40_removal_instance_callers.jl
+PASS n41_set_not_consistent.jl
+PASS n42_kind_value_worlds.jl
+PASS n43_lower_bound_replay.jl
+PASS n44_set_choice_not_folded.jl
+PASS n45_invariant_bound_equality.jl
+PASS n46_image_activation_world.jl
+PASS n47_callable_every_instance.jl
+PASS n48_kept_form_not_final.jl
+PASS n49_set_folds.jl
+PASS n50_kept_form_replay.jl
+PASS n51_member_method_at_set.jl
+PASS n52_interference_in_world.jl
+PASS n53_walk_past_depth.jl
+PASS n54_store_set_test.jl
+PASS n55_declaration_order.jl
+PASS n56_image_activation_order.jl
+PASS n57_pirate_kept_form.jl
+PASS n58_opaque_closure_set.jl
+PASS n61_store_roundtrip.jl
+PASS n62_store_refuses.jl
+PASS n63_store_no_leak.jl
+PASS n64_store_off.jl
+PASS n65_owner_only_public.jl
+PASS n66_vararg_builtins.jl
+PASS n67_strict_image_family.jl
+PASS n68_candidate_order.jl
+PASS n69_option_after_use.jl
+PASS n70_member_threads.jl
+PASS n72_check_instances.jl
+PASS n73_closed_final_negative.jl
+PASS n74_programs_fully_typed.jl
+FAIL n75_load_compiles.jl (exit 1)
+    precompile(Tuple{typeof(Base._atexit), Int32}) # recompile
+    Stacktrace:
+     [1] (::var"#7#8")()
+       @ Main /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n75_load_compiles.jl:18
+     [2] withenv(::var"#7#8", ::Pair{String, String}, ::Vararg{Pair{String, String}})
+       @ Base ./env.jl:273
+     [3] top-level scope
+       @ /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n75_load_compiles.jl:11
+     [4] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [5] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [6] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n75_load_compiles.jl:11
+PASS n76_bound_variable_replay.jl
+PASS n77_closed_type_values.jl
+PASS n78_trim_println.jl
+PASS n79_no_method_fails.jl
+PASS n7_guards.jl
+PASS n80_open_set_checked.jl
+PASS n81_declared_signature.jl
+PASS n82_opaque_stand_in.jl
+PASS n83_package_check.jl
