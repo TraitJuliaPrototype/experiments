@@ -44,7 +44,7 @@ All on compute nodes (`tools-local/onnode.sh`, QoS standby), from the workspace 
 
 - `foldgrow`'s trace: each member left in its noter's check is then checked at dispatch while the evaluation runs, with
   no entry on the chain, so the next member is queued (`compared with -`), and the one after it left again
-  (`probe-fix-foldgrow.log`: `| left`, then `| compared with - | queued`). The nested checks overflow the stack.
+  (`probe-fix-foldgrow.short.log`: `| left`, then `| compared with - | queued`). The nested checks overflow the stack.
 - Vanilla (`plain-vanilla.log`): the generator returns 2, the foldable function 2, also evaluated at a constant.
 
 ### 2. The guarantee (E-629)
