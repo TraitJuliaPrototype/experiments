@@ -1,0 +1,79 @@
+CycleTyped71.f(Any[1], 3) = 1
+
+== MethodInstance for Main.CycleTyped71.f(::Vector{Any}, ::Int64)
+  session code facts=true: rettype Any record true
+    pc 3 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for <=(::Int64, ::Int64)
+    pc 7 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for getproperty(::Module, ::Symbol)
+    pc 9 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for -(::Int64, ::Int64)
+    pc 10 kind 8 flags 1 below 0 callee nothing argtypes Any[Any, Vector{Any}, Int64] origin Any[(:field, 7, Module, :g), (:argument, 2), (:row, 9, :returns, -)]
+  session code facts=false: rettype Any record true
+    pc 3 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for <=(::Int64, ::Int64)
+    pc 7 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for getproperty(::Module, ::Symbol)
+    pc 9 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for -(::Int64, ::Int64)
+    pc 10 kind 8 flags 1 below 0 callee nothing argtypes Any[Any, Vector{Any}, Int64] origin Any[(:field, 7, Module, :g), (:argument, 2), (:row, 9, :returns, -)]
+
+== MethodInstance for Main.CyclePlain71.g(::Vector{Any}, ::Int64)
+  session code facts=true: rettype Any record false
+  on demand: no_code
+    pc 2 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for <=(::Int64, ::Int64)
+    pc 7 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for getindex(::Vector{Any}, ::Int64)
+    pc 8 kind 8 flags 1 below 0 callee hh argtypes Any[Core.Const(Main.CyclePlain71.hh), Any] origin Any[(:global, :(Main.CyclePlain71.hh)), (:element, 7, Vector{Any})]
+    pc 10 kind 6 flags 1 below 0 callee nothing argtypes nothing origin nothing
+    pc 12 kind 7 flags 257 below 0 callee nothing argtypes nothing origin nothing
+    pc 13 kind 7 flags 257 below 0 callee nothing argtypes nothing origin nothing
+    pc 15 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for -(::Int64, ::Int64)
+    pc 16 kind 1 flags 257 below 3 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for Main.CycleTyped71.f(::Vector{Any}, ::Int64)
+    pc 17 kind 8 flags 1 below 0 callee + argtypes Any[Core.Const(+), Int64, Any] origin Any[(:global, :(Main.CyclePlain71.:+)), (:row, 10, :dispatched, typeassert), (:row, 16, :returns, Main.CycleTyped71.f)]
+  session code facts=false: rettype Any record false
+  on demand: same
+    pc 2 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for <=(::Int64, ::Int64)
+    pc 7 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for getindex(::Vector{Any}, ::Int64)
+    pc 8 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for Main.CyclePlain71.hh(::Any)
+    pc 10 kind 6 flags 1 below 0 callee nothing argtypes nothing origin nothing
+    pc 12 kind 7 flags 257 below 0 callee nothing argtypes nothing origin nothing
+    pc 13 kind 7 flags 257 below 0 callee nothing argtypes nothing origin nothing
+    pc 15 kind 1 flags 257 below 0 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for -(::Int64, ::Int64)
+    pc 16 kind 1 flags 257 below 3 callee nothing argtypes nothing origin nothing
+      -> Core.CodeInstance MethodInstance for Main.CycleTyped71.f(::Vector{Any}, ::Int64)
+    pc 17 kind 9 flags 1 below 0 callee + argtypes Any[Core.Const(+), Int64, Any] origin Any[(:global, :(Main.CyclePlain71.:+)), (:row, 10, :dispatched, typeassert), (:row, 16, :returns, Main.CycleTyped71.f)]
+
+lowered f: 
+nothing
+Main.CycleTyped71.:<=
+(%2)(_3, 0)
+goto %6 if not %3
+return 0
+Main.CycleTyped71.CyclePlain71
+Base.getproperty(%6, :g)
+Main.CycleTyped71.:-
+(%8)(_3, 1)
+(%7)(_2, %9)
+return %10
+typed f: 
+  nothing :: Core.Const(nothing)
+  Main.CycleTyped71.:<= :: Core.Const(<=)
+  (%2)(_3, 0) :: Bool
+  goto %6 if not %3 :: Any
+  return 0 :: Any
+  Main.CycleTyped71.CyclePlain71 :: Core.Const(Main.CyclePlain71)
+  Base.getproperty(%6, :g) :: Core.Const(Main.CyclePlain71.g)
+  Main.CycleTyped71.:- :: Core.Const(-)
+  (%8)(_3, 1) :: Int64
+  (%7)(_2, %9) :: Any
+  return %10 :: Any
+TraitWorld.RuntimeSite[TraitWorld.RuntimeSite(:callee, MethodInstance for Main.CycleTyped71.f(::Vector{Any}, ::Int64), Symbol("/p/projects/coen/julia-trait-bound/wt/fta3b-exp/implementation/fta3b/debug/cycle71.jl"), 13, "(::Any)(::Vector{Any}, ::Int64)", ["the function called is a value of type Any, not known when compiled", "field `g` of a value of type Module"])]
+job exit 0
