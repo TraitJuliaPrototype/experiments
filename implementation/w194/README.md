@@ -276,3 +276,11 @@ repaired there. The fix of C-194 is independent of it, built and checked as abov
 | 2026-12-19 | Base's tests | vanilla, `next`, the fix | §6 |
 | 2026-12-19 | the corpus, the library, every gate, the four builds (twice with the report, on the fix and on `next`), `csvdf`, the images | the fix; `next` for the builds and `csvdf` | §7 |
 | 2026-12-19 | the pattern's probes | the fix; `next` and vanilla for `closure` and `p_member` | §5: stopped |
+
+## 10. After the Opus review (the main session)
+
+- **The suites** ran after the stop (`logs/suites-fix.log`, julia `w194` b56b254372, TraitWorld 929d206): the ODE port's suite passes (`tde | exit 0`), the forks' session check passes (`check_session: pass`), NetworkDynamics' subset fails only its two known tests (`logs/nd-fix.log`: `diffusion_test.jl pass=108 fail=1 error=1`). §7 and §9's "not run" are superseded by this line.
+- **`p_rounds.jl`** is the member queue, open issue 305 (the review's E-625, `../w194-review/`).
+- **§8's image decision** changes what an image keeps also where a growing recursion ends (the review's F1: `len8` 6 named instances against `next`'s 14, `len64` 6 against 126), and touches plain packages' images and the system image (facts §13.1; the decision row).
+- **The ODE build's three extra flows** do not come from the build's queue: it names 21 instances in four queues and follows all of them on both trees (the review's F4); their source is not located.
+- **n121** passes on open issue 303's refusal (its header says so).
