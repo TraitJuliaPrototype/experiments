@@ -1,0 +1,27 @@
+case inl_fault: start
+member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+member note: Main.GW{Main.GW{Int64}} at Main.Grow | by Main.GW{Int64} at Main.Grow | compared with - | queued
+member note: Main.GW{Main.GW{Main.GW{Int64}}} at Main.Grow | by Main.GW{Main.GW{Int64}} at Main.Grow | compared with Main.GW{Main.GW{Int64}} | left
+member note: Main.GW{Main.GW{Main.GW{Int64}}} at Main.Grow | by - | compared with - | queued
+run of the root: 2
+outer at GW^2: Main.gtwice(%3)
+fully typed outer at GW^2: false
+raised: ImplementError: ImplementError: GW{GW{GW{Int64}}} cannot be a member of Grow   - gnext's method at GW{GW{GW{Int64}}} infers its result as String, outside the declared Int = Int64
+time: 3.32 s
+answer: GW{Int64} at Grow passed
+answer: GW{GW{Int64}} at Grow passed
+answer: GW{GW{GW{Int64}}} at Grow failed
+answers: 3 (2 passed, 1 failed); the longest member 17 characters
+code: gnext at GW{GW{GW{Int64}}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{Int64}}} (owner Symbol): no source (Nothing)
+code: gnext at GW{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner Compiler.ClosedCheck): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+case inl_fault: done
+┌ Warning: TraitWorld: a change of a binding or a type changed the member GW{GW{Int64}}'s call of Grow's gnext(x::Grow)::Int: it infers its result as Any, outside the declared Int64. Each call through the trait asserts the declared result.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/checkinstance.jl:213
+member checks: by the queue 3, at dispatch 1; passed 2, failed 2; uses left past the bound 1
