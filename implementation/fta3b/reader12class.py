@@ -22,10 +22,15 @@ walk alone (a site the walk names, the record not):
   W5  rule 8 an instance at a signature with a free type variable, which no code compiles (the walk reads it)
   W4  rule 4 a call whose lookup covers it with one case: a callee value of a concrete type, a type's constructor
              (the walk reads the call left in its own code by facts as dispatched)
+  W6  rule 8 (open issue 294's rule) in ODECore's front end, below `ODEProblem`'s call of `_problem_of` at a set, which
+             the session dispatches (R4): the walk reads the callees at the call's types, code the session reaches by
+             dispatch at other types (keyed on the frame; each line checked by hand, f294's README §4.2)
 record alone (a site the record names, the walk not):
   R1  rule 5 a lookup that does not cover the call leaves the rest to dispatch (T-202's class; where every match is a
              case the optimizer puts a `MethodError` in the rest, which the walk reads as no call, and the code's bits
              count as left to dispatch: `memoryref` at a union in Base's `_copyto_impl!`)
+  R4  rule 4 (open issue 294's rule) a covering lookup at a set the session does not inline, which it dispatches
+             (ODECore's `_problem_of`, TraitMakie's kernels `limits`, `barlimits`, `vlimits`; keyed on the line)
   R2  the walk at its bound (400 signatures): the record reads on
   R3  I4     in the instances the code's own edges name (compiled at a `@nospecialize` signature or at a value known by
              its trait, the ODE front end), below calls the walk does not follow or reads at another instance (W4's
@@ -56,6 +61,8 @@ def walk_only(entry, frame, kind, cls, text):
         return 'W3'
     if re.search(r'\) where [A-Z]', frame):
         return 'W5'
+    if re.search(r'MethodInstance for ODECore\._(core_function|is_identity|problem|problem_of|mass_matrix|system)\(', frame):
+        return 'W6'
     if kind == 'callee' or re.search(r'Expr\(|Num\(', text):
         return 'W4'
     return None
@@ -64,6 +71,8 @@ def walk_only(entry, frame, kind, cls, text):
 def record_only(entry, frame, text, walked, walk_callee_sites):
     if re.search(r'(RT12\.hidden|RT12b\.g|PAbs\.width)\(::Any\)', text) or re.search(r' memoryref\(::Union\{', text):
         return 'R1'
+    if re.search(r'(ODECore\._problem_of|PlotCore\.(limits|barlimits|vlimits))\(', text):
+        return 'R4'
     if walked >= 400:
         return 'R2'
     if walk_callee_sites or re.search(r'MethodInstance for ODECore\._', frame):
