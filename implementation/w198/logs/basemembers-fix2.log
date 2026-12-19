@@ -1,0 +1,709 @@
+# basemembers fix2 2026-12-19T20:08:49+01:00 csp14c01 load 21.79 20.30 18.38 | julia wt/w197-julia built d5d6167518* library wt/w198-tw 082ad33
+== eqprobes LOAD_LIBRARY=1
+probe: f(1) with the library loaded: true
+probe: f(1//2) with the library loaded: true
+probe: f(1//2) with the library loaded: true
+probe: f(true//false) with the library loaded: true
+probe: f(1 + 2im) with the library loaded: true
+probe: f(1//2 + 3//4*im) with the library loaded: true
+probe: f(1.5 + 2.0im) with the library loaded: true
+probe: f(1.5) with the library loaded: true
+probe: f("a") with the library loaded: true
+probe: f(:s) with the library loaded: true
+probe: f(nothing) with the library loaded: true
+probe: g(1//2, 1//2) with the library loaded: true
+probe: g(1 + 2im, 1 + 2im) with the library loaded: true
+probe: g(1//2, 0.5) with the library loaded: true
+probe: h(true) with the library loaded: false
+probe: h(missing) with the library loaded: missing
+exit 0
+== eqprobes LOAD_LIBRARY=0
+probe: f(1) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(true//false) with the library not loaded: true
+probe: f(1 + 2im) with the library not loaded: true
+probe: f(1//2 + 3//4*im) with the library not loaded: true
+probe: f(1.5 + 2.0im) with the library not loaded: true
+probe: f(1.5) with the library not loaded: true
+probe: f("a") with the library not loaded: true
+probe: f(:s) with the library not loaded: true
+probe: f(nothing) with the library not loaded: true
+probe: g(1//2, 1//2) with the library not loaded: true
+probe: g(1 + 2im, 1 + 2im) with the library not loaded: true
+probe: g(1//2, 0.5) with the library not loaded: true
+probe: h(true) with the library not loaded: false
+probe: h(missing) with the library not loaded: missing
+exit 0
+== supereq.jl
+supereq: @implement Key Exact (== a Bool): accepted
+supereq: @implement Key Fuzzy (== may be missing): refused: ImplementError: Main.SE.Fuzzy cannot be a member of Main.SE.Key   - `==` at Tuple{Main.SE.Fuzzy, Main.SE.Fuzzy} infers Union{Missing, Bool}, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Base.Equatable}` (Main.SE, su
+supereq: Fuzzy <: Base.Equatable after it: false
+supereq: @implement Base.Equatable FamE{T} where T: accepted
+supereq: @implement Base.Equatable FamF{T} where T: refused: ImplementError: Main.SE.FamF cannot be a member of Base.Equatable   - `==` at Tuple{Main.SE.FamF, Main.SE.FamF} infers Union{Missing, Bool}, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Base.Equatable}` (Main.SE, su
+supereq: @implement Key KFam{T} where T: accepted
+supereq: eqself(FamE(1)) (== a Bool): returned true
+supereq: eqself(FamF(1)) (== may be missing): raised: MethodError: no method matching eqself(::Main.SE.FamF{Int64}) The function `eqself` exists, but no method is defined for this combination of argument types.  Closest candidates are:   eqself(!Matched::Base.Equatable)    @ Main.SE /p/projects/coen/julia-trait-b
+supereq: keyself(KFam(1)) (== may be missing): raised: ImplementError: Main.SE.KFam{Int64} cannot be a member of Main.SE.Key   - `==` at Tuple{Main.SE.KFam{Int64}, Main.SE.KFam{Int64}} infers Union{Missing, Bool}, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Base.Equata
+exit 0
+== basemembers.jl
+basemembers: library /p/projects/coen/julia-trait-bound/wt/w198-tw/src/TraitWorld.jl; julia d5d6167518*
+basemember: Int128 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int16 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int32 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int64 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int8 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt128 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt16 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt32 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt64 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt8 at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: BigInt at Additive (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Float16 at Additive (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float32 at Additive (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float64 at Additive (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: BigFloat at Additive (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Rational{Int128} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{Int16} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{Int32} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{Int64} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{Int8} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{UInt128} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{UInt16} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{UInt32} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{UInt64} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{UInt8} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Rational{BigInt} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Int128} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Int16} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Int32} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Int64} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Int8} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{UInt128} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{UInt16} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{UInt32} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{UInt64} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{UInt8} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{BigInt} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: ComplexF16 at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: ComplexF32 at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: ComplexF64 at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{BigFloat} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{Int128}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{Int16}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{Int32}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{Int64}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{Int8}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{UInt128}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{UInt16}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{UInt32}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{UInt64}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{UInt8}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Complex{Rational{BigInt}} at Additive (through Arithmetic) (declared by Base): hook passed; check through Arithmetic: its members' checks
+basemember: Int128 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int16 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int32 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int64 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int8 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt128 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt16 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt32 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt64 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt8 at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: BigInt at Arithmetic (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Float16 at Arithmetic (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float32 at Arithmetic (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float64 at Arithmetic (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: BigFloat at Arithmetic (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Rational{Int128} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{Int16} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{Int32} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{Int64} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{Int8} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{UInt128} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{UInt16} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{UInt32} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{UInt64} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{UInt8} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Rational{BigInt} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Int128} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Int16} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Int32} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Int64} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Int8} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{UInt128} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{UInt16} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{UInt32} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{UInt64} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{UInt8} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{BigInt} at Arithmetic (declared by Base): hook passed; check passed
+basemember: ComplexF16 at Arithmetic (declared by Base): hook passed; check passed
+basemember: ComplexF32 at Arithmetic (declared by Base): hook passed; check passed
+basemember: ComplexF64 at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{BigFloat} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int128}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int16}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int32}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int64}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int8}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt128}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt16}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt32}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt64}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt8}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Complex{Rational{BigInt}} at Arithmetic (declared by Base): hook passed; check passed
+basemember: Bool at Base.BoolLike (declared by Base): hook passed; check passed
+basemember: Missing at Base.BoolLike (declared by Base): hook passed; check passed
+basemember: Int128 at Bounded (declared by Base): hook passed; check passed
+basemember: Int16 at Bounded (declared by Base): hook passed; check passed
+basemember: Int32 at Bounded (declared by Base): hook passed; check passed
+basemember: Int64 at Bounded (declared by Base): hook passed; check passed
+basemember: Int8 at Bounded (declared by Base): hook passed; check passed
+basemember: UInt128 at Bounded (declared by Base): hook passed; check passed
+basemember: UInt16 at Bounded (declared by Base): hook passed; check passed
+basemember: UInt32 at Bounded (declared by Base): hook passed; check passed
+basemember: UInt64 at Bounded (declared by Base): hook passed; check passed
+basemember: UInt8 at Bounded (declared by Base): hook passed; check passed
+basemember: Int128 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int16 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int32 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int64 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int8 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt128 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt16 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt32 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt64 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt8 at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: BigInt at Comparable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Float16 at Comparable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float32 at Comparable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float64 at Comparable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: BigFloat at Comparable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Rational{Int128} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{Int16} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{Int32} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{Int64} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{Int8} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{UInt128} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{UInt16} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{UInt32} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{UInt64} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{UInt8} at Comparable (declared by Base): hook passed; check passed
+basemember: Rational{BigInt} at Comparable (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Int128 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Int64 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: UInt128 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: UInt64 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Bool} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Int128} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Int16} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Int32} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Int64} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{Int8} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{UInt128} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{UInt16} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{UInt32} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{UInt64} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{UInt8} (declared by Base): hook passed; check passed
+basemember: BigInt at ConvertsTo{BigInt} (declared by Base): hook passed; check passed
+basemember: Float16 at ConvertsTo{Float16} (declared by Base): hook passed; check passed
+basemember: Float16 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: Float16 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Float32 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: Float32 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Float64 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Float16} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: Bool at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Float16} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: Int8 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Float16} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: UInt8 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: Int16 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Float32} (declared by Base): hook passed; check passed
+basemember: UInt16 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Int32 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: UInt32 at ConvertsTo{Float64} (declared by Base): hook passed; check passed
+basemember: Bool at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int128 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int16 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int32 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int64 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int8 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: UInt128 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: UInt16 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: UInt32 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: UInt64 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: UInt8 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: BigInt at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Float16 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Float32 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Float64 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: BigFloat at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Bool} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Int128} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Int16} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Int32} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Int64} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{Int8} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{UInt128} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{UInt16} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{UInt32} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{UInt64} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{UInt8} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Rational{BigInt} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Bool} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: ComplexF16 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: ComplexF32 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: ComplexF64 at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Int128} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Int16} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Int32} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Int64} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Int8} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{UInt128} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{UInt16} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{UInt32} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{UInt64} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{UInt8} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{BigInt} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{BigFloat} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Bool}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int128}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int16}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int32}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int64}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{Int8}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt128}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt16}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt32}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt64}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{UInt8}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Complex{Rational{BigInt}} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Char at Base.Equatable (declared by Base): hook passed; check passed
+basemember: String at Base.Equatable (declared by Base): hook passed; check passed
+basemember: SubString{String} at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Symbol at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Nothing at Base.Equatable (declared by Base): hook passed; check passed
+basemember: Int128 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int16 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int32 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int64 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Int8 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt128 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt16 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt32 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt64 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: UInt8 at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: BigInt at Base.Equatable (through IntegerLike) (declared by Base): hook passed; check through IntegerLike: its members' checks
+basemember: Float16 at Base.Equatable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float32 at Base.Equatable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float64 at Base.Equatable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: BigFloat at Base.Equatable (through FloatLike) (declared by Base): hook passed; check through FloatLike: its members' checks
+basemember: Float16 at FloatLike (declared by Base): hook passed; check passed
+basemember: Float32 at FloatLike (declared by Base): hook passed; check passed
+basemember: Float64 at FloatLike (declared by Base): hook passed; check passed
+basemember: BigFloat at FloatLike (declared by Base): hook passed; check passed
+basemember: Vector{Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Vector{Float64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Vector{String} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Vector{Any} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Vector{Rational{Int64}} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Matrix{Float64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Array{Int64, 3} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: UnitRange{Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Base.OneTo{Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: StepRange{Int64, Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: BitVector at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: BitMatrix at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Diagonal{Float64, Vector{Float64}} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: UpperTriangular{Float64, Matrix{Float64}} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: LowerTriangular{Float64, Matrix{Float64}} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Bidiagonal{Float64, Vector{Float64}} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Dict{String, Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Dict{Symbol, Any} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: IdDict{Any, Any} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Set{Int64} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Set{String} at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: BitSet at HasTLength{Int64} (declared by Base): hook passed; check passed
+basemember: Vector{Int64} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Float64} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{String} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Any} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Rational{Int64}} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: BitVector at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at HasTLength (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Int64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Float64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{String} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Any} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Rational{Int64}} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: UnitRange{Int64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Base.OneTo{Int64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRange{Int64, Int64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: BitVector at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at HasTLength (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Int64} at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: Vector{Float64} at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: Vector{String} at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: Vector{Any} at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: Vector{Rational{Int64}} at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: BitVector at HasTLength (through Resizable) (declared by TraitWorld.BaseTraits): hook passed; check through Resizable: its members' checks
+basemember: Dict{String, Int64} at HasTLength (through Keyed) (declared by TraitWorld.BaseTraits): hook passed; check through Keyed: its members' checks
+basemember: Dict{Symbol, Any} at HasTLength (through Keyed) (declared by TraitWorld.BaseTraits): hook passed; check through Keyed: its members' checks
+basemember: IdDict{Any, Any} at HasTLength (through Keyed) (declared by TraitWorld.BaseTraits): hook passed; check through Keyed: its members' checks
+basemember: Int128 at IntegerLike (declared by Base): hook passed; check passed
+basemember: Int16 at IntegerLike (declared by Base): hook passed; check passed
+basemember: Int32 at IntegerLike (declared by Base): hook passed; check passed
+basemember: Int64 at IntegerLike (declared by Base): hook passed; check passed
+basemember: Int8 at IntegerLike (declared by Base): hook passed; check passed
+basemember: UInt128 at IntegerLike (declared by Base): hook passed; check passed
+basemember: UInt16 at IntegerLike (declared by Base): hook passed; check passed
+basemember: UInt32 at IntegerLike (declared by Base): hook passed; check passed
+basemember: UInt64 at IntegerLike (declared by Base): hook passed; check passed
+basemember: UInt8 at IntegerLike (declared by Base): hook passed; check passed
+basemember: BigInt at IntegerLike (declared by Base): hook passed; check passed
+basemember: Bool at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Int8 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Int16 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Int32 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Int64 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Int128 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UInt8 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UInt16 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UInt32 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UInt64 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UInt128 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BigInt at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Float16 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Float32 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Float64 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BigFloat at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Rational{Int64} at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Rational{BigInt} at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Complex{Int64} at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: ComplexF64 at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Complex{Rational{Int64}} at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Char at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: String at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubString{String} at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Symbol at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Date at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: DateTime at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Time at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Day at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Hour at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Dates.CompoundPeriod at BoundedText (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Int64} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Float64} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{String} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Any} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Rational{Int64}} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: BitVector at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Indexable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Int64} at Indexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Float64} at Indexable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{String} at Indexable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Any} at Indexable{Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Rational{Int64}} at Indexable{Rational{Int64}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UnitRange{Int64} at Indexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Base.OneTo{Int64} at Indexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: StepRange{Int64, Int64} at Indexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at Indexable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitVector at Indexable{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Indexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Indexable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Int64} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Float64} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{String} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Any} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Rational{Int64}} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: BitVector at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Iterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Int64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Float64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{String} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Any} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Rational{Int64}} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: UnitRange{Int64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Base.OneTo{Int64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRange{Int64, Int64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: BitVector at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Iterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Vector{Float64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Vector{String} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Vector{Any} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Vector{Rational{Int64}} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Matrix{Float64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Array{Int64, 3} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: UnitRange{Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Base.OneTo{Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: StepRange{Int64, Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: BitVector at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: BitMatrix at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Diagonal{Float64, Vector{Float64}} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: UpperTriangular{Float64, Matrix{Float64}} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: LowerTriangular{Float64, Matrix{Float64}} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Bidiagonal{Float64, Vector{Float64}} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Dict{String, Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Dict{Symbol, Any} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: IdDict{Any, Any} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Set{Int64} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Set{String} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: BitSet at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: String at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: SubString{String} at Iterable (through Reiterable) (declared by TraitWorld.BaseTraits): hook passed; check through Reiterable: its members' checks
+basemember: Channel{Int64} at Iterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Base.EachLine{IOBuffer} at Iterable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Base.Iterators.Stateful{Vector{Int64}, Union{Nothing, Tuple{Int64, Int64}}} at Iterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Dict{String, Int64} at Keyed{String, Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Dict{Symbol, Any} at Keyed{Symbol, Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: IdDict{Any, Any} at Keyed{Any, Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Matrix{Float64} at LinearOp{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitMatrix at LinearOp{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Diagonal{Float64, Vector{Float64}} at LinearOp{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UpperTriangular{Float64, Matrix{Float64}} at LinearOp{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LowerTriangular{Float64, Matrix{Float64}} at LinearOp{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Bidiagonal{Float64, Vector{Float64}} at LinearOp{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Int64} at MutableIndexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Float64} at MutableIndexable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{String} at MutableIndexable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Any} at MutableIndexable{Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Rational{Int64}} at MutableIndexable{Rational{Int64}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitVector at MutableIndexable{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at MutableIndexable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at MutableIndexable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Int64} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Float64} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{String} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Any} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Rational{Int64}} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: BitVector at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Reiterable (through MutableIndexable) (declared by TraitWorld.BaseTraits): hook passed; check through MutableIndexable: its members' checks
+basemember: Vector{Int64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Float64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{String} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Any} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Rational{Int64}} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: UnitRange{Int64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Base.OneTo{Int64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRange{Int64, Int64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: BitVector at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Reiterable (through Indexable) (declared by TraitWorld.BaseTraits): hook passed; check through Indexable: its members' checks
+basemember: Vector{Int64} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Float64} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{String} at Reiterable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Any} at Reiterable{Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Rational{Int64}} at Reiterable{Rational{Int64}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Matrix{Float64} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Array{Int64, 3} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UnitRange{Int64} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Base.OneTo{Int64} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: StepRange{Int64, Int64} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitVector at Reiterable{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitMatrix at Reiterable{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}}, true} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Diagonal{Float64, Vector{Float64}} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UpperTriangular{Float64, Matrix{Float64}} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LowerTriangular{Float64, Matrix{Float64}} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Bidiagonal{Float64, Vector{Float64}} at Reiterable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Dict{String, Int64} at Reiterable{Pair{String, Int64}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Dict{Symbol, Any} at Reiterable{Pair{Symbol, Any}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: IdDict{Any, Any} at Reiterable{Pair{Any, Any}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Set{Int64} at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Set{String} at Reiterable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitSet at Reiterable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: String at Reiterable{Char} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SubString{String} at Reiterable{Char} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Int64} at Resizable{Int64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Float64} at Resizable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{String} at Resizable{String} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Any} at Resizable{Any} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Vector{Rational{Int64}} at Resizable{Rational{Int64}} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BitVector at Resizable{Bool} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LU{Float64, Matrix{Float64}, Vector{Int64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Cholesky{Float64, Matrix{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: CholeskyPivoted{Float64, Matrix{Float64}, Vector{Int64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LinearAlgebra.QRCompactWY{Float64, Matrix{Float64}, Matrix{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: QRPivoted{Float64, Matrix{Float64}, Vector{Float64}, Vector{Int64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LQ{Float64, Matrix{Float64}, Vector{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: BunchKaufman{Float64, Matrix{Float64}, Vector{Int64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LDLt{Float64, SymTridiagonal{Float64, Vector{Float64}}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: SVD{Float64, Float64, Matrix{Float64}, Vector{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Diagonal{Float64, Vector{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: UpperTriangular{Float64, Matrix{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: LowerTriangular{Float64, Matrix{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemember: Bidiagonal{Float64, Vector{Float64}} at Solvable{Float64} (declared by TraitWorld.BaseTraits): hook passed; check passed
+basemembers at Additive: 52 pairs (0 direct); hook 0 failed; check 0 failed
+basemembers at Arithmetic: 52 pairs (37 direct); hook 0 failed; check 0 failed
+basemembers at Base.BoolLike: 2 pairs (2 direct); hook 0 failed; check 0 failed
+basemembers at Bounded: 10 pairs (10 direct); hook 0 failed; check 0 failed
+basemembers at Comparable: 26 pairs (11 direct); hook 0 failed; check 0 failed
+basemembers at ConvertsTo: 165 pairs (165 direct); hook 0 failed; check 0 failed
+basemembers at Base.Equatable: 76 pairs (61 direct); hook 0 failed; check 0 failed
+basemembers at FloatLike: 4 pairs (4 direct); hook 0 failed; check 0 failed
+basemembers at HasTLength: 54 pairs (25 direct); hook 0 failed; check 0 failed
+basemembers at IntegerLike: 11 pairs (11 direct); hook 0 failed; check 0 failed
+basemembers at BoundedText: 31 pairs (31 direct); hook 0 failed; check 0 failed
+basemembers at Indexable: 20 pairs (12 direct); hook 0 failed; check 0 failed
+basemembers at Iterable: 50 pairs (3 direct); hook 0 failed; check 0 failed
+basemembers at Keyed: 3 pairs (3 direct); hook 0 failed; check 0 failed
+basemembers at LinearOp: 6 pairs (6 direct); hook 0 failed; check 0 failed
+basemembers at MutableIndexable: 8 pairs (8 direct); hook 0 failed; check 0 failed
+basemembers at Reiterable: 47 pairs (27 direct); hook 0 failed; check 0 failed
+basemembers at Resizable: 6 pairs (6 direct); hook 0 failed; check 0 failed
+basemembers at Solvable: 13 pairs (13 direct); hook 0 failed; check 0 failed
+basemembers: 636 pairs (435 direct) over 19 sets; hook 0 failed; check 0 failed
+basemembers: entries no pair reaches: 1: QR at Solvable{T}
+basemembers: 4.1 s
+exit 0
