@@ -1,0 +1,21 @@
+# r6 fix 2026-12-19T13:29:55+01:00 csp14c01 load 27.26 30.54 27.33 | julia wt/c192-julia 6e824067fa
+ERROR: BoundsError: attempt to access 0-element Vector{String} at index [1]
+Stacktrace:
+ [1] throw_boundserror(A::Vector{String}, I::Tuple{Int64})
+   @ Base ./essentials.jl:14
+ [2] checkbounds
+   @ ./essentials.jl:389 [inlined]
+ [3] getindex
+   @ ./essentials.jl:978 [inlined]
+ [4] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/experiments/implementation/w135/apps/table.jl:9
+ [5] _start()
+   @ Base ./client.jl:583
+# r6: julia 6e824067fa*
+hasintersect(Nothing, CSVColumn) = false; may_intersect(Nothing, CSVColumn) = true
+site: statement 360 φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn (disjoint)
+  used at 443: Base.memoryrefset!(%442, %360, :not_atomic, false) :: CSVColumn
+site: statement 360 φ (%323 => %95, %357 => TraitCSV.CSVCore.nothing, %59 => TraitCSV.CSVCore.nothing) :: CSVColumn (disjoint)
+  used at 443: Base.memoryrefset!(%442, %360, :not_atomic, false) :: CSVColumn
+r6: done
+exit 1 (5 s)

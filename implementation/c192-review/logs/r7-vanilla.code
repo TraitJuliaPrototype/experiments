@@ -1,0 +1,140 @@
+== call 1 (Any)
+  1: Main.flush(_2) :: Any
+  2: return %1 :: Any
+== call 2 (Any)
+  1: Main.close(_2) :: Any
+  2: return %1 :: Any
+== call 3 (Any)
+  1: Main.isopen(_2) :: Any
+  2: return %1 :: Any
+== call 4 (Any)
+  1: Main.eof(_2) :: Any
+  2: return %1 :: Any
+== call 5 (Any)
+  1: Main.position(_2) :: Any
+  2: return %1 :: Any
+== call 6 (Any)
+  1: Main.bytesavailable(_2) :: Any
+  2: return %1 :: Any
+== call 7 (Any)
+  1: Main.read(_2, Main.UInt8) :: Any
+  2: return %1 :: Any
+== call 8 (Any)
+  1: Main.write(_2, 0x01) :: Any
+  2: return %1 :: Any
+== call 9 (Int64)
+  1: (isa)(_2, Base.AnnotatedIOBuffer) :: Bool
+  2: goto %20 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.AnnotatedIOBuffer) :: Base.AnnotatedIOBuffer
+  4: goto %5 :: Any
+  5: goto %6 :: Any
+  6: goto %7 :: Any
+  7: goto %8 :: Any
+  8: goto %9 :: Any
+  9: goto %10 :: Any
+  10: Base.getfield(%3, :io) :: IOBuffer
+  11: goto %12 :: Any
+  12: $(Expr(:gc_preserve_begin, "abc")) :: Any
+  13: $(Expr(:foreigncall, :((:jl_string_ptr,)), Ptr{UInt8}, svec(Any), 0, :(:ccall), "abc")) :: Ptr{UInt8}
+  14: (Core.sizeof)("abc") :: Int64
+  15: Base.bitcast(UInt64, %14) :: UInt64
+  16: $(Expr(:invoke, CodeInstance for MethodInstance for unsafe_write(::IOBuffer, ::Ptr{UInt8}, ::UInt64), :(Base.unsafe_write), :(%10), :(%13), :(%15))) :: Int64
+  17: $(Expr(:gc_preserve_end, :(%12))) :: Nothing
+  18: goto %19 :: Any
+  19: goto %22 :: Any
+  20: Main.write(_2, "abc") :: Int64
+  21: goto %22 :: Any
+  22: φ (%19 => %16, %21 => %20) :: Int64
+  23: return %22 :: Any
+== call 10 (Nothing)
+  1: Main.print(_2, "abc") :: Nothing
+  2: return nothing :: Any
+== call 11 (Nothing)
+  1: Main.println(_2, 1) :: Nothing
+  2: return nothing :: Any
+== call 12 (Nothing)
+  1: Main.show(_2, 1.5) :: Nothing
+  2: return nothing :: Any
+== call 13 (String)
+  1: (isa)(_2, IOStream) :: Bool
+  2: goto %6 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  4: $(Expr(:invoke, CodeInstance for MethodInstance for Base.var"#readline#653"(::Bool, ::typeof(readline), ::IOStream), :(Base.:(var"#readline#653")), false, :(Main.readline), :(%3))) :: String
+  5: goto %8 :: Any
+  6: Main.readline(_2) :: String
+  7: goto %8 :: Any
+  8: φ (%5 => %4, %7 => %6) :: String
+  9: return %8 :: Any
+== call 14 (Any)
+  1: Main.skip(_2, 1) :: Any
+  2: return %1 :: Any
+== call 15 (Any)
+  1: Main.mark(_2) :: Any
+  2: return %1 :: Any
+== call 16 (Any)
+  1: Main.reset(_2) :: Any
+  2: return %1 :: Any
+== call 17 (Any)
+  1: Main.peek(_2, Main.UInt8) :: Any
+  2: return %1 :: Any
+== call 18 (Any)
+  1: Main.seekstart(_2) :: Any
+  2: return %1 :: Any
+== call 19 (Any)
+  1: Main.readavailable(_2) :: Any
+  2: return %1 :: Any
+== call 20 (Any)
+  1: Main.isreadable(_2) :: Any
+  2: return %1 :: Any
+== call 21 (Any)
+  1: Main.iswritable(_2) :: Any
+  2: return %1 :: Any
+== call 22 (Any)
+  1: Main.lock(_2) :: Any
+  2: return %1 :: Any
+== call 23 (Any)
+  1: Main.unlock(_2) :: Any
+  2: return %1 :: Any
+== call 24 (Any)
+  1: Main.get(_2, :color, false) :: Any
+  2: return %1 :: Any
+== call 25 (Any)
+  1: Main.displaysize(_2) :: Any
+  2: return %1 :: Any
+== call 26 (Any)
+  1: Main.write(_2, 'c') :: Any
+  2: return %1 :: Any
+== call 27 (Nothing)
+  1: Main.print(_2, :sym) :: Nothing
+  2: return nothing :: Any
+== call 28 (Char)
+  1: (isa)(_2, Base.Filesystem.File) :: Bool
+  2: goto %6 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.Filesystem.File) :: Base.Filesystem.File
+  4: $(Expr(:invoke, CodeInstance for MethodInstance for read(::Base.Filesystem.File, ::Type{Char}), :(Main.read), :(%3), :(Main.Char))) :: Char
+  5: goto %8 :: Any
+  6: Main.read(_2, Main.Char) :: Char
+  7: goto %8 :: Any
+  8: φ (%5 => %4, %7 => %6) :: Char
+  9: return %8 :: Any
+== call 29 (Vector{UInt8})
+  1: (isa)(_2, Base.BufferStream) :: Bool
+  2: goto %9 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.BufferStream) :: Base.BufferStream
+  4: %new(Base.var"#_"{Bool, Base.BufferStream, UInt8}, false, %3, 0x0a) :: Base.var"#673#674"{Bool, Base.BufferStream, UInt8}
+  5: Base.getfield(%3, :cond) :: Base.GenericCondition{ReentrantLock}
+  6: Base.getfield(%5, :lock) :: ReentrantLock
+  7: $(Expr(:invoke, CodeInstance for MethodInstance for lock(::Base.var"#_"{Bool, Base.BufferStream, UInt8}, ::ReentrantLock), :(Base.lock), :(%4), :(%6))) :: Vector{UInt8}
+  8: goto %16 :: Any
+  9: (isa)(_2, IOStream) :: Bool
+  10: goto %14 if not %9 :: Any
+  11: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  12: $(Expr(:invoke, CodeInstance for MethodInstance for Base.var"#readuntil#651"(::Bool, ::typeof(readuntil), ::IOStream, ::UInt8), :(Base.:(var"#readuntil#651")), false, :(Main.readuntil), :(%11), 0x0a)) :: Vector{UInt8}
+  13: goto %16 :: Any
+  14: Main.readuntil(_2, 0x0a) :: Vector{UInt8}
+  15: goto %16 :: Any
+  16: φ (%8 => %7, %13 => %12, %15 => %14) :: Vector{UInt8}
+  17: return %16 :: Any
+== call 30 (Any)
+  1: Main.truncate(_2, 0) :: Any
+  2: return %1 :: Any

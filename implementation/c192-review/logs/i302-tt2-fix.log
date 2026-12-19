@@ -1,0 +1,13 @@
+# wt/c192-julia 6e824067fa 2026-12-19T13:31:34+01:00 csp14c01 load 22.72 27.66 26.60
+# tt2: julia 6e824067fa*, MAX_NAMED_INSTANCES 4
+K=4: 0.02 s, 23 entries, 6 instances, longest tuple 4, signature depths [2], rss 190 MB
+K=8: 0.02 s, 31 entries, 14 instances, longest tuple 8, signature depths [2], rss 230 MB
+K=16: 0.04 s, 47 entries, 30 instances, longest tuple 16, signature depths [2], rss 230 MB
+K=32: 0.09 s, 79 entries, 62 instances, longest tuple 32, signature depths [2], rss 230 MB
+K=64: 0.18 s, 143 entries, 126 instances, longest tuple 64, signature depths [2], rss 230 MB
+tt2: done
+exit 0
+pkg.sh: line 7: 2547495 Killed                  JULIA_DEPOT_PATH=$D: JULIA_LOAD_PATH="$H/pkg:@stdlib" nice -n 10 timeout -s KILL ${LIMIT:-150} $T/julia --startup-file=no -e '
+    t = time(); using PkgTT; println("loaded after ", round(time() - t, digits = 1), " s; ", length(Base.specializations(only(methods(PkgTT.tt)))), " slots of tt")' >> $L 2>&1
+# fix 2026-12-19T13:31:35+01:00 csp14c01 load 22.72 27.66 26.60 | julia wt/c192-julia 6e824067fa limit 150 s
+exit 137 (150 s); image files: 

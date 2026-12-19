@@ -1,0 +1,64 @@
+# r1_session.jl fix 2026-12-19T13:17:24+01:00 csp14c02 load 37.68 34.66 30.53 | julia wt/c192-julia 6e824067fa TraitWorld 929d206
+# r1: julia 6e824067fa*
+(e) a constant's frame
+  code of ope(Vector{CPT}, Float64) (Float64):
+    27: φ (%25 => 1, %26 => 2.0) :: Union{Float64, Int64}
+    28: Core.typeassert(%27, Float64) :: Float64
+    39: Core.typeassert(%38, Float64) :: Float64
+    42: φ (%30 => %29, %37 => %36, %41 => %40) :: Float64
+    43: return %42 :: Any
+  phi sites (disjoint, wider): 0
+  (e) ope(1.0,): checked (TypeError: in typeassert, expected Float64, got a value of type Int64; plain Julia 1)
+  (e) ope(-1.0,): plain (2.0; plain Julia 2.0)
+(f) two returns and a throw
+  code of opf(Vector{THT}, Float64) (Float64):
+    31: φ (%24 => 1, %28 => 2.0) :: Union{Float64, Int64}
+    32: Core.typeassert(%31, Float64) :: Float64
+    43: Core.typeassert(%42, Float64) :: Float64
+    46: φ (%34 => %33, %41 => %40, %45 => %44) :: Float64
+    47: return %46 :: Any
+  phi sites (disjoint, wider): 0
+  (f) opf(2.0,): checked (TypeError: in typeassert, expected Float64, got a value of type Int64; plain Julia 1)
+  (f) opf(0.5,): plain (2.0; plain Julia 2.0)
+(g) within the declared result
+  code of opg(Vector{WIT}, Float64) (Real):
+    26: φ (%24 => 1, %25 => 2.0) :: Union{Float64, Int64}
+    34: Core.typeassert(%33, Real) :: Real
+    38: Core.typeassert(%37, Real) :: Real
+    41: φ (%27 => %26, %36 => %35, %40 => %39) :: Real
+    42: return %41 :: Any
+  phi sites (disjoint, wider): 0
+  (g) opg(1.0,): plain (1; plain Julia 1)
+  (g) opg(-1.0,): plain (2.0; plain Julia 2.0)
+(h) an argument returned
+  code of oph(Vector{ART}, Int64) (Float64):
+    25: φ (%23 => _3, %24 => 2.0) :: Union{Float64, Int64}
+    26: Core.typeassert(%25, Float64) :: Float64
+    37: Core.typeassert(%36, Float64) :: Float64
+    40: φ (%28 => %27, %35 => %34, %39 => %38) :: Float64
+    41: return %40 :: Any
+  phi sites (disjoint, wider): 0
+  (h) oph(3,): checked (TypeError: in typeassert, expected Float64, got a value of type Int64; plain Julia 3)
+  (h) oph(-3,): plain (2.0; plain Julia 2.0)
+(i) nested
+  code of opi(Vector{OUT}, Float64) (Float64):
+    22: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(outop), MOU, Float64, Tuple{Float64}}()))), Float64, svec(Any, Any, Float64),  :: Ptr{Nothing}
+    33: Core.typeassert(%32, Float64) :: Float64
+    36: φ (%24 => %23, %31 => %30, %35 => %34) :: Float64
+    37: return %36 :: Any
+  phi sites (disjoint, wider): 0
+  (i) opi(2.0,): checked (TypeError: in typeassert, expected Float64, got a value of type Int64; plain Julia 1)
+  (i) opi(0.5,): plain (3.0; plain Julia 3.0)
+(j) plain code at IO
+  code of opj(IO,) (Any):
+    7: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), IOStream, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+    13: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), Base.PipeEndpoint, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_ :: Ptr{Nothing}
+    19: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), Base.TTY, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+    31: φ (%3 => nothing, %9 => %8, %15 => %14, %21 => %20, %28 => %27, %30 => %29) :: Any
+    32: return %31 :: Any
+  phi sites (disjoint, wider): 0
+  (j) opj(): plain (1; plain Julia 1)
+  (j) opj(): plain (nothing; plain Julia nothing)
+r1 verdicts: checked, plain, checked, plain, plain, plain, checked, plain, checked, plain, plain, plain; phi sites [0, 0, 0, 0, 0, 0]
+r1: OK
+exit 0 (4 s)

@@ -1,0 +1,314 @@
+== call 1 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %4 if not %1 :: Any
+  3: goto %31 :: Any
+  4: (isa)(_2, IOStream) :: Bool
+  5: goto %10 if not %4 :: Any
+  6: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  7: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), IOStream, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  8: $(Expr(:foreigncall, :(%7), Any, svec(Any, Any), 0, :(:ccall), :(Main.flush), :(%6))) :: Any
+  9: goto %31 :: Any
+  10: (isa)(_2, Base.PipeEndpoint) :: Bool
+  11: goto %16 if not %10 :: Any
+  12: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+  13: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), Base.PipeEndpoint, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  14: $(Expr(:foreigncall, :(%13), Any, svec(Any, Any), 0, :(:ccall), :(Main.flush), :(%12))) :: Any
+  15: goto %31 :: Any
+  16: (isa)(_2, Base.TTY) :: Bool
+  17: goto %22 if not %16 :: Any
+  18: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  19: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(flush), Base.TTY, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  20: $(Expr(:foreigncall, :(%19), Any, svec(Any, Any), 0, :(:ccall), :(Main.flush), :(%18))) :: Any
+  21: goto %31 :: Any
+  22: Core.typeof(_2) :: DataType
+  23: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(flush), Tuple{}, Any), :(%22))) :: Ptr{Nothing}
+  24: %23 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  25: (Core.Intrinsics.not_int)(%24) :: Bool
+  26: goto %29 if not %25 :: Any
+  27: $(Expr(:foreigncall, :(%23), Any, svec(Any, Any), 0, :(:ccall), :(Main.flush), Core.Argument(2))) :: Any
+  28: goto %31 :: Any
+  29: Main.flush(_2) :: Any
+  30: goto %31 :: Any
+  31: φ (%3 => nothing, %9 => %8, %15 => %14, %21 => %20, %28 => %27, %30 => %29) :: Any
+  32: return %31 :: Any
+== call 2 (Any)
+  1: Main.close(_2) :: Any
+  2: return %1 :: Any
+== call 3 (Any)
+  1: Main.isopen(_2) :: Any
+  2: return %1 :: Any
+== call 4 (Any)
+  1: Main.eof(_2) :: Any
+  2: return %1 :: Any
+== call 5 (Any)
+  1: Main.position(_2) :: Any
+  2: return %1 :: Any
+== call 6 (Any)
+  1: Main.bytesavailable(_2) :: Any
+  2: return %1 :: Any
+== call 7 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %7 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), IOBuffer) :: IOBuffer
+  4: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(read), IOBuffer, Any, Tuple{Any}}()))), Any, svec(Any, Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  5: $(Expr(:foreigncall, :(%4), Any, svec(Any, Any, Any), 0, :(:ccall), :(Main.read), :(%3), :(Main.UInt8))) :: Any
+  6: goto %34 :: Any
+  7: (isa)(_2, IOStream) :: Bool
+  8: goto %13 if not %7 :: Any
+  9: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  10: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(read), IOStream, Any, Tuple{Any}}()))), Any, svec(Any, Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  11: $(Expr(:foreigncall, :(%10), Any, svec(Any, Any, Any), 0, :(:ccall), :(Main.read), :(%9), :(Main.UInt8))) :: Any
+  12: goto %34 :: Any
+  13: (isa)(_2, Base.PipeEndpoint) :: Bool
+  14: goto %19 if not %13 :: Any
+  15: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+  16: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(read), Base.PipeEndpoint, Any, Tuple{Any}}()))), Any, svec(Any, Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  17: $(Expr(:foreigncall, :(%16), Any, svec(Any, Any, Any), 0, :(:ccall), :(Main.read), :(%15), :(Main.UInt8))) :: Any
+  18: goto %34 :: Any
+  19: (isa)(_2, Base.TTY) :: Bool
+  20: goto %25 if not %19 :: Any
+  21: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  22: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(read), Base.TTY, Any, Tuple{Any}}()))), Any, svec(Any, Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  23: $(Expr(:foreigncall, :(%22), Any, svec(Any, Any, Any), 0, :(:ccall), :(Main.read), :(%21), :(Main.UInt8))) :: Any
+  24: goto %34 :: Any
+  25: Core.typeof(_2) :: DataType
+  26: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(read), Tuple{Any}, Any), :(%25))) :: Ptr{Nothing}
+  27: %26 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  28: (Core.Intrinsics.not_int)(%27) :: Bool
+  29: goto %32 if not %28 :: Any
+  30: $(Expr(:foreigncall, :(%26), Any, svec(Any, Any, Any), 0, :(:ccall), :(Main.read), Core.Argument(2), :(Main.UInt8))) :: Any
+  31: goto %34 :: Any
+  32: Main.read(_2, Main.UInt8) :: Any
+  33: goto %34 :: Any
+  34: φ (%6 => %5, %12 => %11, %18 => %17, %24 => %23, %31 => %30, %33 => %32) :: Any
+  35: return %34 :: Any
+== call 8 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %7 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), IOBuffer) :: IOBuffer
+  4: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), IOBuffer, Any, Tuple{UInt8}}()))), Any, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+  5: $(Expr(:foreigncall, :(%4), Any, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%3), 0x01)) :: Any
+  6: goto %34 :: Any
+  7: (isa)(_2, IOStream) :: Bool
+  8: goto %13 if not %7 :: Any
+  9: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  10: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), IOStream, Any, Tuple{UInt8}}()))), Any, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+  11: $(Expr(:foreigncall, :(%10), Any, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%9), 0x01)) :: Any
+  12: goto %34 :: Any
+  13: (isa)(_2, Base.PipeEndpoint) :: Bool
+  14: goto %19 if not %13 :: Any
+  15: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+  16: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), Base.PipeEndpoint, Any, Tuple{UInt8}}()))), Any, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+  17: $(Expr(:foreigncall, :(%16), Any, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%15), 0x01)) :: Any
+  18: goto %34 :: Any
+  19: (isa)(_2, Base.TTY) :: Bool
+  20: goto %25 if not %19 :: Any
+  21: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  22: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), Base.TTY, Any, Tuple{UInt8}}()))), Any, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+  23: $(Expr(:foreigncall, :(%22), Any, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%21), 0x01)) :: Any
+  24: goto %34 :: Any
+  25: Core.typeof(_2) :: DataType
+  26: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(write), Tuple{UInt8}, Any), :(%25))) :: Ptr{Nothing}
+  27: %26 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  28: (Core.Intrinsics.not_int)(%27) :: Bool
+  29: goto %32 if not %28 :: Any
+  30: $(Expr(:foreigncall, :(%26), Any, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), Core.Argument(2), 0x01)) :: Any
+  31: goto %34 :: Any
+  32: Main.write(_2, 0x01) :: Any
+  33: goto %34 :: Any
+  34: φ (%6 => %5, %12 => %11, %18 => %17, %24 => %23, %31 => %30, %33 => %32) :: Any
+  35: return %34 :: Any
+== call 9 (Int64)
+  1: (isa)(_2, Base.AnnotatedIOBuffer) :: Bool
+  2: goto %20 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.AnnotatedIOBuffer) :: Base.AnnotatedIOBuffer
+  4: goto %5 :: Any
+  5: goto %6 :: Any
+  6: goto %7 :: Any
+  7: goto %8 :: Any
+  8: goto %9 :: Any
+  9: goto %10 :: Any
+  10: Base.getfield(%3, :io) :: IOBuffer
+  11: goto %12 :: Any
+  12: $(Expr(:gc_preserve_begin, "abc")) :: Any
+  13: $(Expr(:foreigncall, :((:jl_string_ptr,)), Ptr{UInt8}, svec(Any), 0, :(:ccall), "abc")) :: Ptr{UInt8}
+  14: (Core.sizeof)("abc") :: Int64
+  15: Base.bitcast(UInt64, %14) :: UInt64
+  16: $(Expr(:invoke, CodeInstance for MethodInstance for unsafe_write(::IOBuffer, ::Ptr{UInt8}, ::UInt64), :(Base.unsafe_write), :(%10), :(%13), :(%15))) :: Int64
+  17: $(Expr(:gc_preserve_end, :(%12))) :: Nothing
+  18: goto %19 :: Any
+  19: goto %22 :: Any
+  20: Main.write(_2, "abc") :: Int64
+  21: goto %22 :: Any
+  22: φ (%19 => %16, %21 => %20) :: Int64
+  23: return %22 :: Any
+== call 10 (Nothing)
+  1: Main.print(_2, "abc") :: Nothing
+  2: return nothing :: Any
+== call 11 (Nothing)
+  1: Main.println(_2, 1) :: Nothing
+  2: return nothing :: Any
+== call 12 (Nothing)
+  1: Main.show(_2, 1.5) :: Nothing
+  2: return nothing :: Any
+== call 13 (String)
+  1: (isa)(_2, IOStream) :: Bool
+  2: goto %6 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  4: $(Expr(:invoke, CodeInstance for MethodInstance for Base.var"#readline#656"(::Bool, ::typeof(readline), ::IOStream), :(Base.:(var"#readline#656")), false, :(Main.readline), :(%3))) :: String
+  5: goto %8 :: Any
+  6: Main.readline(_2) :: String
+  7: goto %8 :: Any
+  8: φ (%5 => %4, %7 => %6) :: String
+  9: return %8 :: Any
+== call 14 (Any)
+  1: Main.skip(_2, 1) :: Any
+  2: return %1 :: Any
+== call 15 (Any)
+  1: Main.mark(_2) :: Any
+  2: return %1 :: Any
+== call 16 (Any)
+  1: Main.reset(_2) :: Any
+  2: return %1 :: Any
+== call 17 (Any)
+  1: Main.peek(_2, Main.UInt8) :: Any
+  2: return %1 :: Any
+== call 18 (Any)
+  1: Main.seekstart(_2) :: Any
+  2: return %1 :: Any
+== call 19 (Any)
+  1: Main.readavailable(_2) :: Any
+  2: return %1 :: Any
+== call 20 (Any)
+  1: Main.isreadable(_2) :: Any
+  2: return %1 :: Any
+== call 21 (Any)
+  1: Main.iswritable(_2) :: Any
+  2: return %1 :: Any
+== call 22 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %4 if not %1 :: Any
+  3: goto %28 :: Any
+  4: (isa)(_2, IOStream) :: Bool
+  5: goto %7 if not %4 :: Any
+  6: goto %28 :: Any
+  7: (isa)(_2, Base.PipeEndpoint) :: Bool
+  8: goto %13 if not %7 :: Any
+  9: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+  10: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(lock), Base.PipeEndpoint, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  11: $(Expr(:foreigncall, :(%10), Any, svec(Any, Any), 0, :(:ccall), :(Main.lock), :(%9))) :: Any
+  12: goto %28 :: Any
+  13: (isa)(_2, Base.TTY) :: Bool
+  14: goto %19 if not %13 :: Any
+  15: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  16: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(lock), Base.TTY, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  17: $(Expr(:foreigncall, :(%16), Any, svec(Any, Any), 0, :(:ccall), :(Main.lock), :(%15))) :: Any
+  18: goto %28 :: Any
+  19: Core.typeof(_2) :: DataType
+  20: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(lock), Tuple{}, Any), :(%19))) :: Ptr{Nothing}
+  21: %20 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  22: (Core.Intrinsics.not_int)(%21) :: Bool
+  23: goto %26 if not %22 :: Any
+  24: $(Expr(:foreigncall, :(%20), Any, svec(Any, Any), 0, :(:ccall), :(Main.lock), Core.Argument(2))) :: Any
+  25: goto %28 :: Any
+  26: Main.lock(_2) :: Any
+  27: goto %28 :: Any
+  28: φ (%3 => nothing, %6 => nothing, %12 => %11, %18 => %17, %25 => %24, %27 => %26) :: Any
+  29: return %28 :: Any
+== call 23 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %4 if not %1 :: Any
+  3: goto %28 :: Any
+  4: (isa)(_2, IOStream) :: Bool
+  5: goto %7 if not %4 :: Any
+  6: goto %28 :: Any
+  7: (isa)(_2, Base.PipeEndpoint) :: Bool
+  8: goto %13 if not %7 :: Any
+  9: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+  10: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(unlock), Base.PipeEndpoint, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  11: $(Expr(:foreigncall, :(%10), Any, svec(Any, Any), 0, :(:ccall), :(Main.unlock), :(%9))) :: Any
+  12: goto %28 :: Any
+  13: (isa)(_2, Base.TTY) :: Bool
+  14: goto %19 if not %13 :: Any
+  15: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  16: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(unlock), Base.TTY, Any, Tuple{}}()))), Any, svec(Any, Any), :(:caller_world))) :: Ptr{Nothing}
+  17: $(Expr(:foreigncall, :(%16), Any, svec(Any, Any), 0, :(:ccall), :(Main.unlock), :(%15))) :: Any
+  18: goto %28 :: Any
+  19: Core.typeof(_2) :: DataType
+  20: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(unlock), Tuple{}, Any), :(%19))) :: Ptr{Nothing}
+  21: %20 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  22: (Core.Intrinsics.not_int)(%21) :: Bool
+  23: goto %26 if not %22 :: Any
+  24: $(Expr(:foreigncall, :(%20), Any, svec(Any, Any), 0, :(:ccall), :(Main.unlock), Core.Argument(2))) :: Any
+  25: goto %28 :: Any
+  26: Main.unlock(_2) :: Any
+  27: goto %28 :: Any
+  28: φ (%3 => nothing, %6 => nothing, %12 => %11, %18 => %17, %25 => %24, %27 => %26) :: Any
+  29: return %28 :: Any
+== call 24 (Any)
+  1: (isa)(_2, IOBuffer) :: Bool
+  2: goto %4 if not %1 :: Any
+  3: goto %25 :: Any
+  4: (isa)(_2, IOStream) :: Bool
+  5: goto %7 if not %4 :: Any
+  6: goto %25 :: Any
+  7: (isa)(_2, Base.PipeEndpoint) :: Bool
+  8: goto %10 if not %7 :: Any
+  9: goto %25 :: Any
+  10: (isa)(_2, Base.TTY) :: Bool
+  11: goto %16 if not %10 :: Any
+  12: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+  13: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(get), Base.TTY, Any, Tuple{Symbol, Bool}}()))), Any, svec(Any, Any, Any, Bool), :(:caller_world))) :: Ptr{Nothing}
+  14: $(Expr(:foreigncall, :(%13), Any, svec(Any, Any, Any, Bool), 0, :(:ccall), :(Main.get), :(%12), :(:color), false)) :: Any
+  15: goto %25 :: Any
+  16: Core.typeof(_2) :: DataType
+  17: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(get), Tuple{Symbol, Bool}, Any), :(%16))) :: Ptr{Nothing}
+  18: %17 === Ptr{Nothing}(0x0000000000000000) :: Bool
+  19: (Core.Intrinsics.not_int)(%18) :: Bool
+  20: goto %23 if not %19 :: Any
+  21: $(Expr(:foreigncall, :(%17), Any, svec(Any, Any, Any, Bool), 0, :(:ccall), :(Main.get), Core.Argument(2), :(:color), false)) :: Any
+  22: goto %25 :: Any
+  23: Main.get(_2, :color, false) :: Any
+  24: goto %25 :: Any
+  25: φ (%3 => false, %6 => false, %9 => false, %15 => %14, %22 => %21, %24 => %23) :: Any
+  26: return %25 :: Any
+== call 25 (Any)
+  1: Main.displaysize(_2) :: Any
+  2: return %1 :: Any
+== call 26 (Any)
+  1: Main.write(_2, 'c') :: Any
+  2: return %1 :: Any
+== call 27 (Nothing)
+  1: Main.print(_2, :sym) :: Nothing
+  2: return nothing :: Any
+== call 28 (Char)
+  1: (isa)(_2, Base.Filesystem.File) :: Bool
+  2: goto %6 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.Filesystem.File) :: Base.Filesystem.File
+  4: $(Expr(:invoke, CodeInstance for MethodInstance for read(::Base.Filesystem.File, ::Type{Char}), :(Main.read), :(%3), :(Main.Char))) :: Char
+  5: goto %8 :: Any
+  6: Main.read(_2, Main.Char) :: Char
+  7: goto %8 :: Any
+  8: φ (%5 => %4, %7 => %6) :: Char
+  9: return %8 :: Any
+== call 29 (Vector{UInt8})
+  1: (isa)(_2, Base.BufferStream) :: Bool
+  2: goto %9 if not %1 :: Any
+  3: Core.PiNode(Core.Argument(2), Base.BufferStream) :: Base.BufferStream
+  4: %new(Base.var"#_"{Bool, Base.BufferStream, UInt8}, false, %3, 0x0a) :: Base.var"#676#677"{Bool, Base.BufferStream, UInt8}
+  5: Base.getfield(%3, :cond) :: Base.GenericCondition{ReentrantLock}
+  6: Base.getfield(%5, :lock) :: ReentrantLock
+  7: $(Expr(:invoke, CodeInstance for MethodInstance for lock(::Base.var"#_"{Bool, Base.BufferStream, UInt8}, ::ReentrantLock), :(Base.lock), :(%4), :(%6))) :: Vector{UInt8}
+  8: goto %16 :: Any
+  9: (isa)(_2, IOStream) :: Bool
+  10: goto %14 if not %9 :: Any
+  11: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+  12: $(Expr(:invoke, CodeInstance for MethodInstance for Base.var"#readuntil#654"(::Bool, ::typeof(readuntil), ::IOStream, ::UInt8), :(Base.:(var"#readuntil#654")), false, :(Main.readuntil), :(%11), 0x0a)) :: Vector{UInt8}
+  13: goto %16 :: Any
+  14: Main.readuntil(_2, 0x0a) :: Vector{UInt8}
+  15: goto %16 :: Any
+  16: φ (%8 => %7, %13 => %12, %15 => %14) :: Vector{UInt8}
+  17: return %16 :: Any
+== call 30 (Any)
+  1: Main.truncate(_2, 0) :: Any
+  2: return %1 :: Any
