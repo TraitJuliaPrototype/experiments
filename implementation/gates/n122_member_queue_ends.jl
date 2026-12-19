@@ -38,7 +38,7 @@ st === :ok && (has(out, "use(GW(1)) = 2 ") || push!(fails, "p_member: no `use(GW
 case(c) = runcase([joinpath(IMPL, "m305", "run_case.jl"), c], c)
 for (c, within, past) in (("direct", [nest(1), nest(2)], [nest(3)]),
                           ("mutual", ["GW{Int64}", "HW{GW{Int64}}", "GW{HW{GW{Int64}}}"], ["HW{GW{HW{GW{Int64}}}}"]))
-    st, out = case(c)
+    local st, out = case(c)
     st === :ok || continue
     has(out, "value: 2") || push!(fails, "$c: no `value: 2`")
     for T in within; answered(out, T) || push!(fails, "$c: no answer for $T, within the bound"); end

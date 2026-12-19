@@ -23,6 +23,7 @@ for a in "$@"; do
       for g in $H/../gates/$p.jl; do
         proj="--project=$R/experiments/implementation"; grep -q '^# project: TraitWorld' $g && proj="--project=$LIB"
         out=$(nice -n 10 $J --startup-file=no $proj $g 2>&1 < /dev/null); rc=$?
+        echo "$out" > $H/logs/gate-$label-$(basename $g .jl).log
         if [ $rc = 0 ]; then echo "PASS $(basename $g)" >> $L; wp=$((wp+1)); else echo "FAIL $(basename $g) (exit $rc)" >> $L; echo "$out" | tail -15 | sed 's/^/    /' >> $L; wf=$((wf+1)); fi
       done
       echo "gates: $wp passed, $wf failed (the stage's)" >> $L ;;
