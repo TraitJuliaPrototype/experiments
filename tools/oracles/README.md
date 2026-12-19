@@ -82,12 +82,14 @@ demonstrators' sessions with the build's check of each `main`. Each case is a pr
 - **It discriminates** (E-632): on julia `f294` 5ea522da68 (`wt/f294-julia-b`, the first version of open issue 294's
   rule) it fails at the abstract `@noinline` shape: `ft_S2`, `ft_S2n`, `ft_S2c`, `ft_C1`, `ft_C3` of
   `f294-review/p1b.jl` (`settled`: the record reads a fact, the code keeps a generic call), and at open issue 296's
-  cycle (`p6b`'s `ftc`, `below`); on `next` b56b254372 none of these lines.
+  cycle (`p6b`'s `ftc`, `below`); on `next` b56b254372 none of these lines. On `next` its lines are open issues 299 and 308 (`known.txt`).
 
 ## Results
 
 | Date | Run | Build | Time | Verdicts | Where |
 |---|---|---|---|---|---|
-| 2026-12-19 | the record oracle on four probes | julia `f294` 5ea522da68 (`wt/f294-julia-b`), TraitWorld 929d206 | 19 s | `FAIL record`: 6 lines, the shapes above | `../../implementation/w195a/runs/disc-f294b/` |
+| 2026-12-19 | the full matrix | `next` b56b254372, TraitWorld 929d206; 12 cores | 535 s | every oracle PASS or KNOWN (289, 299, 301, 304, 308, 309, the corpus's 5 rows, E-373, E-615) | `../../implementation/w195a/runs/full2-next/summary.md` |
+| 2026-12-19 | `--quick` | the same | 560 s | corpus, gates, record KNOWN | `../../implementation/w195a/runs/quick-next/summary.md` |
+| 2026-12-19 | the record oracle on four probes (open issues 294, 296) | julia `f294` 5ea522da68 (`wt/f294-julia-b`); `next` b56b254372 | 20 to 40 s | FAIL, 6 lines, the shapes above; on `next` KNOWN(299, 308) | `../../implementation/w195a/runs/disc2-f294b/`, `disc2-next/` |
 
 The runs on the merged head: [`implementation/w195a/README.md`](../../implementation/w195a/README.md).

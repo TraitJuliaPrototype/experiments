@@ -88,7 +88,7 @@ o_gates() {
       case $path in ''|'#'*) continue ;; esac
       if [[ " $flags " == *" long "* ]] && [ "${ALL:-0}" != 1 ]; then echo "SKIP $path" >&2; continue; fi
       v=; [[ " $flags " == *" verdict "* ]] && v=verdict
-      echo "stage:$(echo $path | tr / :) $W/$path $proj $v"
+      echo "stage:$(echo $path | tr / :) $W/$path $proj${v:+ $v}"   # (no trailing blank: xargs -L joins such a line with the next)
     done < $W/gates/stage_gates.txt; } 2> $OUT/gates.skipped > $OUT/gates.list
   xargs -P $PAR -L 1 bash -c 'gate_one "$@"' _ < $OUT/gates.list > $OUT/gates.txt
   sort -k2 -o $OUT/gates.txt $OUT/gates.txt

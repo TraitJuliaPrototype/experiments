@@ -100,7 +100,8 @@ widetype(src, sptypes, @nospecialize(a)) = (try CC.widenconst(argtype(src, sptyp
 setsig!(mi::Core.MethodInstance) = (SIG[] = Base.unwrap_unionall(mi.specTypes); nothing)
 # the oracle's own code (this file, session.jl), which a session records too
 const HERE = @__DIR__
-own(mi::Core.MethodInstance) = mi.def isa Method && startswith(string(mi.def.file), HERE)
+# (and Base's code specialized for it: a closure or a type of this module in the instance's signature)
+own(mi::Core.MethodInstance) = mi.def isa Method && (startswith(string(mi.def.file), HERE) || occursin("RecordCode", string(mi.specTypes)))
 const DYN_BUILTINS = (Core.invoke, Core._call_latest, Core.invoke_in_world)
 
 # what a statement of optimized code is: (:dynamic, why), (:invoke, code instance), or nothing
@@ -169,7 +170,9 @@ function targetstr(rows, t::Core.CodeInstance)
     mi = CC.get_ci_mi(t)
     named = any(r -> any(x -> x === t || x === mi || (x isa Core.CodeInstance && CC.get_ci_mi(x) === mi), r.targets), rows)
     e = CC.decode_effects(t.ipo_purity_bits)
-    return string("the invoked code is a row's target: ", named, "; its bits nortsite ", CC.is_nortsite(e), " nodyncall ", CC.is_nodyncall(e))
+    ns = mi.def isa Method && (mi.def::Method).nospecialize != 0
+    return string("the invoked code is a row's target: ", named, "; its method has @nospecialize: ", ns, "; its bits nortsite ",
+                  CC.is_nortsite(e), " nodyncall ", CC.is_nodyncall(e))
 end
 instr(@nospecialize(mi)) = mi isa Core.MethodInstance ? first(replace(string(mi), "\n" => " ", "\t" => " "), 220) : string(mi)
 methname(@nospecialize(mi)) = (mi isa Core.MethodInstance && mi.def isa Method) ? string(mi.def.module, ".", mi.def.name) : "?"
@@ -284,7 +287,8 @@ function check(io::IO, case::String, ci::Core.CodeInstance, rec, src::Core.CodeI
                 count!("I1 below")
                 println(io, join(("record-a", case, "I1", "below", methname(mi), instr(mi), pc0, why, stmtstr(src, i),
                                   join(map(rowstr, rows), " "),
-                                  string(targetstr(rows, c[2]::Core.CodeInstance), "; dispatches in ", instr(CC.get_ci_mi(wci)), " at ", wi, ": ", wst)), "\t"))
+                                  string(targetstr(rows, c[2]::Core.CodeInstance), length(fr) > 1 ? string("; inlined from ", instr(fr[end][1])) : "",
+                                         "; dispatches in ", instr(CC.get_ci_mi(wci)), " at ", wi, ": ", wst)), "\t"))
             end
         end
     end
