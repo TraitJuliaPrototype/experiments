@@ -79,7 +79,8 @@ Each writes `logs/<what>-<label>.log`; a preempted job is run again with the sam
   chain of callers, by the place in the code as written of each frame of each statement's inlining scope
   (`_written_frames`, `_chain_places`), not by file and line; a call with no such site as the build names it. The
   session's sites no fault names are the calls a build resolves and a session leaves to run time (T-202: the record's
-  rule is the code's bits' rule, so a lookup that does not cover its call is a site).
+  rule is the code's bits' rule, so a lookup that does not cover its call is a site; where every match is a case the
+  code compiles the cases and `MethodError` and dispatches nothing, which that rule miscounts: open issue 294).
 - **Pirates** (`_pirate_sites`): the dispatch edges of the code the build's check made (compiler §3.1, read through
   `ForwardToBackedgeIterator`), at a method neither owned nor Julia's whose definer holds no stake in the call's
   signature; named at the line of the row whose targets reach it, else at the caller's method (a call folded to a
@@ -180,13 +181,17 @@ on step (a)'s `s7` (`s2`: 243, the two of §7).
 - **The rule:** a code instance that holds no code and no record stands for its instance, which the caller's code
   invokes (compiler §3.4; julia 85af4bf40d): `is_edge_only` asks for no record and no code, not for `analysis_results ===
   nothing`. `g3`: the gates' program checks 7 of 7, none in I1's direction; `ODECore`'s targets with no record back to 241.
-- **What is not located** (open issue 292): why the check's inference limits that frame on the stage's build and not on
-  `next`. It is the build's: the same with the record off in the check (`REC=none`, `logs/debug-n74rec-*.log`), with step
-  (a)'s TraitWorld and TraitDifferentialEquations on the stage's julia (`logs/debug-n74i1-b2-twA.log`), and with up to 100,000
-  objects allocated before the check (`logs/debug-n74pad-*.log`); 5 rounds on both builds. The writer reads, never
-  infers (read in the code); the julia commits between the two builds change only `callrecord.jl`, `ClosedCheck.below`
-  and its two `empty!`. The consequence is the program's build: one call compiled as an invoke of the instance (with
-  Base's `convert` "no method", counted) where `next` inlines the constant's frame.
+- **That the check limits the frame is the build's, not the stage's source's** (open issue 292). On the stage's build of
+  7a4553cdfb it holds with the record off in the check (`REC=none`, `logs/debug-n74rec-*.log`), with step (a)'s
+  TraitWorld and TraitDifferentialEquations (`logs/debug-n74i1-b2-twA.log`), and with up to 100,000 objects allocated
+  before the check (`logs/debug-n74pad-*.log`; these objects are of a size class of their own, so they do not move the
+  check's). The review's E-602 (`../fta3b-review/`): 0 faults on three builds of `next` 61c6ba31b3 and on the stage's
+  head 2f63aac852 built again, with the record on and off, with either library and with 12 fresh package images; the
+  commits from 7a4553cdfb to 2f63aac852 change only code that runs where a record is written or read. So two builds of
+  one source infer the program differently: the check's verdict depends on the build, on `next` as on the stage. A
+  candidate (the review's): an order fixed by type hashes, which change with Base's build id. The consequence on a build
+  that limits the frame: one call compiled as an invoke of the instance (with Base's `convert` "no method", counted)
+  where another inlines the constant's frame.
 
 ## 8. E-599 on `b2`, `b3`
 
@@ -210,7 +215,7 @@ the design names, or the record's answer is the right one by its rule:
 | W4 one covering case | 10 | corpus row N6 6 (`Expr(…)`, `Num(…)` in a plain package's `+`, `-`, `*`); `findnext`'s `Fix2` 1; a `Generator`'s closure 1; `ODEProblem`'s forwarder's call of its kept form 2 | rule 4: a concrete callee value or a type's constructor, its lookup covered by one case; the walk, reading its own inference by facts, takes the call as dispatched |
 | W5 an instance no code compiles | 1 | `ODECore._names(::Union{Compiled{<:IndexProvider{K}}, Dynamic{…}}) where K` | rule 8: a call reaches what the code compiles through it; the walk reads a signature with a free variable |
 | **The record alone** | **89** | | |
-| R1 a lookup that does not cover the call | 18 | `RT12`'s `hidden(::Any)`, `RT12b`'s `g(::Any)` (T-202), gate n95's `width(::Any)` 4; Base's `_copyto_impl!` at `memoryref(::Union{MemoryRef{C}, Vector{C}}, ::Int64)` 12 (gate n74's ODE programs) | rule 5, the code's bits' rule (compiler §2.7: a match that does not cover the call). In plain code the optimizer splits such a call and puts Julia's `MethodError` in the rest where every match is a case (`debug/copyto.jl`: `throw_methoderror` after the `isa` branch); the walk reads no call there, the bits count it |
+| R1 a lookup that does not cover the call | 18 | `RT12`'s `hidden(::Any)`, `RT12b`'s `g(::Any)` (T-202), gate n95's `width(::Any)` 4; Base's `_copyto_impl!` at `memoryref(::Union{MemoryRef{C}, Vector{C}}, ::Int64)` 12 (gate n74's ODE programs) | counted as left to dispatch by compiler §2.7's rule (rule 5: a match that does not cover the call), which the record and the bits follow; **the code compiles the cases and Julia's `MethodError` in the rest** where every match is a case (`debug/copyto.jl`; the review's E-603 for `RT12b`, at both policies), so nothing is dispatched there and the walk agreed with the code. The rule is wrong there: [open issue 294](../../../writeup/open-issues.md) |
 | R2 the walk at its bound | 31 | the table, plot and report programs (gate n74), each walk stopped at 400 signatures | the record reads on (its query's bound is 400 records, not reached) |
 | R3 the instances the code's edges name | 40 | the ODE programs: the front end's `_problem(::Any, …)`, `_core_function(::Any/::Compiled/::Dynamic, …)`, `_mass_matrix(::Callable{…})`, `_system(::All{…})`, `_is_identity(::AbstractMatrix)`, `_problem_of` | I4: the record follows the code's edges, into instances compiled at a `@nospecialize` signature or at a value known by its trait; the walk reads callees at the call's types, or stops at W4's call |
 | **Root causes that differ** | **6** | | |
@@ -223,8 +228,13 @@ the design names, or the record's answer is the right one by its rule:
 - **The switch's condition (§9 of the design) holds:** no line in I1's direction but `ODECore`'s asserted result (accepted
   as not K1, open issue 287), and every other line of a class §2.1 to §2.3 names. TraitWorld `fta3b` is fast-forwarded to
   the switch (`fta3b-dev`, 386e514), gate n110's expected failure flipped (experiments 4a60f7af).
-- `reader12class.py` puts a line it cannot place in "unclassified": a run of the shadow after a change shows a new class
-  at once.
+- `reader12class.py` puts a line it cannot place in "unclassified", but four classes are decided by the entry or the
+  site's kind, not by the line's call (the review's F3): W1 (any walk-only line of the entries `CP_Prog1`, `CP_Prog2`,
+  `CP_Prog4`, or a `setproperty!` in `refresh!`), W4 (any walk-only line of kind `callee`, or an `Expr`/`Num` call), R2
+  (any record-only line of an entry whose walk reached 400 signatures), R3 (any record-only line of an entry with a
+  walk-only `callee` line, or in a frame `ODECore._…`). So a new difference in those entries would be put in one of them,
+  not in "unclassified". Their lines were checked by hand, here and by the review (every W4 line; W1's tally; samples of
+  R2 and R3). Keyed on the line (the frame's instance and the call) before it serves another reader's switch.
 
 ## 10. E-601: the reports before and after the switch
 
@@ -239,7 +249,8 @@ a1892da; `logs/reports-before.log`) and on the switch (`logs/reports-B1.log`: 0b
   line were one: `nested`'s `+(::Any, ::Int64)` was "a call a build resolves" though the build refuses it; `RT12`'s
   refusals named `g(::Any)` where the build refused `+(::Any, ::Any)` at that line. On the switch each fault is at the
   session's site for its call: `nested` 2 refusals, `RT12` 6 refusals and its 2 session sites `g(::Any)`, `hidden(::Any)`.
-- **T-202:** `RT12b`'s `g(::Any)` is a session site (`isfullytyped(r; session = true)` false).
+- **T-202:** `RT12b`'s `g(::Any)` is reported as a session site (`isfullytyped(r; session = true)` false), by compiler
+  §2.7's rule; the code compiles the two cases and `MethodError`, so nothing is dispatched there (E-603; open issue 294).
 - **`verify_main(sloppy)`:** its holes are `Base.add_sum(::Any, ::Any)` at `reduce.jl` 261 to 443, where the base named
   `identity(::Any)` (one method that covers `Any`, resolved; the walk's line join).
 - **One regression, fixed:** `verify_main(main1)` named TraitWorld's `implements(::Type{Callable{…}}, ::Type{Dynamic{Z}})`
@@ -276,7 +287,10 @@ build and not built into it), TraitWorld `fta3b` 386e514, TraitDifferentialEquat
   walk's site was no call left to dispatch. The record reads the session's code: its site is the code's. Open issue 293.
 - **Two changes:** the record's origin names no field at a module's property (a module's binding read by `getproperty`
   is the call's result; julia 2f63aac852); the test asserts that the session's sites are in the cycle's code and that no
-  cause names a module's binding a field (TraitWorld 59fb616, mine).
+  cause names a module's binding a field (TraitWorld 59fb616, mine). After the review (its S3) the test pins the one site,
+  `f`'s call of `CyclePlain71.g` (kind `callee`, in `f`'s code), and names open issue 293, so that its fix flips it
+  (TraitWorld 929d206; `fullytyped.jl` alone, julia 2f63aac852: passes, its cycle set 4 of 4, `logs/fullytyped-t1.log`,
+  whose header reads `59fb616+dirty`: the tree as committed in 929d206 a minute later).
 - **Rechecked** on julia 2f63aac852 and TraitWorld 59fb616 (`c3`, `b4`, `reports-3`), the parts the two changes touch: the
   corpus 98 of 103 (the five expected); **the library's 26 files pass**; gates n9, n74, n83 to n85, n95, n101 and the
   stage's n108, n109, n110 pass; E-599 as before (0 answers that depend on the order); the probe of `verify_main` as

@@ -4,7 +4,14 @@
     python3 reader12class.py logs/shadow-*-<label>.log [-v]
 
 Each line the walk and the record disagree on is put in a class the design names (the plan's §2.1 to §2.3), or in
-"unclassified", which the switch's condition (§9) does not allow. The classes, in the order they are tried:
+"unclassified", which the switch's condition (§9) does not allow. Four classes are decided by the entry or the site's
+kind, not by the line's call (the Opus review of FT-A3 (b), F3): W1 (the entries CP_Prog1, CP_Prog2, CP_Prog4, or a
+`setproperty!` in `refresh!`), W4 (a walk-only site of kind `callee`, or an `Expr`/`Num` call), R2 (an entry whose walk
+reached 400 signatures), R3 (an entry with a walk-only `callee` site, or a frame `ODECore._…`). A new difference in those
+entries lands in one of them, not in "unclassified": their lines were checked by hand (the stage's README §9 and the
+review). Key them on the line (the frame's instance and the call) before this serves another reader's switch. R1 counts
+calls compiler §2.7's rule calls left to dispatch, which the code compiles as its cases and `MethodError` (open issue
+294). The classes, in the order they are tried:
 
 walk alone (a site the walk names, the record not):
   W1  §2.3   a call into which constants propagated: the walk reads its instance, the record its constant's frame,
