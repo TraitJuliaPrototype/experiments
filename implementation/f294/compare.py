@@ -8,12 +8,12 @@ typed mode, those whose code starts with fully typed mode's check (a fault), and
 instances both list whose bits differ, each way. With <keys-out.tsv>, the instances whose `nodyncall` the new build sets
 where the base clears it are written there, for faults.jl's `verify`.
 """
-import sys
+import sys, gzip
 from collections import Counter, defaultdict
 
 def load(p):
     d = defaultdict(list)
-    with open(p) as f:
+    with (gzip.open(p, 'rt') if p.endswith('.gz') else open(p)) as f:
         next(f)
         for l in f:
             k, facts, mode, rt, dyn, check = l.rstrip('\n').split('\t')

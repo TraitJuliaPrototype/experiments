@@ -8,7 +8,9 @@
 # agree. A method defined later that meets the signature the lookup does not cover ends the code (its edge).
 const CC = Base.Compiler
 
+# (owner-only functions of a module that declares facts: a call at `Any` is a fact, compiler §1.3, facts §3)
 module G111
+Base.Experimental.@compiler_options facts=true owner_only=true
 g(x::Int) = x + 1
 g(x::Float64) = x + 2.0
 m(x::Int) = x + 1
@@ -21,14 +23,17 @@ k(x::Symbol) = 4
 k(x::Char) = 5
 end
 
-# in a fully typed mode, so that the session writes their records (compiler §3.4); compiled by facts (§2.7)
-eval(Base.pushmeta!(:(uncov(x) = G111.g(x)), :fully_typed_warn))                     # two cases, the rest raises
-eval(Base.pushmeta!(:(unionpart(x::Union{Int,String}) = G111.m(x)), :fully_typed_warn))  # a split no method takes
-eval(Base.pushmeta!(:(sparams(x) = G111.h(x)), :fully_typed_warn))                   # a match with unknown static parameters
-eval(Base.pushmeta!(:(many(x) = G111.k(x)), :fully_typed_warn))                      # more methods than inference splits
-plainuncov(x) = G111.g(x)                                                            # plain code: the same rule
-for (f, T) in ((uncov, (Any,)), (unionpart, (Union{Int,String},)), (sparams, (Any,)), (many, (Any,)), (plainuncov, (Any,)))
-    precompile(f, T)
+# in a fully typed mode, so that the session writes their records (compiler §3.4); compiled by facts (§2.7). Each takes a
+# container, so that its call is at the element's type and the code is compiled at a dispatch tuple
+eval(Base.pushmeta!(:(uncov(v::Vector{Any}) = G111.g(v[1])), :fully_typed_warn))             # two cases, the rest raises
+eval(Base.pushmeta!(:(unionpart(v::Vector{Union{Int,String}}) = G111.m(v[1])), :fully_typed_warn))  # a split no method takes
+eval(Base.pushmeta!(:(sparams(v::Vector{Any}) = G111.h(v[1])), :fully_typed_warn))           # a match with unknown static parameters
+eval(Base.pushmeta!(:(many(v::Vector{Any}) = G111.k(v[1])), :fully_typed_warn))              # more methods than inference splits
+plainuncov(v::Vector{Any}) = G111.g(v[1])                                                    # plain code: the same rule
+const VA = (Vector{Any},)
+const VU = (Vector{Union{Int,String}},)
+for (f, T) in ((uncov, VA), (unionpart, VU), (sparams, VA), (many, VA), (plainuncov, VA))
+    @assert precompile(f, T)
 end
 
 instance(f, T) = CC.specialize_method(only(Base._methods_by_ftype(Tuple{typeof(f), T...}, 1, Base.get_world_counter()))::Core.MethodMatch)
@@ -66,52 +71,52 @@ function optimized(f, T, facts::Bool, callee::Symbol)
 end
 
 # (1) two cases, the rest raises: settled, at both policies
-let ci = code(uncov, (Any,)), r = row(ci, :g)
+let ci = code(uncov, VA), r = row(ci, :g)
     @assert CC.ci_policy_facts(ci) "a method in a fully typed mode is compiled by facts"
     @assert bits(ci) == (true, true) "nothing left to dispatch: nortsite, nodyncall set ($(bits(ci)))"
     @assert r !== nothing && r.kind === CC.CR_FACT && length(r.targets) == 2 "the record reads the call settled, its two cases its targets: kind $(r === nothing ? nothing : r.kind)"
     @assert r.flags & CC.CRF_COVERING == 0 "the lookup does not cover the call"
-    @assert optimized(uncov, (Any,), true, :g) == (false, true) "the code: the cases and MethodError in the rest, no call left"
+    @assert optimized(uncov, VA, true, :g) == (false, true) "the code: the cases and MethodError in the rest, no call left"
 end
-let ci = code(plainuncov, (Any,))
+let ci = code(plainuncov, VA)
     @assert !CC.ci_policy_facts(ci) && bits(ci)[2] "plain code: the same rule, nodyncall set"
-    @assert optimized(plainuncov, (Any,), false, :g) == (false, true)
-    rec, how = CC.call_record_on_demand(instance(plainuncov, (Any,)), Base.get_world_counter(), false)
+    @assert optimized(plainuncov, VA, false, :g) == (false, true)
+    rec, how = CC.call_record_on_demand(instance(plainuncov, VA), Base.get_world_counter(), false)
     @assert how === :same "the record made on demand describes the session's plain code: $how"
     r =[x for x in rec.rows if x.flags & CC.CRF_NESTED == 0 && x.callee !== Base.getproperty]
     @assert any(x -> x.kind === CC.CR_FACT && length(x.targets) == 2, r) "a record made on demand at the plain policy reads it settled"
 end
 
 # (2) a split of a union that no method takes: the case and MethodError in the rest
-let ci = code(unionpart, (Union{Int,String},)), r = row(ci, :m)
+let ci = code(unionpart, VU), r = row(ci, :m)
     @assert bits(ci) == (true, true) "nothing left to dispatch ($(bits(ci)))"
     @assert r !== nothing && r.kind === CC.CR_FACT "the record reads the call settled: kind $(r === nothing ? nothing : r.kind)"
-    @assert optimized(unionpart, (Union{Int,String},), true, :m) == (false, true)
+    @assert optimized(unionpart, VU, true, :m) == (false, true)
 end
 
 # (3) a match whose static parameters are unknown is no case: the rest is left to dispatch
-let ci = code(sparams, (Any,)), r = row(ci, :h)
+let ci = code(sparams, VA), r = row(ci, :h)
     @assert !bits(ci)[2] "nodyncall cleared ($(bits(ci)))"
     @assert r !== nothing && !CC.cr_settled(r.kind) "the record leaves the call to dispatch: kind $(r === nothing ? nothing : r.kind)"
     @assert r.flags & CC.CRF_SPARAMS != 0
-    @assert optimized(sparams, (Any,), true, :h)[1] "the code leaves a call of h"
+    @assert optimized(sparams, VA, true, :h)[1] "the code leaves a call of h"
 end
 
 # (4) more methods than inference splits: left to dispatch (a run-time site by facts, compiler §1.3)
-let ci = code(many, (Any,))
+let ci = code(many, VA)
     (rt, dyn) = bits(ci)
     @assert !(rt && dyn) "a fault: nortsite $rt, nodyncall $dyn"
     r = CC.call_record(ci)
     @assert any(x -> x.flags & CC.CRF_NESTED == 0 && x.callee === G111.k && !CC.cr_settled(x.kind), r.rows) "the record names the call not settled"
-    @assert optimized(many, (Any,), true, :k)[1] "the code leaves a call of k"
+    @assert optimized(many, VA, true, :k)[1] "the code leaves a call of k"
 end
 
 # (5) the edge: a method that meets the signature the lookup does not cover ends the code; the new code has three cases
-let ci = code(uncov, (Any,))
+let ci = code(uncov, VA)
     @eval G111 g(x::String) = 3
     @assert ci.max_world != typemax(UInt) "the code ends with the new method (its edge at the uncovered signature)"
-    precompile(uncov, (Any,))
-    ci2 = code(uncov, (Any,))
+    precompile(uncov, VA)
+    ci2 = code(uncov, VA)
     @assert ci2 !== ci && bits(ci2) == (true, true)
     r = row(ci2, :g)
     @assert r !== nothing && r.kind === CC.CR_FACT && length(r.targets) == 3 "three cases now: $(r === nothing ? nothing : length(r.targets))"

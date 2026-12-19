@@ -132,7 +132,7 @@ if length(ARGS) >= 3 && ARGS[2] == "verify"
         end
     end
 else
-    n = 0
+    n = Ref(0)
     open(out, "w") do io
         println(io, "instance\tfacts\tmode\tnortsite\tnodyncall\tcheck")
         for (mi, ci, ft) in session_codes()
@@ -141,8 +141,8 @@ else
             rt, dyn = CC.is_nortsite(e), CC.is_nodyncall(e)
             check = ft != 0 && facts && !(rt && dyn)
             println(io, key(mi), '\t', facts, '\t', ft, '\t', rt, '\t', dyn, '\t', check)
-            n += 1
+            n[] += 1
         end
     end
-    say("faults.jl: ", n, " code instances written to ", out, " (julia ", Base.GIT_VERSION_INFO.commit_short, ")")
+    say("faults.jl: ", n[], " code instances written to ", out, " (julia ", Base.GIT_VERSION_INFO.commit_short, ")")
 end
