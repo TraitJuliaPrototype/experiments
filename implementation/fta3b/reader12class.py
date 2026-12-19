@@ -11,7 +11,8 @@ reached 400 signatures), R3 (an entry with a walk-only `callee` site, or a frame
 entries lands in one of them, not in "unclassified": their lines were checked by hand (the stage's README §9 and the
 review). Key them on the line (the frame's instance and the call) before this serves another reader's switch. R1 counts
 calls compiler §2.7's rule calls left to dispatch, which the code compiles as its cases and `MethodError` (open issue
-294). The classes, in the order they are tried:
+294). With open issue 294's rule (julia `f294`; E-604, `../f294/README.md` §4.2) the record names none of them: R1 is empty, and
+R2's lines of the same rule go too (R2 is keyed on the entry). The classes, in the order they are tried:
 
 walk alone (a site the walk names, the record not):
   W1  §2.3   a call into which constants propagated: the walk reads its instance, the record its constant's frame,
