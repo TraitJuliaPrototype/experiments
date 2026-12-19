@@ -21,6 +21,8 @@ From the workspace root, `source env.sh`; each on a compute node (`tools-local/o
     bash experiments/implementation/w197-review/sessions.sh <label> <julia tree> <library tree>          # E-638, logs/sessions-<label>.log
     bash experiments/implementation/w197-review/sessions2.sh                                            # E-638, logs/sessions2-{fix,next}.log
     bash experiments/implementation/w197-review/sysimg.sh <label> <julia tree> <library tree>            # E-638, logs/sysimg-<label>.log
+    bash experiments/implementation/w197-review/sysimg2.sh <label> <julia tree> <library tree>           # the same, --compile=min
+    bash experiments/implementation/w197-review/sysimg3.sh <label> <julia tree> <library tree>           # the same, an image with native code (-c 8)
     bash experiments/implementation/w197-review/locate.sh <app> <label>:<julia tree>:<env>:<variant> ... # E-639, logs/locate-<app>.log
     bash experiments/implementation/w197-review/symbols.sh                                              # E-639, logs/symbols.txt (login node, seconds)
     bash experiments/implementation/w197-review/checks.sh <label> <julia tree> <library tree>            # E-639, logs/checks-<label>.log
@@ -59,17 +61,23 @@ from its image; the binary and the program in a session at three arguments (FW w
   from a field typed by the trait is called dynamically and its result asserted to `Union{Float64, Int64}`, not to `Int`
   (`field(3): 1.5`). On both trees alike.
 - `splitgood`: the closed build counts no member by use of `Grow` for a value stored in a field `g::Grow` through the
-  struct's constructor, so the binary raises `MethodError` where the session returns; on both trees (compiler C-86 does
-  not list this gap).
+  struct's constructor, so the binary raises `MethodError` where the session returns; on both trees (deviation C-86, in
+  a case its row does not list).
 - `start.jl` (`logs/ways-*.log`, `start:`): the binary's start runs `__init__` (the cursor 0), the library's load
   callback is installed once; the binary holds the 53 kept answers of the build's process on the fix, 0 on `next`.
 
-## 2. The library in a system image (E-638; `logs/sysimg-{next,fix}.log`)
+## 2. The library in a system image (E-638; `logs/sysimg-{next,fix}.log`, `logs/sysimg2-fix.log`, `logs/sysimg3-fix.log`)
 
-A process writes a system image without native code (`--output-ji`, `--output-incremental=no`) with the library from
-its package image and a member used at its top level (`prog/sysbuild.jl`); a session starts from that image, and a
-process started from it writes an output (`prog/sysafter.jl`). See the log for the lines; the review's F-finding on it
-states what they show.
+A process writes a system image (`prog/sysbuild.jl`: the library from its package image, a member used at its top
+level); a session starts from that image, and a process started from it writes an output (`prog/sysafter.jl`).
+
+- **The writing process** (`sysimg.sh`, `--output-ji`): on the fix `__init__ ran: true`, `cursor 64 of 64`, `kept
+  answers: 1; at Shape: Sq{Int64}=passed`; on `next` `__init__ ran: false`, `cursor 0 of 64`, `kept answers: 0`. So the
+  member's answer is made in the writing process and goes into the image.
+- **A process started from the `.ji`** compiles all it runs: the session did not end in 900 s on `next`
+  (`sysimg-next.log`: `exit 137 after 900 s`); the runs were stopped. `sysimg2.sh` (`--compile=min`) and `sysimg3.sh`
+  (an image with native code, linked as Julia links its own) are the same probe for the processes started from it.
+  Their logs state what they reached.
 
 ## 3. Where the builds' time and size go (E-639; `logs/locate-{table,ode}.log`, `logs/symbols.txt`)
 
