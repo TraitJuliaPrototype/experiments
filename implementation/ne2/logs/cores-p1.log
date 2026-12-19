@@ -1,0 +1,30 @@
+node csp14c01, load 25.65 25.52 25.55, 2026-12-19T23:20:52+01:00, TraitWorld 721cbdc+dirty
+=== cost: probe 3's harness
+trivial K=10: plain inference 0.53 ms (0.0527 ms/entry); bounds check 17.0 ms (1.701 ms/entry, ratio 32.3), again 9.9 ms (0.989 ms/entry, ratio 18.8); the pass alone (entries given) 10.1 ms (1.012 ms/entry, ratio 19.2); pass 0 of 10
+trivial K=40: plain inference 1.38 ms (0.0344 ms/entry); bounds check 21.8 ms (0.544 ms/entry, ratio 15.8), again 15.1 ms (0.376 ms/entry, ratio 10.9); the pass alone (entries given) 6.4 ms (0.161 ms/entry, ratio 4.7); pass 0 of 40
+typical K=10: plain inference 1.99 ms (0.1986 ms/entry); bounds check 12.4 ms (1.238 ms/entry, ratio 6.2), again 12.1 ms (1.206 ms/entry, ratio 6.1); the pass alone (entries given) 3.9 ms (0.389 ms/entry, ratio 2.0); pass 0 of 10
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:7)
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:9)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (string:10)
+typical K=40: plain inference 3.64 ms (0.0909 ms/entry); bounds check 29.8 ms (0.744 ms/entry, ratio 8.2), again 27.4 ms (0.686 ms/entry, ratio 7.5); the pass alone (entries given) 12.6 ms (0.315 ms/entry, ratio 3.5); pass 0 of 40
+=== profile1: 40 modules of one entry, the pass alone: 3.0 ms per module
+ Count  Overhead File                                     Line Function
+ =====  ======== ====                                     ==== ========
+    14         7 @Traits/ne2/cores.jl                     130 macro expansion
+    47         0 @Base/Base.jl                            368 (::Base.var"#start_profile_listener##0#start_profile_listener##1"{Base.AsyncCondition})()
+    47         0 @Base/Base.jl                            348 profile_printing_listener(cond::Base.AsyncCondition)
+    47         0 @Base/asyncevent.jl                      186 _trywait(t::Base.AsyncCondition)
+    47         0 @Base/condition.jl                       136 wait
+    47         0 @Base/condition.jl                       141 wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+    47         0 @Base/client.jl                          577 _start()
+    47         0 @Base/client.jl                          344 exec_options(opts::Base.JLOptions)
+    47         0 @Base/Base.jl                            322 include(mod::Module, _path::String)
+    47         0 @Base/loading.jl                        3108 _include(mapexpr::Function, mod::Module, _path::String)
+    47         0 @Base/loading.jl                        3048 include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    47         0 @Base/boot.jl                            569 eval(m::Module, e::Any)
+    47         0 @Traits/ne2/cores.jl                     130 top-level scope
+    47         0 @Base/timing.jl                          463 macro expansion
+    47        23 @Profile/src/Profile.jl                   60 macro expansion
+   141         0 @Base/task.jl                           1274 wait_forever()
+   188       188 @Base/task.jl                           1375 wait()
+Total snapshots: 376. Utilization: 50% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.

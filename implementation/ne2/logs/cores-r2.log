@@ -1,0 +1,434 @@
+node csp14c01, load 24.49 24.58 25.26, 2026-12-19T23:18:44+01:00, TraitWorld 721cbdc
+=== cost: probe 3's harness
+trivial K=10: plain inference 0.64 ms (0.0644 ms/entry); bounds check 29.3 ms (2.929 ms/entry, ratio 45.5), again 24.1 ms (2.406 ms/entry, ratio 37.4); the pass alone (entries given) 22.2 ms (2.225 ms/entry, ratio 34.6); pass 0 of 10
+trivial K=40: plain inference 1.35 ms (0.0337 ms/entry); bounds check 38.1 ms (0.951 ms/entry, ratio 28.2), again 28.1 ms (0.702 ms/entry, ratio 20.8); the pass alone (entries given) 20.6 ms (0.515 ms/entry, ratio 15.3); pass 0 of 40
+typical K=10: plain inference 1.96 ms (0.1961 ms/entry); bounds check 38.0 ms (3.796 ms/entry, ratio 19.4), again 37.9 ms (3.793 ms/entry, ratio 19.3); the pass alone (entries given) 30.8 ms (3.078 ms/entry, ratio 15.7); pass 0 of 10
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:7)
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:9)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (string:10)
+typical K=40: plain inference 3.51 ms (0.0877 ms/entry); bounds check 48.4 ms (1.211 ms/entry, ratio 13.8), again 48.1 ms (1.202 ms/entry, ratio 13.7); the pass alone (entries given) 40.7 ms (1.017 ms/entry, ratio 11.6); pass 0 of 40
+ Count  Overhead File                                     Line Function
+ =====  ======== ====                                     ==== ========
+    21         0 @Compiler/src/abstractinterpretation.jl 6912 typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+    22         3 @Compiler/src/abstractinterpretation.jl 4900 abstract_call_known_impl(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::…
+    22        22 @Base/Base_compiler.jl                    62 getproperty(x::Core.TypeMapEntry, f::Symbol)
+    23         0 @TraitWorld/src/bounds.jl                538 library_call(ms::Vector{Any})
+    23         0 @Base/anyall.jl                          211 _all(f::TraitWorld.Bounds.var"#library_call##0#library_call##1", itr::Vector{Any}, ::Colon)
+    23         0 @TraitWorld/src/bounds.jl                539 (::TraitWorld.Bounds.var"#library_call##0#library_call##1")(mm::Core.MethodMatch)
+    23         0 @Base/runtime_internals.jl              1846 visit(f::Function, mc::Core.TypeMapLevel)
+    24         1 @TraitWorld/src/bounds.jl                583 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    25         0 @Base/reducedim.jl                      1013 all
+    25         0 @Base/reducedim.jl                      1013 #all#772
+    34         0 @TraitWorld/src/bounds.jl                995 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+    34         0 @TraitWorld/src/bounds.jl                934 place_seeds(sig::Any)
+    34        21 @TraitWorld/src/bounds.jl                934 (::TraitWorld.Bounds.var"#place_seeds##0#place_seeds##1")(p::Type)
+    41         0 @Base/anyall.jl                          115 any(f::Function, itr::Core.SimpleVector)
+    47         2 @Base/anyall.jl                          124 _any(f::TraitWorld.Bounds.var"#at_box##0#at_box##1", itr::Core.SimpleVector, ::Colon)
+    66        44 @Base/runtime_internals.jl              1854 visit(f::TraitWorld.var"#_package_methods##0#_package_methods##1"{Module, Set{Method}, Vector{Tuple{Method, Symbol}}, IdDict{An…
+    86         0 @Base/runtime_internals.jl              1840 visit(f::Function, mc::Core.TypeMapLevel)
+    88         0 @TraitWorld/src/bounds.jl                542 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    90         6 @Base/runtime_internals.jl              1832 (::Base.var"#avisit#visit##0")(f::Function, e::Memory{Any})
+    94         0 @Compiler/src/abstractinterpretation.jl 5017 abstract_call_known_impl(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::…
+   100         0 @TraitWorld/src/package.jl               412 package_entries
+   100         0 @TraitWorld/src/package.jl               414 package_entries(M::Module; own::Bool)
+   100         0 @TraitWorld/src/surface.jl               138 _package_methods(M::Module)
+   100         0 @Base/runtime_internals.jl              1818 visit(f::Function, mt::Core.MethodTable)
+   120         0 @Compiler/src/abstractinterpretation.jl 4841 abstract_call_known(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compi…
+   121         0 @Compiler/src/abstractinterpretation.jl 5474 abstract_eval_call(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceStat…
+   126         0 @Compiler/src/abstractinterpretation.jl 5301 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceS…
+   129         0 @Compiler/src/abstractinterpretation.jl 5454 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.…
+   129         0 @Compiler/src/abstractinterpretation.jl 5294 abstract_call
+   135         0 @Compiler/src/abstractinterpretation.jl 6741 typeinf_local(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+   135         0 @Compiler/src/abstractinterpretation.jl 6192 abstract_eval_basic_statement
+   135         0 @Compiler/src/abstractinterpretation.jl 6235 abstract_eval_basic_statement
+   135         0 @Compiler/src/abstractinterpretation.jl 5838 abstract_eval_statement_expr(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.Inf…
+   139         0 @Compiler/src/abstractinterpretation.jl 6905 typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+   144         0 @Compiler/src/typeinfer.jl              1424 typeinf_frame(interp::TraitWorld.Bounds.BoundsInterp, mi::Core.MethodInstance, run_optimizer::Bool)
+   150         0 @TraitWorld/src/bounds.jl               1012 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+   316         0 @TraitWorld/src/bounds.jl                964 check_bounds(M::Module)
+   331         0 @Base/Base.jl                            368 (::Base.var"#start_profile_listener##0#start_profile_listener##1"{Base.AsyncCondition})()
+   331         0 @Base/Base.jl                            348 profile_printing_listener(cond::Base.AsyncCondition)
+   331         0 @Base/asyncevent.jl                      186 _trywait(t::Base.AsyncCondition)
+   331         0 @Base/condition.jl                       136 wait
+   331         0 @Base/condition.jl                       141 wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+   331         0 @Base/client.jl                          577 _start()
+   331         0 @Base/client.jl                          344 exec_options(opts::Base.JLOptions)
+   331         0 @Base/Base.jl                            322 include(mod::Module, _path::String)
+   331         0 @Base/loading.jl                        3108 _include(mapexpr::Function, mod::Module, _path::String)
+   331         0 @Base/loading.jl                        3048 include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+   331        14 @Base/boot.jl                            569 eval(m::Module, e::Any)
+   993         0 @Base/task.jl                           1274 wait_forever()
+  1324      1323 @Base/task.jl                           1375 wait()
+Total snapshots: 2648. Utilization: 50% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.
+=== profile tree
+Overhead ╎ [+additional indent] Count File:Line  Function
+=========================================================
+   ╎331  @Base/Base.jl:368  (::Base.var"#start_profile_listener##0#start_profile_listener##1"{Base.AsyncCondition})()
+   ╎ 331  @Base/Base.jl:348  profile_printing_listener(cond::Base.AsyncCondition)
+   ╎  331  @Base/asyncevent.jl:186  _trywait(t::Base.AsyncCondition)
+   ╎   331  @Base/condition.jl:136  wait
+   ╎    331  @Base/condition.jl:141  wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+331╎     331  @Base/task.jl:1375  wait()
+   ╎331  @Base/client.jl:577  _start()
+   ╎ 331  @Base/client.jl:344  exec_options(opts::Base.JLOptions)
+   ╎  331  @Base/Base.jl:322  include(mod::Module, _path::String)
+   ╎   331  @Base/loading.jl:3108  _include(mapexpr::Function, mod::Module, _path::String)
+   ╎    331  @Base/loading.jl:3048  include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+ 14╎     331  @Base/boot.jl:569  eval(m::Module, e::Any)
+   ╎    ╎ 316  @TraitWorld/src/bounds.jl:964  check_bounds(M::Module)
+   ╎    ╎  150  @TraitWorld/src/bounds.jl:1012  check_bounds(M::Module; ms::Vector{Method}, root::Module)
+   ╎    ╎   144  @Compiler/src/typeinfer.jl:1424  typeinf_frame(interp::TraitWorld.Bounds.BoundsInterp, mi::Core.MethodInstance, run_optimizer::Bool)
+   ╎    ╎    130  @Compiler/src/abstractinterpretation.jl:6905  typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+   ╎    ╎     126  @Compiler/src/abstractinterpretation.jl:6741  typeinf_local(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+   ╎    ╎    ╎ 126  @Compiler/src/abstractinterpretation.jl:6192  abstract_eval_basic_statement
+   ╎    ╎    ╎  126  @Compiler/src/abstractinterpretation.jl:6235  abstract_eval_basic_statement
+   ╎    ╎    ╎   126  @Compiler/src/abstractinterpretation.jl:5838  abstract_eval_statement_expr(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+   ╎    ╎    ╎    121  @Compiler/src/abstractinterpretation.jl:5474  abstract_eval_call(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+   ╎    ╎    ╎     120  @Compiler/src/abstractinterpretation.jl:5454  abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.InferenceState)
+   ╎    ╎    ╎    ╎ 120  @Compiler/src/abstractinterpretation.jl:5294  abstract_call
+   ╎    ╎    ╎    ╎  120  @Compiler/src/abstractinterpretation.jl:5301  abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+   ╎    ╎    ╎    ╎   120  @Compiler/src/abstractinterpretation.jl:4841  abstract_call_known(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+   ╎    ╎    ╎    ╎    88   @Compiler/src/abstractinterpretation.jl:5017  abstract_call_known_impl(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceState, max_methods::Int64)
+   ╎    ╎    ╎    ╎     88   @TraitWorld/src/bounds.jl:542  abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, atype::Any, sv::Compiler.InferenceState, max_methods::Int64)
+   ╎    ╎  100  @TraitWorld/src/package.jl:412  package_entries
+   ╎    ╎   100  @TraitWorld/src/package.jl:414  package_entries(M::Module; own::Bool)
+   ╎    ╎    100  @TraitWorld/src/surface.jl:138  _package_methods(M::Module)
+   ╎    ╎     100  @Base/runtime_internals.jl:1818  visit(f::Function, mt::Core.MethodTable)
+   ╎    ╎    ╎ 85   @Base/runtime_internals.jl:1840  visit(f::Function, mc::Core.TypeMapLevel)
+  4╎    ╎    ╎  76   @Base/runtime_internals.jl:1832  (::Base.var"#avisit#visit##0")(f::Function, e::Memory{Any})
+   ╎993  @Base/task.jl:1274  wait_forever()
+992╎ 993  @Base/task.jl:1375  wait()
+Total snapshots: 2648. Utilization: 50% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.
+=== TableCore
+_equation_value(TraitWorld.Opaque{1}, Type{Main.TableCore.Column{TraitWorld.Opaque{2}}})             pass  obligations 1, residuals 0, calls 1
+nrows(Vector{TraitWorld.Opaque{1}})                                                                  pass  obligations 0, residuals 1, calls 1
+cell(Vector{TraitWorld.Opaque{1}}, Int64)                                                            notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:26)
+Table(Vector{String}, Vector{Main.TableCore.Column})                                                 pass  obligations 0, residuals 0, calls 0
+emptytable()                                                                                         pass  obligations 2, residuals 0, calls 3
+ncol(Main.TableCore.Table)                                                                           pass  obligations 2, residuals 0, calls 2
+nrow(Main.TableCore.Table)                                                                           pass  obligations 5, residuals 2, calls 12
+colnames(Main.TableCore.Table)                                                                       pass  obligations 2, residuals 0, calls 2
+colindex(Main.TableCore.Table, String)                                                               pass  obligations 7, residuals 0, calls 7
+column(Main.TableCore.Table, String)                                                                 pass  obligations 9, residuals 0, calls 10
+addcolumn!(Main.TableCore.Table, String, Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})       notyet  obligations 16, residuals 3, calls 30
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Union{Vector{String}, Vector{Main.TableCore.Column}} (no declarati (TableCore.jl:54)
+select(Main.TableCore.Table, Vector{String})                                                         pass  obligations 19, residuals 0, calls 22
+rows(Main.TableCore.Table, Vector{Int64})                                                            notyet  obligations 4, residuals 0, calls 7
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:73)
+head(Main.TableCore.Table, Int64)                                                                    notyet  obligations 12, residuals 2, calls 24
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:80)
+sortby(Main.TableCore.Table, String)                                                                 notyet  obligations 9, residuals 2, calls 19
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:91)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Bool)                                   notyet  obligations 8, residuals 1, calls 14
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:109)
+    notyet: not yet: Julia's undeclared Type{Float64} at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:109)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})                                         notyet  obligations 8, residuals 1, calls 15
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:109)
+    notyet: not yet: Julia's undeclared Type{Float64} at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:109)
+ColSummary(String, String, Int64, Bool, Float64, Float64, Float64, Float64, Float64, Int64, Int64)   pass  obligations 0, residuals 0, calls 0
+summarize(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, String)                              notyet  obligations 43, residuals 5, calls 73
+    notyet: not yet: Julia's undeclared Type{Set{TraitWorld.Opaque{2}}} at an open value, its result at the bound Set (no declaration states it in the variable's  (TableCore.jl:155)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Set (no declaration states it in the variable's terms) (TableCore.jl:158)
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:139)
+describe(Main.TableCore.Table)                                                                       notyet  obligations 52, residuals 4, calls 89
+    dispatch: left to dispatch: Tuple{typeof(convert), Type{Float64}, Any} (TableCore.jl:120)
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.TableCore.ColSummary}} (TableCore.jl:187)
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:186)
+cellstring(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Int64)                              notyet  obligations 1, residuals 1, calls 4
+    notyet: not yet: Julia's undeclared typeof(string) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:195)
+    dispatch: left to dispatch: Tuple{Type{String}, Any} (TableCore.jl:195)
+TableCore: 21 methods (entries and barriers' callees): pass 11, refused 0, not yet 10; obligations 200, residuals 23; faults by kind Dict(:notyet => 15, :nomethod => 4, :dispatch => 31); 0.02 s
+TableCore cost: 21 entries; plain inference of 21 of them at Float64 3.9 ms (0.184 ms/entry); the bounds check first 4622.2 ms, warm 26.0 ms (1.24 ms/entry, ratio 6.7), the pass alone (entries given) 16.4 ms (0.78 ms/entry, ratio 4.2), from the verdict cache 7.91 ms
+=== ODECore
+_equation_value(TraitWorld.Opaque{1}, Type{IntegratorView{TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Trai) pass  obligations 1, residuals 4, calls 5
+EnteredCallbacks(Vector{Callback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}}, Vector) pass  obligations 0, residuals 0, calls 0
+EnteredCallbacks()                                                                                   notyet  obligations 0, residuals 6, calls 7
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Union{Array{Callback{_S1, _S2, _S3}, 1}, Array{EventCallback{_S1 (core.jl:175)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{Callback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1} (no dec (core.jl:179)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{EventCallback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1} (n (core.jl:179)
+isempty(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})          notyet  obligations 3, residuals 1, calls 6
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{Callback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1 (core.jl:180)
+StepCallbacks(Vector{StepCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, Vector{StepEvent{TraitWo) pass  obligations 0, residuals 0, calls 0
+StepCallbacks()                                                                                      notyet  obligations 0, residuals 4, calls 5
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{StepCallback{_S1, _S2}, 1} where {_S2, _S1} (no declarati (core.jl:232)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{StepEvent{_S1, _S2}, 1} where {_S2, _S1} (no declaration  (core.jl:232)
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1}, Array{StepEvent{_S1, _S2 (core.jl:229)
+isempty(StepCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                   notyet  obligations 2, residuals 1, calls 4
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S2, _S1}, Arr (core.jl:233)
+enter_step_callback!(StepCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Dynamic{StepEvent{TraitWorld.Op) notyet  obligations 0, residuals 2, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S2, _S1}, Arr (core.jl:235)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S1, _S2}, Array{Ste (core.jl:235)
+enter_step_callback!(StepCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Dynamic{StepCallback{TraitWorld) notyet  obligations 0, residuals 2, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S2, _S1}, Arr (core.jl:236)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S1, _S2}, Array{Ste (core.jl:236)
+enter_step_callback!(StepCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Dynamic{All{StepCallback{TraitW) notyet  obligations 0, residuals 2, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S2, _S1}, Arr (core.jl:237)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Union{Array{StepCallback{_S1, _S2}, 1} where {_S1, _S2}, Array{Ste (core.jl:237)
+CoreSolution(Vector{Float64}, Vector{Vector{TraitWorld.Opaque{1}}}, Symbol, Int64, Int64, Int64, Union{) pass  obligations 0, residuals 0, calls 0
+CoreSolution(TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4}, TraitWorld.Opaque{5}, Tr) notyet  obligations 0, residuals 7, calls 8
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Union{Type{Vector{Vector{TraitWorld.Opaque{1}}}}, Type{Vector{Float64}}, Type{Int64},  (core.jl:274)
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:274)
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Union{Type{Vector{Vector{TraitWorld.Opaque{1}}}}, Type{Vector{Float64}}, Type{Int64},  (core.jl:274)
+dense_step(Vector{Float64}, Float64)                                                                 pass  obligations 3, residuals 0, calls 3
+Tsit5Steps(Vector{Float64}, Vector{Float64}, Vector{Float64}, Vector{Vector{TraitWorld.Opaque{1}}}, V) pass  obligations 0, residuals 0, calls 0
+Tsit5Steps()                                                                                         notyet  obligations 3, residuals 5, calls 11
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Union{Array{Vector{_S1}, 1}, Vector{Float64}, Array{NTuple{7, Ve (core.jl:299)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{Vector{_S1}, 1} where _S1 (no declaration states it in th (core.jl:305)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Array{NTuple{7, Vector{_S1}}, 1} where _S1 (no declaration stat (core.jl:305)
+push_step!(Tsit5Steps{TraitWorld.Opaque{1}}, Float64, Float64, Float64, Vector{TraitWorld.Opaque{1}},) notyet  obligations 5, residuals 4, calls 12
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Vector{Float64}, Array{Vector{_S1}, 1} where _S1, Arra (core.jl:308)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Vector{Float64}, Array{Vector{_S1}, 1} where _S1, Arra (core.jl:309)
+    notyet: not yet: Julia's undeclared typeof(copy) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (core.jl:309)
+ODETag()                                                                                             pass  obligations 0, residuals 0, calls 0
+ODEProblem(Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64) pass  obligations 0, residuals 0, calls 0
+no_jacobian(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4})  pass  obligations 0, residuals 0, calls 0
+rhs!(ODEProblem{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{Trait)     notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:504)
+jacobian!()                                                                                          notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:507)
+rhs_function()                                                                                       notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:514)
+system()                                                                                             notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:541)
+mass_matrix()                                                                                        notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:544)
+jac_prototype()                                                                                      notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:547)
+problem_callbacks()                                                                                  notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:550)
+CoreProblem(Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64) pass  obligations 0, residuals 0, calls 0
+core_problem()                                                                                       notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:589)
+core_problem(Dynamic{ODEProblemTrait{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}})                   notyet  obligations 0, residuals 5, calls 12
+    notyet: not yet: Julia's undeclared Type{Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}}} at an open va (core.jl:599)
+    notyet: not yet: Julia's undeclared Type{Dynamic{Callable{Tuple{Matrix{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Float64}, Nothing}}} at an open va (core.jl:599)
+    openvalue: outside every declared signature of typeof(convert): Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Dynamic{X} where X<:(Callable{Tuple{Ve (core.jl:566)
+DiscreteCallback(TraitWorld.Opaque{1}, TraitWorld.Opaque{2})                                         pass  obligations 1, residuals 0, calls 9
+ContinuousCallback(TraitWorld.Opaque{1}, TraitWorld.Opaque{2})                                       pass  obligations 1, residuals 0, calls 14
+ContinuousCallback(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3})                 pass  obligations 1, residuals 0, calls 13
+VectorContinuousCallback(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegerLike})           pass  obligations 5, residuals 0, calls 15
+no_initialize(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3})                      pass  obligations 0, residuals 0, calls 0
+FunctionCallback(Dynamic{Callable{Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{) pass  obligations 0, residuals 0, calls 0
+FunctionCallback(Dynamic{Callable{Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{) pass  obligations 0, residuals 0, calls 4
+condition(FunctionCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dynamic) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:671)
+affect!(FunctionCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dynamic)  notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:672)
+initialize!(FunctionCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dynamic) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:673)
+FunctionEventCallback(Dynamic{Callable{Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{) pass  obligations 0, residuals 0, calls 0
+FunctionEventCallback(Dynamic{Callable{Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{) pass  obligations 0, residuals 0, calls 5
+event_condition(FunctionEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dy) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:687)
+event_affect!(FunctionEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dy) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:688)
+event_affect_neg!(FunctionEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dy) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:689)
+event_initialize!(FunctionEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Dy) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{Callable{Tuple{Dynamic{IntegratorView{_S1, _S2 (core.jl:690)
+FunctionVectorEventCallback(Dynamic{Callable{Tuple{Vector{Float64}, TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynami) pass  obligations 0, residuals 0, calls 0
+FunctionVectorEventCallback(Dynamic{Callable{Tuple{Vector{Float64}, TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynami) notyet  obligations 0, residuals 1, calls 5
+    openvalue: outside every declared signature of typeof(convert): Tuple{typeof(convert), Type{Int64}, Dynamic{Callable{Tuple{Vector{Float64}, TraitWorld.Opaque{1}, (core.jl:696)
+    openvalue: outside every declared signature of typeof(convert): Tuple{typeof(convert), Type{Int64}, Dynamic{Callable{Tuple{Dynamic{IntegratorView{TraitWorld.Opaq (core.jl:696)
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Union{Type{Dynamic{Callable{Tuple{Dynamic{IntegratorView{TraitWorld.Opaque{1}, TraitWo (core.jl:696)
+vector_event_length(FunctionVectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{) notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Int64, Dynamic{Callable{Tuple{Dynamic{IntegratorView{_ (core.jl:704)
+vector_event_condition!(FunctionVectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Int64, Dynamic{Callable{Tuple{Dynamic{IntegratorView{_ (core.jl:705)
+    openvalue: outside every declared signature of Int64: Tuple{Int64, Vector{Float64}, TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{TraitWorld (core.jl:705)
+vector_event_affect!(FunctionVectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Int64, Dynamic{Callable{Tuple{Dynamic{IntegratorView{_ (core.jl:707)
+    openvalue: outside every declared signature of Int64: Tuple{Int64, Dynamic{IntegratorView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}}, Vec (core.jl:707)
+vector_event_initialize!(FunctionVectorEventCallback{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{) notyet  obligations 0, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Int64, Dynamic{Callable{Tuple{Dynamic{IntegratorView{_ (core.jl:709)
+    openvalue: outside every declared signature of Int64: Tuple{Int64, TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{IntegratorView{TraitWorld.Opaque{1}, Trait (core.jl:709)
+enter_callbacks(TraitWorld.Opaque{3}, Type{TraitWorld.Opaque{1}}, Type{TraitWorld.Opaque{2}})        notyet  obligations 14, residuals 9, calls 93
+    notyet: not yet: narrowing to Tuple (enter_callbacks!) (core.jl:726)
+    notyet: not yet: narrowing to AbstractVector (enter_callbacks!) (core.jl:726)
+    notyet: not yet: narrowing to EnteredCallbacks{_S1, Float64, _S2} (enter_callbacks!) (core.jl:726)
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Nothin) pass  obligations 0, residuals 0, calls 0
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Tuple{) notyet  obligations 12, residuals 0, calls 27
+    dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (core.jl:621)
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), NamedTuple{(:initialize,), <:Tuple{Any}}, Type{Discret (core.jl:621)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore._enter_callback!), EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWor (core.jl:740)
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, TraitW) notyet  obligations 12, residuals 1, calls 27
+    dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (core.jl:621)
+    notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), NamedTuple{(:initialize,), <:Tuple{Any}}, Type{Discret (core.jl:621)
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:729)
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Entere) notyet  obligations 3, residuals 2, calls 9
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{Callback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1 (core.jl:730)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{Callback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1 (core.jl:731)
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Entere) notyet  obligations 13, residuals 1, calls 30
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Array{Callback{_S1, _S2, _S3}, 1} where {_S2, _S3, _S1 (core.jl:733)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore._enter_callback!), EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWor (core.jl:733)
+    dispatch: an ambiguity for some type under the bound: Tuple{typeof(ODECore._enter_callback!), EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Trait (core.jl:733)
+enter_callbacks!(EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, TraitW) notyet  obligations 12, residuals 0, calls 26
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore._enter_callback!), EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWor (core.jl:738)
+    dispatch: an ambiguity for some type under the bound: Tuple{typeof(ODECore._enter_callback!), EnteredCallbacks{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Trait (core.jl:738)
+    notyet: not yet: narrowing to Any (_enter_callback!) (core.jl:738)
+ParamIntegrator(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, Bo) pass  obligations 0, residuals 0, calls 0
+add_tstop!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, TraitWo) notyet  obligations 0, residuals 1, calls 3
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:806)
+terminate!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})        notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(setproperty!) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:807)
+interp!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, TraitWo)  notyet  obligations 0, residuals 1, calls 3
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:808)
+auto_dt_reset!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})    notyet  obligations 0, residuals 1, calls 3
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:809)
+save_discretes!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})   notyet  obligations 3, residuals 1, calls 8
+    dispatch: left to dispatch: Tuple{typeof(copy), AbstractArray} (core.jl:812)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:810)
+    dispatch: left to dispatch: Tuple{typeof(push!), Any, Any} (core.jl:810)
+getproperty(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Symbol) refused  obligations 0, residuals 0, calls 1
+    openvalue: another package's undeclared function at an open value: Tuple{Type{TraitIndexing.ParameterView}, TraitWorld.Opaque{3}, Union{Nothing, Dynamic{TraitInd (core.jl:815)
+variable_index(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Symbol) pass  obligations 0, residuals 0, calls 1
+parameter_index(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Symbol) pass  obligations 0, residuals 0, calls 1
+state_values(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})      pass  obligations 0, residuals 0, calls 0
+parameter_values(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})  pass  obligations 0, residuals 0, calls 0
+current_time(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})      notyet  obligations 0, residuals 1, calls 1
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (core.jl:827)
+    notyet: not yet: Julia's undeclared Type{Float64} at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:827)
+system(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})            pass  obligations 0, residuals 0, calls 0
+step_event_length(ODECore.ParamEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}) pass  obligations 0, residuals 0, calls 0
+step_event_length(ODECore.ParamVectorEvent{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}) notyet  obligations 1, residuals 1, calls 5
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{IntegratorView{_S1, _S2, _S3}} where {_S2, _S3 (core.jl:877)
+adapt_callbacks(TraitWorld.Opaque{3}, Type{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2})              notyet  obligations 29, residuals 47, calls 191
+    notyet: not yet: narrowing to Tuple (enter_callbacks!) (core.jl:726)
+    notyet: not yet: narrowing to AbstractVector (enter_callbacks!) (core.jl:726)
+    notyet: not yet: narrowing to EnteredCallbacks{_S1, Float64, _S2} (enter_callbacks!) (core.jl:726)
+Tsit5()                                                                                              pass  obligations 0, residuals 0, calls 0
+SolverOptions(Float64, Float64, Float64, Int64, Vector{Float64}, Vector{Float64}, Bool)              pass  obligations 0, residuals 0, calls 0
+SolverOptions(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4}, Tr) notyet  obligations 2, residuals 6, calls 11
+    notyet: not yet: Julia's undeclared typeof(isempty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:936)
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Float64}, TraitWorld.Opaque{1}} (core.jl:927)
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:927)
+SolverOptions(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4}, Tr) notyet  obligations 1, residuals 7, calls 10
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Float64}, TraitWorld.Opaque{1}} (core.jl:927)
+    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:927)
+    nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Float64}, TraitWorld.Opaque{2}} (core.jl:927)
+ODESolution(Vector{Float64}, Vector{Vector{TraitWorld.Opaque{1}}}, Symbol, Int64, Int64, Int64, Dynami) pass  obligations 0, residuals 0, calls 0
+times(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                       pass  obligations 0, residuals 0, calls 0
+state(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Int64)                                notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (core.jl:970)
+at(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Float64)                                 refused  obligations 0, residuals 0, calls 2
+    openvalue: another package's undeclared function at an open value: Tuple{typeof(TraitArrayTools.linear_at), Vector{Float64}, Vector{Vector{TraitWorld.Opaque{1}}} (core.jl:976)
+variable_index(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Symbol)                      pass  obligations 0, residuals 0, calls 1
+parameter_index(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Symbol)                     pass  obligations 0, residuals 0, calls 1
+system(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                      pass  obligations 0, residuals 0, calls 0
+parameters_at(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Float64)                      notyet  obligations 3, residuals 1, calls 5
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1030)
+state_values(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(last) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (core.jl:1034)
+parameter_values(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                            pass  obligations 0, residuals 0, calls 1
+current_time(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                pass  obligations 1, residuals 0, calls 1
+series_times(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                                pass  obligations 0, residuals 0, calls 0
+series_state(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Int64)                         notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (core.jl:1041)
+series_parameters(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Int64)                    notyet  obligations 4, residuals 1, calls 7
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1030)
+getseries(Dynamic{All{Trajectory{TraitWorld.Opaque{1}, Float64}, TraitIndexing.IndexProvider{Symbol}) notyet  obligations 10, residuals 1, calls 17
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1049)
+    dispatch: left to dispatch: Tuple{typeof(setindex!), Vector, Any, Int64} (core.jl:1049)
+getindex(ODECore.ParamView{TraitWorld.Opaque{1}}, Symbol)                                            notyet  obligations 1, residuals 1, calls 2
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1055)
+    dispatch: left to dispatch: Tuple{typeof(TraitIndexing.getparam), Any, Symbol} (core.jl:1055)
+    notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(TraitIndexing.getparam), Any, Symbol} (core.jl:1055)
+getindex(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Symbol)                            notyet  obligations 10, residuals 1, calls 19
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1049)
+    dispatch: left to dispatch: Tuple{typeof(setindex!), Vector, Any, Int64} (core.jl:1049)
+getproperty(ODESolution{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Symbol)                         pass  obligations 0, residuals 0, calls 1
+_equation_value(TraitWorld.Opaque{1}, Type{ODEStepper})                                              pass  obligations 1, residuals 1, calls 2
+DenseLU()                                                                                            pass  obligations 0, residuals 0, calls 0
+linfactor(DenseLU, Matrix{Float64})                                                                  pass  obligations 1, residuals 0, calls 1
+Newton(Dynamic{LinearSolver}, Int64, Float64)                                                        pass  obligations 0, residuals 0, calls 0
+Newton()                                                                                             pass  obligations 0, residuals 0, calls 3
+newton_stage!(Dynamic{LinearSolver}, Matrix{Float64}, Vector{Float64}, Vector{Float64}, Vector{Float64},) refused  obligations 84, residuals 0, calls 103
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.core_rhs!), CoreProblem{TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{TraitWorld.O (core.jl:1148)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.core_jacobian!), CoreProblem{TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{TraitWo (core.jl:1156)
+nlstage!(ODECore.NewtonCache, CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{Trait) refused  obligations 91, residuals 0, calls 111
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.core_rhs!), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld.O (core.jl:1148)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.core_jacobian!), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWo (core.jl:1156)
+    nomethod: no method for some type under the bound: Tuple{typeof(newton_stage!), Union{Float64, Int64, LinearSolver, Array{Float64}}, Union{Float64, Int64, Linea (core.jl:1170)
+nlcache()                                                                                            notyet  obligations 0, residuals 0, calls 0
+    notyet: not yet: a check signature () (core.jl:1173)
+step_tstop!(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Float64)            notyet  obligations 6, residuals 1, calls 10
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1223)
+step_terminate!(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                 notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(setproperty!) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1224)
+step_interp!(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Vector{TraitWorld.Opa) notyet  obligations 54, residuals 7, calls 79
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1226)
+    dispatch: left to dispatch: Tuple{typeof(-), Float64, Any} (core.jl:1226)
+    dispatch: left to dispatch: Tuple{typeof(/), Any, Any} (core.jl:1226)
+step_dt_reset!(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                  notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(setproperty!) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1230)
+advance!(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                        notyet  obligations 442, residuals 75, calls 639
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Dynamic{IntegratorView{Vector{TraitWorld.Opaque{1}}, F (core.jl:865)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore._sync_in!), Dynamic{IntegratorView{Vector{TraitWorld.Opaque{1}}, Float64, P}} where P, D (core.jl:865)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore._sync_in!), EventCallback{Vector{TraitWorld.Opaque{1}}, Float64}, Dynamic{StepView{Vecto (core.jl:865)
+core_solution(ODECore.Tsit5Integrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}})                   notyet  obligations 4, residuals 3, calls 25
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1234)
+    dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (core.jl:1238)
+    dispatch: left to dispatch: Tuple{typeof(isempty), Any} (core.jl:1238)
+interpolate(Tsit5Steps{TraitWorld.Opaque{1}}, Float64)                                               notyet  obligations 76, residuals 2, calls 85
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Vector{Float64}, Array{Vector{_S1}, 1} where _S1, Arra (core.jl:1342)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Vector{Float64}, Array{Vector{_S1}, 1} where _S1, Arra (core.jl:1343)
+    dispatch: left to dispatch: Tuple{typeof(similar), Any} (core.jl:1343)
+solve_ode(TraitWorld.Opaque{1}, Dynamic{ODEAlgorithm}, TraitWorld.Opaque{3}, SolverOptions)          notyet  obligations 0, residuals 1, calls 3
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1391)
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (core.jl:1391)
+solve_ode(TraitWorld.Opaque{1}, Dynamic{ODEAlgorithm}, EnteredCallbacks{TraitWorld.Opaque{3}, TraitW) notyet  obligations 6, residuals 0, calls 22
+    nomethod: no method for some type under the bound: Tuple{typeof(core_problem), TraitWorld.Opaque{1}} (core.jl:1395)
+    notyet: not yet: narrowing to Any (core_problem) (core.jl:1395)
+init_ode(TraitWorld.Opaque{1}, Dynamic{ODEStepper}, TraitWorld.Opaque{3}, SolverOptions)             notyet  obligations 0, residuals 1, calls 3
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1412)
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (core.jl:1412)
+init_ode(TraitWorld.Opaque{1}, Dynamic{ODEStepper}, EnteredCallbacks{TraitWorld.Opaque{3}, TraitWor) notyet  obligations 6, residuals 0, calls 22
+    nomethod: no method for some type under the bound: Tuple{typeof(core_problem), TraitWorld.Opaque{1}} (core.jl:1416)
+    notyet: not yet: narrowing to Any (core_problem) (core.jl:1416)
+step!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})             notyet  obligations 1, residuals 4, calls 13
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:839)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:840)
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1449)
+step!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Float64)    notyet  obligations 3, residuals 1, calls 6
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1442)
+step!(ParamIntegrator{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}, Float64)    notyet  obligations 3, residuals 1, calls 5
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (core.jl:1442)
+solve_core(Tsit5, CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1) notyet  obligations 8, residuals 3, calls 14
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Bool, Tuple{Float64, Float64}, Vector, Dynamic{Callabl (core.jl:1479)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.tsit5_init), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld. (core.jl:1479)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.tsit5_init), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld. (core.jl:1479)
+init_core(Tsit5, CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1) notyet  obligations 8, residuals 3, calls 14
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Union{Bool, Tuple{Float64, Float64}, Vector, Dynamic{Callabl (core.jl:1482)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.tsit5_init), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld. (core.jl:1482)
+    nomethod: no method for some type under the bound: Tuple{typeof(ODECore.tsit5_init), CoreProblem{TraitWorld.Opaque{1}, Dynamic{Callable{Tuple{Vector{TraitWorld. (core.jl:1482)
+ODEFunction(TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4}, Tr) pass  obligations 0, residuals 0, calls 0
+ODEFunction(TraitWorld.Opaque{1})                                                                    notyet  obligations 1, residuals 0, calls 12
+    notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(getsystem), HasSystem} (core.jl:367)
+mass_matrix(ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})           notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (frontend.jl:33)
+system(ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})                notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (frontend.jl:36)
+jac_prototype(ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}})         notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (frontend.jl:39)
+ODEProblem(Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWo) notyet  obligations 5, residuals 2, calls 29
+    openvalue: another package's undeclared function at an open value: Tuple{Type{EnteredCallbacks{Vector{T}, Float64, TraitWorld.Opaque{2}}} where T} (core.jl:726)
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (frontend.jl:85)
+    dispatch: left to dispatch: Tuple{Type{Float64}, Any} (frontend.jl:85)
+ODEProblem(Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing) notyet  obligations 6, residuals 3, calls 21
+    nomethod: no method for some type under the bound: Tuple{ODECore.var"##ODEProblem#27", Nothing, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaqu (frontend.jl:74)
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (frontend.jl:74)
+    dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (frontend.jl:69)
+remake(ODEProblem{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{Trait)   notyet  obligations 1, residuals 1, calls 7
+    notyet: not yet: Julia's undeclared typeof(getproperty) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (frontend.jl:130)
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (frontend.jl:130)
+ODECore: 128 methods (entries and barriers' callees): pass 45, refused 4, not yet 79; obligations 963, residuals 258; faults by kind Dict(:branch => 18, :notyet => 290, :nomethod => 233, :openvalue => 19, :dispatch => 238); 0.64 s
+ODECore cost: 128 entries; plain inference of 114 of them at Float64 11.1 ms (0.097 ms/entry); the bounds check first 8976.2 ms, warm 649.0 ms (5.07 ms/entry, ratio 52.2), the pass alone (entries given) 632.8 ms (4.94 ms/entry, ratio 50.9), from the verdict cache 22.51 ms

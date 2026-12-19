@@ -25,7 +25,7 @@ function show_report(r; label)
     println(@sprintf("%s: %d methods (entries and barriers' callees): pass %d, refused %d, not yet %d; obligations %d, residuals %d; faults by kind %s; %.2f s",
                      label, length(r.verdicts), n[:pass], n[:refused], n[:notyet], nob, nres, string(kinds), r.seconds))
 end
-# plain inference of the same methods: each entry at its check signature with every stand-in under `Any` put at `Float64`
+# plain inference of the same methods, warm: each entry at its check signature with every stand-in under `Any` put at `Float64`
 # (an entry whose stand-ins have another bound is left out), in Julia's own interpreter, the session's cache
 function plain_of(ms)
     world = Base.get_world_counter()
@@ -42,8 +42,13 @@ function plain_of(ms)
         env[1] === Union{} && continue
         push!(mis, CC.specialize_method(m, s, env[2]::Core.SimpleVector))
     end
-    t = @elapsed for mi in mis
+    # warm: each entry inferred once (its callees then in Julia's cache), then each entry's own frame inferred again,
+    # inference only, as the bounds check infers each entry's frames afresh
+    for mi in mis
         CC.typeinf_type(CC.NativeInterpreter(world), mi)
+    end
+    t = @elapsed for mi in mis
+        CC.typeinf_frame(CC.NativeInterpreter(world), mi, false)
     end
     return t, length(mis)
 end
@@ -54,10 +59,12 @@ function core(M; label)
     B.reset!()
     t2 = @elapsed (r2 = check_bounds(M))
     t3 = @elapsed check_bounds(M)
+    B.reset!()
+    t4 = @elapsed check_bounds(M; ms)
     show_report(r2; label)
     nent = length(ms)
-    println(@sprintf("%s cost: %d entries; plain inference of %d of them at Float64 %.1f ms (%.3f ms/entry); the bounds check first %.1f ms, warm %.1f ms (%.2f ms/entry, ratio %.1f), from the verdict cache %.2f ms",
-                     label, nent, np, 1000tp, 1000tp / max(np, 1), 1000r1.seconds, 1000t2, 1000t2 / nent, (t2 / nent) / (tp / max(np, 1)), 1000t3))
+    println(@sprintf("%s cost: %d entries; plain inference of %d of them at Float64 %.1f ms (%.3f ms/entry); the bounds check first %.1f ms, warm %.1f ms (%.2f ms/entry, ratio %.1f), the pass alone (entries given) %.1f ms (%.2f ms/entry, ratio %.1f), from the verdict cache %.2f ms",
+                     label, nent, np, 1000tp, 1000tp / max(np, 1), 1000r1.seconds, 1000t2, 1000t2 / nent, (t2 / nent) / (tp / max(np, 1)), 1000t4, 1000t4 / nent, (t4 / nent) / (tp / max(np, 1)), 1000t3))
 end
 
 if "cost" in PARTS
@@ -77,6 +84,12 @@ if "cost" in PARTS
         Base.invokelatest(Base.return_types, Base.invokelatest(getglobal, M, Symbol(pre, i)), tt)
     end
     bounds(M) = (t = @elapsed (r = Base.invokelatest(check_bounds, M)); (t, r))
+    # the pass alone: the entries found first (untimed), as plain inference is given its functions
+    function pass_only(M)
+        ms = Base.invokelatest(TW.package_entries, M)
+        t = @elapsed (r = Base.invokelatest(check_bounds, M; ms))
+        return t, r
+    end
     for (nm, gen, pre) in ((:W0a, triv, "f"), (:W0b, typi, "g"))
         M = mk(nm, 4, gen, pre); bounds(M); plain(M, 4, pre, (Vector{Int}, Int))
     end
@@ -85,9 +98,10 @@ if "cost" in PARTS
             tp = plain(mk(Symbol("P", pre, K), K, gen, pre), K, pre, tt)
             t1, r1 = bounds(mk(Symbol("Q", pre, K), K, gen, pre))
             t2, r2 = bounds(mk(Symbol("R", pre, K), K, gen, pre))
+            t4, _ = pass_only(mk(Symbol("S", pre, K), K, gen, pre))
             np = count(v -> v.verdict === :pass, r2.verdicts)
-            println(@sprintf("%s K=%d: plain inference %.2f ms (%.4f ms/entry); bounds check %.1f ms (%.3f ms/entry, ratio %.1f), again %.1f ms (%.3f ms/entry, ratio %.1f); pass %d of %d",
-                             label, K, 1000tp, 1000tp / K, 1000t1, 1000t1 / K, t1 / tp, 1000t2, 1000t2 / K, t2 / tp, np, length(r2.verdicts)))
+            println(@sprintf("%s K=%d: plain inference %.2f ms (%.4f ms/entry); bounds check %.1f ms (%.3f ms/entry, ratio %.1f), again %.1f ms (%.3f ms/entry, ratio %.1f); the pass alone (entries given) %.1f ms (%.3f ms/entry, ratio %.1f); pass %d of %d",
+                             label, K, 1000tp, 1000tp / K, 1000t1, 1000t1 / K, t1 / tp, 1000t2, 1000t2 / K, t2 / tp, 1000t4, 1000t4 / K, t4 / tp, np, length(r2.verdicts)))
             label == "typical" && K == 10 && for f in r2.verdicts[1].faults; println("    ", fmt(f)); end
         end
     end
@@ -105,6 +119,18 @@ if "profile" in PARTS
     println("=== profile tree")
     Profile.print(IOContext(stdout, :displaysize => (400, 260)); format = :tree, maxdepth = 60, mincount = 40, noisefloor = 2)
 end
+if "profile1" in PARTS
+    # what a check costs that does not grow with its entries: forty modules of one trivial entry each, the entries given
+    mk1(name) = include_string(Main, string("module ", name, "\nusing TraitWorld\n@trait_module\nexport f1\n",
+        "function f1(v::Vector{T}, i::Int)::T where {T}; x = v[i]; v[i] = x; return x; end\nend\n"))
+    Base.invokelatest(check_bounds, mk1(:PY0))
+    Ms = [mk1(Symbol("PY", i)) for i in 1:40]
+    es = [Base.invokelatest(TW.package_entries, M) for M in Ms]
+    Profile.clear()
+    t = @elapsed Profile.@profile for (M, ms) in zip(Ms, es); Base.invokelatest(check_bounds, M; ms); end
+    println(@sprintf("=== profile1: 40 modules of one entry, the pass alone: %.1f ms per module", 1000t / 40))
+    Profile.print(IOContext(stdout, :displaysize => (200, 220)); format = :flat, sortedby = :count, mincount = 10, noisefloor = 2)
+end
 if "tablecore" in PARTS
     println("=== TableCore")
     include(ARGS[1])
@@ -114,4 +140,24 @@ if "odecore" in PARTS
     println("=== ODECore")
     @eval using ODECore
     Base.invokelatest(core, getglobal(Main, :ODECore); label = "ODECore")
+end
+if "odeprof" in PARTS
+    # where ODECore's warm check goes: the pass alone (entries given), the verdict cache emptied, sampled
+    @eval using ODECore
+    M = getglobal(Main, :ODECore)
+    ms = Base.invokelatest(TW.package_entries, M)
+    # (the state of `core`'s warm run: plain inference of the entries first, the check once, the verdict cache emptied)
+    Base.invokelatest(plain_of, ms)
+    Base.invokelatest(check_bounds, M; ms)
+    B.reset!()
+    t0 = @elapsed Base.invokelatest(check_bounds, M; ms)
+    B.reset!()
+    println(@sprintf("=== odeprof: the pass alone, warm, unprofiled: %.1f ms", 1000t0))
+    Profile.clear(); Profile.init(n = 10^7, delay = 0.001)
+    t = @elapsed Profile.@profile Base.invokelatest(check_bounds, M; ms)
+    println(@sprintf("=== odeprof: ODECore's pass alone, warm, %.1f ms; frames of the check's owner: %d", 1000t,
+                     sum(m -> (n = 0; for s in Base.specializations(m); c = isdefined(s, :cache) ? s.cache : nothing
+                         while c !== nothing; c.owner isa Base.RefValue && (n += 1); c = isdefined(c, :next) ? c.next : nothing; end; end; n),
+                         [x for x in Base.invokelatest(TW._package_methods, M) .|> first]; init = 0)))
+    Profile.print(IOContext(stdout, :displaysize => (200, 220)); format = :flat, sortedby = :count, mincount = 25, noisefloor = 2)
 end

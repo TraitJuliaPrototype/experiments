@@ -8,7 +8,18 @@ function show_rep(rep)
     for v in rep.verdicts
         println(v.method.name, " at ", v.sig, ": ", v.verdict, ", returns ", v.rt)
         for c in v.record; println("   row ", c.pc, " ", c.kind, " ", c.sig); end
-        for f in v.faults; println("   fault ", f.kind, ": ", f.what); end
+        for f in v.faults
+            println("   fault ", f.kind, ": ", f.what)
+            # the methods Julia's lookup finds at a refused call's type, with what the engine reads of each
+            for x in f.what.parts
+                x isa Type && x <: Tuple || continue
+                ms = Base._methods_by_ftype(x, 8, Base.get_world_counter())
+                ms isa Vector || continue
+                for mm in ms
+                    println("      method ", mm.method.sig, " (", mm.method.module, ") forwarder=", TraitWorld._is_forwarder(mm.method), " covers=", mm.fully_covers)
+                end
+            end
+        end
         for f in v.residuals; println("   residual ", f.kind, ": ", f.what); end
     end
 end
