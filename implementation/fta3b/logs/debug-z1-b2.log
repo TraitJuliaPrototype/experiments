@@ -1,0 +1,21 @@
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.MR_PZ1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::Int64)
+│       refusal: unresolved call: convert(
+│   Int::Type{Int64},
+│   g_z1((…)::Main.MR_PZ1A.Q)::Any
+│ )::Any at string:6 below f (string:6)
+│       refusal: unresolved call: (undefined_z1::Any)(q::Main.MR_PZ1A.Q)::Any at string:7 below g_z1 (string:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/fta3b-tw/src/package.jl:1008
+record of MethodInstance for f(::Int64): rows 5
+  pc 5 kind 1 flags 273 below 0 callee nothing origin nothing
+    -> Core.CodeInstance MethodInstance for Main.MR_PZ1A.Q(::Int64)
+  pc 6 kind 1 flags 273 below 3 callee nothing origin nothing
+    -> Core.CodeInstance MethodInstance for Main.MR_PZ1A.g_z1(::Main.MR_PZ1A.Q)
+  pc 9 kind 6 flags 1 below 0 callee nothing origin nothing
+  pc 13 kind 8 flags 1 below 0 callee convert origin Any[(:global, :(Base.convert)), (:global, :(Main.MR_PZ1A.Int)), (:row, 6, :returns, Main.MR_PZ1A.g_z1)]
+  pc 14 kind 6 flags 1 below 0 callee nothing origin nothing
+result origins: nothing
+site convert(::Type{Int64}, ::Any) | argument 2 is Any <- `g_z1` returns Any at g_z1(::Q) <- the result of a call dispatched when it runs: `+(…)` is Any
+site (::Any)(::Q) | the function called is a value of type Any, not known when compiled <- the global `Main.MR_PZ1A.undefined_z1`, which is not constant
+site +(::Int64, ::Any) | argument 2 is Any <- the result of a call dispatched when it runs: `?(…)` is Any
+job exit 0
