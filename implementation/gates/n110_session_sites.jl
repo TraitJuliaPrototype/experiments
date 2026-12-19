@@ -31,6 +31,7 @@ r = fully_typed(RT12b.main, (Vector{String},))
 @assert isfullytyped(r) "a closed build resolves g by the types counted at the place"
 @assert !isfullytyped(r; session = true) "the rule counts g(::Any) as left to dispatch (open issue 294)"
 s = only(r.session_sites)
-@assert occursin("g(::Any)", s.call) && s.line == 21 "the site is the call of g, at its line: $(s.call) at $(s.line)"
+gline = findfirst(l -> occursin("s += g(x)", l), readlines(@__FILE__))  # the call's line, read from this file, not pinned
+@assert occursin("g(::Any)", s.call) && s.line == gline "the site is the call of g, at its line $gline: $(s.call) at $(s.line)"
 @assert any(c -> occursin("an element of Vector{Any}", c), s.cause) "its root cause: an element of the Vector{Any} the loop iterates"
 println("n110_session_sites: OK")
