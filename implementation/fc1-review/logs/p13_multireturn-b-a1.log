@@ -1,0 +1,54 @@
+# p13_multireturn.jl b-a1 2026-12-19T11:08:34+01:00 csp14c01 load 21.44 20.66 18.70 | julia wt/fc1-julia 9f91f7c2b1 TraitWorld 929d206 records 0 args b
+WARNING: Detected access to binding `Main.fw` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+# p13: julia 9f91f7c2b1* part b
+fw's code by facts (Int64):
+    1: $(Expr(:foreigncall, :((:jl_not_fully_typed,)), Nothing, svec(Any), 0, :(:ccall), :($(QuoteNode(svec(MethodInstance for fw(::IO, ::UInt8), 1, false, 1, Int64)))))) :: Nothing
+    2: (isa)(_2, IOBuffer) :: Bool
+    3: goto %8 if not %2 :: Any
+    4: Core.PiNode(Core.Argument(2), IOBuffer) :: IOBuffer
+    5: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), IOBuffer, Int64, Tuple{UInt8}}()))), Int64, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+    6: $(Expr(:foreigncall, :(%5), Int64, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%4), Core.Argument(3))) :: Int64
+    7: goto %37 :: Any
+    8: (isa)(_2, IOStream) :: Bool
+    9: goto %14 if not %8 :: Any
+    10: Core.PiNode(Core.Argument(2), IOStream) :: IOStream
+    11: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), IOStream, Int64, Tuple{UInt8}}()))), Int64, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+    12: $(Expr(:foreigncall, :(%11), Int64, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%10), Core.Argument(3))) :: Int64
+    13: goto %37 :: Any
+    14: (isa)(_2, Base.PipeEndpoint) :: Bool
+    15: goto %20 if not %14 :: Any
+    16: Core.PiNode(Core.Argument(2), Base.PipeEndpoint) :: Base.PipeEndpoint
+    17: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), Base.PipeEndpoint, Int64, Tuple{UInt8}}()))), Int64, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+    18: $(Expr(:foreigncall, :(%17), Int64, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%16), Core.Argument(3))) :: Int64
+    19: goto %37 :: Any
+    20: (isa)(_2, Base.TTY) :: Bool
+    21: goto %26 if not %20 :: Any
+    22: Core.PiNode(Core.Argument(2), Base.TTY) :: Base.TTY
+    23: $(Expr(:cfunction, Ptr{Nothing}, :($(QuoteNode(Base._SplitTarget{typeof(write), Base.TTY, Int64, Tuple{UInt8}}()))), Int64, svec(Any, Any, UInt8), :(:caller_world))) :: Ptr{Nothing}
+    24: $(Expr(:foreigncall, :(%23), Int64, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), :(%22), Core.Argument(3))) :: Int64
+    25: goto %37 :: Any
+    26: Core.typeof(_2) :: DataType
+    27: $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000,  :: Ptr{Nothing}
+    28: %27 === Ptr{Nothing}(0x0000000000000000) :: Bool
+    29: (Core.Intrinsics.not_int)(%28) :: Bool
+    30: goto %33 if not %29 :: Any
+    31: $(Expr(:foreigncall, :(%27), Int64, svec(Any, Any, UInt8), 0, :(:ccall), :(Main.write), Core.Argument(2), Core.Argument(3))) :: Int64
+    32: goto %37 :: Any
+    33: Main.write(_2, _3) :: Any
+    34: Core.typeassert(%33, Int64) :: Int64
+    35: Core.PiNode(:(%33), Int64) :: Int64
+    36: goto %37 :: Any
+    37: φ (%7 => %6, %13 => %12, %19 => %18, %25 => %24, %32 => %31, %36 => %35) :: Int64
+    38: return %37 :: Any
+fw(S(7), 0x02) = 7 :: Int64
+fw(S(7), 0x01) returns a value of type String; isa String true; isa Int false
+┌ Warning: Assignment to `src` in soft scope is ambiguous because a global variable by the same name exists: `src` will be treated as a new local. Disambiguate by using `local src` to suppress this warning or `global src` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/fc1-review-exp/implementation/fc1-review/p13_multireturn.jl:25
+as Int: TypeError: in typeassert, expected Int64, got a value of type String
+p13: done
+exit 0 (5 s)
