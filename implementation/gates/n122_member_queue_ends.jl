@@ -10,6 +10,8 @@
 #   answer;
 # - `../m305/cases/fault.jl`: a run of 4 levels returns 4; a run that reaches the member nested 6 levels, whose check
 #   fails, raises its `ImplementError` at its use;
+# - `../m305/cases/inl_fault2.jl`: a run that reaches the call left past the bound, in code inlined after the checks,
+#   raises the member's `ImplementError` where dispatch checks it at its first use;
 # - the closed build's rounds at a member whose code stores a member one level deeper at a trait's place,
 #   `../w194/pattern/p_rounds.jl`: the build's check of `main` ends.
 #     julia --project=<TraitWorld> n122_member_queue_ends.jl
@@ -54,6 +56,16 @@ if st === :ok
     has(out, "run of 4 levels: 4") || push!(fails, "fault: the run of 4 levels did not return 4")
     any(l -> startswith(l, "raised: ") && occursin("ImplementError", l) && occursin(nest(6), l),
         lines_of(out)) || push!(fails, "fault: the run that reaches $(nest(6)) did not raise its ImplementError")
+end
+
+# the call left past the bound, reached at run time: `gnext` inlined into a caller compiled after the checks, with the
+# call at GW^3 left (`../m305/cases/inl_fault2.jl`, the review of stage m305, F2). Dispatch checks GW^3 at its first use
+# there and raises its fault; the root's run before returns 2
+st, out = runcase([joinpath(IMPL, "m305", "run_case.jl"), "inl_fault2"], "inl_fault2")
+if st === :ok
+    has(out, "run of the root: 2") || push!(fails, "inl_fault2: the root's run did not return 2")
+    any(l -> startswith(l, "raised: ") && occursin("ImplementError", l) && occursin(nest(3), l), lines_of(out)) ||
+        push!(fails, "inl_fault2: the run that reaches $(nest(3)) through the call left did not raise its ImplementError")
 end
 
 # the closed build's rounds

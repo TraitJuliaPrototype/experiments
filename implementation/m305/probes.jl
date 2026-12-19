@@ -5,7 +5,7 @@
 include(joinpath(@__DIR__, "..", "w194", "guard.jl"))
 const J = joinpath(Sys.BINDIR, Base.julia_exename())
 label, lib = ARGS[1], ARGS[2]
-cases = length(ARGS) > 2 ? ARGS[3:end] : ["direct", "invoke", "flip", "nest3", "mutual", "mutualflip", "used", "fault", "fault2"]
+cases = length(ARGS) > 2 ? ARGS[3:end] : ["direct", "invoke", "flip", "nest3", "mutual", "mutualflip", "used", "fault", "fault2", "inl_fault2", "inl_ok2"]
 nagree = 0
 for c in cases
     log = joinpath(@__DIR__, "logs", "probe-$label-$c.log")

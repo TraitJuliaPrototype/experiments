@@ -74,7 +74,8 @@ bound.
 
 ## 2. The fix
 
-julia `m305` (off `w194` b56b254372): 7606fcdcf4 the report alone; 46468e4086 the bound.
+julia `m305` (off `w194` b56b254372): 7606fcdcf4 the report alone; 46468e4086 the bound; fe608c8e02, after the review
+(F5), the noter and the member compared with rooted in `jl_member_note_use`'s GC frame across the lock's release (§9).
 - **The chain** (`src/gf.c`): the check a task is in is kept with the task (`jl_member_check_tasks`: the task, the
   member type, the set; one entry per nesting, as before). `jl_member_chain` keeps, per (member type, set) the queue
   queues, the member whose check noted it first, or `nothing` where code inferred inside no check noted it: a path of
@@ -131,7 +132,8 @@ chain of the members queued so far, the walk, `type_more_complex` with the two m
 case's end: its value or error, the members that hold an answer and those that do not, that every member queued holds
 one, and that no member fails its check but the one with a fault. **On the fix: 9 of 9 cases agree, every one of 67
 traced decisions as the rule derives it** (`logs/probes-fix.log`: `probes: 9 of 9 cases agree`; decisions per case in
-its `oracle` line). Logs: `logs/probe-fix-<case>.log`, the trace's lines `member note:` (types shown with `Main.`).
+its `oracle` line). **On fe608c8e02, with the review's `inl_fault2` and `inl_ok2`: 11 of 11, 75 decisions**
+(`logs/probes-fix2.log`: `probes: 11 of 11 cases agree`). Logs: `logs/probe-fix-<case>.log`, the trace's lines `member note:` (types shown with `Main.`).
 
 **The conditions** ([compiler §10.4](../../../writeup/reference/compiler.md#104-the-member-hook)), for a member with no
 answer and not queued yet:
@@ -141,7 +143,9 @@ answer and not queued yet:
   than the noter, else left to dispatch.
 - M4: the edge repeats through another family: queued where it is no more complex than the earlier member of its family
   where the edge stood, else left.
-- G: a member left that a run reaches is checked at its first use by dispatch, and its fault raised at its use.
+- G: a member left that a run reaches is checked before its operation runs, and its fault raised at its use: ahead by
+  the queue, where the run's own compile notes it again at a root; or at its first use by dispatch, where the run
+  reaches the call left.
 - T: the call left is typed as inferred, so the check of the member that noted it holds.
 
 | Condition | Where it holds | Where it fails |
@@ -150,7 +154,8 @@ answer and not queued yet:
 | M2 | `nest3`, three families each reaching the next, more complex each: `Scaled{Circle{Int64}}` by `Circle{Int64}` and `Rotated{…}` by `Scaled{…}`, `compared with -`, queued; 3 of 3 checked (`logs/probe-fix-nest3.log`). `direct`'s first step, `GW{GW{Int64}}` by `GW{Int64}`, whose noter is a root | the edge repeats: M3, M4 |
 | M3 | `flip`, one family whose members are no more complex than their noters: `Flip{Int8}` by `Flip{Float64}`, `compared with Flip{Float64} \| queued`, and `Flip{Int16}`; 4 of 4 checked (`logs/probe-fix-flip.log`) | `direct`: `GW{GW{GW{Int64}}}` by `GW{GW{Int64}}`, `compared with GW{GW{Int64}} \| left`; the root call returns 2 in 0.06 s, `GW^1` and `GW^2` checked, `GW^3` not (`logs/probe-fix-direct.log`). The same through `invoke` (`invoke`). On `next`: `direct` ends in a stack overflow after 47 s, `invoke` not in 60 s (`logs/probes-next.log`: `direct: failed`, `invoke: time`) |
 | M4 | `mutualflip`, two families in turn, no growth: `Qm{Float64}` by `Pm{Float64}`, `compared with Qm{Int64} \| queued`; `Pm{Int8}` by `Qm{Float64}`, `compared with Pm{Float64} \| queued`; 5 of 5 checked (`logs/probe-fix-mutualflip.log`) | `mutual`, two families each a level deeper: `HW{GW{HW{GW{Int64}}}}` by `GW{HW{GW{Int64}}}`, `compared with HW{GW{Int64}} \| left`; 3 checked, the fourth not (`logs/probe-fix-mutual.log`). On `next`: a stack overflow after 41 s (`mutual: failed`) |
-| G | `used`: a run of 8 levels returns 8, and each of the 13 members queued, the 9 the run reaches among them, holds a passed answer; 9 uses left on the way (`logs/probe-fix-used.log`: `value: 8`, `uses left past the bound 9`). `fault`: the run of 4 levels returns 4; `GW^6`, left in `GW^5`'s check (`GW{GW{GW{GW{GW{GW{Int64}}}}}} … by GW{GW{GW{GW{GW{Int64}}}}} … left`), then queued by the run's own compile at a root, fails its check, and the run that reaches it raises `ImplementError: GW{GW{GW{GW{GW{GW{Int64}}}}}} cannot be a member of Grow - gsz's method … infers its result as String` (`logs/probe-fix-fault.log`: `raised:`). `fault2`: `GW^2`, checked ahead, fails, and the run that reaches it raises (`logs/probe-fix-fault2.log`) | — (no member a run reaches went unchecked: the oracle's "no answer for" test, every case) |
+| G, noted again at a root | `used`: a run of 8 levels returns 8; the members it reaches are noted again at a root by the run's own compile (seven `\| by - \|` lines) and checked by the queue: 13 checks by the queue, 0 at dispatch, 9 uses left on the way (`logs/probe-fix-used.log`: `by the queue 13, at dispatch 0`). `fault`: `GW^6`, left in `GW^5`'s check, then noted at a root by the run's compile, fails its check by the queue; the run that reaches it raises `ImplementError: GW{GW{GW{GW{GW{GW{Int64}}}}}} cannot be a member of Grow` (`logs/probe-fix-fault.log`: `raised:`; its one check at dispatch is the failure asked again). `fault2`: `GW^2`, checked ahead, fails, and the run that reaches it raises | — (no member a run reaches went unchecked: the oracle's "no answer for" test, every case) |
+| G, at dispatch | `inl_fault2` (the review's case, F2): `gnext` declared inline, so a caller compiled after the checks inlines the code `GW^2`'s check inferred, with the call at `GW^3` left; nothing infers it again at a root. The run reaches `GW^3` through the call left; dispatch checks it first there and raises its `ImplementError` (`logs/probe-fix2-inl_fault2.log`: `at dispatch 1`, `raised:`). `inl_ok2`, the same with no fault: `GW^3` checked at dispatch, passes, the run returns 2 | — |
 | T | `direct`: `GW{GW{Int64}}`'s check passes with `GW^3`'s call left (`answer: GW{GW{Int64}} passed`); in every case every member without a fault passes (the oracle) | — |
 
 - **Controls on `next`** (`logs/probes-next.log`): `flip`, `nest3`, `mutualflip` end and hold the same answers; `used`,
@@ -183,11 +188,13 @@ by their count (16, then the set saturated), as W-194 read them.
 (`p_rounds.jl` 300 s): open issue 305's `p_member.jl` returns `use(GW(1)) = 2`; `direct` and `mutual` return 2 with the
 members within the bound answered and the one past it not; `used` returns 8 with each of the 9 members it reaches
 answered; `fault` returns 4 for a run of 4 levels and raises `GW^6`'s `ImplementError` for a run that reaches it;
-`p_rounds.jl` ends. It reads no source line by number.
+`inl_fault2` (the review's, F2) returns 2 at the root and raises `GW^3`'s `ImplementError` where the run reaches the
+call left, dispatch checking it first; `p_rounds.jl` ends. It reads no source line by number.
 
 | Build | Verdict | Log |
 |---|---|---|
 | julia `m305` 46468e4086, the fix | `PASS`, each case in 0.9 to 1.6 s | `logs/check-gate-fix.log`: `PASS n122`; `logs/gate-gate-fix-n122_member_queue_ends.log` |
+| julia `m305` fe608c8e02, the fix after the review, with `inl_fault2` | `PASS` (`p_member` 12.3 s: the library's image made again first) | `logs/check-gate-fix2.log`: `PASS n122`; `logs/gate-gate-fix2-n122_member_queue_ends.log` |
 | `next` 6e824067fa (`wt/c192-julia`'s build) | `FAIL`: `p_member` not ended in 120 s, `direct` and `mutual` a stack overflow after 48 s and 42 s, `used` and `fault` not ended in 120 s, `p_rounds` not in 300 s | `logs/gate-gate-6e82-n122_member_queue_ends.log`: `ERROR: LoadError: n122_member_queue_ends:` |
 | `next` b56b254372 (W-194 merged; `julia-next`'s build) | `FAIL`, the same cases | `logs/gate-gate-next-n122_member_queue_ends.log` |
 
@@ -222,14 +229,19 @@ and the library's tests the bound leaves no use (`uses left past the bound 0`), 
 checked before, and the library's 19 failures are its tests of refused members. (The forks' session check prints no
 report line: its sessions write elsewhere.)
 
-**The binaries' sizes** differ from julia `w194`'s builds of the same programs (`../w194/logs/m-builds-fix.log`) by
+**The binaries' sizes do not come from the bound** (the review of stage m305, F4): the member hook is not installed in
+a trimmed build's process. The library loads from its image there, and Julia runs an image's `__init__` (which installs
+the hook) only when the binary starts (`../m305-review/logs/build-fix-hook-hookcheck.build.log`: `TraitWorld's __init__
+ran: false`; this stage's `logs/build-f10-next-faultmember.build.log` alike). So `jl_member_note_use` returns at its
+first test there, on the fix as on `next`, and no build traced a member decision. The difference comes from elsewhere:
+the system image or the compiler's own code, as W-194's three flows did. (Open issue 312: with no hook, a build checks
+no member of its program at all.) The record of the sizes: they differ from julia `w194`'s builds of the same programs (`../w194/logs/m-builds-fix.log`) by
 +1,088 (table), +14,328 (report), +14,784 (plot) and −10,072 bytes (ODE), more than W-194 saw between `next` and its fix
 (within 2.3 KB). The ODE program built on `julia-next` (b56b254372) beside the fix (`logs/sym-ode-next.log`): the code is
 nearly the same (text 861,761 against 861,741 bytes; 1,824 functions each, whose sizes agree but for two, 7 and 13 bytes
 smaller); the difference is the serialized image data, `jl_system_image_data` 4,045,784 against 4,033,656 bytes (−12,128;
-`nm -S`, `logs/sizes-ode.log`, by `sym.sh`, `sym2.sh`). Whether the builds' own sessions left a use is not shown:
-their processes print no trace line to the build's logs. Not attributed further: the outputs are equal, and the
-instances and the verifier's output are the same.
+`nm -S`, `logs/sizes-ode.log`, by `sym.sh`, `sym2.sh`). The outputs are equal, and the instances and the verifier's output
+are the same.
 
 ## 8. Choices (mine)
 
@@ -265,3 +277,30 @@ instances and the verifier's output are the same.
 | 2026-12-19 | before: the library's files, the ODE port's suite, `p_rounds.jl` traced | julia `m305` 7606fcdcf4 | §5, §7 |
 | 2026-12-19 | the build of the fix | julia `m305` 46468e4086 | `BUILD EXIT 0` (`wt/m305-build-2.stdout`) |
 | 2026-12-19 | the probes, `p_rounds.jl`, gate n122, the corpus, the gates, the library, the suites, the four builds (twice, once with the build's report) | the fix | §4 to §7 |
+
+## 9. After the review
+
+[The Opus review](../../../writeup/reviews/2026-12-19-m305.md): merge after changes. What was done with each finding:
+- **F5, GC roots:** fe608c8e02 stores the member compared with and the noter's type and set into `jl_member_note_use`'s
+  GC frame before `JL_UNLOCK`, and reads them there; the noter's values are promised rooted where they are read, with
+  the reason (this task's own entry of `jl_member_check_tasks`, which only the task removes). The static check of GC
+  roots (`sagc.sh`, `../w163/sagc.sh` with `julia-next`'s analyzer) over `gf.c` and `gc-stock.c`: **0 findings**
+  (`logs/sagc-f5.log`: `checked: 2 files; findings: 0`); the globals rooted by both collectors (`logs/roots-f5.log`).
+  Rebuilt (`BUILD EXIT 0`, `wt/m305-julia/tw-build.log`); the probe table 11 of 11 and gate n122 pass on it (§4, §6).
+- **F2:** condition G as the logs show it (§4: noted again at a root; at dispatch, `inl_fault2`); `inl_fault2` and
+  `inl_ok2` among the cases; `inl_fault2` in gate n122.
+- **F1:** [open issue 310](../../../writeup/open-issues.md#5-implementation-and-measurements) (code run inside a check, the
+  review's `foldgrow`); compiler §10.4's sentence on where the queue ends qualified; 305's resolution names 310.
+- **F3:** open issue 307 rewritten with the review's `o307a`, `o307b` (AW refused where BW fails first; alike on `next`).
+- **F4:** the sizes' statement (§7): the hook is not installed in a build's process.
+- **F7:** open issue 311 (the call left stays in cached code; `fully_typed` true in both orders); §10.4 says the code is
+  kept.
+- **F10:** open issue 312, with one probe (E-633: `prog/faultmember.jl`, `build.sh`, on `next` b56b254372): **a closed
+  build checks no member of its program where the library loads from its image.** The build exits 0 with 0 verifier
+  errors, and the binary runs the faulty member's operation with no check, printing `3.0` where `gsz` is declared `::Int`;
+  the session raises the member's `ImplementError` (`logs/build-f10-next.log`: `binary exit 0 "3.0"`;
+  `logs/build-f10-next-faultmember.build.log`: `TraitWorld's __init__ ran: false`).
+- **F11:** open issue 313 (a generated function's expansion that uses a member).
+- **F8, F14:** compiler §10.4's "a member a run reaches is checked before its operation runs" and the decision row
+  qualified where inference runs code, and by C-190.
+- **F9:** the termination argument and its premise in the build note (compiler §10.4).
