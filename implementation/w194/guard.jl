@@ -7,14 +7,20 @@ function group_rss_mb(pgid::Integer)
     for d in readdir("/proc")
         all(isdigit, d) || continue
         st = try read("/proc/$d/stat", String) catch; continue end
-        # fields after the command's closing parenthesis: state ppid pgrp ...
-        rest = split(st[findlast(')', st)+2:end])
-        length(rest) >= 3 && parse(Int, rest[3]) == pgid || continue
-        for l in eachline("/proc/$d/status"; keep = false)
-            if startswith(l, "VmRSS:")
-                total += parse(Int, split(l)[2])
-                break
+        # fields after the command's closing parenthesis: state ppid pgrp ... (a process that ends between the listing
+        # and the read leaves an empty or partial file: skipped, as one gone before the listing)
+        i = findlast(')', st)
+        i === nothing && continue
+        rest = split(st[i+2:end])
+        length(rest) >= 3 && tryparse(Int, rest[3]) == pgid || continue
+        try
+            for l in eachline("/proc/$d/status"; keep = false)
+                if startswith(l, "VmRSS:")
+                    total += parse(Int, split(l)[2])
+                    break
+                end
             end
+        catch
         end
     end
     return total ÷ 1024

@@ -269,6 +269,14 @@ gates in its header comment.
 - `n99_closed_build_names_members.jl` — compiler §7.6 (W-192 FT-S2; the Fable review of 2026-12-11, §4): a plain trimmed build names each member by use whose result it cannot show within an operation's declared result: a stream whose `write` is `Any` is asserted and named ("Trim verify asserted …"), one whose `write` returns a `UInt` is named as disjoint and not asserted (`../fts2/prog/`)
   reach the first use of the same 40 members together; each gets every answer, none reads another's check as a
   recursion. Fails on TraitWorld 2b4243b (3 of 4 tasks raise "reaches … again")
+- `n125_base_members_checked.jl` — traits §10.4, §5.10, §4.5 (W-198, open issue 314; TraitWorld): a method at `Base.Equatable`
+  called with Base's `Rational` and `Complex` returns plain Julia's result; `../w198/basemembers.jl` over every declared
+  membership of Core's, Base's and BaseTraits' sets (read from the runtime) has 0 hook and 0 check failures and reaches every
+  entry; a member whose `==` may be `missing` is refused through a trait `<: Base.Equatable`. Fails on `next` fe608c8e02 and on
+  TraitWorld `w197` c5445ac (`../w198/logs/gates-next2.log`, `gates-w197b.log`)
+- `n126_build_base_members.jl` — traits §10.4; compiler §7.6, §10.4 (W-198; TraitWorld): `../w197/prog/hookstate.jl` as a
+  trimmed build, the library from its image: `Rational` members of `Equatable` noted for a check, 0 failed checks. Fails on
+  `next` fe608c8e02 (no member checked) and on TraitWorld `w197` c5445ac (11 failed) (`../w198/logs/gates-{next,w197}.log`)
 - `n97_rule10_check_signature.jl` — traits §6.8 (rule 10; the review of FT-6c's choices, item 2): a method judged at the
   check signature of its meeting with the declaration: `mapt` bound by `::Type{S}` defines in enforce mode; `conv` returning
   `1` under `::T`, `wrapv` returning `Any[1]` under `::Vector{T}` and a narrowed branch are disjoint; a fault at the kept

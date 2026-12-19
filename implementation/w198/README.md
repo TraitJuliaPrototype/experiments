@@ -32,7 +32,8 @@ From the workspace root, `source env.sh`, on a compute node (`tools-local/onnode
   (TraitDifferentialEquations 21797a5, its `Project.toml` and its libraries' naming `wt/w198-tw`; not committed).
 - The builds named: `next` fe608c8e02 (`julia-next`) with TraitWorld `unified` 929d206 (the workspace's checkout);
   julia `w197` d5d6167518 (`wt/w197-julia`) with TraitWorld `w197` c5445ac (`wt/w197-tw`, read only) and TraitWorld
-  `w198` a40b780 (the fix), 082ad33 (the head: the declared functions kept per world).
+  `w198` a40b780 (the fix), 082ad33 (the declared functions kept per world), 47e4f2b (the head: a testset in
+  `test/basetraits.jl`, no change to `src/`).
 
 ## 1. Why the check found no contract
 
@@ -181,11 +182,43 @@ committed.
 
 ## 7. The demonstrators (E-641)
 
-(filled after the run)
+`mbuilds.sh` (`../w166/build_c.sh`, the library from its image, `env_demo/`), each build's process with
+`JULIA_MEMBER_CHECKS_REPORT=1`; julia `w197` d5d6167518 with TraitWorld `w198` 082ad33 (`logs/m-builds-fix.log`; grep
+`errors`, `member checks:`), against E-636 (TraitWorld `w197` c5445ac, `../w197/logs/m-builds-fix2.log`):
+
+| Program | Verifier errors | Output, PNG | Member checks (queue; passed, failed) | E-636's (`w197`) | Bytes (E-636's) | Object (s) |
+|---|---|---|---|---|---|---|
+| table | 0 | equal | 52; 52, **0** | 52; 41, 11 | 4,927,208 (4,918,776) | 78 |
+| report | 0 | equal, equal | 52; 52, **0** | 52; 41, 11 | 7,554,312 (7,556,600) | 82 |
+| plot | 0 | equal, equal | 52; 52, **0** | 52; 41, 11 | 7,165,936 (7,158,888) | 82 |
+| ode | 0 | equal | 54; 54, **0** | 54; 43, 11 | 6,842,536 (6,848,864) | 81 |
+
+- **0 failed member checks in each build;** the same members checked as in E-636 (the 11 `Rational{S}` at `Equatable`
+  now pass).
+- Each binary's output equals its session's and E-636's binary's (`logs/build/m-fix-*.bin.out` against
+  `../w197/logs/build/m-fix2-*.bin.out`: `cmp` equal, four of four); the PNGs equal their sessions'.
+- The binaries differ from E-636's by 0.03 to 0.1 % (table +8,432, plot +7,048, report −2,288, ode −6,328 bytes): a
+  member that passes has its uses compiled where a failed one left them to dispatch. Not located further.
 
 ## 8. The checks (E-642)
 
-(filled after the run)
+The oracles (`../../tools/oracles/oracles.sh` of experiments `w195a` a4cbad1e, `LIB=wt/w198-tw` 082ad33,
+`TDE=wt/w198-tde`; `oracles/summary.md`), and the stage's gates from this tree (`gates.sh`):
+
+| Check | Heads | Result | Log |
+|---|---|---|---|
+| the must-refuse corpus | julia d5d6167518, TraitWorld 082ad33 | 98 of 103; the 5 expected failures (C-184, T-193, T-195, T-200 ×2) | `oracles/summary.md`: `rows: 98 of 103 pass` |
+| the gates in force and the stage gates (n108 to n122 among them) | the same | 166 of 167; `n75_load_compiles` as open issue 289 | `oracles/summary.md`: `KNOWN(289)` |
+| n123, n124, n125, n126 from this tree | julia d5d6167518, TraitWorld 47e4f2b | pass. n123's faulty member is now the build's one failed check (`passed 52, failed 1`; E-635's run on TraitWorld 175795a, `../w197/logs/build-fix3.log`: `passed 41, failed 12`) | `logs/gates-fix3.log` (n124 to n126), `logs/gates-fix4.log` (n123) |
+| the library's 26 files | TraitWorld 082ad33 | 25; `declsigs.jl` as open issue 309 (its summary as on c5445ac: `rule 10 at the check signature`, 6 pass, 1 fail) | `oracles/summary.md`: `KNOWN(309)`; `oracles/lib/declsigs.jl.log` |
+| the library's `basetraits.jl` with the stage's testset | TraitWorld 47e4f2b; the same file with TraitWorld c5445ac | 95 of 95; with c5445ac 90 pass, 3 fail, 2 errors (the new testset) | `logs/libtest-fix.log`, `logs/libtest-w197.log` |
+| the ODE port's suite; the forks' session check; NetworkDynamics' subset | TraitWorld 082ad33 | passes; passes; the two known failures (E-373) | `oracles/suites.counts` |
+| Julia's static check of GC roots | — | not run: no C changed (julia unchanged) | — |
+
+- `logs/gates-fix3.log`'s n123 failed in the harness, not the gate: `../w194/guard.jl` read `/proc/<pid>/stat` of a
+  process that ended between the listing and the read, an empty string, and `findlast(')', st)` was `nothing`
+  (`MethodError: no method matching +(::Nothing, ::Int64)` in `group_rss_mb`). The guard now skips such a process (and
+  a `status` file gone the same way); the rerun passes (`logs/gates-fix4.log`). The guard serves gates n119 to n126.
 
 ## The runs
 
@@ -194,6 +227,7 @@ committed.
 | E-640 the session probes and the tool | `next` fe608c8e02 + TraitWorld 929d206; `w197` d5d6167518 + `w197` c5445ac; `w197` d5d6167518 + `w198` 082ad33 | `logs/basemembers-{next,w197,fix}.log` |
 | E-640 earlier runs of the tool | the same, before the dedup by instance (`ConvertsTo` 15 pairs) and before QR's sample | `logs/enum0.log` (the sets and entries), `logs/basemembers-fix2.log` (082ad33, 636 pairs) |
 | E-640 the cost of one check | `w198` a40b780; 082ad33 | `logs/costprobe-fix.log`, `logs/costprobe-fix2.log` |
-| the gates | as above | `logs/gates-{next,w197,fix}.log` (n125, n126), `logs/gates-{next2,w197b,fix2}.log` (n125) |
+| the gates | as above | `logs/gates-{next,w197,fix}.log` (n125, n126), `logs/gates-{next2,w197b,fix2}.log` (n125), `logs/gates-fix3.log`, `logs/gates-fix4.log` (n123 to n126 on the head) |
+| E-642 the library's new testset | `w198` 47e4f2b; `w197` c5445ac | `logs/libtest-{fix,w197}.log` |
 | E-641 the demonstrators | `w197` d5d6167518 + `w198` 082ad33 | `logs/m-builds-fix.log`, `logs/build/` |
 | E-642 the oracles | `w197` d5d6167518 + `w198` 082ad33, experiments `w195a` a4cbad1e's oracles | `oracles/` |

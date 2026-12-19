@@ -1,0 +1,79 @@
+# gates fix3 2026-12-19T20:15:10+01:00 csp14c02 | julia wt/w197-julia built d5d6167518* library wt/w198-tw 47e4f2b
+FAIL n123_build_checks_members (exit 1, 34 s)
+    Precompiling packages...
+      10.6 s  ✓ TraitWorld
+      1 dependency successfully precompiled in 11 seconds. 3 already precompiled.
+    ERROR: LoadError: MethodError: no method matching +(::Nothing, ::Int64)
+    The function `+` exists, but no method is defined for this combination of argument types.
+    
+    Closest candidates are:
+      +(::Any, ::Any, !Matched::Any, !Matched::Any...)
+       @ Base operators.jl:653
+      +(!Matched::Complex{Bool}, ::Real)
+       @ Base complex.jl:316
+      +(!Matched::Missing, ::Number)
+       @ Base missing.jl:120
+      ...
+    
+    Stacktrace:
+     [1] group_rss_mb(pgid::Int64)
+       @ Main /p/projects/coen/julia-trait-bound/wt/w198-exp/implementation/w194/guard.jl:11
+     [2] guarded(cmd::Cmd; rss_mb::Int64, seconds::Int64, log::Nothing)
+       @ Main /p/projects/coen/julia-trait-bound/wt/w198-exp/implementation/w194/guard.jl:51
+     [3] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/w198-exp/implementation/gates/n123_build_checks_members.jl:34
+     [4] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [5] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [6] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w198-exp/implementation/gates/n123_build_checks_members.jl:34
+PASS n124_build_has_library_hooks (29 s)
+    the library's __init__ (/p/projects/coen/julia-trait-bound/wt/w198-tw/src/TraitWorld.jl) installs: member method_definition method_expansion module_end image_methods fully_typed method_deletion check_ended check_endings
+    Precompiling packages...
+      10.9 s  ✓ TraitWorld
+      1 dependency successfully precompiled in 11 seconds. 3 already precompiled.
+    session  ok, 0.9 s: loaded from TraitWorld/dBtoR_NZFXb.ji; __init__ ran true; member=installed fully_typed=installed method_definition=installed method_expansion=installed module_end=installed image_methods=installed method_deletion=installed check_ended=installed check_endings=true deep_endings
+    image    ok, 3.6 s: loaded from TraitWorld/dBtoR_NZFXb.ji; __init__ ran true; member=installed fully_typed=installed method_definition=installed method_expansion=installed module_end=installed image_methods=installed method_deletion=installed check_ended=installed check_endings=true deep_endings
+    source   ok, 9.8 s: loaded from source; __init__ ran true; member=installed fully_typed=installed method_definition=installed method_expansion=installed module_end=installed image_methods=installed method_deletion=installed check_ended=installed check_endings=true deep_endings=true
+    sysimage ok, 0.4 s: loaded from TraitWorld/dBtoR_NZFXb.ji; __init__ ran true; member=installed fully_typed=installed method_definition=installed method_expansion=installed module_end=installed image_methods=installed method_deletion=installed check_ended=installed check_endings=true deep_endings
+    n124_build_has_library_hooks: OK
+PASS n125_base_members_checked (18 s)
+    f(1//2): true; plain true
+    f(1//3): true; plain true
+    f(true//true): true; plain true
+    f(1 + 2im): true; plain true
+    f(1//2 + 1//3*im): true; plain true
+    f(1.5 + 2.0im): true; plain true
+    f(1): true; plain true
+    f(1.5): true; plain true
+    basemembers at Additive: 52 pairs (0 direct); hook 0 failed; check 0 failed
+    basemembers at Arithmetic: 52 pairs (37 direct); hook 0 failed; check 0 failed
+    basemembers at Base.BoolLike: 2 pairs (2 direct); hook 0 failed; check 0 failed
+    basemembers at Bounded: 10 pairs (10 direct); hook 0 failed; check 0 failed
+    basemembers at Comparable: 26 pairs (11 direct); hook 0 failed; check 0 failed
+    basemembers at ConvertsTo: 165 pairs (165 direct); hook 0 failed; check 0 failed
+    basemembers at Base.Equatable: 76 pairs (61 direct); hook 0 failed; check 0 failed
+    basemembers at FloatLike: 4 pairs (4 direct); hook 0 failed; check 0 failed
+    basemembers at HasTLength: 54 pairs (25 direct); hook 0 failed; check 0 failed
+    basemembers at IntegerLike: 11 pairs (11 direct); hook 0 failed; check 0 failed
+    basemembers at BoundedText: 31 pairs (31 direct); hook 0 failed; check 0 failed
+    basemembers at Indexable: 20 pairs (12 direct); hook 0 failed; check 0 failed
+    basemembers at Iterable: 50 pairs (3 direct); hook 0 failed; check 0 failed
+    basemembers at Keyed: 3 pairs (3 direct); hook 0 failed; check 0 failed
+    basemembers at LinearOp: 6 pairs (6 direct); hook 0 failed; check 0 failed
+    basemembers at MutableIndexable: 8 pairs (8 direct); hook 0 failed; check 0 failed
+    basemembers at Reiterable: 47 pairs (27 direct); hook 0 failed; check 0 failed
+    basemembers at Resizable: 6 pairs (6 direct); hook 0 failed; check 0 failed
+    basemembers at Solvable: 14 pairs (14 direct); hook 0 failed; check 0 failed
+    basemembers: 637 pairs (436 direct) over 19 sets; hook 0 failed; check 0 failed
+    pairs 637; at Equatable by a family 40; hook failed 0; check failed 0; entries no pair reaches 0
+    @implement Key Fuzzy: ImplementError: Main.N125.Fuzzy cannot be a member of Main.N125.Key   - `==` at Tuple{Main.N125.Fuzzy, Main.N125.Fuzzy} infers Union{Missing, Bool}, outside Bool, the declared result of `==(::A, ::B):
+    keyself(KFam(1)): ImplementError: Main.N125.KFam{Int64} cannot be a member of Main.N125.Key   - `==` at Tuple{Main.N125.KFam{Int64}, Main.N125.KFam{Int64}} infers Union{Missing, Bool}, outside Bool, the declared result
+    n125_base_members_checked: OK
+PASS n126_build_base_members (81 s)
+    hookstate: build ok, 79.2 s, peak 1586 MB; the library from its image: true; Rational members noted at Equatable: 11
+        hookstate: loaded from: TraitWorld/dBtoR_NZFXb.ji
+        member checks: by the queue 52, at dispatch 1; passed 53, failed 0; uses left past the bound 0
+    n126_build_base_members: OK
