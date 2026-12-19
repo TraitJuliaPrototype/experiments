@@ -5,7 +5,9 @@
 # code starts with fully typed mode's check (`fully_typed_fault`: a method in the mode, compiled by facts, a bit cleared).
 #     julia -t1 --startup-file=no --project=<TraitWorld> faults.jl <out.tsv>
 # With `verify <keys.tsv>` it re-derives, after the same runs, the optimized code of each listed instance at its policy
-# and lists every call left in it on a path that returns (a call a session dispatches when it runs) and whether it raises
+# (`typeinf_ircode`: its own method, the optimizer's passes, each statement with its call's info) and lists every call
+# left in it on a path that returns (a call a session dispatches when it runs: a generic call, `_apply_iterate`,
+# `invokelatest`, an `invoke` not resolved; as compiler §2.7 reads the optimized code) and whether it raises
 # `MethodError` in a split's rest: the instances whose fault the rule removed must leave no such call (I1's direction).
 #     julia -t1 --startup-file=no --project=<TraitWorld> faults.jl <out.txt> verify <keys.tsv>
 using TraitWorld, Test
@@ -92,42 +94,48 @@ if length(ARGS) >= 3 && ARGS[2] == "verify"
             e = CC.decode_effects(ci.ipo_purity_bits)
             println(io, "== ", key(mi), " facts ", facts, " mode ", ft, " nortsite ", CC.is_nortsite(e), " nodyncall ", CC.is_nodyncall(e))
             interp = CC.NativeInterpreter(world; facts)
-            res = try Base.code_typed_by_type(mi.specTypes; optimize = true, interp) catch err; err end
-            if !(res isa Vector) || length(res) != 1
-                println(io, "   (not re-derived: ", res isa Vector ? length(res) : first(sprint(showerror, res), 200), ")")
+            # the instance's own method at its own signature (a signature that is no dispatch tuple can match others), the
+            # optimizer's passes run as for the code (`run_passes_ipo_safe`), so each statement keeps its call's info
+            ir, _ = try CC.typeinf_ircode(interp, mi, nothing) catch err; (err, nothing) end
+            if !(ir isa CC.IRCode)
+                println(io, "   (not re-derived: ", ir isa Exception ? first(sprint(showerror, ir), 200) : typeof(ir), ")")
                 continue
             end
-            src, rt = res[1]
-            src isa Core.CodeInfo || (println(io, "   (no code: constant)"); continue)
-            # the blocks from which a path returns a value (as `note_dynamic_calls!` reads them, here on the CodeInfo)
-            cfg = CC.compute_basic_blocks(src.code)
-            nb = length(cfg.blocks)
+            # the blocks from which a path returns a value
+            blocks = ir.cfg.blocks
+            nb = length(blocks)
             normal = falses(nb)
             work = Int[]
             for b in 1:nb
-                t = src.code[last(cfg.blocks[b].stmts)]
+                t = ir[Core.SSAValue(last(blocks[b].stmts))][:stmt]
                 (t isa Core.ReturnNode && isdefined(t, :val)) && (normal[b] = true; push!(work, b))
             end
             while !isempty(work)
                 b = pop!(work)
-                for p in cfg.blocks[b].preds
+                for p in blocks[b].preds
                     (p >= 1 && !normal[p]) && (normal[p] = true; push!(work, p))
                 end
             end
             left = String[]
             raises = 0
-            for b in 1:nb, i in cfg.blocks[b].stmts
-                st = src.code[i]
+            invokes = 0
+            for b in 1:nb, i in blocks[b].stmts
+                inst = ir[Core.SSAValue(i)]
+                st = inst[:stmt]
                 Meta.isexpr(st, :call) || continue
-                f = val(st.args[1])
+                f = CC.singleton_type(CC.argextype(st.args[1], ir))
                 f === Core.throw_methoderror && (raises += 1; continue)
-                (f isa Core.Builtin || f isa Core.IntrinsicFunction) &&
-                    !(f === Core._apply_iterate || f === Core._call_latest || f === Core.invoke_in_world || f === Core.invoke) && continue
                 normal[b] || continue
-                src.ssavaluetypes[i] === Union{} && continue
+                inst[:type] === Union{} && continue
+                info = inst[:info]
+                (info isa CC.DeclaredResultInfo || info isa CC.SplitCallInfo) && continue
+                if f isa Core.Builtin || f isa Core.IntrinsicFunction
+                    (f === Core._apply_iterate || f === Core._call_latest || f === Core.invoke_in_world || f === Core.invoke) || continue
+                    f === Core.invoke && info isa CC.InvokeCallInfo && (invokes += 1; continue)
+                end
                 push!(left, string(i, ": ", st))
             end
-            println(io, "   raises MethodError in a rest: ", raises, "; calls left on a path that returns: ", length(left))
+            println(io, "   raises MethodError in a rest: ", raises, "; invoke at a signature: ", invokes, "; calls left on a path that returns: ", length(left))
             for l in left; println(io, "     ", first(l, 300)); end
         end
     end
