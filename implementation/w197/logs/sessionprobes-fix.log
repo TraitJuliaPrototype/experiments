@@ -1,0 +1,15 @@
+# sessionprobes fix 2026-12-19T19:20:40+01:00 csp14c01 | julia wt/w197-julia built 7c4bbfeae1* library wt/w197-tw 175795a
+probe: f(1) with the library loaded: true
+probe: f(1//2) with the library loaded: raised ImplementError: Rational{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1//2) with the library loaded: raised ImplementError: Rational{BigInt} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1 + 2im) with the library loaded: raised ImplementError: Complex{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1.5) with the library loaded: true
+probe: before __init__ again: callbacks 5, hints 3
+probe: after __init__ again: callbacks 5, hints 3
+exit 0 (LOAD_LIBRARY=1)
+probe: f(1) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(1 + 2im) with the library not loaded: true
+probe: f(1.5) with the library not loaded: true
+exit 0 (LOAD_LIBRARY=0)
