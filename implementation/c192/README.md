@@ -152,7 +152,7 @@ hold an incoming value's type. That is the invariant C-192 and C-193 break, in a
 | the forks' session check | passes: digests equal at 26 steps, 20 of 20 marks | `logs/forks-s1.log` |
 | NetworkDynamics' subset | as on fc1's tree: its two known failures (`diffusion_test` 108 pass, 1 fail, 1 error, 24 broken; `inhomogeneous_test` 39, 0, 1, 12), the four other files pass | `logs/nd-s1.log` |
 | Base's `Compiler/inline` against vanilla | 358 pass, 4 broken on the fix, on `next` and on vanilla | `logs/base-tests.out` |
-| Base's `Compiler/inference` against vanilla | not a check of the fix: it runs out of memory on `next` 9f91f7c2b1 as on the fix (21.8 GB: killed at 459 s and 472 s; 64 GB: `next` killed at 1,295 s, the fix PENDING), where vanilla passes in 67 s (1,846 pass, 10 broken). [Open issue 302](../../../writeup/open-issues.md#5-implementation-and-measurements) | `logs/base-tests.out`, `logs/base-tests-m64.out` |
+| Base's `Compiler/inference` against vanilla | not a check of the fix: it runs out of memory on `next` 9f91f7c2b1 as on the fix (21.8 GB: killed at 459 s and 472 s; 64 GB: killed at 1,295 s and 1,243 s), where vanilla passes in 67 s (1,846 pass, 10 broken). [Open issue 302](../../../writeup/open-issues.md#5-implementation-and-measurements) | `logs/base-tests.out`, `logs/base-tests-m64.out` |
 | `ODECore`'s two record-only lines | the same on the fix as on `next`: reader 4 [1,047, 5,439, 1,047, 0, 4,392], both lines record-only (§7) | `logs/odecore.out` |
 
 The ODE program with callbacks (gate n74's `ode_cb`) was not built as a binary: the build script of the four takes the
