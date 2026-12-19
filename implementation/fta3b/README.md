@@ -260,7 +260,7 @@ build and not built into it), TraitWorld `fta3b` 386e514, TraitDifferentialEquat
 | the 9 stage gates; the stage's n108, n109, n110 | all pass; **n110 passes on the switch** (T-202) | the same |
 | the four trimmed builds (table, report, plot, ode) | 0 errors each; every binary's output equal to the session's, PNGs equal | `logs/m-builds-2.log` |
 | E-601's reports | as `B2` (§10), the membership's method no longer named a pirate | `logs/reports-2.log` |
-| the ODE port's suite, the forks' session check, NetworkDynamics' subset | (running) | `logs/suites-2.log` |
+| the ODE port's suite, the forks' session check, NetworkDynamics' subset | the port's suite passes; the forks' check passes (digests equal, 26 steps; the REPL's marks 20 of 20); NetworkDynamics' subset as on step (a), its two known failures (`diffusion_test.jl:111`, and the mass matrix `ArgumentError` of `diffusion_test.jl` and `inhomogeneous_test.jl`) | `logs/suites-2.log`, `logs/tde-2.log`, `logs/forks-2.log`, `logs/nd-2.log` |
 
 ## 12. After the merge candidate: the library's cycle test
 
