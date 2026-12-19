@@ -1,0 +1,49 @@
+case mutual: start
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+ERROR: LoadError: StackOverflowError:
+Stacktrace:
+       [1] make_typealias(x::Type)
+         @ Base ./show.jl:646
+       [2] show_typealias(io::IOBuffer, x::Type)
+         @ Base ./show.jl:837
+       [3] _show_type(io::IOBuffer, x::Type)
+         @ Base ./show.jl:1002
+ ┌     [4] show(io::IOBuffer, x::Type)
+ │       @ Base ./show.jl:997
+ ├     [5] show_typeparams(io::IOBuffer, env::Core.SimpleVector, orig::Core.SimpleVector, wheres::Vector{TypeVar})
+ │       @ Base ./show.jl:754
+ ├     [6] show_datatype(io::IOBuffer, x::DataType, wheres::Vector{TypeVar})
+ │       @ Base ./show.jl:1262
+ ├     [7] show_datatype
+ │       @ ./show.jl:1158 [inlined]
+ ├     [8] _show_type(io::IOBuffer, x::Type)
+ │       @ Base ./show.jl:1005
+ ╰──────── repeated 10662 times
+   [53314] show
+         @ ./show.jl:997 [inlined]
+   [53315] print(io::IOBuffer, x::Type)
+         @ Base ./strings/io.jl:35
+   [53316] print_to_string(::String, ::Vararg{Any})
+         @ Base ./strings/io.jl:145
+   [53317] string(::String, ::Type, ::Vararg{Any})
+         @ Base ./strings/io.jl:186
+   [53318] _judge_ended!(kind::Any, cause::Any, old::Core.CodeInstance, sig::Any, world::UInt64, membership::Nothing)
+         @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/checkinstance.jl:193
+   [53319] _judge_check_endings!(membership::Nothing)
+         @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/checkinstance.jl:163
+   [53320] _judge_check_endings!
+         @ /p/projects/coen/julia-trait-bound/TraitWorld/src/checkinstance.jl:152 [inlined]
+   [53321] _check_ended()
+         @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/checkinstance.jl:149
+   [53322] top-level scope
+         @ /p/projects/coen/julia-trait-bound/wt/m305-exp/implementation/m305/run_case.jl:18
+   [53323] include(mod::Module, _path::String)
+         @ Base ./Base.jl:322
+   [53324] exec_options(opts::Base.JLOptions)
+         @ Base ./client.jl:344
+   [53325] _start()
+         @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/m305-exp/implementation/m305/run_case.jl:18
+value: 2
+time: 29.95 s

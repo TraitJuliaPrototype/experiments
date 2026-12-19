@@ -22,7 +22,7 @@ fails = String[]
 lines_of(out) = split(out, '\n')
 has(out, s) = any(l -> startswith(l, s), lines_of(out))
 answered(out, T) = any(l -> startswith(l, "answer: $T "), lines_of(out))
-function run(args::Vector{String}, what; seconds = 120)
+function runcase(args::Vector{String}, what; seconds = 120)
     status, peak, dt, out = guarded(`$J --startup-file=no -t 2 --project=$PROJ $args`; rss_mb = 3000, seconds)
     println(rpad(what, 12), status, ", ", round(dt, digits = 1), " s, peak ", peak, " MB")
     status === :ok || push!(fails, "$what: $status after $(round(dt, digits = 1)) s, peak $peak MB")
@@ -31,11 +31,11 @@ end
 nest(n) = n == 0 ? "Int64" : "GW{" * nest(n - 1) * "}"     # as `print` shows a type of Main
 
 # open issue 305's case
-st, out = run([joinpath(IMPL, "w194", "pattern", "p_member.jl")], "p_member")
+st, out = runcase([joinpath(IMPL, "w194", "pattern", "p_member.jl")], "p_member")
 st === :ok && (has(out, "use(GW(1)) = 2 ") || push!(fails, "p_member: no `use(GW(1)) = 2`"))
 
 # the probes, by the case runner
-case(c) = run([joinpath(IMPL, "m305", "run_case.jl"), c], c)
+case(c) = runcase([joinpath(IMPL, "m305", "run_case.jl"), c], c)
 for (c, within, past) in (("direct", [nest(1), nest(2)], [nest(3)]),
                           ("mutual", ["GW{Int64}", "HW{GW{Int64}}", "GW{HW{GW{Int64}}}"], ["HW{GW{HW{GW{Int64}}}}"]))
     st, out = case(c)
@@ -57,7 +57,7 @@ if st === :ok
 end
 
 # the closed build's rounds
-st, out = run([joinpath(IMPL, "w194", "pattern", "p_rounds.jl")], "p_rounds"; seconds = 300)
+st, out = runcase([joinpath(IMPL, "w194", "pattern", "p_rounds.jl")], "p_rounds"; seconds = 300)
 st === :ok && (has(out, "p_rounds: done") || push!(fails, "p_rounds: no `p_rounds: done`"))
 
 isempty(fails) || error("n122_member_queue_ends: " * join(fails, "; "))

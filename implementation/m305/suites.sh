@@ -16,7 +16,7 @@ T=${JT:-wt/m305-julia}; J=$R/$T/julia; DEP=$R/wt/m305-depot-suites; mkdir -p $DE
 S=$H/logs/suites-$label.log
 note() { echo "$*" | tee -a "$S"; }
 rev() { git -C "$R/$1" log -1 --format=%h; }
-note "# suites $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | $T $(rev $T) TraitWorld $(rev TraitWorld) TDE $(rev wt/m305-tde) forks $(rev forks) ndport $(rev ndport)"
+note "# suites $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | $T (built $($J --startup-file=no -e "print(Base.GIT_VERSION_INFO.commit_short)" 2>/dev/null)) TraitWorld $(rev TraitWorld) TDE $(rev wt/m305-tde) forks $(rev forks) ndport $(rev ndport)"
 for st in ${@:-tde forks nd}; do
   t0=$(date +%s)
   case $st in

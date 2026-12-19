@@ -11,7 +11,7 @@ L=$H/logs/check-$label.log
 JT=${JT:-wt/m305-julia}; J=$R/$JT/julia; LIB=$R/${LIB:-TraitWorld}
 export JULIA_DEPOT_PATH=$R/${DEPOT:-wt/m305-depot}:$R/.julia-depot:
 if [ "${SHADOW:-0}" = 1 ]; then export JULIA_RECORD_SHADOW=$H/logs/shadow-$label.log; : > $JULIA_RECORD_SHADOW; fi
-echo "# check $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT $(git -C $R/$JT log -1 --format=%h)$(git -C $R/$JT diff --quiet || echo +dirty) TraitWorld $(git -C $LIB log -1 --format=%h)$(git -C $LIB diff --quiet || echo +dirty) experiments $(git -C $R/experiments log -1 --format=%h) shadow ${SHADOW:-0}" > $L
+echo "# check $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $JT (built $($J --startup-file=no -e "print(Base.GIT_VERSION_INFO.commit_short)" 2>/dev/null)) TraitWorld $(git -C $LIB log -1 --format=%h)$(git -C $LIB diff --quiet || echo +dirty) experiments $(git -C $R/experiments log -1 --format=%h) shadow ${SHADOW:-0}" > $L
 for a in "$@"; do
   case $a in
     corpus) echo "## corpus" >> $L; nice -n 10 $J --startup-file=no --project=$LIB $R/experiments/implementation/must-refuse/run.jl -v >> $L 2>&1 ;;

@@ -92,6 +92,11 @@ end
 for T in E.unchecked
     haskey(ans, T) && push!(fails, "an answer for $T, which the rule leaves")
 end
+# a member's answer fails only where its own check finds a fault: a use left past the bound is typed as inferred, so
+# the check of the member that noted it holds (a failure there would be the bound's)
+for (T, a) in ans
+    a === :failed && !(haskey(E, :raises) && T == E.raises) && push!(fails, "$T failed its check")
+end
 E.left === true && nleft == 0 && push!(fails, "no use left past the bound")
 E.left === false && nleft > 0 && push!(fails, "$nleft uses left past the bound, none expected")
 for T in queued

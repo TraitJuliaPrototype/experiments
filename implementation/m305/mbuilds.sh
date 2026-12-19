@@ -16,7 +16,7 @@ LOG=$S/logs/m-builds-$L.log; P=$R/experiments/implementation/w156/env_demo; W=$R
 D=$(mktemp -d); awk 'BEGIN { print "id,x,y,name"; for (i = 1; i <= 500; i++) printf "%d,%.3f,%.3f,n%d\n", i, i*0.1, 100-i*0.05, i%7 }' > "$D/t.csv"
 CSV=$R/experiments/interfaces/App/data/sample.csv
 rev() { git -C $R/$1 log -1 --format=%h; }
-echo "# W-158 m-builds $L $(date -Is) load $(cut -d' ' -f1-3 /proc/loadavg) | $T $(rev $T) TraitWorld $(rev TraitWorld) TraitDifferentialEquations $(rev TraitDifferentialEquations)$(git -C $R/TraitDifferentialEquations diff --quiet || echo +dirty) TraitMakie $(rev TraitMakie) TraitTables $(rev TraitTables)" | tee -a "$LOG"
+echo "# W-158 m-builds $L $(date -Is) load $(cut -d' ' -f1-3 /proc/loadavg) | $T (built $($R/$T/julia --startup-file=no -e "print(Base.GIT_VERSION_INFO.commit_short)" 2>/dev/null)) TraitWorld $(rev TraitWorld) TraitDifferentialEquations $(rev TraitDifferentialEquations)$(git -C $R/TraitDifferentialEquations diff --quiet || echo +dirty) TraitMakie $(rev TraitMakie) TraitTables $(rev TraitTables)" | tee -a "$LOG"
 for app in $APPS; do
   sargs=; bargs=
   case $app in
