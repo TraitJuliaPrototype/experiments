@@ -1,0 +1,15 @@
+# sessionprobes next 2026-12-19T19:07:56+01:00 csp14c01 | julia julia-next built fe608c8e02* library TraitWorld 929d206
+probe: f(1) with the library loaded: true
+probe: f(1//2) with the library loaded: raised ImplementError: Rational{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1//2) with the library loaded: raised ImplementError: Rational{BigInt} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1 + 2im) with the library loaded: raised ImplementError: Complex{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+probe: f(1.5) with the library loaded: true
+probe: before __init__ again: callbacks 5, hints 3
+probe: after __init__ again: callbacks 10, hints 6
+exit 0 (LOAD_LIBRARY=1)
+probe: f(1) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(1//2) with the library not loaded: true
+probe: f(1 + 2im) with the library not loaded: true
+probe: f(1.5) with the library not loaded: true
+exit 0 (LOAD_LIBRARY=0)

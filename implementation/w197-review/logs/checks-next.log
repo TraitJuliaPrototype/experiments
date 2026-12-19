@@ -1,0 +1,28 @@
+# checks next 2026-12-19T20:14:01+01:00 csp14c02 load 16.65 13.70 11.03 | julia julia-next built fe608c8e02* library TraitWorld 929d206 | gates from experiments 6fcc9a1e
+FAIL n123_build_checks_members (exit 1, 50 s)
+    faultmember: build ok, 46.8 s, peak 1504 MB; the library from its image: true; the member's failure named: false
+        build process: TraitWorld's __init__ ran: false; loaded from: /p/projects/coen/julia-trait-bound/.julia-depot/compiled/v1.13/TraitWorld/dBtoR_FBdrc.ji; methods of gtwice: 1
+        binary: 3.0 
+    ERROR: LoadError: n123_build_checks_members: the build compiled the faulty member without naming its failure; the binary printed a value outside the declared `Int`: 3.0
+    Stacktrace:
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w197-review-exp/implementation/gates/n123_build_checks_members.jl:63
+FAIL n124_build_has_library_hooks (exit 1, 18 s)
+    the library's __init__ (/p/projects/coen/julia-trait-bound/TraitWorld/src/TraitWorld.jl) installs: member method_definition method_expansion module_end image_methods fully_typed method_deletion check_ended check_endings
+    session  ok, 0.7 s: loaded from TraitWorld/dBtoR_FBdrc.ji; __init__ ran true; unknown (no jl_library_hooks)
+    image    ok, 2.2 s: loaded from TraitWorld/dBtoR_FBdrc.ji; __init__ ran false; unknown (no jl_library_hooks)
+    source   ok, 10.5 s: loaded from source; __init__ ran true; unknown (no jl_library_hooks)
+    sysimage ok, 0.4 s: loaded from TraitWorld/dBtoR_FBdrc.ji; __init__ ran false; unknown (no jl_library_hooks)
+    ERROR: LoadError: n124_build_has_library_hooks: session: `member` is not installed (the gate's reading of the runtime); session: `method_definition` is not installed (the gate's reading of the runtime); session: `method_expansion` is not installed (the gate's reading of the runtime); session: `module_end` is not installed (the gate's reading of the runtime); session: `image_methods` is not ins
+    Stacktrace:
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w197-review-exp/implementation/gates/n124_build_has_library_hooks.jl:96
+## open issue 314 in a session
+    probe: f(1) with the library loaded: true
+    probe: f(1//2) with the library loaded: raised ImplementError: Rational{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+    probe: f(1//2) with the library loaded: raised ImplementError: Rational{BigInt} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+    probe: f(1 + 2im) with the library loaded: raised ImplementError: Complex{Int64} cannot be a member of Base.Equatable   - Base.Equatable has no contract: it is not a trait
+    probe: f(1.5) with the library loaded: true
+    probe: before __init__ again: callbacks 5, hints 3
+    probe: after __init__ again: callbacks 10, hints 6
+## the member checks of a session of hookstate.jl (JULIA_MEMBER_CHECKS_REPORT=2)
+    member checks: by the queue 0, at dispatch 1; passed 1, failed 0; uses left past the bound 0
+# end 2026-12-19T20:15:10+01:00

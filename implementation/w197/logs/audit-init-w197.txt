@@ -1,0 +1,43 @@
+# audit_init 2026-12-19T19:08:07+01:00 | library /p/projects/coen/julia-trait-bound/wt/w197-tw 175795a
+## (1) what __init__ installs or resets (/p/projects/coen/julia-trait-bound/wt/w197-tw/src/TraitWorld.jl)
+    ccall(:jl_set_member_hook, Cvoid, (Any,), _member_hook)
+    ccall(:jl_set_method_definition_hook, Cvoid, (Any,), _definition_hook)
+    ccall(:jl_set_method_expansion_hook, Cvoid, (Any,), _expand_definition)
+    ccall(:jl_set_module_end_hook, Cvoid, (Any,), _module_end_hook)
+    ccall(:jl_set_image_methods_hook, Cvoid, (Any,), _image_methods_hook)
+    _ENTRY_CURSOR[] = 0                  # the image's records are made again from the runtime's list
+    ccall(:jl_set_fully_typed_hook, Cvoid, (Any,), _fully_typed_hook)
+    _hint_once!(_method_error_hint, MethodError)
+    _hint_once!(_callable_result_hint, TypeError)
+    _hint_once!(_declared_result_hint, TypeError)
+    _strict_init!()
+    _report_init!()
+    ccall(:jl_set_method_deletion_hook, Cvoid, (Any,), _deletion_hook)
+    ccall(:jl_set_check_endings, Cint, (Cint,), 1)
+    ccall(:jl_set_check_ended_hook, Cvoid, (Any,), _check_ended)
+    _callback_once!(_check_at_load!; first = true)
+    _callback_once!(_residuals_load_hook!)
+    _callback_once!(_ambiguities_load_hook!)
+__init__ statements: 18; hooks set: 9; callbacks and hints: 6; functions called: 2
+## (2) the sites that ask jl_generating_output
+    [any output] src/ahead.jl:8:_ahead_on() = ccall(:jl_generating_output, Cint, ()) == 1 && get(ENV, "JULIA_TW_AHEAD", "1") != "0"
+    [any output] src/buildbase.jl:135:    ccall(:jl_generating_output, Cint, ()) != 0 && return nothing
+    [any output] src/build.jl:7:_in_build() = ccall(:jl_generating_output, Cint, ()) != 0
+    [any output] src/checkinstance.jl:196:            if ccall(:jl_generating_output, Cint, ()) == 0
+    [any output] src/classify.jl:457:    ccall(:jl_generating_output, Cint, ()) == 0 && Base.delete_method(m)
+    [any output] src/composing.jl:81:_net_on() = ccall(:jl_generating_output, Cint, ()) == 1 && get(ENV, "JULIA_TW_SECOND_NET", "1") != "0"
+    [any output] src/declared.jl:576:_author_sees(m::Method) = ccall(:jl_generating_output, Cint, ()) == 1 || Base.moduleroot(m.module) === Main
+    [any output] src/declared.jl:739:    refuse(msg) = (ccall(:jl_generating_output, Cint, ()) == 0 && Base.delete_method(m); throw(DeclarationError(msg)))
+    [any output] src/declared.jl:801:            ccall(:jl_generating_output, Cint, ()) == 0 && Base.delete_method(m)
+    [any output] src/fullytyped.jl:1365:    ccall(:jl_generating_output, Cint, ()) != 0 || return nothing
+    [any output] src/implement.jl:93:_mark_kept(mod::Module, @nospecialize(argsig)) = ccall(:jl_generating_output, Cint, ()) != 0 && _mark_exists(mod, argsig)
+    [any output] src/implement.jl:225:        if ccall(:jl_generating_output, Cint, ()) == 0
+    [any output] src/implement.jl:848:        if ccall(:jl_generating_output, Cint, ()) == 0
+    [any output] src/ownership.jl:560:    ccall(:jl_generating_output, Cint, ()) == 0 && (_PKG_DEPS[r] = deps)
+    [any output] src/package.jl:1086:    ccall(:jl_generating_output, Cint, ()) == 0 && return f()
+    [any output] src/package.jl:1211:        (mode == 2 && m.module === M && ccall(:jl_generating_output, Cint, ()) == 0) || _mark_check!(M, false)
+    [any output] src/package.jl:1222:            ccall(:jl_generating_output, Cint, ()) == 0 && Base.delete_method(m)
+    [any output] src/report.jl:95:    ccall(:jl_generating_output, Cint, ()) == 0 || return nothing      # an image's own build: reported at its load
+    [any output] src/report.jl:154:_report_at_load!(_pkg = nothing) = (ccall(:jl_generating_output, Cint, ()) == 0 && _report_now!(); nothing)
+    [any output] src/strict.jl:720:    ccall(:jl_generating_output, Cint, ()) == 0 || return nothing
+sites: 20; reading the kind of output (incremental or trim): 0; any output alike: 20

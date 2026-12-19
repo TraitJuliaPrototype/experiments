@@ -1,0 +1,20 @@
+┌ Warning: Main.SurfOK sees only the fully typed surface; its package check entered 5 frames of Julia's code no declaration settled (traits §13):
+│   `Tuple{typeof(length), Dynamic{Indexable{Dynamic{Base.Equatable}}}}` from firstpos (string:14)
+│   `Tuple{typeof(+), Int64, Int64}` from firstpos (string:14)
+│   `Tuple{typeof(-), Int64, Int64}` from firstpos (string:14)
+│   `Tuple{typeof(<=), Int64, Int64}` from firstpos (string:14)
+│   `Tuple{typeof(+), Int64, Int64}` from countof (string:5)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/w197-tw/src/traitbase.jl:394
+TraitBase: 83 names; declared functions: ! & == IndexStyle IteratorEltype IteratorSize convert displaysize eltype hash isequal isless ndims print println read repr show showerror sprint unsafe_read unsafe_write write |
+SurfOK's calls no declaration settled: 5: Tuple{typeof(length), Dynamic{Indexable{Dynamic{Base.Equatable}}}}; Tuple{typeof(+), Int64, Int64}; Tuple{typeof(-), Int64, Int64}; Tuple{typeof(<=), Int64, Int64}; Tuple{typeof(+), Int64, Int64}
+SurfOK's check: modular 12 instances (0 of Base's printing), 4 calls settled at a declaration; control 816 instances (6)
+  `Base.similar` is not in the fully typed surface (string:6)
+  `Base.broadcasted`, which dot syntax (broadcast) calls, is not in the fully typed surface (string:7)
+  `Base.materialize!`, which dot syntax (broadcast) calls, is not in the fully typed surface (string:7)
+  `Base.string`, which string interpolation (`"$x"`) calls, is not in the fully typed surface (string:10)
+  `sum` is not in the fully typed surface (string:11)
+surface forms of SurfBad: ["Base.similar" => 1, "dot syntax (broadcast) (Base.broadcasted)" => 1, "dot syntax (broadcast) (Base.materialize!)" => 1, "string interpolation (`\"\$x\"`) (Base.string)" => 1, "sum" => 1]
+PkgB101's check: modular 0 instances of PkgA101's code, control 3
+useb rests on: ["rests on Base's `something` at something(::Opaque{1}) in unsome (string:8) (through Main.PkgA101.unsome)"]
+n101_trait_base_surface: OK
+LIMIT: peak 318 MB, 12 s
