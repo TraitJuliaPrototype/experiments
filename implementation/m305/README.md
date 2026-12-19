@@ -68,8 +68,8 @@ bound.
 - `p_rounds.jl` is the member queue: the hook is asked for `GW^1`, `GW^2`, … `GW^1500` in 120 s, one level deeper at each
   check (`logs/rounds-before.log`: `check 1500: GW^1500`); `p_rounds.jl` itself not ended in 120 s (`p_rounds: time`).
 - The probes on `next` (`logs/probes-next.log`): `direct` and `mutual` end in a stack overflow after 47 s and 41 s
-  (`direct: failed`, `mutual: failed`; `logs/probe-next-direct.log`: `StackOverflowError`, a type nested past 10,000
-  levels printed by the library's `_judge_ended!`); `invoke`, `used`, `fault`, `fault2` not ended in 60 s; `flip`,
+  (`direct: failed`, `mutual: failed`; `logs/probe-next-direct.log`: `StackOverflowError` in the library's `_judge_ended!`,
+  printing a member type nested thousands of levels deep: `repeated 10661 times`); `invoke`, `used`, `fault`, `fault2` not ended in 60 s; `flip`,
   `nest3`, `mutualflip` (no growth) end and agree.
 
 ## 2. The fix
