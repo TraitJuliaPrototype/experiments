@@ -50,7 +50,7 @@ elseif mode == "corpus"
         hasmethod(f, Tuple{Vector{String}}) || continue
         try
             PhiScan.scan_check(Any[mainmi(f)]; label = "check")
-            n += 1
+            global n += 1
         catch e
             println("check of ", nm, ".main failed: ", first(sprint(showerror, e), 200))
         end
