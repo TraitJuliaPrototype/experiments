@@ -1,7 +1,7 @@
-# W-195a, open issue 309: a fully typed caller of `Core.typename` at a union of two `Type{…}` constants. Inference splits
+# W-195a, open issue 308 (b): a fully typed caller of `Core.typename` at a union of two `Type{…}` constants. Inference splits
 # the union and evaluates each part to a constant; the record reads the call settled (a fact, no target); the
 # optimizer keeps a dynamic call (as vanilla's does). Printed: the caller's bits and record, the call in its code.
-#     julia p309_type_union.jl
+#     julia p308b_type_union.jl
 const CC = Base.Compiler
 eval(Base.pushmeta!(:(ft(x::Vector{Union{Type{Int},Type{Float64}}}) = Core.typename(x[1])), :fully_typed_warn))
 const T = Vector{Union{Type{Int},Type{Float64}}}

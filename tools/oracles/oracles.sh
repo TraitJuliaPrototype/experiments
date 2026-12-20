@@ -3,14 +3,15 @@
 # agent, one summary with a verdict line per oracle. See README.md.
 #     experiments/tools/oracles/oracles.sh <julia tree> <label> [--quick] [oracle ...]
 # Outside a Slurm job it submits itself to a compute node (tools-local/onnode.sh: partition priority, QoS standby;
-# CORES, MEM, TIME) and waits. The oracles: corpus gates lib suites mbuilds base scan record (--quick: corpus gates
-# record). Each writes <out>/<oracle>.fails (one line per failing item), <oracle>.counts and its logs under <out>/;
+# CORES, MEM, TIME) and waits. The oracles: corpus gates lib suites mbuilds base scan record sagc (--quick: corpus gates
+# record sagc). Each writes <out>/<oracle>.fails (one line per failing item), <oracle>.counts and its logs under <out>/;
 # verdict.py matches the fails against known.txt and writes <out>/summary.md.
-# Restartable: an oracle with <out>/<oracle>.done is not run again (FORCE=1 runs it again); a preempted job is run again
-# with the same arguments.
+# Restartable: an oracle with <out>/<oracle>.done that records the heads now current (julia, TraitWorld, experiments, with
+# +dirty) is not run again (FORCE=1 runs it again; another head runs it again); a preempted job is run again with the
+# same arguments.
 # Environment: OUT (default <experiments>/implementation/oracle-runs/<label>), LIB (the library tree, default the
 # workspace's TraitWorld), VANILLA (default julia-vanilla), DEPOT (default wt/oracles-depot-<tree's basename>), PAR
-# (parallel gates, default 4), and the limits below.
+# (parallel gates: default 8 in a job of 16 cores or more, else 4), SAGC_BASE, SAGC_TOOL and the limits below.
 set -u
 H=$(cd "$(dirname "$0")" && pwd); EXP=$(cd "$H/../.." && pwd)
 R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
@@ -24,23 +25,29 @@ T=$(cd "$R" && cd "$1" && pwd) || exit 2; label=$2; shift 2
 quick=0; only=()
 for a in "$@"; do [ "$a" = --quick ] && quick=1 || only+=("$a"); done
 if [ ${#only[@]} = 0 ]; then
-  [ $quick = 1 ] && only=(corpus gates record) || only=(corpus gates lib suites mbuilds base scan record)
+  [ $quick = 1 ] && only=(corpus gates record sagc) || only=(corpus gates lib suites mbuilds base scan record sagc)
 fi
 OUT=${OUT:-$EXP/implementation/oracle-runs/$label}; mkdir -p "$OUT"
 LIB=$(cd "$R" && cd "${LIB:-TraitWorld}" && pwd)
 V=$(cd "$R" && cd "${VANILLA:-julia-vanilla}" && pwd)
 DEP=$R/${DEPOT:-wt/oracles-depot-$(basename "$T")}; mkdir -p "$DEP"
 export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot:
-J=$T/julia; LIM=$H/lim.sh; PAR=${PAR:-4}
+J=$T/julia; LIM=$H/lim.sh
+NC=${SLURM_CPUS_PER_TASK:-$(nproc)}; [ "$NC" -ge 16 ] && PAR=${PAR:-8} || PAR=${PAR:-4}
 U=$EXP/implementation
 rev() { git -C "$1" log -1 --format=%h 2>/dev/null; }
-dirty() { git -C "$1" diff --quiet 2>/dev/null || echo +dirty; }
-HEADS="julia $(rev $T)$(dirty $T) (${T#$R/}) TraitWorld $(rev $LIB)$(dirty $LIB) experiments $(rev $EXP)$(dirty $EXP) vanilla $(rev $V)"
+dirty() { git -C "$1" diff --quiet HEAD 2>/dev/null || echo +dirty; }
+# the experiments tree is dirty by what it holds besides this run's own output (OUT, where it is inside the tree)
+edirty() { local x=""; case $OUT in $EXP/*) x=":(exclude)${OUT#$EXP/}" ;; esac
+           git -C "$EXP" diff --quiet HEAD -- . ${x:+"$x"} 2>/dev/null || echo +dirty; }
+HEADS="julia $(rev $T)$(dirty $T) (${T#$R/}) TraitWorld $(rev $LIB)$(dirty $LIB) experiments $(rev $EXP)$(edirty) vanilla $(rev $V)"
+# the heads an oracle's verdict rests on: its .done records them; another head runs the oracle again
+DH="julia $(rev $T)$(dirty $T) TraitWorld $(rev $LIB)$(dirty $LIB) experiments $(rev $EXP)$(edirty)"
 echo "# oracles $label $(date -Is) $(hostname) job ${SLURM_JOB_ID:-local} load $(cut -d' ' -f1-3 /proc/loadavg) | $HEADS | ${only[*]}" >> "$OUT/run.log"
 echo "$HEADS" > "$OUT/heads.txt"
 note() { echo "$(date +%T) $*" >> "$OUT/run.log"; }
-done_() { [ "${FORCE:-0}" != 1 ] && [ -f "$OUT/$1.done" ]; }
-finish_() { echo "$(date -Is) $2 s" > "$OUT/$1.done"; note "$1 done ($2 s)"; }
+done_() { [ "${FORCE:-0}" != 1 ] && [ -f "$OUT/$1.done" ] && [ "$(sed 's/^[^|]*| //' "$OUT/$1.done")" = "$DH" ]; }
+finish_() { echo "$(date -Is) $2 s | $DH" > "$OUT/$1.done"; note "$1 done ($2 s)"; }
 # lim <seconds> <GB> <log> -- command: the command under its limits, its output to the log; the limit's line ends the log
 lim() { local s=$1 g=$2 log=$3; shift 3; [ "$1" = -- ] && shift; bash "$LIM" "$s" "$g" -- "$@" > "$log" 2>&1; }
 
@@ -69,27 +76,19 @@ gate_one() {   # <name> <script> <project> [verdict]
 export -f gate_one lim; export OUT U LIB J LIM
 o_gates() {
   local t0=$(date +%s); mkdir -p $OUT/gates
-  # (the workspace's gates: several find the workspace from their own path; then the gate files only this experiments
-  # tree has, a stage's new gates, from here)
-  local W=$R/experiments/implementation
-  { for g in $W/gates/*.jl; do
+  # every gate in force and every stage gate runs from the tree under review ($U), and the stub library is its own
+  # (the gates that find the workspace take it from TW_ROOT; n72, n74, n79)
+  { for g in $U/gates/*.jl; do
       [ "$(basename $g)" = util.jl ] && continue
-      grep -q '^# project: TraitWorld' $g && p=TraitWorld || p=stub
+      grep -q '^# project: TraitWorld' $g && p=TraitWorld || p=stubhere
       echo "$(basename $g) $g $p"
     done
-    if [ "$U" != "$W" ]; then
-      for g in $U/gates/*.jl; do
-        [ -f $W/gates/$(basename $g) ] && continue
-        grep -q '^# project: TraitWorld' $g && p=TraitWorld || p=stubhere
-        echo "$(basename $g) $g $p"
-      done
-    fi
     while read -r path proj flags; do
       case $path in ''|'#'*) continue ;; esac
       if [[ " $flags " == *" long "* ]] && [ "${ALL:-0}" != 1 ]; then echo "SKIP $path" >&2; continue; fi
       v=; [[ " $flags " == *" verdict "* ]] && v=verdict
-      echo "stage:$(echo $path | tr / :) $W/$path $proj${v:+ $v}"   # (no trailing blank: xargs -L joins such a line with the next)
-    done < $W/gates/stage_gates.txt; } 2> $OUT/gates.skipped > $OUT/gates.list
+      echo "stage:$(echo $path | tr / :) $U/$path $proj${v:+ $v}"   # (no trailing blank: xargs -L joins such a line with the next)
+    done < $U/gates/stage_gates.txt; } 2> $OUT/gates.skipped > $OUT/gates.list
   xargs -P $PAR -L 1 bash -c 'gate_one "$@"' _ < $OUT/gates.list > $OUT/gates.txt
   sort -k2 -o $OUT/gates.txt $OUT/gates.txt
   grep '^FAIL' $OUT/gates.txt | sed 's/ [0-9]*$//' > $OUT/gates.fails
@@ -210,11 +209,31 @@ o_record() {
   finish_ record $(( $(date +%s) - t0 ))
 }
 
+# --- the static check of GC roots, where the tree's runtime C code differs from its base (playbook §3, item 8) -----------
+o_sagc() {
+  local t0=$(date +%s) tool=$R/${SAGC_TOOL:-julia-next} base files rc
+  base=${SAGC_BASE:-$(git -C $T merge-base HEAD next 2>/dev/null)}
+  : > $OUT/sagc.fails
+  if [ -z "$base" ]; then echo "no base (no branch next in the tree; set SAGC_BASE)" > $OUT/sagc.fails
+  else
+    files=$(git -C $T diff --name-only $base -- src | grep -E '^src/[^/]+\.c$' | sed 's|src/||' | grep -vE '^(rtutils|gc-mmtk|staticdata_utils|precompile_utils|iddict|idset|crc32c-tables|signals-[a-z]+|mach_excServer)\.c$')
+    if [ -z "$files" ]; then echo "skipped: no src/*.c differs from $(echo $base | cut -c1-10)" > $OUT/sagc.counts
+    else
+      lim ${TL_SAGC:-1800} ${ML_SAGC:-16} $OUT/sagc.log -- bash $U/w163/sagc.sh $tool $T $OUT/sagc.findings $files; rc=$?
+      grep -E '^[a-z0-9_-]+\.c: [0-9]+ findings' $OUT/sagc.findings 2>/dev/null | sed 's/^/sagc /' >> $OUT/sagc.fails
+      [ $rc = 0 ] || echo "sagc exit $rc: $(tail -2 $OUT/sagc.log | tr '\n' ' ')" >> $OUT/sagc.fails
+      echo "$(echo $files | wc -w) files against $(echo $base | cut -c1-10): $(tail -1 $OUT/sagc.findings 2>/dev/null) (exit $rc)" > $OUT/sagc.counts
+    fi
+  fi
+  finish_ sagc $(( $(date +%s) - t0 ))
+}
+
 # the groups run side by side; the oracles of a group one after another
 group() { for o in "$@"; do [[ " ${only[*]} " == *" $o "* ]] || continue; done_ $o && continue; note "$o start"; o_$o; done; }
 t0=$(date +%s)
-group corpus gates &
-group lib base &
+group corpus &
+group gates &
+group lib base sagc &
 group suites mbuilds &
 group scan record &
 wait

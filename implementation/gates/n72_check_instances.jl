@@ -2,8 +2,15 @@
 # Gate for W-190's R0 (traits §5.10; compiler §6.7, §9): after the ports load, every checked call of their
 # memberships has a valid check instance (under the owner `:member_check`, its edge the serving instance), and the
 # instances are the images' own: none is made again where nothing ended. Runs a child process in the environment of
-# TraitTables with TraitCSV (`w159/envs/H/demo`), whose images are written first (a precompile in a child of its own).
-proj = joinpath(dirname(@__DIR__), "w159", "envs", "H", "demo")
+# TraitTables with TraitCSV (the demo environment, `w134/env_demo`, made as n74 does with its library replaced by this
+# gate's), whose images are written first (a precompile in a child of its own). The workspace is `TW_ROOT` where set
+# (`tools/oracles/oracles.sh` sets it), else found from this file's path.
+const U = normpath(joinpath(@__DIR__, ".."))
+const WS = normpath(joinpath(U, "..", ".."))                 # where the environment's relative paths lead from here
+const R = normpath(get(ENV, "TW_ROOT", WS))
+lib = dirname(Base.active_project())
+proj = mktempdir()
+run(`python3 $(joinpath(U, "w159", "mkenv.py")) $(joinpath(U, "w134", "env_demo")) $proj $WS=$R $(joinpath(WS, "TraitWorld"))=$lib`)
 const CHILD = raw"""
 using TraitWorld, TraitTables, TraitCSV
 const TW = TraitWorld

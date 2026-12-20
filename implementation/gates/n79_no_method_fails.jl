@@ -22,10 +22,11 @@
 using Test
 if get(ENV, "N79_CHILD", "") != "1"
     U = normpath(joinpath(@__DIR__, ".."))
-    R = normpath(joinpath(U, "..", ".."))
+    WS = normpath(joinpath(U, "..", ".."))   # where the environment's relative paths lead from here
+    R = normpath(get(ENV, "TW_ROOT", WS))    # the workspace: TW_ROOT (tools/oracles/oracles.sh sets it), else from this path
     lib = dirname(Base.active_project())
     env = mktempdir()
-    run(`python3 $(joinpath(U, "w159", "mkenv.py")) $(joinpath(U, "w134", "env_demo")) $env $(joinpath(R, "TraitWorld"))=$lib`)
+    run(`python3 $(joinpath(U, "w159", "mkenv.py")) $(joinpath(U, "w134", "env_demo")) $env $WS=$R $(joinpath(WS, "TraitWorld"))=$lib`)
     ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$env $(@__FILE__)`, "N79_CHILD" => "1");
                           stdout = stdout, stderr = stderr))
     @test ok
