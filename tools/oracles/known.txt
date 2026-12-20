@@ -1,0 +1,44 @@
+# The oracles' known exceptions (W-195a): `<oracle> <issue> <regular expression>`, the expression searched in each
+# failing item of the oracle (<out>/<oracle>.fails). Each names its open issue (a number), its deviation row (T-, F-,
+# C-, L-) or, where neither exists, the experiment that shows the line is no defect of the design (E-n). An item no line
+# here names is a FAIL. Keep each expression as narrow as the item: a class of lines is no exception.
+#
+# the must-refuse corpus: the five rows that fail by a deviation row (the corpus marks them XFAIL with it)
+corpus T-200 ^N13 XFAIL \(T-200\)$
+corpus T-200 ^N14 XFAIL \(T-200\)$
+corpus T-193 ^X14 XFAIL \(T-193\)$
+corpus C-184 ^Y6 XFAIL \(C-184\)$
+corpus T-195 ^Z9 XFAIL \(T-195\)$
+# the gates: a load of the trait forks compiles 8 instances, Base's own
+gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
+# NetworkDynamics' subset: its two known failures (an allocation test; a DAE at an algorithm without mass matrices),
+# named by no open issue: E-373, E-523
+suites E-373 ^nd diffusion_test\.jl fail=1 error=1$
+suites E-373 ^nd inhomogeneous_test\.jl fail=0 error=1$
+# Base's tests: Base's declared traits make four pairs of Base's methods ambiguous
+base 304 ^base ambiguous:
+base 304 ^base detect_ambiguities\(Base\): 4 against vanilla's 0
+# the φ-type scan: TraitCSV's readtable in the build's check (adce_pass! narrows the φ at a set)
+scan 301 ^scan (table|report): check \| disjoint \| MethodInstance for readtable\(::String, ::UInt8, ::Vector\{CSVColumn\}\) \| stmt [0-9]+ CSVCore\.jl:131 \|
+# the φ-type scan: Base's promote_type at Bool, vanilla's own correlated narrowing (E-615, probe q7)
+scan E-615 ^scan ode: check \| wider \| MethodInstance for promote_type\(::Type\{Bool\}, ::Type\{<:Integer\}\) \|
+scan E-615 ^scan ode: check \| wider \| MethodInstance for promote_type\(::Type\{<:Integer\}, ::Type\{Bool\}\) \|
+# the library's files, each in a process of its own: declsigs.jl's message test rests on what earlier files loaded
+lib 309 ^FAIL declsigs\.jl \(exit 1\)$
+# the record against the code (W-195a): a session's row written while its target had no code stays settled, and the
+# code invokes that instance with no code still (its own call, or below a settled row)
+record 299 ^a \S+ (settled|below) \S+ pc [0-9]+: an invoke of an instance with no code
+# the code invokes another instance than the row's target, the compileable signature of a method with a @nospecialize
+# argument, whose code dispatches: the record and the bits read the instance inference specialized
+record 308 ^a \S+ below \S+ pc [0-9]+: .*\| the invoked code is a row's target: false; its method has @nospecialize: true;
+# the record reads settled what the inliner does not make: Core.typename at a kind (a union of Type{…} constants, Type)
+record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(Core\.typename\), ::(Type|Union\{Type\{[^|]*\})\) \|
+# ... a constant the inliner does not put in place (firstindex at AbstractString, read as a constant)
+record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of firstindex \(::typeof\(firstindex\), ::AbstractString\) \| .*\| rows [0-9]+:constant/
+# ... a splat of a known length the inliner does not splat (Base.tail at NTuple{39}, and three more)
+record 308 ^a \S+ settled \S+ pc [0-9]+: _apply_iterate of \S+ \(.*\| rows [0-9]+:fact/1/0 [0-9]+:fact/1[89]1/0 \|
+# ... Core.invoke left a builtin call (Base.datatype_pointerfree)
+record 308 ^a \S+ settled Base\.datatype_pointerfree pc 8: invoke \(
+# ... a declared function's call and a Callable's call in a session: the code dispatches with its result checked
+record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
+record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(Callable\{Tuple\{Float64\}, Float64\}\) .*\| rows 2:callable/

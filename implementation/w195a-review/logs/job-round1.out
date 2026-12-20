@@ -1,0 +1,151 @@
+srun: error: Slurm controller not responding, sleeping and retrying.
+# 2026-12-19T18:17:53+01:00: lim.sh's test 3 (limit 8 s) had killed its session; the child that setsid put in a session of its own, still running (ps inside job 4085987 on csp14c01):
+  30311   30311   30311      37 sleep 3013
+# killed by the review so that the test goes on:
+srun: error: csp14c01: task 0: Terminated
+srun: Force Terminated StepId=4085987.3
+# 2026-12-19T18:18:46+01:00: lim.sh's test 4 (limit 2 GB, 40 s): the child Julia in a session of its own, about 50 s after the test started (ps inside job 4085987):
+  30629   30629   30629      51 3311440 /p/projects/coen/julia-trait-bound/julia-next/julia --startup-file=no -e x = ones(UInt8, 3 * 2^30); x .= 1; sl
+# lim.sh 2026-12-19T18:16:56+01:00 csp14c01 load 13.91 13.87 13.76
+## 1. memory: a Julia that allocates without end, limit 2 GB, 120 s
+Allocations: 28298 (Pool: 28298; Big: 0); GC: 15
+LIMIT: killed at the memory limit (2 GB, 10376 MB)
+exit 125
+## 2. time: two children of a shell, limit 8 s
+LIMIT: killed at the time limit (8 s)
+exit 124
+survivors: 0
+## 3. a child in a session of its own (setsid, as ../w194/guard.jl's), limit 8 s
+LIMIT: killed at the time limit (8 s)
+exit 124
+survivors: 0 ()
+## 4. its memory: a child Julia in a session of its own that holds 3 GB, limit 2 GB, 40 s
+LIMIT: killed at the time limit (40 s)
+exit 124
+survivors: 0
+# m305rec alt (julia m305 fe608c8e02) 2026-12-19T18:16:50+01:00 csp14c01 load 14.25 13.93 13.78
+# oracle session m305-alt script /p/projects/coen/julia-trait-bound/wt/m305-review-exp/implementation/m305-review/run_case.jl alt | julia 46468e4086* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/m305rec-alt.shadow
+case alt: start
+value: 2
+time: 0.06 s
+answer: GA{Int64} at Grow passed
+answer: FA{Int64} at Grow passed
+answer: FA{GA{Int64}} at Grow passed
+answer: GA{GA{Int64}} at Grow passed
+answers: 4 (4 passed, 0 failed); the longest member 13 characters
+code: gnext at GA{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GA{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GA{GA{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GA{GA{Int64}} (owner Symbol): no source (Nothing)
+code: gnext at FA{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at FA{Int64} (owner Symbol): no source (Nothing)
+code: gnext at FA{GA{Int64}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at FA{GA{Int64}} (owner Symbol): no source (Nothing)
+case alt: done
+the case ran (1.4 s)
+record-a alt: 74678 code instances, 1019 with a record, 977 read, 14 in I1's direction (1.7 s)
+LIMIT: peak 278 MB, 6 s
+exit 0
+I1 lines: 14; at Main: 0
+record-a-counts	alt	I1 below=8; I1 settled=6; code instances=74678; dynamic calls=404; invokes whose target's code is not kept=384; named=382; operation (compiler §2.7: no fault)=16; other direction: dynamic where the code dispatches nothing=57; read=977; records whose code is not kept=30; targets 
+# m305rec constleft (julia m305 fe608c8e02) 2026-12-19T18:16:37+01:00 csp14c01 load 15.29 14.12 13.84
+# oracle session m305-constleft script /p/projects/coen/julia-trait-bound/wt/m305-review-exp/implementation/m305-review/run_case.jl constleft | julia 46468e4086* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/m305rec-constleft.shadow
+case constleft: start
+run of the root: 2
+raised: ImplementError: ImplementError: GW{GW{GW{Int64}}} cannot be a member of Grow   - gnext's method at GW{GW{GW{Int64}}} infers its result as String, outside the declared Int = Int64
+time: 0.58 s
+answer: GW{Int64} at Grow passed
+answer: GW{GW{Int64}} at Grow passed
+answer: GW{GW{GW{Int64}}} at Grow failed
+answers: 3 (2 passed, 1 failed); the longest member 17 characters
+code: gnext at GW{GW{GW{Int64}}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{Int64}}} (owner Symbol): no source (Nothing)
+code: gnext at GW{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+case constleft: done
+the case ran (1.5 s)
+record-a constleft: 74693 code instances, 1034 with a record, 992 read, 14 in I1's direction (1.7 s)
+LIMIT: peak 271 MB, 6 s
+exit 0
+I1 lines: 14; at Main: 0
+record-a-counts	constleft	I1 below=8; I1 settled=6; code instances=74693; dynamic calls=424; invokes whose target's code is not kept=390; named=400; operation (compiler §2.7: no fault)=18; other direction: dynamic where the code dispatches nothing=57; read=992; records whose code is not kept=30; ta
+# m305rec foldplain (julia m305 fe608c8e02) 2026-12-19T18:16:44+01:00 csp14c01 load 14.71 14.02 13.81
+# oracle session m305-foldplain script /p/projects/coen/julia-trait-bound/wt/m305-review-exp/implementation/m305-review/run_case.jl foldplain | julia 46468e4086* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/m305rec-foldplain.shadow
+case foldplain: start
+value: 2
+time: 0.08 s
+answer: GW{Int64} at Grow passed
+answer: GW{GW{Int64}} at Grow passed
+answers: 2 (2 passed, 0 failed); the longest member 13 characters
+code: gnext at GW{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+case foldplain: done
+the case ran (1.5 s)
+record-a foldplain: 74667 code instances, 1008 with a record, 966 read, 14 in I1's direction (1.7 s)
+LIMIT: peak 279 MB, 6 s
+exit 0
+I1 lines: 14; at Main: 0
+record-a-counts	foldplain	I1 below=8; I1 settled=6; code instances=74667; dynamic calls=404; invokes whose target's code is not kept=384; named=382; operation (compiler §2.7: no fault)=16; other direction: dynamic where the code dispatches nothing=57; read=966; records whose code is not kept=30; ta
+# m305rec inl_a (julia m305 fe608c8e02) 2026-12-19T18:16:23+01:00 csp14c01 load 17.27 14.42 13.93
+# oracle session m305-inl_a script /p/projects/coen/julia-trait-bound/wt/m305-review-exp/implementation/m305-review/run_case.jl inl_a | julia 46468e4086* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/m305rec-inl_a.shadow
+case inl_a: start
+run of the root: 2
+outer at GW^2: Main.gtwice(%3)
+fully typed outer at GW^2: true
+value: 2
+time: 2.87 s
+answer: GW{Int64} at Grow passed
+answer: GW{GW{Int64}} at Grow passed
+answer: GW{GW{GW{Int64}}} at Grow passed
+answer: GW{GW{GW{GW{Int64}}}} at Grow passed
+answers: 4 (4 passed, 0 failed); the longest member 21 characters
+code: gnext at GW{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner Compiler.ClosedCheck): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{Int64}}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{Int64}}} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{GW{GW{Int64}}}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{GW{Int64}}}} (owner Symbol): no source (Nothing)
+case inl_a: done
+the case ran (4.2 s)
+record-a inl_a: 76092 code instances, 2462 with a record, 2420 read, 14 in I1's direction (2.3 s)
+LIMIT: peak 298 MB, 8 s
+exit 0
+I1 lines: 14; at Main: 0
+record-a-counts	inl_a	I1 below=8; I1 settled=6; code instances=76092; dynamic calls=1709; invokes whose target's code is not kept=669; named=1681; operation (compiler §2.7: no fault)=22; other direction: dynamic where the code dispatches nothing=185; read=2420; records whose code is not kept=30; ta
+# m305rec inl_fault2 (julia m305 fe608c8e02) 2026-12-19T18:16:31+01:00 csp14c01 load 16.53 14.31 13.90
+# oracle session m305-inl_fault2 script /p/projects/coen/julia-trait-bound/wt/m305-review-exp/implementation/m305-review/run_case.jl inl_fault2 | julia 46468e4086* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/m305rec-inl_fault2.shado
+case inl_fault2: start
+run of the root: 2
+raised: ImplementError: ImplementError: GW{GW{GW{Int64}}} cannot be a member of Grow   - gnext's method at GW{GW{GW{Int64}}} infers its result as String, outside the declared Int = Int64
+time: 0.58 s
+answer: GW{Int64} at Grow passed
+answer: GW{GW{Int64}} at Grow passed
+answer: GW{GW{GW{Int64}}} at Grow failed
+answers: 3 (2 passed, 1 failed); the longest member 17 characters
+code: gnext at GW{GW{GW{Int64}}} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{GW{GW{Int64}}} (owner Symbol): no source (Nothing)
+code: gnext at GW{Int64} (owner native): 0 dynamic call(s) at a method at the set
+code: gnext at GW{Int64} (owner Symbol): no source (Nothing)
+code: gnext at GW{GW{Int64}} (owner native): 1 dynamic call(s) at a method at the set
+code: gnext at GW{GW{Int64}} (owner Symbol): no source (Nothing)
+case inl_fault2: done
+the case ran (1.5 s)
+record-a inl_fault2: 74689 code instances, 1034 with a record, 992 read, 14 in I1's direction (1.7 s)
+LIMIT: peak 274 MB, 6 s
+exit 0
+I1 lines: 14; at Main: 0
+record-a-counts	inl_fault2	I1 below=8; I1 settled=6; code instances=74689; dynamic calls=425; invokes whose target's code is not kept=390; named=401; operation (compiler §2.7: no fault)=18; other direction: dynamic where the code dispatches nothing=57; read=992; records whose code is not kept=30; t
+# p_missed next 2026-12-19T18:22:54+01:00 csp14c01
+# oracle session missed script /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/p_missed.jl  | julia b56b254372* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195a-review-exp/implementation/w195a-review/logs/missed.shadow
+ftm: nodyncall true; the generic entry in its LLVM: false; statements: call Base.getfield(%1, 2)
+ftt: nodyncall true; the generic entry in its LLVM: false; statements: foreigncall $(Expr(:foreigncall, :((:jl_new_task,)), Ref{Task}, svec(Any, Any, Int64), 0, :(:ccall), : | call Base.getfield(%5, :metrics_enabled) | call Base.getfield(%5, :first_enqueued_at) | call %8 === 0x0000000000000000 | cal
+the case ran (0.5 s)
+# p308b next 2026-12-19T18:16:04+01:00 csp14c01 load 16.26 14.03 13.79
+julia b56b254372*

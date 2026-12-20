@@ -1,0 +1,48 @@
+# The record-against-code oracle's fixed set (W-195a, E-632). One case per line, each in a process of its own:
+#     <case> <project> <mode> <file> [args...]
+# project: none | TraitWorld (the library tree, LIB) | demo (w156/env_demo) | tables | odecore (env/ beside this file)
+# mode: script (include the file with its args) | program (include, run main(args), then fully_typed(main))
+# Paths: `@EXP/` is the experiments tree, `@ROOT/` the workspace, `@TMP/` the case's scratch directory (t.csv there).
+# The corpus: its package checks and its programs' checks (fully_typed), in one session
+corpus                TraitWorld script  @EXP/implementation/must-refuse/run.jl
+# E-597's constant-frame rows and its two session programs (calls a session leaves to run time)
+cprows                TraitWorld script  @EXP/implementation/fta3b/shadow.jl cprows
+sessionprogs          TraitWorld script  @EXP/implementation/fta3b/shadow.jl session
+# the package checks of TableCore and ODECore (check_fully_typed(M; own = true))
+tablecore             tables     script  @EXP/implementation/fta3b/shadow.jl tablecore
+odecore               odecore    script  @EXP/implementation/fta3b/shadow.jl odecore
+# open issue 294's probes (the review of its rule: the abstract @noinline shape is p1b's S2, S2n, S10; p2's RA)
+f294-p1b              none       script  @EXP/implementation/f294-review/p1b.jl
+f294-p2               TraitWorld script  @EXP/implementation/f294-review/p2.jl
+f294-p5               none       script  @EXP/implementation/f294-review/p5.jl
+# open issue 296's probes (a plain recursion cycle below fully typed code)
+f294-p6               none       script  @EXP/implementation/f294-review/p6.jl
+f294-p6b              none       script  @EXP/implementation/f294-review/p6b.jl
+f294-p7               TraitWorld script  @EXP/implementation/f294-review/p7.jl
+# the review of stage fc1 (open issues 296 to 300; not p11, which lays an earlier function over the build to show that a gate discriminates)
+fc1-p1                TraitWorld script  @EXP/implementation/fc1-review/p1_cycles.jl
+fc1-p2                TraitWorld script  @EXP/implementation/fc1-review/p2_split.jl
+fc1-p3                none       script  @EXP/implementation/fc1-review/p3_order.jl
+fc1-p4                TraitWorld script  @EXP/implementation/fc1-review/p4_isft.jl
+fc1-p5                TraitWorld script  @EXP/implementation/fc1-review/p5_weakref.jl
+fc1-p7                TraitWorld script  @EXP/implementation/fc1-review/p7_followups.jl
+fc1-p8                TraitWorld script  @EXP/implementation/fc1-review/p8_session_undecided.jl
+fc1-p9                TraitWorld script  @EXP/implementation/fc1-review/p9_mixed_cycle.jl
+fc1-p10               TraitWorld script  @EXP/implementation/fc1-review/p10_split_more.jl
+fc1-p12               TraitWorld script  @EXP/implementation/fc1-review/p12_semiunion.jl
+fc1-p13               TraitWorld script  @EXP/implementation/fc1-review/p13_multireturn.jl
+fc1-p15               TraitWorld script  @EXP/implementation/fc1-review/p15_session_split.jl
+# C-192 and C-193's probes
+c192-q1               TraitWorld script  @EXP/implementation/c192/q1_session.jl
+c192-q2               TraitWorld script  @EXP/implementation/c192/q2_callable.jl
+c192-q3               TraitWorld script  @EXP/implementation/c192/q3_check_kinds.jl
+c192-q5               none       script  @EXP/implementation/c192/q5_vanilla_phi.jl
+c192-q7               none       script  @EXP/implementation/c192/q7_promote_type.jl
+# the four demonstrators' sessions (w135/apps), then the build's check of each main
+app-table             demo       program @EXP/implementation/w135/apps/table.jl @TMP/t.csv
+app-report            demo       program @EXP/implementation/w135/apps/report.jl @EXP/interfaces/App/data/sample.csv @TMP/s.png
+app-plot              demo       program @EXP/implementation/w135/apps/plot.jl @TMP/s.png
+app-ode               demo       program @EXP/implementation/w135/apps/ode.jl
+# the record oracle's own findings on next (open issues 308, 309)
+w195a-p308            none       script  @EXP/implementation/w195a/probes/p308_nospecialize.jl
+w195a-p309            none       script  @EXP/implementation/w195a/probes/p309_type_union.jl

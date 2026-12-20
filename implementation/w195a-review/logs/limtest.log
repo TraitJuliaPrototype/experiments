@@ -1,0 +1,17 @@
+# lim.sh 2026-12-19T18:16:56+01:00 csp14c01 load 13.91 13.87 13.76
+## 1. memory: a Julia that allocates without end, limit 2 GB, 120 s
+Allocations: 28298 (Pool: 28298; Big: 0); GC: 15
+LIMIT: killed at the memory limit (2 GB, 10376 MB)
+exit 125
+## 2. time: two children of a shell, limit 8 s
+LIMIT: killed at the time limit (8 s)
+exit 124
+survivors: 0
+## 3. a child in a session of its own (setsid, as ../w194/guard.jl's), limit 8 s
+LIMIT: killed at the time limit (8 s)
+exit 124
+survivors: 0 ()
+## 4. its memory: a child Julia in a session of its own that holds 3 GB, limit 2 GB, 40 s
+LIMIT: killed at the time limit (40 s)
+exit 124
+survivors: 0
