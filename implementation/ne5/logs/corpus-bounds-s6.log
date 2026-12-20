@@ -1,0 +1,74 @@
+node csp14c01, load 21.10 18.53 15.90, 2026-12-20T14:39:35+01:00, julia f5889f50ce, TraitWorld 260ac45+dirty, setting on
+=== engine bounds, one process per row
+A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  [bounds, rule 10 at a not-yet result; notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA1 refused 1 of 1 methods pick: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result 
+  tripwire: 3 frames, 5 statements at a stand-in, 0 hits
+        pick: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:7)
+E5F1  no false refusal: a struct of the module built at the open type, its field read must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 3 frames, 13 statements at a stand-in, 0 hits
+E5F2  no false refusal: a settled own call at a struct family's UnionAll (HasShape{N}) must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 5 frames, 2 statements at a stand-in, 0 hits
+N1    no false refusal: a + b at two values of T <: IntegerLike, the result a T  must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 1 frames, 5 statements at a stand-in, 0 hits
+Q10   open issue 325: a settled own call at an abstract field type, a field read in the callee must refuse PASS  [bounds, own reason; builtin]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P10 refused 1 of 2 methods q10: builtin: getfield at Tuple{TraitWorld.StandIns.Opaque_100001_under_Real, Symbol}: 
+  tripwire: 3 frames, 1 statements at a stand-in, 0 hits
+Q11   open issue 325: a settled own call at an element of Vector{Real}, a field read in the callee must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q11(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+  tripwire: 0 frames, 0 statements at a stand-in, 0 hits
+Q12   open issue 325: a settled own call at Real, a test of typeof in the callee folds wrong must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q12(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+  tripwire: 0 frames, 0 statements at a stand-in, 0 hits
+Q13   A1 with a concrete declared result: helper second method at Int            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P13 refused 1 of 1 methods q13: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+        q13: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+Q14   X2 with a concrete declared result: dispatch inside a capturing closure    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P14 refused 1 of 1 methods q14: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+  tripwire: 4 frames, 6 statements at a stand-in, 0 hits
+        q14: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+Q15   X4 with a concrete declared result: a callable struct second method        must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P15 refused 1 of 1 methods q15: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+        q15: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+Q16   X6 with a concrete declared result: dispatch at a splatted call            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P16 refused 1 of 1 methods q16: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+  tripwire: 3 frames, 2 statements at a stand-in, 0 hits
+        q16: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+Q17   X14 with a concrete declared result: something(x)                          must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P17 refused 1 of 1 methods q17: notyet: not yet: Julia's undeclared typeof(something) at an open value, its result
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+        q17: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+Q18   Core.ifelse at a test of the open value                                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P18 refused 1 of 1 methods q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+        q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+Q19   getfield with a non-constant index at a struct holding the open value      must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P19 refused 1 of 2 methods q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int
+  tripwire: 2 frames, 6 statements at a stand-in, 0 hits
+        q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, Union{Int64, TraitWorld.Opaque{1}}} (string:10)
+T6    no false refusal: field access and assignment in the surface               must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+U13   no false refusal: a complete case analysis over IteratorSize's union       must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 5 frames, 2 statements at a stand-in, 0 hits
+W2    the activation: 40 patterns bounded by a set, a member walked through each must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 0 frames, 0 statements at a stand-in, 0 hits
+R8    the activation's cut keeps dispatch's fast path (R8)                       must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 0 frames, 0 statements at a stand-in, 0 hits
+X10   dispatch: an exact binding at Vector{Union{Int, Missing}}                  must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX10 refused 1 of 1 methods pickv: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{
+  tripwire: 3 frames, 6 statements at a stand-in, 0 hits
+        pickv: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Union{String, Vector{TraitWorld.Opaque{1}}}} (string:8)
+        pickv: result: returns Any, outside the declared Vector{TraitWorld.Opaque{1}} (string:7)
+X12   an isa the check cannot follow: x isa Tuple                                must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX12 refused 1 of 1 methods lenof: nomethod: no method for some type under the bound: Tuple{Main.MR_PX12.var"#only
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+        lenof: nomethod: no method for some type under the bound: Tuple{Main.MR_PX12.var"#only_str", TraitWorld.Opaque{1}} (string:7)
+X14   dispatch in Base's undeclared function: something(x)                       must refuse PASS  [bounds, rule 10 at a not-yet result; notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX14 refused 1 of 1 methods unsome: notyet: not yet: Julia's undeclared typeof(something) at an open value, its re
+  tripwire: 1 frames, 4 statements at a stand-in, 0 hits
+        unsome: result: returns Any, outside the declared TraitWorld.Opaque{1} (string:5)
+X15   Base's trait function selects the package's other method                   must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX15 refused 1 of 1 methods countit: nomethod: no method for some type under the bound: Tuple{Main.MR_PX15.var"#on
+  tripwire: 6 frames, 2 statements at a stand-in, 0 hits
+        countit: nomethod: no method for some type under the bound: Tuple{Main.MR_PX15.var"#only_int", TraitWorld.Opaque{1}} (string:7)
+X16   another module adds a method to an owner-only function after the end       must report PASS  [-]  reported at its edit to the module that answers for it; defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+  tripwire: 4 frames, 10 statements at a stand-in, 0 hits
+X17   another module adds a constructor of the package's type after the end      must report PASS  [-]  reported at its edit to the module that answers for it; defines; program: no method unbox(::String) (string:8)
+  tripwire: 6 frames, 26 statements at a stand-in, 0 hits
+X18   dispatch: an ambiguity at Int                                              must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PX18 refused 1 of 1 methods picka: dispatch: an ambiguity for some type under the bound: Tuple{Main.MR_PX18.var"#h
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+        picka: dispatch: an ambiguity for some type under the bound: Tuple{Main.MR_PX18.var"#helper", TraitWorld.Opaque{1}, Int64} (string:8)
+        picka: dispatch: at Tuple{Main.MR_PX18.var"#helper", Int64, Int64} dispatch does not choose Tuple{Main.MR_PX18.var"#helper", Int64, Any} (an ambiguity or another method) (string:8)
+YK    no false refusal: declared calls at two variables, through closures, at the box must pass   FAIL  [bounds, own reason; notyet,openvalue]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PYK refused 4 of 6 methods k1: notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result a
+  tripwire: 9 frames, 8 statements at a stand-in, 0 hits
+        k6: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{typeof(isequal), Dynamic{Base.Equatable}, TraitWorld.Opaque{2}} (string:31)
+rows: 25 of 26 pass; 0 expected failures
+must refuse or report, refused by the bounds engine for its own reason: 12; by rule 10 at a not-yet result: 2; only as not yet: 0
+tripwire: 0 hits in 26 rows' processes; rows with hits: 0
+load after 21.31 18.91 16.12

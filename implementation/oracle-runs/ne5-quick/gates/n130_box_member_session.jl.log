@@ -1,0 +1,21 @@
+ERROR: LoadError: n130_box_member_session: boxed(3) did not raise the member's ImplementError: (3): 1.5; boxed(3) again did not raise the member's ImplementError; boxed(3) returned the failed member's 1.5; field(3) did not raise the member's ImplementError: (3): 1.5; field(3) again did not raise the member's ImplementError; field(3) returned the failed member's 1.5; passed(3) did not raise the member's ImplementError: (3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; passed(3) again did not raise the member's ImplementError; splitw(3) did not raise the member's ImplementError: (3): 1.5; splitw(3) again did not raise the member's ImplementError; splitw(3) returned the failed member's 1.5; atop(3) did not raise the member's ImplementError: (3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; atop(3) again did not raise the member's ImplementError
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] top-level scope
+   @ /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n130_box_member_session.jl:46
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [5] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/experiments/implementation/gates/n130_box_member_session.jl:46
+ways: boxed: rule ImplementError; inferred Union{Float64, Int64}; boxed(3): 1.5; again: 1.5; the answer at FW{Int64}: none, at GW{Int64}: none
+ways: field: rule ImplementError; inferred Float64; field(3): 1.5; again: 1.5; the answer at FW{Int64}: failed, at GW{Int64}: none
+ways: passed: rule ImplementError; inferred Union{Float64, Int64}; passed(3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: none, at GW{Int64}: none
+ways: splitw: rule ImplementError; inferred Int64; splitw(3): 1.5; again: 1.5; the answer at FW{Int64}: failed, at GW{Int64}: passed
+ways: atop: rule ImplementError; inferred Any; atop(3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: none, at GW{Int64}: none
+ways: goodbox: rule 2; inferred Int64; goodbox(3): 2; again: 2; the answer at FW{Int64}: none, at GW{Int64}: none
+ways: goodbox typed: CodeInfo( 1 ─ return 2 ) => Int64
+LIMIT: peak 424 MB, 10 s

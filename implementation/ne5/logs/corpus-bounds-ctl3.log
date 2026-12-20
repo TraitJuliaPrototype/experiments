@@ -1,0 +1,41 @@
+node csp14c01, load 10.32 12.12 13.39, 2026-12-20T14:27:55+01:00, julia f5889f50ce, TraitWorld ba622b5+dirty, setting on
+=== engine bounds, one process per row
+Q1    an open value called as a function: f(n) at F unbounded                    must refuse PASS  [bounds, own reason; dispatch,notyet,openvalue]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P1 refused 1 of 1 methods q1: openvalue: a callee that holds a stand-in has no known owner (under the bound: more 
+  tripwire: 1 frames, 1 statements at a stand-in, 1 hits
+  tripwire hit: Main.Q4_P1.q1 statement 4 call (mark nothing): :((_2)(_3))
+        q1: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:6)
+        q1: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+        q1: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 4 (string:6)
+Q2    a type variable called as a constructor: T(0), then a wrong result         must refuse PASS  [bounds, own reason; nomethod,notyet,openvalue]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P2 refused 1 of 1 methods q2: openvalue: a callee that holds a stand-in has no known owner (under the bound: more 
+  tripwire: 1 frames, 2 statements at a stand-in, 1 hits
+  tripwire hit: Main.Q4_P2.q2 statement 4 call (mark nothing): :((%3)(0))
+        q2: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+        q2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 4 (string:6)
+Q7    the module own function given to Julia undeclared foreach at an open value must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P7 refused 1 of 1 methods q7: notyet: not yet: another owner's undeclared function given the module's code at an o
+  tripwire: 1 frames, 2 statements at a stand-in, 2 hits
+  tripwire hit: Main.Q4_P7.q7 statement 5 call (mark nothing): :(Core.tuple(_2))
+  tripwire hit: Main.Q4_P7.q7 statement 6 call (mark nothing): :((%3)(%4, %5))
+        q7: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 5 (string:7)
+        q7: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 6 (string:7)
+Q10   open issue 325: a settled own call at an abstract field type, a field read in the callee must refuse PASS  [bounds, own reason; builtin,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P10 refused 1 of 2 methods q10: builtin: getfield at Tuple{TraitWorld.StandIns.Opaque_100001_under_Real, Symbol}: 
+  tripwire: 3 frames, 2 statements at a stand-in, 1 hits
+  tripwire hit: Main.Q4_P10.gq10 statement 2 call (mark nothing): :((%1)(_2, :num))
+        q10: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 2 (string:8)
+Q22   Core.Compiler.return_type at the open value, compared: inference reflected at the stand-in must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P22 refused 1 of 1 methods q22: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call
+  tripwire: 2 frames, 4 statements at a stand-in, 3 hits
+  tripwire hit: Main.Q4_P22.g22 statement 3 call (mark nothing): :((%1)(_2, %2))
+  tripwire hit: Main.Q4_P22.q22 statement 10 call (mark nothing): :(Core.apply_type(%8, %9))
+  tripwire hit: Main.Q4_P22.q22 statement 11 call (mark nothing): :((%6)(%7, %10))
+        q22: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 3 (string:5)
+        q22: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 10 (string:7)
+        q22: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 11 (string:7)
+Q23   the library unwrap at an open value: no method at the stand-in, the rest dead must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P23 refused 1 of 1 methods q23: nomethod: no method for some type under the bound: Tuple{typeof(unwrap), TraitWorl
+  tripwire: 1 frames, 1 statements at a stand-in, 1 hits
+  tripwire hit: Main.Q4_P23.q23 statement 4 call (mark nothing): :((%3)(_2))
+        q23: nomethod: no method for some type under the bound: Tuple{typeof(unwrap), TraitWorld.Opaque{1}} (string:6)
+        q23: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+        q23: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 4 (string:6)
+rows: 6 of 6 pass; 0 expected failures
+must refuse or report, refused by the bounds engine for its own reason: 4; by rule 10 at a not-yet result: 0; only as not yet: 2
+tripwire: 9 hits in 6 rows' processes; rows with hits: 6
+load after 10.94 12.22 13.42
