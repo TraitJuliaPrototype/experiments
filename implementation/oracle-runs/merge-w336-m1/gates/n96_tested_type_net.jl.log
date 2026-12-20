@@ -1,0 +1,23 @@
+--- PTest's precompile ---
+┌ Warning: @warn_not_fully_typed: check_fully_typed(PTest), mode warn: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 5: pdesc(::T) where {T} (PTest.jl:6): no declared signature contains it: its result is not written
+│       write `pdesc(x::T)::Nothing where {T}` (proposed, not applied; the result, Nothing, names none of the method's variables: a concrete type promised for every one)
+│   rule 7: pdesc(::T) where {T}
+│       T (open): fault
+│       boundary: rule 14: describe(::Opaque{1}) passes a value whose type holds an open variable to `describe`, whose result is not declared in terms of it; in pdesc (PTest.jl:6)
+│       rests on: a type test, isa(Opaque{1}, Number), in LTest.describe (LTest.jl:2)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1026
+---
+RESIDUAL isa Number pdesc
+
+--- QTest's precompile ---
+┌ Warning: the second net (rule 19): QTest changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the type `QTest.QN <: Number`
+│     reaches PTest's pdesc(::QN) (pdesc at PTest.jl:6)
+│     which rests on a type test, isa(…, Number), in LTest.describe (LTest.jl:2): a type test in Julia's code at a variable of its own (a residual), here at your type, which takes the branch the check did not
+│     - describe(::QN) has no method (PTest.jl:6)
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/composing.jl:324
+---
+n96_tested_type_net: OK
+LIMIT: peak 870 MB, 9 s
