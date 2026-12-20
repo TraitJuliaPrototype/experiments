@@ -70,7 +70,7 @@ top-level block with a loop, compiled as a thunk and inferred before it runs. `l
 | `dbg/thunk.jl` `plain` (interpreted) | raises | raises | raises |
 
 In the `init` case the package's calls are checked at dispatch on both builds (`member checks: by the queue 0, at
-dispatch 4`; finding 360).
+dispatch 5`; finding 360).
 
 ## 2. Where it was
 
@@ -186,7 +186,17 @@ package's message past the 60 characters `run1` keeps); both logs are of the cor
 
 ## 7. The oracles
 
-ORACLES
+`experiments/tools/oracles/oracles.sh` from this tree, `LIB=wt/w352-tw` (TraitWorld 6243555), gates n142 to n144 among
+the gates in force:
+
+- **The quick run** (`oracles-quick/summary.md`, 525 s; experiments 40575b99 with this directory uncommitted): corpus KNOWN
+  (180 of 190); gates FAIL: `n144` alone, run before the gate's own two faults were corrected (§6; n75 known, 289); record
+  KNOWN(299, 308, T-207) with 707 lines; sagc PASS (`gf.c`, `toplevel.c`: 0 findings).
+- **The full matrix** (`oracles-full/summary.md`, 830 s, 16 cores; experiments 3128a994): corpus KNOWN (180 of 190); gates
+  KNOWN(289), 182 passed and 1 failed (`n75`; n142 to n144 pass); lib KNOWN(309), 25 of 26; suites KNOWN(E-373), the ODE
+  port's suite passes; the four trimmed builds PASS (0 errors, outputs and PNGs equal); base KNOWN(304), every count as
+  on stage w336b (`Compiler/inference` 1,846 passed, 10 broken; `subtype` 317,568; `core` 7,354,041); scan KNOWN(301,
+  E-615); record KNOWN(299, 308, T-207) with 707 lines; sagc PASS (0 findings). No new `FAIL`.
 
 ## 8. Findings
 
@@ -204,8 +214,9 @@ ORACLES
   edges, or ends and infers code again, misses top-level code unless the block's source is kept: this stage keeps a copy
   while the member hook is installed. No other ending of the design was probed at a block.
 - **360** (recorded, no wrong value): at a package's `__init__`, the members are checked at dispatch, not by the queue
-  (`member checks: by the queue 0, at dispatch 4`, `logs/p352-next.log` and `-fix.log`, `init`), on both builds; the
-  inference of `__init__`'s code notes no member. Not located; every call raises as the rule says.
+  (`member checks: by the queue 0, at dispatch 5`, `logs/p352-next.log` and `-fix.log`, `init`), on both builds; the
+  inference of `__init__`'s code notes no member, the compiled block evaluated there included. Not located; every call
+  raises as the rule says.
 - **361** (recorded, no case): `jl_fptr_wait_for_compiled` and `jl_fptr_const_return` refuse ended code only after the
   task waited for a check; on one thread, ended code that is called still runs. After the fix no path hands such code
   out (§2), so no case reaches it; a check there would be a second guard, at the cost of a load per first run.
@@ -235,4 +246,4 @@ ORACLES
 |---|---|---|
 | 2026-12-20 | `next` 4d0484c6b0 | the probe table of §1: compiled blocks return `1.5` (`thunkunboxed` `2.5`), first call and again; functions compiled by dispatch raise; `fs` keeps 4,000 entries; n142 to n144 FAIL |
 | 2026-12-20 | debugging builds of `wt/w352-julia` (`logs/p352-fix1.log` to `-fix3.log`, the trace logs) | `fix1` (the block's code ended, inferred again in place): inference of the consumed source raised a `TypeError`, the blocks still `1.5`; `fix2` (inferred again from a copy): every case raises but `func2` (the block keeps no edges); `fix3`: every case raises |
-| 2026-12-20 | julia `w352` 21ea90d40f (logs `4d0484c6b0*`) | every case of §1 raises, the controls `2`; `fs` 1 entry, its first calls 26.15–27.10 ms against 42.33–43.34; 300 blocks within a few percent; n142 to n144 PASS |
+| 2026-12-20 | julia `w352` 21ea90d40f (logs `4d0484c6b0*`) | every case of §1 raises, the controls `2`; `fs` 1 entry, its first calls 26.15–27.10 ms against 42.33–43.34; 300 blocks within a few percent; n142 to n144 PASS; the full oracles: every verdict PASS or known, 182 gates passed (n75 known), sagc PASS |

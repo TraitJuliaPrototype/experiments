@@ -1,0 +1,58 @@
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.D), mode warn: 2 surface faults; 2 entries checked at their check signatures, 0 not fully typed there
+│   rule 10: describe(::Any) (n82_opaque_stand_in.jl:149): `describe(x)` at /p/projects/coen/julia-trait-bound/wt/w352-exp/implementation/gates/n82_opaque_stand_in.jl:149 (Main.D) infers its result as Any, wider than String, the declared result of `describe(::Any)::String` (Main.D, n82_opaque_stand_in.jl:148). Write the method's result (`::String`), or fix the inference (traits §6.8)
+│   rule 5: use(::T) where {T} (n82_opaque_stand_in.jl:150): no declared signature contains it: its result is not written
+│       write `use(x::T)::String where {T}` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
+│   rule 7: describe(::Any)
+│       arg 1 (open): parametric
+│       rests on: rests on Base's `string` at string(::Opaque{1}) in describe (n82_opaque_stand_in.jl:149)
+│       rests on: a type test, isa(Opaque{1}, Float64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Float32), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, String), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, SubString{String}), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Char), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, UInt64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, UInt32), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Int64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Int32), in Base._str_sizehint (io.jl:116)
+│   rule 7: use(::T) where {T}
+│       T (open): parametric
+│       rests on: a type test, isa(Opaque{1}, Float64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Float32), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, String), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, SubString{String}), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Char), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, UInt64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, UInt32), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Int64), in Base._str_sizehint (io.jl:116)
+│       rests on: a type test, isa(Opaque{1}, Int32), in Base._str_sizehint (io.jl:116)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/w352-tw/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.F6N), mode warn: 1 surface fault; 2 entries checked at their check signatures, 2 not fully typed there
+│   rule 5: smaller(::T, ::T) where {T} (n82_opaque_stand_in.jl:225): no declared signature contains it: its result is not written
+│       write `smaller(x::T, y::T)::T where {T}` (proposed, not applied)
+│   rule 7: counteq(::Array{T, 1}, ::T) where {T}
+│       T (open): fault
+│       branch: a branch needs a `Bool`: its condition is Base.BoolLike, in counteq (n82_opaque_stand_in.jl:218). Bound the variable by `Base.Equatable` (`==` is then a `Bool`), or compare with `isequal`
+│       rests on: rests on Base's `iterate` at iterate(::Vector{Opaque{1}}) in counteq (n82_opaque_stand_in.jl:220)
+│       rests on: rests on Base's `iterate` at iterate(::Vector{Opaque{1}}, ::Union{Int64, Tuple{OneTo{Int64}, Int64}}) in counteq (n82_opaque_stand_in.jl:222)
+│   rule 7: smaller(::T, ::T) where {T}
+│       T (open): fault
+│       needs_method: isless(::Opaque{1}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in smaller (n82_opaque_stand_in.jl:225)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/w352-tw/src/package.jl:1026
+x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}
+total2 at Tuple{typeof(Main.G.total2), Dynamic{Main.G.Col2{Opaque{1}}}}: Dict(2 => :bounded, 1 => :fault) ["+(::Opaque{1}, ::Opaque{1}) has no method (n82_opaque_stand_in.jl:35)"]
+mymap at Tuple{typeof(Main.G.mymap), Dynamic{Callable{Tuple{Opaque{1}}, Opaque{2}}}, Vector{Opaque{1}}}: Dict(2 => :parametric, 1 => :parametric) result Vector{Opaque{2}} String[]
+swap! at Tuple{typeof(Main.G.swap!), Vector{Opaque{1}}, Int64, Int64}: Dict(1 => :parametric) String[]
+dn: ["+(::Nothing, ::Int64) has no method (n82_opaque_stand_in.jl:48)"] narrowed ["isnothing: x === nothing at dn (n82_opaque_stand_in.jl:48) → Nothing: 1 fault"]
+dm: String[] narrowed ["ismissing: x === missing at dm (n82_opaque_stand_in.jl:49) → Missing: 0 faults"]
+dnum: ["unresolved call: convert(\n  typejoin(TraitWorld.StandIns.Opaque_100001_under_Number::Type{TraitWorld.StandIns.Opaque_100001_under_Number}, Int64::Type{Int64})::Any,\n  x::TraitWorld.StandIns.Opaque_100001_under_Number\n)::Any at promotion.jl:390 below dnum (n82_opaque_stand_in.jl:50)", "unresolved invoke: typejoin(\n  getfield(\n    a::UnionAll,\n    :body::Symbol\n  )::Any,\n  b::Type\n)::Any at promotion.jl:45 below dnum (n82_opaque_stand_in.jl:50)"] narrowed ["isa(Opaque{1}, Number) at dnum (n82_opaque_stand_in.jl:50) → TraitWorld.StandIns.Opaque_100001_under_Number: 2 faults"]
+wider: String[] narrowed ["x::Float64 in wider (n82_opaque_stand_in.jl:51) → Float64: 0 faults"] notes ["the assertion x::Float64 in wider (n82_opaque_stand_in.jl:51) leaves the rest of the method to `Float64`: its signature is wider than its body"]
+a test by methods and a generated function at an open value: faults
+mix3! (two values read from Tab3.cols): ["rule 16: put3!(::Col3, ::Any) lies in no declared signature of `put3!`: its values may come from two values of a trait with an open parameter, each of a type of its own; a method at the trait with its parameter (`f(c::X{T}) where {T}`) opens one value, in mix3! (n82_opaque_stand_in.jl:69)"] vars [("the open parameter T of Col3 at a place", :parametric), ("the open parameter T of Col3 at a place", :parametric)]
+copy3!: String[]
+dup3!: String[]
+a declared function at a stand-in in fully typed code: String; at Int: Any
+F6's package check: fully typed; 8 entries
+countsame's check signature: Tuple{typeof(Main.F6.countsame), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}}
+F6N's package check: not fully typed
+n82_opaque_stand_in: OK
+LIMIT: peak 400 MB, 19 s
