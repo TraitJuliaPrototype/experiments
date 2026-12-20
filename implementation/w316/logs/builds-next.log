@@ -1,0 +1,89 @@
+# builds next 2026-12-20T13:01:22+01:00 csp14c01 load 16.31 17.47 14.95 | julia julia-next built d5d6167518* library TraitWorld 47e4f2b
+images: exit 0
+box: build exit 0 (79 s); verifier errors 0; warnings 0; member checks: by the queue 52, at dispatch 0; passed 52, failed 0; uses left past the bound 0
+    closed build: 4 rounds, 135 types forgotten, 309 flows between places
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    binary bytes 4361944
+    args 'a b c': binary exit 0 "1.5"; session exit 0 "1.5"; equal
+    args 'a': binary exit 0 "1.5"; session exit 0 "1.5"; equal
+goodbox: build exit 0 (79 s); verifier errors 0; warnings 0; member checks: by the queue 52, at dispatch 0; passed 52, failed 0; uses left past the bound 0
+    closed build: 4 rounds, 136 types forgotten, 308 flows between places
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    binary bytes 4271624
+    args 'a b c': binary exit 0 "3"; session exit 0 "3"; equal
+    args 'a': binary exit 0 "2"; session exit 0 "2"; equal
+split: build exit 1 (73 s); verifier errors 8; warnings 0; member checks: by the queue 54, at dispatch 0; passed 53, failed 1; uses left past the bound 0
+    member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+    member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 135 types forgotten, 308 flows between places
+    Error #1: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #2: unresolved call from statement getproperty(
+    Error #3: unresolved call from statement gsz(
+    Error #4: unresolved call from statement print(
+    Error #5: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #6: unresolved call from statement getproperty(
+    Error #7: unresolved call from statement gsz(
+    Error #8: unresolved call from statement print(
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 8 errors, 0 warnings.
+    no binary; session (a b c) exit 0 "1.5"
+splitgood: build exit 0 (76 s); verifier errors 0; warnings 0; member checks: by the queue 54, at dispatch 0; passed 54, failed 0; uses left past the bound 0
+    member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 134 types forgotten, 308 flows between places
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    binary bytes 4264096
+    args 'a b c': binary exit 1 "fatal: error thrown and no exception handler available. Core.MethodError(f=Main.var"#gsz"(), args=(Main.HW{Core.Int64}(x=3),), world=0x000000000000a111) jl_method_error_bare at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:7042 jl_"; session exit 0 "3"; DIFFERENT
+    args 'a': binary exit 1 "fatal: error thrown and no exception handler available. Core.MethodError(f=Main.var"#gsz"(), args=(Main.GW{Core.Int64}(x=1),), world=0x000000000000a111) jl_method_error_bare at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:7042 jl_"; session exit 0 "2"; DIFFERENT
+direct: build exit 1 (74 s); verifier errors 4; warnings 0; member checks: by the queue 53, at dispatch 0; passed 52, failed 1; uses left past the bound 0
+    member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 134 types forgotten, 308 flows between places
+    Error #1: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement gtwice((…)::FW{Int64})::Any
+    Error #2: unresolved call from statement print(
+    Error #3: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement gtwice((…)::FW{Int64})::Any
+    Error #4: unresolved call from statement print(
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 4 errors, 0 warnings.
+    no binary; session (a b c) exit 1 "build process: TraitWorld's __init__ ran: true; loaded from: /p/projects/coen/julia-trait-bound/.julia-depot/compiled/v1.13/TraitWorld/dBtoR_FBdrc.ji; methods of gtwice: 1 ERROR: ImplementError: FW{Int64} cannot be a member of Grow - gsz's "
+splitmethod: build exit 1 (74 s); verifier errors 4; warnings 0; member checks: by the queue 54, at dispatch 0; passed 53, failed 1; uses left past the bound 0
+    member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+    member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 135 types forgotten, 309 flows between places
+    Error #1: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #2: unresolved call from statement getproperty(
+    Error #3: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #4: unresolved call from statement getproperty(
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 4 errors, 0 warnings.
+    no binary; session (a b c) exit 1 "ERROR: ImplementError: FW{Int64} cannot be a member of Grow - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64 Stacktrace: [1] check_first_use(T::Any, X::Any) @ TraitWorld /p/projects/coen/julia-trait"
+forwarder: build exit 1 (74 s); verifier errors 4; warnings 0; member checks: by the queue 53, at dispatch 0; passed 52, failed 1; uses left past the bound 0
+    member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 134 types forgotten, 308 flows between places
+    Error #1: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement gtwice((…)::FW{Int64})::Any
+    Error #2: unresolved call from statement print(
+    Error #3: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement gtwice((…)::FW{Int64})::Any
+    Error #4: unresolved call from statement print(
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 4 errors, 0 warnings.
+    no binary; session (a b c) exit 1 "ERROR: TypeError: in typeassert, expected Int64, got a value of type Float64 Stacktrace: [1] gsz(x::Dynamic{Grow}) @ Main /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/w197-review/prog/forwarder.jl:4 [2] gtwice @ /p/projects"
+unused: build exit 1 (74 s); verifier errors 8; warnings 0; member checks: by the queue 54, at dispatch 0; passed 53, failed 1; uses left past the bound 0
+    member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+    member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+    closed build: 4 rounds, 135 types forgotten, 308 flows between places
+    Error #1: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #2: unresolved call from statement getproperty(
+    Error #3: unresolved call from statement gsz(
+    Error #4: unresolved call from statement print(
+    Error #5: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement Place((…)::FW{Int64})::Any
+    Error #6: unresolved call from statement getproperty(
+    Error #7: unresolved call from statement gsz(
+    Error #8: unresolved call from statement print(
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 8 errors, 0 warnings.
+    no binary; session (a b c) exit 0 "2"
+callable: build exit 0 (72 s); verifier errors 0; warnings 0; member checks: by the queue 53, at dispatch 0; passed 53, failed 0; uses left past the bound 0
+    closed build: 4 rounds, 136 types forgotten, 327 flows between places
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    binary bytes 4260224
+    args 'a b c': binary exit 1 "fatal: error thrown and no exception handler available. Core.TypeError(func=:Callable, context="", expected=Core.Int64, got=1.5000000000000000) _callable_result at ./boot.jl:490 jfptr__callable_result_85338 at /tmp/tmp.nHiJx0Y0vM/callable ("; session exit 1 "ERROR: TypeError: in Callable, expected Int64, got a value of type Float64 The function was given where `Callable{A, Int64}` is declared: its result must be a Int64, the bound's `S`; it returned Float64. Stacktrace: [1] (::Dynamic{Callable{"; DIFFERENT
+    args 'a': binary exit 1 "fatal: error thrown and no exception handler available. Core.TypeError(func=:Callable, context="", expected=Core.Int64, got=0.50000000000000000) _callable_result at ./boot.jl:490 jfptr__callable_result_85338 at /tmp/tmp.nHiJx0Y0vM/callable "; session exit 1 "ERROR: TypeError: in Callable, expected Int64, got a value of type Float64 The function was given where `Callable{A, Int64}` is declared: its result must be a Int64, the bound's `S`; it returned Float64. Stacktrace: [1] (::Dynamic{Callable{"; DIFFERENT
+# end 2026-12-20T13:12:59+01:00 load 33.79 22.86 17.91

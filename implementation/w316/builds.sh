@@ -14,7 +14,7 @@ L=$H/logs/builds-$label.log; mkdir -p $H/logs/builds
 echo "# builds $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia ${T#$R/} built $($J --startup-file=no -e "print(Base.GIT_VERSION_INFO.commit_short)" 2>/dev/null) library ${LIB#$R/} $(git -C $LIB log -1 --format=%h)" > $L
 nice -n 10 $J -t 1 -J $T/usr/lib/julia/sys.so --startup-file=no --project=$LIB -e 'Base.Precompilation.precompilepkgs(["TraitWorld"])' > $H/logs/builds/$label-images.log 2>&1
 echo "images: exit $?" >> $L
-for p in ${@:-box goodbox split splitgood direct splitmethod forwarder unused callable}; do
+for p in ${@:-box goodbox split splitgood direct splitmethod forwarder unused callable qnew}; do
   P=$H/prog/$p.jl; [ -f $P ] || P=$H/../w197-review/prog/$p.jl
   D=$(mktemp -d); o=$D/$p-o.a; s=$(date +%s)
   JULIA_MEMBER_CHECKS_REPORT=2 JULIA_CLOSED_BUILD_REPORT=1 nice -n 10 timeout -s KILL ${BLIMIT:-600} $J -t 1 -J $T/usr/lib/julia/sys.so \
