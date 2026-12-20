@@ -277,6 +277,17 @@ gates in its header comment.
 - `n126_build_base_members.jl` — traits §10.4; compiler §7.6, §10.4 (W-198; TraitWorld): `../w197/prog/hookstate.jl` as a
   trimmed build, the library from its image: `Rational` members of `Equatable` noted for a check, 0 failed checks. Fails on
   `next` fe608c8e02 (no member checked) and on TraitWorld `w197` c5445ac (11 failed) (`../w198/logs/gates-{next,w197}.log`)
+- `n130_box_member_session.jl` — traits §5.10, §7.7; compiler §7.1, §10.4 (stage w316, open issue 316; TraitWorld):
+  `../w316/prog/ways.jl` in fresh processes: a member whose check fails raises its `ImplementError` at the first call and
+  again where it reaches the operation through an explicit box, a field typed by the trait, a box made in a function of its
+  own, a split, and a box made at a type the code does not know; the control, a box at a member whose check passes, returns
+  `2` with the code `return 2`. Fails on `next` d5d6167518 (`1.5`, `TypeError`; `../w316/logs/gates-next.log`)
+- `n131_box_member_build.jl` — traits §16, §7.7; compiler §7.6 (stage w316; TraitWorld): `../w316/prog/box.jl` as a trimmed
+  build, the library from its image: refused, the member and its check's failure named; the control `goodbox.jl` builds and
+  prints `2` and `3`. Fails on `next` d5d6167518 (built, the binary prints `1.5`)
+- `n132_const_result_asserted.jl` — compiler §7.1 (stage w316; TraitWorld): a box made by `new` alone at a member whose `gsz`
+  returns a `Float64`: the call typed within the declared `Int` and raising, where `next` d5d6167518 joined the member's
+  const result (`Union{Float64, Int64}`, `1.5`); the control at a passing member, `return 2`
 - `n97_rule10_check_signature.jl` — traits §6.8 (rule 10; the review of FT-6c's choices, item 2): a method judged at the
   check signature of its meeting with the declaration: `mapt` bound by `::Type{S}` defines in enforce mode; `conv` returning
   `1` under `::T`, `wrapv` returning `Any[1]` under `::Vector{T}` and a narrowed branch are disjoint; a fault at the kept
