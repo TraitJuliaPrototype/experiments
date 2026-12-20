@@ -21,7 +21,7 @@ function precompile_once(check::Bool)
     chk = [l for l in split(txt, '\n') if startswith(l, "[package check]")]
     return parse(Float64, m.captures[1]), sizes, chk
 end
-for check in (false, true, false, true)
+for check in parse.(Bool, split(get(ENV, "GT39_SEQ", "false true false true")))
     t, sizes, chk = precompile_once(check)
     println("precompile ", check ? "with" : "without", " the check: ", round(t; digits = 1), " s; image files ", sizes, " bytes",
             isempty(chk) ? "" : string("; ", join(chk, " ")))
