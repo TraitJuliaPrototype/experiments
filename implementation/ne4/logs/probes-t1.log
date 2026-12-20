@@ -1,0 +1,158 @@
+node csp14c01, load 8.81 9.06 9.59, 2026-12-20T11:21:56+01:00, julia f5889f50ce, TraitWorld a141563+dirty, setting on
+probes: julia f5889f50ce*, TraitWorld a141563, node csp14c01
+
+=== S1: T === Int at a static parameter folds at the stand-in
+    s1 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S1 refused 1 of 1 methods s1: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (c) run time: P_S1.s1(1.5)  ->  returns 1
+  (c) run time: P_S1.s1(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S2: typeof(x) === Int folds at the stand-in
+    s2 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S2 refused 1 of 1 methods s2: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (c) run time: P_S2.s2(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S3: v isa Vector{Int} at v::Vector{T}: the branch's type is the intersection at the stand-in
+    s3 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S3 refused 1 of 1 methods s3: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (c) run time: P_S3.s3([1, 2])  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S4: z isa Tuple{Int,Int} at z = (x, 1): a type holding a stand-in
+    s4 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S4 refused 1 of 1 methods s4: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  (c) run time: P_S4.s4(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S5: x isa B at x::A: two variables' stand-ins do not meet
+    s5 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S5 refused 1 of 1 methods s5: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (c) run time: P_S5.s5(1, 2)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S6: x::Integer (a typeassert) at the stand-in: the rest of the method is dead
+    s6 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S6 refused 1 of 1 methods s6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (c) run time: P_S6.s6(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+  (c) run time: P_S6.s6("a")  ->  RAISES TypeError: in typeassert, expected Integer, got a value of type String
+
+=== S7: W7{T} (apply_type) at a bounded parameter: the rest of the method is dead
+    s7 => refused   rt = Union{}
+        fault builtin: apply_type raises at the stand-in and may return under the bound: Tuple{Type{Main.P_S7.W7}, Type{TraitWorld.Opaque{1}}} (string:9)
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S7 refused 1 of 1 methods s7: builtin: apply_type raises at the stand-in and may return under the bound: Tuple{Type{Main.E_S7.W7}, Type{TraitWorld.Opaque{1}}} (string:9) s7: nomethod: no method: Tuple{typeof(convert
+  (c) run time: P_S7.s7(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+  (c) run time: P_S7.s7("a")  ->  RAISES TypeError: in W7, in X, expected X<:Real, got Type{String}
+
+=== S8: Core.sizeof(T) at the stand-in's type object folds
+    s8 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S8 refused 1 of 1 methods s8: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (c) run time: P_S8.s8(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S9: fieldtype(T, 1) at the stand-in's type object
+    s9 => refused   rt = Union{}
+        fault builtin: fieldtype at Tuple{Type{TraitWorld.Opaque{1}}, Int64}: reflection on a type object that holds a stand-in (under the bound it may be any type, a Union among them) (string:6)
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S9 refused 1 of 1 methods s9: builtin: fieldtype at Tuple{Type{TraitWorld.Opaque{1}}, Int64}: reflection on a type object that holds a stand-in (under the bound it may be any type, a Union among them) (string:6) s9:
+  (c) run time: P_S9.s9(1 + 2im)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S10: isdefined(T, :instance) at the stand-in's type object
+    s10 => refused   rt = Int64
+        fault builtin: isdefined at Tuple{Type{TraitWorld.Opaque{1}}, Symbol}: reflection on a type object that holds a stand-in (under the bound it may be any type, a Union among them) (string:6)
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S10 refused 1 of 1 methods s10: builtin: isdefined at Tuple{Type{TraitWorld.Opaque{1}}, Symbol}: reflection on a type object that holds a stand-in (under the bound it may be any type, a Union among them) (string:6) 
+  (c) run time: P_S10.s10(nothing)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== N1: the module's own function split: an arm at an abstract type is read at the type, not a stand-in
+    n1 => refused   rt = Int64
+        fault nomethod: no method for some type under the bound: Tuple{typeof(Main.P_N1.hn), TraitWorld.StandIns.Opaque_100003_under_Real} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_N1 refused 1 of 1 methods n1: nomethod: no method for some type under the bound: Tuple{Main.E_N1.var"#hn", TraitWorld.StandIns.Opaque_100005_under_Real} (string:6)
+  (c) run time: P_N1.n1(1.5)  ->  RAISES MethodError: no method matching hn(::Float64) The function `hn` exists, but no method is defined for this combination of argument types. Closest candidates are:
+
+=== N2: the same: a field read in the arm at an abstract type
+    n2 => refused   rt = Int64
+        fault builtin: getfield at Tuple{TraitWorld.StandIns.Opaque_100007_under_Real, Symbol}: its fields, layout and size are the stand-in's own, not the same at every type under the bound (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_N2 refused 1 of 1 methods n2: builtin: getfield at Tuple{TraitWorld.StandIns.Opaque_100008_under_Real, Symbol}: its fields, layout and size are the stand-in's own, not the same at every type under the bound (string:
+  (c) run time: P_N2.n2(1.5)  ->  RAISES FieldError: type Float64 has no field `num`; Float64 has no fields at all.
+
+=== N3: control: the same call at an open value under Real is refused (no method for some type)
+    n3 => refused   rt = Int64
+        fault nomethod: no method for some type under the bound: Tuple{typeof(Main.P_N3.hn), TraitWorld.StandIns.Opaque_1_under_Real} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: DeclarationError: n3(::T<:Real) where {T<:Real}::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable T <: Real is bounded by a type tha
+  (c) run time: P_N3.n3(1.5)  ->  RAISES MethodError: no method matching hn(::Float64) The function `hn` exists, but no method is defined for this combination of argument types. Closest candidates are:
+
+=== G1: the module's own function at Any (an element of Vector{Any}): no rule for a call left to dispatch
+    g1 => refused   rt = Int64
+        fault dispatch: left to dispatch at the module's own function: Tuple{typeof(Main.P_G1.g9), Any} (one method that covers each split of its unions settles it) (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: DeclarationError: g1(::Vector{Any})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 1::Vector{Any}
+  (c) run time: P_G1.g1(Any["s"])  ->  RAISES MethodError: no method matching g9(::String) The function `g9` exists, but no method is defined for this combination of argument types. Closest candidates are: 
+
+=== M1: max_methods: first at a four-member union is Any (4 methods > 3); the own call at Any is not refused
+    H1m => pass   rt = Main.P_M1.H1m
+    m1 => refused   rt = Int64
+        fault dispatch: left to dispatch at the module's own function: Tuple{typeof(Main.P_M1.gsym), Any} (one method that covers each split of its unions settles it) (string:10)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_M1 refused 1 of 2 methods m1: dispatch: left to dispatch at the module's own function: Tuple{Main.E_M1.var"#gsym", Any} (one method that covers each split of its unions settles it) (string:10)
+  (c) run time: P_M1.m1(P_M1.H1m(1))  ->  RAISES MethodError: no method matching gsym(::Int64) The function `gsym` exists, but no method is defined for this combination of argument types. Closest candidates ar
+
+=== M1c: control: the same at a two-member union (Julia's result exact): refused, no method takes the call
+    H1c => pass   rt = Main.P_M1c.H1c
+    m1c => refused   rt = Union{}
+        fault dispatch: left to dispatch at the module's own function: Tuple{typeof(Main.P_M1c.gsym), Union{Char, Int64}} (one method that covers each split of its unions settles it) (string:10)
+        fault nomethod: no method takes the call: Tuple{typeof(Main.P_M1c.gsym), Union{Char, Int64}} (string:10)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_M1c refused 1 of 2 methods m1c: dispatch: left to dispatch at the module's own function: Tuple{Main.E_M1c.var"#gsym", Union{Char, Int64}} (one method that covers each split of its unions settles it) (string:10) m1c:
+  (c) run time: P_M1c.m1c(P_M1c.H1c(1))  ->  RAISES MethodError: no method matching gsym(::Int64) The function `gsym` exists, but no method is defined for this combination of argument types. Closest candidates ar
+
+=== A1: hasmethod with the types as a tuple value: not an open value
+    a1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_A1.a1(1)  ->  returns 1
+
+=== W1: a check again in a later world (an unrelated method defined): the narrowed arm's fresh stand-in
+    w1 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  first check, world 41396: REFUSES
+    w1 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  second check, world 41399 (nothing of P_W1 changed): REFUSES
+  third check after reset! (the verdict cache emptied, the global tables kept): REFUSES
+  run time: P_W1.w1(1) -> RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== E1: an edit after the module's end (L1's shape), engine on: is the later method checked?
+  the module's end: accepted
+  the edit, engine on: REFUSES: BoundsCheckError: the bounds check of Main.E_E1 refused 1 of 1 methods pickl: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:7) pickl: notyet: not yet
+  run time: E_E1.pickl(1) -> returns 1
+  control, the present engine: the same edit: REFUSES: PackageCheckError: the module Main.C_E1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+
+=== O1: Z1's shape with a passing module checked in between (PASSED and RESIDUALS keyed by moduleroot = Main)
+┌ Warning: BoundsCheckError: the bounds check of Main.O1A refused 1 of 1 methods
+│   fa: dispatch: left to dispatch: Tuple{typeof(+), Int64, Any} (string:7)
+│   fa: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne4-tw/src/bounds.jl:1406
+  O1A (warn mode): PASSED[Main] = nothing
+  O1C (enforce, passes): PASSED[Main] = nothing
+  O1B (calls O1A's fa at Int, O1A refused): REFUSES: BoundsCheckError: the bounds check of Main.O1B refused 1 of 1 methods hb: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.O1A.fa), Int64} (string:5)
+  run time: O1B.hb(1) -> RAISES NotFullyTypedError: not fully typed: hb(::Int64) 3 calls are left to run time, which a closed build refuses: string:6 convert(::Type{Int64}, ::Any) argument 2 i
+
+probes done
+exit 0

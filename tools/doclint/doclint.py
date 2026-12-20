@@ -31,8 +31,9 @@ LIVE = [
     "plans/2026-11-15-next-iteration.md", "plans/2026-11-14-synthesis.md", "plans/2026-11-22-upstream-series.md",
     "plans/2026-12-09-fully-typed-packages.md", "plans/2026-12-09-fully-typed-packages-implementation.md",
     "plans/2026-12-13-architecture-moves.md",
-    "plans/2026-12-18-fta3-record-of-calls.md",
+    "plans/2026-12-18-fta3-record-of-calls.md", "plans/2026-12-19-fta2-bounds-check.md",
     "reviews/2026-12-18-fta3-design.md", "reviews/2026-12-19-fta3a.md", "reviews/2026-12-19-fta3b.md", "reviews/2026-12-19-f294.md", "reviews/2026-12-19-fc1.md", "reviews/2026-12-19-w194.md", "reviews/2026-12-19-c192.md",
+    "reviews/2026-12-20-new-engine.md",
     "reviews/2026-11-15-conceptual-design.md",
 ]
 
