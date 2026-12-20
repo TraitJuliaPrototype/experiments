@@ -18,7 +18,7 @@ STRICT = [
     "README.md", "writeup/README.md", "writeup/goals.md", "writeup/state.md", "writeup/design.md",
     "writeup/glossary.md", "writeup/setup.md", "writeup/open-issues.md", "writeup/intro/*.md",
     "writeup/design/evidence.md", "writeup/design/julia-changes.md", "writeup/design/other-languages.md",
-    "writeup/design/proofs.md", "writeup/record/INDEX.md", "writeup/record/todo.md",
+    "writeup/design/proofs.md", "writeup/design/end-state.md", "writeup/record/INDEX.md", "writeup/record/todo.md",
     "writeup/record/experiments.md",
 ]
 REFERENCES = ["writeup/reference/*.md"]
