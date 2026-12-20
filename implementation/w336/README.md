@@ -14,7 +14,8 @@ the member hook was never asked.
     method matching (`ml_matches` with `cache_result`) caches the call at Julia's compileable signature, wider than the
     call's types at a vararg's tail (`Tuple{typeof(va), FW{Int64}, Vararg{Grow}}`) and at a `@nospecialize` argument
     (`Tuple{typeof(nsp), Grow}`). That entry survived the failure, and dispatch was served by it without a miss.
-- **The fix** (julia `w336` 8bd4cc0771, §3), the rules of compiler §10.4 and traits §5.10 applied, no rule changed:
+- **The fix** (julia `w336` 8bd4cc0771, fe33fd4d31, af33057c89, §3), the rules of compiler §10.4, §7.6 and traits §5.10
+  applied, no rule changed:
   - the members a call's match rests on are found at any depth of the method's signature, at inference and at
     dispatch's and `invoke`'s miss; dispatch's miss looks for a member at any depth of the call's types;
   - a failure ends every live cache entry whose signature the call's types are a subtype of, and the check's own
@@ -42,9 +43,10 @@ From the workspace root, `source env.sh`, on a compute node (`tools-local/onnode
   `W336_WAY` where the program loads, so each build compiles one way. `prog/extra.jl`: an intersection and a type value;
   `prog/reflect.jl`: a call at top level after `code_typed` (open issue 342); `dbg/vacache.jl`: the live method-cache
   entries of the vararg's and the `@nospecialize` method after each call; `prog/dispatchcost.jl`: E-689's dispatch case.
-- The builds named: `next` 0d77133d45 (`julia-next`), with TraitWorld `unified` 47e4f2b; julia `w336` 8bd4cc0771 (the
-  runtime's fix, logs labelled `fix1`) and fe33fd4d31 (the same with the verifier's note at any depth, logs labelled
-  `fix`), with the same TraitWorld. Each log's header names its build.
+- The builds named: `next` 0d77133d45 (`julia-next`), with TraitWorld `unified` 47e4f2b; julia `w336`, with the same
+  TraitWorld: 8bd4cc0771 (the runtime's fix, logs labelled `fix1`), fe33fd4d31 (with the verifier's note at any depth,
+  `fix2`, `oracles-full-fix2/`) and af33057c89 (with C-197's question to the match, `fix`, `oracles-full/`: the head).
+  Each log's header names its build.
 
 ## 1. The probe table (E-687)
 
@@ -54,7 +56,7 @@ membership raises its `ImplementError`; GW's returns `2`. In a session each way 
 (`logs/positions-next.log`, `logs/positions-fix.log`, grep `positions: <way>:`; `logs/extra-*.log`, `logs/reflect-*.log`);
 "again" is the second call in the same process.
 
-| Way | `next` 0d77133d45 | The fix fe33fd4d31 |
+| Way | `next` 0d77133d45 | The fix af33057c89 |
 |---|---|---|
 | a `Union` argument, `ug(x::Union{Nothing, Grow})` (`uarg`) | `1.5`, code `return 1.5`; the answer at `FW{Int64}` none | `ImplementError`, at the first call and again; the call left to dispatch (`dynamic Main.ug(%1)`) |
 | a `Union` field, its default constructor (`ufield`) | `1.5`, none | `ImplementError` |
@@ -99,7 +101,7 @@ membership raises its `ImplementError`; GW's returns `2`. In a session each way 
 
 ## 3. The fix
 
-julia `w336` (off `next` 0d77133d45): 8bd4cc0771 (the runtime, `src/gf.c`) and fe33fd4d31 (the verifier,
+julia `w336` (off `next` 0d77133d45): 8bd4cc0771 and af33057c89 (the runtime, `src/gf.c`), fe33fd4d31 (the verifier,
 `Compiler/src/verifytrim.jl`). The rules of compiler §10.4, §7.6 and traits §5.10, applied; no rule changed.
 
 - **The members a call's match rests on, at any depth** (`member_pairs_at`, `member_pairs_tuple`): a walk of the
@@ -108,7 +110,10 @@ julia `w336` (off `next` 0d77133d45): 8bd4cc0771 (the runtime, `src/gf.c`) and f
   type (the call's type read at its supertype of that name), a type variable's upper bound, a component of an
   intersection. The member is the call's type there: concrete at inference, any type at dispatch (a type value), with
   membership entries on its chain. Below a `Union`, where the call's type falls under a member that holds no set, no
-  membership is used; a set's member is noted only where the call's type is in the set. The pairs are pushed once to a
+  membership is used; a set's member is noted only where the call's type is in the set. Where such a member holds a
+  type variable of the signature (`Union{AbstractVector{T}, Grow} where T`), subtyping cannot answer it alone, so the
+  match itself is asked, once, whether it holds with no membership at all (`jl_subtype_declared`); if it does, nothing
+  is noted (af33057c89; on fe33fd4d31 `uv` raised, `logs/c197-fix2.log`). The rest is compiler C-197 (§7). The pairs are pushed once to a
   rooted vector, then noted (`member_note_pair`) or asked (`member_hook_at_pair`), as at a top-level position before.
   - **Why a walk, not the entries `jl_membership_entries_for` returns** (the proposal's wording): those are the entries
     on every TypeName the call's types reach whose set reaches a set the signature names, for the frame's record of
