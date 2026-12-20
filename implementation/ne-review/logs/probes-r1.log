@@ -1,0 +1,273 @@
+node csp14c01, load 7.03 9.78 16.93, 2026-12-20T10:51:12+01:00, julia f5889f50ce, TraitWorld a141563
+probes: julia f5889f50ce*, TraitWorld a141563, node csp14c01
+
+=== S1: T === Int at a static parameter folds at the stand-in
+WARNING: Detected access to binding `Main.P_S1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S1.s1(1.5)  ->  returns 1
+  (c) run time: P_S1.s1(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S2: typeof(x) === Int folds at the stand-in
+WARNING: Detected access to binding `Main.P_S2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s2 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S2.s2(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S3: v isa Vector{Int} at v::Vector{T}: the branch's type is the intersection at the stand-in
+WARNING: Detected access to binding `Main.P_S3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s3 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S3.s3([1, 2])  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S4: z isa Tuple{Int,Int} at z = (x, 1): a type holding a stand-in
+WARNING: Detected access to binding `Main.P_S4` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s4 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S4.s4(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S5: x isa B at x::A: two variables' stand-ins do not meet
+WARNING: Detected access to binding `Main.P_S5` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s5 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S5.s5(1, 2)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S6: x::Integer (a typeassert) at the stand-in: the rest of the method is dead
+WARNING: Detected access to binding `Main.P_S6` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s6 => pass   rt = Union{}
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S6.s6(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+  (c) run time: P_S6.s6("a")  ->  RAISES TypeError: in typeassert, expected Integer, got a value of type String
+
+=== S7: W7{T} (apply_type) at a bounded parameter: the rest of the method is dead
+WARNING: Detected access to binding `Main.P_S7` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s7 => pass   rt = Union{}
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S7.s7(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+  (c) run time: P_S7.s7("a")  ->  RAISES TypeError: in W7, in X, expected X<:Real, got Type{String}
+
+=== S8: Core.sizeof(T) at the stand-in's type object folds
+WARNING: Detected access to binding `Main.P_S8` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s8 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S8 refused 1 of 1 methods s8: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (c) run time: P_S8.s8(1)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S9: fieldtype(T, 1) at the stand-in's type object
+WARNING: Detected access to binding `Main.P_S9` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s9 => pass   rt = Union{}
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_S9.s9(1 + 2im)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== S10: isdefined(T, :instance) at the stand-in's type object
+WARNING: Detected access to binding `Main.P_S10` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    s10 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_S10 refused 1 of 1 methods s10: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  (c) run time: P_S10.s10(nothing)  ->  RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== N1: the module's own function split: an arm at an abstract type is read at the type, not a stand-in
+WARNING: Detected access to binding `Main.P_N1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    n1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+WARNING: Detected access to binding `P_N1.hn` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  (c) run time: P_N1.n1(1.5)  ->  RAISES MethodError: no method matching hn(::Float64) The function `hn` exists, but no method is defined for this combination of argument types. Closest candidates are:
+
+=== N2: the same: a field read in the arm at an abstract type
+WARNING: Detected access to binding `Main.P_N2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    n2 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_N2.n2(1.5)  ->  RAISES FieldError: type Float64 has no field `num`; Float64 has no fields at all.
+
+=== N3: control: the same call at an open value under Real is refused (no method for some type)
+WARNING: Detected access to binding `Main.P_N3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    n3 => refused   rt = Int64
+        fault nomethod: no method for some type under the bound: Tuple{typeof(Main.P_N3.hn), TraitWorld.StandIns.Opaque_1_under_Real} (string:7)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: DeclarationError: n3(::T<:Real) where {T<:Real}::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable T <: Real is bounded by a type tha
+WARNING: Detected access to binding `P_N3.hn` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  (c) run time: P_N3.n3(1.5)  ->  RAISES MethodError: no method matching hn(::Float64) The function `hn` exists, but no method is defined for this combination of argument types. Closest candidates are:
+
+=== G1: the module's own function at Any (an element of Vector{Any}): no rule for a call left to dispatch
+WARNING: Detected access to binding `Main.P_G1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    g1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: REFUSES: DeclarationError: g1(::Vector{Any})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 1::Vector{Any}
+WARNING: Detected access to binding `P_G1.g9` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  (c) run time: P_G1.g1(Any["s"])  ->  RAISES MethodError: no method matching g9(::String) The function `g9` exists, but no method is defined for this combination of argument types. Closest candidates are: 
+
+=== M1: max_methods: first at a four-member union is Any (4 methods > 3); the own call at Any is not refused
+WARNING: Detected access to binding `Main.P_M1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    H1m => pass   rt = Main.P_M1.H1m
+    m1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+WARNING: Detected access to binding `P_M1.gsym` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  (c) run time: P_M1.m1(P_M1.H1m(1))  ->  RAISES MethodError: no method matching gsym(::Int64) The function `gsym` exists, but no method is defined for this combination of argument types. Closest candidates ar
+
+=== M1c: control: the same at a two-member union (Julia's result exact): refused, no method takes the call
+WARNING: Detected access to binding `Main.P_M1c` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    H1c => pass   rt = Main.P_M1c.H1c
+    m1c => refused   rt = Union{}
+        fault nomethod: no method takes the call: Tuple{typeof(Main.P_M1c.gsym), Union{Char, Int64}} (string:10)
+  (a) check_bounds: REFUSES
+  (b) at the module's end, engine on, enforce: REFUSES: BoundsCheckError: the bounds check of Main.E_M1c refused 1 of 2 methods m1c: nomethod: no method takes the call: Tuple{Main.E_M1c.var"#gsym", Union{Char, Int64}} (string:10)
+WARNING: Detected access to binding `P_M1c.gsym` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  (c) run time: P_M1c.m1c(P_M1c.H1c(1))  ->  RAISES MethodError: no method matching gsym(::Int64) The function `gsym` exists, but no method is defined for this combination of argument types. Closest candidates ar
+
+=== A1: hasmethod with the types as a tuple value: not an open value
+WARNING: Detected access to binding `Main.P_A1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+    a1 => pass   rt = Int64
+  (a) check_bounds: ACCEPTS
+  (b) at the module's end, engine on, enforce: ACCEPTS (the module is defined)
+  (c) run time: P_A1.a1(1)  ->  returns 1
+
+=== W1: a check again in a later world (an unrelated method defined): the narrowed arm's fresh stand-in
+    w1 => refused   rt = Int64
+        fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  first check, world 41396: REFUSES
+    w1 => pass   rt = Int64
+  second check, world 41399 (nothing of P_W1 changed): ACCEPTS
+  third check after reset! (the verdict cache emptied, the global tables kept): ACCEPTS
+  run time: P_W1.w1(1) -> RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+
+=== E1: an edit after the module's end (L1's shape), engine on: is the later method checked?
+  the module's end: accepted
+  the edit, engine on: ACCEPTS (the method stays)
+  run time: E_E1.pickl(1) -> RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+  control, the present engine: the same edit: REFUSES: PackageCheckError: the module Main.C_E1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+
+=== O1: Z1's shape with a passing module checked in between (PASSED and RESIDUALS keyed by moduleroot = Main)
+┌ Warning: BoundsCheckError: the bounds check of Main.O1A refused 1 of 1 methods
+│   fa: dispatch: left to dispatch: Tuple{typeof(+), Int64, Any} (string:7)
+│   fa: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne3-tw/src/bounds.jl:1220
+  O1A (warn mode): PASSED[Main] = false
+  O1C (enforce, passes): PASSED[Main] = true
+  O1B (calls O1A's fa at Int, O1A refused): ACCEPTS
+  run time: O1B.hb(1) -> RAISES NotFullyTypedError: not fully typed: hb(::Int64) 3 calls are left to run time, which a closed build refuses: string:6 convert(::Type{Int64}, ::Any) argument 2 i
+
+probes done
+load after 8.97 9.89 16.55
