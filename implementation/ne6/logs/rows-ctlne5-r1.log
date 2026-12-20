@@ -1,0 +1,125 @@
+node csp14c01, load 70.58 65.68 63.00, 2026-12-20T18:00:53+01:00, julia d6bdd51ceb, TraitWorld 6243555, setting on, runner ctl_holds_ne5.jl
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne6-exp/implementation/ne6/../must-refuse/rows, one process per row
+E6A1  a value parameter (a tuple holding the stand-in's type object) compared by === must refuse PASS  [bounds, own reason; builtin]  refused at its package: BoundsCheckError: the bounds check of Main.E6_A1 refused 1 of 1 methods e6a1: builtin: apply_type raises at the stand-in and may return under the bound: Tuple{T
+  tripwire: 1 frames, 3 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6a1: builtin: apply_type raises at the stand-in and may return under the bound: Tuple{Type{Val}, Tuple{DataType, Int64}} (string:6)
+E6A2  a nested constant struct that holds the stand-in's type object, compared by === must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.E6_A2 refused 1 of 1 methods e6a2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call
+  tripwire: 4 frames, 5 statements at a stand-in, 2 hits
+  tripwire hit: Main.E6_A2.e6a2 statement 8 call (mark nostandin): :((%4)(%7, 1)) | holds: Core.Const(Main.E6_A2.Tag2(Main.E6_A2.Box2(TraitWorld.Opaque{1}), 1))
+  tripwire hit: Main.E6_A2.e6a2 statement 14 call (mark nostandin): :((%3)(%8, %13)) | holds: Core.Const(Main.E6_A2.Tag2(Main.E6_A2.Box2(TraitWorld.Opaque{1}), 1))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6a2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 8 (string:13)
+        e6a2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 14 (string:13)
+E6A3  the stand-in only in a Vararg of an argument's tuple type: isa folded      must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_A3 refused 1 of 1 methods e6a3: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6a3: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+E6A4  a union of 14 members, the stand-in in one: isa folded                     must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: e6a4(::Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8, Array{T, 1}}, ::T) where {T
+  tripwire: 0 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E6B1  an obligation at concrete types Julia types Union{} by a MethodError inside (setindex!) must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_B1 refused 1 of 1 methods e6b1: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6b1: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setindex!), Vector{Int64}, String, Int64} (string:7)
+E6B2  a residual at an open value Julia types Union{} (setproperty! of a String to an Int field) must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.E6_B2 refused 1 of 2 methods e6b2: notyet: not yet: Julia's undeclared typeof(setproperty!) at an open value, its res
+  tripwire: 2 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E6C1  an own function given to Core.finalizer at an open value: its frame's fault must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_C1 refused 1 of 2 methods e6c1: nomethod: no method: Tuple{typeof(+), Int64, String} (string:9)
+  tripwire: 3 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6c1: nomethod: no method: Tuple{typeof(+), Int64, String} (string:9)
+E6C2  Julia's close given to Core.finalizer at a value it has no method for      must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_C2 refused 1 of 1 methods e6c2: nomethod: no method: Tuple{typeof(close), Main.E6_C2.CellC2} (string:10)
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6c2: nomethod: no method: Tuple{typeof(close), Main.E6_C2.CellC2} (string:10)
+E6P1  error(...) in a branch (a raise on purpose, rule 7)                        must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E6P2  throw(ArgumentError(...)) in a branch, at concrete types and at an open value must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 2 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E6P3  a stand-in at depth 13 of an argument's type, its length (read in full)    must pass   FAIL  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.E6_P3 refused 1 of 1 methods e6p3: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call
+  tripwire: 1 frames, 1 statements at a stand-in, 1 hits
+  tripwire hit: Main.E6_P3.e6p3 statement 4 call (mark nostandin): :((%3)(_2)) | holds: Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{TraitWorld.Opaque{1}}}}}}}}}}}}}}
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e6p3: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 4 (string:7)
+E6P4  an own function given to Core.finalizer, its body sound                    must pass   PASS  [-]  defines; program: fully typed
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+RV1   a constant struct that holds the stand-in's type object, compared by ===   must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1 refused 1 of 1 methods r1: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call a
+  tripwire: 4 frames, 5 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P1.r1 statement 10 call (mark nostandin): :((%3)(%6, %9)) | holds: Core.Const(Main.R5_P1.Tag1(TraitWorld.Opaque{1}, 1))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r1: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 10 (string:10)
+RV1B  R1 with the struct made by new in the method: a constant holding the stand-in's type object must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1B refused 1 of 1 methods r1b: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call
+  tripwire: 1 frames, 3 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P1B.r1b statement 10 call (mark nostandin): :((%3)(%6, %9)) | holds: Core.Const(Main.R5_P1B.Tag1B(TraitWorld.Opaque{1}))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r1b: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 10 (string:9)
+RV1C  R1's constant given to string: evaluated at the stand-in                   must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1C refused 1 of 1 methods r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10) r1c: 
+  tripwire: 4 frames, 5 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P1C.r1c statement 9 call (mark nostandin): :((%5)(%8)) | holds: Core.Const(Main.R5_P1C.Tag1C(TraitWorld.Opaque{1}, 1))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+        r1c: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 9 (string:10)
+RV1D  R1's constant given to isequal: evaluated at the stand-in                  must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1D refused 1 of 1 methods r1d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10) r1d: 
+  tripwire: 4 frames, 5 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P1D.r1d statement 10 call (mark nostandin): :((%3)(%6, %9)) | holds: Core.Const(Main.R5_P1D.Tag1D(TraitWorld.Opaque{1}, 1))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r1d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+        r1d: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 10 (string:10)
+RV2   a stand-in at depth 13 of an argument's type: typeof(x) === W{Int} folded  must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P2 refused 1 of 1 methods r2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call a
+  tripwire: 1 frames, 2 statements at a stand-in, 2 hits
+  tripwire hit: Main.R5_P2.r2 statement 5 call (mark nostandin): :((%4)(_2)) | holds: Core.Const(Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{TraitWorld.Opaque{1}}}}}}}}}}}}}})
+  tripwire hit: Main.R5_P2.r2 statement 9 call (mark nostandin): :((%3)(%5, %8)) | holds: Core.Const(Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{TraitWorld.Opaque{1}}}}}}}}}}}}}})
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 5 (string:7)
+        r2: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 9 (string:7)
+RV2B  a stand-in at depth 13 of an argument's type: x isa W{Int} folded          must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P2B refused 1 of 1 methods r2b: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call
+  tripwire: 1 frames, 1 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P2B.r2b statement 7 call (mark nostandin): :((%3)(_2, %6)) | holds: Compiler.Conditional(2, Union{}, Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{Vector{TraitWorld.Opaque{1}}}}}}}}}}}}}}, false)
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r2b: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 7 (string:7)
+RV3   a constant tuple of 33 elements that holds the stand-in's type object, compared by === must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P3 refused 1 of 1 methods r3: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call a
+  tripwire: 1 frames, 3 statements at a stand-in, 1 hits
+  tripwire hit: Main.R5_P3.r3 statement 8 call (mark nostandin): :((%3)(%5, %7)) | holds: Core.Const((TraitWorld.Opaque{1}, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32))
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r3: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 8 (string:6)
+RV4   the value thrown at the stand-in, its catch slot tested by isa             must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P4 refused 1 of 1 methods r4: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r4: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+RV5   an own keyword callee with @nospecialize, the open value as its keyword    must refuse PASS  [bounds, own reason; dispatch,nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P5 refused 1 of 1 methods r5: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:5)
+  tripwire: 3 frames, 3 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r5: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:5)
+        r5: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+RV6   a splat of a tuple holding the stand-in's type object into an own callee that tests it must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P6 refused 1 of 1 methods r6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  tripwire: 2 frames, 4 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+RV7   an own function given to finalizer: its frame inferred, no edge, its fault not read must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P7 refused 1 of 1 methods r7: notyet: not yet: another owner's undeclared function given the module's code: Tuple{
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+RV7B  R7's control: the own function called directly                             must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P7B refused 1 of 1 methods r7b: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r7b: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.R5_P7B.Cell7B, Symbol, String} (string:8)
+RV7C  an obligation at concrete types that Julia types Union{} (push! of a String to Vector{Int}) in a branch must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P7C refused 1 of 1 methods r7c: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r7c: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:7)
+RV7D  an own function given to Core.finalizer: its frame's fault not reached by an edge must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P7D refused 1 of 1 methods r7d: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r7d: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+RV7E  R7D's control: the own function called directly                            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P7E refused 1 of 1 methods r7e: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        r7e: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+rows: 26 of 27 pass; 0 expected failures; FAIL: E6P3 
+must refuse or report, refused by the bounds engine for its own reason: 14; by rule 10 at a not-yet result: 0; only as not yet: 8
+tripwire: 11 hits in 27 rows' processes; rows with hits: 9
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+load after 69.28 65.84 63.12

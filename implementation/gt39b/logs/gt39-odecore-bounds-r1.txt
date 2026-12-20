@@ -1,0 +1,81 @@
+ERROR: LoadError: Evaluation into the closed module `Compiler` breaks incremental compilation because the side effects will not be permanent. This is likely due to some other module mutating `Compiler` with `eval` during precompilation - don't do this.
+Stacktrace:
+  [1] eval(m::Module, e::Any)
+    @ Core ./boot.jl:569
+  [2] install!()
+    @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/bounds.jl:901
+  [3] check_bounds(M::Module; ms::Vector{Method}, root::Module)
+    @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/bounds.jl:1022
+  [4] check_bounds(M::Module)
+    @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/bounds.jl:1021
+  [5] check_at_end(M::Module, mode::Int64)
+    @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/bounds.jl:1182
+  [6] _package_check_at_end(M::Module)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/package.jl:993
+  [7] _runtime_site
+    @ /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/runtime.jl:16 [inlined]
+  [8] (::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module})()
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/implement.jl:0
+  [9] _outside_the_image(f::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module})
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/package.jl:1093
+ [10] _module_end_hook(m::Module)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne2-tw/src/implement.jl:728
+ [11] include(mod::Module, _path::String)
+    @ Base ./Base.jl:322
+ [12] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing, preresolved::Vector{Pair{Base.PkgId, String}})
+    @ Base ./loading.jl:3213
+ [13] top-level scope
+    @ stdin:5
+ [14] eval(m::Module, e::Any)
+    @ Core ./boot.jl:569
+ [15] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:3048
+ [16] include_string
+    @ ./loading.jl:3058 [inlined]
+ [17] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:342
+ [18] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/TraitDifferentialEquations/lib/ODECore/src/ODECore.jl:1
+in expression starting at stdin:5
+ERROR: Failed to precompile ODECore [dde65c3d-a5a2-4c0b-ae11-c816328cb47b] to "/p/projects/coen/julia-trait-bound/wt/gt39b-depot-bounds/compiled/v1.13/ODECore/jl_6HktHN" (ProcessExited(1)).
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] compilecache(pkg::Base.PkgId, path::String, internal_stderr::IO, internal_stdout::IO, keep_loaded_modules::Bool; flags::Cmd, cacheflags::Base.CacheFlags, loadable_exts::Nothing, preresolved::Vector{Pair{Base.PkgId, String}})
+   @ Base ./loading.jl:3499
+ [3] compilecache
+   @ ./loading.jl:3377 [inlined]
+ [4] compilecache(pkg::Base.PkgId, internal_stderr::IO, internal_stdout::IO; flags::Cmd, cacheflags::Base.CacheFlags, loadable_exts::Nothing)
+   @ Base ./loading.jl:3372
+ [5] compilecache(pkg::Base.PkgId, internal_stderr::IO, internal_stdout::IO)
+   @ Base ./loading.jl:3368
+ [6] top-level scope
+   @ none:1
+ [7] eval(m::Module, e::Any)
+   @ Core ./boot.jl:569
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:310
+ [9] _start()
+   @ Base ./client.jl:577
+ERROR: LoadError: failed process: Process(setenv(`/p/projects/coen/julia-trait-bound/julia-next/usr/bin/julia --startup-file=no --project=/p/projects/coen/julia-trait-bound/wt/gt39b-exp/implementation/fts3/env-odecore-bounds/Project.toml -e 't = time(); p = Base.compilecache(Base.identify_package("ODECore")); println("TIME ", time() - t); println("FILES ", join(p isa Tuple ? collect(p) : [p], " "))'`,["TERM=screen", "SLURM_CPU_BIND=quiet,mask_cpu:0x00000000000F00000000000000000000", "_ModuleTable005_=ZmlsZXNfcmhlbDkvcGFyYWxsZWw6L3Avc3lzdGVtL21vZHVsZWZpbGVzX3JoZWw5L3Rvb2xzIiwKfQo=", "SLURM_TRES_PER_TASK=cpu=4", "OPENBLAS_NUM_THREADS=1", "__LMOD_REF_COUNT_PATH=/p/system/packages_rhel9/tools/git/2.52.0/bin:1;/p/system/packages_rhel9/libraries/mpc/1.3.1/bin:1;/p/system/packages_rhel9/libraries/mpfr/4.2.1/bin:1;/p/system/packages_rhel9/libraries/gmp/6.3.0/bin:1;/p/system/packages_rhel9/compiler/gcc/13.2.0/libexec:1;/p/system/packages_rhel9/compiler/gcc/13.2.0/bin:1;.:2;/p/system/packages/bin:2;/home/hellmann/.juliaup/bin:1;/home/hellmann/.local/bin:1;/usr/local/bin:3;/usr/bin:1;/usr/local/sbin:1;/usr/sbin:3;/opt/mellanox/doca/tools:2;/usr/lpp/X11/bin:2;/usr/lpp/bin:4;/usr/local/frame/bin:2;/home/hellmann/bin:2;/usr/lpp/xgmon/bin:2;/home/hellmann/gurobi/bin:2", "CLAUDE_CODE_SESSION_ID=a25e4d8a-7fef-5f18-923e-56a3095795aa", "OPENBLAS_MAIN_FREE=1", "MANPATH=/p/system/packages_rhel9/tools/git/2.52.0/share/man:/p/system/packages_rhel9/libraries/mpc/1.3.1/share/man:/p/system/packages_rhel9/libraries/mpfr/4.2.1/share/man:/p/system/packages_rhel9/libraries/gmp/6.3.0/share/man:/p/system/packages_rhel9/compiler/gcc/13.2.0/share/man:/usr/local/share/man:/usr/share/man", "OMPI_MCA_plm_slurm_args=--external-launcher"  …  "CLAUDECODE=1", "SLURMD_NODENAME=csp14c01", "SLURM_STEPID=0", "GIT_ROOT=/p/system/packages_rhel9/tools/git/2.52.0", "JULIA_NUM_THREADS=4", "SLURM_CPUS_ON_NODE=4", "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/3147/bus", "_ModuleTable003_=bW9kdWxlZmlsZXNfcmhlbDkvbGlicmFyaWVzL21wYy8xLjMuMSIsCmZ1bGxOYW1lID0gIm1wYy8xLjMuMSIsCmxvYWRPcmRlciA9IDMsCnByb3BUID0ge30sCnN0YWNrRGVwdGggPSAxLApzdGF0dXMgPSAiYWN0aXZlIiwKdXNlck5hbWUgPSAibXBjIiwKd1YgPSAiMDAwMDAwMDAxLjAwMDAwMDAwMy4wMDAwMDAwMDEuKnpmaW5hbCIsCn0sCm1wZnIgPSB7CmZuID0gIi9wL3N5c3RlbS9tb2R1bGVmaWxlc19yaGVsOS9saWJyYXJpZXMvbXBmci80LjIuMSIsCmZ1bGxOYW1lID0gIm1wZnIvNC4yLjEiLApsb2FkT3JkZXIgPSAyLApwcm9wVCA9IHt9LApzdGFja0RlcHRoID0gMSwKc3RhdHVzID0gImFjdGl2ZSIsCnVzZXJOYW1lID0gIm1wZnIiLAp3ViA9ICIwMDAwMDAwMDQuMDAw", "_ModuleTable002_=LApmdWxsTmFtZSA9ICJnaXQvMi41Mi4wIiwKbG9hZE9yZGVyID0gNSwKcHJvcFQgPSB7fSwKc3RhY2tEZXB0aCA9IDAsCnN0YXR1cyA9ICJhY3RpdmUiLAp1c2VyTmFtZSA9ICJnaXQvMi41Mi4wIiwKd1YgPSAiMDAwMDAwMDAyLjAwMDAwMDA1Mi4qemZpbmFsIiwKfSwKZ21wID0gewpmbiA9ICIvcC9zeXN0ZW0vbW9kdWxlZmlsZXNfcmhlbDkvbGlicmFyaWVzL2dtcC82LjMuMCIsCmZ1bGxOYW1lID0gImdtcC82LjMuMCIsCmxvYWRPcmRlciA9IDEsCnByb3BUID0ge30sCnN0YWNrRGVwdGggPSAxLApzdGF0dXMgPSAiYWN0aXZlIiwKdXNlck5hbWUgPSAiZ21wIiwKd1YgPSAiMDAwMDAwMDA2LjAwMDAwMDAwMy4qemZpbmFsIiwKfSwKbXBjID0gewpmbiA9ICIvcC9zeXN0ZW0v", "XDG_SESSION_CLASS=user"]), ProcessExited(1)) [1]
+
+Stacktrace:
+ [1] pipeline_error
+   @ ./process.jl:610 [inlined]
+ [2] read(cmd::Base.CmdRedirect)
+   @ Base ./process.jl:490
+ [3] read
+   @ ./process.jl:499 [inlined]
+ [4] precompile_once(check::Bool)
+   @ Main /p/projects/coen/julia-trait-bound/wt/gt39b-exp/implementation/fts3/gt39.jl:16
+ [5] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/gt39b-exp/implementation/fts3/gt39.jl:25
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [8] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/gt39b-exp/implementation/fts3/gt39.jl:24
+E-582 odecore-bounds: julia d5d6167518*; TraitWorld 97924bc (/p/projects/coen/julia-trait-bound/wt/ne2-tw); node csp14c01; load 5.20 5.06 4.68 2/4920 1444103; threads 4

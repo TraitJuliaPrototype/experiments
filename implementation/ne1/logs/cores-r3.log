@@ -1,0 +1,110 @@
+node csp14c01, load 19.30 20.98 21.53, 2026-12-19T22:00:02+01:00, TraitWorld 47e4f2b+dirty
+=== cost: probe 3's harness
+trivial K=10: plain inference 0.55 ms (0.0552 ms/entry); bounds check 84.6 ms (8.458 ms/entry, ratio 153.1), again 78.6 ms (7.856 ms/entry, ratio 142.2); pass 0 of 10
+trivial K=40: plain inference 1.25 ms (0.0312 ms/entry); bounds check 87.3 ms (2.183 ms/entry, ratio 70.0), again 82.9 ms (2.073 ms/entry, ratio 66.5); pass 0 of 40
+typical K=10: plain inference 1.86 ms (0.1856 ms/entry); bounds check 111.5 ms (11.147 ms/entry, ratio 60.1), again 105.8 ms (10.584 ms/entry, ratio 57.0); pass 0 of 10
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:7)
+    notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Nothing, Tuple{Any, Int64}} (no declaration states it in t (string:9)
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Vector (no declaration states it in the variable's terms) (string:10)
+typical K=40: plain inference 3.48 ms (0.0871 ms/entry); bounds check 131.7 ms (3.291 ms/entry, ratio 37.8), again 112.5 ms (2.813 ms/entry, ratio 32.3); pass 0 of 40
+ Count  Overhead File                                     Line Function
+ =====  ======== ====                                     ==== ========
+     8         0 @Compiler/src/abstractinterpretation.jl 2059 (::Compiler.var"#handle1#166"{Int64, Compiler.Future{Compiler.MethodCallResult}, Int64, Vector{Union{Nothing, Core.CodeInstance…
+     8         0 @Compiler/src/abstractinterpretation.jl 2905 abstract_call_method_with_const_args
+     9         0 @TraitWorld/src/surface.jl               138 _package_methods(M::Module)
+     9         0 @Base/runtime_internals.jl              1818 visit(f::Function, mt::Core.MethodTable)
+     9         0 @Base/runtime_internals.jl              1840 visit(f::Function, mc::Core.TypeMapLevel)
+    10         0 @Compiler/src/abstractinterpretation.jl 2275 abstract_call_gf_by_type(interp::Compiler.NativeInterpreter, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, atype…
+    10         0 @TraitWorld/src/package.jl               412 package_entries
+    10         0 @TraitWorld/src/package.jl               414 package_entries(M::Module; own::Bool)
+    14         0 @Compiler/src/abstractinterpretation.jl 1829 abstract_call_gf_by_type
+    16         0 @Compiler/src/typeinfer.jl               266 finish_nocycle(::Compiler.NativeInterpreter, frame::Compiler.InferenceState, time_before::UInt64)
+    16         0 @Compiler/src/optimize.jl               1061 optimize(interp::Compiler.NativeInterpreter, opt::Compiler.OptimizationState{Compiler.NativeInterpreter}, caller::Compiler.Infe…
+    16         0 @Compiler/src/optimize.jl               1067 optimize_passes
+    16         0 @Compiler/src/optimize.jl               1100 run_passes_ipo_safe
+    16         0 @Compiler/src/optimize.jl               1087 run_passes_ipo_safe(ci::Core.CodeInfo, sv::Compiler.OptimizationState{Compiler.NativeInterpreter}, optimize_until::Nothing)
+    17         0 @Compiler/src/abstractinterpretation.jl 5474 abstract_eval_call
+    17         0 @Compiler/src/abstractinterpretation.jl 4841 abstract_call_known
+    19         0 @Compiler/src/abstractinterpretation.jl 6912 typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+    22         0 @TraitWorld/src/bounds.jl                506 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+    27         0 @TraitWorld/src/bounds.jl                858 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+    27         0 @TraitWorld/src/standin.jl               467 _place_seeds(sig::Any, nopen::Int64)
+    27         0 @TraitWorld/src/standin.jl               407 _open_places(sig::Any)
+    27        16 @Base/set.jl                             137 push!(s::Set{Any}, x::Type)
+    38         0 @Compiler/src/typeinfer.jl              1567 typeinf_ext(interp::Compiler.NativeInterpreter, mi::Core.MethodInstance, source_mode::UInt8)
+    39         0 @Compiler/src/typeinfer.jl              1907 typeinf_ext_toplevel
+    45         0 @Compiler/src/typeinfer.jl              1921 typeinf_ext_toplevel(mi::Core.MethodInstance, world::UInt64, source_mode::UInt8, trim_mode::UInt8, facts::Bool)
+    82         1 @TraitWorld/src/bounds.jl                542 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+   103        68 @TraitWorld/src/bounds.jl                289 under_bound(st::TraitWorld.Bounds.State, sig::Any)
+   114         0 @TraitWorld/src/bounds.jl                459 abstract_call_gf_by_type(interp::TraitWorld.Bounds.BoundsInterp, func::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, a…
+   115         0 @Compiler/src/abstractinterpretation.jl 5474 abstract_eval_call(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.InferenceStat…
+   115         0 @Compiler/src/abstractinterpretation.jl 4841 abstract_call_known(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compi…
+   117         0 @Compiler/src/abstractinterpretation.jl 5017 abstract_call_known_impl(interp::TraitWorld.Bounds.BoundsInterp, f::Any, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::…
+   118         0 @Compiler/src/typeinfer.jl              1424 typeinf_frame(interp::TraitWorld.Bounds.BoundsInterp, mi::Core.MethodInstance, run_optimizer::Bool)
+   120         0 @TraitWorld/src/bounds.jl                874 check_bounds(M::Module; ms::Vector{Method}, root::Module)
+   120         0 @Compiler/src/abstractinterpretation.jl 6741 typeinf_local(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState, nextresult::Compiler.CurrentState)
+   120         0 @Compiler/src/abstractinterpretation.jl 6192 abstract_eval_basic_statement
+   120         0 @Compiler/src/abstractinterpretation.jl 6235 abstract_eval_basic_statement
+   120         0 @Compiler/src/abstractinterpretation.jl 5838 abstract_eval_statement_expr(interp::TraitWorld.Bounds.BoundsInterp, e::Expr, sstate::Compiler.StatementState, sv::Compiler.Inf…
+   120         0 @Compiler/src/abstractinterpretation.jl 5454 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, sstate::Compiler.StatementState, sv::Compiler.…
+   120         0 @Compiler/src/abstractinterpretation.jl 5294 abstract_call
+   120         0 @Compiler/src/abstractinterpretation.jl 5301 abstract_call(interp::TraitWorld.Bounds.BoundsInterp, arginfo::Compiler.ArgInfo, si::Compiler.StmtInfo, sv::Compiler.InferenceS…
+   122         0 @Compiler/src/abstractinterpretation.jl 6905 typeinf(interp::TraitWorld.Bounds.BoundsInterp, frame::Compiler.InferenceState)
+   159         0 @TraitWorld/src/bounds.jl                827 check_bounds(M::Module)
+   164         0 @Base/client.jl                          577 _start()
+   164         0 @Base/client.jl                          344 exec_options(opts::Base.JLOptions)
+   164         0 @Base/Base.jl                            322 include(mod::Module, _path::String)
+   164         0 @Base/loading.jl                        3108 _include(mapexpr::Function, mod::Module, _path::String)
+   164         0 @Base/loading.jl                        3048 include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+   164         5 @Base/boot.jl                            569 eval(m::Module, e::Any)
+   164         0 @Base/Base.jl                            368 (::Base.var"#start_profile_listener##0#start_profile_listener##1"{Base.AsyncCondition})()
+   164         0 @Base/Base.jl                            348 profile_printing_listener(cond::Base.AsyncCondition)
+   164         0 @Base/asyncevent.jl                      186 _trywait(t::Base.AsyncCondition)
+   164         0 @Base/condition.jl                       136 wait
+   164         0 @Base/condition.jl                       141 wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+   492         0 @Base/task.jl                           1274 wait_forever()
+   656       656 @Base/task.jl                           1375 wait()
+Total snapshots: 1312. Utilization: 50% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.
+=== TableCore
+_equation_value(TraitWorld.Opaque{1}, Type{Main.TableCore.Column{TraitWorld.Opaque{2}}})             pass  obligations 1, residuals 0, calls 1
+nrows(Vector{TraitWorld.Opaque{1}})                                                                  pass  obligations 0, residuals 1, calls 1
+cell(Vector{TraitWorld.Opaque{1}}, Int64)                                                            notyet  obligations 0, residuals 1, calls 1
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:26)
+Table(Vector{String}, Vector{Main.TableCore.Column})                                                 pass  obligations 0, residuals 0, calls 0
+emptytable()                                                                                         pass  obligations 2, residuals 0, calls 3
+ncol(Main.TableCore.Table)                                                                           pass  obligations 2, residuals 0, calls 2
+nrow(Main.TableCore.Table)                                                                           pass  obligations 5, residuals 2, calls 12
+colnames(Main.TableCore.Table)                                                                       pass  obligations 2, residuals 0, calls 2
+colindex(Main.TableCore.Table, String)                                                               pass  obligations 7, residuals 0, calls 7
+column(Main.TableCore.Table, String)                                                                 pass  obligations 9, residuals 0, calls 10
+addcolumn!(Main.TableCore.Table, String, Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})       notyet  obligations 16, residuals 3, calls 30
+    notyet: not yet: Julia's undeclared typeof(push!) at an open value, its result at the bound Union{Vector{String}, Vector{Main.TableCore.Column}} (no declarati (TableCore.jl:54)
+select(Main.TableCore.Table, Vector{String})                                                         pass  obligations 19, residuals 0, calls 22
+rows(Main.TableCore.Table, Vector{Int64})                                                            notyet  obligations 4, residuals 0, calls 7
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:73)
+head(Main.TableCore.Table, Int64)                                                                    notyet  obligations 12, residuals 2, calls 24
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:80)
+sortby(Main.TableCore.Table, String)                                                                 notyet  obligations 9, residuals 2, calls 19
+    notyet: not yet: the pass raised MethodError: no method matching moduleroot(::Nothing)
+The function `moduleroot` exists, but no method is defined for this com (TableCore.jl:91)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Bool)                                   refused  obligations 8, residuals 1, calls 14
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:109)
+floats(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}})                                         refused  obligations 8, residuals 1, calls 15
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:109)
+ColSummary(String, String, Int64, Bool, Float64, Float64, Float64, Float64, Float64, Int64, Int64)   pass  obligations 0, residuals 0, calls 0
+summarize(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, String)                              notyet  obligations 38, residuals 5, calls 68
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:139)
+    nomethod: no method for some type under the bound: Tuple{Type{Float64}, TraitWorld.Opaque{2}} (TableCore.jl:150)
+    notyet: not yet: Julia's undeclared Type{Set{TraitWorld.Opaque{2}}} at an open value, its result at the bound Set (no declaration states it in the variable's  (TableCore.jl:155)
+describe(Main.TableCore.Table)                                                                       notyet  obligations 47, residuals 4, calls 84
+    notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Main.TableCore.Column (no declaration states it in the variable (TableCore.jl:26)
+    dispatch: left to dispatch: Tuple{Type{Float64}, Any} (TableCore.jl:139)
+    dispatch: left to dispatch: Tuple{Type{Float64}, Any} (TableCore.jl:150)
+cellstring(Dynamic{Main.TableCore.Column{TraitWorld.Opaque{2}}}, Int64)                              notyet  obligations 1, residuals 1, calls 4
+    notyet: not yet: Julia's undeclared typeof(string) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (TableCore.jl:195)
+    dispatch: left to dispatch: Tuple{Type{String}, Any} (TableCore.jl:195)
+TableCore: 21 methods (entries and barriers' callees): pass 11, refused 2, not yet 8; obligations 190, residuals 23; faults by kind Dict(:notyet => 11, :nomethod => 4, :dispatch => 3); 0.37 s
+TableCore cost: 21 entries; plain inference of 21 of them at Float64 16.6 ms (0.792 ms/entry); the bounds check first 5769.8 ms, warm 381.9 ms (18.18 ms/entry, ratio 23.0), from the verdict cache 8.46 ms
+=== ODECore

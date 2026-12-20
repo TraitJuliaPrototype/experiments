@@ -8,6 +8,11 @@ corpus T-200 ^N13 XFAIL \(T-200\)$
 corpus T-200 ^N14 XFAIL \(T-200\)$
 corpus T-193 ^X14 XFAIL \(T-193\)$
 corpus C-184 ^Y6 XFAIL \(C-184\)$
+corpus T-203 ^RS5 XFAIL \(T-203\)$
+corpus T-204 ^Q20 XFAIL \(T-204\)$
+corpus T-205 ^RV2 XFAIL \(T-205\)$
+corpus T-205 ^RV2B XFAIL \(T-205\)$
+corpus T-206 ^RV6 XFAIL \(T-206\)$
 corpus T-195 ^Z9 XFAIL \(T-195\)$
 # the gates: a load of the trait forks compiles 8 instances, Base's own
 gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
@@ -47,3 +52,9 @@ record 308 ^a \S+ settled Base\.datatype_pointerfree pc 8: invoke \(
 # ... a declared function's call and a Callable's call in a session: the code dispatches with its result checked
 record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(Callable\{Tuple\{Float64\}, Float64\}\) .*\| rows 2:callable/
+# the present check's record of calls does not reach a frame the module's code gives to a finalizer (`Core.finalizer`,
+# `Base.finalizer`): the verifier names the frame's fault, the record's reader finds it outside the record's reach (rows
+# E6C1, RV7, RV7D), and the record calls `Core.finalizer` settled where the verifier finds it unresolved (E6C2). The
+# present check refuses each row (experiments implementation/ne6/README.md, finding T-207)
+record T-207 ^b corpus package nomethod .* in MethodInstance for (Main\.E6_C1\.finc1|Main\.R5_P7D\.fin7d|setproperty!\(::Main\.R5_P7\.Cell7,)\(?.* pc [0-9]+: the frame is not in the record's reach
+record T-207 ^b corpus package unresolved finalizer at .* in MethodInstance for e6c2\(::Int64\) pc [0-9]+: the frame's record calls the call settled

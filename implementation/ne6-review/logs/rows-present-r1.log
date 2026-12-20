@@ -1,0 +1,26 @@
+node csp14c01, load 58.00 58.90 60.01, 2026-12-20T18:30:26+01:00, julia d6bdd51ceb, TraitWorld 6243555, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne6r-exp/implementation/ne6-review/rows, one process per row
+exit 137
+V2    a constant past the predicate's budget (100,001 objects) beside the type object, compared by === must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R6_P2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R6_P2), mode en
+        check_fully_typed(Main.R6_P2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: v2(::T) where {T}
+        T (open): fault
+V3    push! of a Union{Int, String} to a Vector{Int}: one split raises a MethodError in Julia's code must refuse FAIL  [-]  defines; program: try R6_P3.v3(1) == 1 catch; false end is false
+V3B   v[1] = y at Vector{Int}, y a Union{Int, String}: one split raises a MethodError in Julia's code must refuse FAIL  [-]  defines; program: try R6_P3B.v3b(1) == 0 catch; false end is false
+V4    Core.finalizer through an own wrapper, the finalizer a call no method takes must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R6_P4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R6_P4), mode en
+        check_fully_typed(Main.R6_P4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: v4(::Int64)
+        nomethod: +(::Int64, ::String) has no method (string:8)
+V5    c.m at a struct with no field m: every run raises a FieldError             must refuse FAIL  [-]  defines; program: try R6_P5.v5(1); true catch; false end is false
+V5B   an assertion y::Int at a String in the module's own code: every run raises a TypeError must refuse FAIL  [-]  defines; program: try R6_P5B.v5b(1); true catch; false end is false
+V6    the type object in a PartialStruct's field only (Tag6(T, n)), compared by === must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R6_P6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R6_P6), mode en
+        check_fully_typed(Main.R6_P6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: v6(::T, ::Int64) where {T}
+        nomethod: convert(::Type{Int64}, ::String) has no method (string:10)
+V7    a misspelt function name (lenght): every run raises an UndefVarError       must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R6_P7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R6_P7), mode en
+        check_fully_typed(Main.R6_P7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: v7(::Int64)
+        refusal: unresolved call: (lenght::Any)((…)::Vector{Int64})::Any at string:7 below v7 (string:7)
+rows: 4 of 9 pass; 0 expected failures; FAIL: V3 V3B V5 V5B 
+tripwire: 0 hits in 0 rows' processes
+load after 58.65 60.57 60.61

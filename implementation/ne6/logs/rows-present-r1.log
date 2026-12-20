@@ -1,0 +1,103 @@
+node csp14c01, load 69.28 65.84 63.12, 2026-12-20T18:01:17+01:00, julia d6bdd51ceb, TraitWorld 6243555, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne6-exp/implementation/ne6/../must-refuse/rows, one process per row
+E6A1  a value parameter (a tuple holding the stand-in's type object) compared by === must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_A1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_A1), mode en
+        check_fully_typed(Main.E6_A1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: e6a1(::T) where {T}
+        T (open): fault
+E6A2  a nested constant struct that holds the stand-in's type object, compared by === must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_A2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_A2), mode en
+        check_fully_typed(Main.E6_A2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: e6a2(::T) where {T}
+        T (open): fault
+E6A3  the stand-in only in a Vararg of an argument's tuple type: isa folded      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_A3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_A3), mode en
+        check_fully_typed(Main.E6_A3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: e6a3(::Tuple{Int64, Vararg{T}}) where {T}
+        T (open): fault
+E6A4  a union of 14 members, the stand-in in one: isa folded                     must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: e6a4(::Union{Float16, Float32, Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8, Array{T, 1}}, ::T) where {T
+E6B1  an obligation at concrete types Julia types Union{} by a MethodError inside (setindex!) must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_B1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_B1), mode en
+        check_fully_typed(Main.E6_B1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: e6b1(::Int64)
+        nomethod: setindex!(::Vector{Int64}, ::String, ::Int64) has no method (string:7)
+E6B2  a residual at an open value Julia types Union{} (setproperty! of a String to an Int field) must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_B2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_B2), mode en
+        check_fully_typed(Main.E6_B2), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: e6b2(::CellB2{T}) where {T}
+        T (open): fault
+        nomethod: convert(::Union{Type{Int64}, Type{Opaque{1}}}, ::String) has no method (Base_compiler.jl:65)
+        nomethod: setproperty!(::CellB2{Opaque{1}}, ::Symbol, ::String) has no method (string:10)
+        throws: setproperty!(::CellB2{Opaque{1}}, ::Symbol, ::String) only raises at the open value and may return at its bound, in e6b2 (string:9)
+E6C1  an own function given to Core.finalizer at an open value: its frame's fault must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_C1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_C1), mode en
+        check_fully_typed(Main.E6_C1), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 2 not fully typed there
+        rule 7: CellC1(::Int64, ::X) where {X}
+        nomethod: +(::Int64, ::String) has no method (string:9)
+        rule 7: e6c1(::CellC1{T}) where {T}
+        T (open): fault
+        nomethod: +(::Int64, ::String) has no method (string:9)
+E6C2  Julia's close given to Core.finalizer at a value it has no method for      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.E6_C2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.E6_C2), mode en
+        check_fully_typed(Main.E6_C2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: e6c2(::Int64)
+        refusal: unresolved finalizer registered: Core.finalizer(close::typeof(close), (…)::Main.E6_C2.CellC2)::Nothing at string:10 below e6c2 (string:10)
+E6P1  error(...) in a branch (a raise on purpose, rule 7)                        must pass   PASS  [-]  defines; program: fully typed
+E6P2  throw(ArgumentError(...)) in a branch, at concrete types and at an open value must pass   PASS  [-]  defines; program: fully typed
+E6P3  a stand-in at depth 13 of an argument's type, its length (read in full)    must pass   PASS  [-]  defines; program: fully typed
+E6P4  an own function given to Core.finalizer, its body sound                    must pass   PASS  [-]  defines; program: fully typed
+RV1   a constant struct that holds the stand-in's type object, compared by ===   must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P1), mode en
+        check_fully_typed(Main.R5_P1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r1(::T) where {T}
+        T (open): fault
+RV1B  R1 with the struct made by new in the method: a constant holding the stand-in's type object must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P1B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P1B), mode 
+        check_fully_typed(Main.R5_P1B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r1b(::T) where {T}
+        T (open): fault
+RV1C  R1's constant given to string: evaluated at the stand-in                   must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P1C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P1C), mode 
+        check_fully_typed(Main.R5_P1C), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r1c(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Int64}, ::String) has no method (string:10)
+RV1D  R1's constant given to isequal: evaluated at the stand-in                  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P1D is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P1D), mode 
+        check_fully_typed(Main.R5_P1D), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r1d(::T) where {T}
+        T (open): fault
+RV2   a stand-in at depth 13 of an argument's type: typeof(x) === W{Int} folded  must refuse XFAIL (T-205)  [-]  defines; program: try R5_P2.r2(R5_P2.D13{Int}()) == 1 catch; false end is false
+RV2B  a stand-in at depth 13 of an argument's type: x isa W{Int} folded          must refuse XFAIL (T-205)  [-]  defines; program: try R5_P2B.r2b(R5_P2B.D13B{Int}()) == 1 catch; false end is false
+RV3   a constant tuple of 33 elements that holds the stand-in's type object, compared by === must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P3), mode en
+        check_fully_typed(Main.R5_P3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r3(::T) where {T}
+        T (open): fault
+RV4   the value thrown at the stand-in, its catch slot tested by isa             must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P4), mode en
+        check_fully_typed(Main.R5_P4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r4(::T) where {T}
+        T (open): fault
+        nomethod [isa(Opaque{1}, Int64) at r4 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: isa(Opaque{1}, Int64) at r4 (string:5) → Int64: 1 fault
+RV5   an own keyword callee with @nospecialize, the open value as its keyword    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P5), mode en
+        check_fully_typed(Main.R5_P5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r5(::T) where {T}
+        T (open): fault
+        nomethod [isa(Opaque{1}, Int64) at #g5#1 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:7)
+        narrowed: isa(Opaque{1}, Int64) at #g5#1 (string:5) → Int64: 1 fault
+RV6   a splat of a tuple holding the stand-in's type object into an own callee that tests it must refuse XFAIL (T-206)  [-]  defines; program: try R5_P6.r6(1) == 1 catch; false end is false
+RV7   an own function given to finalizer: its frame inferred, no edge, its fault not read must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7), mode en
+        check_fully_typed(Main.R5_P7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r7(::Int64)
+        nomethod: setproperty!(::Cell7, ::Symbol, ::String) has no method (string:8)
+RV7B  R7's control: the own function called directly                             must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P7B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7B), mode 
+        check_fully_typed(Main.R5_P7B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r7b(::Int64)
+        nomethod: setproperty!(::Cell7B, ::Symbol, ::String) has no method (string:8)
+RV7C  an obligation at concrete types that Julia types Union{} (push! of a String to Vector{Int}) in a branch must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P7C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7C), mode 
+        check_fully_typed(Main.R5_P7C), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r7c(::Int64)
+        nomethod: push!(::Vector{Int64}, ::String) has no method (string:7)
+RV7D  an own function given to Core.finalizer: its frame's fault not reached by an edge must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P7D is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7D), mode 
+        check_fully_typed(Main.R5_P7D), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r7d(::Int64)
+        nomethod: +(::Int64, ::String) has no method (string:8)
+RV7E  R7D's control: the own function called directly                            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R5_P7E is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7E), mode 
+        check_fully_typed(Main.R5_P7E), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: r7e(::Int64)
+        nomethod: +(::Int64, ::String) has no method (string:8)
+        nomethod: fin7e(::Cell7E) has no method (string:11)
+rows: 24 of 27 pass; 3 expected failures; FAIL: 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+load after 71.71 67.30 63.79

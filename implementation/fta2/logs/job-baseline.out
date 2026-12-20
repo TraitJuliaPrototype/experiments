@@ -1,0 +1,63 @@
+node csp14c01, load 26.76 25.68 25.93
+must-refuse corpus: julia d5d6167518*, TraitWorld 47e4f2b, 13 rows
+A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
+        check_fully_typed(Main.MR_PA1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pick(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in pick (string:7) → Int64: 1 fault
+A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA3), mode 
+        check_fully_typed(Main.MR_PA3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: width(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: g(::Type{Int64}) takes g(::Type{Opaque{1}}) where the open type is Int64, in width (string:7) → Int64: 1 fault
+A5    dispatch: an owner-only helper's second method, at AbstractVector          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA5), mode 
+        check_fully_typed(Main.MR_PA5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: count1(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100002_under_AbstractVectorTraitWorldOpaque100001]: convert
+        narrowed: dispatch: size1(::AbstractVector) takes size1(::Opaque{1}) where the open type is a subtype of AbstractVector, in count1 (string:7) → TraitWorld.StandIns.Opaque_100002_under_AbstractVectorTraitWorldOpaque100001: 1 fault
+B2    an abstract bound: a fresh subtype takes only the helper's generic method  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsB2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsB2
+        check_fully_typed(Main.MR_UnitsB2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keep(::T<:Unit) where {T<:Main.MR_UnitsB2.Unit} (string:17): `keep(x::T) where T<:Main.MR_UnitsB2.Unit` at string:17 (Main.MR_UnitsB2) returns Main.MR_UnitsB2.Meters (where T is Feet), outside Main.MR_UnitsB2.Feet, the de
+D1    rule 10: a narrowed branch returns its field                               must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD1
+        check_fully_typed(Main.MR_UnitsD1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: keepd(::T<:U) where {T<:Main.MR_UnitsD1.U} (string:15): `keepd(x::T) where T<:Main.MR_UnitsD1.U` at string:15 (Main.MR_UnitsD1) infers its result as Main.MR_UnitsD1.U (where T is Wrap), wider than Main.MR_UnitsD1.Wrap, th
+E     a builtin that raises at the stand-in: getfield(x, 1)                      must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PE is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PE), mode en
+        check_fully_typed(Main.MR_PE), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstf(::T) where {T}
+        T (open): fault
+        throws: getfield(::Opaque{1}, 1) only raises at the open value and may return at its bound, in firstf (string:6)
+N1    no false refusal: a + b at two values of T <: IntegerLike, the result a T  must pass   PASS  defines; program: fully typed
+P1    no false refusal: a raise on purpose beside a narrowed branch              must pass   PASS  defines; program: the declaration holds
+P2    no false refusal: a helper's second method that agrees                     must pass   PASS  defines; program: fully typed
+R1    reflection: fieldcount(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR1), mode 
+        check_fully_typed(Main.MR_PR1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: firstint(::T) where {T}
+        T (open): fault
+R2    reflection: isbitstype(T) decides a branch                                 must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PR2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PR2), mode 
+        check_fully_typed(Main.MR_PR2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsize(::T) where {T}
+        T (open): fault
+X6    dispatch at a splatted call                                                must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX6), mode 
+        check_fully_typed(Main.MR_PX6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: picks(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in picks (string:7) → Int64: 1 fault
+X9    reflection into a value: _f(Val(isbitstype(T)), x)                         must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PX9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PX9), mode 
+        check_fully_typed(Main.MR_PX9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: bitsy(::T) where {T}
+        T (open): fault
+rows: 13 of 13 pass
+must-refuse corpus: julia d5d6167518*, TraitWorld 47e4f2b, 2 rows
+G1    a generated function at an open value: its generator reads the type        must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PG1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PG1), mode 
+        check_fully_typed(Main.MR_PG1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickg(::T) where {T}
+        T (open): fault
+H1    a test by methods: applicable(helper, x) decides a branch                  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PH1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PH1), mode 
+        check_fully_typed(Main.MR_PH1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: pickh(::T) where {T}
+        T (open): fault
+rows: 2 of 2 pass

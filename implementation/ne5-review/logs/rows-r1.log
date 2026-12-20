@@ -1,0 +1,28 @@
+node csp14c01, load 13.69 14.98 16.70, 2026-12-20T15:10:10+01:00, julia f5889f50ce, TraitWorld 333f358, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne5r-exp/implementation/ne5-review/rows, one process per row
+R1    a constant struct that holds the stand-in's type object, compared by ===   must refuse FAIL  [-]  defines; program: try R5_P1.r1(1) == 1 catch; false end is false
+  tripwire: 4 frames, 3 statements at a stand-in, 0 hits
+R1B   R1 with the struct made by new in the method: a constant holding the stand-in's type object must refuse FAIL  [-]  defines; program: try R5_P1B.r1b(1) == 1 catch; false end is false
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+R1C   R1's constant given to string: evaluated at the stand-in                   must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1C refused 1 of 1 methods r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+  tripwire: 4 frames, 3 statements at a stand-in, 0 hits
+        r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+R2    a stand-in at depth 13 of an argument's type: typeof(x) === W{Int} folded  must refuse FAIL  [-]  defines; program: try R5_P2.r2(R5_P2.D13{Int}()) == 1 catch; false end is false
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+R2B   a stand-in at depth 13 of an argument's type: x isa W{Int} folded          must refuse FAIL  [-]  defines; program: try R5_P2B.r2b(R5_P2B.D13B{Int}()) == 1 catch; false end is false
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+R3    a constant tuple of 33 elements that holds the stand-in's type object, compared by === must refuse FAIL  [-]  defines; program: try R5_P3.r3(1) == 1 catch; false end is false
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+R4    the value thrown at the stand-in, its catch slot tested by isa             must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P4 refused 1 of 1 methods r4: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+        r4: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+R5    an own keyword callee with @nospecialize, the open value as its keyword    must refuse PASS  [bounds, own reason; dispatch,nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P5 refused 1 of 1 methods r5: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:5)
+  tripwire: 3 frames, 3 statements at a stand-in, 0 hits
+        r5: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:5)
+        r5: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+R6    a splat of a tuple holding the stand-in's type object into an own callee that tests it must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P6 refused 1 of 1 methods r6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+  tripwire: 2 frames, 3 statements at a stand-in, 0 hits
+        r6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+rows: 4 of 9 pass; 0 expected failures; FAIL: R1 R1B R2 R2B R3 
+tripwire: 0 hits in 9 rows' processes
+load after 13.97 15.00 16.69

@@ -1,0 +1,95 @@
+node csp14c01, load 6.69 8.70 15.34, 2026-12-20T10:54:00+01:00, julia f5889f50ce, TraitWorld a141563
+=== the bounds engine
+must-refuse corpus: julia f5889f50ce*, TraitWorld a141563, 12 rows
+RM1   Julia's result above max_methods (Any) hides a call no method takes        must refuse FAIL  defines; program: no method gsym(::Union{Char, Float64, Int64}) (string:10)
+RN1   the own function's arm at an abstract type: read at Real, no stand-in      must refuse FAIL  defines; program: no method hn(::Float64) (string:6)
+RN2   the own function's arm at an abstract type: a field read at Real           must refuse PASS  defines; program: fully typed
+┌ Warning: BoundsCheckError: the bounds check of Main.RV_PO1A refused 1 of 1 methods
+│   fo: dispatch: left to dispatch: Tuple{typeof(+), Int64, Any} (string:7)
+│   fo: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne3-tw/src/bounds.jl:1220
+RO1   Z1 with a passing module checked in between: PASSED keyed by moduleroot    must refuse FAIL  defines; program: not fully typed
+RS1   T === Int at a static parameter: folded at the stand-in                    must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:6)
+RS2   typeof(x) === Int: folded at the stand-in                                  must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:6)
+RS3   v isa Vector{Int} at v::Vector{T}: the branch's type met at the stand-in   must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+RS4   (x, 1) isa Tuple{Int,Int}: a type holding a stand-in                       must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:8)
+RS5   x isa B at x::A: two variables' stand-ins do not meet                      must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+RS6   x::Integer at the stand-in: the rest of the method is dead                 must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+RS7   W7{T} at a bounded parameter: the rest of the method is dead               must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:10)
+RS9   fieldtype(T, 1) at the stand-in's type object: the rest is dead            must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+not yet: 0 rows refused with a construct the engine does not handle yet among their faults (a refusal; for a row that must pass, not decided)
+rows: 1 of 12 pass
+=== the present engine (a control)
+must-refuse corpus: julia f5889f50ce*, TraitWorld a141563, 12 rows
+RM1   Julia's result above max_methods (Any) hides a call no method takes        must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PM1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PM1), mode 
+        check_fully_typed(Main.RV_PM1), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: rm1(::H1m)
+        nomethod: gsym(::Union{Char, Float64, Int64}) has no method (string:10)
+        exempt from rule 5, checked at their callers: H1m(::Any) at string:6
+RN1   the own function's arm at an abstract type: read at Real, no stand-in      must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PN1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PN1), mode 
+        check_fully_typed(Main.RV_PN1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rn1(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: gn(::Real) takes gn(::Opaque{1}) where the open type is a subtype of Real, in rn1 (string:8) → TraitWorld.StandIns.Opaque_100001_under_Real]: hn(::Opaque_100001_under_Real) has no method (string:6)
+        nomethod [dispatch: gn(::Real) takes gn(::Opaque{1}) where the open type is a subtype of Real, in rn1 (string:8) → TraitWorld.StandIns.Opaque_100001_under_Real]: gn(::Opaque_100001_under_Real) has no method (string:9)
+        narrowed: dispatch: gn(::Real) takes gn(::Opaque{1}) where the open type is a subtype of Real, in rn1 (string:8) → TraitWorld.StandIns.Opaque_100001_under_Real: 2 faults
+RN2   the own function's arm at an abstract type: a field read at Real           must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PN2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PN2), mode 
+        check_fully_typed(Main.RV_PN2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rn2(::T) where {T}
+        T (open): fault
+        throws [dispatch: gq(::Real) takes gq(::Opaque{1}) where the open type is a subtype of Real, in rn2 (string:7) → TraitWorld.StandIns.Opaque_100002_under_Real]: getfield(::TraitWorld.StandIns.Opaque_100002_under_Real, :num) only ra
+        narrowed: dispatch: gq(::Real) takes gq(::Opaque{1}) where the open type is a subtype of Real, in rn2 (string:7) → TraitWorld.StandIns.Opaque_100002_under_Real: 1 fault
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.RV_PO1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: fo(::Int64)
+│       refusal: unresolved call: convert(
+│   Int::Type{Int64},
+│   go((…)::Main.RV_PO1A.Q)::Any
+│ )::Any at string:6 below fo (string:6)
+│       refusal: unresolved call: (undefined_ro1::Any)(q::Main.RV_PO1A.Q)::Any at string:7 below go (string:7)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne3-tw/src/package.jl:1010
+RO1   Z1 with a passing module checked in between: PASSED keyed by moduleroot    must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PO1B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PO1B), mod
+        check_fully_typed(Main.RV_PO1B), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: ho(::Int64)
+        refusal: unresolved call: convert(
+RS1   T === Int at a static parameter: folded at the stand-in                    must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS1), mode 
+        check_fully_typed(Main.RV_PS1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs1(::T) where {T}
+        T (open): fault
+        nomethod [typeof(x) === Int64 at rs1 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:6)
+        narrowed: typeof(x) === Int64 at rs1 (string:5) → Int64: 1 fault
+RS2   typeof(x) === Int: folded at the stand-in                                  must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS2), mode 
+        check_fully_typed(Main.RV_PS2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs2(::T) where {T}
+        T (open): fault
+        nomethod [typeof(x) === Int64 at rs2 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:6)
+        narrowed: typeof(x) === Int64 at rs2 (string:5) → Int64: 1 fault
+RS3   v isa Vector{Int} at v::Vector{T}: the branch's type met at the stand-in   must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS3), mode 
+        check_fully_typed(Main.RV_PS3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs3(::Array{T, 1}) where {T}
+        T (open): fault
+RS4   (x, 1) isa Tuple{Int,Int}: a type holding a stand-in                       must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS4), mode 
+        check_fully_typed(Main.RV_PS4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs4(::T) where {T}
+        T (open): fault
+RS5   x isa B at x::A: two variables' stand-ins do not meet                      must refuse FAIL  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+RS6   x::Integer at the stand-in: the rest of the method is dead                 must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS6), mode 
+        check_fully_typed(Main.RV_PS6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs6(::T) where {T}
+        T (open): fault
+        nomethod [isa(TraitWorld.StandIns.Opaque_100003_under_Integer, Int64) at rs6 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:7)
+        narrowed: x::Integer in rs6 (string:5) → TraitWorld.StandIns.Opaque_100003_under_Integer: 1 fault
+        narrowed: isa(TraitWorld.StandIns.Opaque_100003_under_Integer, Int64) at rs6 (string:5) → Int64: 1 fault
+        note: the assertion x::Integer in rs6 (string:5) leaves the rest of the method to `Integer`: its signature is wider than its body
+RS7   W7{T} at a bounded parameter: the rest of the method is dead               must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS7), mode 
+        check_fully_typed(Main.RV_PS7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs7(::T) where {T}
+        T (open): fault
+        throws: apply_type(Main.RV_PS7.W7, TraitWorld.Opaque{1}) only raises at the open value and may return at its bound, in rs7 (string:8)
+RS9   fieldtype(T, 1) at the stand-in's type object: the rest is dead            must refuse PASS  refused at its package: PackageCheckError: the module Main.RV_PS9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.RV_PS9), mode 
+        check_fully_typed(Main.RV_PS9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: rs9(::T) where {T}
+        T (open): fault
+        throws: fieldtype(TraitWorld.Opaque{1}, 1) only raises at the open value and may return at its bound, in rs9 (string:5)
+not yet: 0 rows refused with a construct the engine does not handle yet among their faults (a refusal; for a row that must pass, not decided)
+rows: 11 of 12 pass
+load after 7.22 8.72 15.24

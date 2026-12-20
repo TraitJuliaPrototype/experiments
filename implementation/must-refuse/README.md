@@ -111,13 +111,32 @@ names `report` (a pirate's method reported to it, the package not refused).
 | N12 | `x + y` at two values known only by `IntegerLike`, the result `Additive` | refuse (the package) | the review of FT-T2, H3 |
 | N13 | no false refusal: `typemax(a) - a` at `T <: All{IntegerLike, Bounded}` | pass | the review of FT-T2, H4 |
 | N14 | no false refusal: `a + a` at `T <: All{Arithmetic, Comparable}` | pass | the review of FT-T2, H4 |
+| G1 | a generated function at an open value: its generator reads the type | refuse | E-645 (`../fta2/rows`) |
+| H1 | a test by methods: `applicable(helper, x)` decides a branch | refuse | E-645 (`../fta2/rows`) |
+| RS1 | `T === Int` at a static parameter (two type objects compared) | refuse | the review of the new engine, S1 |
+| RS2 | `typeof(x) === Int` | refuse | the review of the new engine, S2 |
+| RS3 | `v isa Vector{Int}` at `v::Vector{T}` (a type that holds a stand-in) | refuse | the review of the new engine, S3 |
+| RS4 | `(x, 1) isa Tuple{Int,Int}` | refuse | the review of the new engine, S4 |
+| RS5 | `x isa B` at `x::A` (another variable's stand-in) | refuse; T-203's expected failure (the present check) | the review of the new engine, S5 |
+| RS6 | `x::Integer` at the stand-in (a type assertion), the rest of the method dead at the stand-in | refuse | the review of the new engine, S6 |
+| RS7 | `W7{T}` with `W7{X <: Real}` (`apply_type`), the rest dead at the stand-in | refuse | the review of the new engine, S7 |
+| RS8 | `Core.sizeof(T)` at the stand-in's type object (the layout) | refuse | the review of the new engine, S8 |
+| RS9 | `fieldtype(T, 1)` at the stand-in's type object | refuse | the review of the new engine, S9 |
+| RN1 | the module's own function split: an arm at `Real` calls `hn(::Integer)` | refuse | the review of the new engine, N1 |
+| RN2 | the same: an arm at `Real` reads a field | refuse | the review of the new engine, N2 |
+| RM1 | Julia's result above `max_methods` (`Any`) fed to the module's own function | refuse | the review of the new engine, M1 |
+| RG1 | the module's own function at `Any`, left to dispatch | refuse | the review of the new engine, G1 |
+| RO1 | Z1's shape with a passing module checked between (a package's pass keyed by the package) | refuse | the review of the new engine, O1 |
+| RW1 | the same module checked again in a later world (the engine's tables per world) | refuse (the second check) | the review of the new engine, W1 |
+| RE1 | a method added later by the owner at an abstract type (the edit path with the engine on) | refuse | the review of the new engine, E1 (L1's shape) |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).
 
 ## Results
 
-A row marked with a Deviations row (traits T-193) is that row's expected-failure check.
+A row marked with a Deviations row (traits T-193) is that row's expected-failure check. The bounds engine's results, each
+row in a process of its own: `../ne4/README.md` (E-660).
 
 ### 2026-12-12
 

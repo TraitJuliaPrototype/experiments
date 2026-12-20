@@ -56,7 +56,9 @@ o_corpus() {
   local log=$OUT/corpus.log t0=$(date +%s)
   lim ${TL_CORPUS:-3600} ${ML_CORPUS:-32} $log -- nice -n 10 $J --startup-file=no --project=$LIB $U/must-refuse/run.jl -v
   local rc=$?
-  { grep -E '^[A-Z]+[0-9]+[a-z]* ' $log | awk '{id=$1} / XFAIL \(/ {match($0, / XFAIL \([^)]*\)/); print id, substr($0, RSTART+1, RLENGTH-1); next} / FAIL / {print id, "FAIL"}'
+  # (a row's line: its id, any capitals, digits and letters, `C-ok` and `RV2B` among them, and its `must`; ne6: the
+  # pattern `^[A-Z]+[0-9]+[a-z]* ` read no id with a capital after its digits, E5B2's, E6A1's, RV2B's)
+  { grep -E '^[A-Z][A-Za-z0-9-]* .* must (refuse|report|pass) ' $log | awk '{id=$1} / XFAIL \(/ {match($0, / XFAIL \([^)]*\)/); print id, substr($0, RSTART+1, RLENGTH-1); next} / FAIL / {print id, "FAIL"}'
     [ $rc = 0 ] || echo "corpus exit $rc: $(grep '^LIMIT: killed' $log | tail -1)"
     grep -q '^rows:' $log || echo "corpus: no rows line"; } > $OUT/corpus.fails
   echo "$(grep '^rows:' $log | tail -1) (exit $rc)" > $OUT/corpus.counts
