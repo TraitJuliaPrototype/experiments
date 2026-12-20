@@ -4,8 +4,12 @@
 import sys, os, re, collections
 new, old = sys.argv[1:3]
 rd = lambda d, o, e: [l.rstrip('\n') for l in open(os.path.join(d, o + e), errors='replace')] if os.path.exists(os.path.join(d, o + e)) else None
-def norm(l):   # times and counts that vary from run to run
-    return re.sub(r'\s+\d+$', '', re.sub(r'\(\d+ s\)', '', l))
+def norm(l):   # times, counts and statement numbers (pc, in the line and in its rows) that vary from build to build
+    l = re.sub(r'\(\d+ s\)', '', l)
+    l = re.sub(r'\s+\d+$', '', l)
+    l = l.replace('w195a-p309', 'w195a-p308b')   # (the case was renamed)
+    l = re.sub(r' pc \d+', ' pc N', l)
+    return re.sub(r'(?<=[ |])\d+:(?=[a-z]+/)', 'N:', l)
 for o in ['corpus', 'gates', 'lib', 'suites', 'mbuilds', 'base', 'scan', 'record', 'sagc']:
     a, b = rd(new, o, '.fails'), rd(old, o, '.fails')
     if b is None:

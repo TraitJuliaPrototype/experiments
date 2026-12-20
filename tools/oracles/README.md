@@ -117,5 +117,6 @@ demonstrators' sessions with the build's check of each `main`. Each case is a pr
 | 2026-12-19 | the full matrix | `next` b56b254372, TraitWorld 929d206; 12 cores | 535 s | every oracle PASS or KNOWN (289, 299, 301, 304, 308, 309, the corpus's 5 rows, E-373, E-615) | `../../implementation/w195a/runs/full2-next/summary.md` |
 | 2026-12-19 | `--quick` | the same | 560 s | corpus, gates, record KNOWN | `../../implementation/w195a/runs/quick-next/summary.md` |
 | 2026-12-19 | the record oracle on four probes (open issues 294, 296) | julia `f294` 5ea522da68 (`wt/f294-julia-b`); `next` b56b254372 | 20 to 40 s | FAIL, 6 lines, the shapes above; on `next` KNOWN(299, 308) | `../../implementation/w195a/runs/disc2-f294b/`, `disc2-next/` |
+| 2026-12-20 | the full matrix, after the review's fixes (W-195b, E-670) | `next` d5d6167518, TraitWorld 47e4f2b; 16 cores | 641 s | every verdict as the first run's; the record's 703 lines the same with kind 2 no longer excused | `../../implementation/w195b/runs/full-next/summary.md` |
 
 The runs on the merged head: [`implementation/w195a/README.md`](../../implementation/w195a/README.md).
