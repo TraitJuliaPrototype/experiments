@@ -60,4 +60,10 @@ way = Symbol(ARGS[1])
 f = WAYS[way]
 say(way, ": inferred ", rtype(f, (Int,)), "; ", way, "(3): ", run1(f, 3), "; again: ", run1(f, 3),
     "; the answer at FW{Int64}: ", answer(FW{Int64}), ", at GW{Int64}: ", answer(GW{Int64}))
-get(ENV, "W336_TYPED", "") == "1" && say(way, " typed: ", flat(code_typed(f, (Int,))[1]))
+if get(ENV, "W336_TYPED", "") == "1"
+    ci = code_typed(f, (Int,))[1]
+    isbuiltin(g) = g isa GlobalRef && isdefined(g.mod, g.name) && getglobal(g.mod, g.name) isa Core.Builtin
+    calls = count(st -> Meta.isexpr(st, :call) && !isbuiltin(st.args[1]), ci[1].code)
+    say(way, " code: ", length(ci[1].code), " statements, ", calls, " dynamic calls, returns ", ci[2])
+    say(way, " typed: ", flat(ci))
+end
