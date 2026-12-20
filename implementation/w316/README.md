@@ -104,7 +104,7 @@ julia `w316` a55497b908, 0d77133d45 (off `next` d5d6167518):
     `Tuple{Type{Dynamic{S}}, T}`, and whether `T` is a member to note (concrete, through a membership, no kept form, `T <: S`).
   - `jl_member_note_use`: the per-pair work moved into `member_note_pair`, called for each position the method types by a
     set (as before) and for each set of the box's constructor. The cache entry of a call whose member failed or stands past
-    the bound is lowered where the call's types are a dispatch tuple (was: a concrete type).
+    the bound is lowered where the call's types are a dispatch tuple (was: a concrete type). It lowers the entries at the call's own types only: a vararg's or a `@nospecialize` argument's wider entry still serves the call (open issue 337).
   - `member_hook_at_method` (dispatch's and `invoke`'s miss): the per-pair check moved into `member_hook_at_pair`, called for
     each position as before and for each set of the box's constructor; `invoke`'s miss asks it at the box's constructor too.
 - **`Compiler/src/abstractinterpretation.jl`:** a const result whose type is not within the call's is not taken, for its
@@ -140,15 +140,19 @@ node, `next` then the fix one after another (`logs/boxcost-next.log`, `logs/boxc
 |---|---|---|
 | the box made where its operation is called (`box`) | 0 bytes; 1.634–1.648 ms; 2 calls, 0 `new` in the loop's code | 0 bytes; 1.635–1.646 ms; the same code |
 | the member's own call, the baseline (`plain`) | 0 bytes; 1.644–1.657 ms | 0 bytes; 1.647–1.652 ms |
-| the box passed on to a function of its own (`boxpass`) | 160,000,000 bytes; 167.6–179.2 ms | 160,000,000 bytes; 61.1–64.0 ms |
+| the box passed on to a function of its own (`boxpass`) | 160,000,000 bytes; 167.6–179.2 ms | 160,000,000 bytes; 61.1–64.0 ms (the program's order: see below) |
 
 - **The box at a passing member costs what it cost,** and what the member's own call costs: the same code, no allocation
   (the box is decided where the code is compiled, compiler §4.8). The check runs once, at the first compile.
-- **The box passed on is faster on the fix, located:** `through(d::Dynamic{Grow}) = gsz(d)` calls the forwarding method,
-  whose call at the object is the split over `Grow`'s candidates. A pattern's member joins the candidates once checked
-  (compiler §7.2). On `next` the box's member is never checked, so the split has no candidate and every call takes the
-  fallback; on the fix the box's note checks it, and the split has its branch (`logs/dbg-through.log`: `candidates of
-  Grow: Any[]` against `Any[GW{Int64}]`, the answer `none` against `passed`; the code of `through` the same `invoke`).
+- **The box passed on runs at the speed of the candidates its receiver was compiled with; it follows the program's order,
+  not the build** (the review's E-682, `../w316-review/`: `logs/boxpass-*.log`). `through(d::Dynamic{Grow}) =
+  gsz(d)` calls the forwarding method, whose call at the object is the split over `Grow`'s candidates. A pattern's
+  member joins the candidates once checked, and a function's candidates are fixed when it is compiled (compiler §7.2).
+  In `prog/boxcost.jl` the function that makes the box, `boxsum`, is compiled first, and on the fix its note checks the
+  member, so the receiver is compiled with the candidate (`logs/dbg-through.log`: `candidates of Grow: Any[]` against
+  `Any[GW{Int64}]`). With the receiver compiled first the fix takes 167.9–178.0 ms and `next` 173.4–177.8 ms; with the
+  member checked first, through a method at the set, the fix 60.9–62.1 ms and `next` 58.4–60.2 ms. The table's 61–64 ms
+  against 168–179 ms is this program's order, not a gain of the fix.
 - `logs/boxcost-next-folded.log`, `boxcost-fix-folded.log`: an earlier form of the program whose loop LLVM folded (0.0 ms);
   not used.
 
@@ -172,10 +176,21 @@ d5d6167518 (`../w195b/runs/full-next/`):
 
 - **The four binaries' sizes** (`oracles-full/mbuilds.txt` against `../w195b/runs/full-next/mbuilds.txt`): table
   4,929,528 bytes (+992), report 7,539,368 (−13,656), plot 7,153,744 (−14,768), ode 6,852,432 (−3,200). Outputs equal.
-  Not located (no excessive benchmarking): the change of the const results taken, or of the boxes' members checked.
+  Located by the review (E-682, `../w316-review/logs/sizes-*.log`): all of it is in the image's data (`.ldata`, symbol `jl_system_image_data`: report −14,072, plot −14,960 bytes), `.text` differs by 64 bytes and the symbols are the same; two runs of the fix give report −13,640 and −13,768, plot −14,552 and −14,576. The report and plot programs' own checks do not differ (0 notes on both builds), so the bytes are the const-result change's, in the data of Base's code in the output: reasoned, not split further.
 - No new `FAIL`: no finding from the matrix.
 
 ## 7. What is left
+
+- **Also fixed, not claimed before:** a redefinition that breaks a box's passing member is refused. On `next` the member
+  was never checked, so no check instance guarded it: redefining its operation to return `2.5`, or changing a method below
+  it, was accepted and the box returned `2.5`. On the fix both are refused (`ImplementError: a method is refused`) and the
+  box keeps returning `2` (review E-680, `../w316-review/logs/variants-*.log`: `world_redef`, `world_below`).
+- **A limit of the box's note:** `box_sets` notes at most 8 components of an intersection, silently. A box of an
+  intersection of nine traits leaves the ninth's member unchecked at the box; its call is still asserted.
+- **Found by the review, older than the stage** (open issues 336, 337, 338; compiler C-196): a member at a `Union`, a
+  `Tuple` or a type parameter of a signature is never noted (336); a vararg's wider cache entry serves a failed member
+  (337); a failed check stays failed after its method is fixed (338); a box made where inference resolves Core's
+  constructor at an abstract type that is no set asks no hook (C-196).
 
 - **Open issue 331** (a finding, in the triaged class): a member stored at a place typed by the trait where no call needs
   its membership is not checked there. A field set by `new` in an inner constructor that takes any value (`qnew`) returns
@@ -190,4 +205,4 @@ d5d6167518 (`../w195b/runs/full-next/`):
 
 | Date | Build | Result |
 |---|---|---|
-| 2026-12-20 | `next` d5d6167518; julia `w316` a55497b908, 0d77133d45; TraitWorld 47e4f2b | the five ways raise the member's `ImplementError` (were `1.5` or `TypeError`); `box.jl` refused, named; the control `2`, code `return 2`; the box at a passing member 1.64 ms as the member's own call, a box passed on 61–64 ms against 168–179 ms; the oracle matrix as `next`'s; `qnew` `1.5` on both (open issue 331) |
+| 2026-12-20 | `next` d5d6167518; julia `w316` a55497b908, 0d77133d45; TraitWorld 47e4f2b | the five ways raise the member's `ImplementError` (were `1.5` or `TypeError`); `box.jl` refused, named; the control `2`, code `return 2`; the box at a passing member 1.64 ms as the member's own call, a box passed on 61–64 ms or 168–179 ms by the order of the program's compiles, on both builds (E-682); the oracle matrix as `next`'s; `qnew` `1.5` on both (open issue 331) |
