@@ -1,0 +1,59 @@
+# gates next 2026-12-20T12:45:56+01:00 csp14c01 | julia julia-next built d5d6167518* library TraitWorld 47e4f2b
+FAIL n130_box_member_session (exit 1, 8 s)
+    ways: boxed: rule ImplementError; inferred Union{Float64, Int64}; boxed(3): 1.5; again: 1.5; the answer at FW{Int64}: none, at GW{Int64}: none
+    ways: field: rule ImplementError; inferred Float64; field(3): 1.5; again: 1.5; the answer at FW{Int64}: failed, at GW{Int64}: none
+    ways: passed: rule ImplementError; inferred Union{Float64, Int64}; passed(3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: none, at GW{Int64}: none
+    ways: splitw: rule ImplementError; inferred Int64; splitw(3): 1.5; again: 1.5; the answer at FW{Int64}: failed, at GW{Int64}: passed
+    ways: atop: rule ImplementError; inferred Any; atop(3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: none, at GW{Int64}: none
+    ways: goodbox: rule 2; inferred Int64; goodbox(3): 2; again: 2; the answer at FW{Int64}: none, at GW{Int64}: none
+    ways: goodbox typed: CodeInfo( 1 ─ return 2 ) => Int64
+    ERROR: LoadError: n130_box_member_session: boxed(3) did not raise the member's ImplementError: (3): 1.5; boxed(3) again did not raise the member's ImplementError; boxed(3) returned the failed member's 1.5; field(3) did not raise the member's ImplementError: (3): 1.5; field(3) again did not raise
+    Stacktrace:
+     [1] error(s::String)
+       @ Base ./error.jl:44
+     [2] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n130_box_member_session.jl:46
+     [3] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [4] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [5] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n130_box_member_session.jl:46
+FAIL n131_box_member_build (exit 1, 160 s)
+    box: build ok, 77.6 s, peak 1584 MB; the library from its image: false
+        member checks: by the queue 52, at dispatch 0; passed 52, failed 0; uses left past the bound 0
+        box: the member's failure named: false
+        box binary: 1.5
+    goodbox: build ok, 78.1 s, peak 1597 MB; the library from its image: false
+        member checks: by the queue 52, at dispatch 0; passed 52, failed 0; uses left past the bound 0
+        goodbox binary: '2' '3'
+    ERROR: LoadError: n131_box_member_build: box: the build's process did not load the library from its image: the gate tests nothing; box: the build compiled the faulty member's box (0 errors), without naming its failure; box: the binary printed a value outside the declared `Int`: 1.5; goodbox: the
+    Stacktrace:
+     [1] error(s::String)
+       @ Base ./error.jl:44
+     [2] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n131_box_member_build.jl:79
+     [3] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [4] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [5] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n131_box_member_build.jl:79
+FAIL n132_const_result_asserted (exit 1, 3 s)
+    rawbox: inferred Union{Float64, Int64}; rawbox(3): 1.5
+    rawgood: inferred Int64; rawgood(3): 2; CodeInfo( 1 ─ return 2 ) => Int64
+    ERROR: LoadError: n132_const_result_asserted: rawbox's call is typed Union{Float64, Int64}, not within the declared Int; rawbox(3) returned 1.5, outside the declared Int
+    Stacktrace:
+     [1] error(s::String)
+       @ Base ./error.jl:44
+     [2] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n132_const_result_asserted.jl:33
+     [3] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [4] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [5] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w316-exp/implementation/gates/n132_const_result_asserted.jl:33

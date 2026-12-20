@@ -1,0 +1,9 @@
+# widened w316 2026-12-20T14:18:35+01:00 csp14c01 load 11.35 12.24 13.98 | julia wt/w316-julia built 0d77133d45* library wt/w316-tw
+widened: vafw: inferred Float64; (3): 1.5; again: 1.5; the answer at FW{Int64}: failed; typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = %new(GW{Int64}, n)::GW{Int64} │ %3 = dynamic Main.va(%1, %2)::Any └── return %3 ) => Any
+widened: vafw: specializations Tuple{typeof(va), FW{Int64}, Vararg{Grow}}, Tuple{typeof(va), FW{Int64}, GW{Int64}}
+widened: vagw: inferred Int64; (3): 2; again: 2; the answer at FW{Int64}: failed; typed CodeInfo( 1 ─ %1 = %new(GW{Int64}, n)::GW{Int64} │ %2 = %new(FW{Int64}, n)::FW{Int64} │ %3 = dynamic Main.va(%1, %2)::Any └── return %3 ) => Any
+widened: vagw: specializations Tuple{typeof(va), GW{Int64}, Vararg{Grow}}, Tuple{typeof(va), GW{Int64}, FW{Int64}}
+widened: nspw: inferred Float64; (3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: failed; typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+widened: nspw: specializations Tuple{typeof(nsp), Grow}, Tuple{typeof(nsp), FW{Int64}}
+widened: va1w: inferred Float64; (3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers ; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers ; the answer at FW{Int64}: failed; typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.va1(%1)::Any └── return %2 ) => Any
+widened: va1w: specializations Tuple{typeof(va1), FW{Int64}}

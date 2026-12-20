@@ -1,0 +1,11 @@
+member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+member note: Main.GW{Int64} at Main.Grow | by - | compared with - | queued
+vadbg: varg(3) 1.5; answer at FW failed; at GW passed
+vadbg: varg typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = %new(GW{Int64}, n)::GW{Int64} │ %3 = dynamic Main.va(%1, %2)::Any └── return %3 ) => Any
+vadbg: va typed at (FW, GW) CodeInfo( 1 ─ return 1.5 ) => Float64
+vadbg: va1 by a dynamic call: raised ImplementError: FW{Int64} cannot be a member of Grow
+  - gsz's method at FW{Int6
+vadbg: va1 at FW alone by a dynamic call: raised ImplementError: FW{Int64} cannot be a member of Grow
+  - gsz's method at FW{Int6
+vadbg: method of va Tuple{typeof(va), Vararg{Grow}}; specializations DataType[Tuple{typeof(va), FW{Int64}, Vararg{Grow}}, Tuple{typeof(va), FW{Int64}, GW{Int64}}]
+member checks: by the queue 2, at dispatch 2; passed 1, failed 3; uses left past the bound 0

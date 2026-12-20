@@ -1,0 +1,131 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9350:5: error: Can not understand this promise [julia.GCChecker]
+ 9350 |     JL_GC_PROMISE_ROOTED(boxS); // a parameter of the call's types, which the caller roots
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9344:9: note: Assuming 'jl_member_hook' is not equal to NULL
+ 9344 |     if (jl_member_hook == NULL)
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9344:5: note: Taking false branch
+ 9344 |     if (jl_member_hook == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:9: note: Assuming 'boxS' is equal to NULL
+ 9348 |     if (boxS == NULL && !jl_has_open_set_in(m->sig))
+      |         ^~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:25: note: Assuming the condition is false
+ 9348 |     if (boxS == NULL && !jl_has_open_set_in(m->sig))
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:5: note: Taking false branch
+ 9348 |     if (boxS == NULL && !jl_has_open_set_in(m->sig))
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9350:5: note: Can not understand this promise
+ 9350 |     JL_GC_PROMISE_ROOTED(boxS); // a parameter of the call's types, which the caller roots
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9388:13: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 9388 |             member_note_pair(jl_tparam(spec, 1), sets[i], caller, caller_mi, more_complex, args, &failed, &left);
+      |             ^                                    ~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9344:9: note: Assuming 'jl_member_hook' is not equal to NULL
+ 9344 |     if (jl_member_hook == NULL)
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9344:5: note: Taking false branch
+ 9344 |     if (jl_member_hook == NULL)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:9: note: Assuming 'boxS' is not equal to NULL
+ 9348 |     if (boxS == NULL && !jl_has_open_set_in(m->sig))
+      |         ^~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9348:22: note: Left side of '&&' is false
+ 9348 |     if (boxS == NULL && !jl_has_open_set_in(m->sig))
+      |                      ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9353:29: note: Assuming the condition is false
+ 9353 |     jl_value_t *caller_mi = jl_is_code_instance(caller) ? (jl_value_t*)jl_get_ci_mi((jl_code_instance_t*)caller) : caller;
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:1696:32: note: expanded from macro 'jl_is_code_instance'
+ 1696 | #define jl_is_code_instance(v) jl_typetagis(v,jl_code_instance_type)
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9353:29: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:1696:32: note: expanded from macro 'jl_is_code_instance'
+ 1696 | #define jl_is_code_instance(v) jl_typetagis(v,jl_code_instance_type)
+      |                                ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:137:27: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                           ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9356:10: note: Assuming the condition is true
+ 9356 |     if (!jl_is_datatype(spec) || !jl_is_datatype(sig))
+      |          ^~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:1656:30: note: expanded from macro 'jl_is_datatype'
+ 1656 | #define jl_is_datatype(v)    jl_typetagis(v,jl_datatype_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9356:9: note: Left side of '||' is false
+ 9356 |     if (!jl_is_datatype(spec) || !jl_is_datatype(sig))
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9356:35: note: Assuming the condition is true
+ 9356 |     if (!jl_is_datatype(spec) || !jl_is_datatype(sig))
+      |                                   ^~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:1656:30: note: expanded from macro 'jl_is_datatype'
+ 1656 | #define jl_is_datatype(v)    jl_typetagis(v,jl_datatype_tag<<4)
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:137:28: note: expanded from macro 'jl_typetagis'
+  137 | #define jl_typetagis(v,t) (jl_typetagof(v)==(uintptr_t)(t))
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:119:25: note: expanded from macro 'jl_typetagof'
+  119 | #define jl_typetagof(v) ((uintptr_t)_jl_typeof((jl_value_t*)(v)))
+      |                         ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9356:5: note: Taking false branch
+ 9356 |     if (!jl_is_datatype(spec) || !jl_is_datatype(sig))
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9358:9: note: Assuming 'more_complex' is not equal to 'jl_nothing'
+ 9358 |     if (more_complex == jl_nothing)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9358:5: note: Taking false branch
+ 9358 |     if (more_complex == jl_nothing)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9363:5: note: GC frame changed here
+ 9363 |     JL_GC_PUSHARGS(args, 5); // the measure's call (the measure, the member, the type compared with, the noter's type), the noter's set
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/julia.h:1172:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1172 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9364:24: note: 'boxS' is not equal to NULL
+ 9364 |     for (size_t i = 1; boxS == NULL && i < n && ns > 0; i++) {
+      |                        ^~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9364:37: note: Left side of '&&' is false
+ 9364 |     for (size_t i = 1; boxS == NULL && i < n && ns > 0; i++) {
+      |                                     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9383:9: note: 'boxS' is not equal to NULL
+ 9383 |     if (boxS != NULL && box_member_arg(jl_tparam(spec, 1), boxS)) {
+      |         ^~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9383:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9383:25: note: Assuming the condition is true
+ 9383 |     if (boxS != NULL && box_member_arg(jl_tparam(spec, 1), boxS)) {
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9383:5: note: Taking true branch
+ 9383 |     if (boxS != NULL && box_member_arg(jl_tparam(spec, 1), boxS)) {
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9387:28: note: Assuming 'i' is < 'k'
+ 9387 |         for (size_t i = 0; i < k; i++)
+      |                            ^~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9387:9: note: Loop condition is true.  Entering loop body
+ 9387 |         for (size_t i = 0; i < k; i++)
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9388:50: note: No Root to propagate. Tracking
+ 9388 |             member_note_pair(jl_tparam(spec, 1), sets[i], caller, caller_mi, more_complex, args, &failed, &left);
+      |                                                  ^~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w316-julia/src/gf.c:9388:13: note: Passing non-rooted value as argument to function that may GC
+ 9388 |             member_note_pair(jl_tparam(spec, 1), sets[i], caller, caller_mi, more_complex, args, &failed, &left);
+      |             ^                                    ~~~~~~~
+2 errors generated.
+## summary
+gf.c: 2 findings
+checked: 1 files; findings: 2
