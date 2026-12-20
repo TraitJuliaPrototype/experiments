@@ -3,4 +3,4 @@
 #     julia --project=env cores.jl <TableCore.jl> [tablecore] [odecore]
 include(joinpath(@__DIR__, "..", "ne6", "cores.jl"))
 println("splits: ", TraitWorld.Bounds.SPLIT_N[], " calls read at their splits, ", TraitWorld.Bounds.SPLIT_READ[], " splits read; ",
-        length(TraitWorld.Bounds.SPLITS), " call types split")
+        length(TraitWorld.Bounds.SPLITS), " call types asked (the memo, split or not)")
