@@ -165,6 +165,21 @@ whose n141 ran before `prog/cases_build.jl` reported where the build's process l
 and fails on `uvbound` and `twosetsfail` besides. The `good` line of `logs/cases-next.log` and `logs/cases-w336.log` holds
 a control removed afterwards (`uv2` at `(GW, GW)`: a `MethodError` of the program).
 
+## 4a. The oracles (E-699)
+
+`experiments/tools/oracles/oracles.sh` from this tree, `LIB=wt/w336b-tw` (TraitWorld 47e4f2b), its gates n139 to n141 among
+the gates in force:
+
+- **The quick run on 269f81d4c9** (`oracles-quick/summary.md`): corpus KNOWN (98 of 103); gates FAIL: n141 only (the
+  build program did not report where the library was loaded from, fixed in the program; n75 known, 289); record KNOWN(299,
+  308) with 703 lines; sagc FAIL: 1 finding (`gf.c`: the box's member pushed by the cache invariant, not rooted), fixed by
+  a promise in f4e88f8980 (`oracles-sagc/summary.md`: 0 findings).
+- **The full matrix on the head f4e88f8980** (`oracles-full/summary.md`, 851 s, 16 cores): corpus KNOWN (98 of 103); gates
+  KNOWN(289), 179 passed and 1 failed (`n75`; n139 to n141 pass); lib KNOWN(309), 25 of 26; suites KNOWN(E-373), the ODE
+  port's suite passes; the four trimmed builds PASS (0 errors, outputs and PNGs equal); base KNOWN(304), every count as on
+  `w336` (`Compiler/inference` 1,846 passed, 10 broken; `subtype` 317,568; `core` 7,354,041); scan KNOWN(301, E-615);
+  record KNOWN(299, 308) with 703 lines; sagc PASS (`gf.c`: 0 findings). No new `FAIL`.
+
 ## 5. The costs (E-700)
 
 `cost.sh` (`logs/cost-ab.log`): the three builds alternating process by process, K = 5 rounds per shape, N = 4000 first
@@ -251,4 +266,5 @@ calls each (ms; minimum, median, maximum), TraitWorld 47e4f2b; compute node csp1
 | Date | Build | Result |
 |---|---|---|
 | 2026-12-20 | `next` 0d77133d45, `w336` d43528698c | the probe table of §1; reflection's entries serve a never-checked member (`1.5`); the wide entries (`TypeError`, `1.5`); `w336` raises at `uv2` and `un`; n139 to n141 FAIL |
-| 2026-12-20 | julia `w336b` 269f81d4c9 (logs `d43528698c*`), f4e88f8980 | every reflection way, `nspwide`, `nspalt` raise; no wide entry; `uv2` `3`, `un` `1`; `nsp347.jl nspfirst` `1.5` (finding 352); n139 to n141 PASS |
+| 2026-12-20 | julia `w336b` 269f81d4c9 (logs `d43528698c*`) | every reflection way, `nspwide`, `nspalt` raise; no wide entry; `uv2` `3`, `un` `1`; `nsp347.jl nspfirst` `1.5` (finding 352); n139 to n141 PASS; the costs within `w336`'s spread |
+| 2026-12-20 | julia `w336b` f4e88f8980 | the full oracles: every verdict known, 179 gates passed (n75 known), sagc PASS |
