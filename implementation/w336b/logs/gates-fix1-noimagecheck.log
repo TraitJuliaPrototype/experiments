@@ -1,0 +1,67 @@
+# gates fix1 2026-12-20T19:04:27+01:00 csp14c01 | julia wt/w336-julia built d43528698c* library wt/w336b-tw 47e4f2b
+PASS n139_member_cache_invariant_session (22 s)
+    cases: ct342: tv(FW(3)) dynamic raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow failed
+    cases: which342: tv(FW(3)) raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow failed
+    cases: rt342: tv(FW(3)) raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow failed
+    cases: pc342: tv(FW(3)) raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow failed
+    cases: ctnest342: vecel([FW(3)]) raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow failed
+    cases: ctnsp342: entries after code_typed none; nsp(FW(3)) raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow fa
+    cases: nspwide: nspg 2; entries none; nsp(FW(3)) dynamic raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow fail
+    cases: boxwide: boxg Dynamic{Grow}(GW{Int64}(3)); Dynamic{Grow}(FW(3)) dynamic raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; again raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its r
+    cases: nspalt: nspf raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; nsp(GW(3)) dynamic 2; entries Tuple{typeof(nsp), GW{Int64}}; nsp(FW(3)) dynamic raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int6
+    variants: nspfirst: 1.5; entries after none; instances ; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+    n139_member_cache_invariant_session: OK
+PASS n140_member_union_session (11 s)
+    cases: c197: (3) 3; again 3; dynamic 3; VG none; VP none; FW at Grow none, at Named none; BW none, at Named none; GW passed
+    cases: c197ctl: (3) 3; again 3; dynamic 3; VG none; VP none; FW at Grow none, at Named none; BW none, at Named none; GW passed
+    cases: uvboundok: (3) 2; again 2; dynamic 2; VG none; VP none; FW at Grow none, at Named none; BW none, at Named none; GW none
+    cases: uvlocal: (3) 1; again 1; dynamic 1; VG none; VP none; FW at Grow none, at Named none; BW none, at Named none; GW none
+    cases: twosets: (3) 1; again 1; dynamic 1; VG none; VP none; FW at Grow failed, at Named passed; BW none, at Named none; GW none
+    cases: twosetsnest: (3) 2; again 2; dynamic 2; VG none; VP none; FW at Grow failed, at Named passed; BW none, at Named none; GW none
+    cases: twosetsdyn: un(FW(3)) dynamic 1; again 1; inferred 1; FW at Grow failed, at Named passed
+    cases: uvlocaldyn: pv2(VP{Int}()) dynamic 1; VP none
+    cases: good: tv 2; nspg 2; nsp dynamic 2; va 2; box true; un 1; unv 2; entries of nsp Tuple{typeof(nsp), GW{Int64}}; GW passed
+    cases: uvbound: (3) raised ImplementError: VG{Int64} cannot be a member of Grow   - gsz's method at VG{Int64} infers its result; again raised ImplementError: VG{Int64} cannot be a member of Grow   - gsz's method at VG{Int64} infers its result; dynamic raised ImplementError: VG{Int64} cannot be a
+    cases: twosetsfail: (3) raised ImplementError: BW{Int64} cannot be a member of Named   - nm's method at BW{Int64} infers its result; again raised ImplementError: BW{Int64} cannot be a member of Named   - nm's method at BW{Int64} infers its result; dynamic raised ImplementError: BW{Int64} cannot 
+    n140_member_union_session: OK
+FAIL n141_member_union_build (exit 1, 451 s)
+        Error #3: unresolved call from statement print(
+        Error #4: unresolved call: the member FW{Int64} of Grow failed its check (ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement nsp(
+        member checks: by the queue 53, at dispatch 0; passed 52, failed 1; uses left past the bound 0
+        nspw: the member's failure named: true
+    uvbound: build failed, 73.3 s, peak 1596 MB; the library from its image: false
+        Error #1: unresolved call from statement print(
+        Error #2: unresolved call: the member VG{Int64} of Grow failed its check (ImplementError: VG{Int64} cannot be a member of Grow   - gsz's method at VG{Int64} infers its result as Float64, outside the declared Int = Int64) from statement uv3(
+        Error #3: unresolved call from statement print(
+        Error #4: unresolved call: the member VG{Int64} of Grow failed its check (ImplementError: VG{Int64} cannot be a member of Grow   - gsz's method at VG{Int64} infers its result as Float64, outside the declared Int = Int64) from statement uv3(
+        member checks: by the queue 53, at dispatch 0; passed 52, failed 1; uses left past the bound 0
+        uvbound: the member's failure named: true
+    twosetsfail: build failed, 72.9 s, peak 1596 MB; the library from its image: false
+        Error #1: unresolved call from statement print(
+        Error #2: unresolved call: the member BW{Int64} of Grow failed its check (ImplementError: BW{Int64} cannot be a member of Grow   - gsz's method at BW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement un(B
+        Error #3: unresolved call from statement print(
+        Error #4: unresolved call: the member BW{Int64} of Grow failed its check (ImplementError: BW{Int64} cannot be a member of Grow   - gsz's method at BW{Int64} infers its result as Float64, outside the declared Int = Int64) from statement un(B
+        member checks: by the queue 54, at dispatch 0; passed 52, failed 2; uses left past the bound 0
+        twosetsfail: the member's failure named: true
+    twosets: build ok, 75.4 s, peak 1675 MB; the library from its image: false
+        member checks: by the queue 54, at dispatch 0; passed 53, failed 1; uses left past the bound 0
+        twosets binary: '1'
+    c197: build ok, 75.2 s, peak 1559 MB; the library from its image: false
+        member checks: by the queue 53, at dispatch 0; passed 53, failed 0; uses left past the bound 0
+        c197 binary: '3'
+    good: build ok, 76.2 s, peak 1617 MB; the library from its image: false
+        member checks: by the queue 53, at dispatch 0; passed 53, failed 0; uses left past the bound 0
+        good binary: '5'
+    ERROR: LoadError: n141_member_union_build: nspw: the build's process did not load the library from its image: the gate tests nothing; uvbound: the build's process did not load the library from its image: the gate tests nothing; twosetsfail: the build's process did not load the library from its i
+    Stacktrace:
+     [1] error(s::String)
+       @ Base ./error.jl:44
+     [2] top-level scope
+       @ /p/projects/coen/julia-trait-bound/wt/w336b-exp/implementation/gates/n141_member_union_build.jl:82
+     [3] include(mod::Module, _path::String)
+       @ Base ./Base.jl:322
+     [4] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+     [5] _start()
+       @ Base ./client.jl:577
+    in expression starting at /p/projects/coen/julia-trait-bound/wt/w336b-exp/implementation/gates/n141_member_union_build.jl:82
