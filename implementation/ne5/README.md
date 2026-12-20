@@ -67,7 +67,7 @@ no `bounds.jl`); the last lines of each.
 
 - `grep -E 'must (refuse|report)' logs/corpus-bounds-r3.log | grep -c 'bounds, own reason'`: 95; `… | grep -c 'rule 10 at a
   not-yet'`: 12; `… | grep -c 'not yet only'`: 4. No row that must be refused or reported fails.
-- **The tripwire's control** (`logs/corpus-bounds-ctl4.log`, `FTA2_CONTROL=return_type,library`: Julia's `return_type`
+- **The tripwire's control** (`logs/corpus-bounds-ctl4.log`, run on an uncommitted tree, `ba622b5+dirty`; on 333f358 the same 3 hits, `../ne5-review/logs/rows-ctlstage-r1.log`; `FTA2_CONTROL=return_type,library`: Julia's `return_type`
   and the library's lookup at the stand-in as at ne4): 3 hits, Q22, E5C2, Q23, each then refused as "not yet". With
   every rule on (`logs/corpus-bounds-s5.log` and r3) 0. A first version marked a statement at any call it made: the
   call `return_type` infers at the stand-in marked Q22's statement, and the control found nothing
@@ -79,7 +79,7 @@ no `bounds.jl`); the last lines of each.
 
 | core | pass | refused | not yet | ne4 (E-661) | tripwire | warm per entry | against plain inference |
 |---|---|---|---|---|---|---|---|
-| `TableCore` | 10 | 4 | 7 | 10, 4, 7 | 0 hits, 102 statements at a stand-in | 2.05 ms | 12.9 |
+| `TableCore` | 10 | 4 | 7 | 10, 4, 7 | 0 hits, 102 statements at a stand-in | 2.05 ms | 12.9 (not stable: 3.1 on the merge candidate, `../ne5-review/`, whose plain baseline took 12.4 ms against 3.3 ms) |
 | `ODECore` | **66** | 2 | **60** | 46, 1, 81 | 0 hits, 10,752 statements | 9.55 ms | 100.9 (ne4 152) |
 
 - `ODECore`'s 20 entries more pass by Base's default `getproperty` typed as `getfield` (field reads of the callbacks'
@@ -96,11 +96,12 @@ to 23 (three jobs on it):
 | TableCore | plain, the library as users get it | 3.1, 3.1, 3.1 | 1.36 MB | 1 |
 | TableCore | present check | 10.7, 10.7, 11.1 | 1.63 MB | 3.5x |
 | TableCore | plain, the engine compiled in | 2.7, 2.7, 2.7 | 1.30 MB | 1 |
-| TableCore | **bounds engine** | **4.4, 4.4, 4.2** | 1.35 MB | **1.6x (+1.6 s)**; ne4 4.0 s |
+| TableCore | **bounds engine** | **4.4, 4.4, 4.2** | 1.35 MB | **1.6x (+1.6 s)** against plain with the engine compiled in; 1.4x against plain as users get it; ne4 4.0 s |
 | ODECore | plain, the library as users get it | 6.3, 6.3, 6.3 | 3.78 MB | 1 |
 | ODECore | present check | 58.9, 60.1, 59.0 | 5.83 MB | 9.4x |
 | ODECore | plain, the engine compiled in | 6.4, 6.4, 6.4 | 3.77 MB | 1 |
 | ODECore | **bounds engine** | **14.3, 14.1, 14.5** | 4.77 MB | **2.2x (+7.9 s)**; ne4 15.8 s |
+- **Correction (the review of ne5, F10):** the off arms' log headers (`gt39-*-off-r1.txt`) read "setting on": `gt39.sh` set `SETTING` only for its `source` of `common.sh`, and `header` read the unset variable. The arms ran off (the present check's 58.9 to 60.1 s). `gt39.sh` now exports it. The factors 1.6x and 2.2x are against plain with the engine compiled in; against plain as users get it, 1.4x and 2.3x.
 
 - The check's own line in `ODECore`'s precompile process (`grep '(bounds)'`): 5.41 to 5.48 s, of which compiling 3.11
   to 3.15 s (ne4 7.45 to 7.50 s, 3.57 to 3.62 s).
@@ -116,7 +117,7 @@ defines the build's replacements of Base before it takes its world (code; the re
 
 | check | result | where |
 |---|---|---|
-| gate n36 | **passes with the engine off** (`OUTSIDE 0` of 529); compiled in `OUTSIDE 112` of 1,079 (ne4 118 of 1,049; open issue 323) | `logs/n36-off-r1.txt`, `logs/n36-on-r1.txt` |
+| gate n36 | **passes with the engine off** (`OUTSIDE 0` of 529; the off log's header reads "setting on", the same fault of `n36.sh` as `gt39.sh`'s, now fixed); compiled in `OUTSIDE 112` of 1,079 (ne4 118 of 1,049; open issue 323) | `logs/n36-off-r1.txt`, `logs/n36-on-r1.txt` |
 | the oracles, `--quick` | corpus (present engine) 156 of 163, RS5 (T-203) and Q20 (T-204) the present check's deviations; gates 170 of 174: n75 (open issue 289), n130 to n132 (open issue 316's fix, stage w316, not on this line); record KNOWN (299, 308). The three gates and the two rows are now in `../../tools/oracles/known.txt` | `../oracle-runs/ne5-quick/summary.md` |
 
 ## What is left

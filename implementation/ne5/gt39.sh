@@ -6,7 +6,7 @@
 source "$(dirname "$0")/common.sh"
 tag=$1; shift
 for st in ${@:-off on}; do
-  SETTING=$st source $H/common.sh
+  export SETTING=$st; source $H/common.sh   # (exported: `header` reads it; the review of ne5, F10)
   export GT39_SEQ="false true false true false true"
   for l in tables:TraitTables:TableCore odecore:ODECore:ODECore; do
     IFS=: read lab pkg mod <<< "$l"
