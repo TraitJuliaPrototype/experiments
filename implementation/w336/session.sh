@@ -9,7 +9,7 @@ export JULIA_DEPOT_PATH=$R/wt/w336-depot/session-$label:$R/.julia-depot: JULIA_P
 mkdir -p $H/logs; L=$H/logs/positions-$label.log
 echo "# positions $label $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | julia ${T#$R/} built $($J --startup-file=no -e 'print(Base.GIT_VERSION_INFO.commit_short)' 2>/dev/null) library ${LIB#$R/} $(git -C $LIB log -1 --format=%h)" > $L
 nice -n 10 $J --startup-file=no --project=$LIB -e 'using TraitWorld' > /dev/null 2>&1
-for w in ${@:-uarg ufield tfield vecw nested vafw vagw nspw vldyn tvdyn vecdyn good plainpos}; do
+for w in ${@:-uarg ufield tfield vecw nested vafw vagw nspw vldyn tvdyn vecdyn vagwthen vlthen good plainpos}; do
   W336_TYPED=${W336_TYPED:-1} timeout 300 nice -n 10 $J --startup-file=no --project=$LIB $H/prog/positions.jl $w 2>&1 | cut -c1-1200 >> $L
   echo "  exit ${PIPESTATUS[0]}" >> $L
 done

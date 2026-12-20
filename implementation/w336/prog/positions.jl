@@ -47,12 +47,15 @@ vldyn(n) = (Base.invokelatest(vl, GW(n), GW(n)); Base.invokelatest(vl, GW(n), FW
 # cache's entry that inference's matching made serves the dynamic call at a member whose check has not run
 tvdyn(n) = (Base.return_types(tv, (FW{Int},)); Base.invokelatest(tv, FW(n)))
 vecdyn(n) = (Base.return_types(vecel, (Vector{FW{Int}},)); Base.invokelatest(vecel, [FW(n)]))
+# the failed call again after a call at a passing member that Julia's cache serves at the same wider entry
+vagwthen(n) = (try vagw(n) catch; end; va(GW(n), GW(n)); vagw(n))
+vlthen(n) = (try vl(GW(n), FW(n)) catch; end; vl(GW(n), GW(n)); vl(GW(n), FW(n)))
 # the controls: GW (the check passes) through every way; FW at a plain position, which the match does not type by the set
 good(n) = (ug(GW(n)), let p = UPlace(GW(n)); p.g === nothing ? 0 : gsz(p.g) end, gsz(TPlace((GW(n), 1)).t[1]),
            vecel([GW(n)]), nestel([(GW(n), 1)]), va(GW(n), GW(n)), nsp(GW(n)))
 plainpos(n) = pp(GW(n), [FW(n)])
 
-const WAYS = (; uarg, ufield, tfield, vecw, nested, vafw, vagw, nspw, vldyn, tvdyn, vecdyn, good, plainpos)
+const WAYS = (; uarg, ufield, tfield, vecw, nested, vafw, vagw, nspw, vldyn, tvdyn, vecdyn, vagwthen, vlthen, good, plainpos)
 way = Symbol(ARGS[1])
 f = WAYS[way]
 say(way, ": inferred ", rtype(f, (Int,)), "; ", way, "(3): ", run1(f, 3), "; again: ", run1(f, 3),
