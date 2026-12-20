@@ -1,0 +1,65 @@
+node csp14c01, load 67.07 65.56 65.01, 2026-12-20T20:41:12+01:00, julia d6bdd51ceb, TraitWorld fcf25c3, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne7r-exp/implementation/ne7-review/../must-refuse/rows, one process per row
+E7A1  a constructor's convert at a split: a struct of an Int field built from a Union{Int, String} must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A1 refused 1 of 2 methods e7a1: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+  tripwire: 4 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a1: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+E7A2  setindex! of a Union{Int, String} into a Dict{String, Int}: one split raises a MethodError in Julia's code must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A2 refused 1 of 1 methods e7a2: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a2: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Dict{String, Int64}, String, String}: Tuple{typeof(setindex!), Dict{String, Int64}, Union{Int64, St
+E7A3  a keyword call at a union of tuples, reduce(+, t; init = 0): the tuple of Strings raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A3 refused 1 of 1 methods e7a3: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a3: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(Core.kwcall), @NamedTuple{init::Int64}, typeof(reduce), typeof(+), Tuple{String, String}}: Tuple{typeof(Core.kw
+E7A4  a keyword's value a Union{Int, String}, reduce(+, (x, 1); init = y): the String split raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A4 refused 1 of 1 methods e7a4: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a4: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(Core.kwcall), @NamedTuple{init::String}, typeof(reduce), typeof(+), Tuple{Int64, Int64}}: Tuple{typeof(Core.kwc
+E7A5  push! of a Union{Int, String, Symbol} to a Vector{Int}: two of three splits raise a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A5 refused 1 of 1 methods e7a5: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a5: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String, Symbol}} (string:8)
+        e7a5: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, Symbol}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String, Symbol}} (string:8)
+E7A6  push! of a field declared Union{Int, String} to a Vector{Int}: a declared union, not a branch must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A6 refused 1 of 2 methods e7a6: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a6: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:10)
+E7A7  push! of a value assigned an Int and, in a loop, a String: the union a loop's join makes must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A7 refused 1 of 1 methods e7a7: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a7: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:11)
+E7A8  at an open value: push! of a Union{T, String} to a Vector{Int}, the String split raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A8 refused 1 of 1 methods e7a8: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a8: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{String, TraitWorld.Opaque{1}}} (strin
+E7A9  a Union{Int, String} inside a tuple argument, reduce(+, (y, 1)): the tuple at String raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A9 refused 1 of 1 methods e7a9: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        e7a9: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(reduce), typeof(+), Tuple{String, Int64}}: Tuple{typeof(reduce), typeof(+), Tuple{Union{Int64, String}, Int64}}
+E7P1  push! of a Union{Int, String} to a Vector{Any}: every split returns        must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E7P2  v[1] = y and d[y] = 1 at element types Union{Int, String}: every split returns must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E7P3  first(t) at t a Union{Tuple{Int}, Tuple{}}: the empty tuple's split raises an ArgumentError on purpose must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E7P4  reduce(+, t; init = 0) at t a Union{Tuple{Int, Int}, Tuple{Bool, Bool}}, push! of a three-type union to a Vector{Any}: every split returns must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+E7P5  at an open value: push! of a Union{T, String} to a Vector{Any}: every split returns must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+RX3   push! of a Union{Int, String} to a Vector{Int}: one split raises a MethodError in Julia's code must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P3 refused 1 of 1 methods v3: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v3: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:8)
+RX3B  v[1] = y at Vector{Int}, y a Union{Int, String}: one split raises a MethodError in Julia's code must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P3B refused 1 of 1 methods v3b: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v3b: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Vector{Int64}, String, Int64}: Tuple{typeof(setindex!), Vector{Int64}, Union{Int64, String}, Int64} 
+rows: 16 of 16 pass; 0 expected failures; FAIL: 
+tripwire: 0 hits in 16 rows' processes
+load after 66.39 65.50 65.00

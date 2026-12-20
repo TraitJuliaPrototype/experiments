@@ -1,0 +1,35 @@
+node csp14c01, load 61.86 64.79 64.76, 2026-12-20T20:40:42+01:00, julia d6bdd51ceb, TraitWorld fcf25c3, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne7r-exp/implementation/ne7-review/../ne6-review/rows, one process per row
+V2    a constant past the predicate's budget (100,001 objects) beside the type object, compared by === must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P2 refused 1 of 1 methods v2: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+  tripwire: 1 frames, 3 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 6 answers
+        v2: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+V3    push! of a Union{Int, String} to a Vector{Int}: one split raises a MethodError in Julia's code must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P3 refused 1 of 1 methods v3: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v3: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:8)
+V3B   v[1] = y at Vector{Int}, y a Union{Int, String}: one split raises a MethodError in Julia's code must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P3B refused 1 of 1 methods v3b: nomethod: every run of a split raises a MethodError (no method takes a call inside
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v3b: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Vector{Int64}, String, Int64}: Tuple{typeof(setindex!), Vector{Int64}, Union{Int64, String}, Int64} 
+V4    Core.finalizer through an own wrapper, the finalizer a call no method takes must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P4 refused 1 of 1 methods v4: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+  tripwire: 4 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v4: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+V5    c.m at a struct with no field m: every run raises a FieldError             must refuse FAIL  [-]  defines; program: try R6_P5.v5(1); true catch; false end is false
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+V5B   an assertion y::Int at a String in the module's own code: every run raises a TypeError must refuse FAIL  [-]  defines; program: try R6_P5B.v5b(1); true catch; false end is false
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+V6    the type object in a PartialStruct's field only (Tag6(T, n)), compared by === must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P6 refused 1 of 1 methods v6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+  tripwire: 3 frames, 4 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v6: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+V7    a misspelt function name (lenght): every run raises an UndefVarError       must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.R6_P7 refused 1 of 1 methods v7: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        v7: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
+rows: 6 of 8 pass; 0 expected failures; FAIL: V5 V5B 
+tripwire: 0 hits in 8 rows' processes
+load after 58.35 64.01 64.51

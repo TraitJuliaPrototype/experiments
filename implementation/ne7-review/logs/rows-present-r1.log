@@ -1,0 +1,15 @@
+node csp14c01, load 62.93 64.75 64.75, 2026-12-20T20:41:03+01:00, julia d6bdd51ceb, TraitWorld fcf25c3, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne7r-exp/implementation/ne7-review/rows, one process per row
+W1    another package's declared function at a Union{Int, String}: the String split raises inside must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.R7_PD1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R7_PD1), mode 
+        check_fully_typed(Main.R7_PD1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: w1d(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Int64}, ::Opaque{1}) has no method (string:6)
+        existential: rule 16: convert(::Type{Int64}, ::Opaque{1}) lies in no declared signature of `convert`, in w1d (string:6)
+        needs_method: convert(::Type{Int64}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in w1d (string:6)
+W2    push! of a tuple of three five-member unions (125 splits, past 64)         must refuse FAIL  [-]  defines; program: try R7_P2.w2(3) == 1 catch; false end is false
+W3    append! of a Vector{String} to a Vector{Int}: a MethodError inside Julia's loop must refuse FAIL  [-]  defines; program: try R7_P3.w3(1) == 2 catch; false end is false
+W3B   Vector{Int}(::Vector{String}): a MethodError inside Julia's copy           must refuse FAIL  [-]  defines; program: try R7_P3B.w3b(1) == 1 catch; false end is false
+rows: 1 of 4 pass; 0 expected failures; FAIL: W2 W3 W3B 
+tripwire: 0 hits in 0 rows' processes
+load after 67.07 65.56 65.01
