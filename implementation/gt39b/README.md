@@ -50,4 +50,3 @@ and about 37 s for `ODECore` (6.2x). Not measured in a precompile.
 - The second call recompiles (3.6 s, 8.5 s): `install!` invalidates code compiled before it. Only the third call is the warm 0.01 s.
 - Verdicts: `TableCore` 21 entries, 11 pass, 3 refused, 7 not yet; `ODECore` 128 entries, 45 pass, 4 refused, 79 not yet (as E-651).
 - The present check here: `TableCore` 10.4 s, `ODECore` 55.9 s (E-582 measured 69.5 s on another day and load).
-- `ODECore`'s entries cost nothing like 38x warm in this proxy; the proxy's cold cost is dominated by compiling, not by the pass.
