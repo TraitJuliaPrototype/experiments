@@ -1,22 +1,66 @@
-# oracle session fc1-p1 script /p/projects/coen/julia-trait-bound/wt/w195b-exp/implementation/fc1-review/p1_cycles.jl  | julia d5d6167518* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195b-exp/implementation/w195b/logs/rr-restart/record/fc1-p1.shadow
-# p1: julia d5d6167518*
-## (a) a plain SCC of four, c3 keeping leaf(v[1])
-c3 keeps leaf: true; a3 keeps leaf: false; b3: false; d3: false
-a3: policy facts false | nortsite true nodyncall false | record: own rows 0, cycle 2, record_answer 2 | rows ["2:1/101/0", "9:1/101/0", "10:1/1101/2", "11:1/101/0"]
-b3: policy facts false | nortsite true nodyncall false | record: own rows 0, cycle 2, record_answer 2 | rows ["2:1/101/0", "8:1/101/0", "12:1/101/0", "13:1/1101/2", "17:1/101/0", "18:1/1101/2", "20:1/101/0"]
-c3: policy facts false | nortsite true nodyncall false | record: own rows 2, cycle 2, record_answer 2 | rows ["2:1/101/0", "3:9/101/0", "6:1/101/0", "7:1/1101/2"]
-d3: policy facts false | nortsite true nodyncall false | record: own rows 0, cycle 2, record_answer 2 | rows ["2:1/101/0", "9:1/101/0", "10:1/1101/2", "11:1/101/0"]
-ft3a: policy facts true | nortsite true nodyncall false | record: own rows 2, cycle 0, record_answer 2 | rows ["3:7/101/0", "4:1/101/2"]
-ft3d: policy facts true | nortsite true nodyncall false | record: own rows 2, cycle 0, record_answer 2 | rows ["3:7/101/0", "4:1/101/2"]
-ft3a has the check: true; ft3d has the check: true
-## (b) a mixed cycle fm <-> QM.gm; fs the same body outside a cycle
-fm: policy facts true | nortsite false nodyncall false | record: own rows 3, cycle 0, record_answer 3 | rows ["3:1/101/0", "9:1/100/2", "10:8/0/0", "11:8/0/0", "12:6/2/0", "15:1/101/0", "20:1/101/0", "22:1/101/0", "23:8/1/0", "24:8/1/0"]
-gm: policy facts false | nortsite false nodyncall false | record: own rows 3, cycle 0, record_answer 3 | rows ["2:7/101/0", "3:1/101/3"]
-fs: policy facts true | nortsite false nodyncall false | record: own rows 1, cycle 0, record_answer 1 | rows ["3:1/101/0", "9:1/100/2", "10:8/0/0", "11:8/0/0", "12:6/2/0", "15:1/101/0"]
-fm keeps hdyn on a returning path: (optimized code) false
-fm: isfullytyped(session = true) false; session sites ["(::Any)(::Int64, ::Vector{Any})", "+(::Any, ::Int64)"]
-fs: isfullytyped(session = true) false; session sites String[]
-p1: done
-the case ran (4.5 s)
-record-a fc1-p1: 76178 code instances, 2490 with a record, 2448 read, 13 in I1's direction (2.3 s)
-LIMIT: peak 316 MB, 8 s
+# oracle session fc1-p1 script /p/projects/coen/julia-trait-bound/wt/w195b-exp/implementation/fc1-review/p1_cycles.jl  | julia 45b6d15e34* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/w195b-exp/implementation/w195b/logs/rr-restart/record/fc1-p1.shadow
+the script raised: LoadError: The following 1 package failed to precompile:
+
+TraitWorld 
+Failed to precompile TraitWorld [7a3c1e52-9b4d-4f6e-8a21-5d0c3b9e7f14] to "/p/projects/coen/julia-trait-bound/wt/w195b-depot-vanilla/compiled/v1.13/TraitWorld/jl_neQW5x" (ProcessExited(1)).
+
+in expression starting at /p/projects/coen/julia-trait-bound/wt/w195b-exp/implementation/fc1-review/p1_cycles.jl:9
+the case ran (1.0 s)
+ERROR: LoadError: TraitWorld needs Julia's unified build, whose type system has memberships
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] top-level scope
+    @ /p/projects/coen/julia-trait-bound/TraitWorld/src/TraitWorld.jl:11
+  [3] include(mod::Module, _path::String)
+    @ Base ./Base.jl:309
+  [4] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing, preresolved::Vector{Pair{Base.PkgId, String}})
+    @ Base ./loading.jl:3210
+  [5] top-level scope
+    @ stdin:5
+  [6] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [7] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:3045
+  [8] include_string
+    @ ./loading.jl:3055 [inlined]
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:342
+ [10] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/TraitWorld/src/TraitWorld.jl:1
+in expression starting at stdin:5
+
+  1 dependency had output during precompilation:
+┌ TraitWorld
+│  [Output was shown above]
+└  
+ERROR: LoadError: UndefVarError: `call_record` not defined in `Compiler`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+  [1] getproperty
+    @ ./Base_compiler.jl:50 [inlined]
+  [2] (::Main.RecordCode.var"#scan##0#scan##1"{IOStream, String, IdSet{Any}, Main.RecordCode.Below})(m::Method)
+    @ Main.RecordCode /p/projects/coen/julia-trait-bound/wt/w195b-exp/tools/oracles/recordcode.jl:327
+  [3] visit(f::Main.RecordCode.var"#scan##0#scan##1"{IOStream, String, IdSet{Any}, Main.RecordCode.Below}, d::Core.TypeMapEntry)
+    @ Base ./runtime_internals.jl:1849
+  [4] (::Base.var"#avisit#visit##0")(f::Function, e::Memory{Any})
+    @ Base ./runtime_internals.jl:1827
+  [5] visit(f::Function, mc::Core.TypeMapLevel)
+    @ Base ./runtime_internals.jl:1832
+  [6] visit(f::Function, mt::Core.MethodTable)
+    @ Base ./runtime_internals.jl:1813
+  [7] scan(io::IOStream, case::String)
+    @ Main.RecordCode /p/projects/coen/julia-trait-bound/wt/w195b-exp/tools/oracles/recordcode.jl:319
+  [8] finish()
+    @ Main /p/projects/coen/julia-trait-bound/wt/w195b-exp/tools/oracles/session.jl:30
+  [9] top-level scope
+    @ /p/projects/coen/julia-trait-bound/wt/w195b-exp/tools/oracles/session.jl:67
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:309
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [12] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/w195b-exp/tools/oracles/session.jl:67
+LIMIT: peak 434 MB, 3 s

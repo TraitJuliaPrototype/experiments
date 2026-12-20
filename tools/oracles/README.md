@@ -10,7 +10,7 @@ From the workspace root, on the login node (the script submits itself to a compu
 
 ```
 experiments/tools/oracles/oracles.sh <julia tree> <label>            # the full matrix
-experiments/tools/oracles/oracles.sh <julia tree> <label> --quick    # the corpus, the gates, the record oracle
+experiments/tools/oracles/oracles.sh <julia tree> <label> --quick    # the corpus, the gates, the record oracle, sagc
 experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some oracles only
 ```
 
@@ -20,15 +20,23 @@ experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some orac
   exception names, or an oracle that did not finish), with its counts and seconds.
 - **Restartable:** an oracle with `<oracle>.done` is not run again; run the same command again after a preemption.
   `FORCE=1` runs everything again.
+  - **Heads:** each `.done` records the heads the oracle ran on (`<date> <s> s | julia <commit>[+dirty] TraitWorld
+    <commit>[+dirty] experiments <commit>[+dirty]`). An oracle whose recorded heads differ from the current ones (another
+    julia tree, a new commit, an edit) runs again. The summary prints each verdict's heads, and a verdict line says
+    `[heads: …]` where they differ from the run's. `+dirty` is a tracked file changed since the commit (the run's own `OUT` excepted).
 - **Variables:** `LIB` (the library's tree, default `TraitWorld`), `TDE` (the ODE port's tree whose `Project.toml`
   names `../../TraitWorld`, default `wt/w195a-tde`), `VANILLA` (default `julia-vanilla`), `DEPOT` (a depot of the run's
-  own, default `wt/oracles-depot-<tree>`), `CORES`, `MEM`, `TIME` (the job), `PAR` (gates side by side, default 4),
-  `PARLIB` (2), `PARREC` (3), `RECORD_CASES` (a part of the fixed set), `ALL=1` (the stage gates marked `long`),
+  own, default `wt/oracles-depot-<tree>`), `CORES`, `MEM`, `TIME` (the job), `PAR` (gates side by side, default 8 in a job of 16 cores or more, else 4),
+  `PARLIB` (2), `PARREC` (3), `SAGC_BASE` (a commit of the julia tree, default its merge base with `next`), `SAGC_TOOL` (the tree whose clang runs the check, default `julia-next`), `RECORD_CASES` (a part of the fixed set), `ALL=1` (the stage gates marked `long`),
   `VANILLA_AGAIN=1` (Base's files on vanilla again), and the limits `TL_<ORACLE>` (seconds) and `ML_<ORACLE>` (GB):
   `CORPUS`, `GATE`, `LIB`, `TDE`, `FORKS`, `ND`, `MBUILDS`, `BASE`, `SCAN`, `RECORD`.
-- **The experiments tree** is the one the script is in: its corpus, its gates and its probes run (a stage's worktree
-  runs its own gates). The trimmed builds and the demo environment are the workspace's (`experiments/implementation/w166`,
-  `w156/env_demo`).
+- **What runs where:** the experiments tree is the one the script is in, a stage's worktree included.
+  - Its corpus, **every gate in force and every stage gate** (`gates/*.jl`, `gates/stage_gates.txt`), its stub library
+    (`implementation/Project.toml`) and its probes run: nothing of the gates is taken from the workspace's tree.
+  - The gates that need the workspace (n72, n74, n79: the demo environment, `w134/env_demo`, made with `w159/mkenv.py`
+    and the library under test) take it from `TW_ROOT`, which `oracles.sh` exports, and fall back to their own path where it is unset.
+  - The trimmed builds (`w166`) and the demo environment of the φ scan and the record cases (`w156/env_demo`) are the
+    workspace's, as are the sibling repositories (the ports, the forks, `julia-vanilla`).
 
 ## The oracles
 
@@ -42,14 +50,27 @@ experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some orac
 | `base` | Base's `subtype`, `core`, `ambiguous`, `worlds`, `Compiler/inline`, `Compiler/inference` (`Base.runtests`, one core) and `detect_ambiguities(Base)`, against vanilla's, kept in `vanilla/base-<vanilla commit>.txt` | an exit status or counts other than vanilla's |
 | `scan` | the φ-type scan (`implementation/c192/scan/run_scan.jl`): the corpus, the four programs' sessions and checks, the library's files | a `site` line |
 | `record` | the record against the code (below), `record.sh` over `fixedset.txt` | a line in I1's direction |
+| `sagc` | Julia's static check of GC roots (`implementation/w163/sagc.sh`, the tool tree `SAGC_TOOL`) over the `src/*.c` files that differ from `SAGC_BASE`; skipped (PASS) where none does | a file with a finding, or a check that did not run |
 
-- **Limits:** every run that can loop runs under `lim.sh` (a time and a memory limit; the session's processes'
-  summed resident memory read every 2 s). A run killed at a limit is a failing item with its reason
-  (`killed at the time limit (<s> s)`, `killed at the memory limit (<GB> GB, <MB>)`).
+- **Limits:** every run of the oracles' own scripts runs under `lim.sh` (a time and a memory limit). A run killed at a
+  limit is a failing item with its reason (`killed at the time limit (<s> s)`, `killed at the memory limit (<GB> GB, <MB>)`).
+  - **How `lim.sh` holds them:** every 0.1 s it walks the process tree below the command (the children of each
+    process, `/proc/<pid>/task/*/children`), so a child in a session of its own (`setsid`) is counted; it sums the resident
+    memory and, at a limit, kills the whole tree (TERM, 3 s, KILL; every process seen during the run is killed too).
+    Tests on a node (`implementation/w195b/limtest.sh`, `logs/limtest.log`): a Julia that allocates without end ends at
+    2,205 MB under a limit of 2 GB and 8,411 MB under 8 GB; a `setsid` child and a grandchild in a session of its own are
+    killed at the time limit; a `setsid` child Julia holding 3 GB is counted and killed at the memory limit (2,433 MB).
+  - **What it does not hold:** a process that leaves the tree (its parent exits first and init adopts it) is no longer
+    found, and a run's memory shared between processes is counted in each. Resident memory is a sum of the processes' own.
+  - **The runs that carry limits of their own** (they run under `lim.sh` as a whole, and keep their own besides): the
+    trimmed builds' watchdog on free memory (`w166/build_c.sh`, which starts its Julia in a session of its own), and the
+    guard of gates n119 to n121 (`w194/guard.jl`: 3 GB, 120 s, every 0.2 s).
 - **Known exceptions:** `known.txt`, `<oracle> <issue> <regular expression>`; each names its open issue, its deviation
   row or, where neither exists, the experiment that shows the item is no defect of the design. An exception that
   matched nothing is listed in the summary (it may be stale).
-- **The groups** run side by side in one job: corpus and gates; lib and base; suites and mbuilds; scan and record.
+- **The groups** run side by side in one job: corpus; gates; lib, base and sagc; suites and mbuilds; scan and record.
+  The gates are single-threaded processes (one each), `PAR` at a time (8 in a job of 16 cores or more): `--quick` is the
+  record oracle's time, as the gates and the corpus run beside it.
 
 ## The record against the code (E-632)
 
@@ -75,7 +96,12 @@ demonstrators' sessions with the build's check of each `main`. Each case is a pr
   - **Not in I1's direction:** a dynamic call at an operation's row (compiler §2.7: "an operation's call on a value
     known by its trait" is no fault), counted; the other direction (a row left to dispatch where the code dispatches
     nothing), counted.
-  - **Not read:** code the session did not make (a package image's, the system image's) has no kept code; counted.
+  - **Not read:** code the session did not make (a package image's, the system image's) has no kept code; counted as
+    `invokes whose target's code is not kept` and printed on the record oracle's verdict line (`NOT READ (…)`).
+    **A PASS means: no line in code this session made.** The fault of open issue 308 (a), with the callee in a package
+    image, gives no line (the review's probe `p308pkg.jl`: 0 lines from the image and with `--pkgimages=no`, 1 line with
+    `--compiled-modules=no`). There is no mode of the matrix that loads the packages under test from source; a
+    stage that changes the record or the bits runs the case it needs by hand with `--compiled-modules=no`.
 - **(b) Checks:** the shadow log's reader 4 (`Compiler/src/recordshadow.jl`): every call the build's verifier names in a
   program's or a package's check, of every class, against the record's rows. A line in I1's direction is a FAIL unless
   known; its class (`why`) excuses nothing. The other direction (`record-only`) is counted per class.
