@@ -1,0 +1,92 @@
+### gf.c
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9621:13: error: Passing non-rooted value as argument to function that may GC [julia.GCChecker]
+ 9621 |             member_pairs_push(&env, jl_tparam(tt, 1), sets[i]);
+      |             ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1922:19: note: Assuming 'mc' is null
+ 1922 |     int8_t offs = mc ? jl_cachearg_offset() : 1;
+      |                   ^~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1922:19: note: '?' condition is false
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1923:9: note: Assuming 'tt_known_absent' is not equal to 0
+ 1923 |     if (!tt_known_absent) { // scope block
+      |         ^~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1923:5: note: Taking false branch
+ 1923 |     if (!tt_known_absent) { // scope block
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1943:9: note: Assuming 'jl_anytuple_type' is not equal to field 'sig'
+ 1943 |     if (definition->sig == (jl_value_t*)jl_anytuple_type && definition != jl_opaque_closure_method && !definition->is_for_opaque_closure) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1943:58: note: Left side of '&&' is false
+ 1943 |     if (definition->sig == (jl_value_t*)jl_anytuple_type && definition != jl_opaque_closure_method && !definition->is_for_opaque_closure) {
+      |                                                          ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1963:5: note: GC frame changed here
+ 1963 |     JL_GC_PUSH5(&temp, &temp2, &temp3, &newmeth, &newparams);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1971:9: note: Assuming 'newparams' is null
+ 1971 |     if (newparams) {
+      |         ^~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1971:5: note: Taking false branch
+ 1971 |     if (newparams) {
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1996:9: note: Assuming field 'cache_with_orig' is 0
+ 1996 |     if (newmeth->cache_with_orig)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1996:5: note: Taking false branch
+ 1996 |     if (newmeth->cache_with_orig)
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1998:9: note: Assuming 'jl_member_hook' is not equal to NULL
+ 1998 |     if (jl_member_hook != NULL && (jl_has_open_set_in(definition->sig) || box_constructor_set((jl_value_t*)tt) != NULL)) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1998:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1998:36: note: Assuming the condition is true
+ 1998 |     if (jl_member_hook != NULL && (jl_has_open_set_in(definition->sig) || box_constructor_set((jl_value_t*)tt) != NULL)) {
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:1998:72: note: Left side of '||' is true
+ 1998 |     if (jl_member_hook != NULL && (jl_has_open_set_in(definition->sig) || box_constructor_set((jl_value_t*)tt) != NULL)) {
+      |                                                                        ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:2003:14: note: Calling 'member_cache_allowed'
+ 2003 |         if (!member_cache_allowed(tt, definition, sparams)) {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9607:5: note: GC frame changed here
+ 9607 |     JL_GC_PUSHARGS(roots, 2); // the pairs; the match's static parameters
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/julia.h:1172:3: note: expanded from macro 'JL_GC_PUSHARGS'
+ 1172 |   _JL_GC_PUSHARGS(rts_var, (n));
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9611:9: note: Assuming the condition is false
+ 9611 |     if (jl_has_open_set_in(sig) && jl_is_datatype(sig) && jl_nparams(sig) > 0)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9611:33: note: Left side of '&&' is false
+ 9611 |     if (jl_has_open_set_in(sig) && jl_is_datatype(sig) && jl_nparams(sig) > 0)
+      |                                 ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9614:9: note: Assuming 'boxS' is not equal to NULL
+ 9614 |     if (boxS != NULL) {
+      |         ^~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9614:5: note: Taking true branch
+ 9614 |     if (boxS != NULL) {
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9617:9: note: 'boxS' is not equal to NULL
+ 9617 |     if (boxS != NULL && box_member_arg(jl_tparam(tt, 1), boxS)) {
+      |         ^~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9617:9: note: Left side of '&&' is true
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9617:25: note: Assuming the condition is true
+ 9617 |     if (boxS != NULL && box_member_arg(jl_tparam(tt, 1), boxS)) {
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9617:5: note: Taking true branch
+ 9617 |     if (boxS != NULL && box_member_arg(jl_tparam(tt, 1), boxS)) {
+      |     ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9620:28: note: Assuming 'i' is < 'k'
+ 9620 |         for (size_t i = 0; i < k; i++)
+      |                            ^~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9620:9: note: Loop condition is true.  Entering loop body
+ 9620 |         for (size_t i = 0; i < k; i++)
+      |         ^
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9621:55: note: No Root to propagate. Tracking
+ 9621 |             member_pairs_push(&env, jl_tparam(tt, 1), sets[i]);
+      |                                                       ^~~~~~~
+/p/projects/coen/julia-trait-bound/wt/w336-julia/src/gf.c:9621:13: note: Passing non-rooted value as argument to function that may GC
+ 9621 |             member_pairs_push(&env, jl_tparam(tt, 1), sets[i]);
+      |             ^                                         ~~~~~~~
+1 error generated.
+## summary
+gf.c: 1 findings
+checked: 1 files; findings: 1

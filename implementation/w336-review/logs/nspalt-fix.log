@@ -1,0 +1,36 @@
+# nspalt fix 2026-12-20T17:33:53+01:00 csp14c01 load 60.78 57.78 59.96 | julia wt/w336-julia built d43528698c* library TraitWorld
+member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+variants: nspfirst: 1.5; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+member note: Main.FW{Int64} at Main.Grow | by - | compared with - | queued
+variants: nspalt: 1.5 | 2 | raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+variants: nspfirst: entries before Tuple{typeof(nsp), Grow} [41191:inf] (world 41225)
+variants: nspfirst: 1.5; entries after Tuple{typeof(nsp), Grow} [41191:inf]; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+variants: nspfirst: the entry's instances before Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing
+variants: nspfirst: entries before Tuple{typeof(nsp), Grow} [41191:inf] (world 41229)
+variants: nspfirst: 1.5; entries after Tuple{typeof(nsp), Grow} [41191:inf]; instances Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+# nspfirst fix 2026-12-20T17:36:06+01:00 d43528698c*
+variants: nspfirst: the entry's instances before Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+# nspfirst fix 2026-12-20T17:36:22+01:00 d43528698c*
+variants: nspfirst: the entry's instances before Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing
+variants: nspfirst: nsp(::Grow)'s cached code nothing
+variants: nspfirst: entries before Tuple{typeof(nsp), Grow} [41191:inf] (world 41229)
+variants: nspfirst: 1.5; entries after Tuple{typeof(nsp), Grow} [41191:inf]; instances Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 1, at dispatch 0; passed 0, failed 1; uses left past the bound 0
+# nspfirst fix (interp) 2026-12-20T17:37:50+01:00
+ERROR: LoadError: could not load symbol "jl_fptr_interpret_call":
+ERROR: LoadError: could not load symbol "jl_fptr_interpret_call":
+variants: nspfirst: the entry's instances before Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing; worlds 41076:inf; native true
+variants: nspfirst: nsp(::Grow)'s cached code nothing
+variants: nspfirst: entries before Tuple{typeof(nsp), Grow} [41191:inf] (world 41229)
+variants: nspfirst: 1.5; entries after Tuple{typeof(nsp), Grow} [41191:inf]; instances Tuple{typeof(nsp), Grow} -> Tuple{typeof(nsp), Grow} rettype Int64 owner nothing; worlds 41076:inf; native true; again: 1.5; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+# nspfirst fix (invoke) 2026-12-20T17:39:45+01:00 W336R_INVOKE=1
+variants: nspfirst: the entry's instances before 
+variants: nspfirst: entries before none (world 41229)
+variants: nspfirst: invoke(nsp, Tuple{Grow}, FW(3)): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; at GW: 2; code_typed(nsp, (Grow,)): CodeInfo( 1 ─ %1 = builtin (isa)(x, GW{Int64})::Bool └── goto #3 if not %1 2 ─ goto #6 3 ─ %4 = builtin Core.typeof(x)::DataType │ %5 = $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x000
+variants: nspfirst: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; entries after none; instances ; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result; FW at Grow: failed; nspf typed CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic Main.nsp(%1)::Any └── return %2 ) => Any
+member checks: by the queue 2, at dispatch 3; passed 1, failed 4; uses left past the bound 0
