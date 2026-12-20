@@ -1,0 +1,44 @@
+# variants w316 2026-12-20T14:11:13+01:00 csp14c01 load 16.05 13.47 15.38 | julia wt/w316-julia built 0d77133d45* library wt/w316-tw 47e4f2b
+variants: closure: rule ImplementError; inferred Int64; closure(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: closure typed: CodeInfo( 1 ─ %1 = %new(var"#closure##0#closure##1"{Int64}, n)::var"#closure##0#closure##1"{Int64} │ %2 = invoke (%1::var"#closure##0#closure##1"{Int64})()::Any │ %3 = dynamic Main.gsz(%2)::Any └── return %3 ) => Any
+  exit 0
+variants: capture: rule ImplementError; inferred Int64; capture(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: capture typed: CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic (Dynamic{Grow})(%1)::Any │ %3 = builtin (%2 isa Core.Type)::Bool └── goto #4 if not %3 2 ─ %5 = π (%2, Type) │ %6 = $(Expr(:foreigncall, :((:jl_has_free_typevars,)), Int32, svec(Any), 0, :(:ccall), :(%5)))::Int32 │ %7 = builtin (%6 === 1)::Bool └── goto #4 if not %7 3 ─ %9 = π (%2, Type) │ %10 = builtin Core.typeof(%9)::DataType └── goto #8 4 ┄ %12 = builtin (%2 isa Core.Type)::Bool └── goto #6 if not %12 5 ─ %14 = π (%2, Type) │ %15 = builtin Core.apply_type(Core.Type, %14)::Type{Type{T}} where T └── goto #7 6 ─ %17 = builtin Core.typeof(%2)::DataType └── goto #7 7 ┄ %19 = φ (#5 => %15, #6 => %17)::DataType └── goto #8 8 ┄ %21 
+  exit 0
+variants: closany: rule ImplementError; inferred Any; closany(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: closany typed: CodeInfo( 1 ─ %1 = %new(var"#mkclos##0#mkclos##1"{Int64}, n)::var"#mkclos##0#mkclos##1"{Int64} │ %2 = builtin Base.compilerbarrier(:type, %1)::Any │ %3 = dynamic (%2)()::Any │ %4 = dynamic Main.gsz(%3)::Any └── return %4 ) => Any
+  exit 0
+variants: ufield: rule ImplementError; inferred Int64; ufield(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: ufield typed: CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic (Dynamic{Grow})(%1)::Any │ %3 = dynamic Main.UPlace(%2)::UPlace │ %4 = builtin Base.getfield(%3, :g)::Union{Nothing, Dynamic{Grow}} │ %5 = builtin (isa)(%4, Nothing)::Bool └── goto #3 if not %5 2 ─ %7 = π (%4, Nothing) │ %8 = invoke Main.something(%7::Nothing)::Dynamic{Grow} └── goto #4 3 ─ nothing::Nothing │ %11 = π (%4, Dynamic{Grow}) └── goto #4 4 ┄ %13 = φ (#2 => %8, #3 => %11)::Dynamic{Grow} │ %14 = invoke Main.gsz(%13::Dynamic{Grow})::Int64 └── return %14 ) => Int64
+  exit 0
+variants: utrait: rule ImplementError; inferred Float64; utrait(3): 1.5; again: 1.5; the answer at FW{Int64}: none, at PF{Int64}: none
+variants: utrait typed: CodeInfo( 1 ─ return 1.5 ) => Float64
+  exit 0
+variants: uarg: rule ImplementError; inferred Float64; uarg(3): 1.5; again: 1.5; the answer at FW{Int64}: none, at PF{Int64}: none
+variants: uarg typed: CodeInfo( 1 ─ return 1.5 ) => Float64
+  exit 0
+variants: tfield: rule ImplementError; inferred Float64; tfield(3): 1.5; again: 1.5; the answer at FW{Int64}: none, at PF{Int64}: none
+variants: tfield typed: CodeInfo( 1 ─ return 1.5 ) => Float64
+  exit 0
+variants: both: rule ImplementError; inferred Int64; both(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: both typed: CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = dynamic (Dynamic{All{Grow, Named}})(%1)::Any │ %3 = dynamic Main.gsz(%2)::Any └── return %3 ) => Any
+  exit 0
+variants: pbox: rule ImplementError; inferred Int64; pbox(3): raised ImplementError: PF{Int64} cannot be a member of PGrow{Int64}   - psz's method at PF{Int64} infers its result as Float64, outside the declared T = Int64; again: raised ImplementError: PF{Int64} cannot be a member of PGrow{Int64}   - psz's method at PF{Int64} infers its result as Float64, outside the declared T = Int64; the answer at FW{Int64}: none, at PF{Int64}: failed
+variants: pbox typed: CodeInfo( 1 ─ %1 = %new(PF{Int64}, n)::PF{Int64} │ %2 = dynamic (Dynamic{PGrow{Int64}})(%1)::Any │ %3 = dynamic Main.psz(%2)::Any └── return %3 ) => Any
+  exit 0
+variants: invk: rule ImplementError; inferred Int64; invk(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: invk typed: CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = builtin Main.invoke(Dynamic{Grow}, Tuple{Any}, %1)::Any │ %3 = dynamic Main.gsz(%2)::Any └── return %3 ) => Any
+  exit 0
+variants: invkany: rule ImplementError; inferred Int64; invkany(3): raised TypeError: in typeassert, expected Int64, got a value of type Float64; again: raised TypeError: in typeassert, expected Int64, got a value of type Float64; the answer at FW{Int64}: none, at PF{Int64}: none
+variants: invkany typed: CodeInfo( 1 ─ %1 = %new(FW{Int64}, n)::FW{Int64} │ %2 = builtin Base.compilerbarrier(:type, %1)::Any │ %3 = %new(Dynamic{Grow}, %2)::Dynamic{Grow} │ %4 = invoke Main.gsz(%3::Dynamic{Grow})::Int64 └── return %4 ) => Int64
+  exit 0
+variants: convbox: rule ImplementError; inferred Int64; convbox(3): raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; again: raised ImplementError: FW{Int64} cannot be a member of Grow   - gsz's method at FW{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FW{Int64}: failed, at PF{Int64}: none
+variants: convbox typed: CodeInfo( 1 ── %1 = builtin Core.memorynew(Memory{Dynamic{Grow}}, 0)::Memory{Dynamic{Grow}} │ %2 = builtin Core.memoryrefnew(%1)::MemoryRef{Dynamic{Grow}} │ %3 = %new(Vector{Dynamic{Grow}}, %2, (0,))::Vector{Dynamic{Grow}} │ %4 = %new(FW{Int64}, n)::FW{Int64} │ %5 = invoke Base.convert(Dynamic{Grow}::Type{Dynamic{Grow}}, %4::Any)::Any │ builtin Core.typeassert(%5, Dynamic{Grow})::Dynamic{Grow} │ %7 = π (%5, Dynamic{Grow}) │ %8 = builtin Base.getfield(%3, :ref)::MemoryRef{Dynamic{Grow}} │ %9 = builtin Base.getfield(%8, :mem)::Memory{Dynamic{Grow}} │ %10 = builtin Base.getfield(%9, :length)::Int64 │ %11 = builtin Base.getfield(%3, :size)::Tuple{Int64} │ %12 = builtin Core.getfield(%11, 1)::Int
+  exit 0
+variants: world_redef: before 2; the redefinition: raised ImplementError: a method is refused: GV{Int64} is a member of Grow, and the method would break its check   - the method ; after: 2; typed after Int64
+  exit 0
+variants: world_below: before 2; the change below: raised ImplementError: a method is refused: GU{Int64} is a member of Grow, and the method would break its check   - the method ; after: 2; typed after Int64
+  exit 0
+variants: world_fix: before raised ImplementError: FX{Int64} cannot be a member of Grow   - gsz's method at FX{Int64} infers its result as Float64, outside the declared Int = Int64; the fix: defined; after: raised ImplementError: FX{Int64} cannot be a member of Grow   - gsz's method at FX{Int64} infers its result as Float64, outside the declared Int = Int64; the answer at FX{Int64}: failed
+  exit 0
+# end 2026-12-20T14:11:33+01:00 load 15.17 13.44 15.33
