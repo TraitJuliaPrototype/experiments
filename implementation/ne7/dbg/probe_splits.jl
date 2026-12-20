@@ -1,0 +1,12 @@
+# ne7 dbg: how Julia types the calls of the new rows (plain Julia, no library): the kwcall's NamedTuple, convert's methods
+f1(y) = (; digits = y)
+println("namedtuple of a union: ", Base.return_types(f1, (Union{Int,String},)))
+g(x) = (y = x > 0 ? "one" : x; round(1.5; digits = y))
+println("round kw at union: ", Base.return_types(g, (Int,)))
+println(code_typed(g, (Int,); optimize=false)[1])
+println("convert(Int,String) methods: ", methods(convert, (Type{Int}, String)))
+println("convert at union: ", Base.return_types(convert, (Type{Int}, Union{Int,String})))
+println("setindex Dict: ", Base.return_types(setindex!, (Dict{String,Int}, Union{Int,String}, String)))
+println("push 3: ", Base.return_types(push!, (Vector{Int}, Union{Int,String,Symbol})))
+println("first Tuple{}: ", Base.return_types(first, (Tuple{},)), Base.infer_exception_type(first, (Tuple{},)))
+println("sort kw: ", methods(Core.kwcall, (NamedTuple{(:rev,),Tuple{String}}, typeof(sort!), Vector{Int})))
