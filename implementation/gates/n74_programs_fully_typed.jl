@@ -10,14 +10,15 @@
 #     julia --project=<TraitWorld tree> n74_programs_fully_typed.jl
 using Test
 const U = normpath(joinpath(@__DIR__, ".."))
-const R = normpath(joinpath(U, "..", ".."))
+const WS = normpath(joinpath(U, "..", ".."))   # where the environment's relative paths lead from here
+const R = normpath(get(ENV, "TW_ROOT", WS))   # the workspace: TW_ROOT (tools/oracles/oracles.sh sets it), else from this path
 const APPS = Dict("table" => "w135/apps/table.jl", "plot" => "w135/apps/plot.jl", "report" => "w135/apps/report.jl",
                   "ode" => "w135/apps/ode.jl", "ode_cb" => "w158/port/apps/ode_cb.jl")
 const PROGRAMS = split(get(ENV, "PROGRAMS", "table plot report ode ode_cb"))
 # the demo environment with this gate's library (its project's tree) in place of the workspace's TraitWorld
 lib = dirname(Base.active_project())
 env = mktempdir()
-run(`python3 $(joinpath(U, "w159", "mkenv.py")) $(joinpath(U, "w134", "env_demo")) $env $(joinpath(R, "TraitWorld"))=$lib`)
+run(`python3 $(joinpath(U, "w159", "mkenv.py")) $(joinpath(U, "w134", "env_demo")) $env $WS=$R $(joinpath(WS, "TraitWorld"))=$lib`)
 const CHECK = """
 include(ARGS[1])
 r = TraitWorld.fully_typed(Main.main, (Vector{String},))

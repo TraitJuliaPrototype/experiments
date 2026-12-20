@@ -50,7 +50,7 @@ and 309: `probes/`.
   session's optimized code dispatches: (a) the code invokes the compileable instance of a `@nospecialize` method, not the
   row's target, and its code dispatches (253 lines; in fully typed code the bit misses it too: `probes/p308_nospecialize.jl`);
   (b) the inliner does not make what the record reads: `Core.typename` at a kind, a constant not put in place, a long
-  splat, `Core.invoke` (215 lines; `probes/p309_type_union.jl`); (c) a declared function's and a `Callable`'s call in a
+  splat, `Core.invoke` (215 lines; `probes/p308b_type_union.jl`); (c) a declared function's and a `Callable`'s call in a
   session (7).
 - **[309](../../../writeup/open-issues.md#5-implementation-and-measurements):** the library's `declsigs.jl` passes only
   after the files before it.

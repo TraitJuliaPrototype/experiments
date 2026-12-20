@@ -29,6 +29,9 @@
 module RecordCode
 const CC = Base.Compiler
 
+# the one class that excuses a call: an operation's (kind 3, compiler §2.7)
+excused(r) = r.kind == CR_OPERATION
+
 # the kinds and flags of the record (compiler §3.4; `Compiler/src/callrecord.jl`)
 const CR_SPLIT = 0x02; const CR_OPERATION = 0x03; const CR_CONSTANT = 0x07
 const CR_RTSITE = 0x08; const CR_DYNAMIC = 0x09; const CR_NOMETHOD = 0x0a
@@ -214,7 +217,7 @@ function dispatches(B::Below, ci::Core.CodeInstance)
                 if rec !== nothing
                     pc0 = frames(src.debuginfo, i)[1][2]
                     rows = [r for r in rec.rows if r.pc == pc0]
-                    (!isempty(rows) && all(r -> r.kind == CR_OPERATION || r.kind == CR_SPLIT, rows)) && continue
+                    (!isempty(rows) && all(excused, rows)) && continue
                 end
                 found = (ci, i, c[2], stmtstr(src, i)); break
             else
@@ -258,7 +261,7 @@ function check(io::IO, case::String, ci::Core.CodeInstance, rec, src::Core.CodeI
             if c[1] === :dynamic
                 push!(named, pc0)
                 count!("dynamic calls")
-                if !isempty(rows) && all(r -> r.kind == CR_OPERATION || r.kind == CR_SPLIT, rows)
+                if !isempty(rows) && all(excused, rows)
                     count!("operation (compiler §2.7: no fault)"); continue
                 end
                 cls = if isempty(rows)
@@ -278,7 +281,7 @@ function check(io::IO, case::String, ci::Core.CodeInstance, rec, src::Core.CodeI
                 # an invoke at a row the record calls settled with nothing below: the target's code
                 isempty(rows) && continue
                 any(r -> !settled(r.kind) || r.below & CRB_DYNCALL != 0, rows) && continue
-                all(r -> r.kind == CR_OPERATION || r.kind == CR_SPLIT, rows) && continue
+                all(excused, rows) && continue
                 d = dispatches(B, c[2]::Core.CodeInstance)
                 setsig!(mi)
                 d === missing && (count!("invokes whose target's code is not kept"); continue)
