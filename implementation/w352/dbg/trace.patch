@@ -1,0 +1,118 @@
+--- a/src/gf.c	2026-12-20 21:11:54.500662398 +0100
++++ b/src/gf.c	2026-12-20 21:11:54.520662357 +0100
+@@ -511,6 +511,25 @@
+ }
+ 
+ jl_mutex_t jl_typeinf_lock;
++
++// w352 debugging trace (JULIA_MEMBER_TRACE=1): a debugging build only
++static int w352_trace_on(void) JL_NOTSAFEPOINT
++{
++    static int on = -1;
++    if (on < 0) { const char *e = getenv("JULIA_MEMBER_TRACE"); on = e != NULL && e[0] == '1'; }
++    return on;
++}
++static void member_trace_ci(const char *what, jl_method_instance_t *mi, jl_code_instance_t *ci, size_t world)
++{
++    if (!w352_trace_on())
++        return;
++    jl_printf(JL_STDERR, "trace %s world %zu mi ", what, world);
++    if (jl_is_method(mi->def.value)) jl_static_show(JL_STDERR, (jl_value_t*)mi->specTypes); else jl_printf(JL_STDERR, "<thunk %p>", (void*)mi);
++    if (ci) jl_printf(JL_STDERR, " ci %p [%zd:%zd] invoke %p", (void*)ci, (ssize_t)jl_atomic_load_relaxed(&ci->min_world), (ssize_t)jl_atomic_load_relaxed(&ci->max_world), (void*)jl_atomic_load_relaxed(&ci->invoke));
++    else jl_printf(JL_STDERR, " ci NULL");
++    jl_printf(JL_STDERR, "\n");
++}
++static _Atomic(int) member_ended_any;
+ JL_DLLEXPORT int jl_member_queue_drain(void);
+ static _Atomic(int) member_checks_running = 0;     // the checks in progress (compiler §10.4)
+ static _Atomic(int) member_inferring = 0;          // the tasks between their outermost inference and its drain
+@@ -660,6 +679,16 @@
+     }
+     // code that rests on code a failed check ended (compiler §10.4) is ended too before it is looked up again: inferred
+     // while the check ran, it took the ended code's answer, and a cache that still holds it would return it
++    if (w352_trace_on() && outermost) {
++        jl_printf(JL_STDERR, "trace infer-drain again %d ended %d\n", again, ci != NULL && member_code_ended(ci)); member_trace_ci("infer-result", mi, ci, world);
++        jl_svec_t *ed = ci ? jl_atomic_load_relaxed(&ci->edges) : NULL;
++        if (again && ed) for (size_t j = 0; j < jl_svec_len(ed); j++) {
++            jl_value_t *e = jl_svecref(ed, j);
++            if (jl_is_code_instance(e)) member_trace_ci("  edge-ci", jl_get_ci_mi((jl_code_instance_t*)e), (jl_code_instance_t*)e, 0);
++            else if (jl_is_method_instance(e)) member_trace_ci("  edge-mi", (jl_method_instance_t*)e, jl_atomic_load_relaxed(&((jl_method_instance_t*)e)->cache), 0);
++            else { jl_printf(JL_STDERR, "trace   edge-other "); jl_static_show(JL_STDERR, e); jl_printf(JL_STDERR, "\n"); }
++        }
++    }
+     if (again && ci != NULL && member_code_ended(ci))
+         member_end_resting_code(ci);
+     JL_GC_POP();
+@@ -7470,8 +7499,11 @@
+ {
+     // quick check if we already have a compiled result
+     jl_code_instance_t *codeinst = jl_method_compiled_policy(mi, world, facts);
+-    if (codeinst)
++    if (codeinst) {
++        member_trace_ci("compile-fast", mi, codeinst, world);
+         return codeinst;
++    }
++    member_trace_ci("compile-enter", mi, NULL, world);
+ 
+     // if mi has a better (wider) signature preferred for compilation use that
+     // instead and just copy it here for caching
+@@ -7615,6 +7647,7 @@
+         }
+     }
+ 
++    member_trace_ci("compile-inferred", mi, codeinst, world);
+     if (codeinst) {
+         if (jl_is_compiled_codeinst(codeinst)) {
+             jl_typeinf_timing_end(inference_start, is_recompile);
+@@ -7624,6 +7657,7 @@
+ 
+         JL_GC_PUSH1(&codeinst);
+         int did_compile = jl_compile_codeinst(codeinst);
++        member_trace_ci("compile-done", mi, codeinst, world);
+         double compile_time = jl_hrtime() - compilation_start;
+ 
+         if (jl_atomic_load_relaxed(&codeinst->invoke) == NULL) {
+@@ -7683,6 +7717,8 @@
+ 
+ jl_value_t *jl_fptr_const_return(jl_value_t *f, jl_value_t **args, uint32_t nargs, jl_code_instance_t *m)
+ {
++    if (jl_atomic_load(&member_ended_any))
++        member_trace_ci("run-const", jl_get_ci_mi(m), m, jl_current_task->world_age);
+     // code inferred with a member's check pending or in progress (compiler §10.4): its constant is the answer only
+     // once the check has passed; code the check ended meanwhile is dispatched again
+     if (__unlikely(member_queue_active()) && member_wait_queue() &&
+@@ -7713,6 +7749,8 @@
+ jl_value_t *jl_fptr_wait_for_compiled(jl_value_t *f, jl_value_t **args, uint32_t nargs, jl_code_instance_t *m)
+ {
+     jl_callptr_t invoke = jl_atomic_load_acquire(&m->invoke);
++    if (jl_atomic_load(&member_ended_any))
++        member_trace_ci(invoke == &jl_fptr_wait_for_compiled ? "run-wait" : "run-wait-done", jl_get_ci_mi(m), m, jl_current_task->world_age);
+     if (invoke == &jl_fptr_wait_for_compiled) {
+         // the first run of code emitted lazily: code inferred on another thread with a member's check pending or in
+         // progress runs only once the check has ended, and code the check ended meanwhile is dispatched again
+@@ -9824,6 +9862,7 @@
+ // the placeholder's) is ended when it is filled, and code ended between its fill and its update stays ended.
+ static void member_end_resting_code(jl_code_instance_t *ci)
+ {
++    member_trace_ci("end-resting", jl_get_ci_mi(ci), ci, 0);
+     JL_LOCK(&world_counter_lock);
+     // (ordered with the fill, member_ended_at_fill: the mark is set before the worlds are read)
+     jl_atomic_store(&member_ended_any, 1);
+@@ -9856,6 +9895,7 @@
+ 
+ static void member_failed_user(jl_value_t *T, jl_value_t *X, jl_value_t *user)
+ {
++    if (w352_trace_on()) { jl_value_t *u = jl_is_code_instance(user) ? (jl_value_t*)jl_get_ci_mi((jl_code_instance_t*)user) : user; jl_printf(JL_STDERR, "trace failed-user %s ", jl_is_code_instance(user) ? "ci" : "mi"); if (jl_is_method_instance(u)) jl_static_show(JL_STDERR, ((jl_method_instance_t*)u)->specTypes); jl_printf(JL_STDERR, "\n"); }
+     // the code that noted the use ends in every world, with its callers, whether or not the cache holds it: inferred
+     // on another thread while the check ran, it may have lost the cache's insertion and still be called by its
+     // callers' code (compiler §10.4)
+--- a/src/toplevel.c	2026-12-20 21:11:54.502662393 +0100
++++ b/src/toplevel.c	2026-12-20 21:11:54.521662354 +0100
+@@ -746,6 +746,7 @@
+         if (!has_defs && jl_get_module_infer(m) != 0) {
+             (void)jl_type_infer(mfunc, world, SOURCE_MODE_ABI, jl_options.trim);
+         }
++        if (getenv("JULIA_MEMBER_TRACE")) jl_printf(JL_STDERR, "trace thunk invoke world %zu mi %p\n", world, (void*)mfunc);
+         result = jl_invoke(/*func*/NULL, /*args*/NULL, /*nargs*/0, mfunc);
+         ct->world_age = last_age;
+     }
