@@ -1,0 +1,29 @@
+node csp14c01, load 14.67 15.83 12.91, 2026-12-20T12:14:03+01:00, julia f5889f50ce, TraitWorld b5083c6, setting on
+=== Q26: tmerge widens a union holding the stand-in to Any; a field read in the settled own callee
+  Q4_P26.q26 at Tuple{Main.Q4_P26.var"#q26", TraitWorld.Opaque{1}, Int64}: refused, result Int64
+    fault builtin: getfield at Tuple{TraitWorld.Opaque{1}, Symbol}: its fields, layout and size are the stand-in's own, not the same at every type under the bound
+    record: declared Tuple{typeof(==), Int64, Int64}; obligation Tuple{Type{Int32}, Int64}; own Tuple{typeof(Main.Q4_P26.gq26), Union{Float64, Int32, Int64, TraitWorld.Opaque{1}}}
+  run time: main(["a"]) raised FieldError: type Float64 has no field `num`; Float64 has no fields at all.
+=== Q27: Q26's control: the own callee at the stand-in itself
+  Q4_P27.q27 at Tuple{Main.Q4_P27.var"#q27", TraitWorld.Opaque{1}, Int64}: refused, result Int64
+    fault builtin: getfield at Tuple{TraitWorld.Opaque{1}, Symbol}: its fields, layout and size are the stand-in's own, not the same at every type under the bound
+    record: own Tuple{typeof(Main.Q4_P27.gq27), TraitWorld.Opaque{1}}
+  run time: main(["a"]) raised FieldError: type Float64 has no field `num`; Float64 has no fields at all.
+=== Q8: a closure capturing the open value given to Julia undeclared foreach
+  Q4_P8.q8 at Tuple{Main.Q4_P8.var"#q8", TraitWorld.Opaque{1}}: notyet, result Int64
+    fault notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(foreach), Main.Q4_P8.var"#q8##0#q8##1", UnitRange{Int64}}
+    residual: rests on Core's undeclared typeof(Core._typeof_captured_variable) at Tuple{typeof(Core._typeof_captured_variable), TraitWorld.Opaque{1}}
+    record: residual Tuple{typeof(Core._typeof_captured_variable), TraitWorld.Opaque{1}}; obligation Tuple{Colon, Int64, Int64}; notyet Tuple{typeof(foreach), Main.Q4_P8.var"#q8##0#q8##1", UnitRange{Int64}}
+  run time: main(["a"]) raised MethodError: no method matching hc8(::Float64)
+The function `hc8` exists, but no method is defined for this combination of argument types.
+
+Closest candidates a
+=== Q5: an open value called with a keyword (Core.kwcall)
+  Q4_P5.q5 at Tuple{Main.Q4_P5.var"#q5", TraitWorld.Opaque{1}, Int64}: notyet, result Union{}
+    fault notyet: not yet: more than 60 methods under the bound at Tuple{typeof(Core.kwcall), @NamedTuple{base::Int64}, TraitWorld.Opaque{1}, Int64}
+    record: obligation Tuple{Type{NamedTuple{(:base,)}}, Tuple{Int64}}; library Tuple{typeof(Core.kwcall), @NamedTuple{base::Int64}, TraitWorld.Opaque{1}, Int64}
+  run time: main(["a"]) raised MethodError: no method matching +(::String, ::Int64)
+The function `+` exists, but no method is defined for this combination of argument types.
+
+Closest candidat
+exit 0

@@ -1,0 +1,130 @@
+node csp14c01, load 18.99 11.62 10.51, 2026-12-20T12:08:37+01:00, julia f5889f50ce, TraitWorld b5083c6, setting on
+=== engine present, one process per row
+Q1    an open value called as a function: f(n) at F unbounded                    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P1), mode en
+        check_fully_typed(Main.Q4_P1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q1(::F, ::Int64) where {F}
+        F (open): fault
+        nomethod: (::Opaque{1})(::Int64) has no method (string:6)
+Q2    a type variable called as a constructor: T(0), then a wrong result         must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P2), mode en
+        check_fully_typed(Main.Q4_P2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q2(::T) where {T}
+        T (open): fault
+        nomethod: Opaque{1}(::Int64) has no method (string:6)
+Q3    typeof(x)(0), then a wrong result                                          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P3), mode en
+        check_fully_typed(Main.Q4_P3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q3(::T) where {T}
+        T (open): fault
+        nomethod: Opaque{1}(::Int64) has no method (string:6)
+Q4    an open value called through a splat (Core._apply_iterate)                 must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P4), mode en
+        check_fully_typed(Main.Q4_P4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q4(::F, ::Int64) where {F}
+        F (open): fault
+        nomethod: (::Opaque{1})(::Int64) has no method (string:7)
+        throws: _apply_iterate(iterate, ::Opaque{1}, ::Tuple{Int64}) only raises at the open value and may return at its bound, in q4 (string:5)
+Q5    an open value called with a keyword (Core.kwcall)                          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P5), mode en
+        check_fully_typed(Main.Q4_P5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q5(::F, ::Int64) where {F}
+        F (open): fault
+        nomethod: kwcall(::@NamedTuple{base::Int64}, ::Opaque{1}, ::Int64) has no method (string:6)
+Q6    an open value under Function called: f(n) at F <: Function                 must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q6(::F<:Function, ::Int64) where {F<:Function}::Int64 at string:5 in `@enforce_fully_typed`: its declared signature is not built from concrete
+Q7    the module own function given to Julia undeclared foreach at an open value must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P7), mode en
+        check_fully_typed(Main.Q4_P7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q7(::T) where {T}
+        T (open): fault
+        nomethod: hc7(::Opaque{1}) has no method (tuple.jl:690)
+        nomethod: foreach(::typeof(hc7), ::Tuple{Opaque{1}}) has no method (string:7)
+        throws: foreach(::typeof(hc7), ::Tuple{Opaque{1}}) only raises at the open value and may return at its bound, in q7 (string:6)
+Q8    a closure capturing the open value given to Julia undeclared foreach       must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P8), mode en
+        check_fully_typed(Main.Q4_P8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q8(::T) where {T}
+        T (open): fault
+        nomethod: hc8(::Opaque{1}) has no method (string:7)
+        throws: foreach(::var"#q8##0#q8##1"{Opaque{1}}, ::UnitRange{Int64}) only raises at the open value and may return at its bound, in q8 (string:6)
+Q9    the module own function given to Julia map over a tuple at an open value   must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P9), mode en
+        check_fully_typed(Main.Q4_P9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q9(::T) where {T}
+        T (open): fault
+        nomethod: hc9(::Opaque{1}) has no method (tuple.jl:357)
+        nomethod: map(::typeof(hc9), ::Tuple{Opaque{1}}) has no method (string:7)
+        throws: map(::typeof(hc9), ::Tuple{Opaque{1}}) only raises at the open value and may return at its bound, in q9 (string:6)
+Q10   open issue 325: a settled own call at an abstract field type, a field read in the callee must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P10), mode 
+        check_fully_typed(Main.Q4_P10), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 8: field `r::Real` of Main.Q4_P10.W10: its type is not built from concrete types, traits and the type's parameters, each bound at every depth (rule 6)
+        exempt from rule 5, checked at their callers: W10(::Any) at string:6
+Q11   open issue 325: a settled own call at an element of Vector{Real}, a field read in the callee must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q11(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+Q12   open issue 325: a settled own call at Real, a test of typeof in the callee folds wrong must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q12(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+Q13   A1 with a concrete declared result: helper second method at Int            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P13), mode 
+        check_fully_typed(Main.Q4_P13), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q13(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper13(::Int64) takes helper13(::Opaque{1}) where the open type is Int64, in q13 (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:8)
+        narrowed: dispatch: helper13(::Int64) takes helper13(::Opaque{1}) where the open type is Int64, in q13 (string:7) → Int64: 1 fault
+Q14   X2 with a concrete declared result: dispatch inside a capturing closure    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P14), mode 
+        check_fully_typed(Main.Q4_P14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q14(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper14(::Int64) takes helper14(::Opaque{1}) where the open type is Int64, in #q14##0 (string:8) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper14(::Int64) takes helper14(::Opaque{1}) where the open type is Int64, in #q14##0 (string:8) → Int64: 1 fault
+Q15   X4 with a concrete declared result: a callable struct second method        must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P15 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P15), mode 
+        check_fully_typed(Main.Q4_P15), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q15(::T) where {T}
+        T (open): fault
+        boundary: rule 14: (::Helper15)(::Opaque{1}) passes a value whose type holds an open variable to `Main.Q4_P15.Helper15()`, whose result is not declared in terms of it; in q15 (string:10)
+        nomethod [dispatch: (::Helper15)(::Int64) takes (::Helper15)(::Opaque{1}) where the open type is Int64, in q15 (string:9) → Int64]: convert(::Type{Int64}, ::String) has no method (string:10)
+        narrowed: dispatch: (::Helper15)(::Int64) takes (::Helper15)(::Opaque{1}) where the open type is Int64, in q15 (string:9) → Int64: 1 fault
+Q16   X6 with a concrete declared result: dispatch at a splatted call            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P16 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P16), mode 
+        check_fully_typed(Main.Q4_P16), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q16(::T) where {T}
+        T (open): fault
+        nomethod [dispatch: helper16(::Int64) takes helper16(::Opaque{1}) where the open type is Int64, in q16 (string:7) → Int64]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: helper16(::Int64) takes helper16(::Opaque{1}) where the open type is Int64, in q16 (string:7) → Int64: 1 fault
+Q17   X14 with a concrete declared result: something(x)                          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P17 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P17), mode 
+        check_fully_typed(Main.Q4_P17), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q17(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Int64}, ::Opaque{1}) has no method (string:6)
+        existential: rule 16: convert(::Type{Int64}, ::Opaque{1}) lies in no declared signature of `convert`, in q17 (string:6)
+        needs_method: convert(::Type{Int64}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in q17 (string:5)
+        narrowed: isa(Opaque{1}, Int64) at q17 (string:5) → Int64: 0 faults
+Q18   Core.ifelse at a test of the open value                                    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P18), mode 
+        check_fully_typed(Main.Q4_P18), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q18(::T) where {T}
+        T (open): fault
+        nomethod [isa(Opaque{1}, Int64), a value passed on at q18 (string:5) → Int64]: convert(::Type{Int64}, ::String) has no method (string:6)
+        narrowed: isa(Opaque{1}, Int64), a value passed on at q18 (string:5) → Int64: 1 fault
+Q19   getfield with a non-constant index at a struct holding the open value      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P19 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P19), mode 
+        check_fully_typed(Main.Q4_P19), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: q19(::P19{T}, ::Int64) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Int64}, ::Opaque{1}) has no method (string:10)
+        existential: rule 16: convert(::Type{Int64}, ::Opaque{1}) lies in no declared signature of `convert`, in q19 (string:10)
+        needs_method: convert(::Type{Int64}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in q19 (string:9)
+Q20   an own callee with @nospecializeinfer at the open value                    must refuse FAIL  [-]  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+Q21   a Conditional across an own call at the open value                         must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P21 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P21), mode 
+        check_fully_typed(Main.Q4_P21), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q21(::T) where {T}
+        T (open): fault
+        nomethod [isint21: isa(Opaque{1}, Int64) at q21 (string:6) → Int64]: convert(::Type{Int64}, ::String) has no method (string:7)
+        narrowed: isint21: isa(Opaque{1}, Int64) at q21 (string:6) → Int64: 1 fault
+Q22   Core.Compiler.return_type at the open value, compared: inference reflected at the stand-in must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P22 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P22), mode 
+        check_fully_typed(Main.Q4_P22), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q22(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Int64}, ::String) has no method (string:7)
+Q23   the library unwrap at an open value: no method at the stand-in, the rest dead must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P23 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P23), mode 
+        check_fully_typed(Main.Q4_P23), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q23(::T) where {T}
+        T (open): fault
+        nomethod: unwrap(::Opaque{1}) has no method (string:6)
+        needs_method: unwrap(::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in q23 (string:5)
+Q24   the library unwrap at Any above max_methods: left to dispatch, no fault    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P24 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P24), mode 
+        check_fully_typed(Main.Q4_P24), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+        rule 7: q24(::H24)
+        nomethod: unwrap(::Union{Char, Float64, Int64}) has no method (string:9)
+        exempt from rule 5, checked at their callers: H24(::Any) at string:6
+Q25   an own generated function at a tuple holding the open value                must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.Q4_P25 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.Q4_P25), mode 
+        check_fully_typed(Main.Q4_P25), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: q25(::T) where {T}
+        T (open): fault
+rows: 24 of 25 pass
+load after 21.17 13.72 11.31

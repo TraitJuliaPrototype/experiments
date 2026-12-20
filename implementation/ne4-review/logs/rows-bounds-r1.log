@@ -1,0 +1,38 @@
+node csp14c01, load 15.55 10.17 10.01, 2026-12-20T12:08:04+01:00, julia f5889f50ce, TraitWorld b5083c6, setting on
+=== engine bounds, one process per row
+Q1    an open value called as a function: f(n) at F unbounded                    must refuse FAIL  [-]  defines; program: no method +(::String, ::Int64) (string:6)
+Q2    a type variable called as a constructor: T(0), then a wrong result         must refuse FAIL  [-]  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+Q3    typeof(x)(0), then a wrong result                                          must refuse FAIL  [-]  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+Q4    an open value called through a splat (Core._apply_iterate)                 must refuse FAIL  [-]  defines; program: no method +(::String, ::Int64) (string:7)
+Q5    an open value called with a keyword (Core.kwcall)                          must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P5 refused 1 of 1 methods q5: notyet: not yet: more than 60 methods under the bound at Tuple{typeof(Core.kwcall), 
+Q6    an open value under Function called: f(n) at F <: Function                 must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q6(::F<:Function, ::Int64) where {F<:Function}::Int64 at string:5 in `@enforce_fully_typed`: its declared signature is not built from concrete
+Q7    the module own function given to Julia undeclared foreach at an open value must refuse FAIL  [-]  defines; program: no method foreach(::typeof(hc7), ::Tuple{Float64}) (string:7)
+Q8    a closure capturing the open value given to Julia undeclared foreach       must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P8 refused 1 of 1 methods q8: notyet: not yet: another owner's undeclared function given the module's code: Tuple{
+Q9    the module own function given to Julia map over a tuple at an open value   must refuse FAIL  [-]  defines; program: no method map(::typeof(hc9), ::Tuple{Float64}) (string:7)
+Q10   open issue 325: a settled own call at an abstract field type, a field read in the callee must refuse PASS  [-]  defines; program: fully typed
+Q11   open issue 325: a settled own call at an element of Vector{Real}, a field read in the callee must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q11(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+Q12   open issue 325: a settled own call at Real, a test of typeof in the callee folds wrong must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: q12(::Vector{Real})::Int64 at string:6 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with 
+Q13   A1 with a concrete declared result: helper second method at Int            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P13 refused 1 of 1 methods q13: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+        q13: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+Q14   X2 with a concrete declared result: dispatch inside a capturing closure    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P14 refused 1 of 1 methods q14: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+        q14: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+Q15   X4 with a concrete declared result: a callable struct second method        must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P15 refused 1 of 1 methods q15: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+        q15: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+Q16   X6 with a concrete declared result: dispatch at a splatted call            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P16 refused 1 of 1 methods q16: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+        q16: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+Q17   X14 with a concrete declared result: something(x)                          must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P17 refused 1 of 1 methods q17: notyet: not yet: Julia's undeclared typeof(something) at an open value, its result
+        q17: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6)
+Q18   Core.ifelse at a test of the open value                                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P18 refused 1 of 1 methods q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+        q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+Q19   getfield with a non-constant index at a struct holding the open value      must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P19 refused 1 of 2 methods q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int
+        q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, Union{Int64, TraitWorld.Opaque{1}}} (string:10)
+Q20   an own callee with @nospecializeinfer at the open value                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P20 refused 1 of 1 methods q20: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+        q20: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+Q21   a Conditional across an own call at the open value                         must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P21 refused 1 of 1 methods q21: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+        q21: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
+Q22   Core.Compiler.return_type at the open value, compared: inference reflected at the stand-in must refuse FAIL  [-]  defines; program: no method convert(::Type{Int64}, ::String) (string:7)
+Q23   the library unwrap at an open value: no method at the stand-in, the rest dead must refuse FAIL  [-]  defines; program: no method unwrap(::Int64) (string:6)
+Q24   the library unwrap at Any above max_methods: left to dispatch, no fault    must refuse FAIL  [-]  defines; program: no method unwrap(::Union{Char, Float64, Int64}) (string:9)
+Q25   an own generated function at a tuple holding the open value                must refuse PASS  [bounds, own reason; generated]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P25 refused 1 of 1 methods q25: generated: a generated function at an open value: its generator reads the type, g2
+rows: 16 of 25 pass
+load after 18.99 11.62 10.51

@@ -1,0 +1,63 @@
+node csp14c01, load 11.44 13.76 12.61, 2026-12-20T12:17:11+01:00, julia f5889f50ce, TraitWorld b5083c6, setting on
+=== Q28: open issue 324: T === Int at a static parameter, the branch read at the stand-in
+  Q4_P28.q28 at Tuple{Main.Q4_P28.var"#q28", TraitWorld.Opaque{1}}: refused, result Int64
+    fault nomethod: no method: Tuple{typeof(convert), Type{Int64}, String}
+    record: own Tuple{typeof(Main.Q4_P28.helper28), TraitWorld.Opaque{1}}; own_split Tuple{typeof(Main.Q4_P28.helper28), TraitWorld.Opaque{1}}
+  run time: main(["a"]) raised MethodError: Cannot `convert` an object of type String to an object of type Int64
+The function `convert` exists, but no method is defined for this combination o
+=== Q29: tmerge of the stand-in with five concrete types; a field read in the settled own callee
+  Q4_P29.q29 at Tuple{Main.Q4_P29.var"#q29", TraitWorld.Opaque{1}, Int64}: refused, result Int64
+    fault builtin: getfield at Tuple{TraitWorld.Opaque{1}, Symbol}: its fields, layout and size are the stand-in's own, not the same at every type under the bound
+    record: declared Tuple{typeof(==), Int64, Int64}; obligation Tuple{Type{Int32}, Int64}; obligation Tuple{Type{Int16}, Int64}; own Tuple{typeof(Main.Q4_P29.gq29), Union{Float64, Int16, Int32, Int64, UInt8, TraitWorld.Opaq
+  run time: main(["a"]) raised FieldError: type Float64 has no field `num`; Float64 has no fields at all.
+=== A1: dispatch: an owner-only helper's second method, at Int
+  MR_PA1.pick at Tuple{Main.MR_PA1.var"#pick", TraitWorld.Opaque{1}}: notyet, result Any
+    fault notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+    fault result: returns Any, outside the declared TraitWorld.Opaque{1}
+    residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Union{String, TraitWorld.Opaque{1}}}
+    record: own Tuple{typeof(Main.MR_PA1.helper), TraitWorld.Opaque{1}}; own_split Tuple{typeof(Main.MR_PA1.helper), TraitWorld.Opaque{1}}; residual Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Union{String, TraitWorld.Opaque{1}}}
+  run time: main(["a"]) raised MethodError: Cannot `convert` an object of type String to an object of type Int64
+The function `convert` exists, but no method is defined for this combination o
+=== X2: dispatch inside a closure that captures the open value
+  MR_PX2.pickc at Tuple{Main.MR_PX2.var"#pickc", TraitWorld.Opaque{1}}: notyet, result Any
+    fault notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+    fault result: returns Any, outside the declared TraitWorld.Opaque{1}
+    residual: rests on Core's undeclared typeof(Core._typeof_captured_variable) at Tuple{typeof(Core._typeof_captured_variable), TraitWorld.Opaque{1}}
+    residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Any}
+    record: residual Tuple{typeof(Core._typeof_captured_variable), TraitWorld.Opaque{1}}; obligation Tuple{Main.MR_PX2.var"#pickc##0#pickc##1"}; residual Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Any}
+  run time: main(["a"]) raised MethodError: Cannot `convert` an object of type String to an object of type Int64
+The function `convert` exists, but no method is defined for this combination o
+=== X14: dispatch in Base's undeclared function: something(x)
+  MR_PX14.unsome at Tuple{Main.MR_PX14.var"#unsome", TraitWorld.Opaque{1}}: notyet, result Any
+    fault notyet: not yet: Julia's undeclared typeof(something) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+    fault result: returns Any, outside the declared TraitWorld.Opaque{1}
+    residual: rests on Base's undeclared typeof(something) at Tuple{typeof(something), TraitWorld.Opaque{1}}
+    residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Any}
+    record: residual Tuple{typeof(something), TraitWorld.Opaque{1}}; residual Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Any}
+  run time: main(["a"]) raised MethodError: Cannot `convert` an object of type Int64 to an object of type Some{Int64}
+The function `convert` exists, but no method is defined for this combinat
+=== N3: a + b with a::T, b::S, both bounded by IntegerLike, the result declared T
+  MR_PN3.twovars at Tuple{Main.MR_PN3.var"#twovars", TraitWorld.StandIns.Opaque_1_under_IntegerLike, TraitWorld.StandIns.Opaque_2_under_IntegerLike}: notyet, result Any
+    fault notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+    fault notyet: not yet: an assertion at a type that holds a stand-in, TraitWorld.StandIns.Opaque_1_under_IntegerLike
+    fault result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_IntegerLike
+    residual: rests on Base's undeclared typeof(+) at Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_IntegerLike, TraitWorld.StandIns.Opaque_2_under_IntegerLike}
+    residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_IntegerLike}, Any}
+    record: residual Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_IntegerLike, TraitWorld.StandIns.Opaqu; residual Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_IntegerLike}, Any}
+ERROR: LoadError: TypeError: in getglobal, expected Symbol, got a value of type String
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/ne4r-exp/implementation/ne4-review/diag.jl:34
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ne4r-exp/implementation/ne4-review/diag.jl:9
+exit 1
