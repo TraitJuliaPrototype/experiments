@@ -178,6 +178,7 @@ c("n-twosuba", "KTwo", [(:KTwo, [:A, :B])], "", "KTwo", br("KTwo.A.fa(x)")); c("
 # the dependent checked by a task whose world is held at the one before the change
 c("oldworld", "RFor", [:RFor], "RFor.classify(x::Int) = \"s\"", "RFor", E)
 include(joinpath(@__DIR__, "cases-review.jl"))
+include(joinpath(@__DIR__, "cases-ne9.jl"))
 const CASE = ARGS[1]
 if CASE == "list"
     println(join(sort!(collect(keys(C))), " "))

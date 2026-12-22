@@ -3,12 +3,13 @@
 # own, against a fresh check in the same final state; then one verdict line. A stage that changes the check, or what is
 # kept, has to pass it.
 #     tools-local/onnode.sh -c 16 -t 1:30:00 -m 60G -- bash wt/ne8b-exp/implementation/ne8b/table.sh <label> [cases…]
+#     LOGS=<dir>  where its log goes (default logs/)
 #     LIB=<TraitWorld tree> JT=<julia tree>   another arm (default wt/ne8b-tw, wt/w352-julia); FROM=source: the checking session
 # Restartable: a case that has its answer under the label is not run again. Exit 0 only on "VERDICT: PASS".
 source "$(dirname "$0")/common.sh"
-label=$1; shift; out=$H/logs/table-$label.log
+label=$1; shift; L=${LOGS:-$H/logs}; out=$L/table-$label.log
 T=$DB/tmp-$label; mkdir -p $T; JX="$J"; PK=$DB/pkgs; E=$DB/env-$ARM; rm -rf $E; mkdir -p $E
-python3 $H/mkpkgs.py $PK > /dev/null; python3 $H/mkpkgs-review.py $PK > /dev/null; cp -r $H/../ne8/pkgs/* $PK/
+python3 $H/mkpkgs.py $PK > /dev/null; python3 $H/mkpkgs-review.py $PK > /dev/null; python3 $H/mkpkgs-ne9.py $PK > /dev/null; cp -r $H/../ne8/pkgs/* $PK/
 $J --project=$E -e "using Pkg; Pkg.develop([PackageSpec(path=\"$LIB\"); [PackageSpec(path=joinpath(\"$PK\", p)) for p in readdir(\"$PK\")]])" > $T/pkg.log 2>&1 || tail -5 $T/pkg.log
 header > $out; $J --project=$E -e 'using TraitWorld' >> $out 2>&1
 if [ "${FROM:-image}" = source ]; then echo "packages from source" >> $out; JX="$J --compiled-modules=existing"; else
