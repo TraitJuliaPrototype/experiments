@@ -18,6 +18,9 @@ for part in "$@"; do case $part in
         for w in shared func; do K=4 PAR=4 TH=4 LIMIT=60 LINES=3 p threads$S "$B" threads $w 3 25; done ;;
   recheck) K=2 PAR=6 LINES=9 p recheck$S "$B" recheck seq; K=3 PAR=3 TH=4 LINES=9 LIMIT=120 p recheck$S "$B" recheck par ;;
   const) for w in func block; do for d in 0 3000; do K=${KN:-6} PAR=6 TH=3 LIMIT=100 LINES=3 p constcall$S "$B" constcall $w 40 $d; done; done ;;
+  rule) for w in call pre task; do K=1 TH=2 p left3$S "$B" left3 $w; done; K=1 p refl$S "$B" refl; K=1 LINES=9 p late$S "$B" late
+        for w in "again 30 20" "first 30 20" "again 30 20 valid"; do K=9 PAR=5 TH=3 LIMIT=200 LINES=1 p asked$S "$B" asked $w; done ;;
+  shared6) K=8 PAR=3 TH=7 LIMIT=100 LINES=3 p threads$S "$B" threads shared 6 25 ;;
   c201) K=3 PAR=1 p c201$S "$B" c201 ;;
   intr) K=4 PAR=4 TH=2 LIMIT=120 LINES=6 GREP="^intr|signal|rror:" p intr$S "$B" intr 20 150 ;;
   paths) # the review's ways (E-711, E-712), on the fix alone; compared line by line with the review's logs of w352
