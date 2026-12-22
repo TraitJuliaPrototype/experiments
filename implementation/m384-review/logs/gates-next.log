@@ -1,0 +1,42 @@
+node csp14c06, 2026-12-22T21:49:48+01:00, julia 4d0484c6b0, TraitWorld fcf25c3
+/usr/bin/ld: unrecognized option '--export-dynamic
+-L'/p/projects/coen/julia-trait-bound/julia-next/usr/lib/julia'
+/usr/bin/ld: use the --help option for usage information
+collect2: error: ld returned 1 exit status
+ERROR: LoadError: failed process: Process(`cc -o /tmp/jl_e5uhcV/p -Wl,--whole-archive /tmp/jl_e5uhcV/p.a -Wl,--no-whole-archive -lm -L/p/projects/coen/julia-trait-bound/julia-next/usr/lib -L/p/projects/coen/julia-trait-bound/julia-next/usr/
+-L'/p/projects/coen/julia-trait-bound/julia-next/usr/lib/julia" "-Wl,-rpath,'/p/projects/coen/julia-trait-bound/julia-next/usr/lib/julia" "-Wl,-rpath,'/p/projects/coen/julia-trait-bound/julia-next/usr/lib" -ljulia -ljulia-internal`, Process
+
+Stacktrace:
+ [1] pipeline_error
+   @ ./process.jl:610 [inlined]
+ [2] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:525
+ [3] run(::Cmd)
+   @ Base ./process.jl:522
+ [4] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/m384r-exp/implementation/gates/n175_trimmed_shared_empty_memory.jl:17
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [7] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/m384r-exp/implementation/gates/n175_trimmed_shared_empty_memory.jl:17
+exit 1
+FAIL table.jl (1.3 s): failed after 1.3 s; no "TABLE: OK"
+      [2393528] signal 11 (1): Segmentation fault
+FAIL crash.jl (0.0 s): failed after 0.0 s; no "no crash"
+      [2393742] signal 11 (1): Segmentation fault
+FAIL stale.jl (0.0 s): no "caller(1) = 2  right"; a wrong answer
+      callee defined again: caller(1) = 1  WRONG (2 expected)
+FAIL nohash.jl (120.3 s): time after 120.3 s; no "\+80: 82 instances, .*right"
+FAIL second.jl (1.3 s): Pm384 loaded: 25822 methods, 16748 with a list, 24 with a fault; Qm384 loaded: 25827 methods, 16752 with a list, 24 with a fault
+      Julia: 25793 methods, 16720 with a list, 0 with a fault
+      Pm384 loaded: 25822 methods, 16748 with a list, 24 with a fault
+      Qm384 loaded: 25827 methods, 16752 with a list, 24 with a fault
+FAIL library.jl (16.2 s): no "= 100  right"; a wrong answer; Lm384 loaded: 28370 methods, 18866 with a list, 6 with a fault
+      Lm384 loaded: 28370 methods, 18866 with a list, 6 with a fault
+      the constructor defined again: total([1,2]) = 3  WRONG (100 expected)
+FAIL library2.jl (200.0 s): time after 200.0 s; no "total = 3"; no "Tagged/2: n*\.+n+ *$"
+n160_pruned_instances_layout: FAILED: table.jl, crash.jl, stale.jl, nohash.jl, second.jl, library.jl, library2.jl
+exit 1

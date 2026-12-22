@@ -3,7 +3,7 @@
 # C-, L-) or, where neither exists, the experiment that shows the line is no defect of the design (E-n). An item no line
 # here names is a FAIL. Keep each expression as narrow as the item: a class of lines is no exception.
 #
-# the must-refuse corpus: the five rows that fail by a deviation row (the corpus marks them XFAIL with it)
+# the must-refuse corpus: the rows that fail by a deviation row (the corpus marks them XFAIL with it)
 corpus T-200 ^N13 XFAIL \(T-200\)$
 corpus T-200 ^N14 XFAIL \(T-200\)$
 corpus T-193 ^X14 XFAIL \(T-193\)$
@@ -14,6 +14,15 @@ corpus T-205 ^RV2 XFAIL \(T-205\)$
 corpus T-205 ^RV2B XFAIL \(T-205\)$
 corpus T-206 ^RV6 XFAIL \(T-206\)$
 corpus T-195 ^Z9 XFAIL \(T-195\)$
+# the present check accepts a MethodError at one split of a union inside Julia's code (finding 349 in the present check;
+# experiments implementation/ne7/README.md, T-208); the bounds engine refuses each row
+corpus T-208 ^RX3 XFAIL \(T-208\)$
+corpus T-208 ^RX3B XFAIL \(T-208\)$
+corpus T-208 ^E7A2 XFAIL \(T-208\)$
+corpus T-208 ^E7A3 XFAIL \(T-208\)$
+corpus T-208 ^E7A5 XFAIL \(T-208\)$
+corpus T-208 ^E7A6 XFAIL \(T-208\)$
+corpus T-208 ^E7A7 XFAIL \(T-208\)$
 # the gates: a load of the trait forks compiles 8 instances, Base's own
 gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
 # NetworkDynamics' subset: its two known failures, E-373 (E-523 again). Each is no defect of the design:
@@ -58,3 +67,7 @@ record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(
 # present check refuses each row (experiments implementation/ne6/README.md, finding T-207)
 record T-207 ^b corpus package nomethod .* in MethodInstance for (Main\.E6_C1\.finc1|Main\.R5_P7D\.fin7d|setproperty!\(::Main\.R5_P7\.Cell7,)\(?.* pc [0-9]+: the frame is not in the record's reach
 record T-207 ^b corpus package unresolved finalizer at .* in MethodInstance for e6c2\(::Int64\) pc [0-9]+: the frame's record calls the call settled
+# the present check's record on row E7A3, which it accepts (T-208): Julia's code below the module's keyword call, at the
+# split the engine refuses (`reduce(+, ::Tuple{String, String}; init = 0)`), makes a generic call (experiments
+# implementation/ne7/README.md, T-208)
+record T-208 ^a corpus below Main\.E7_A3\.e7a3 pc [0-9]+: a generic call of mapfoldl_impl 

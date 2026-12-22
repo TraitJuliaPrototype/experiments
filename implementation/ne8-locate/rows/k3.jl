@@ -1,0 +1,20 @@
+# K3 (ne8-locate, finding 355's rule): K1 with a union written: one split raises a MethodError
+(id = "K3", way = "K1 with a union written: one split raises a MethodError", finding = "ne8-locate, 380", expect = :refuse,
+ package = raw"""
+module N8_K3
+using TraitWorld
+@enforce_fully_typed @trait_module
+export k3
+mutable struct Rec; n::Int; s::String; end
+function k3(x::Int)::Int
+    r = Rec(x, "a")
+    y = x > 0 ? "one" : x
+    r.n = y
+    return r.n
+end
+end
+""",
+ program = raw"""
+module N8_ProgK3; using ..N8_K3; main(args::Vector{String}) = k3(length(args) + 1); end
+""",
+ check = (:holds, "try N8_K3.k3(1) == 0 catch; false end"))

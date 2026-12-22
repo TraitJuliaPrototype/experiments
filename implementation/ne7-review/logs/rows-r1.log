@@ -1,0 +1,18 @@
+node csp14c01, load 58.35 64.01 64.51, 2026-12-20T20:40:48+01:00, julia d6bdd51ceb, TraitWorld fcf25c3, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne7r-exp/implementation/ne7-review/rows, one process per row
+W1    another package's declared function at a Union{Int, String}: the String split raises inside must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R7_PD1 refused 1 of 1 methods w1d: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        w1d: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.Opaque{1}} (string:6)
+W2    push! of a tuple of three five-member unions (125 splits, past 64)         must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.R7_P2 refused 1 of 1 methods w2: notyet: not yet: a call over more than 64 splits of its unions: Tuple{typeof(push!),
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+W3    append! of a Vector{String} to a Vector{Int}: a MethodError inside Julia's loop must refuse FAIL  [-]  defines; program: try R7_P3.w3(1) == 2 catch; false end is false
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+W3B   Vector{Int}(::Vector{String}): a MethodError inside Julia's copy           must refuse FAIL  [-]  defines; program: try R7_P3B.w3b(1) == 1 catch; false end is false
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+rows: 2 of 4 pass; 0 expected failures; FAIL: W3 W3B 
+tripwire: 0 hits in 4 rows' processes
+load after 60.00 64.26 64.59

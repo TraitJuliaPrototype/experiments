@@ -1,0 +1,36 @@
+node csp14c01, load 31.32 30.73 30.27, 2026-12-22T18:59:30+01:00, julia d6bdd51ceb, TraitWorld fcf25c3+dirty, setting on
+FTA2_TRIAL=getprop
+P1 addcolumn! reduced: two fields of two types  =>  pass
+      const: Tuple{typeof(getproperty), Main.Q1_1.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{String}
+      const: Tuple{typeof(getproperty), Main.Q1_1.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{Int64}
+P2 the control: two fields of one type  =>  pass
+P3 nlstage! reduced: 1:c.maxiters  =>  pass
+      const: Tuple{typeof(getproperty), Main.Q1_3.C, Symbol}: at the types Union{Int64, String, Vector{Float64}}, at the constants Int64
+P4 a tuple's index  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+P5 a destructuring  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+P6 a named tuple's field  =>  pass
+      const: Tuple{typeof(getproperty), @NamedTuple{a::Int64, b::String}, Symbol}: at the types Union{Int64, String}, at the constants Int64
+P7 a named tuple's index by name  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+P8 a type's own getproperty (Base.Complex's fields read by a foreign one)  =>  pass
+P9 a destructured pair  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+R1 the wrong field  =>  refused
+      nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String}
+      const: Tuple{typeof(getproperty), Main.Q1_10.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{Int64}
+R2 the wrong index  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+R3 a union field  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(getproperty), Main.Q1_12.Tab, Symbol}: at the types Union{Float64, Int64, String}, at the constants Union{Int64, String}
+R4 a wrong field at an own function  =>  refused
+      nomethod: no method takes the call: Tuple{typeof(Main.Q1_13.g), String}
+      const: Tuple{typeof(getproperty), Main.Q1_13.Tab, Symbol}: at the types Union{Int64, String}, at the constants String
+X1 a field that is not there  =>  notyet
+      notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(getproperty), Main.Q1_14.Tab, Symbol}
+      const: Tuple{typeof(getproperty), Main.Q1_14.Tab, Symbol}: at the types Union{Int64, String}, at the constants Union{}
+X2 an index past the end  =>  pass
+tripwire (15, 0, 0)
+exit 0
