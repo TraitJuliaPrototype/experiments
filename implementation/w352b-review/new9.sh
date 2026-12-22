@@ -1,0 +1,5 @@
+P=wt/w352r-exp/implementation/w352b-review/probe.sh; BUILDS=cand bash $P warm stay nouse >/dev/null; export NOPRE=1
+( EXTRA=W352R_ASK=1 bash wt/w352r-exp/implementation/w352b-review/gates.sh rnew wt/w352r-julia n144 n178; bash wt/w352r-exp/implementation/w352b-review/gates.sh fix144 wt/w352b-julia n144; bash wt/w352r-exp/implementation/w352b-review/gates.sh cand wt/w352c-julia n178 n179 n145 n146 n155 n156 n142 n143 n144 ) & 
+BUILDS=cand TH=7 K=8 PAR=4 LINES=3 bash $P cand-shared threads shared 6 25 & BUILDS=cand TH=3 K=4 LINES=3 bash $P cand-first first fail 30 2 0 & BUILDS=cand TH=3 K=4 LINES=3 bash $P cand-first first fail 30 2 3000 & wait
+BUILDS=cand TH=2 K=6 bash $P cand-known known fold 30 5 & BUILDS=cand TH=2 K=4 bash $P cand-known known func 30 50 & BUILDS=cand TH=3 K=2 bash $P asked asked again 30 20 & BUILDS=cand bash $P left left3 call & BUILDS=cand bash $P stay stay branch & wait
+for e in X=1 W352R_DROP=1; do BUILDS=r EXTRA="W352R_ASK=1 $e" K=3 bash $P endcost endcost fail 400 40 & BUILDS=r EXTRA="W352R_ASK=1 $e" K=3 bash $P endcost endcost fail 400 0 & BUILDS=r EXTRA="W352R_ASK=1 $e" K=6 bash $P endcost-gc gcblocks fail 200 &  wait; done
