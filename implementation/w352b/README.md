@@ -1,10 +1,33 @@
-# w352b: what the review of stage w352 found, fixed (findings 364 to 367; E-740 to E-747)
+# w352b: what the reviews of stage w352 found, fixed (findings 364 to 367, 369, 392, 393, 435, 436, 438, 439; E-740 to E-749)
 
-The review ([`../w352-review/`](../w352-review/README.md); `writeup/reviews/2026-12-22-w352.md`) held `w352` back: the way a top-level block is inferred again corrupted memory (364), the narrowed cache entry marked its instance wrongly (365), a block still returned a failed member's value beside another task (366), and blocks stalled or hung beside tasks that call a failed member (367). This stage fixes the four, so that `w352` and `w352b` merge together. Written while the design documents are paused (`CLAUDE.md`): the findings and rule choices are in §8 and §9.
+The review of `w352` ([`../w352-review/`](../w352-review/README.md); `writeup/reviews/2026-12-22-w352.md`) held it back for four findings, 364 to 367. The recheck of this stage's first head ([`../w352b-review/`](../w352b-review/README.md); `writeup/reviews/2026-12-22-w352b.md`) found two wrong values more. This stage fixes them all, so that `w352` and `w352b` merge together. Written while the design documents are paused (`CLAUDE.md`): the findings and rule choices are in §8 and §9.
 
-- **The fix:** julia `w352b` a842dc7181 off `w352` 21ea90d40f; `src/gf.c`, `src/toplevel.c`. TraitWorld unchanged (fcf25c3, read from `wt/w352b-tw`).
-- **Status:** built and checked; stopped before the merge, for the review.
-- **Not here:** 368 (its gate n147 stays with the review) and 369, whose rate this stage raises and whose fix is tested but not applied (§5).
+- **The final head:** julia `w352b` 89d9f2c4a3, on `next` 91711cfeda, which can fast-forward to it. `src/gf.c`, `src/toplevel.c`, `src/datatype.c`, `src/staticdata.c`, `Compiler/src/`. TraitWorld unchanged (fcf25c3, read from `wt/w352b-tw`).
+- **Status:** built and checked; stopped before the merge.
+- **Two heads in this file.** §1 to §5 give the reasons and the comparison with `next` and `w352`, measured on the first head, a842dc7181 ("the first head"). §7 gives the final head's results.
+- **Not here:** 368 (its gate n147), 391 and 437 (interrupts; a stage of their own).
+
+## The invariant
+
+**No code that rests on an unanswered or a failed member runs outside a check.** It holds by one list and one count.
+
+- **The list, `jl_member_pending`: the notes.** A note is one use of a member with no answer: the member, the set, the code that rests on it. Inference makes it, under the queue's lock, before anyone can call that code. Who made it does not matter: a compile, an ask of the hook, reflection.
+- **The count, `member_checks_running`: the answers under way.** Two raise it.
+  - A drain, before it takes notes from the list. It lowers the count once each is answered: the member passed, or the code is ended in every world.
+  - A check at a member's first use, before its state says "in progress". It lowers the count once it has drained the notes that waited for it. Notes at a member under check stay in the list meanwhile.
+- **So a note is at every moment in the list or behind the count, until it is answered.** Reading the list empty, and then the count at zero, says that every note made before is answered.
+- **A task about to run code waits for exactly that** (`member_wait_queue`): after its outermost inference, at a constant's code, at the first run of code compiled lazily. Where the count is zero and the list is not empty, nobody need come, so it drains the list itself.
+- **Failed:** answering a note with a failure ends its code and that code's callers. Code found before the ending is tested again before it runs, and a compile hands out no code whose edges name ended code. A top-level block keeps no edges. It is ended where `member_failed_notes` moved since its inference began: each failed note adds to it, and so does an inference that takes ended code.
+- **`member_asks` keeps nobody waiting.** It is the number of calls of the hook under way, and says only whether a task may be inside a check.
+
+*Where it does not hold:*
+
+- *Inside a check:* its own code uses members under check. That is the rule.
+- *An interrupt* can leave the count raised (437), after which other tasks wait for ever, or the inference depth raised (391), after which that task drains nothing. An earlier text here said that the count is left right on every way out. That is false.
+- *A task that holds a runtime lock, or runs a finalizer,* does not wait.
+- *Compiled code entered before the failure* runs on.
+
+*Checked, and only read:* the probes of §7 check the invariant from outside, by wrong values. Its argument, the memory order among it, is read against the code and was not run on ARM. One order of events is known to pass it: a drain puts back a note whose check began at dispatch in between, and that check ends in a finalizer, where it may not drain. The note is then back in the list, but a task between its two reads can miss it.
 
 ## How to run
 
@@ -12,9 +35,9 @@ From the workspace root, `source env.sh`, on a compute node:
 
     tools-local/onnode.sh -c 16 -m 90G -t 3:00:00 -- bash <this>/all.sh p364 p365 p366 p367 first recheck intr c201 cost sticky paths
 
-- `all.sh <part> …` runs the tables below through `probes.sh` (one program over builds, K processes each; its header says how). `BUILDS` names the builds: `next` 4d0484c6b0 (`julia-next`), `w352` 21ea90d40f (`wt/w352-julia`), `fix` (`wt/w352b-julia`). The logs' headers print the commit stamped in each build. For `w352` they say 4d0484c6b0: it was built from the edited tree before its commit. Its sources are older than its library and the tree is clean at 21ea90d40f, so the code is the commit's. A `*` is an untracked build log in the tree.
-- The programs: the review's (`../w352-review/prog/`), and here `prog/`: `endcost`, `c201`, `ocblocks` (E-740), `first` (E-741), `recheck` (E-742), `intr` (E-743).
-- `gates.sh`: the four gates on three builds, then n155 and n156 ten times (E-746).
+- `all.sh <part> …` runs the tables below through `probes.sh` (one program over builds, K processes each; its header says how). `BUILDS` names the builds: `next` 4d0484c6b0 (`julia-next`), `w352` 21ea90d40f (`wt/w352-julia`), `fix` (`wt/w352b-julia`, the first head); a suffix `-c436` names the working build of the final code, `-f` the final head (`wt/w352c-julia`). The logs' headers print the commit stamped in each build. For `w352` they say 4d0484c6b0: it was built from the edited tree before its commit. Its sources are older than its library and the tree is clean at 21ea90d40f, so the code is the commit's. A `*` is an untracked build log in the tree.
+- The programs: the review's (`../w352-review/prog/`), and here `prog/`: `endcost`, `c201`, `ocblocks` (E-740), `first` (E-741), `recheck` (E-742), `intr` (E-743), `constcall`, `endedge` (E-748), `late`, `refl` (E-749). The recheck's (`../w352b-review/prog/`): `left3`, `asked`, `intr3`.
+- `gates.sh`: this stage's gates over builds, then some of them ten times (E-746).
 - `where.sh`: gdb samples of the main thread beside tasks that call a failed member.
 - `logs/dev/`: logs of earlier builds of this branch, named where they are used.
 
@@ -33,12 +56,12 @@ From the workspace root, `source env.sh`, on a compute node:
   2. The count is raised before a check's state says "in progress", and before a drain takes notes; it is lowered once the notes that waited for the check are drained, and once a drain has ended the code of every note it took. A failure is added to `member_failed_notes` after its code is ended and before the count is lowered.
   3. A block's compile, after its inference, drains the queue. The drain takes the queue's lock, so for each note the block rests on: it finds the note and answers it, or another drain took it earlier, whose raise of the count this lock orders before what follows. A note it puts back (a check in progress) belongs to a check that has raised the count and drains it before lowering.
   4. Then it waits until it reads the count at zero (acquire). All of the above have then lowered it, so their failures are in `member_failed_notes`, read next.
-  - *Exceptions:* the hook's own throw is caught as before. A throw elsewhere (an interrupt at a lock's release) keeps the check it cut short as failed, which dispatch asks again, puts back the notes not answered, and lowers the count.
-  - *The queue's test without a lock* (`member_queue_active`) reads the list, then the count, against a writer that raises the count and then empties the list. The order holds by acquire and release on the list's pointer; its length is a plain read, exact on x86, argued no further for ARM.
+  - *Exceptions:* the hook's own throw is caught as before. A throw elsewhere (an interrupt at a lock's release) keeps the check it cut short as failed, which dispatch asks again, puts back the notes not answered, and lowers the count, but for 437.
+  - *The queue's test without a lock* (`member_queue_active`) reads the list, then the count, against a writer that raises the count and then empties the list. The list's first publication is a release store. The order holds by acquire and release on the list's pointer; its length is a plain read, exact on x86, argued no further for ARM.
 - **367: a member with a kept answer that is asked again is no check in progress.** The answer stays "failed" meanwhile, and nobody waits.
   - *The task that asks* sees its own pair in progress (`member_state_get`): the library may really check the member again (a declaration made since), and that check's inference uses its member as a first check's does.
   - *It leaves the method cache alone:* a failed member has no entry there (the cache invariant), so the walk and the drop of the leaf cache at each failed call are gone.
-  - *It drains only the notes at its own pair.* Before, it took every task's notes in the middle of their inference.
+  - *On the first head it drained only the notes at its own pair.* That is the cause of 436; the final head drains them all (§5).
   - *Is it enough without 366's part?* No: the first use has no kept answer, and there `w352` returns `1.5` in 1,605 to 2,750 of 4,349 to 5,851 blocks (§3, `first`).
 
 ## 2. 364 and 365: the tables (E-740, E-744)
@@ -94,21 +117,27 @@ All with one thread. "Holds" is the rule: a failed member's use raises, everythi
   - Most of it is there on `w352` too: the module the JIT keeps for an instance it never compiles. The root adds about 25 to 65 kB.
   - It is paid once per ended block, that is per block with a failed use. A session that retries a failing block a thousand times keeps 0.2 to 0.3 GB. Taking the block out of the JIT's tables would free all of it: recorded as **C-208**, not built.
 
-## 5. Finding 369: this stage raises its rate
+## 5. What the final head adds to the first
 
-- **What happens:** a task's inference looks up code that another task's drain then ends; its range becomes empty and inference asserts (`update_valid_age!`). Inference stops with an internal error, the block runs from its consumed source, and raises `TypeError: non-boolean (Bool) used in boolean context`. It is a wrong error, no wrong value, in every run seen.
-- **The rate:** `threads shared` with 3 tasks: `next` stops in 3 of 8 processes, `w352` with the root in 2 of 8, this branch in 6 of 6 (`logs/dev/shared-old.log`, build 01b1c7ffc1) and 8 of 8 (`logs/threads.log`, `logs/m384.log`). In `first` it is 4 blocks of about 58,000 (`logs/first.log`).
-- **Why more often** (a reading): the tasks no longer stall each other, so more inference overlaps.
-- **The fix, tested and not applied,** since 369 was set outside this stage: `prog/ended-edge-369.patch` (one line in `Compiler/src/inferencestate.jl`; needs a full build). An edge that was ended leaves the frame's range alone; the frame's code is ended with it by its edges. On a842dc7181 with the patch (`logs/dev/p369.log`, whose header names the commit without the patch): `shared` 16 of 16 processes run to the end, 0 wrong of about 24,500 blocks, at 3 and 6 tasks; `first fail` 0 wrong of 18,385, no error.
-- **Recommendation:** merge the patch with this stage, or as the next one, with its own review.
+- **436, 435, 393: the task about to run code answers the notes.**
+  - *The cause:* on the first head a note counted only while its maker was between inference and drain, and a check at dispatch drained its own pair alone. A note left by a check's inference, or by reflection, made no one wait. Code inferred to a constant runs with no compile, so no drain came before it.
+  - *The fix:* the invariant above. It removes a count (`member_inferring`) and the drain of one pair, and adds none.
+  - *Against the recheck's rule* (an ask that has noted a member is a check in progress until a full drain): that rule needs a mark per task, and it covers asks only. `refl.jl` makes the same wrong value with no ask at all, by `Base.return_types`, on `next`, `w352` and the first head (`logs/refl.log`; gate n158).
+  - *Against the smaller proposal* (a full drain after a first check): it leaves both a failed member really checked again (435) and reflection.
+  - Neither of the two was built here. The recheck measured the first.
+  - *367's speed stays:* a kept answer asked again makes no note and raises no count (§7, `pass`).
+- **369: two causes, both in Julia's reading of worlds.** An inference's worlds became empty, and it stopped with an internal error.
+  - *Code:* a failed check on another task ends code that an inference has found (`update_valid_age!`). The frame keeps its worlds, and its code is ended by that edge, since ended code ends what names it (`codeinst_as_edge`, `jl_promote_cis_to_current`).
+  - *A method lookup:* it found a method-cache entry that the failed check then ended, and took the entry's empty bounds (`ml_matches`). It reads the bounds once and falls through to the full lookup where they do not hold the world.
+  - *The one-line patch this directory held was wrong:* it ignored every empty range, so it hid the second cause, and the match's first world was lost. The patch is removed. With the first cause alone fixed, `threads shared` still stopped in 6 of 6 processes, and n157 failed in 9 of 10 runs (`logs/dev/c369.log`, `logs/gates-c369.log`).
+- **392, 390: a membership that comes into force takes the kept failures back** (`jl_member_states_reopen`), and ends the code compiled around them. It is no matter of threads: `late.jl` shows 392 with one task on `next`, `w352` and the first head (`logs/dev/c392.log`; gate n179).
+- **438: and once more right after the world counter's store,** under the same lock, at a declaration and at a load. By reading; not reproduced.
+- **439: inference that takes ended code adds to `member_failed_notes`,** so a block that folds it is ended. One line in `update_valid_age!`. By reading; not reproduced. A window of a few instructions stays: a block takes the code after its worlds are stored and before its fill ends them.
+- **Ended code is tested before it runs, waited or not** (`member_code_dropped`). Before, code failed between a call's lookup and its first run was returned. By reading; not seen.
 
-## 6. With stage m384 in the build
+## 6. The first head's gates and oracles (E-746, E-747)
 
-`next` has moved to 91711cfeda (m384, `src/staticdata.c` alone), which this branch does not hold. A scratch build of a842dc7181 with that one file changed, not committed, ran beside the fix (`logs/m384.log`; both headers print a842dc7181): `recheck`, `bits warm`, `intr`, `natural`, `first fail` and `threads shared` give the same kinds of answer on both. No probe here is found to depend on m384. 392 shows with m384 too, so it is not finding 384. The gates and the oracles were not run on that build; they are due on the merge.
-
-## 7. Gates and oracles (E-746, E-747)
-
-| Gate | `next` | `w352` | the fix |
+| Gate | `next` | `w352` | the first head |
 |---|---|---|---|
 | n145, the ended block is kept (364) | FAIL | FAIL | PASS |
 | n146, the instance's bit (365) | PASS | FAIL | PASS |
@@ -121,25 +150,34 @@ All with one thread. "Holds" is the rule: a failed member's use raises, everythi
   - KNOWN rows only: corpus (180 of 190), gates (289; 186 passed, 1 failed), lib (309; 25 of 26 files), suites (E-373), base (304), scan (301, E-615), record (299, 308, T-207).
   - `--quick` before it: the same verdicts for its four parts (`oracles-quick/`).
 
+## 7. The final head
+
+(Running.)
+
 ## 8. Findings
 
-- **390** (cost, no wrong value; seen, its cause a reading). Code inferred while a failed member is asked again, whose use was left to dispatch, can miss the invalidation when the member passes at that moment on another task. It stays dynamic (`return_types` says `Any`), its values are right. Seen in `recheck par`, in one round of 40 in 2 of 11 processes (`logs/recheck.log`, `logs/m384.log`).
-- **391** (wrong value, on every build, `next` too; the cause is a reading). After an interrupt inside inference, later blocks of the same task return a failed member's value: 9 to 179 of about 2,500 uses on the fix, 24 to 328 on `next`, 41 to 67 on `w352` (`logs/intr.log`, `logs/intr-exit.log`, `logs/m384.log`). Reading: the throw leaves `reentrant_timing` raised, so the task's later inferences are not outermost and no drain follows. It ends by itself: after the interrupts 0 wrong. Proposal: restore the counter on the exception's way out.
-- **392** (a wrong error; not located). A member used by several tasks before its `@implement` can stay failed after the declaration (`ImplementError`), in `recheck par`: on `w352` and on `w352` with the root in 2 of 6 processes each (`logs/dev/recheck-old.log`), on the fix with 369's patch in 1 of 8 (`logs/dev/p369.log`), on the fix with m384 in 1 of 8 (`logs/m384.log`). The fix as committed did not show it in 11 processes (`logs/recheck.log`, `logs/m384.log`), 4 of which stopped earlier by 369; nothing here fixes it. On `next` the program stops by 369 first. Reading: the library's check reads code that another task inferred while the member was failed.
+- **390** (cost, no wrong value). Code whose use was left to dispatch while a member had failed could stay dynamic after the member passed. **Fixed** with 392: the code's own instance is kept with the failed use, and ended.
+- **391** (wrong value, every build, `next` too): after an interrupt inside inference, later blocks of the same task return a failed member's value. **Open, not touched here.** The cause is confirmed by the recheck: `reentrant_timing` stays raised. A trial patch is kept for its stage, `prog/interrupt-391.patch`: it restores the depth before the inference lock's release. On 4548bc5390 with it, 1 to 3 wrong uses of about 1,750 stay in 5 processes, and the sixth ends early (`logs/dev/p391.log`), so it is not the whole answer.
+- **392** (a correct member refused for good; one task is enough). **Fixed** (§5).
+- **393** (wrong value for good, one task; every build, `next` too): `Base.return_types(g, …)` infers `g` to a constant that rests on a failing member; `g` is then called with no compile between and returns the value. **Fixed** (§5); gate n158.
+- **435, 436, 438, 439** (the recheck's): **fixed** (§5); 438 and 439 by reading only.
+- **437** (a hang after an interrupt, the recheck's): **open, not touched here.** Single interrupts, then another task: it does not end in 3 of 8 processes on the working build of the final code, 5 of 8 on the first head, 7 of 8 on `w352`, 1 of 8 on `next`, whose other 7 return wrong values. After 300 interrupts: 8 of 8 on each (`logs/intr3.log`).
 - **C-208** (deviation, memory): an ended block stays in memory for the session (§4). Proposal: take it out of the JIT's tables.
-- **369**: its rate is raised here; a tested fix (§5).
+- **369**: **fixed** (§5); gate n157.
 
 ### Corrections to the README of w352
 
 - *C-201, "its first module stays emitted in the JIT, unreached":* false. The JIT reaches it by the address of the freed CodeInstance (364). With the root it is unreached.
 - *C-201, "failed any use, or waited for another task's":* now: a block is ended where any noted use failed since its inference began, by any task. Waiting alone no longer ends it. It is still over-eager: the failed use may be another block's.
 - *"whichever drain failed it":* true of functions, whose edges tell; false of blocks beside another task (366), until this stage.
-- *361, "no path reaches such code":* a narrow window stays (reasoned, not seen). `jl_fptr_wait_for_compiled` and `jl_fptr_const_return` test for ended code only after a wait, so code failed between the lookup and its first run would run. `threads func`: 0 wrong of 5,234.
+- *361, "no path reaches such code":* it was false. Code failed between a call's lookup and its first run was tested only after a wait. The final head tests it always (§5).
 
 ## 9. Rule choices (mine)
 
 - **A member with a kept answer that is asked again is no check in progress:** its answer stands for every task but the one that asks. Finding 338 is unchanged.
 - **A block is ended where any noted use failed since its inference began,** whichever task failed it.
-- **A check at dispatch answers only the notes at its own pair;** other notes wait for the drain of the inference that made them.
+- **The task about to run code answers what is unanswered,** whoever noted it. So a member's check can run on a task that does not use the member, as a compile's drain already did.
+- **A use noted by reflection counts as any other:** `Base.return_types` can bring a check forward to the next call of a constant's code.
+- **A membership that comes into force makes each failed member it declares unanswered again.**
 - **An ended block's instance is kept for the session.**
 - **An interrupt that cuts a check short leaves the member failed,** and its next use asks again.
