@@ -1,8 +1,8 @@
 # Gate (compiler §10.4; finding 366): no top-level block returns a failed member's value, whichever task's drain or check
 # failed the use. Two tasks make the FIRST use of a member at the moment the main task evaluates a block that folds a use of
 # it through a function with no `try`: the block keeps no edge to the use, so only the count of failed notes tells. In a child
-# process with three threads, for 10 s (about 1,000 blocks): none returns a value. On `next` nine blocks in ten return `1.5`,
-# on julia w352 one in five. A block that ends by finding 369 (an internal error in inference, on every build) raises a
+# process with three threads, for 10 s (about 1,500 blocks): none returns a value. On `next` three blocks in four return `1.5`
+# on julia w352 one in two (E-746). A block that ends by finding 369 (an internal error in inference, on every build) raises a
 # `TypeError`: printed, not counted.
 #     julia --project=<TraitWorld> n156_failed_note_ends_block.jl
 # project: TraitWorld
