@@ -8,7 +8,7 @@
 source "$(dirname "$0")/common.sh"
 label=$1; shift; out=$H/logs/table-$label.log
 T=$DB/tmp-$label; mkdir -p $T; JX="$J"; PK=$DB/pkgs; E=$DB/env-$ARM; rm -rf $E; mkdir -p $E
-python3 $H/mkpkgs.py $PK > /dev/null; cp -r $H/../ne8/pkgs/* $PK/
+python3 $H/mkpkgs.py $PK > /dev/null; python3 $H/mkpkgs-review.py $PK > /dev/null; cp -r $H/../ne8/pkgs/* $PK/
 $J --project=$E -e "using Pkg; Pkg.develop([PackageSpec(path=\"$LIB\"); [PackageSpec(path=joinpath(\"$PK\", p)) for p in readdir(\"$PK\")]])" > $T/pkg.log 2>&1 || tail -5 $T/pkg.log
 header > $out; $J --project=$E -e 'using TraitWorld' >> $out 2>&1
 if [ "${FROM:-image}" = source ]; then echo "packages from source" >> $out; JX="$J --compiled-modules=existing"; else
@@ -19,5 +19,5 @@ for c in $cases; do
   grep -q '^case' $T/$c.out 2>/dev/null || { timeout 900 nice -n 10 $JX --project=$E $H/probe.jl $c > $T/$c.out 2>&1 & }
   while [ $(jobs -r | wc -l) -ge ${JOBS:-14} ]; do sleep 0.2; done; done; wait
 { grep "ERROR: LoadError: B" $T/pre.log 2>/dev/null | sort -u
-  for c in $cases; do grep '^case\|^    \(image\|fresh\)\|^  (the\|^ERROR\|signal' $T/$c.out | cut -c1-600; grep -q '^case' $T/$c.out || echo "case $c | no answer"; done; } >> $out
+  for c in $cases; do grep '^case\|^    \(image\|fresh\)\|^  (the\|^ERROR\|signal' $T/$c.out | cut -c1-600; grep -q '^case' $T/$c.out || { echo "case $c | no answer"; grep 'BoundsCheckError: the\|^  [A-Za-z0-9_!#]*: [a-z]*: ' $T/$c.out | sort -u | cut -c1-600 | sed 's/^ */    refusal: /'; }; done; } >> $out
 python3 $H/verdict.py $out $H/expect.txt | tee -a $out; exit ${PIPESTATUS[0]}

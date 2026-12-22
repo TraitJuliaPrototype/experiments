@@ -7,3 +7,5 @@ source "$(dirname "$0")/common.sh"
 label=$1; shift
 cd $H
 { header; timeout 3000 nice -n 10 $J --project=$H/env ${RUNNER:-$H/cores.jl} $R/TraitTables/src/TableCore.jl ${@:-tablecore odecore}; echo "exit $?"; } 2>&1 | filt | tee "$H/logs/cores-$label.log"
+# (an error of the engine's own hides behind "not yet")
+n=$(grep -cE "$OWN_ERRORS" "$H/logs/cores-$label.log"); echo "the engine's own errors: $n" | tee -a "$H/logs/cores-$label.log"; [ "$n" = 0 ]

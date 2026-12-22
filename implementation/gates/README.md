@@ -297,3 +297,7 @@ gates in its header comment.
   packages, each in a process of its own (the shapes of a list, the index's growth, a callee defined again, a list with no
   hashed instance, a second image, two fully typed packages), and the walk over every method. Fails on `next` 4d0484c6b0 in
   all seven (`../m384/logs/n160-next.log`): segmentation faults, wrong values, writing processes that hang (about 6 minutes)
+- `n170_bounds_asks_noted.jl` — findings 410 to 414 and 423 (stage ne8b; TraitWorld): what a kept verdict rests on is noted
+  where the bounds engine asks it. Reads `src/bounds.jl`: every place that asks the world outside the noting functions is
+  named in `../ne8b/asks-allowed.txt`, with its count and its reason. It knows a question by its name. Three controls, each a
+  question added to the source, are found in every run. (Seconds)
