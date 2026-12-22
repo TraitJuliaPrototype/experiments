@@ -4,7 +4,7 @@
 #     so that its caller is; and an instance not filled yet, whose worlds are empty too, still stops inference.
 #  2. Three tasks compile functions at the member a block uses for the first time at the same moment, for 15 s in a child
 #     process with four threads: every use raises the member's `ImplementError`, no block raises another error.
-# On julia a842dc7181 1 fails at three of the four and 2 stops with a `TypeError` (E-748).
+# On julia a842dc7181 1 fails at three of the four, and in 2 some blocks raise a `TypeError` (E-748).
 #     julia --project=<TraitWorld> n157_ended_edge.jl
 # project: TraitWorld
 const CC = Core.Compiler
