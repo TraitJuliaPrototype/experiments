@@ -1,0 +1,23 @@
+node csp14c01, load 47.90 46.32 40.89, 2026-12-22T21:21:00+01:00, julia w352-julia 21ea90d40f, TraitWorld ne8-tw 13ec341, setting off
+-- RNet's precompile, setting off
+RNet: precompiled
+-- RNetB's precompile, setting off
+ERROR: LoadError: AddedBehaviourError: the second net (rule 19): RNetB changes what a checked package's code runs at its types, and that code is then not fully typed:
+  the method objectid(::HB) (RNetB.jl:6)
+    reaches RNet's ident(::HB) (ident at RNet.jl:5)
+    which rests on Base's `objectid` at objectid(::…) in ident (RNet.jl:6): a call of Julia's undeclared `objectid` at a variable of its own (rule 14's residual), here at your type, where your method answers it
+    - +(::String, ::UInt64) has no method (RNet.jl:6)
+  The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ne8r-depot/net2-r1-off/p/RNetB/src/RNetB.jl:1
+in expression starting at stdin:5
+ERROR: Failed to precompile RNetB [11111111-9b4d-4f6e-8a21-5d0c3b9e7f02] to "/p/projects/coen/julia-trait-bound/wt/ne8r-depot/net2-r1-off/depot/compiled/v1.13/RNetB/jl_Bh9xXy" (ProcessExited(1)).
+-- a checked call at HB, setting off
+ERROR: LoadError: AddedBehaviourError: the second net (rule 19): RNetB changes what a checked package's code runs at its types, and that code is then not fully typed:
+ERROR: The following 1 package failed to precompile:
+node csp14c01, load 46.89 46.20 40.96, 2026-12-22T21:21:16+01:00, julia w352-julia 21ea90d40f, TraitWorld ne8-tw 13ec341, setting on
+-- RNet's precompile, setting on
+RNet: precompiled
+-- RNetB's precompile, setting on
+RNetB: precompiled
+-- a checked call at HB, setting on
+REFUSED: LoadError: BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(ident), HB} (its image's pass does not hold with the methods loaded since, and checked again it is refused: notyet: not yet: Julia's undeclared typeof(objectid) at an open value, its result at the bound Union{UInt64, String} (no 
