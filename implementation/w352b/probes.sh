@@ -1,11 +1,11 @@
 #!/bin/bash
 # w352b: one program over builds, K processes each, PAR at a time; one line per process, sorted, appended to logs/<log>.log
 #     [K=1 PAR=8 LIMIT=150 TH=1 GREP=<pattern> LINES=2] bash probes.sh <log> "<label>:<julia tree>[:VAR=x] ..." <program> [args ...]
-# Programs: prog/ here, or ../w352-review/prog/. Library: wt/w352b-tw (fcf25c3). Depot: wt/w352b-depot/<label>.
+# Programs: prog/ here, or ../w352-review/prog/, ../w352b-review/prog/. Library: wt/w352b-tw (fcf25c3). Depot: wt/w352b-depot/<label>.
 H=$(cd "$(dirname "$0")" && pwd); R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 log=$1; builds=$2; P=$3; shift 3
-F=$H/prog/$P.jl; [ -f $F ] || F=$H/../w352-review/prog/$P.jl
+F=$H/prog/$P.jl; for d in ../w352-review ../w352b-review; do [ -f $F ] || F=$H/$d/prog/$P.jl; done
 L=$H/logs/$log.log; mkdir -p $H/logs; T=$(mktemp -p $H/logs)
 echo "# $P $* | $(date -Is) $(hostname) load $(cut -d' ' -f1-3 /proc/loadavg) | K=${K:-1} PAR=${PAR:-8} -t ${TH:-1} limit ${LIMIT:-150} s" >> $L
 for b in $builds; do IFS=: read l t e <<< $b

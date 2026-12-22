@@ -17,6 +17,7 @@ for part in "$@"; do case $part in
   first) for w in fail pass; do for d in 0 3000 20000; do K=4 PAR=4 TH=3 LIMIT=100 LINES=3 p first$S "$B" first $w 40 2 $d; done; done
         for w in shared func; do K=4 PAR=4 TH=4 LIMIT=60 LINES=3 p threads$S "$B" threads $w 3 25; done ;;
   recheck) K=2 PAR=6 LINES=9 p recheck$S "$B" recheck seq; K=3 PAR=3 TH=4 LINES=9 LIMIT=120 p recheck$S "$B" recheck par ;;
+  const) for w in func block; do for d in 0 3000; do K=${KN:-6} PAR=6 TH=3 LIMIT=100 LINES=3 p constcall$S "$B" constcall $w 40 $d; done; done ;;
   c201) K=3 PAR=1 p c201$S "$B" c201 ;;
   intr) K=4 PAR=4 TH=2 LIMIT=120 LINES=6 GREP="^intr|signal|rror:" p intr$S "$B" intr 20 150 ;;
   paths) # the review's ways (E-711, E-712), on the fix alone; compared line by line with the review's logs of w352
