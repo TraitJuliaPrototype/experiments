@@ -1,0 +1,51 @@
+node csp14c01, load 31.27 30.70 30.26, 2026-12-22T18:59:26+01:00, julia d6bdd51ceb, TraitWorld fcf25c3+dirty, setting on
+FTA2_TRIAL=count
+P1 addcolumn! reduced: two fields of two types  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Union{Vector{Int64}, Vector{String}}, String}
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{String}, Int64}: Tuple{typeof(push!), Union{Vector{Int64}, Vector{String}}, Int64}
+      const: Tuple{typeof(getproperty), Main.Q1_1.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{String}
+      const: Tuple{typeof(getproperty), Main.Q1_1.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{Int64}
+      const: Tuple{typeof(push!), Union{Vector{Int64}, Vector{String}}, Int64}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Union{Vector{Int64}, Vector{String}}
+P2 the control: two fields of one type  =>  pass
+P3 nlstage! reduced: 1:c.maxiters  =>  refused
+      dispatch: left to dispatch: Tuple{Colon, Int64, Union{Int64, String, Vector{Float64}}}
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Colon, Int64, Vector{Float64}}: Tuple{Colon, Int64, Union{Int64, String, Vector{Float64}}}
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Colon, Int64, String}: Tuple{Colon, Int64, Union{Int64, String, Vector{Float64}}}
+      const: Tuple{typeof(getproperty), Main.Q1_3.C, Symbol}: at the types Union{Int64, String, Vector{Float64}}, at the constants Int64
+P4 a tuple's index  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(getindex), Tuple{Int64, String}, Int64}: at the types Union{Int64, String}, at the constants Int64
+P5 a destructuring  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(Base.indexed_iterate), Tuple{Int64, String}, Int64}: at the types Tuple{Union{Int64, String}, Int64}, at the constants Tuple{Int64, Int64}
+      const: Tuple{typeof(Base.indexed_iterate), Tuple{Int64, String}, Int64, Int64}: at the types Tuple{Union{Int64, String}, Int64}, at the constants Tuple{String, Int64}
+P6 a named tuple's field  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(getproperty), @NamedTuple{a::Int64, b::String}, Symbol}: at the types Union{Int64, String}, at the constants Int64
+P7 a named tuple's index by name  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(getindex), @NamedTuple{a::Int64, b::String}, Symbol}: at the types Union{Int64, String}, at the constants Int64
+P8 a type's own getproperty (Base.Complex's fields read by a foreign one)  =>  pass
+P9 a destructured pair  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(Base.indexed_iterate), Pair{Int64, String}, Int64}: at the types Tuple{Union{Int64, String}, Int64}, at the constants Tuple{Int64, Int64}
+      const: Tuple{typeof(Base.indexed_iterate), Pair{Int64, String}, Int64, Int64}: at the types Tuple{Union{Int64, String}, Int64}, at the constants Tuple{String, Int64}
+R1 the wrong field  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Union{Vector{Int64}, Vector{String}}, String}
+      const: Tuple{typeof(getproperty), Main.Q1_10.Tab, Symbol}: at the types Union{Vector{Int64}, Vector{String}}, at the constants Vector{Int64}
+R2 the wrong index  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}}
+      const: Tuple{typeof(getindex), Tuple{Int64, String}, Int64}: at the types Union{Int64, String}, at the constants String
+R3 a union field  =>  refused
+      nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Float64, Int64, String}}
+      const: Tuple{typeof(getproperty), Main.Q1_12.Tab, Symbol}: at the types Union{Float64, Int64, String}, at the constants Union{Int64, String}
+R4 a wrong field at an own function  =>  refused
+      dispatch: left to dispatch at the module's own function: Tuple{typeof(Main.Q1_13.g), Union{Int64, String}} (one method that covers each split of its unions settles it)
+      nomethod: no method takes the call: Tuple{typeof(Main.Q1_13.g), String}
+      const: Tuple{typeof(getproperty), Main.Q1_13.Tab, Symbol}: at the types Union{Int64, String}, at the constants String
+X1 a field that is not there  =>  pass
+      const: Tuple{typeof(getproperty), Main.Q1_14.Tab, Symbol}: at the types Union{Int64, String}, at the constants Union{}
+X2 an index past the end  =>  pass
+      const: Tuple{typeof(getindex), Tuple{Int64, String}, Int64}: at the types Union{Int64, String}, at the constants Union{}
+tripwire (16, 0, 0)
+exit 0

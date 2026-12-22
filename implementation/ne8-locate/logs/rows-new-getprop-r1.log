@@ -1,0 +1,49 @@
+node csp14c01, load 34.36 32.22 30.92, 2026-12-22T19:02:31+01:00, julia d6bdd51ceb, TraitWorld cf8b32a, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne8l-exp/implementation/ne8-locate/rows, one process per row
+J1    two fields of two types, each read by its name and used at its type        must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J2    a destructured tuple of two types, each part used at its type              must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J3    a destructured result of the module's own function, its part given to an own function must pass   FAIL  [bounds, own reason; dispatch,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_J3 refused 1 of 1 methods j3: dispatch: left to dispatch at the module's own function: Tuple{Main.N8_J3.var"#own",
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        j3: dispatch: left to dispatch at the module's own function: Tuple{Main.N8_J3.var"#own", Union{Int64, String}} (one method that covers each split of its unions settles it) (string:9)
+        j3: nomethod: no method takes the call: Tuple{Main.N8_J3.var"#own", String} (string:9)
+        j3: dispatch: left to dispatch: Tuple{typeof(ncodeunits), Union{Int64, String}} (string:9)
+        j3: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(ncodeunits), Int64}: Tuple{typeof(ncodeunits), Union{Int64, String}} (string:9)
+J4    a tuple's index                                                            must pass   FAIL  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_J4 refused 1 of 1 methods j4: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        j4: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:8)
+J5    a field written at its declared type, fields of two types                  must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J6    a pair destructured in a loop over a Dict                                  must pass   FAIL  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_J6 refused 1 of 1 methods j6: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        j6: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:9)
+K1    a field written at a type its declared type cannot take, fields of two types: s.n = a String must refuse FAIL  [-]  defines; program: try N8_K1.k1(1) == 0 catch; false end is false
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+K2    K1 with fields of one type                                                 must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K2 refused 1 of 1 methods k2: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k2: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.N8_K2.Rec, Symbol, String} (string:8)
+K3    K1 with a union written: one split raises a MethodError                    must refuse FAIL  [-]  defines; program: try N8_K3.k3(1) == 0 catch; false end is false
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+K4    a call no method takes at a tuple's element: t[2] a String pushed to a Vector{Int} must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K4 refused 1 of 1 methods k4: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k4: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:8)
+K5    a field that is not there: every run raises a FieldError                   must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K5 refused 1 of 1 methods k5: notyet: not yet: every run raises, and neither Julia's exception type Any nor its in
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k5: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(getproperty), Main.N8_K5.Rec, Symbol} (string:8)
+rows: 6 of 11 pass; 0 expected failures; FAIL: J3 J4 J6 K1 K3 
+must refuse or report, refused by the bounds engine for its own reason: 2; by rule 10 at a not-yet result: 0; only as not yet: 1
+tripwire: 0 hits in 11 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+load after 34.81 32.35 30.97

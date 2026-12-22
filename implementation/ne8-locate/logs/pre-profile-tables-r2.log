@@ -1,0 +1,104 @@
+node csp14c01, load 34.27 33.58 32.62, 2026-12-22T19:15:43+01:00, julia d6bdd51ceb, TraitWorld ce88c8e+dirty, setting on
+[package check] (bounds) TraitTables.TableCore: 21 methods in 2.39 s, of which compiling 1.32 s (recompiling 0.0 s); the drop 0.69 s
+precompile TraitTables: 5.93 s, ended at 1.797963349692907e9
+pre-profile-tables-r2-TableCore.samples: 330 samples
+
+-- the parts
+    154  46.7 %  julia's inference asked for
+    150  45.5 %  compile
+     26   7.9 %  the engine's pass
+
+-- compiling, by phase
+     96  29.1 %  codegen
+     54  16.4 %  inference and optimization
+
+-- compiling, by the engine's function that met it
+     40  12.1 %  compile, met in bounds.abstract_call_known
+     16   4.8 %  compile, met in bounds.unknown_at
+     15   4.5 %  compile, met in bounds.check_bounds
+     12   3.6 %  compile, met in bounds.place_seeds
+     11   3.3 %  compile, met in bounds.dflt
+     11   3.3 %  compile, met in bounds.lookup
+     10   3.0 %  compile, met in bounds.abstract_call_gf_by_type
+      7   2.1 %  compile, met in bounds.abstract_call_unknown
+      6   1.8 %  compile, met in bounds.check_at_end
+      4   1.2 %  compile, met in bounds.abstract_eval_statement_expr
+      4   1.2 %  compile, met in bounds.julia_rtx
+      2   0.6 %  compile, met in bounds.other_owner_open_call
+      2   0.6 %  compile, met in bounds.raise_rule!
+      2   0.6 %  compile, met in bounds.builtin_table
+      2   0.6 %  compile, met in bounds.branch_needs_bool!
+      1   0.3 %  compile, met in bounds.control
+      1   0.3 %  compile, met in bounds.call_at_standin
+      1   0.3 %  compile, met in bounds.settled
+
+-- compiling, by the Julia frame that made the call
+     39  11.8 %  Compiler.abstract_call_known_impl@abstractinterpretation.jl
+     15   4.5 %  TraitWorld.Bounds.unknown_at@bounds.jl
+     11   3.3 %  Base._any@anyall.jl
+     10   3.0 %  TraitWorld.Bounds.#lookup#17@bounds.jl
+      7   2.1 %  TraitWorld.Bounds.abstract_call_unknown@bounds.jl
+      6   1.8 %  Base.any@anyall.jl
+      6   1.8 %  TraitWorld._family_member@standin.jl
+      5   1.5 %  TraitWorld.Bounds.#check_bounds#160@bounds.jl
+      5   1.5 %  TraitWorld.Bounds.dflt@bounds.jl
+      4   1.2 %  TraitWorld.Bounds.julia_rtx@bounds.jl
+      4   1.2 %  TraitWorld.Bounds.#abstract_call_gf_by_type#68@bounds.jl
+      4   1.2 %  Compiler.#abstract_call_gf_by_type#158@abstractinterpretation.jl
+      3   0.9 %  TraitWorld.#check_signature#312@standin.jl
+      2   0.6 %  TraitWorld.#_package_methods##0@surface.jl
+      2   0.6 %  TraitWorld.Bounds.abstract_eval_statement_expr@bounds.jl
+      2   0.6 %  TraitWorld._served_check_signature@package.jl
+      2   0.6 %  Base.fill@array.jl
+      2   0.6 %  TraitWorld._place_seeds@standin.jl
+      2   0.6 %  Base.#any#770@reducedim.jl
+      2   0.6 %  Base.invoke@Base_compiler.jl
+      2   0.6 %  Compiler.doworkloop@inferencestate.jl
+      2   0.6 %  Compiler.concrete_eval_call@abstractinterpretation.jl
+      2   0.6 %  TraitWorld.Bounds.branch_needs_bool!@bounds.jl
+      1   0.3 %  TraitWorld.Bounds.control@bounds.jl
+      1   0.3 %  Base.in@operators.jl
+
+-- Julia's inference asked for, by the asker
+    153  46.4 %  a declared function's or an obligation's result
+      1   0.3 %  the raise rule at each split
+
+-- the engine's pass
+     17   5.2 %  engine: inference's own steps and the call rules
+      3   0.9 %  engine: the entry's predicate (holds)
+      2   0.6 %  engine: lookups (lookup, validity)
+      2   0.6 %  engine: place_seeds
+      1   0.3 %  engine: check signatures
+      1   0.3 %  engine: the verdict's walks (reach_notes)
+
+-- the engine's pass, by the innermost C work
+     14   4.2 %  run-time dispatch
+     10   3.0 %  Julia code and the rest
+      2   0.6 %  subtyping, intersection, a type's construction
+
+-- inclusive, by the engine's function
+    330 100.0 %  check_at_end
+    321  97.3 %  check_bounds
+    321  97.3 %  #check_bounds#160
+    321  97.3 %  #check_at_end##2
+    287  87.0 %  abstract_eval_statement_expr
+    259  78.5 %  abstract_call_known
+    212  64.2 %  abstract_call_gf_by_type
+    212  64.2 %  #abstract_call_gf_by_type#68
+    160  48.5 %  julia_rtx
+    155  47.0 %  _julia_rt
+     23   7.0 %  abstract_call_unknown
+     18   5.5 %  dflt
+     16   4.8 %  unknown_at
+     15   4.5 %  call_at_standin
+     14   4.2 %  place_seeds
+     13   3.9 %  #lookup#17
+     13   3.9 %  lookup
+     10   3.0 %  other_owner_open_call
+      4   1.2 %  abstract_call_builtin
+      3   0.9 %  builtin_tfunction
+      3   0.9 %  split_raise_rule!
+      3   0.9 %  isstandin
+      3   0.9 %  _holds_type
+      2   0.6 %  raise_checked
+      2   0.6 %  #raise_rule!#43

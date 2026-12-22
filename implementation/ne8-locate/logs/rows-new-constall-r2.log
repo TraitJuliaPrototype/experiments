@@ -1,0 +1,60 @@
+node csp14c01, load 34.11 33.65 31.96, 2026-12-22T19:07:33+01:00, julia d6bdd51ceb, TraitWorld cf8b32a+dirty, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne8l-exp/implementation/ne8-locate/rows, one process per row
+J1    two fields of two types, each read by its name and used at its type        must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J2    a destructured tuple of two types, each part used at its type              must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J3    a destructured result of the module's own function, its part given to an own function must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J4    a tuple's index                                                            must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J5    a field written at its declared type, fields of two types                  must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J6    a pair destructured in a loop over a Dict                                  must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+J7    J5 at an open value: a field of a struct family written at its declared type must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 11 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+K1    a field written at a type its declared type cannot take, fields of two types: s.n = a String must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K1 refused 1 of 1 methods k1: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k1: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.N8_K1.Rec, Symbol, String} (string:8)
+K2    K1 with fields of one type                                                 must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K2 refused 1 of 1 methods k2: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k2: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.N8_K2.Rec, Symbol, String} (string:8)
+K3    K1 with a union written: one split raises a MethodError                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K3 refused 1 of 1 methods k3: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k3: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.N8_K3.Rec, Symbol, String}: Tuple{typeof(setproperty!), Main.N8_K3.Rec, Symbol, Union{Int64, 
+K4    a call no method takes at a tuple's element: t[2] a String pushed to a Vector{Int} must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K4 refused 1 of 1 methods k4: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k4: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+K5    a field that is not there: every run raises a FieldError                   must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K5 refused 1 of 1 methods k5: notyet: not yet: every run raises, and neither Julia's exception type Any nor its in
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k5: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(getproperty), Main.N8_K5.Rec, Symbol} (string:8)
+K6    K1 with the field not read after: the function returns 0                   must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K6 refused 1 of 1 methods k6: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k6: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.N8_K6.Rec, Symbol, String} (string:8)
+K7    K6 with a union written: one split raises                                  must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K7 refused 1 of 1 methods k7: nomethod: every run of a split raises a MethodError (no method takes a call inside i
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k7: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.N8_K7.Rec, Symbol, String}: Tuple{typeof(setproperty!), Main.N8_K7.Rec, Symbol, Union{Int64, 
+K8    K6 at an open value: a field of a struct family                            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K8 refused 1 of 1 methods k8: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{t
+  tripwire: 2 frames, 10 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        k8: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(setproperty!), Main.N8_K8.Gec{TraitWorld.Opaque{1}}, Symbol, String} (string:8)
+rows: 15 of 15 pass; 0 expected failures; FAIL: 
+must refuse or report, refused by the bounds engine for its own reason: 7; by rule 10 at a not-yet result: 0; only as not yet: 1
+tripwire: 0 hits in 15 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+load after 34.55 33.76 32.02

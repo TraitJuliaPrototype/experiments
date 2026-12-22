@@ -1,0 +1,127 @@
+node csp14c02, load 67.90 71.05 72.80, 2026-12-22T20:07:01+01:00, julia d6bdd51ceb, TraitWorld 9e60bab, setting on
+warm: the check unprofiled [1.147, 1.145, 1.171] s
+coldtables: the check unprofiled [2.18, 2.185, 2.206] s
+warm-ne8l-tw-none-r2-warm.samples: 7815 samples
+
+-- the parts
+   7766  99.4 %  the engine's pass
+     45   0.6 %  julia's inference asked for
+      4   0.1 %  compile
+
+-- compiling, by phase
+      3   0.0 %  codegen
+      1   0.0 %  inference and optimization
+
+-- compiling, by the engine's function that met it
+      4   0.1 %  compile, met in bounds.narrow_to!
+
+-- compiling, by the Julia frame that made the call
+      4   0.1 %  Base.ht_keyindex2_shorthash!@dict.jl
+
+-- Julia's inference asked for, by the asker
+     45   0.6 %  a declared function's or an obligation's result
+
+-- the engine's pass
+   3732  47.8 %  engine: inference's own steps and the call rules
+   2829  36.2 %  engine: lookups (lookup, validity)
+    597   7.6 %  engine: the entry's predicate (holds)
+    344   4.4 %  engine: the tripwire
+    160   2.0 %  engine: notes and places (fault!, row!)
+     71   0.9 %  engine: check signatures
+     19   0.2 %  engine: the verdict's walks (reach_notes)
+      8   0.1 %  engine: place_seeds
+      6   0.1 %  engine: splits_of
+
+-- the engine's pass, by the innermost C work
+   3348  42.8 %  subtyping, intersection, a type's construction
+   2044  26.2 %  Julia code and the rest
+   1804  23.1 %  run-time dispatch
+    326   4.2 %  a collection
+    244   3.1 %  the method table's lookup (ml_matches)
+
+-- inclusive, by the engine's function
+   7815 100.0 %  #check_bounds#161
+   7815 100.0 %  check_bounds
+   6818  87.2 %  abstract_eval_statement_expr
+   6021  77.0 %  abstract_call_known
+   5274  67.5 %  abstract_call_gf_by_type
+   5267  67.4 %  #abstract_call_gf_by_type#69
+   3052  39.1 %  dflt
+   2597  33.2 %  call_at_standin
+   2202  28.2 %  findall
+   2197  28.1 %  #findall#33
+    748   9.6 %  lookup
+    742   9.5 %  other_owner_open_call
+    735   9.4 %  #lookup#17
+    574   7.3 %  finishinfer!
+    560   7.2 %  validity
+    549   7.0 %  _holds_type
+    485   6.2 %  isstandin
+    377   4.8 %  holds
+    375   4.8 %  abstract_call_unknown
+    374   4.8 %  unknown_at
+    368   4.7 %  _holds_lat
+    347   4.4 %  tripwire!
+    338   4.3 %  abstract_call_builtin
+    335   4.3 %  builtin_tfunction
+    299   3.8 %  trip_holds
+warm-ne8l-tw-none-r2-coldtables.samples: 14922 samples
+
+-- the parts
+  13781  92.4 %  the engine's pass
+   1141   7.6 %  julia's inference asked for
+
+-- compiling, by phase
+
+-- compiling, by the engine's function that met it
+
+-- compiling, by the Julia frame that made the call
+
+-- Julia's inference asked for, by the asker
+    853   5.7 %  a declared function's or an obligation's result
+    288   1.9 %  the raise rule at each split
+
+-- the engine's pass
+   8124  54.4 %  engine: lookups (lookup, validity)
+   4369  29.3 %  engine: inference's own steps and the call rules
+    631   4.2 %  engine: the entry's predicate (holds)
+    331   2.2 %  engine: the tripwire
+    146   1.0 %  engine: notes and places (fault!, row!)
+     73   0.5 %  engine: check signatures
+     61   0.4 %  engine: splits_of
+     34   0.2 %  engine: the verdict's walks (reach_notes)
+     12   0.1 %  engine: place_seeds
+
+-- the engine's pass, by the innermost C work
+   8283  55.5 %  subtyping, intersection, a type's construction
+   2362  15.8 %  Julia code and the rest
+   1939  13.0 %  run-time dispatch
+    730   4.9 %  a collection
+    467   3.1 %  the method table's lookup (ml_matches)
+
+-- inclusive, by the engine's function
+  14922 100.0 %  #check_bounds#161
+  14922 100.0 %  check_bounds
+  13784  92.4 %  abstract_eval_statement_expr
+  12107  81.1 %  abstract_call_gf_by_type
+  12098  81.1 %  #abstract_call_gf_by_type#69
+   9439  63.3 %  abstract_call_known
+   5975  40.0 %  lookup
+   5966  40.0 %  #lookup#17
+   3960  26.5 %  dflt
+   3872  25.9 %  abstract_call_unknown
+   3869  25.9 %  unknown_at
+   3850  25.8 %  call_at_standin
+   3490  23.4 %  #22
+   3490  23.4 %  could
+   2868  19.2 %  findall
+   2860  19.2 %  #findall#33
+   2741  18.4 %  julia_rtx
+   2316  15.5 %  validity
+   1174   7.9 %  settled
+   1138   7.6 %  _julia_rt
+   1080   7.2 %  other_owner_open_call
+   1041   7.0 %  under_bound
+    755   5.1 %  split_raise_rule!
+    577   3.9 %  _holds_type
+    560   3.8 %  finishinfer!
