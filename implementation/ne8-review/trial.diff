@@ -1,0 +1,278 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index af9a82e..27a693e 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -68,6 +68,7 @@ struct BoundsVerdict
+     record::Vector{CallRow}
+     rt::Any
+     read::Vector{Method}      # the module's own methods whose frames the entry's pass read (an obligation's discharge)
++    edges::Any                # Julia's edges of the entry's frame: what the pass read, in every frame it inferred (kept verdicts)
+ end
+ "`check_bounds(M)`: the verdict of each entry (a method behind a function barrier is read at the box in its caller's pass)."
+ struct BoundsReport
+@@ -370,8 +371,12 @@ function fault!(st::State, sv, kind::Symbol, @nospecialize(owner), what; residua
+     return nothing
+ end
+ function row!(st::State, sv, kind::Symbol, @nospecialize(sig))
+-    (sv === nothing || !own_frame(st, sv)) && return nothing
++    sv === nothing && return nothing
+     m = frame_method(sv)
++    m === nothing && return nothing
++    # (a frame of another module's method of the package's own function, which the pass reads: its calls are no rows of the
++    # record's rules, and the verdict rests on them all the same)
++    own_frame(st, sv) || (kind = :outside)
+     push!(frame_notes(st, sv).record, CallRow(m, sv.currpc, kind, sig))
+     return nothing
+ end
+@@ -2272,7 +2277,7 @@ function check_bounds(M::Module; ms::Vector{Method} = TW.package_entries(M), roo
+             if sig === nothing
+                 push!(out, BoundsVerdict(m, nothing, :notyet,
+                     [BoundsFault(:notyet, Msg("not yet: a check signature (", join(cs.unhandled, "; "), ")"), m.module, m.file, Int(m.line))],
+-                    BoundsFault[], Obligation[], CallRow[], nothing, Method[]))
++                    BoundsFault[], Obligation[], CallRow[], nothing, Method[], nothing))
+                 continue
+             end
+             hit = get(C.verdicts, (m, sig), nothing)
+@@ -2320,7 +2325,8 @@ function check_bounds(M::Module; ms::Vector{Method} = TW.package_entries(M), roo
+             if drt !== nothing && !(rt <: drt)
+                 push!(n.faults, BoundsFault(:result, Msg("returns ", rt, ", outside the declared ", drt), m.module, m.file, Int(m.line)))
+             end
+-            v = BoundsVerdict(m, sig, verdict_of(n.faults), unique(n.faults), unique(n.residuals), n.obligations, n.record, rt, read)
++            v = BoundsVerdict(m, sig, verdict_of(n.faults), unique(n.faults), unique(n.residuals), n.obligations, n.record, rt, read,
++                              fr isa CC.InferenceState ? Core.svec(fr.edges...) : nothing)
+             C.verdicts[(m, sig)] = v
+             push!(out, v)
+         end
+@@ -2343,10 +2349,13 @@ verdict_of(fs) = isempty(fs) ? :pass : any(f -> f.kind === :notyet, fs) ? :notye
+ const RESIDUALS = IdDict{Module,Int}()
+ const PASSED = IdDict{Module,Bool}()
+ const READ = IdDict{Module,IdSet{Method}}()     # the methods a package's check read: an obligation on another is not discharged
+-function record_result!(root::Module, r::BoundsReport)
+-    RESIDUALS[root] = sum(v -> length(v.residuals), r.verdicts; init = 0)
+-    PASSED[root] = passes(r)
+-    READ[root] = IdSet{Method}(m for v in r.verdicts for m in v.read)
++const PARTS = IdDict{Module,Dict{Any,Any}}()     # a package's checked modules, by name: a package passed where each of them did
++function record_result!(root::Module, r::BoundsReport, M::Module = root)
++    D = get!(() -> Dict{Any,Any}(), PARTS, root)
++    D[fullname(M)] = (passes(r), sum(v -> length(v.residuals), r.verdicts; init = 0), IdSet{Method}(m for v in r.verdicts for m in v.read))
++    PASSED[root] = all(first, values(D))
++    RESIDUALS[root] = sum(p -> p[2], values(D))
++    READ[root] = IdSet{Method}(m for p in values(D) for m in p[3])
+     return nothing
+ end
+ read_by_check(m::Method) = m in get(READ, TW._package_root(m.module), IdSet{Method}())
+@@ -2389,11 +2398,11 @@ mutable struct Kept
+     entries::Vector{KeptEntry}
+     lookups::Vector{KeptLookup}
+     code::Vector{Core.CodeInstance}
+-    bindings::Vector{Core.Binding}
++    bindings::Vector{Any}       # (a binding, the partition read)
+     index::Any                  # while it is written: a lookup, a code instance, a binding => its place, and what a
+                                 # code instance made here rests on; not kept
+ end
+-Kept() = Kept(true, KeptEntry[], KeptLookup[], Core.CodeInstance[], Core.Binding[], IdDict{Any,Any}())
++Kept() = Kept(true, KeptEntry[], KeptLookup[], Core.CodeInstance[], Any[], IdDict{Any,Any}())
+ 
+ const KEPT_LIMIT = 60           # the engine's limit of a lookup under the bound
+ # the methods a lookup found, in no order, and whether they are ambiguous; `nothing`: more than its limit, whatever they are
+@@ -2426,13 +2435,30 @@ function keep_lookup!(K::Kept, ix::Vector{Int}, @nospecialize(sig), could::Bool,
+ end
+ keep_in!(v::Vector, index, @nospecialize(x)) = get!(() -> (push!(v, x); length(v)), index, x)::Int
+ 
++# a binding and the partition read, and those of the bindings it is imported from
++function keep_binding!(K::Kept, ix::Vector{Int}, b::Core.Binding)
++    v = get!(K.index, b) do
++        v = Int[]
++        w = Base.get_world_counter()
++        while true
++            p = Base.lookup_binding_partition(w, b)
++            push!(K.bindings, (b, p)); push!(v, length(K.bindings))
++            Base.is_some_binding_imported(Base.binding_kind(p)) || break
++            b = Base.partition_restriction(p)::Core.Binding
++        end
++        v
++    end
++    foreach(i -> put!(ix, i), v::Vector{Int})
++    return nothing
++end
++
+ # The globals a method's source names (Julia keeps no edge to them: it scans the source, `scan_new_method!`), but for
+ # Julia's own methods, whose globals nothing replaces
+ function keep_globals!(K::Kept, ix::Vector{Int}, @nospecialize(m))
+     (m isa Method && !is_julias(m.module) && isdefined(m, :source) && m.source isa CC.MaybeCompressed) || return nothing
+     v = get!(K.index, (m, :globals)) do
+         v = Int[]
+-        CC.ReinferUtils.foreachgr(g -> put!(v, keep_in!(K.bindings, K.index, convert(Core.Binding, g))), CC._uncompressed_ir(m))
++        CC.ReinferUtils.foreachgr(g -> keep_binding!(K, v, convert(Core.Binding, g)), CC._uncompressed_ir(m))
+         v
+     end
+     foreach(i -> put!(ix, i), v::Vector{Int})
+@@ -2442,50 +2468,54 @@ end
+ # What a code instance of Julia's rests on: itself where it lies in an image; else what its edges name (the forms Julia's
+ # own validation at a load reads, `verify_method` in the compiler's `reinfer.jl`), each signature a lookup of its own.
+ # (lookups, code, bindings, whether it is all there)
+-function code_rests!(K::Kept, ci::Core.CodeInstance, world::UInt)
+-    return get!(K.index, ci) do
+-        L, C, B, sure = Int[], Int[], Int[], true
+-        seen = IdSet{Any}()
+-        work = Any[ci]
+-        while !isempty(work)
+-            c = pop!(work)::Core.CodeInstance
+-            c in seen && continue
+-            push!(seen, c)
+-            (@atomic :acquire c.max_world) == typemax(UInt) || (sure = false; continue)
+-            if in_image(c)
+-                put!(C, keep_in!(K.code, K.index[:code], c))
+-                continue
+-            end
+-            keep_lookup!(K, L, CC.get_ci_mi(c).specTypes, false, world)
+-            keep_globals!(K, B, CC.get_ci_mi(c).def)
+-            es = c.edges
+-            j = 1
+-            while j <= length(es)
+-                e = es[j]
+-                if e isa Core.CodeInstance
+-                    push!(work, e)
+-                    j += 1
+-                elseif e isa Core.MethodInstance
+-                    keep_lookup!(K, L, e.specTypes, false, world)
+-                    j += 1
+-                elseif e isa Core.Binding
+-                    put!(B, keep_in!(K.bindings, K.index, e))
+-                    j += 1
+-                elseif e isa Int                      # (the number of methods, the signature, a callee per method)
+-                    keep_lookup!(K, L, es[j+1], false, world)
+-                    for k in j+2:j+1+abs(e)
+-                        es[k] isa Core.CodeInstance && push!(work, es[k])
+-                    end
+-                    j += 2 + abs(e)
+-                else                                  # (a signature at the method table, or an `invoke`'s and its callee)
+-                    keep_lookup!(K, L, e, false, world)
+-                    es[j+1] isa Core.CodeInstance && push!(work, es[j+1])
+-                    j += 2
++code_rests!(K::Kept, ci::Core.CodeInstance, world::UInt) = get!(() -> edges_rest!(K, Core.svec(ci), world), K.index, ci)
++# (an edge at a stand-in, in the engine's own frames, is the record's row at the generalization)
++function edges_rest!(K::Kept, edges, world::UInt)
++    L, C, B, sure = Int[], Int[], Int[], true
++    seen = IdSet{Any}()
++    work = Any[]
++    kl(@nospecialize(sig)) = CC.has_standin(sig) || keep_lookup!(K, L, sig, false, world)
++    function list!(es)
++        j = 1
++        while j <= length(es)
++            e = es[j]
++            if e isa Core.CodeInstance
++                push!(work, e)
++                j += 1
++            elseif e isa Core.MethodInstance
++                kl(e.specTypes)
++                j += 1
++            elseif e isa Core.Binding
++                keep_binding!(K, B, e)
++                j += 1
++            elseif e isa Int                      # (the number of methods, the signature, a callee per method)
++                kl(es[j+1])
++                for k in j+2:j+1+abs(e)
++                    es[k] isa Core.CodeInstance && push!(work, es[k])
+                 end
++                j += 2 + abs(e)
++            else                                  # (a signature at the method table, or an `invoke`'s and its callee)
++                kl(e)
++                es[j+1] isa Core.CodeInstance && push!(work, es[j+1])
++                j += 2
+             end
+         end
+-        (L, C, B, sure)
+     end
++    list!(edges)
++    while !isempty(work)
++        c = pop!(work)::Core.CodeInstance
++        c in seen && continue
++        push!(seen, c)
++        (@atomic :acquire c.max_world) == typemax(UInt) || (sure = false; continue)
++        if in_image(c)
++            put!(C, keep_in!(K.code, K.index[:code], c))
++            continue
++        end
++        kl(CC.get_ci_mi(c).specTypes)
++        keep_globals!(K, B, CC.get_ci_mi(c).def)
++        list!(c.edges)
++    end
++    return (L, C, B, sure)
+ end
+ 
+ function own_policy_code(mm::Core.MethodMatch, world::UInt)
+@@ -2499,6 +2529,11 @@ function keep_entry!(K::Kept, st::State, v::BoundsVerdict)
+     haskey(K.index, :code) || (K.index[:code] = IdDict{Any,Any}())
+     L, C, B, on, sure = Int[], Int[], Int[], Module[], true
+     foreach(m -> keep_globals!(K, B, m), v.read)
++    function rest!((l, c, b, ok))
++        foreach(i -> put!(L, i), l); foreach(i -> put!(C, i), c); foreach(i -> put!(B, i), b)
++        sure &= ok
++    end
++    v.edges === nothing ? (sure = false) : rest!(edges_rest!(K, v.edges, st.world))
+     for row in v.record
+         gen, _, _ = under_bound(st, row.sig)
+         # (no stand-in is written: the generalization keeps none, open issue 339)
+@@ -2506,7 +2541,7 @@ function keep_entry!(K::Kept, st::State, v::BoundsVerdict)
+         keep_lookup!(K, L, gen, st.tabs.generalized[row.sig][3], st.world)
+         # (a call whose every argument is a constant was typed by Julia's own inference in the engine's pass: what its
+         # callee's code rests on is read from Julia's code of the call)
+-        row.kind in (:obligation, :library) && !haskey(JRT, gen) && julia_rtx(st, gen, KEPT_LIMIT)
++        row.kind in (:obligation, :library, :outside) && !haskey(JRT, gen) && julia_rtx(st, gen, KEPT_LIMIT)
+         ss = splits_of(gen)
+         for s in (ss isa Vector ? Any[gen; ss] : Any[gen])
+             hit = get(JRT, s, nothing)
+@@ -2520,15 +2555,13 @@ function keep_entry!(K::Kept, st::State, v::BoundsVerdict)
+                 all(ci -> ci isa Core.CodeInstance, cis) || (sure = false; continue)
+             end
+             for ci in cis
+-                l, c, b, ok = code_rests!(K, ci, st.world)
+-                foreach(i -> put!(L, i), l); foreach(i -> put!(C, i), c); foreach(i -> put!(B, i), b)
+-                sure &= ok
++                rest!(code_rests!(K, ci, st.world))
+             end
+         end
+         if row.kind === :obligation
+             for mm in something(matches(lookup(gen, KEPT_LIMIT, st.world)), Any[])
+                 R = TW._package_root((mm::Core.MethodMatch).method.module)
+-                (is_julias(R) || R === st.root || R in on) || push!(on, R)
++                (is_julias(R) || R === st.root || R in on || !passed(R)) || push!(on, R)
+             end
+         end
+     end
+@@ -2541,7 +2574,7 @@ function ended_entries(K::Kept)
+     world = Base.get_world_counter()
+     l = Bool[same_answer(k.answer, lookup_answer(lookup(k.sig, KEPT_LIMIT, world; couldmode = k.could))) for k in K.lookups]
+     c = Bool[(@atomic :acquire ci.max_world) == typemax(UInt) for ci in K.code]
+-    b = Bool[!CC.ReinferUtils.binding_was_invalidated(x) for x in K.bindings]
++    b = Bool[!CC.ReinferUtils.binding_was_invalidated(x) && Base.lookup_binding_partition(world, x) === p for (x, p) in K.bindings]
+     return KeptEntry[e for e in K.entries if !(e.sure && all(i -> l[i], e.lookups) && all(i -> c[i], e.code) &&
+                                                all(i -> b[i], e.bindings) && all(passed, e.on))]
+ end
+@@ -2568,6 +2601,14 @@ function mark_kept!(root::Module, K::Kept, r::BoundsReport)
+     end
+     return nothing
+ end
++# a module's verdict beside those of the package's other checked modules
++function keep_part!(root::Module, K::Kept, r::BoundsReport)
++    old = kept_of(root)
++    old === nothing && return mark_kept!(root, K, r)
++    old.passed &= passes(r)
++    replace_entries!(old, K)
++    return nothing
++end
+ # an edit while the image is written: the entries checked again rest on what the new check read
+ function edit_kept!(root::Module, K::Kept, r::BoundsReport)
+     old = kept_of(root)
+@@ -2743,8 +2784,8 @@ function check_at_end(M::Module, mode::Int)
+         trace && ccall(:jl_force_trace_compile_timing_disable, Cvoid, ())
+     end
+     t1 = time()
+-    record_result!(TW._package_root(M), r)
+-    K === nothing || TW._outside_the_image(() -> mark_kept!(TW._package_root(M), K, r))
++    record_result!(TW._package_root(M), r, M)
++    K === nothing || TW._outside_the_image(() -> keep_part!(TW._package_root(M), K, r))
+     # a method defined after the module's end is checked by this engine (the definition hook, `_package_check_edit`)
+     TW._outside_the_image(() -> record_reach!(M, r))
+     lock(TW._RULE10_LOCK); try TW._PACKAGE_CHECKED[M] = true finally unlock(TW._RULE10_LOCK) end

@@ -1,0 +1,28 @@
+node csp14c03, load 22.79 24.30 23.24, 2026-12-22T19:50:21+01:00, julia d6bdd51ceb, TraitWorld 992071b, setting on
+== control
+  mark kept in the image: false; the present check's: false
+case pass         | KP's entries, no later method | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(KP.pick), Int64} (string:5) d: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(KP.inc), Int64} (string:5) d: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(KP.kind), Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+== engineoff
+  mark kept in the image: false; the present check's: true
+  images of KP: 1
+  the image serves the engine's library: false
+case pass         | KP's entries, no later method | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KP passed, 8 entries, 12 lookups, 13 code, 15 bindings
+  images of KP: 1
+case pass         | KP's entries, no later method | ACCEPTED
+== changed
+case changed      | a package whose dependency's source may have changed | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KV passed, 1 entries, 1 lookups, 1 code, 1 bindings; KVUser passed, 1 entries, 1 lookups, 1 code, 6 bindings
+  after the change, the image serves: false
+┌ Warning: BoundsCheckError: the bounds check of KVUser refused 1 of 1 methods
+│   viastep: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (/p/projects/coen/julia-trait-bound/wt/ne8-depot-set-r2-changed-src/KVUser/src/KVUser.jl:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne8-tw/src/bounds.jl:2760
+
+  1 dependency had output during precompilation:
+┌ KVUser
+│  [Output was shown above]
+└  
+case changed      | a package whose dependency's source may have changed | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(KVUser.viastep), Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(KVUser.viastep), Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: KV passed, 1 entries, 0 lookups, 0 code, 0 bindings; KVUser refused, 0 entries, 0 lookups, 0 code, 0 bindings
+exit 0

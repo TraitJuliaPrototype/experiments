@@ -1,0 +1,20 @@
+node csp14c08, load 24.61 23.63 21.77, 2026-12-22T22:46:01+01:00, julia w352-julia 21ea90d40f, TraitWorld ne8b-tw 1b654e2, setting on
+┌ Warning: @implement Base.Equatable Main.RTy.Wr{Int64} in Main: Main owns neither the trait (owned by Julia) nor the type (owned by Main.RTy): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne8b-tw/src/ownership.jl:676
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: the membership of `Wr{Int64}` in `Equatable`, declared by Main, which owns neither the trait nor the type. It ended 1 instance: Main.RTy.e. It is followed, as plain Julia follows it: that code is compiled again. The trait's owner or the type's owner declares the membership, or names the declarer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne8b-tw/src/report.jl:138
+the check of e: [:pass]
+e(Wr(1)) = 1
+with Wr{Int} a member, the check of e: [:pass]
+e(Wr(1)): MethodError: Cannot `convert` an object of type String to an object of type Int64
+The function `convert` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  convert(::Type{T}, !Matched::CartesianIndex{1}) where T<:Number
+   @ Base multidimensional.jl:148
+  convert(::Type{T}, !Matched::Base.TwicePrecision) where T<:Number
+   @ Base twiceprecision.jl:271
+  convert(::Type{T}, !Matched::AbstractChar) where T<:Number
+   @ Base char.jl:194
+  ...
+
