@@ -1,0 +1,14 @@
+diff --git a/Compiler/src/inferencestate.jl b/Compiler/src/inferencestate.jl
+index b2f5fd68ae..3db9127bdf 100644
+--- a/Compiler/src/inferencestate.jl
++++ b/Compiler/src/inferencestate.jl
+@@ -991,6 +991,9 @@ has_conditional(::AbstractLattice, ::IRInterpretationState) = false
+ 
+ # work towards converging the valid age range for sv
+ function update_valid_age!(sv::AbsIntState, valid_worlds::WorldRange)
++    # code a member's failed check ended in every world since the lookup found it (compiler §10.4): the frame's code rests
++    # on it by its edges, and is ended with it once it is cached or handed out
++    valid_worlds.max_world < valid_worlds.min_world && return sv.world.valid_worlds
+     sv.world = intersect(sv.world, valid_worlds)
+     return sv.world.valid_worlds
+ end
