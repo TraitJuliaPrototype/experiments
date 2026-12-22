@@ -292,3 +292,8 @@ gates in its header comment.
   check signature of its meeting with the declaration: `mapt` bound by `::Type{S}` defines in enforce mode; `conv` returning
   `1` under `::T`, `wrapv` returning `Any[1]` under `::Vector{T}` and a narrowed branch are disjoint; a fault at the kept
   forms reported once
+- `n160_pruned_instances_layout.jl` — finding 384, traits §14.1 (stage m384; TraitWorld): where an image leaves out a
+  method's instances at a stand-in, the list it keeps has the layout insertion relies on: `../m384`'s programs on small
+  packages, each in a process of its own (the shapes of a list, the index's growth, a callee defined again, a list with no
+  hashed instance, a second image, two fully typed packages), and the walk over every method. Fails on `next` 4d0484c6b0 in
+  all seven (`../m384/logs/n160-next.log`): segmentation faults, wrong values, writing processes that hang (about 6 minutes)

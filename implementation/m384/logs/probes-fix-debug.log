@@ -1,0 +1,274 @@
+node csp14c01, 2026-12-22T21:14:32+01:00, julia 91711cfeda, TraitWorld fcf25c3
+=== the packages' type is a stand-in
+--- table.jl
+hashed     loaded     HH.  index [1, 2]                                            right
+           +80        82 instances                                                 right
+one        loaded     H.  index [1]                                                right
+           +80        81 instances                                                 right
+mixed      loaded     HHH.n  index [1, 2, 3]                                       right
+           +80        84 instances                                                 right
+nohash     loaded     H.n  index [1]                                               right
+           +80        82 instances                                                 right
+onenohash  loaded     .n  index Int64[]                                            right
+           +80        81 instances                                                 right
+none       loaded     .  index Int64[]                                             right
+           +80        80 instances                                                 right
+single     loaded     Julia's empty list                                           right
+           +80        80 instances                                                 right
+many       loaded     HHHHHHHHHHHHHHHHHHHHHH.nnnnnnnnnnn  index [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] right
+           +80        113 instances                                                right
+TABLE: OK
+LIMIT: peak 390 MB, 2 s
+exit 0
+--- stale.jl no
+caller(1) = 1
+callee defined again: caller(1) = 2  right
+LIMIT: peak 156 MB, 0 s
+exit 0
+--- stale.jl
+caller(1) = 1
+callee defined again: caller(1) = 2  right
+LIMIT: peak 156 MB, 0 s
+exit 0
+--- second.jl
+Julia: 25793 methods, 16715 with a list, 0 with a fault
+Pm384 loaded: 25822 methods, 16743 with a list, 0 with a fault
+Qm384 loaded: 25827 methods, 16747 with a list, 0 with a fault
+u1 hashed, u2 many, u3 mixed
+LIMIT: peak 417 MB, 2 s
+exit 0
+--- crash.jl
+grow16: 33 instances
+grow17: 34 instances
+grow18: 35 instances
+grow19: 36 instances
+grow20: 37 instances
+grow21: 38 instances
+grow22: 39 instances
+grow23: 40 instances
+grow24: 41 instances
+grow25: 42 instances
+grow26: 43 instances
+grow27: 44 instances
+grow28: 45 instances
+grow29: 46 instances
+grow30: 47 instances
+grow31: 48 instances
+grow32: 49 instances
+no crash
+LIMIT: peak 184 MB, 0 s
+exit 0
+--- nohash.jl
+Rm384.nohash: .nn, String[]
+  +80: 82 instances, right
+LIMIT: peak 390 MB, 2 s
+exit 0
+=== the packages' type is no stand-in (control)
+--- table.jl
+hashed     loaded     HHHH...  index [1, 2, 3, 4]                                  right
+           +80        84 instances                                                 right
+one        loaded     HH.....  index [1, 2]                                        right
+           +80        82 instances                                                 right
+mixed      loaded     HHHH.nn  index [1, 2, 3, 4]                                  right
+           +80        86 instances                                                 right
+nohash     loaded     H....nn  index [1]                                           right
+           +80        83 instances                                                 right
+onenohash  loaded     H.....n  index [1]                                           right
+           +80        82 instances                                                 right
+none       loaded     HH.....  index [1, 2]                                        right
+           +80        82 instances                                                 right
+single     loaded     single                                                       right
+           +80        81 instances                                                 right
+many       loaded     HHHHHHHHHHHHHHHHHHHHHHHH.............nnnnnnnnnnnn  index [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24] right
+           +80        116 instances                                                right
+TABLE: OK
+LIMIT: peak 391 MB, 2 s
+exit 0
+--- stale.jl no
+caller(1) = 1
+callee defined again: caller(1) = 2  right
+LIMIT: peak 174 MB, 0 s
+exit 0
+--- stale.jl
+caller(1) = 1
+callee defined again: caller(1) = 2  right
+LIMIT: peak 180 MB, 0 s
+exit 0
+--- second.jl
+Julia: 25793 methods, 16715 with a list, 0 with a fault
+Pm384 loaded: 25822 methods, 16742 with a list, 0 with a fault
+Qm384 loaded: 25827 methods, 16746 with a list, 0 with a fault
+u1 hashed, u2 many, u3 mixed
+LIMIT: peak 487 MB, 2 s
+exit 0
+--- crash.jl
+grow16: 34 instances
+grow17: 35 instances
+grow18: 36 instances
+grow19: 37 instances
+grow20: 38 instances
+grow21: 39 instances
+grow22: 40 instances
+grow23: 41 instances
+grow24: 42 instances
+grow25: 43 instances
+grow26: 44 instances
+grow27: 45 instances
+grow28: 46 instances
+grow29: 47 instances
+grow30: 48 instances
+grow31: 49 instances
+grow32: 50 instances
+no crash
+LIMIT: peak 178 MB, 0 s
+exit 0
+--- nohash.jl
+Rm384.nohash: ....nnn, String[]
+  +80: 83 instances, right
+LIMIT: peak 380 MB, 2 s
+exit 0
+=== the library as users get it
+--- --project=/p/projects/coen/julia-trait-bound/TraitWorld library.jl
+julia-debug: /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3468: ijl_subtype_env: Assertion `obvious_subtype == 3 || obvious_subtype == subtype || jl_has_free_typevars(x) || jl_has_free_typevars(y)' failed.
+
+[3992672] signal 6 (-6): Aborted
+in expression starting at /p/projects/coen/julia-trait-bound/TraitWorld/src/dynamic.jl:23
+__pthread_kill_implementation at /lib64/libc.so.6 (unknown line)
+raise at /lib64/libc.so.6 (unknown line)
+abort at /lib64/libc.so.6 (unknown line)
+__assert_fail_base.cold at /lib64/libc.so.6 (unknown line)
+__assert_fail at /lib64/libc.so.6 (unknown line)
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3468
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+jl_subtype_declared at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2032
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:579
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:584
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:1009
+simple_meet at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:751
+var_lt at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:908
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2597
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2903
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:1090
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2651
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:1097
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2648
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2964
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3466
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:767
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2405
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2487
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2964
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3466
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:767
+intersect at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5594
+intersect_all at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5838
+intersect_types_ at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5909
+intersect_types at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5916
+ijl_has_empty_intersection at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5936
+could_meet_more at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:4708
+jl_method_table_activate at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:4819
+ijl_method_table_insert at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7039
+method_def at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/method.c:1580
+ijl_method_def at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/method.c:1424
+eval_methoddef at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:115
+eval_body at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:638
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:760
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:772
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:817
+eval at ./boot.jl:569
+include_string at ./loading.jl:3048
+jl_fptr_args at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7701
+_jl_invoke at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:8136
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10590
+ijl_apply_generic_plain at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10601
+_include at ./loading.jl:3108
+include at ./Base.jl:323
+IncludeInto at ./Base.jl:324
+jfptr_IncludeInto_72126 at /p/projects/coen/julia-trait-bound/wt/m384-julia/usr/lib/julia/sys-debug.so (unknown line)
+_jl_invoke at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:8136
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10590
+exit 1
+--- --project=/p/projects/coen/julia-trait-bound/TraitWorld library2.jl
+julia-debug: /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3468: ijl_subtype_env: Assertion `obvious_subtype == 3 || obvious_subtype == subtype || jl_has_free_typevars(x) || jl_has_free_typevars(y)' failed.
+
+[3992697] signal 6 (-6): Aborted
+in expression starting at /p/projects/coen/julia-trait-bound/TraitWorld/src/dynamic.jl:23
+__pthread_kill_implementation at /lib64/libc.so.6 (unknown line)
+raise at /lib64/libc.so.6 (unknown line)
+abort at /lib64/libc.so.6 (unknown line)
+__assert_fail_base.cold at /lib64/libc.so.6 (unknown line)
+__assert_fail at /lib64/libc.so.6 (unknown line)
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3468
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+jl_subtype_declared at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2032
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:579
+simple_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:584
+simple_subtype2 at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:874
+simple_intersect at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jltypes.c:1009
+simple_meet at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:751
+var_lt at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:908
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2597
+local_forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2804
+forall_exists_equal_ at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2949
+forall_exists_equal at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2903
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2711
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:1090
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2651
+subtype_unionall at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:1097
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2648
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2964
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3466
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:767
+subtype_tuple_tail at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2405
+subtype_tuple at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2487
+subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2705
+exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2964
+forall_exists_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:2993
+ijl_subtype_env at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3466
+ijl_subtype at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:3520
+subtype_fresh at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:767
+intersect at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5594
+intersect_all at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5838
+intersect_types_ at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5909
+intersect_types at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5916
+ijl_has_empty_intersection at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/subtype.c:5936
+could_meet_more at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:4708
+jl_method_table_activate at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:4819
+ijl_method_table_insert at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7039
+method_def at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/method.c:1580
+ijl_method_def at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/method.c:1424
+eval_methoddef at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:115
+eval_body at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:638
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:760
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:772
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:817
+eval at ./boot.jl:569
+include_string at ./loading.jl:3048
+jl_fptr_args at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7701
+_jl_invoke at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:8136
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10590
+ijl_apply_generic_plain at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10601
+_include at ./loading.jl:3108
+include at ./Base.jl:323
+IncludeInto at ./Base.jl:324
+jfptr_IncludeInto_72126 at /p/projects/coen/julia-trait-bound/wt/m384-julia/usr/lib/julia/sys-debug.so (unknown line)
+_jl_invoke at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:8136
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10590
+exit 1

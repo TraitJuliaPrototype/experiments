@@ -1,0 +1,57 @@
+node csp14c04, 2026-12-22T21:54:32+01:00, julia 4d0484c6b0
+=== program 1
+
+[766251] signal 11 (1): Segmentation fault
+
+[766251] signal 11 (1): Segmentation fault
+
+[766251] signal 11 (1): Segmentation fault
+in expression starting at none:0
+in expression starting at none:0
+in expression starting at none:0
+exit 139
+=== program 2
+
+[766281] signal 11 (1): Segmentation fault
+
+[766281] signal 11 (1): Segmentation fault
+
+[766281] signal 11 (1): Segmentation fault
+exit 139
+=== program 3
+
+[766303] signal 11 (1): Segmentation fault
+
+[766303] signal 11 (1): Segmentation fault
+exit 139
+=== program 4
+2
+the shared empty memory: Memory{Any} of 0
+a list of 0, its index is the shared memory
+exit 0
+Using host libthread_db library "/lib64/libthread_db.so.1".
+
+0x00007ffff7865c26 in jl_egal_ (b=0x6, a=0x596500 <jl_system_image_data+1090816>) at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1897
+1897	    if (dtag != jl_typetagof(b))
+#0  0x00007ffff7865c26 in jl_egal_ (b=0x6, a=0x596500 <jl_system_image_data+1090816>) at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1897
+#1  jl_table_peek_bp (key=0x596500 <jl_system_image_data+1090816>, key@entry=0x1c3d4dff, a=<optimized out>) at /p/projects/coen/julia-trait-bound/julia-next/src/iddict.c:128
+#2  ijl_eqtable_get (h=<optimized out>, key=key@entry=0x596500 <jl_system_image_data+1090816>, deflt=deflt@entry=0x0) at /p/projects/coen/julia-trait-bound/julia-next/src/iddict.c:159
+#3  0x00007ffff784e697 in lookup_leafcache (world=41215, tt=0x596500 <jl_system_image_data+1090816>, leafcache=<optimized out>) at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:1892
+#4  jl_lookup_generic_ (world=41215, callsite=<optimized out>, nargs=1, args=0x7fffffffa390, F=0x49f180 <jl_system_image_data+78208>) at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:10478
+#5  apply_generic_reach (F=0x49f180 <jl_system_image_data+78208>, args=0x7fffffffa390, nargs=0, ip=<optimized out>, reach=2) at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:10579
+#6  0x00007ffff784eeef in ijl_apply_generic (F=<optimized out>, args=<optimized out>, nargs=<optimized out>) at /p/projects/coen/julia-trait-bound/julia-next/src/gf.c:10596
+#7  0x00007ffff789647d in jl_apply (nargs=1, args=0x7fffffffa388) at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:2398
+#8  jl_module_run_initializer (m=0x49dea0 <jl_system_image_data+73376>) at /p/projects/coen/julia-trait-bound/julia-next/src/toplevel.c:70
+#9  0x00007ffff7879f18 in _finish_jl_init_ (sysimage=..., ct=<optimized out>, ptls=<optimized out>) at /p/projects/coen/julia-trait-bound/julia-next/src/init.c:637
+#10 0x00007ffff787b1d5 in ijl_init_ (sysimage=...) at /p/projects/coen/julia-trait-bound/julia-next/src/init.c:786
+#11 0x00007ffff78c8c8c in ijl_init_with_image_handle (handle=0x7ffff7ffe210) at /p/projects/coen/julia-trait-bound/julia-next/src/jlapi.c:101
+Memory{Core.UInt8}(32, 0x658bb0)[0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+
+0x00007ffff7865c26 in jl_egal_ (b=0x201, a=0x5aea70 <jl_system_image_data+1190512>) at /p/projects/coen/julia-trait-bound/julia-next/src/julia.h:1897
+1897	    if (dtag != jl_typetagof(b))
+The program received a signal in another thread while
+making a function call from GDB.
+Evaluation of the expression containing the function
+(jl_) will be abandoned.
+When the function is done executing, GDB will silently stop.
+$1 = {length = 32, ptr = 0x658bb0 <jl_system_image_data+1887152>}
