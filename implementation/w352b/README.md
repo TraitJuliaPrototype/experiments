@@ -152,7 +152,33 @@ All with one thread. "Holds" is the rule: a failed member's use raises, everythi
 
 ## 7. The final head
 
-(Running.)
+Julia 89d9f2c4a3, a full build, TraitWorld fcf25c3. The logs end in `-f`.
+
+| Rule | Program | The final head | Before |
+|---|---|---|---|
+| what a check notes of another member is answered (436) | `left3`, 3 ways | raises | `1.5` for good on the first head; `next` and `w352` raise |
+| what reflection notes is answered (393) | `refl` | raises | `1.5` for good on `next`, `w352`, the first head |
+| a failed member really checked again (435) | `asked again 30 20`, 9 processes | 0 wrong of 72 rounds | 7 of 8 on the first head (the recheck) |
+| the same at a first use; a member that is right | `asked first`, `asked again … valid`, 9 each | 0 of 72; 0 of 72 | |
+| tasks share members, in blocks (369) | `threads shared` 6 tasks, 8 processes; 3 tasks, 4 processes | 0 stop; 0 wrong of 15,026 and 6,470 blocks | the first head stops in every process |
+| the same through functions; beside failing tasks | `threads func`, `threads refail` | 0 of 5,779; 0 of 2,072 | |
+| a failed member asked again keeps nobody waiting (367) | `pass` 1, 2, 4 tasks | 2.8; 2.8; 2.8 to 3.4 ms a block | 2.8 to 5.2 ms on the first head |
+| no such task; a task that makes passing first uses | `pass 0`, `pass -1` | 2.8; 2.9 ms | |
+| another task's failure ends the block (366) | `known fold`, 2 gaps, `known func`, 6 processes each | 0 of 72,503; 0 of 22,880 | |
+| the same at a first use | `first fail`, `first pass`, 3 gaps, 4 processes each | 0 of 54,772; 0 of 149,647; no error | |
+| the same, a constant's code called or folded | `constcall func`, `block`, 2 gaps, 6 processes each | 0 of 16,366; 0 of 15,691 | |
+| the ended block's instance is kept (364) | `natural`, `gcblocks`, `ocblocks` | 0 wrong; every process ends | |
+| the instance's bit (365) | `bits` | as the rule | |
+| a member declared after its failure (392, 390) | `late`; `recheck seq`, `par` | 7 each time (`late-full-f.log`); 0 wrong | refused for good on every build before |
+
+- **Costs:** as the first head's, within the runs' spread, all four builds side by side (`endcost`, `c201`, `sticky`). Plain blocks: 42.57 to 42.65 G instructions, `next` 42.74 to 42.77. An ended block keeps 176 to 184 kB with one use and 292 to 301 kB with 40 statements.
+- **Interrupts are as before** (391, 437): `intr` gives 16 to 231 wrong of about 2,800 uses in 3 processes, and the fourth ends early.
+- **Gates** (`logs/gates-f.log`): n145, n146, n155, n156, n157, n158, n178, n179 pass; n155, n156, n157 and n178 in 10 of 10 runs. Each new gate was seen failing where it should (`logs/gates-old.log`, `logs/gates-c369.log`): n178 on the first head; n158 and n179 on `next`, `w352` and the first head; n157 on b5098d8b5d.
+- **Gate n91 was changed.** It failed in the first run (`oracles-final/gates-n91-before.log`). It makes three notes by hand in three statements and expected them unanswered until its own drain; under the invariant the next statement's calls answer them. It now makes them in one call. Its order of events and its other assertions are the same, and it passes on `next`, `w352`, the first head and this one (`logs/n91-f.log`).
+- **Oracles, the full matrix** (`oracles-final/`), each part a job of its own: no new FAIL.
+  - PASS: mbuilds, sagc (4 files, 0 findings).
+  - KNOWN rows only: corpus (189 of 206), gates (289; 192 passed, 1 failed), lib (309; 25 of 26 files), suites (E-373), base (304), scan (301, E-615), record (299, 308, T-207, T-208).
+  - `summary-before-n91.md` holds all nine verdicts, gates with n91 failing. `summary.md` holds the gates alone, run again on the experiments head with n91 changed.
 
 ## 8. Findings
 
