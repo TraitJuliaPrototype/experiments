@@ -1,0 +1,60 @@
+== next traits
+widevararg: a1 at UInt8, Type, String, then Vector{UInt8} twice: 50 50 50 50 50 1 1  as cold
+widevararg: a2 at Type, String, Char, then Int twice: 3 3 3 3 4 4  as cold
+widevararg: a3 at Int, Type, String, Tuple, Type, then Int twice: 4 3 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4 4
+widevararg: which: Int32[11, 12, 13]
+widevararg: entry Tuple{typeof(a3), Any} for Tuple{typeof(a3), Vararg{Any}} guards svec(Tuple{typeof(a3), Vector{<:RP.Grow}}, Tuple{typeof(a3), RP.Grow})
+widevararg: b1 (no Vector method): 4 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4
+widevararg: entry Tuple{typeof(b1), Any} for Tuple{typeof(b1), Vararg{Any}} guards svec(Tuple{typeof(b1), RP.Grow})
+widevararg: b2 (no varargs): 4 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4
+widevararg: entry Tuple{typeof(b2), Any} for Tuple{typeof(b2), Any} guards svec(Tuple{typeof(b2), RP.Grow})
+widevararg: b3 (no method at the set alone): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b3), Any} for Tuple{typeof(b3), Vararg{Any}} guards svec(Tuple{typeof(b3), Vector{<:RP.Grow}}, Tuple{typeof(b3), Union{Int64, RP.Grow}})
+== next plain
+widevararg: a1 at UInt8, Type, String, then Vector{UInt8} twice: 50 50 50 50 50 1 1  as cold
+widevararg: a2 at Type, String, Char, then Int twice: 3 3 3 3 4 4  as cold
+widevararg: a3 at Int, Type, String, Tuple, Type, then Int twice: 4 3 3 3 3 4 4  as cold
+widevararg: which: Int32[6, 7, 8]
+widevararg: entry Tuple{typeof(a3), Any} for Tuple{typeof(a3), Vararg{Any}} guards svec(Tuple{typeof(a3), Vector{<:G}}, Tuple{typeof(a3), G}, Tuple{typeof(a3), Union{Int64, G}})
+widevararg: b1 (no Vector method): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b1), Any} for Tuple{typeof(b1), Vararg{Any}} guards svec(Tuple{typeof(b1), G}, Tuple{typeof(b1), Union{Int64, G}})
+widevararg: b2 (no varargs): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b2), Any} for Tuple{typeof(b2), Any} guards svec(Tuple{typeof(b2), G}, Tuple{typeof(b2), Union{Int64, G}})
+widevararg: b3 (no method at the set alone): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b3), Any} for Tuple{typeof(b3), Vararg{Any}} guards svec(Tuple{typeof(b3), Vector{<:G}}, Tuple{typeof(b3), Union{Int64, G}})
+== fix traits
+widevararg: a1 at UInt8, Type, String, then Vector{UInt8} twice: 50 50 50 50 50 1 1  as cold
+widevararg: a2 at Type, String, Char, then Int twice: 3 3 3 3 4 4  as cold
+widevararg: a3 at Int, Type, String, Tuple, Type, then Int twice: 4 3 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4 4
+widevararg: which: Int32[11, 12, 13]
+widevararg: entry Tuple{typeof(a3), Any} for Tuple{typeof(a3), Vararg{Any}} guards svec(Tuple{typeof(a3), Vector{<:RP.Grow}}, Tuple{typeof(a3), RP.Grow})
+widevararg: b1 (no Vector method): 4 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4
+widevararg: entry Tuple{typeof(b1), Any} for Tuple{typeof(b1), Vararg{Any}} guards svec(Tuple{typeof(b1), RP.Grow})
+widevararg: b2 (no varargs): 4 3 3 3 3 3  WRONG, cold gives 4 3 3 3 3 4
+widevararg: entry Tuple{typeof(b2), Any} for Tuple{typeof(b2), Any} guards svec(Tuple{typeof(b2), RP.Grow})
+widevararg: b3 (no method at the set alone): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b3), Any} for Tuple{typeof(b3), Vararg{Any}} guards svec(Tuple{typeof(b3), Vector{<:RP.Grow}}, Tuple{typeof(b3), Union{Int64, RP.Grow}})
+== fix plain
+widevararg: a1 at UInt8, Type, String, then Vector{UInt8} twice: 50 50 50 50 50 1 1  as cold
+widevararg: a2 at Type, String, Char, then Int twice: 3 3 3 3 4 4  as cold
+widevararg: a3 at Int, Type, String, Tuple, Type, then Int twice: 4 3 3 3 3 4 4  as cold
+widevararg: which: Int32[6, 7, 8]
+widevararg: entry Tuple{typeof(a3), Any} for Tuple{typeof(a3), Vararg{Any}} guards svec(Tuple{typeof(a3), Vector{<:G}}, Tuple{typeof(a3), G}, Tuple{typeof(a3), Union{Int64, G}})
+widevararg: b1 (no Vector method): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b1), Any} for Tuple{typeof(b1), Vararg{Any}} guards svec(Tuple{typeof(b1), G}, Tuple{typeof(b1), Union{Int64, G}})
+widevararg: b2 (no varargs): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b2), Any} for Tuple{typeof(b2), Any} guards svec(Tuple{typeof(b2), G}, Tuple{typeof(b2), Union{Int64, G}})
+widevararg: b3 (no method at the set alone): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b3), Any} for Tuple{typeof(b3), Vararg{Any}} guards svec(Tuple{typeof(b3), Vector{<:G}}, Tuple{typeof(b3), Union{Int64, G}})
+== stock 1.13.2 plain
+widevararg: a1 at UInt8, Type, String, then Vector{UInt8} twice: 50 50 50 50 50 1 1  as cold
+widevararg: a2 at Type, String, Char, then Int twice: 3 3 3 3 4 4  as cold
+widevararg: a3 at Int, Type, String, Tuple, Type, then Int twice: 4 3 3 3 3 4 4  as cold
+widevararg: which: Int32[6, 7, 8]
+widevararg: entry Tuple{typeof(a3), Any} for Tuple{typeof(a3), Vararg{Any}} guards svec(Tuple{typeof(a3), Vector{<:G}}, Tuple{typeof(a3), G}, Tuple{typeof(a3), Union{Int64, G}})
+widevararg: b1 (no Vector method): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b1), Any} for Tuple{typeof(b1), Vararg{Any}} guards svec(Tuple{typeof(b1), G}, Tuple{typeof(b1), Union{Int64, G}})
+widevararg: b2 (no varargs): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b2), Any} for Tuple{typeof(b2), Any} guards svec(Tuple{typeof(b2), G}, Tuple{typeof(b2), Union{Int64, G}})
+widevararg: b3 (no method at the set alone): 4 3 3 3 3 4  as cold
+widevararg: entry Tuple{typeof(b3), Any} for Tuple{typeof(b3), Vararg{Any}} guards svec(Tuple{typeof(b3), Vector{<:G}}, Tuple{typeof(b3), Union{Int64, G}})
