@@ -1,0 +1,181 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index 0d1578c..25d23fa 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -416,7 +416,7 @@ function place(sv)
+     try
+         lin = Base.IRShow.buildLineInfoNode(sv.src.debuginfo, nothing, sv.currpc)
+         isempty(lin) || ((file, line) = (lin[1].file, Int(lin[1].line)))
+-    catch
++    catch err__; swallowed!(419, err__)
+     end
+     return file, line
+ end
+@@ -549,7 +549,7 @@ function _gen(st::State, @nospecialize(T), vars, depth)
+         return UnionAll(T.var, _gen(st, T.body, vars, depth + 1))
+     elseif T isa DataType
+         ps = Any[_gen(st, p, vars, depth + 1) for p in T.parameters]
+-        return try T.name.wrapper{ps...} catch; _cutvar(vars) end
++        return try T.name.wrapper{ps...} catch err__; swallowed!(552, err__); _cutvar(vars) end
+     end
+     return _cutvar(vars)
+ end
+@@ -586,7 +586,7 @@ function narrow_to!(st::State, @nospecialize(S), @nospecialize(I))
+             X = v.ub === Any ? TW.Opaque{TW._fresh_number()} : narrow_to!(st, (S, v), v.ub)
+             X === nothing && return nothing
+             X isa DataType && TW.is_standin(X) && !haskey(st.bound, X) && (st.bound[X] = v.ub)
+-            J = try J{X} catch; return nothing end
++            J = try J{X} catch err__; swallowed!(589, err__); return nothing end
+         end
+         (J isa DataType && isabstracttype(J) && !Base.has_free_typevars(J)) || return nothing
+         T = TW.opaque_under(J, TW._fresh_number())
+@@ -700,7 +700,7 @@ function narrowed_spec(st::State, @nospecialize(sig), m::Method)
+         sub[S] = v
+     end
+     isempty(sub) && return sig, ""
+-    out = try substitute(sig, sub) catch; nothing end
++    out = try substitute(sig, sub) catch err__; swallowed!(703, err__); nothing end
+     out === nothing && return nothing, "narrowing"
+     return out, ""
+ end
+@@ -910,14 +910,14 @@ function _julia_rt(st::State, @nospecialize(sig), cis::Vector{Core.CodeInstance}
+         # inference code compiled at an abstract interpreter, which a call from the latest world compiles again, open
+         # issue 322; E-659)
+         ci = Base.invoke_in_typeinf_world(CC.infers_other_policy, nat, mi) ? nothing :
+-             (try Base.invoke_in_typeinf_world(CC.typeinf_ext, nat, mi, CC.SOURCE_MODE_NOT_REQUIRED) catch; nothing end)
++             (try Base.invoke_in_typeinf_world(CC.typeinf_ext, nat, mi, CC.SOURCE_MODE_NOT_REQUIRED) catch err__; swallowed!(913, err__); nothing end)
+         if ci isa Core.CodeInstance
+             push!(cis, ci)
+             r = ci.rettype
+             x = ci.exctype
+         else
+             cached = false
+-            r = try Base.invoke_in_typeinf_world(CC.typeinf_type, nat, mi) catch; nothing end
++            r = try Base.invoke_in_typeinf_world(CC.typeinf_type, nat, mi) catch err__; swallowed!(920, err__); nothing end
+             x = Any                                 # (no exception type read)
+         end
+         r === nothing && return Any, Any, false
+@@ -1011,7 +1011,7 @@ end
+ function _raise_kind(st::State, mi::Core.MethodInstance, depth::Int)
+     fr = try
+         Base.invoke_in_typeinf_world(CC.typeinf_frame, NativeInterpreter(st.world), mi, false)
+-    catch
++    catch err__; swallowed!(1014, err__)
+         nothing
+     end
+     fr isa CC.InferenceState || return :unknown
+@@ -1194,10 +1194,10 @@ function unknown_at(interp::BoundsInterp, st::State, @nospecialize(ft), arginfo:
+     wft = widenconst(ft)
+     B = isstandin(st, wft) ? st.bound[wft] : gen_of(st, wft)
+     gargs = Any[gen_lat(st, a) for a in arginfo.argtypes]
+-    S = B === nothing ? nothing : (try CC.callable_result(B, gargs) catch; nothing end)
++    S = B === nothing ? nothing : (try CC.callable_result(B, gargs) catch err__; swallowed!(1197, err__); nothing end)
+     if S !== nothing
+         mark!(st, sv, :declared)
+-        A = try CC.callable_args(B) catch; nothing end
++        A = try CC.callable_args(B) catch err__; swallowed!(1200, err__); nothing end
+         if A !== nothing && ask_meet(st, CC.argtypes_to_type(gargs[2:end]), A) === Union{}
+             fault!(st, sv, :nomethod, nothing, Msg("a call outside its Callable's signature ", A, ": ", CC.argtypes_to_type(arginfo.argtypes)))
+         end
+@@ -1438,7 +1438,7 @@ function CC.abstract_call_gf_by_type(interp::BoundsInterp, @nospecialize(func),
+     # an operation's call at a value typed by its set is typed by the contract (the box forwards it, lowering §2; a
+     # stand-in under the trait is a member): asked before the box's forwarder, which is never read for it
+     traitish = open || any(a -> is_box(a) || known_by_set(st, a), argtypes[2:end])
+-    isop = traitish && (try CC.declared_operation_result(interp, argtypes, atype, sv) catch; nothing end) !== nothing
++    isop = traitish && (try CC.declared_operation_result(interp, argtypes, atype, sv) catch err__; swallowed!(1441, err__); nothing end) !== nothing
+     # the library's machinery: every method Julia's lookup finds at the call is a box's forwarder or a method at a box
+     # (at an open value), or the library's (at a box or a value known by its set): read, as the compiler's rules are
+     lm = isop ? nothing : matches(ask_lookup(st, atype, 4))
+@@ -1452,7 +1452,7 @@ function CC.abstract_call_gf_by_type(interp::BoundsInterp, @nospecialize(func),
+     # (a declared function's call at an open value outside every declared signature: the declarations state nothing of
+     # it, so it is the function's undeclared call, below)
+     declared_here = isop || (has_contract_fn(kft) &&
+-        (!open || (try CC.declared_call_result(interp, atype, sv, argtypes) catch; nothing end) !== nothing))
++        (!open || (try CC.declared_call_result(interp, atype, sv, argtypes) catch err__; swallowed!(1455, err__); nothing end) !== nothing))
+     TRACE[] && trace(:class, (atype, open, traitish, isop, declared_here))
+     if traitish && declared_here
+         mark!(st, sv, :declared)
+@@ -1494,7 +1494,7 @@ function CC.abstract_call_gf_by_type(interp::BoundsInterp, @nospecialize(func),
+     tn = CC.declared_typename(kft)
+     tn === nothing || asked!(st, :trusted, tn)
+     drt = (!open && tn !== nothing && isdefined(tn, :declared) && CC.declared_entries_trusted(tn)) ?
+-          (try CC.declared_function_result(ft, atype) catch; nothing end) : nothing
++          (try CC.declared_function_result(ft, atype) catch err__; swallowed!(1497, err__); nothing end) : nothing
+     if drt !== nothing
+         mark!(st, sv, :declared)
+         ask_declared!(st, kft, atype)
+@@ -1812,7 +1812,7 @@ function tripwire!(me::CC.InferenceState, st::State)
+                     try
+                         lin = Base.IRShow.buildLineInfoNode(me.src.debuginfo, nothing, pc)
+                         isempty(lin) || ((file, line) = (lin[1].file, Int(lin[1].line)))
+-                    catch
++                    catch err__; swallowed!(1815, err__)
+                     end
+                     push!(n.faults, BoundsFault(:notyet, Msg("not yet: a statement typed outside the engine's rules (the tripwire): ",
+                                                              x.head, " at statement ", pc), Core, Symbol(file), line))
+@@ -1956,7 +1956,7 @@ gen_lat(st::State, @nospecialize(a)) =
+     (a isa Core.TypeofVararg || !holds_standin_lat(st, a)) ? a : first(generalize(st, widenconst(a)))
+ gen_of(st::State, @nospecialize(a)) = a isa Core.TypeofVararg ? nothing : widenconst(gen_lat(st, a))
+ julias(interp, @nospecialize(f), argtypes::Vector{Any}, sv) =
+-    try @invoke CC.builtin_tfunction(interp::AbstractInterpreter, f, argtypes, sv) catch; Any end
++    try @invoke CC.builtin_tfunction(interp::AbstractInterpreter, f, argtypes, sv) catch err__; swallowed!(1959, err__); Any end
+ at_generalization(interp, st::State, @nospecialize(f), argtypes::Vector{Any}, sv) =
+     julias(interp, f, Any[gen_lat(st, a) for a in argtypes], sv)
+ 
+@@ -2156,7 +2156,7 @@ function CC.abstract_eval_statement_expr(interp::BoundsInterp, e::Expr, sstate::
+     ts = Any[]
+     for a in e.args
+         a isa Expr && continue
+-        push!(ts, try CC.abstract_eval_value(interp, a, sstate, sv) catch; Any end)
++        push!(ts, try CC.abstract_eval_value(interp, a, sstate, sv) catch err__; swallowed!(2159, err__); Any end)
+     end
+     if !any(t -> holds(st, t), ts)
+         mark_none!(st, sv, ts; stmt = true)
+@@ -2186,9 +2186,9 @@ function CC.abstract_eval_statement_expr(interp::BoundsInterp, e::Expr, sstate::
+ end
+ # a foreign call or a C function whose declared types hold a stand-in: its layout (refused)
+ function standin_in_declared(st::State, mi, ts, @nospecialize(rt), isret::Bool)
+-    holds_standin(st, try CC.sp_type_rewrap(rt, mi, isret) catch; Any end) && return true
++    holds_standin(st, try CC.sp_type_rewrap(rt, mi, isret) catch err__; swallowed!(2189, err__); Any end) && return true
+     ts isa Core.SimpleVector || return false
+-    return any(t -> holds_standin(st, try CC.sp_type_rewrap(t, mi, false) catch; Any end), ts)
++    return any(t -> holds_standin(st, try CC.sp_type_rewrap(t, mi, false) catch err__; swallowed!(2191, err__); Any end), ts)
+ end
+ function CC.abstract_eval_foreigncall(interp::BoundsInterp, e::Expr, sstate::CC.StatementState, sv::AbsIntState)
+     st = interp.st
+@@ -2440,7 +2440,7 @@ function check_bounds(M::Module; ms::Vector{Method} = TW.package_entries(M), roo
+             n = reach_notes(st, mi, fr, owner, read, rests)
+             # rule 10: the result within the declaration, at every entry (a result `Union{}`, every run raising, is within
+             # it: its faults are the frames', a raise by the raise rule, open issue 340)
+-            drt = try CC.declared_function_result(Base.unwrap_unionall(sig).parameters[1], sig) catch; nothing end
++            drt = try CC.declared_function_result(Base.unwrap_unionall(sig).parameters[1], sig) catch err__; swallowed!(2443, err__); nothing end
+             st.sv = nothing
+             if drt !== nothing && !ask_below(st, rt, drt)
+                 push!(n.faults, BoundsFault(:result, Msg("returns ", rt, ", outside the declared ", drt), m.module, m.file, Int(m.line)))
+@@ -2711,7 +2711,7 @@ function own_policy_code(mm::Core.MethodMatch, world::UInt)
+     mi = CC.specialize_method(mm)
+     facts = Base.invoke_in_typeinf_world(CC.mi_policy_facts, mi)::Bool
+     nat = Base.invoke_in_typeinf_world(Core.kwcall, (; facts), NativeInterpreter, world)
+-    return try Base.invoke_in_typeinf_world(CC.typeinf_ext, nat, mi, CC.SOURCE_MODE_NOT_REQUIRED) catch; nothing end
++    return try Base.invoke_in_typeinf_world(CC.typeinf_ext, nat, mi, CC.SOURCE_MODE_NOT_REQUIRED) catch err__; swallowed!(2714, err__); nothing end
+ end
+ # a result of Julia's the engine asked for (`julia_rtx`): its code
+ function keep_julia!(K::Kept, R::Rests, st::State, @nospecialize(sig))
+@@ -2818,7 +2818,7 @@ function mark_kept!(root::Module, K::Kept, r::BoundsReport)
+     end
+     try
+         Core.eval(root, :(const __tw_bounds_check__ = $(Ref{Any}(K))))
+-    catch
++    catch err__; swallowed!(2821, err__)
+         # (a root whose definition has ended: nothing is kept, and the package is "not yet" from its image)
+     end
+     return nothing
+@@ -2892,6 +2892,8 @@ const PROGRESS = Ref(false)
+ # a line per frame and per lookup under the bound (the first 400 of each, then every 1000th): where a pass does not end
+ const TRACE = Ref(false)
+ const TRACE_N = Dict{Symbol,Int}()
++const SWALLOWED = Dict{Any,Int}()
++swallowed!(l::Int, @nospecialize(e)) = (k = (l, nameof(typeof(e))); n = SWALLOWED[k] = get(SWALLOWED, k, 0) + 1; n == 1 && println(stderr, "SWALLOWED ", l, " ", nameof(typeof(e)), " ", first(replace(sprint(showerror, e), "\n" => " "), 200)); nothing)
+ function trace(kind::Symbol, @nospecialize(x))
+     n = TRACE_N[kind] = get(TRACE_N, kind, 0) + 1
+     (n <= 400 || n % 1000 == 0) && (println(stderr, "[", kind, " ", n, "] ", first(string(x), 400)); flush(stderr))

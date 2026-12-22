@@ -1,0 +1,52 @@
+node csp14c03, load 33.97 28.30 28.70, 2026-12-22T23:31:00+01:00, julia w352-julia 21ea90d40f, TraitWorld m-trialsub 551ef32, setting on
+  e: branch: a branch needs a Bool: its condition is Any (statement 13) (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VEf/src/VEf.jl:6)
+  e: branch: a branch needs a Bool: its condition is Any (statement 9) (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/RHasT/src/RHasT.jl:6)
+  e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VGb/src/VGb.jl:9)
+  e: dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VEf/src/VEf.jl:6)
+  e: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VKw/src/VKw.jl:5)
+  e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/RHasT/src/RHasT.jl:7)
+  e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VEf/src/VEf.jl:6)
+  e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VTx/src/VTx.jl:6)
+  e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.infer_effects), typeof(VEf.own), Tuple{DataType}} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VEf/src/VEf.jl:6)
+  e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), @NamedTuple{k::Int64}, typeof(VKw.kf), Int64} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/VKw/src/VKw.jl:5)
+  e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(hasmethod), typeof(RHasT.later), Type{Tuple{Core.Dynamic{Base.Equatable}}}} (/p/projects/coen/julia-trait-bound/wt/ne8r-depot/ne8b/pkgs-w352-julia-m-trialsub-on/RHasT/src/RHasT.jl:7)
+ERROR: LoadError: BoundsCheckError: the bounds check of RHasT refused 1 of 1 methods
+ERROR: LoadError: BoundsCheckError: the bounds check of VEf refused 1 of 1 methods
+ERROR: LoadError: BoundsCheckError: the bounds check of VGb refused 1 of 1 methods
+ERROR: LoadError: BoundsCheckError: the bounds check of VKw refused 1 of 1 methods
+ERROR: LoadError: BoundsCheckError: the bounds check of VTx refused 1 of 1 methods
+  (the change raised: ImplementError: HT cannot be a member of Base.Equatable - `dec` at Tuple{HT} infers String, outside Int64, the declared result of `dec(::Base.Equatable)::Int64` (VDcE, VDcE.jl:6))
+case dcentry         | image REFUSED  (0 again; VDcE passed) | fresh REFUSED  | same
+    image: BoundsCheckError: the bounds check of Main.D1 refused 1 of 1 methods d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:5)
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:5)
+case dcentrypkg      | image REFUSED  (0 again; VDcE passed) | fresh REFUSED  | PASS HELD WRONGLY VDcE
+    image: BoundsCheckError: the bounds check of Main.D1 refused 1 of 1 methods d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:5)
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(dec), HT} (string:5) d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:5)
+    fresh check: VDcE.dec: result returns String, outside the declared Int64
+case dccall          | image ACCEPTED (0 again; VDdu passed, VDd passed) | fresh ACCEPTED | same
+case dccall2         | image ACCEPTED (0 again; VDd passed, VDdv passed) | fresh ACCEPTED | same
+case dcotherpkg      | image ACCEPTED (0 again; VDcF passed) | fresh REFUSED  | WRONG ACCEPTANCE
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(okk), Int64} (string:5)
+    fresh check: VDcF.dec: result returns String, outside the declared Int64
+case dcopenpkg       | image ACCEPTED (0 again; VDcF passed) | fresh ACCEPTED | PASS HELD WRONGLY VDcF
+    fresh check: VDcF.dec: result returns String, outside the declared Int64
+case dcchainpkg      | image REFUSED  (0 again; VDcF passed, VDcG passed) | fresh REFUSED  | PASS HELD WRONGLY VDcF
+    image: BoundsCheckError: the bounds check of Main.D1 refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(dg), HT} (string:5)
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(dg), HT} (string:5)
+    fresh check: VDcF.dec: result returns String, outside the declared Int64
+case dcchainfirst    | image REFUSED  (0 again; VDcF passed, VDcG passed) | fresh REFUSED  | PASS HELD WRONGLY VDcF
+    image: BoundsCheckError: the bounds check of Main.D1 refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(dg), HT} (string:5)
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(dg), HT} (string:5)
+    fresh check: VDcF.dec: result returns String, outside the declared Int64
+case dccall4pkg      | image ACCEPTED (0 again; VDk passed, VDl passed) | fresh REFUSED  | WRONG ACCEPTANCE
+    fresh: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(e), HT} (string:5)
+    fresh check: VDk.dk: result returns String, outside the declared Int64
+    fresh check: VDl.e: obligation an obligation on another package's code whose check refused it: Tuple{typeof(dk), HT}
+wrong acceptances: 2 dcotherpkg dccall4pkg
+passes held wrongly: 4 dcentrypkg dcopenpkg dcchainpkg dcchainfirst
+stricter than a fresh check: 0 
+no answer: 0 
+checked again with no change: 0 
+an entry not sure: 0 
+same: 3 of 9 cases
+VERDICT: FAIL dcotherpkg dccall4pkg dcentrypkg dcopenpkg dcchainpkg dcchainfirst
