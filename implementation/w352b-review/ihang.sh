@@ -1,0 +1,4 @@
+# where intr2.jl stands when it does not end (probe build)
+source env.sh >/dev/null 2>&1; D=wt/w352r-exp/implementation/w352b-review; B=$PWD/wt/w352r-depot/b-r
+for k in 1 2 3 4 5; do ( JULIA_DEPOT_PATH=$B:$PWD/.julia-depot: JULIA_LOAD_PATH=$B/pkgs:@stdlib timeout -k 5 75 wt/w352r-julia/julia -t 3 --startup-file=no $D/prog/intr2.jl 15 7 > $B/ih$k.out 2>&1 & P=$!; sleep 55
+ J=$(pgrep -P $P | head -1); if [ -n "$J" ] && kill -0 $J 2>/dev/null; then echo "== $k hangs"; tail -c 600 $B/ih$k.out; gdb -p $J -batch -ex 'print member_checks_running' -ex 'print member_inferring' -ex 'print member_asks' -ex 'thread apply all bt 16' 2>/dev/null | grep -E '^#|^Thread|^\$' | sed 's/ (.*) at / at /' | cut -c1-140 | head -70; else echo "== $k ended"; tail -c 900 $B/ih$k.out; fi; wait ) > $B/ih$k.txt 2>&1 & done; wait; cat $B/ih?.txt > $D/logs/intr2-hang.log
