@@ -1,0 +1,60 @@
+node csp14c02, load 74.52 73.58 73.83, 2026-12-22T20:02:46+01:00, julia d6bdd51ceb, TraitWorld 9e60bab, setting on
+Function "sigdie_handler" not defined.
+Breakpoint 1 (sigdie_handler) pending.
+Function "jl_critical_error" not defined.
+Breakpoint 2 (jl_critical_error) pending.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[New Thread 0x7fffe4de5640 (LWP 2487318)]
+[New Thread 0x7fffde4f4640 (LWP 2487328)]
+[New Thread 0x7fffddcf3640 (LWP 2487329)]
+[New Thread 0x7fffd7fff640 (LWP 2487330)]
+[New Thread 0x7fffd64fc640 (LWP 2487331)]
+[New Thread 0x7fffd49f9640 (LWP 2487332)]
+[New Thread 0x7fffbedfe640 (LWP 2487333)]
+[New Thread 0x7fffc5a5f640 (LWP 2487334)]
+
+Thread 1 "julia" hit Breakpoint 1, sigdie_handler (sig=11, info=0x7fffdf7975b0, context=0x7fffdf797480) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/signals-unix.c:358
+358	    signal(sig, SIG_DFL);
+#0  sigdie_handler (sig=11, info=0x7fffdf7975b0, context=0x7fffdf797480) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/signals-unix.c:358
+#1  <signal handler called>
+#2  speccache_hash (idx=idx@entry=9, data=data@entry=0x7fffa26c0330) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/gf.c:141
+#3  0x00007ffff731cf89 in smallintset_rehash (a=0x7fffa621c280 <jl_system_image_data+2499200>, hash=hash@entry=0x7ffff72ee540 <speccache_hash>, data=data@entry=0x7fffa26c0330, newsz=<optimized out>, np=<optimized out>, np@entry=0) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/smallintset.c:218
+#4  0x00007ffff731d3e9 in jl_smallintset_insert (pcache=pcache@entry=0x7fffa621c1a0 <jl_system_image_data+2498976>, parent=parent@entry=0x7fffa621c160 <jl_system_image_data+2498912>, hash=hash@entry=0x7ffff72ee540 <speccache_hash>, val=val@entry=6, data=0x7fffa26c0330) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/smallintset.c:197
+#5  0x00007ffff72f825b in jl_specializations_get_linfo_ (m=<optimized out>, type=<optimized out>, sparams=<optimized out>, mi_insert=<optimized out>) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/gf.c:273
+#6  0x00007fffe4f86237 in #specialize_method#8 () at runtime_internals.jl:1799
+#7  specialize_method () at runtime_internals.jl:1786
+#2  speccache_hash (idx=idx@entry=9, data=data@entry=0x7fffa26c0330) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/gf.c:141
+141	    if (jl_is_unionall(sig))
+ml = 0x7fffe4046008
+sig = 0xfffffe00
+idx = 9
+data = 0x7fffa26c0330
+#3  0x00007ffff731cf89 in smallintset_rehash (a=0x7fffa621c280 <jl_system_image_data+2499200>, hash=hash@entry=0x7ffff72ee540 <speccache_hash>, data=data@entry=0x7fffa26c0330, newsz=<optimized out>, np=<optimized out>, np@entry=0) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/smallintset.c:218
+218	                if (!smallintset_insert_(newa, hash(val1 - 1, data), val1)) {
+val1 = 10
+newa = 0x7fffa36fd750
+__gc_stkf = {0x5, 0x7ffffffef160, 0x7ffffffef038}
+sz = 32
+i = 0
+a = 0x7fffa621c280 <jl_system_image_data+2499200>
+hash = 0x7ffff72ee540 <speccache_hash>
+data = 0x7fffa26c0330
+newsz = <optimized out>
+np = <optimized out>
+$1 = {length = 32, ptr = 0x7fffa6328dd0 <jl_system_image_data+3599824>}
+$2 = 45
+$3 = 45
+#5  0x00007ffff72f825b in jl_specializations_get_linfo_ (m=<optimized out>, type=<optimized out>, sparams=<optimized out>, mi_insert=<optimized out>) at /p/projects/coen/julia-trait-bound/wt/ne5r-julia/src/gf.c:273
+273	            jl_smallintset_insert(&m->speckeyset, (jl_value_t*)m, speccache_hash, i, specializations);
+__gc_stkf = {0x5, 0x7ffffffef1c0, 0x7ffffffef158}
+ut = <optimized out>
+hv = <optimized out>
+speckeyset = <optimized out>
+specializations = 0x7fffa26c0330
+i = 6
+cl = <optimized out>
+lastcl = <optimized out>
+mi = 0x7fffa5547f50
+/p/projects/coen/julia-trait-bound/wt/ne8l-exp/implementation/ne8-locate/crash.gdb:21: Error in sourced command file:
+value has been optimized out

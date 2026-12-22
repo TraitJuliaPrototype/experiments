@@ -1,0 +1,33 @@
+node csp14c01, load 34.55 33.76 32.02, 2026-12-22T19:07:43+01:00, julia d6bdd51ceb, TraitWorld cf8b32a+dirty, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne8l-exp/implementation/ne8-locate/rows, one process per row
+J1    two fields of two types, each read by its name and used at its type        must pass   PASS  [-]  defines; program: the declaration holds
+J2    a destructured tuple of two types, each part used at its type              must pass   PASS  [-]  defines; program: the declaration holds
+J3    a destructured result of the module's own function, its part given to an own function must pass   PASS  [-]  defines; program: the declaration holds
+J4    a tuple's index                                                            must pass   PASS  [-]  defines; program: the declaration holds
+J5    a field written at its declared type, fields of two types                  must pass   PASS  [-]  defines; program: the declaration holds
+J6    a pair destructured in a loop over a Dict                                  must pass   PASS  [-]  defines; program: the declaration holds
+J7    J5 at an open value: a field of a struct family written at its declared type must pass   PASS  [-]  defines; program: the declaration holds
+K1    a field written at a type its declared type cannot take, fields of two types: s.n = a String must refuse FAIL  [-]  defines; program: try N8_K1.k1(1) == 0 catch; false end is false
+K2    K1 with fields of one type                                                 must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K2), mode en
+        check_fully_typed(Main.N8_K2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k2(::Int64)
+        nomethod: setproperty!(::Rec, ::Symbol, ::String) has no method (string:8)
+K3    K1 with a union written: one split raises a MethodError                    must refuse FAIL  [-]  defines; program: try N8_K3.k3(1) == 0 catch; false end is false
+K4    a call no method takes at a tuple's element: t[2] a String pushed to a Vector{Int} must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K4), mode en
+        check_fully_typed(Main.N8_K4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k4(::Int64)
+        nomethod: push!(::Vector{Int64}, ::String) has no method (string:8)
+K5    a field that is not there: every run raises a FieldError                   must refuse FAIL  [-]  defines; program: try N8_K5.k5(1) == 0 catch; false end is false
+K6    K1 with the field not read after: the function returns 0                   must refuse FAIL  [-]  defines; program: try N8_K6.k6(1) == 0 catch; false end is false
+K7    K6 with a union written: one split raises                                  must refuse FAIL  [-]  defines; program: try N8_K7.k7(1) == 0 catch; false end is false
+K8    K6 at an open value: a field of a struct family                            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K8), mode en
+        check_fully_typed(Main.N8_K8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k8(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Union{Type{Int64}, Type{Opaque{1}}}, ::String) has no method (Base_compiler.jl:65)
+        throws: setproperty!(::Gec{Opaque{1}}, ::Symbol, ::String) only raises at the open value and may return at its bound, in k8 (string:6)
+rows: 10 of 15 pass; 0 expected failures; FAIL: K1 K3 K5 K6 K7 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+load after 35.55 34.08 32.18

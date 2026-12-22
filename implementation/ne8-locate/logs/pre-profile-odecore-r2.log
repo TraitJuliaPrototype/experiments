@@ -1,0 +1,108 @@
+node csp14c01, load 29.78 32.31 32.26, 2026-12-22T19:17:14+01:00, julia d6bdd51ceb, TraitWorld ce88c8e+dirty, setting on
+[package check] (bounds) ODECore: 128 methods in 6.42 s, of which compiling 3.28 s (recompiling 0.37 s); the drop 0.89 s
+precompile ODECore: 16.62 s, ended at 1.797963451607891e9
+pre-profile-odecore-r2-ODECore.samples: 1508 samples
+
+-- the parts
+    671  44.5 %  the engine's pass
+    429  28.4 %  julia's inference asked for
+    408  27.1 %  compile
+
+-- compiling, by phase
+    285  18.9 %  codegen
+    123   8.2 %  inference and optimization
+
+-- compiling, by the engine's function that met it
+     64   4.2 %  compile, met in bounds.call_at_standin
+     54   3.6 %  compile, met in bounds.abstract_call_known
+     54   3.6 %  compile, met in bounds.dflt
+     52   3.4 %  compile, met in bounds.check_bounds
+     26   1.7 %  compile, met in bounds.narrow_to!
+     24   1.6 %  compile, met in bounds.abstract_call_gf_by_type
+     19   1.3 %  compile, met in bounds.lookup
+     15   1.0 %  compile, met in bounds.unknown_at
+     14   0.9 %  compile, met in bounds.julia_rtx
+      9   0.6 %  compile, met in bounds.other_owner_open_call
+      9   0.6 %  compile, met in bounds.abstract_args
+      8   0.5 %  compile, met in bounds.abstract_call_unknown
+      7   0.5 %  compile, met in bounds.check_at_end
+      6   0.4 %  compile, met in bounds.branch_needs_bool!
+      5   0.3 %  compile, met in bounds._julia_rt
+      5   0.3 %  compile, met in bounds.narrowed_spec
+      3   0.2 %  compile, met in bounds.abstract_eval_statement_expr
+      3   0.2 %  compile, met in bounds.trip_holds
+
+-- compiling, by the Julia frame that made the call
+     59   3.9 %  Compiler.abstract_call_known_impl@abstractinterpretation.jl
+     53   3.5 %  TraitWorld.Bounds.call_at_standin@bounds.jl
+     47   3.1 %  TraitWorld.Bounds.dflt@bounds.jl
+     25   1.7 %  Base._any@anyall.jl
+     23   1.5 %  TraitWorld.Bounds.narrow_to!@bounds.jl
+     19   1.3 %  TraitWorld.Bounds.#lookup#17@bounds.jl
+     15   1.0 %  TraitWorld.Bounds.unknown_at@bounds.jl
+     14   0.9 %  TraitWorld.Bounds.#check_bounds#160@bounds.jl
+     14   0.9 %  TraitWorld.Bounds.julia_rtx@bounds.jl
+     13   0.9 %  Compiler.typeinf@abstractinterpretation.jl
+     10   0.7 %  TraitWorld.Bounds.#abstract_call_gf_by_type#68@bounds.jl
+      9   0.6 %  TraitWorld.Bounds.abstract_args@bounds.jl
+      8   0.5 %  TraitWorld.Bounds.abstract_call_unknown@bounds.jl
+      7   0.5 %  Base.any@anyall.jl
+      6   0.4 %  Base.#any#770@reducedim.jl
+      5   0.3 %  TraitWorld.opaque_under@standin.jl
+      5   0.3 %  Compiler.doworkloop@inferencestate.jl
+      5   0.3 %  Base.rehash!@dict.jl
+      4   0.3 %  TraitWorld.#check_signature#312@standin.jl
+      4   0.3 %  Base.#all#772@reducedim.jl
+      4   0.3 %  TraitWorld.Bounds.branch_needs_bool!@bounds.jl
+      4   0.3 %  Compiler.#abstract_call_gf_by_type#158@abstractinterpretation.jl
+      3   0.2 %  TraitWorld.Bounds.other_owner_open_call@bounds.jl
+      3   0.2 %  TraitWorld.Bounds.abstract_call_known@bounds.jl
+      3   0.2 %  TraitWorld.Bounds.trip_holds@bounds.jl
+
+-- Julia's inference asked for, by the asker
+    278  18.4 %  a declared function's or an obligation's result
+    151  10.0 %  the raise rule at each split
+
+-- the engine's pass
+    344  22.8 %  engine: lookups (lookup, validity)
+    240  15.9 %  engine: inference's own steps and the call rules
+     32   2.1 %  engine: the entry's predicate (holds)
+     26   1.7 %  engine: the tripwire
+     16   1.1 %  engine: check signatures
+      7   0.5 %  engine: notes and places (fault!, row!)
+      4   0.3 %  engine: splits_of
+      2   0.1 %  engine: place_seeds
+
+-- the engine's pass, by the innermost C work
+    353  23.4 %  subtyping, intersection, a type's construction
+    137   9.1 %  Julia code and the rest
+    107   7.1 %  run-time dispatch
+     55   3.6 %  a collection
+     19   1.3 %  the method table's lookup (ml_matches)
+
+-- inclusive, by the engine's function
+   1508 100.0 %  check_at_end
+   1496  99.2 %  #check_at_end##2
+   1496  99.2 %  check_bounds
+   1496  99.2 %  #check_bounds#160
+   1356  89.9 %  abstract_eval_statement_expr
+   1100  72.9 %  abstract_call_gf_by_type
+   1100  72.9 %  #abstract_call_gf_by_type#68
+   1067  70.8 %  abstract_call_known
+    518  34.4 %  julia_rtx
+    489  32.4 %  call_at_standin
+    434  28.8 %  _julia_rt
+    300  19.9 %  dflt
+    254  16.8 %  abstract_call_unknown
+    252  16.7 %  lookup
+    251  16.6 %  #lookup#17
+    246  16.3 %  other_owner_open_call
+    246  16.3 %  unknown_at
+    192  12.7 %  #findall#33
+    192  12.7 %  findall
+    187  12.4 %  split_raise_rule!
+    181  12.0 %  #22
+    181  12.0 %  could
+     61   4.0 %  under_bound
+     49   3.2 %  finishinfer!
+     41   2.7 %  settled

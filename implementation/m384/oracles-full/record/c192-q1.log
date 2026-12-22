@@ -1,0 +1,56 @@
+# oracle session c192-q1 script /p/projects/coen/julia-trait-bound/wt/m384-exp/implementation/c192/q1_session.jl  | julia 91711cfeda* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/m384-exp/implementation/m384/oracles-full/record/c192-q1.shadow
+# q1: julia 91711cfeda*
+(a) further argument abstract, two returns
+  code of opa(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Union{Float64, Int64}
+    27: Core.typeassert(%26, Float64) :: Float64
+    30: (isa)(%17, MC1) :: Bool
+    32: Core.typeassert(1, Float64) :: Float64
+    43: Core.typeassert(%42, Float64) :: Float64
+    46: φ (%29 => %28, %34 => %33, %41 => %40, %45 => %44) :: Float64
+    47: return %46 :: Any
+  opa: checked (TypeError: in typeassert, expected Float64, got a value of type Int64 :: TypeError)
+  opa: within (2.0 :: Float64)
+  code of opa2(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Union{Float64, Int64}
+    27: Core.typeassert(%26, Float64) :: Float64
+    30: (isa)(%17, MC1) :: Bool
+    32: Core.typeassert(1, Float64) :: Float64
+    43: Core.typeassert(%42, Float64) :: Float64
+    46: φ (%29 => %28, %34 => %33, %41 => %40, %45 => %44) :: Float64
+    48: return %47 :: Any
+  opa2: checked (TypeError: in typeassert, expected Float64, got a value of type Int64 :: TypeError)
+(b) where variable, two returns
+  code of opb(Vector{OW1}, Int64) (Union{Float64, Int64}):
+    19: (isa)(%17, OWB1) :: Bool
+    21: Base.slt_int(0, _3) :: Bool
+    25: φ (%23 => "s", %24 => 1.0) :: Union{Float64, String}
+    26: Core.typeassert(%25, Union{Float64, Int64}) :: Union{Float64, Int64}
+    35: Core.typeassert(%34, Union{Float64, Int64}) :: Union{Float64, Int64}
+    39: Core.typeassert(%38, Union{Float64, Int64}) :: Union{Float64, Int64}
+    42: φ (%28 => %27, %37 => %36, %41 => %40) :: Union{Float64, Int64}
+    43: return %42 :: Any
+  opb: checked (TypeError: in typeassert, expected Union{Float64, Int64}, got a value of type String :: TypeError)
+(c) control: one return outside
+  code of opc(Vector{Meas1}, Float64) (Float64):
+    19: (isa)(%17, MA1) :: Bool
+    21: Base.lt_float(0.0, _3) :: Bool
+    26: φ (%24 => 1, %25 => 2.0) :: Union{Float64, Int64}
+    27: Core.typeassert(%26, Float64) :: Float64
+    30: (isa)(%17, MC1) :: Bool
+    32: Core.typeassert(1, Float64) :: Float64
+    43: Core.typeassert(%42, Float64) :: Float64
+    46: φ (%29 => %28, %34 => %33, %41 => %40, %45 => %44) :: Float64
+    47: return %46 :: Any
+  opc: checked (TypeError: in typeassert, expected Float64, got a value of type Int64 :: TypeError)
+plain Julia's answers (the dynamic call): mst1(MA1(), 1.0) = 1, mst1(MA1(), -1.0) = 2.0, owop1(OWB1(), 1) = "s"
+inferred: opa Any[Float64], opb Any[Union{Float64, Int64}]
+q1 verdicts: a checked, b checked, c checked
+q1: done
+the case ran (2.4 s)
+record-a c192-q1: 74927 code instances, 1204 with a record, 1162 read, 16 in I1's direction (1.8 s)
+LIMIT: peak 279 MB, 5 s

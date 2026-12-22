@@ -1,0 +1,20 @@
+# K7 (ne8-locate, finding 355's rule): K6 with a union written: one split raises
+(id = "K7", way = "K6 with a union written: one split raises", finding = "ne8-locate, 380", expect = :refuse,
+ package = raw"""
+module N8_K7
+using TraitWorld
+@enforce_fully_typed @trait_module
+export k7
+mutable struct Rec; n::Int; s::String; end
+function k7(x::Int)::Int
+    r = Rec(x, "a")
+    y = x > 0 ? "one" : x
+    r.n = y
+    return 0
+end
+end
+""",
+ program = raw"""
+module N8_ProgK7; using ..N8_K7; main(args::Vector{String}) = k7(length(args) + 1); end
+""",
+ check = (:holds, "try N8_K7.k7(1) == 0 catch; false end"))
