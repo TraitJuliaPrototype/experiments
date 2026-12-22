@@ -297,3 +297,10 @@ gates in its header comment.
   packages, each in a process of its own (the shapes of a list, the index's growth, a callee defined again, a list with no
   hashed instance, a second image, two fully typed packages), and the walk over every method. Fails on `next` 4d0484c6b0 in
   all seven (`../m384/logs/n160-next.log`): segmentation faults, wrong values, writing processes that hang (about 6 minutes)
+- `n180_applied_bound_crash.jl` — finding 424, compiler §4.8 (stage m424; TraitWorld): `Foo{HT}` with `Foo{T<:Base.Equatable}`,
+  compiled while `HT` is no member, after it implements the trait and after the membership has ended, `../m424/user.jl` in a
+  process of its own. Fails on `next` 91711cfeda ("Unreachable reached", signal 4)
+- `n181_applied_bound_variants.jl` — findings 424, 441, 443, compiler §4.8, §9 (stage m424; TraitWorld): `../m424`'s tables of
+  conditions through "no member, a member, ended, a member again" and in the older world: the shapes of a bound and of an
+  application, an `invoke` and a tuple's assertion outside a set, constants that hold a set, and a package image that
+  folded a failed application. Fails on `next` 91711cfeda in all but one line (`../m424/logs/n181_applied_bound_variants-next.log`)
