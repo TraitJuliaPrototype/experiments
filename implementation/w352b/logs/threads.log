@@ -1,0 +1,45 @@
+# threads refail 3 15 | 2026-12-22T21:55:39+01:00 csp14c04 load 69.83 67.44 62.02 | K=3 PAR=3 -t 4 limit 60 s
+#   next: julia-next built 4d0484c6b0* 
+#   w352: wt/w352-julia built 4d0484c6b0* 
+#   fix: wt/w352b-julia built a842dc7181* 
+fix 1: exit 0: threads: refail T=3: 526 blocks in 15.0 s (28.6 ms each, slowest 61.0 ms); wrong 0 
+fix 2: exit 0: threads: refail T=3: 661 blocks in 15.0 s (22.7 ms each, slowest 47.0 ms); wrong 0 
+fix 3: exit 0: threads: refail T=3: 580 blocks in 15.0 s (25.9 ms each, slowest 47.0 ms); wrong 0 
+next 1: exit 137: [766715] signal 15: Terminated 
+next 2: exit 137: [766719] signal 15: Terminated 
+next 3: exit 137: [766716] signal 15: Terminated 
+w352 1: exit 137: [768260] signal 15: Terminated 
+w352 2: exit 137: [768261] signal 15: Terminated 
+w352 3: exit 137: [768264] signal 15: Terminated 
+# threads shared 3 25 | 2026-12-22T21:58:39+01:00 csp14c07 load 80.16 79.79 77.07 | K=4 PAR=4 -t 4 limit 60 s
+#   next: julia-next built 4d0484c6b0* 
+#   w352: wt/w352-julia built 4d0484c6b0* 
+#   fix: wt/w352b-julia built a842dc7181* 
+fix 1: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+fix 2: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+fix 3: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+fix 4: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+next 1: exit 0: threads: shared T=3: 1395 blocks in 25.0 s (17.9 ms each, slowest 62.0 ms); wrong 240; first 1: ("1.5", "2") ; 2: ("1.5", "2") ; 4: ("1.5", "2") 
+next 2: exit 0: threads: shared T=3: 1427 blocks in 25.0 s (17.5 ms each, slowest 63.0 ms); wrong 234; first 1: ("1.5", "2") ; 2: ("1.5", "2") ; 4: ("1.5", "2") 
+next 3: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+next 4: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+w352 1: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+w352 2: exit 1: ERROR: LoadError: MethodError: no method matching startswith(::Tuple{String, String}, ::String) 
+w352 3: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+w352 4: exit 1: Internal error: during type inference of ERROR: LoadError: TypeError: non-boolean (Bool) used in boolean context 
+# threads func 3 25 | 2026-12-22T21:59:21+01:00 csp14c07 load 81.47 80.15 77.31 | K=4 PAR=4 -t 4 limit 60 s
+#   next: julia-next built 4d0484c6b0* 
+#   w352: wt/w352-julia built 4d0484c6b0* 
+#   fix: wt/w352b-julia built a842dc7181* 
+fix 1: exit 0: threads: func T=3: 1289 blocks in 25.0 s (19.4 ms each, slowest 63.0 ms); wrong 0 
+fix 2: exit 0: threads: func T=3: 1301 blocks in 25.0 s (19.2 ms each, slowest 56.0 ms); wrong 0 
+fix 3: exit 0: threads: func T=3: 1323 blocks in 25.0 s (18.9 ms each, slowest 51.0 ms); wrong 0 
+fix 4: exit 0: threads: func T=3: 1321 blocks in 25.0 s (18.9 ms each, slowest 49.0 ms); wrong 0 
+next 1: exit 0: threads: func T=3: 1100 blocks in 25.0 s (22.8 ms each, slowest 52.0 ms); wrong 5; first 490: ("1.5", "2") ; 651: ("1.5", "2") ; 921: ("1.5", "2") 
+next 2: exit 0: threads: func T=3: 1141 blocks in 25.0 s (21.9 ms each, slowest 54.0 ms); wrong 4; first 223: ("1.5", "2") ; 312: ("1.5", "2") ; 673: ("1.5", "2") 
+next 3: exit 0: threads: func T=3: 1128 blocks in 25.0 s (22.2 ms each, slowest 61.0 ms); wrong 1; first 803: ("1.5", "2") 
+next 4: exit 0: threads: func T=3: 1127 blocks in 25.0 s (22.2 ms each, slowest 65.0 ms); wrong 2; first 626: ("1.5", "2") ; 831: ("1.5", "2") 
+w352 1: exit 0: threads: func T=3: 1077 blocks in 25.0 s (23.2 ms each, slowest 76.0 ms); wrong 0 
+w352 2: exit 0: threads: func T=3: 1097 blocks in 25.0 s (22.8 ms each, slowest 87.0 ms); wrong 0 
+w352 3: exit 0: threads: func T=3: 1073 blocks in 25.0 s (23.3 ms each, slowest 74.0 ms); wrong 0 
+w352 4: exit 0: threads: func T=3: 1079 blocks in 25.0 s (23.2 ms each, slowest 63.0 ms); wrong 0 

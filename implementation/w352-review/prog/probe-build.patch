@@ -1,0 +1,131 @@
+diff --git a/src/gf.c b/src/gf.c
+index e3f4fb13e7..75966bf414 100644
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -522,6 +522,12 @@ static int member_wait_queue(void);
+ static int member_code_ended(jl_code_instance_t *ci);
+ // whether a member's failed check has ended code in every world (compiler §10.4); set under world_counter_lock
+ static _Atomic(int) member_ended_any = 0;
++// w352-review, an experiments build only: counters, and switches read from the environment
++static _Atomic(size_t) w352r_n[8]; // outermost inferences; with the flag set; functions ended; blocks ended; notes failed
++static _Atomic(size_t) member_fail_gen = 0;  // notes whose member failed, by whichever task's drain
++static _Atomic(int) member_draining = 0; // the drains that hold a list of notes (W352R_HOLD): from its taking to its end
++int w352r_on(const char *name) { const char *v = getenv(name); return v != NULL && v[0] == '1'; }
++JL_DLLEXPORT size_t jl_w352r_count(int i) { return jl_atomic_load_relaxed(&w352r_n[i]); }
+ static void member_end_resting_code(jl_code_instance_t *ci);
+ static void member_ended_at_fill(jl_code_instance_t *ci);
+ extern jl_array_t *jl_member_pending;
+@@ -530,7 +536,7 @@ extern jl_array_t *jl_member_pending;
+ // drain follows (the library's own `infer_return_type`) waits for the next drain and makes no one wait.
+ STATIC_INLINE int member_queue_active(void)
+ {
+-    if (jl_atomic_load_acquire(&member_checks_running) > 0)
++    if (jl_atomic_load_acquire(&member_checks_running) > 0 || jl_atomic_load_acquire(&member_draining) > 0)
+         return 1;
+     jl_array_t *l = jl_member_pending;
+     return jl_atomic_load_acquire(&member_inferring) > 0 && l != NULL && jl_array_nrows(l) > 0;
+@@ -605,6 +611,7 @@ jl_code_instance_t *jl_type_infer_policy(jl_method_instance_t *mi, size_t world,
+     // increase that limit, we'll need to
+     // allocate another bit for the counter.
+     int outermost = (ct->reentrant_timing & 0b1110) == 0;
++    size_t gen0 = jl_atomic_load(&member_fail_gen);
+     if (outermost)
+         jl_atomic_fetch_add(&member_inferring, 1);
+     ct->reentrant_timing += 0b10;
+@@ -669,6 +676,20 @@ jl_code_instance_t *jl_type_infer_policy(jl_method_instance_t *mi, size_t world,
+     // source its inference consumes, so its ended code is returned, and the block is inferred again from a copy of
+     // its source (jl_toplevel_eval_flex).
+     int toplevel = !jl_is_method(mi->def.method);
++    static int gen = -1;
++    if (gen < 0)
++        gen = w352r_on("W352R_GEN");
++    if (toplevel && gen) // ended where a noted use failed since this inference began, whichever task's drain failed it
++        again = jl_atomic_load(&member_fail_gen) != gen0;
++    if (outermost) {
++        jl_atomic_fetch_add_relaxed(&w352r_n[0], 1);
++        if (jl_atomic_load_relaxed(&member_ended_any))
++            jl_atomic_fetch_add_relaxed(&w352r_n[1], 1);
++        if (toplevel && again)
++            jl_atomic_fetch_add_relaxed(&w352r_n[3], 1);
++        if (ci != NULL && !toplevel && !again && jl_atomic_load_relaxed(&member_ended_any) && member_code_ended(ci))
++            jl_atomic_fetch_add_relaxed(&w352r_n[2], 1);
++    }
+     if (ci != NULL && ((toplevel && again) ||
+                        ((again || jl_atomic_load_relaxed(&member_ended_any)) && member_code_ended(ci)))) {
+         member_end_resting_code(ci);
+@@ -2252,6 +2273,7 @@ jl_method_instance_t *cache_method(
+         // Only set METHOD_SIG_LATEST_ONLY on method instance if method does NOT have the bit, no guards required, and min_valid == primary_world
+         int should_set_dispatch_status = !(jl_atomic_load_relaxed(&definition->dispatch_status) & METHOD_SIG_LATEST_ONLY) &&
+             (!cache_with_orig && jl_svec_len(guardsigs) == 0) &&
++            (!w352r_on("W352R_BITS") || cachesig == NULL || jl_egal(cachesig, newmeth->specTypes)) && // asked at the instance's own signature
+             min_valid == jl_atomic_load_relaxed(&definition->primary_world) &&
+             !(jl_atomic_load_relaxed(&newmeth->dispatch_status) & METHOD_SIG_LATEST_ONLY);
+ 
+@@ -9931,6 +9953,7 @@ static void member_ended_at_fill(jl_code_instance_t *ci)
+ 
+ static void member_failed_user(jl_value_t *T, jl_value_t *X, jl_value_t *user)
+ {
++    jl_atomic_fetch_add_relaxed(&w352r_n[4], 1);
+     // the code that noted the use ends in every world, with its callers, whether or not the cache holds it: inferred
+     // on another thread while the check ran, it may have lost the cache's insertion and still be called by its
+     // callers' code (compiler §10.4)
+@@ -9944,6 +9967,7 @@ static void member_failed_user(jl_value_t *T, jl_value_t *X, jl_value_t *user)
+     member_triple_push(&jl_member_failed_users, T, X, user);
+     JL_UNLOCK(&jl_member_state_lock);
+     member_invalidate_user(user);
++    jl_atomic_fetch_add(&member_fail_gen, 1);
+ }
+ 
+ // A check that failed has passed: the code compiled with its use left to dispatch is invalidated, so
+@@ -10019,12 +10043,20 @@ JL_DLLEXPORT int jl_member_queue_drain(void)
+     if (ptls->in_finalizer || ptls->locks.len != 0)
+         return 0;
+     jl_array_t *list = NULL;
++    static int hold = -1;
++    if (hold < 0)
++        hold = w352r_on("W352R_HOLD");
++    if (hold)
++        jl_atomic_fetch_add(&member_draining, 1); // before the list leaves jl_member_pending
+     JL_LOCK(&jl_member_state_lock);
+     list = jl_member_pending;
+     jl_member_pending = NULL;
+     JL_UNLOCK(&jl_member_state_lock);
+-    if (list == NULL)
++    if (list == NULL) {
++        if (hold)
++            jl_atomic_fetch_add(&member_draining, -1);
+         return 0;
++    }
+     jl_value_t **roots;
+     JL_GC_PUSHARGS(roots, 6);
+     roots[0] = (jl_value_t*)list;
+@@ -10077,6 +10109,8 @@ JL_DLLEXPORT int jl_member_queue_drain(void)
+     JL_GC_POP();
+     if (ran)
+         nfail += jl_member_queue_drain(); // the uses that waited for a check that ran here
++    if (hold)
++        jl_atomic_fetch_add(&member_draining, -1);
+     return nfail;
+ }
+ 
+diff --git a/src/toplevel.c b/src/toplevel.c
+index 95ea4bcc7e..58ad13b293 100644
+--- a/src/toplevel.c
++++ b/src/toplevel.c
+@@ -607,6 +607,7 @@ static jl_value_t *jl_eval_toplevel_stmts(jl_module_t *JL_NONNULL m, jl_array_t
+     return res;
+ }
+ 
++int w352r_on(const char *name);
+ JL_DLLEXPORT jl_value_t *jl_toplevel_eval_flex(jl_module_t *JL_NONNULL m, jl_value_t *e, int fast, int expanded, const char **toplevel_filename, int *toplevel_lineno)
+ {
+     jl_task_t *ct = jl_current_task;
+@@ -755,6 +756,8 @@ JL_DLLEXPORT jl_value_t *jl_toplevel_eval_flex(jl_module_t *JL_NONNULL m, jl_val
+             jl_code_instance_t *ci = jl_type_infer(mfunc, world, SOURCE_MODE_ABI, jl_options.trim);
+             while (thk0 != NULL && ci != NULL &&
+                    jl_atomic_load_relaxed(&ci->max_world) < jl_atomic_load_relaxed(&ci->min_world)) {
++                if (w352r_on("W352R_ROOT")) // the JIT keeps the ended block's emitted code by the address of its CodeInstance
++                    jl_as_global_root((jl_value_t*)ci, 1);
+                 thk = thk0;
+                 thk0 = (jl_code_info_t*)jl_copy_ast((jl_value_t*)thk);
+                 mfunc = jl_method_instance_for_thunk(thk, m);
