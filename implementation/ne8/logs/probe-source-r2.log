@@ -1,0 +1,83 @@
+node csp14c03, load 24.13 21.85 21.91, 2026-12-22T19:45:17+01:00, julia d6bdd51ceb, TraitWorld 992071b, setting on
+packages from source
+case binding      | the session replaces a constant KC.tag returns, which KC2's viatag rests on | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case bindnone     | KC2.viatag, the constant as it was | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+ERROR: LoadError: BoundsCheckError: the bounds check of KC2 refused 1 of 2 methods
+case colast       | KC.gen's method from KCo, loaded after KC2 | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KC2.var"#viagen", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KC2.var"#viagen", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case conone       | KC2 without KCo | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case constant     | the session replaces a constant stepped reads | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case deep         | a loaded package's method inside Julia's isperm | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#perm", Vector{Int64}} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+ERROR: LoadError: BoundsCheckError: the bounds check of KP refused 1 of 8 methods
+case delete       | the session deletes helper's method | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#pick", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case edit         | a submodule an edit in its package's image broke | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KEdit.Inner.var"#kind2", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KEdit.Inner.var"#kind2", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case editfine     | the same, the edit passes | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case ext          | KE's own method, its extension loaded | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case extmeth      | the refused extension's method | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{Type{KTrig.TT}, Int64} (string:5) d: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{KE.var"#size1", KTrig.TT} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case extnone      | KE without its extension | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case failed       | a package its check refused (warn mode) | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KW.var"#fine", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case hash         | a loaded package's hash at its type | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case hashbad      | a loaded package's hash that is no UInt | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#hashed", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case hidden       | a method KP's check did not read | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{KP.var"#hidden", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case kdeq | a dependent package whose type joins Equatable | LOADED true
+  kept verdicts taken: 
+case kdhid | a dependent package that calls hidden | REFUSED
+  kept verdicts taken: 
+case kdpir | a dependent package that breaks hashed at its type | REFUSED
+  kept verdicts taken: 
+case kdtype | a dependent package with its own hash | LOADED true
+  kept verdicts taken: 
+case member       | KP.same at a member another package declared | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case never        | a package never checked | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{KN.var"#plain", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case own          | a later method of the entry's own function, called | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{KP.var"#inc", String} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case pass         | KP's entries, no later method | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case pkgbad       | a loaded package's method breaks pick | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#pick", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#pick", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case pkgfine      | a loaded package's method, kind still passes | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+  (the statement raised: BoundsCheckError: the bounds check of KP refused 1 of 1 methods pick: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Int64} (/p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KP/src/KP.jl:15) pick: dispatch: an ambiguity for some type under the bound: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Int64} (/p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KP/src/KP.jl:15) pick: notyet: not yet: Julia's undeclared typeo)
+case redefine     | the session redefines helper | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#pick", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case resbad       | a loaded package's objectid that is no UInt | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#ident", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case resfine      | a loaded package's objectid, a UInt | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case residual     | the entry with a residual | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case sessbad      | the session's method breaks pick | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#pick", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#pick", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case sessbadinc   | the same, and an entry it does not touch | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#inc", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case sessfine     | the session's method, kind still passes | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case sesskind     | the session's method breaks kind | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#kind", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#kind", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case twice        | before the later method | ACCEPTED [entries checked again: 0]
+case twice        | after it, in the same process | REFUSED  BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{KP.var"#pick", Int64} (string:5) d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KP.var"#pick", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case twobad       | KD's entry, KP's pass ended | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{KD.var"#viakp", Int64} (string:5) [entries checked again: 0]
+  kept verdicts taken: 
+case twolevel     | KD's entry, whose pass rests on KP's | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+case unrelated    | after unrelated definitions | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: 
+exit 0

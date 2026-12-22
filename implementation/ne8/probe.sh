@@ -15,6 +15,6 @@ JX="$J"
 { header; echo "packages from ${FROM:-image}"
   JULIA_DEPOT_PATH=$DEPOT:$R/.julia-depot: $J --project=$E -e "using TraitWorld"
   if [ "${FROM:-image}" = source ]; then export JULIA_DEPOT_PATH=$DEPOT:$R/.julia-depot:; JX="$J --compiled-modules=existing"; else
-  for p in KP KW KN KD KOBad KOFine KHash KHashBad KSum KC KC2 KCo KE KTrig KEdit KEditFine; do timeout 600 $J --project=$E -e "using $p" 2>&1 | grep -v '^\s*$' | cut -c1-400 | head -${ERRLINES:-3}; done; fi
+  for p in KP KW KN KD KOBad KOFine KHash KHashBad KSum KC KC2 KCo KE KTrig KEdit KEditFine KTrig2 KTwo KFwd; do timeout 600 $J --project=$E -e "using $p" 2>&1 | grep -v '^\s*$' | cut -c1-400 | head -${ERRLINES:-3}; done; fi
   for c in ${@:-$($J --project=$E $H/probe.jl list)}; do timeout 900 nice -n 10 $JX --project=$E $H/probe.jl $c 2>&1 | grep '^case\|^  kept\|^  (the\|^ERROR' | cut -c1-900; done
   echo "exit $?"; } 2>&1 | filt | tee $out

@@ -61,6 +61,12 @@ const CASES = Dict(
     # an extension
     "ext" => () -> (@eval using KE, KTrig; down("KE's own method, its extension loaded", "KE", "d(x::Int)::Int = size1(x)")),
     "extmeth" => () -> (@eval using KE, KTrig; down("the refused extension's method", "KE, KTrig", "d(x::Int)::Int = size1(TT(x))")),
+    "forward" => () -> (@eval using KFwd; down("globals named before their definition", "KFwd", "d(x::Int)::Int = idx(mk(x))")),
+    "extarg" => () -> (@eval using KE, KTrig; down("the refused extension's passing method, no other obligation", "KE, KTrig", "d(x::TT)::Int = size1(x)")),
+    "extargbad" => () -> (@eval using KE, KTrig; down("the refused extension's refused method", "KE, KTrig", "d(x::TU)::Int = size1(x)")),
+    "extfine" => () -> (@eval using KE, KTrig2; down("a passing extension's method", "KE, KTrig2", "d(x::TV)::Int = size1(x)")),
+    "twosuba" => () -> (@eval using KTwo; down("the first of two checked submodules", "KTwo", "d(x::Int)::Int = KTwo.A.fa(x)")),
+    "twosubb" => () -> (@eval using KTwo; down("the second", "KTwo", "d(x::Int)::Int = KTwo.B.fb(x)")),
     "extnone" => () -> (@eval using KE; down("KE without its extension", "KE", "d(x::Int)::Int = size1(x)")),
     # a package that takes the image's verdict while it is written
     "kdtype" => () -> (@eval using KDType; println("case kdtype | a dependent package with its own hash | LOADED ", Base.invokelatest(() -> Base.invokelatest(getglobal, Main, :KDType).viahash(1) isa UInt))),

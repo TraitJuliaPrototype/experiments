@@ -21,4 +21,11 @@ for M in (Base.invokelatest(getglobal, Main, :TableCore), Base.invokelatest(getg
             length(K.lookups), " lookups, ", length(K.code), " code instances, ", length(K.bindings), " bindings; ", length(e), " ended; ",
             count(x -> !x.sure, K.entries), " not sure; per entry at most ", maximum(x -> length(x.lookups), K.entries), " lookups; more than the limit: ",
             count(k -> k.answer === nothing, K.lookups))
+    # (why an entry's verdict would not hold in the process that kept it)
+    w = Base.get_world_counter()
+    for x in e
+        L = [i for i in x.lookups if !B.same_answer(K.lookups[i].answer, B.lookup_answer(B.lookup(K.lookups[i].sig, B.KEPT_LIMIT, w; couldmode = K.lookups[i].could)))]
+        println("  ended: ", x.method.name, "; sure ", x.sure, "; lookups ", Any[K.lookups[i].sig for i in L], "; code ", Any[B.CC.get_ci_mi(K.code[i]) for i in x.code if K.code[i].max_world != typemax(UInt)],
+                "; bindings ", Any[K.bindings[i] for i in x.bindings if B.CC.ReinferUtils.binding_was_invalidated(K.bindings[i])], "; on ", filter(!B.passed, x.on))
+    end
 end
