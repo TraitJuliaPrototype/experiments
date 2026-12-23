@@ -27,3 +27,19 @@ for (n, a, b) in [("one argument", "x::Sh", "x::Add"), ("a vararg", "x::Sh...", 
     r = try P.two(Val(v), A()); "a result" catch e; string(nameof(typeof(e)), occursin("ambiguous", sprint(showerror, e)) ? " (ambiguous)" : "") end
     say("505", rpad(n, 14), ": rule 17 lists ", length(TraitWorld.method_ambiguities(m)), "; the call gives ", r)
 end
+# 506: the check signature of an argument at a family whose parameter is bounded by a family
+module S506
+f(x::Vector) = 1
+struct W{T,A<:AbstractVector{<:T}}; a::A; end
+g(x::W) = 1
+h(x::W{T,A}) where {T,A<:AbstractVector{<:T}} = 1
+end
+for f in (S506.f, S506.g, S506.h); c = TraitWorld.check_signature(only(methods(f))); say("506", rpad(string(only(methods(f)).sig), 90), " ", c.sig === nothing ? "not formed: " * join(c.unhandled, "; ") : "formed"); end
+let ms = Method[], n = 0, k = 0
+    Base.visit(m -> (m isa Method && push!(ms, m); nothing), Core.methodtable)
+    for m in ms
+        c = TraitWorld.check_signature(m); c.sig === nothing || continue
+        n += 1; any(u -> occursin(r"^arg \d+.*: .* where ", u), c.unhandled) && (k += 1)
+    end
+    say("506", "of ", length(ms), " methods of a bare session ", n, " have no check signature, ", k, " by an argument at a family")
+end
