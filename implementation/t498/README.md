@@ -38,7 +38,7 @@ The replay below and the pairs found these. The rule does not hold without them,
 - **The check signature could not be formed for a union with an arm it cannot read** (`StridedMatrix`). It raised a TypeError; now it says so.
 - **A variable bounded by a family written bare** (`A<:AbstractVector`) was read only by the accident above. It is now read at an argument built from the family, with the bound that a type it is a parameter of gives it.
 - **A constructor at a union, a method at `Type{Union{}}`, `NamedTuple`'s constructors, a vararg of `Vector{<:S}`** raised in the readings of a fully typed module.
-- **The pirate rule gave up above 256 combinations** of the arguments' unions. It now asks each argument by itself, which gives the same answer with no product.
+- **The pirate rule gave up above 256 combinations** of the arguments' unions, and then took a pirate for owned. It now asks each argument by itself, which is the same question with no product and no limit.
 
 ## Before and after
 
@@ -53,10 +53,9 @@ The replay below and the pairs found these. The rule does not hold without them,
 
 The counts leave out Julia's 68 builtins, which have no code: four readings raise on each, on both builds, and no definition statement makes one.
 
-
 - **The answers that changed** are mostly of two readings. The check signature: bare types, varargs and bounds, as above. `names_own_type`: its depth counts nested types, not variables. Eight texts of constructors name the trait at a variable, as they do at an argument. In `demo` 12 box signatures changed too: each had a value where none belongs, `NamedTuple{Float64}` for `NamedTuple` or `Dynamic{Float64}` for `Dynamic`. So did four texts of the bounded check that name one. No verdict of the pirate rule and no forwarder of these methods changed.
 
-- **Formed or not:** of the `demo` session's methods in both, 933 have a check signature that had none, or raised; 26 had one through the value put where none belongs, and have none now (`logs/formed-demo.log`). Most of the 26 are of finding 506.
+- **Formed or not:** of the `demo` session's methods in both, 933 have a check signature that had none, or raised; 26 had one through the value put where none belongs, and have none now (listed in `logs/formed-demo.log`; finding 506 is one cause).
 
 **E-861, the pairs** (`pairs.sh`, `prog/pairs.jl`): 2000 random signatures, each written plainly and with chains, defined in five kinds of module (plain, bounded, `no_pirates`, warning, enforcing). Compared: what the definition raises, warns and adds, and each reading.
 
@@ -68,7 +67,7 @@ The counts leave out Julia's 68 builtins, which have no code: four readings rais
 
 Logs: `logs/pairs-base.log`, `logs/pairs-fix.log`.
 
-**Gate n213** (`logs/n213_chained_variables-*.log`): 39 of its 110 cases fail on 4cdd2d5, passes on the fix. It has 18 methods with no trait in three kinds of module, a package that holds them and precompiles, each check with and without the chain, and the shapes above.
+**Gate n213** (`logs/n213_chained_variables-*.log`): 39 of its 110 cases fail on 4cdd2d5; all pass on the fix. It has 18 methods with no trait in three kinds of module, a package that holds them and precompiles, each check with and without the chain, and the shapes above.
 
 **E-862, the cost** (`cost.sh`, `logs/cost.log`; five runs each, alternating, on a shared node): no difference beyond the spread.
 
