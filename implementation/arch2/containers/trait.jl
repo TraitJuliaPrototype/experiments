@@ -109,7 +109,7 @@ isnegative(v::V) where {V <: Count} = isless(v, zero(V))
 drop_nonpositive!(a::Accumulator, k) = (ispositive(a[k]) || delete!(a.map, k); nothing)
 
 function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
-    ret = copy(a)
+    ret = Accumulator{K, V}(copy(a.map))
     for p in b.map
         k, v = p.first, p.second
         ispositive(v) || throw(MultiplicityException(k, v))
@@ -184,12 +184,15 @@ heapleft(i::Int) = 2i
 heapright(i::Int) = 2i + 1
 heapparent(i::Int) = div(i, 2)
 
+# `less`, or its reverse (a flag: no `Callable` parameter takes a closure of this module)
+before(less::Callable{Tuple{T, T}, Bool}, rev::Bool, a::T, b::T) where {T} = rev ? less(b, a) : less(a, b)
+
 # Binary min-heap percolate down.
-function percolate_down!(xs::MutableIndexable{T}, i::Int, x::T, less::F, len::Int) where {T, F <: Callable{Tuple{T, T}, Bool}}
+function percolate_down!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tuple{T, T}, Bool}, len::Int, rev::Bool = false) where {T}
     while (l = heapleft(i)) <= len
         r = heapright(i)
-        j = r > len || less(xs[l], xs[r]) ? l : r
-        less(xs[j], x) || break
+        j = r > len || before(less, rev, xs[l], xs[r]) ? l : r
+        before(less, rev, xs[j], x) || break
         xs[i] = xs[j]
         i = j
     end
@@ -208,14 +211,13 @@ function percolate_up!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tup
 end
 
 "Turn a one-based collection into a binary min-heap by `less`, in linear time."
-heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool}) where {T} = _heapify!(xs, less)
+heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool}) where {T} = _heapify!(xs, less, false)
 @declare heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
-# (private: the order's type is kept, so that this module can give it a function of its own)
-function _heapify!(xs::MutableIndexable{T}, less::F)::Nothing where {T, F <: Callable{Tuple{T, T}, Bool}}
+function _heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool}, rev::Bool)::Nothing where {T}
     firstindex(xs) == 1 || throw(ArgumentError("a heap needs a one-based collection"))
     n = length(xs)
     for i in heapparent(n):-1:1
-        percolate_down!(xs, i, xs[i], less, n)
+        percolate_down!(xs, i, xs[i], less, n, rev)
     end
     return nothing
 end
@@ -274,13 +276,12 @@ function nextreme(less::Callable{Tuple{T, T}, Bool}, n::Int, arr::Vector{T})::Ve
     elseif n >= length(arr)
         return sort(arr; lt = less)
     end
-    more = (a::T, b::T) -> less(b, a)
     buffer = arr[1:n]
-    _heapify!(buffer, compiled_for(more))
+    _heapify!(buffer, less, true)
     for i in n+1:length(arr)
         xi = arr[i]
-        if more(buffer[1], xi)
-            percolate_down!(buffer, 1, xi, compiled_for(more), n)
+        if less(xi, buffer[1])
+            percolate_down!(buffer, 1, xi, less, n, true)
         end
     end
     return sort!(buffer; lt = less)

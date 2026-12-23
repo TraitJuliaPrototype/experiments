@@ -22,6 +22,8 @@ end
 @inplace containers Base copy(v::Vector{T})::Vector{T} where {T}
 @inplace containers Base sort!(v::Vector{T}; lt::Callable{Tuple{T, T}, Bool})::Vector{T} where {T}
 @inplace containers Base sort(v::Vector{T}; lt::Callable{Tuple{T, T}, Bool})::Vector{T} where {T}
+@inplace containers Base iterate(v::Vector{T})::Union{Nothing, Tuple{T, Int}} where {T}
+@inplace containers Base iterate(v::Vector{T}, i::Int)::Union{Nothing, Tuple{T, Int}} where {T}
 # --- containers: dictionaries
 @inplace containers Base copy(d::Dict{K, V})::Dict{K, V} where {K, V}
 @inplace containers Base get(d::Dict{K, V}, k::K, default::D)::Union{V, D} where {K, V, D}
