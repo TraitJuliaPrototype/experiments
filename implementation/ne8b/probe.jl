@@ -179,6 +179,7 @@ c("n-twosuba", "KTwo", [(:KTwo, [:A, :B])], "", "KTwo", br("KTwo.A.fa(x)")); c("
 c("oldworld", "RFor", [:RFor], "RFor.classify(x::Int) = \"s\"", "RFor", E)
 include(joinpath(@__DIR__, "cases-review.jl"))
 include(joinpath(@__DIR__, "cases-ne9.jl"))
+include(joinpath(@__DIR__, "cases-ne9r.jl"))
 const CASE = ARGS[1]
 if CASE == "list"
     println(join(sort!(collect(keys(C))), " "))
