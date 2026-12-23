@@ -4,4 +4,4 @@
 export SETTING=${SETTING:-on}; source "$(dirname "$0")/common.sh"; f=$1 label=$2; shift 2; cd $AH
 o=logs/$(basename $f .jl)-$label-$(basename $LIB).log
 { header; echo "sources $(git -C $AH rev-parse --short HEAD)$(git -C $AH diff --quiet HEAD -- . ':!logs' || echo '+dirty')"
-  timeout ${TL:-2000} $J --project=${ENVP:-$LIB} $f "$@"; echo "exit $?"; } > $o 2>&1; tail -n ${TAIL:-5} $o | cut -c1-300
+  timeout ${TL:-2000} $J --project=${ENVP:-$LIB} $f "$@"; echo "exit $?"; } > $o 2>&1; sed -i "/^WARNING: Detected\|^  Julia 1.12 has\|^  !!! This\|^Hint: Add an app\|^To make this warn/d" $o; tail -n ${TAIL:-5} $o | cut -c1-300
