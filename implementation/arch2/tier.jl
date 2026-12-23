@@ -67,10 +67,23 @@ end
 @inplace toml Base values(d::Dict{K, V})::Base.ValueIterator{Dict{K, V}} where {K, V}
 @inplace toml Base vect(x::T)::Vector{T} where {T}
 # (destructuring: `indexed_iterate(x, i)`'s result depends on the value of `i`; a row `::Tuple{Any, Any}` holds and loses the element's type, round 2)
+# --- stats: ranges, reductions, sorting
+# (`step(r::AbstractRange{T})::T` does not hold: `step(StepRange(0x01, 1, 0x05))` is an `Int`. `map(f, v)::Vector{T}` does not: `map` narrows the element type.
+#  `collect(itr::Iterable{T})::Vector{T}` does not: a matrix is a member)
+@inplace stats Base first(r::AbstractRange{T})::T where {T}
+@inplace stats Base last(r::AbstractRange{T})::T where {T}
+@inplace stats Base length(r::AbstractRange)::Integer
+@inplace stats Base sum(f::Callable{Tuple{T}, F}, v::Vector{T})::F where {T, F <: FloatLike}
+@inplace stats Base extrema(v::Vector{T})::Tuple{T, T} where {T <: Comparable}
+@inplace stats Base findfirst(f::Callable{Tuple{T}, Bool}, v::Vector{T})::Union{Nothing, Int} where {T}
+@inplace stats Base.Sort partialsort!(v::Vector{T}, k::Int)::T where {T <: Base.Comparable}
+@inplace stats Base isodd(n::Integer)::Bool
+@inplace stats Base isnothing(x::Any)::Bool
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))
 push!(CTORS, (:containers, NamedTuple, Tuple{Type{NamedTuple{N}}, T} where {N, T <: Tuple}, NamedTuple{N, T} where {N, T <: Tuple}))     # a keyword call builds one
+push!(CTORS, (:stats, Int, Tuple{Type{Int}, Integer}, Int))
 push!(CTORS, (:toml, String, Tuple{Type{String}, AbstractString}, String))
 
 # `@declare` on Base's function in a session enters the row and then checks every method the function has against it, which takes minutes for the wide

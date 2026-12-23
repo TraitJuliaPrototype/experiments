@@ -1,0 +1,44 @@
+node csp14c25, load 24.10 17.46 11.77, 2026-12-23T20:22:15+01:00, julia s475r-julia2 09a15b530a, TraitWorld b5s1-tw 0624bcd, setting on
+sources 4c5fb1a8+dirty
+MODULE	TraitTOMLValue	readings 11 pass 10 refused 0 notyet 1	0.1 s
+V	trait.jl:10	pass	Options	Bool, Dynamic{Callable{Tuple{String, String}, Bool}}, IdSet{Any}	returns Main.TraitTOMLValue.Options
+V	trait.jl:26	pass	print_toml_escaped	IO, String	returns Nothing
+V	trait.jl:66	pass	printkey	IO, Vector{String}	returns Nothing
+V	trait.jl:89	pass	printvalue	IO, Base.TOML.DateTime, Bool	returns Nothing
+V	trait.jl:98	pass	printvalue	IO, Base.TOML.Time, Bool	returns Nothing
+V	trait.jl:112	pass	printvalue	IO, Base.TOML.Date, Bool	returns Nothing
+V	trait.jl:122	pass	printvalue	IO, Bool, Bool	returns Nothing
+V	trait.jl:126	pass	printvalue	IO, TraitWorld.StandIns.Opaque_2_under_Signed, Bool	returns Nothing
+V	trait.jl:130	pass	printvalue	IO, TraitWorld.StandIns.Opaque_2_under_Unsigned, Bool	returns Nothing
+S	residual	trait.jl:131	rests on Base's undeclared typeof(ndigits) at Tuple{typeof(Core.kwcall), @NamedTuple{base::Int64}, typeof(ndigits), TraitWorld.StandIns.Opaque_2_under_Unsigned}
+S	residual	trait.jl:132	rests on Base's undeclared typeof(string) at Tuple{typeof(Core.kwcall), @NamedTuple{base::Int64, pad::Int64}, typeof(string), TraitWorld.StandIns.Opaque_2_under_Unsigned}
+V	trait.jl:138	pass	printvalue	IO, Float64, Bool	returns Nothing
+V	trait.jl:150	notyet	printvalue	IO, TraitWorld.StandIns.Opaque_2_under_AbstractString, Bool	returns Nothing
+F	notyet	trait.jl:151	not yet: Julia's undeclared Type{String} at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+F	dispatch	trait.jl:152	left to dispatch: Tuple{typeof(contains), Any, String}
+F	dispatch	trait.jl:154	left to dispatch at the module's own function: Tuple{typeof(Main.TraitTOMLValue.print_toml_escaped), IO, Any} (one method that covers each split of its unions settles it)
+S	residual	trait.jl:151	rests on Core's undeclared Type{String} at Tuple{Type{String}, TraitWorld.StandIns.Opaque_2_under_AbstractString}
+MODULE	TraitTOML	readings 18 pass 14 refused 4 notyet 0	0.0 s
+V	trait.jl:171	pass	List	Vector{Dynamic{Main.TraitTOMLValue.Value}}	returns Main.TraitTOML.List
+V	trait.jl:176	pass	Table	Vector{String}, Dict{String, Dynamic{Main.TraitTOMLValue.Value}}	returns Main.TraitTOML.Table
+V	trait.jl:181	pass	printvalue	IO, Main.TraitTOML.List, Bool	returns Nothing
+V	trait.jl:191	pass	is_array_of_tables	Main.TraitTOML.List	returns Bool
+V	trait.jl:197	refused	print_blocks	IO, Main.TraitTOML.List, Vector{String}, Int64, Bool, Main.TraitTOMLValue.Options	returns Bool
+F	obligation	trait.jl:203	an obligation on another package's code whose check refused it: Tuple{typeof(Main.TraitTOMLValue.printkey), IO, Vector{String}}
+V	trait.jl:213	pass	Inline	Dynamic{Main.TraitTOMLValue.Value}	returns Main.TraitTOML.Inline
+V	trait.jl:216	pass	printvalue	IO, Main.TraitTOML.Inline, Bool	returns Any
+V	trait.jl:223	refused	print_inline_table	IO, Main.TraitTOML.Table, Bool	returns Nothing
+F	obligation	trait.jl:229	an obligation on another package's code whose check refused it: Tuple{typeof(Main.TraitTOMLValue.printkey), IO, Vector{String}}
+V	trait.jl:237	pass	printvalue	IO, Main.TraitTOML.Table, Bool	returns Nothing
+V	trait.jl:238	pass	is_table	Main.TraitTOML.Table	returns Bool
+V	trait.jl:239	pass	is_inline	Main.TraitTOML.Table, Main.TraitTOMLValue.Options	returns Bool
+V	trait.jl:240	refused	print_blocks	IO, Main.TraitTOML.Table, Vector{String}, Int64, Bool, Main.TraitTOMLValue.Options	returns Bool
+F	obligation	trait.jl:252	an obligation on another package's code whose check refused it: Tuple{typeof(Main.TraitTOMLValue.printkey), IO, Vector{String}}
+V	trait.jl:258	refused	print_table	IO, Main.TraitTOML.Table, Vector{String}, Int64, Bool, Main.TraitTOMLValue.Options	returns Nothing
+F	obligation	trait.jl:272	an obligation on another package's code whose check refused it: Tuple{typeof(Main.TraitTOMLValue.printkey), IO, Vector{String}}
+V	trait.jl:297	pass	print_toml	IO, Main.TraitTOML.Table	returns Nothing
+V	trait.jl:297	pass	print_toml	@NamedTuple{sorted::Bool, less::Dynamic{Callable{Tuple{String, String}, Bool}}, inline::IdSet{Any}}, typeof(Main.TraitTOML.print_toml), IO, Main.TraitTOML.Table	returns Nothing
+V	trait.jl:297	pass	print_toml	@NamedTuple{less::Dynamic{Callable{Tuple{String, String}, Bool}}, inline::IdSet{Any}}, typeof(Main.TraitTOML.print_toml), IO, Main.TraitTOML.Table	returns Nothing
+V	trait.jl:297	pass	print_toml	@NamedTuple{sorted::Bool, inline::IdSet{Any}}, typeof(Main.TraitTOML.print_toml), IO, Main.TraitTOML.Table	returns Nothing
+V	trait.jl:297	pass	print_toml	@NamedTuple{sorted::Bool, less::Dynamic{Callable{Tuple{String, String}, Bool}}}, typeof(Main.TraitTOML.print_toml), IO, Main.TraitTOML.Table	returns Nothing
+exit 0
