@@ -350,6 +350,8 @@ gates in its header comment.
   fixed twice compare by the declared types. Fails on m368 8a48c036c7
 - `n218_exit_waits_and_collects.jl` — finding 515 (review of m391): the exit by a signal waits for a held interrupt, and the
   program collects meanwhile. Fails on m391 c4733c5e97 (58 GB, killed)
+- `n225_wait_passes_errors_on.jl` — finding 531, compiler §10.4 (the merge of m391; its own trait): a task that waits for another's
+  check passes on what `yield` throws. Hangs on `next` cbae4ae030
 - `n220_world_moves_in_inference.jl` — finding 494, compiler §10.4 (stage m494; TraitWorld): a failing member used in blocks and
   functions while another task defines methods and globals; no use returns what the check refuses. Runs itself with four threads.
   Fails on `next` 0086605708

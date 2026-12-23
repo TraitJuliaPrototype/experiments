@@ -1,0 +1,32 @@
+### builtins.c
+### datatype.c
+### gc-common.c
+### gc-stock.c
+### gf.c
+/p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:554:12: error: Calling potential safepoint as SimpleFunctionCall from function annotated JL_NOTSAFEPOINT [julia.GCChecker]
+  554 |     return member_queue_active();
+      |            ^~~~~~~~~~~~~~~~~~~~~
+/p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:545:19: note: Tried to call method defined here
+  545 | STATIC_INLINE int member_queue_active(void)
+      |                   ^
+  546 | {
+      | ~
+  547 |     jl_array_t *l = jl_atomic_load_acquire((_Atomic(jl_array_t*)*)&jl_member_pending);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  548 |     return (l != NULL && jl_array_nrows(l) > 0) || jl_atomic_load_acquire(&member_checks_running) > 0;
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  549 | }
+      | ~
+/p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:554:12: note: Calling potential safepoint as SimpleFunctionCall from function annotated JL_NOTSAFEPOINT
+  554 |     return member_queue_active();
+      |            ^~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+### init.c
+### jltypes.c
+### staticdata.c
+### subtype.c
+### toplevel.c
+### typemap.c
+## summary
+gf.c: 1 findings
+checked: 11 files; findings: 1
