@@ -1,0 +1,92 @@
+# the plain twin's block: plain Julia, no library; the forces a `Union` the caller names, where the typed block has a trait
+module B@I@
+export Body@I@, Own@I@, force@I@, Spring@I@, Drag@I@, World@I@, parsebody, readworld, total, step!, energy, byname, report, worth@I@, sumcells, runblock, addforce!
+
+struct Body@I@
+    name::String
+    x::Float64
+    v::Float64
+    m::Float64@FIELDS@
+end
+function force@I@ end
+struct Spring@I@; k::Float64; end
+struct Drag@I@; c::Float64; end
+force@I@(f::Spring@I@, b::Body@I@) = -f.k * b.x * @I@.0
+force@I@(f::Drag@I@, b::Body@I@) = b.v > 0.0 ? -f.c * b.v * b.v : f.c * b.v * b.v + @I@.0
+const Own@I@ = Union{Spring@I@,Drag@I@}
+struct World@I@{F}
+    bodies::Vector{Body@I@}
+    forces::Vector{F}
+end
+
+function parsebody(line::String)::Body@I@
+    cells = split(line, ',')
+    length(cells) == 4 || throw(ArgumentError("a body has 4 cells"))
+    return Body@I@(String(cells[1]), parse(Float64, cells[2]), parse(Float64, cells[3]), parse(Float64, cells[4])@INITS@)
+end
+function readworld(::Type{F}, text::String) where {F}
+    bodies = Body@I@[]
+    for line in split(text, '\n')
+        isempty(line) || push!(bodies, parsebody(String(line)))
+    end
+    return World@I@{F}(bodies, F[Spring@I@(0.5), Drag@I@(0.1)])
+end
+addforce!(w::World@I@, f) = (push!(w.forces, f); w)
+function total(w::World@I@, b::Body@I@)::Float64
+    s = 0.0
+    for f in w.forces
+        s += force@I@(f, b)
+    end
+    return s
+end
+function step!(w::World@I@, dt::Float64)
+    for i in eachindex(w.bodies)
+        b = w.bodies[i]
+        v = b.v + dt * total(w, b) / b.m
+        w.bodies[i] = Body@I@(b.name, b.x + dt * v, v, b.m@KEEPS@)
+    end
+    return w
+end
+function energy(w::World@I@)::Float64
+    e = 0.0
+    for b in w.bodies
+        e += 0.5 * b.m * b.v * b.v
+    end
+    return e
+end
+"the kinetic energy by name, in the names' order"
+function byname(w::World@I@)::Vector{Tuple{String,Float64}}
+    d = Dict{String,Float64}()
+    for b in w.bodies
+        d[b.name] = get(d, b.name, 0.0) + 0.5 * b.m * b.v * b.v
+    end
+    out = Tuple{String,Float64}[]
+    for k in sort(collect(keys(d)))
+        push!(out, (k, d[k]))
+    end
+    return out
+end
+worth@I@(c::Body@I@) = c.m
+"generic code, compiled at the caller's cell type"
+function sumcells(v::Vector{T})::Float64 where {T}
+    s = 0.0
+    for c in v
+        s += worth@I@(c)
+    end
+    return s
+end
+function report(w::World@I@)::String
+    parts = String[]
+    for (k, e) in byname(w)
+        push!(parts, string(k, "=", round(e; digits = 4)))
+    end
+    return join(parts, " ")
+end
+function runblock(text::String, n::Int)::String
+    w = readworld(Own@I@, text)
+    for _ in 1:n
+        step!(w, 0.01)
+    end
+    return string("block @I@: ", report(w), " total ", round(energy(w); digits = 4), " mass ", sumcells(w.bodies))
+end
+end

@@ -1,0 +1,27 @@
+# the program's block: a type of its own that joins the package's trait, generic code of the package at types of its own
+module P@I@
+using TraitWorld, @PKG@
+using @PKG@.B@I@
+@enforce_fully_typed @trait_module
+export runprog
+struct Wind@I@; speed::Float64; end
+@implement Force@I@ Wind@I@ begin
+    force@I@(f, b) = f.speed * b.m - @I@.0
+end
+struct Reading@I@; id::Int; value::Float64; end
+@implement Cell@I@ Reading@I@ begin
+    worth@I@(c) = c.value * @I@.0
+end
+function runprog(text::String, n::Int)::String
+    w = readworld(text)
+    addforce!(w, Wind@I@(0.25))
+    for _ in 1:n
+        step!(w, 0.01)
+    end
+    rs = Reading@I@[]
+    for i in eachindex(w.bodies)
+        push!(rs, Reading@I@(i, w.bodies[i].x))
+    end
+    return string(report(w), " readings ", round(sumcells(rs); digits = 4))
+end
+end

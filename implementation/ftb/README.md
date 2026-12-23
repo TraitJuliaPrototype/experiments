@@ -44,3 +44,22 @@ methods in the build's script, before the output's compile starts.
 6. **The image:** where an instance has code of the output, the trimmed image's writer leaves out the session's; it clears the bit, as it clears all but three.
 7. **What would show it wrong:** the 29 s stay; a program that needs one method in both roles prints a wrong value or runs the other kind's code
    (gate n246, both orders); a trimmed program's output differs or has errors; n123 or n124 fail; the oracles find a new failure.
+
+## Could fully typed code change a build? The criterion (committed before a build of these programs was run)
+
+- **Yes** if the reusable code (packages' and Base's, which could be compiled beforehand) is more than half of a build beyond plain Julia's
+  fixed cost, **and** a rebuild after a one-line edit of the program could be at least three times faster. **No** otherwise: most is fixed
+  overhead or repeated checks. Judged on the fully typed program at sizes 4 and 16; size 1, the table and the ODE stand beside it.
+  - *Plain Julia's fixed cost:* vanilla's build of a program that prints one line (`hello0`), measured in the same job.
+  - *The rebuild:* the whole build less the work on reusable code. The edit is in the program, not in a package.
+- **The programs** (`p2/gen.py`): a package of 1, 4 or 16 blocks, each with its own types (text parsed into records, a trait with two members, a
+  time step, a `Dict`, a sort, a report), and a program that adds a member of its own per block and calls the package's generic code at its own
+  type. Fully typed: both in `@enforce_fully_typed`, every entry passes the bounds check with the engine on (`p2/check.jl`; at each size 15 % of
+  the entries pass and rest on what only a program's build answers). `plain*.jl` is the same program with no library and a `Union` where the
+  typed one has a trait.
+- **The owner of a compiled instance:** the most downstream module among its method's and those its types name. Reusable: not the program's.
+  Counted twice: by the types alone, and by what a build of the package's own entries, without the program, compiles too.
+- **By phase:** the process sampled from outside (`perf`), each sample given to a phase by its stack; inference and optimization per instance from the
+  times Julia keeps on its code; code generation and LLVM shared out by each instance's machine code size.
+- **What the limits leave out:** the speed lost where a call to code compiled beforehand cannot be inlined, the time to find, check and link that
+  code, and the cost of compiling it once.
