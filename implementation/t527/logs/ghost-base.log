@@ -1,0 +1,71 @@
+== 1
+CodeInfo(
+1 ─        builtin Core.typeassert(S1(), Union{A, R})::Union{S1, A, R}
+│   %2 = π (S1(), Union{S1, A, R})
+│   %3 =   builtin (%2 isa Main.A)::Bool
+└──      goto #3 if not %3
+2 ─ %5 = π (%2, A)
+│   %6 =   builtin Base.getfield(%5, :v)::Int64
+└──      return %6
+3 ─      return 0
+) => Int64
+
+[3029482] signal 11 (1): Segmentation fault
+in expression starting at /p/projects/coen/julia-trait-bound/wt/t527-exp/implementation/t527/ghost.jl:12
+emit_getfield_knownidx at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/cgutils.cpp:3358
+emit_builtin_call at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/codegen.cpp:4781
+emit_call at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/codegen.cpp:5784 [inlined]
+emit_expr at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/codegen.cpp:6739
+emit_ssaval_assign at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/codegen.cpp:6193
+emit_function at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/codegen.cpp:9888
+emit_codeinst_to_jit at /p/projects/coen/julia-trait-bound/wt/m510r-julia/src/jitlayers.cpp:827
+add_codeinsts_to_jit! at ./../usr/share/julia/Compiler/src/typeinfer.jl:1912
+typeinf_ext_toplevel at ./../usr/share/julia/Compiler/src/typeinfer.jl:1919 [inlined]
+typeinf_ext_toplevel at ./../usr/share/julia/Compiler/src/typeinfer.jl:1932
+jfptr_typeinf_ext_toplevel_101214 at /p/projects/coen/julia-trait-bound/wt/m510r-julia/usr/lib/julia/sys.so (unknown line)
+== 2
+CodeInfo(
+1 ─        builtin Core.typeassert(S1(), Union{A, R})::Union{S1, A, R}
+│   %2 = π (S1(), Union{S1, A, R})
+│   %3 =   dynamic Base.getproperty(%2, :v)::Any
+└──      return %3
+) => Any
+TypeError
+FieldError
+== 3
+CodeInfo(
+1 ─        builtin Core.typeassert(S1(), Union{A, R})::Union{S1, A, R}
+│   %2 = π (S1(), Union{S1, A, R})
+│   %3 =   dynamic Base.getproperty(%2, :v)::Any
+└──      return %3
+) => Any
+TypeError
+FieldError
+== 4
+CodeInfo(
+1 ─     nothing::Nothing
+└──     return 0
+) => Int64
+0
+FieldError
+== 5
+CodeInfo(
+1 ─        builtin Core.typeassert(S1(), Main.R)::Union{S1, R}
+│   %2 = π (S1(), Union{S1, R})
+│   %3 =   builtin (%2 isa Main.A)::Bool
+└──      goto #3 if not %3
+2 ─ %5 =   dynamic Base.getproperty(%2, :v)::Any
+└──      return %5
+3 ─      return 0
+) => Any
+TypeError
+0
+== 6
+CodeInfo(
+1 ─        builtin Core.typeassert(S1(), Main.R)::Union{S1, R}
+│   %2 = π (S1(), Union{S1, R})
+│   %3 =   dynamic Base.getproperty(%2, :v)::Any
+└──      return %3
+) => Any
+TypeError
+FieldError

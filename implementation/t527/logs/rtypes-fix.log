@@ -1,0 +1,41 @@
+Union{Nothing, A} :: Q                                                  A  invoke A
+Union{Missing, A} :: Q                                                  A  invoke A
+Union{Nothing, A, B} :: Q                                               Union{A, B}  invoke Union{A, B}
+Union{Nothing, A, B} :: Union{Nothing, Q}                               Union{Nothing, A, B}  invoke Union{Nothing, A, B}
+Union{A, N} :: Q                                                        A  invoke A
+Union{A, N} :: Union{Nothing, Q}                                        A  invoke A
+Union{Int64, A} :: Q                                                    A  invoke A
+Union{A, String} :: Q                                                   A  invoke A
+Union{A, Symbol} :: Q                                                   A  invoke A
+Union{Nothing, Q} :: Q                                                  Q  invoke Q
+Union{Int64, Q} :: Q                                                    Q  invoke Q
+Any :: Q                                                                Q  invoke Q
+Ab :: Q                                                                 All{Ab, Q}  invoke All{Ab, Q}
+Union{Nothing, Ab} :: Q                                                 All{Ab, Q}  invoke All{Ab, Q}
+Union{W{Int64}, W{String}} :: Q                                         W{Int64}  invoke W{Int64}
+Union{Nothing, W{<:Real}} :: Q                                          W{<:Real}  invoke W{<:Real}
+Union{Nothing, W} :: Q                                                  Q  invoke W
+Union{A, Vector{Int64}} :: Q                                            A  invoke A
+Union{A, N} :: P{Int64}                                                 A  invoke A
+Union{A, B} :: P{Int64}                                                 A  invoke A
+Union{Nothing, A} :: P{Int64}                                           A  invoke A
+Tuple{Union{Nothing, A}, Int64} :: Tuple{Q, Int64}                      Tuple{A, Int64}  invoke Tuple{A, Int64}
+Tuple{Union{A, N}, Union{B, N}} :: Tuple{Q, Q}                          Tuple{A, B}  invoke Tuple{A, B}
+Union{Tuple{A, Int64}, Tuple{N, Int64}} :: Tuple{Q, Int64}              Tuple{A, Int64}  invoke Tuple{A, Int64}
+Union{Tuple{A}, Tuple{A, A}} :: Tuple{Q}                                Tuple{A}  invoke Tuple{A}
+Union{Nothing, Tuple{A, Int64}} :: Tuple{Q, Int64}                      Tuple{A, Int64}  invoke Tuple{A, Int64}
+Tuple{Vararg{Union{Nothing, A}}} :: Tuple{Vararg{Q}}                    Tuple{Vararg{A}}  invoke Tuple{Vararg{A}}
+Union{Nothing, Vector{A}} :: Vector{<:Q}                                Vector{A}  invoke Vector{A}
+Union{Vector{A}, Vector{N}} :: Vector{<:Q}                              Union{Vector{A}, Vector{N}}  invoke Any
+Union{Vector{Int64}, Vector{A}} :: Vector{<:Q}                          Union{Vector{Int64}, Vector{A}}  invoke Any
+Vector{<:Union{A, N}} :: Vector{<:Q}                                    Vector{<:Union{A, N}}  invoke Any
+Union{Type{A}, Type{N}} :: Type{<:Q}                                    Union{Type{A}, Type{N}}  invoke Any
+Union{Nothing, Type{A}} :: Type{<:Q}                                    Type{A}  invoke Type{A}
+Type :: Type{<:Q}                                                       Type{<:Q}  invoke Type{<:Q}
+stored in a field Union{Nothing, A}                                     A
+stored in a field of a union Union{Nothing, A}                          Union{Nothing, Q}
+field's value Union{Nothing, A}                                         Int64
+invoke, its field Union{Nothing, A}                                     Int64
+a call Union{Nothing, A}                                                Int64
+in a loop Vector{Union{Nothing, A}}                                     Int64
+sum Vector{Union{A, N}}                                                 Any
