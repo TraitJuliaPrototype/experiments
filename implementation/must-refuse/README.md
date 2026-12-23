@@ -137,9 +137,9 @@ names `report` (a pirate's method reported to it, the package not refused).
 | K6 | K1 with the field not read after: the function returns 0 | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K7 | K6 with a union written: one split raises | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K8 | K6 at an open value: a field of a struct family | refuse | finding 380 (`../ne9`) |
-| K9 | a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does | refuse | finding 380 (`../ne9`) |
+| K9 | a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K10 | a call two methods take, each raising at the constant | refuse | finding 380 (`../ne9`) |
-| K11 | a keyword call: the constant is a keyword | refuse | finding 380 (`../ne9`) |
+| K11 | a keyword call: the constant is a keyword | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K13 | an index that is a constant at a loop's first turn only: t[i] at the second is a String | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K14 | a helper read at a constant by one entry and at none by the next: the constant's result is not the other's | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
 | K15 | K14 with the entry that knows no constant first | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |

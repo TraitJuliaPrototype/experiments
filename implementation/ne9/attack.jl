@@ -40,6 +40,8 @@ raising("constprop-none", "noc(r, :n, \"one\")"); fine("constprop-none-ok", "noc
 raising("deep-decoys", "deep(r, :n, \"one\")"); fine("deep-ok", "deep(r, :s, \"one\")")
 fine("deep-purpose", "x < 0 && deepq(r, :n)")
 raising("two-second", "two(r, :s, :n, \"one\")"); fine("two-ok", "two(r, :s, :s, \"one\")")
+# a call Julia runs at its constants (an evaluation that raises)
+fine("evaluated-ok", "x < 0 && factorial(-1)")
 # a condition is about the caller's slots: its value in the callee is a Bool
 raising("cond-true", "y = x > 5 ? x : \"a\"; b = y isa Float64; sel(b, r, \"one\")"); fine("cond-ok", "y = x > 5 ? x : \"a\"; b = y isa Union{Int,String}; sel(b, r, \"one\")")
 c("cond-slot", :pass, "function e(x::Int)::Int\n    y = x > 5 ? x : \"a\"\n    r = Rec(1, \"a\")\n    b = y isa String\n    b ? setproperty!(r, :s, y) : setproperty!(r, :n, y)\n    return 0\nend", "e(1)")

@@ -1,5 +1,5 @@
 # K9 (findings 380, 355: another owner's call typed at the constants its caller knows): a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does
-(id = "K9", way = "a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does", finding = "ne9, 380", expect = :refuse,
+(id = "K9", way = "a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does", finding = "ne9, 380", expect = :refuse, reason = "every run raises", deviation = "T-215",
  package = raw"""
 module N9_K9A
 using TraitWorld
