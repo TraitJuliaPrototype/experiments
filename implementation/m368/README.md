@@ -166,7 +166,12 @@ The fuzzers (E-826), warm against cold:
 
 n146 passes on both.
 
-The full oracles: below, once they have run.
+The full oracles on 8a48c036c7 with TraitWorld f09d0c3 and experiments 5a03a1a0: every one PASS or known, the failing items
+exactly those of `next`'s run `merge-w352-m1` ([`../oracle-runs/m368-full/summary.md`](../oracle-runs/m368-full/summary.md)).
+
+- Gate n144: main's fix c55c192f was merged into this branch before the runs, so its false failure on a node without a home
+  directory could not occur. It passes.
+- The first full run, on the first commit 78b5bac030, had one unexpected failure, n33: finding 479 (§2).
 
 ## 7. What is not checked
 
