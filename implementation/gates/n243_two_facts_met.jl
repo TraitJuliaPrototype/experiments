@@ -23,4 +23,15 @@ for f in FS; @test Base.invokelatest(f, HU(A(1))) === 1; @test Base.invokelatest
 for f in FS; @test Base.invokelatest(f, HU(B(2.5))) === 2.5; end
 Fns.pk(s::S) = (s.u::Union{A,B})::Q; @implement T1 S; @implement T2 S
 @test Base.invokelatest(op, Hx(S(B(2.5)))) === 2.5
+# Finding 620: a union of which one type may join an intersection with a set. The "no" was taken as one for good: nothing recorded, and old code wrong.
+const ROWS = [("r -> r.x isa AQ", :(Union{A,B}), true), ("r -> r.x isa AQ", :(Union{Nothing,B}), true), ("r -> (y = r.x; y isa AQ ? y.v : -1)", :(Union{Nothing,B}), 1),
+              ("r -> (r.x::AQ).v", :(Union{Nothing,B}), 1), ("r -> g(r.x)", :(Union{Nothing,B}), 1), ("r -> r.x isa Core.All{R,Q}", :(Union{Nothing,B}), true)]
+@testset "$code, $T" for (code, T, want) in ROWS
+    M = Core.eval(Main, :(module $(gensym(:M)); using TraitWorld; @trait Q; @trait R; abstract type Ad end; struct B <: Ad; v::Int; end; struct A; v::Int; end
+        const AQ = Core.All{Ad,Q}; @noinline g(@nospecialize(x)) = 0; @noinline g(@nospecialize(x::AQ)) = 1; mutable struct H; x::$T; end; end))
+    old = include_string(M, code); h = Base.invokelatest(M.H, Base.invokelatest(M.B, 1)); try Base.invokelatest(old, h) catch end
+    Core.eval(M, :(begin; @implement Q B; @implement R B; end))
+    @test Base.invokelatest(old, h) === want
+    @test Base.invokelatest(include_string(M, code), h) === want
+end
 println("n243: OK")

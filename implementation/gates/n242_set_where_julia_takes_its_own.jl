@@ -26,4 +26,18 @@ const ROWS = [
     @test isequal(Base.invokelatest(old, r), want)                          # compiled before the declaration
     @test isequal(Base.invokelatest(include_string(M, code), r), want)      # and after it
 end
+# Finding 623: the careful "yes" is only for what no pair explains. Asked part by part, an intersection and a union of sets have pairs to record, and the
+# types are those of one set: a tuple's element that is no `Type`, a loop that ends with `nothing`. The code ends when a type value joins.
+@trait Q; @trait R; struct A end; @implement Q A; @implement R A; @noinline g(x) = 0; @noinline g(x::Q) = 1.0; const QR = Core.All{Q,R}
+@testset "precision at $S" for S in (Q, QR, Union{Q,Nothing}, Union{Q,R})
+    ty(f, t...) = only(Base.return_types(f, t))
+    @test ty(x -> (x, 1), S) == Tuple{S,Int}
+    @test ty((xs...) -> xs, S, S) == Tuple{S,S}
+    @test ty(v -> (for x in v; return x; end; 1), Vector{S}) == Union{S,Int}
+    S in (Q, QR) && @test ty(v -> map(g, v), Vector{S}) == Vector{Float64}
+end
+mutable struct HU; x::Union{Q,Nothing}; end; tup(h) = (h.x, 1); @test Base.invokelatest(tup, HU(A())) === (A(), 1)
+@eval @implement Q Type{A}
+@test Base.invokelatest(tup, Base.invokelatest(HU, A)) === (A, 1)
+@test typeof(Base.invokelatest(tup, Base.invokelatest(HU, A))) === typeof((A, 1))
 println("n242: OK")

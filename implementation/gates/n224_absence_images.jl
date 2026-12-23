@@ -21,5 +21,23 @@ for k in ("session", "images AbsU late", "images AbsU AbsJ", "images AbsJ AbsU",
     b = IOBuffer(); p = run(pipeline(ignorestatus(acmd(A, split(k)...)); stdout = b, stderr = devnull)); s = String(take!(b))
     good = success(p) && occursin(", wrong 0,", s) && occursin("dropped 0\n", s); println(good ? "PASS " : "FAIL ", k); good || (println("    ", replace(rstrip(s), "\n" => "\n    ")); push!(fails, k))
 end
+# Finding 621 (`../t561/review/held.jl`): an instance valid in the session proves an absence to the loader only where its edge names a pair, and an edge that names
+# a pair is made only where the pair is absent. On 4f9b7114ca 6 of 14 rows are wrong where code of the session, or of an image, rests on the edge.
+const H = joinpath(@__DIR__, "..", "t561", "review", "held.jl"); const HP = mktempdir()
+hcmd(a...) = addenv(`$J --startup-file=no --project=$P $a`, "JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$HP:@stdlib")
+run(hcmd(H, "write", HP)); run(pipeline(hcmd("-e", "using HeldT, HeldU, HeldJ; using HeldV"); stdout = devnull, stderr = devnull))
+for k in ("J U", "J warm U", "late warm U", "V U", "U J")
+    b = IOBuffer(); p = run(pipeline(ignorestatus(hcmd(H, split(k)...)); stdout = b, stderr = devnull)); s = String(take!(b))
+    good = success(p) && occursin("  wrong 0 of", s); println(good ? "PASS " : "FAIL ", "held ", k); good || (println("    ", replace(rstrip(s), "\n" => "\n    ")); push!(fails, "held " * k))
+end
+# Finding 625 (`../t561/review/vcall.jl`): the loader's check of a call with two matches asks which methods added since meet it in the world it verifies for. Asked in
+# the loading code's older world, a type and its method that came with the image loaded before were missed: old code, a wrong answer. Fails on 09a15b530a too.
+const V = joinpath(@__DIR__, "..", "t561", "review", "vcall.jl"); const VP = mktempdir()
+vcmd(a...) = addenv(`$J --startup-file=no --project=$P $a`, "JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$VP:@stdlib")
+run(vcmd(V, "write", VP)); run(pipeline(vcmd("-e", "using VcT, VcU, VcJ"); stdout = devnull, stderr = devnull))
+for k in ("J U", "U J")
+    b = IOBuffer(); p = run(pipeline(ignorestatus(vcmd(V, split(k)...)); stdout = b, stderr = devnull)); s = String(take!(b))
+    good = success(p) && occursin(": wrong 0 of", s); println(good ? "PASS " : "FAIL ", "vcall ", k); good || (println("    ", replace(rstrip(s), "\n" => "\n    ")); push!(fails, "vcall " * k))
+end
 isempty(fails) || (println("n224_absence_images: FAILED: ", join(fails, ", ")); exit(1))
 println("n224_absence_images: OK")

@@ -1,0 +1,16 @@
+node csp14c15, load 1.00 8.47 47.70, 2026-12-23T22:05:24+01:00, julia t561-julia 4f9b7114ca+dirty, TraitWorld 0624bcd
+g1(BOX[]::Fi, HT)                                                                   before TypeError     WRONG after: MethodError, wanted 1
+g2(BOX[]::Fi, HT())                                                                 before TypeError     right: 2
+g3(BOX[]::Fi)                                                                       before TypeError     right: 3
+g6(BOX[]::AF, HT)                                                                   before TypeError     WRONG after: MethodError, wanted 6
+g8(BOX[]::Fi, HT)                                                                   before TypeError     WRONG after: 0, wanted 8
+g1(BOX[]::Union{Fi,Int}, HT)                                                        before TypeError     WRONG after: MethodError, wanted 1
+g9((BOX[]::Fi, HT()))                                                               before TypeError     WRONG after: MethodError, wanted 9
+g1(BOX[], HT)                                                                       before MethodError   right: 1
+(BOX[]::Fi) isa Fi{<:HT}                                                            before TypeError     right: true
+BOX[] isa Fi                                                                        before false         right: true
+typeintersect(Tuple{Fi,Type{HT}}, Tuple{Fi{T},Type{T}} where {T}) === Union{}       before true          right: false
+typeintersect(Fi, Fi{<:HT}) === Union{}                                             before false         right: false
+h1(Ho2(BOX[]))                                                                      before UndefRefError right: MethodError
+wrong 5
+exit 0
