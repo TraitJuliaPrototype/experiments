@@ -28,3 +28,29 @@ Run through `tools-local/onnode.sh`; the head of each script gives its settings.
 
 Limits of the probes: `fuzz.jl`'s hook yields and switches tasks, which the library's own hook does only when it waits for another task's
 check. `force.jl` crashes on plain Julia too (`force-plain.log`).
+
+## Under load (E-892, `load/`)
+
+The question: does the merged build come out whole when an interrupt lands anywhere, on a node with half its cores busy? `load/run.sh` runs `prog/fuzz.jl` with 60 single interrupts, 192 seeds, 32 processes at a time; a run that does not end in 140 s has its stacks taken and counts as a hang. "Whole": no count left, no task lost, later blocks and a later Ctrl-C work.
+
+| Build | Whole | Hang | A refused value returned | Log |
+|---|---|---|---|---|
+| `next` 0086605708 | 0 | 68 | in 58 runs | `c-next.log` |
+| m391 c4733c5e97 | 50 | 31 | in 2 runs | `c-fix.log` |
+| merged, 7e60d4b42a | 132 | 26 | 0 | `c-rfix.log` |
+| with 531's first fix, 7cb616fb47 | 157 | 3 | 0 | `d-rfix.log` |
+| with 532, 2894fa5e8d | 155 | 1 | 0 | `e-rfix.log` |
+| the head, 377500eb5a | 162 | 0 | 0 | `f-rfix.log` |
+
+- `a.log`, `b1.log` to `b3.log`: the first runs. Jobs shared one library that each of them rewrote; not counted.
+- **531.** An interrupt inside Base's `yield` leaves the running task in its thread's queue; every later `yield` of it throws. The wait for a check called `yield` in a loop and dropped what it threw. The first fix passed the error on; then any call raised "schedule: Task not runnable" while a check ran, the display of an error too (`d-rfix.log`: 12 of the 15 runs that end with "exit 1", by their output, which is not kept). Now the wait takes the running task out of its thread's queue first. Gate n225.
+- **532.** No interrupt needed. A task that stays on its thread finds that thread's own tasks first in `yield`, itself among them. With such a task on every thread, a check whose task slept once was never resumed. The wait takes turns between the thread's queue and the shared one, and code in the compiler's world does not wait. Gate n228: passes 600 of 600, hangs 16 of 16 on `next` cbae4ae030 (`n228-repeat.log`).
+
+**What is left is plain Julia's** (`plainfuzz.jl`, the same program with no trait; `plain.log`, 192 runs each):
+
+| | All tasks end | Tasks that never end | Ends with the interrupt's error | Crash after a forced interrupt | Killed |
+|---|---|---|---|---|---|
+| v1.13.2 | 124 | 46 | 18 | 2 | 2 |
+| the head | 170 | 18 | 2 | 2 | 0 |
+
+"Forced": about five Ctrl-C within a second throw through every hold; Julia's own warning. Recorded under finding 491, not fixed.

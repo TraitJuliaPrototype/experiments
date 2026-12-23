@@ -23,11 +23,11 @@ struct W2{P}; x::P; end
 @implement Sized2 W2{P} where {P}
 fresh(k) = k + 1; fresh(k, j) = k + j
 Base.invokelatest(twice, W2(0x1)); ENTERED[] = false
-t2 = Task(() -> (while !ENTERED[]; GC.safepoint(); yield(); end; Base.invokelatest(fresh, 1, 1.5))); t2.sticky = true
+t2 = Task(() -> (while !ENTERED[]; sleep(0.001); end; Base.invokelatest(fresh, 1, 1.5))); t2.sticky = true
 ccall(:jl_set_task_tid, Cint, (Any, Cint), t2, 1)                                       # (it stays on the second thread)
 b = Threads.@spawn(Base.invokelatest(once, W2(1.0)))                                    # the check, in the shared queue after its sleep
 schedule(t2)
-while !ENTERED[]; yield(); end
+while !ENTERED[]; sleep(0.001); end    # (`sleep`, not `yield`: with a loop of `yield` on each thread the check's task might never begin, in plain Julia too)
 Base.invokelatest(fresh, 1) === 2 || fails("n228: the first thread's call")
 fetch(b) === 1 || fails("n228: the check's task")
 fetch(t2) === 2.5 || fails("n228: the second thread's call")
