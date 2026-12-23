@@ -65,10 +65,8 @@ end
 @inplace toml Base isinf(x::Real)::Bool
 @inplace toml Base (in)(x::Any, s::AbstractSet)::Bool
 @inplace toml Base values(d::Dict{K, V})::Base.ValueIterator{Dict{K, V}} where {K, V}
-@inplace toml Base.Iterators enumerate(x::X)::Base.Iterators.Enumerate{X} where {X}
-@inplace toml Base vect(xs::T...)::Vector{T} where {T}
-@inplace toml Base indexed_iterate(x::Any, i::Int)::Tuple{Any, Any}
-@inplace toml Base indexed_iterate(x::Any, i::Int, s::Any)::Tuple{Any, Any}
+@inplace toml Base vect(x::T)::Vector{T} where {T}
+# (destructuring: `indexed_iterate(x, i)`'s result depends on the value of `i`; a row `::Tuple{Any, Any}` holds and loses the element's type, round 2)
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))

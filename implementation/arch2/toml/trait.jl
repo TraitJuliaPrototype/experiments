@@ -45,7 +45,8 @@ function isbare(k::String)
 end
 
 function printkey(io::IO, keys::Vector{String})::Nothing
-    for (i, k) in enumerate(keys)
+    for i in 1:length(keys)
+        k = keys[i]
         i != 1 && print(io, ".")
         if length(k) == 0
             # empty key
@@ -85,12 +86,12 @@ end
 is_tabular(value::Value)::Bool = is_table(value) || is_array_of_tables(value)
 
 "A table: its keys in order, and their values."
-struct Table{V <: Value}
+struct Table
     names::Vector{String}
-    map::Dict{String, V}
+    map::Dict{String, Dynamic{Value}}
 end
 
-@implement Value Vector{T} where {T <: Value} begin
+@implement Value Vector{Dynamic{Value}} begin
     function printvalue(io, value, sorted)
         print(io, "[")
         first = true
@@ -193,10 +194,10 @@ end
 end
 
 "A value printed on its key's line, a table too."
-struct Inline{V <: Value}
-    value::V
+struct Inline
+    value::Dynamic{Value}
 end
-@implement Value Inline{V} where {V <: Value} begin
+@implement Value Inline begin
     printvalue(io, x, sorted) = printvalue(io, x.value, sorted)
 end
 
@@ -204,10 +205,11 @@ end
 # Tables #
 ##########
 
-function print_inline_table(io::IO, value::Table{V}, sorted::Bool)::Nothing where {V <: Value}
+function print_inline_table(io::IO, value::Table, sorted::Bool)::Nothing
     vkeys = sorted ? sort(value.names) : value.names
     print(io, "{")
-    for (i, k) in enumerate(vkeys)
+    for i in 1:length(vkeys)
+        k = vkeys[i]
         i != 1 && print(io, ", ")
         printkey(io, [k])
         print(io, " = ")
@@ -216,7 +218,7 @@ function print_inline_table(io::IO, value::Table{V}, sorted::Bool)::Nothing wher
     print(io, "}")
 end
 
-@implement Value Table{V} where {V <: Value} begin
+@implement Value Table begin
     printvalue(io, value, sorted) = print_inline_table(io, value, sorted)
     is_table(value) = true
     is_inline(value, o) = value in o.inline
@@ -275,7 +277,7 @@ end
 #######
 
 "Print a table as a TOML document."
-function print_toml(io::IO, a::Table{V}; sorted::Bool = false, less::Callable{Tuple{String, String}, Bool} = isless, inline::IdSet{Any} = IdSet{Any}())::Nothing where {V <: Value}
+function print_toml(io::IO, a::Table; sorted::Bool = false, less::Callable{Tuple{String, String}, Bool} = isless, inline::IdSet{Any} = IdSet{Any}())::Nothing
     print_table(io, a, String[], 0, true, Options(sorted, less, inline))
 end
 end

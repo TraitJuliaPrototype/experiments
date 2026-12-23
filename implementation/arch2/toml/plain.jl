@@ -19,7 +19,7 @@ value(t::Tree, @nospecialize(v)) = v isa AbstractDict ? Val(table(t, v)) : v isa
 list(t::Tree, v) = (vs = Val[value(t, x) for x in v]; all(x -> x isa AbstractDict, v) ? vs : Val[Val(TT.Inline(x)) for x in vs])
 function table(t::Tree, d::AbstractDict)
     names = String[String(k) for k in keys(d)]
-    r = TT.Table{Val}(names, Dict{String, Val}(String(k) => value(t, v) for (k, v) in d))
+    r = TT.Table(names, Dict{String, Val}(String(k) => value(t, v) for (k, v) in d))
     d in t.from && push!(t.to, r)
     return r
 end
