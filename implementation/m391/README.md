@@ -43,7 +43,7 @@ In the tables, `next` is `0086605708` and `fix` is `c4733c5e97`. Every number na
 | A package image's restore; its registration and `__init__`s | Nobody: a second restore of the same image crashes | Held in `_include_from_serialized` (`base/loading.jl`) and in the session store's `load_list` |
 | The locks | `jl_eh_restore_state` | The same |
 | The timing bit of `reentrant_timing` (bit 0) | Nobody | **Not fixed**: `@time` then counts no compile time in that task. Plain Julia (§6) |
-| The lock of the `IOStream` that reads a cache file | Nobody | The stream has none: `lock = false` in `loading.jl` and `sessionstore.jl`. Other streams: **not fixed**, plain Julia (§6) |
+| The lock of the `IOStream` that reads a cache file (taken out at the merge, below) | Nobody | The stream has none: `lock = false` in `loading.jl` and `sessionstore.jl`. Other streams: **not fixed**, plain Julia (§6) |
 
 A task that *waits* for another task's check has changed nothing. It is interrupted at once.
 
@@ -53,6 +53,8 @@ Two of the five commits fix defects of plain Julia that are older than 391 and 4
 
 - `ca82f043ce`, the exit by a signal waits for the hold (`src/signals-unix.c`, finding 491);
 - `1a302dc088`, cache files are read from streams without a lock (`base/loading.jl`, `base/sessionstore.jl`, finding 491).
+
+**Taken out at the merge (2026-12-23): `1a302dc088`.** It fixed a defect of plain Julia that the design does not make worse (103 of 288 processes on v1.13.2), and the triage rule records such a defect. So on the merged Julia, a Ctrl-C while a cache file's checksum is read can again hang the process at its exit. The rows below that name the commit are of the stage's build. `ca82f043ce` stays: with members the hang at exit came in 10 of 50 runs on `next`, against 1 of 50 without.
 
 The hold in `loading.jl` (`f0a52ea59f`, finding 492) is the rule applied to a package image's restore. The JIT's roots (finding 490) are needed: without them wrong values stay (§1 (b)).
 
