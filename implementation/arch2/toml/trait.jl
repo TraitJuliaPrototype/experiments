@@ -291,8 +291,10 @@ end
 # API #
 #######
 
+# (a box made once: the default `= isless` is boxed inside the keyword method, and the check stops there)
+const BY_NAME = Dynamic{Callable{Tuple{String, String}, Bool}}(isless)
 "Print a table as a TOML document."
-function print_toml(io::IO, a::Table; sorted::Bool = false, less::Callable{Tuple{String, String}, Bool} = isless, inline::IdSet{Any} = IdSet{Any}())::Nothing
+function print_toml(io::IO, a::Table; sorted::Bool = false, less::Callable{Tuple{String, String}, Bool} = BY_NAME, inline::IdSet{Any} = IdSet{Any}())::Nothing
     print_table(io, a, String[], 0, true, Options(sorted, less, inline))
 end
 end
