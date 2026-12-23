@@ -35,8 +35,8 @@ end
 # (a method of a package's own dictionary: its type is no `Dict`)
 @inplace containers Base get(d::AbstractDict{K, V}, k::K, default::D)::Union{V, D} where {K, V, D}
 @inplace containers Base copy(d::AbstractDict{K, V})::AbstractDict{K, V} where {K, V}
-@inplace containers Base iterate(d::AbstractDict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
-@inplace containers Base iterate(d::AbstractDict{K, V}, s)::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
+# (not entered: the entry did not return in minutes, logs/rowtime-a.log)  @inplace containers Base iterate(d::AbstractDict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
+# (not entered: the entry did not return in minutes, logs/rowtime-a.log)  @inplace containers Base iterate(d::AbstractDict{K, V}, s)::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
 @inplace containers Base merge!(d::D, other::AbstractDict)::D where {D <: AbstractDict}
 @inplace containers Base getindex(d::AbstractDict{K, V}, k::K)::V where {K, V}
 @inplace containers Base setindex!(d::D, v::V, k::K)::D where {K, V, D <: AbstractDict{K, V}}
