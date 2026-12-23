@@ -25,15 +25,18 @@ end
 # --- containers: dictionaries
 @inplace containers Base copy(d::Dict{K, V})::Dict{K, V} where {K, V}
 @inplace containers Base get(d::Dict{K, V}, k::K, default::D)::Union{V, D} where {K, V, D}
-@inplace containers Base setindex!(d::Dict{K, V}, v::V, k::K)::Dict{K, V} where {K, V}
 @inplace containers Base pop!(d::Dict{K, V}, k::K)::V where {K, V}
 @inplace containers Base delete!(d::Dict{K, V}, k::K)::Dict{K, V} where {K, V}
 @inplace containers Base iterate(d::Dict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V}
 @inplace containers Base iterate(d::Dict{K, V}, s::Int)::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V}
 @inplace containers Base collect(d::Dict{K, V})::Vector{Pair{K, V}} where {K, V}
+# (a method of a package's own dictionary: its type is no `Dict`)
+@inplace containers Base getindex(d::AbstractDict{K, V}, k::K)::V where {K, V}
+@inplace containers Base setindex!(d::D, v::V, k::K)::D where {K, V, D <: AbstractDict{K, V}}
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))
+push!(CTORS, (:containers, NamedTuple, Tuple{Type{NamedTuple{N}}, T} where {N, T <: Tuple}, NamedTuple{N, T} where {N, T <: Tuple}))     # a keyword call builds one
 
 if TIER != "off"
     for (p, f, M, ex) in DECLS
@@ -43,7 +46,7 @@ if TIER != "off"
     for (p, X, sig, rt) in CTORS
         vars = TypeVar[]; s = sig; while s isa UnionAll; push!(vars, s.var); s = s.body; end
         r = rt; for v in vars; r = r{v}; end
-        try ccall(:jl_declare_signature, Cvoid, (Any, Any), foldl((t, v) -> t{v}, vars; init = X), Core.svec(sig, r, nothing, Base, :tier, 1))
+        try ccall(:jl_declare_signature, Cvoid, (Any, Any), Base.unwrap_unionall(sig).parameters[1].parameters[1], Core.svec(sig, r, nothing, Base, :tier, 1))
         catch e; println("DECLERROR\t", sig, "\t", first(sprint(showerror, e), 500)); end
     end
     if TIER == "wide"

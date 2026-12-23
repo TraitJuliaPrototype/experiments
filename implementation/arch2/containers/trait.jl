@@ -13,11 +13,12 @@ export Accumulator, counter, inc!, dec!, reset!, nlargest, Count, MultiplicityEx
 struct Accumulator{K, V <: Arithmetic} <: AbstractDict{K, V}
     map::Dict{K, V}
 end
-function Accumulator{K, V}()::Accumulator{K, V} where {K, V <: Arithmetic}
+function Accumulator{K, V}() where {K, V <: Arithmetic}
     return Accumulator{K, V}(Dict{K, V}())
 end
 
-function counter(seq::Iterable{K})::Accumulator{K, Int} where {K}
+@declare counter(seq::Iterable{K})::Accumulator{K, Int} where {K}
+function counter(seq::Iterable{K}) where {K}
     ct = Accumulator{K, Int}()
     for x in seq
         inc!(ct, x)
@@ -25,7 +26,7 @@ function counter(seq::Iterable{K})::Accumulator{K, Int} where {K}
     return ct
 end
 
-function Base.copy(ct::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Arithmetic}
+function Base.copy(ct::Accumulator{K, V}) where {K, V <: Arithmetic}
     return Accumulator{K, V}(copy(ct.map))
 end
 Base.length(a::Accumulator)::Int = length(a.map)
@@ -37,7 +38,7 @@ end
 function Base.getindex(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
     return get(ct.map, x, zero(V))
 end
-function Base.setindex!(ct::Accumulator{K, V}, v::V, x::K)::Accumulator{K, V} where {K, V <: Arithmetic}
+function Base.setindex!(ct::Accumulator{K, V}, v::V, x::K) where {K, V <: Arithmetic}
     ct.map[x] = v
     return ct
 end
@@ -64,8 +65,8 @@ function dec!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
     return ct[x] -= v
 end
 
-function Base.merge!(ct::Accumulator{K, V}, other::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Arithmetic}
-    for (x, v) in other
+function Base.merge!(ct::Accumulator{K, V}, other::Accumulator{K, V}) where {K, V <: Arithmetic}
+    for (x, v) in other.map
         inc!(ct, x, v)
     end
     return ct
@@ -77,9 +78,19 @@ end
 
 "The `n` most common keys with their counts, the most common first."
 function nlargest(acc::Accumulator{K, V}, n::Int)::Vector{Pair{K, V}} where {K, V <: Count}
-    v = collect(acc.map)
-    sort!(v; lt = (a, b) -> isless(last(b), last(a)))
-    return v[1:n]
+    # (insertion into the first `n`: `sort!` cannot be given a function of this module)
+    0 <= n <= length(acc.map) || throw(BoundsError())
+    top = Pair{K, V}[]
+    for p in acc.map
+        i = length(top)
+        i < n ? push!(top, p) : (i > 0 && isless(last(top[i]), last(p))) ? (i -= 1) : continue
+        while i >= 1 && isless(last(top[i]), last(p))
+            top[i + 1] = top[i]
+            i -= 1
+        end
+        top[i + 1] = p
+    end
+    return top
 end
 
 ## Multiset operations
@@ -96,9 +107,9 @@ ispositive(v::V) where {V <: Count} = isless(zero(V), v)
 isnegative(v::V) where {V <: Count} = isless(v, zero(V))
 drop_nonpositive!(a::Accumulator, k) = (ispositive(a[k]) || delete!(a.map, k); nothing)
 
-function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
+function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
     ret = copy(a)
-    for (k, v) in b
+    for (k, v) in b.map
         ispositive(v) || throw(MultiplicityException(k, v))
         dec!(ret, k, v)
         drop_nonpositive!(ret, k)
@@ -107,14 +118,14 @@ function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K
 end
 
 function Base.issubset(a::Accumulator{K, V}, b::Accumulator{K, V})::Bool where {K, V <: Count}
-    for (k, v) in a
+    for (k, v) in a.map
         isless(b[k], v) && return false
     end
     return true
 end
 
-function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
-    for (kb, vb) in b
+function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
+    for (kb, vb) in b.map
         va = a[kb]
         isnegative(vb) && throw(MultiplicityException(kb, vb))
         isnegative(va) && throw(MultiplicityException(kb, va))
@@ -123,9 +134,9 @@ function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K,
     return a
 end
 
-function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
+function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
     # both multiplicities are checked, so the keys of each are visited; `a` is changed only after its keys are read
-    for (k, vb) in b
+    for (k, vb) in b.map
         isnegative(vb) && throw(MultiplicityException(k, vb))
     end
     for (k, va) in collect(a.map)
@@ -145,7 +156,7 @@ function Base.show(io::IO, acc::Accumulator{K, V})::Nothing where {K, V <: Arith
         print(io, "Accumulator{$K,$V}(")
     end
     first = true
-    for (k, v) in acc
+    for (k, v) in acc.map
         first || print(io, ", ")
         first = false
         print(io, k, " => ", v)
@@ -167,7 +178,7 @@ heapright(i::Int) = 2i + 1
 heapparent(i::Int) = div(i, 2)
 
 # Binary min-heap percolate down.
-function percolate_down!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tuple{T, T}, Bool}, len::Int) where {T}
+function percolate_down!(xs::MutableIndexable{T}, i::Int, x::T, less::F, len::Int) where {T, F <: Callable{Tuple{T, T}, Bool}}
     while (l = heapleft(i)) <= len
         r = heapright(i)
         j = r > len || less(xs[l], xs[r]) ? l : r
@@ -190,7 +201,10 @@ function percolate_up!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tup
 end
 
 "Turn a one-based collection into a binary min-heap by `less`, in linear time."
-function heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
+heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool}) where {T} = _heapify!(xs, less)
+@declare heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
+# (private: the order's type is kept, so that this module can give it a function of its own)
+function _heapify!(xs::MutableIndexable{T}, less::F)::Nothing where {T, F <: Callable{Tuple{T, T}, Bool}}
     firstindex(xs) == 1 || throw(ArgumentError("a heap needs a one-based collection"))
     n = length(xs)
     for i in heapparent(n):-1:1
@@ -233,12 +247,12 @@ struct Heap{T, F <: Callable{Tuple{T, T}, Bool}}
     less::F
     valtree::Vector{T}
 end
-function Heap(less::F, xs::Vector{T})::Heap{T, F} where {T, F <: Callable{Tuple{T, T}, Bool}}
+function Heap(less::F, xs::Vector{T}) where {T, F <: Callable{Tuple{T, T}, Bool}}
     v = copy(xs)
     heapify!(v, less)
     return Heap{T, F}(less, v)
 end
-function Base.push!(h::Heap{T, F}, x::T)::Heap{T, F} where {T, F <: Callable{Tuple{T, T}, Bool}}
+function Base.push!(h::Heap{T, F}, x::T) where {T, F <: Callable{Tuple{T, T}, Bool}}
     heappush!(h.valtree, x, h.less)
     return h
 end
@@ -255,7 +269,7 @@ function nextreme(less::Callable{Tuple{T, T}, Bool}, n::Int, arr::Vector{T})::Ve
     end
     more = (a::T, b::T) -> less(b, a)
     buffer = arr[1:n]
-    heapify!(buffer, more)
+    _heapify!(buffer, more)
     for i in n+1:length(arr)
         xi = arr[i]
         if more(buffer[1], xi)
