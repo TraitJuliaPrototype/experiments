@@ -71,6 +71,26 @@ For each piece: P = the listed methods that pass at the end, in every reading of
 - **S counts for neither.** Given: how many declarations each piece needed, and how many the pieces after it still needed that no earlier one had. The order: containers, `Statistics`, the printer.
 - Also given, with no threshold: the lines of the original (code lines of the listed methods and what only they use) against the two layers and the surface; one small loop per piece against the original.
 
+# The second set of criteria, added after the first runs, at the user's question
+
+**The question** (the user, 2026-12-23): "Wasnt the idea to have a fully typed Trait surface around base?" So the check is judged with that surface in place. **When this was written:** step 1 (the files as
+they stand) had run and its logs had not been read; no port had been run. The first set stays as it is, and both are reported.
+
+- **The surface.** Rules 21, 22, 23 and 26: a trait module sees `TraitBase` in place of Base. Containers, sorting and strings are planned tiers and not built. So the first set, and the first test, measure in part how far that surface is.
+- **What changes in the port:** the trait layer is a module with `surface = …`. Where that option and the engine do not work together is said.
+- **The completed surface** (`tier.jl`), one module the pieces share. What a piece needs and `TraitBase` lacks is written as the planned tier would hold it:
+  - **in place** where that is possible from outside: a declared signature on Base's own function (rules 22, 23), entered as Base's own are (`Base._declare_base`);
+  - **a trait,** where the function's result follows from a contract;
+  - **a wrapper** (rule 20's stop gap) only where neither is possible. Each says why.
+  - One declaration is one signature with its result, or one operation of a trait, or one wrapper. A membership of a type of Base's in a trait is counted apart.
+- **Soundness:** Base's own methods must lie within each declaration. Tested as Base's gate `n86_base_declared` tests its own. One that Base breaks is a result and is listed. A declaration that could not be stated soundly is listed with the reason.
+- **Broadcast** counts as surface if a declaration can state it; if none can, the report says why.
+- **The order** of the pieces: containers, TOML, `Statistics`.
+- **A round** is as before: one commit of the port and the surface, one run. Ten at most.
+- **What decides:** the same table as in the first set, with P, R, W, X and F taken **with the surface completed**. S still counts for neither.
+  Beside it: P of the last round's sources with today's surface (`TraitBase` alone, nothing of `tier.jl` declared).
+- **New questions, no threshold:** how many declarations each piece needed; how many of them an earlier piece had brought; which could not be stated soundly, and why. Is the surface finite work or an open end?
+
 # The results
 
 *(none yet)*
