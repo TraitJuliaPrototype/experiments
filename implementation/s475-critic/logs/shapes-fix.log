@@ -1,0 +1,56 @@
+# shapes.jl | julia fix 8c3d0db29b, library e5e2a9a, 2026-12-23T10:51:30+01:00 csp14c01
+## 1. the doubt: f(::Number), f(::Union{Int,Shape})
+   order of (Number, Union{Int,Shape}): the first comes first
+f(1), Int no member                                        direct number     compiled at Number   number
+f(1.5), Float64 no member                                  direct number     compiled at Number   number
+f(1.5), Float64 in Shape                                   direct number     compiled at Number   number
+f(1), Int in Shape                                         direct number     compiled at Number   number
+beside f(::Real): f(1)                                     direct real       compiled at Real     real
+beside f(::Signed): f(1)                                   direct signed     compiled at Signed   signed
+beside f(::Any): f(1)                                      direct union      compiled at Any      union
+with f(::Int) written too: f(1)                            direct int        compiled at Number   int
+## 2. a type's own supertype against a union it enters only by a membership: g(::AV), g(::Union{V2,PP})
+   order of (AV, Union{V2,PP}): the first comes first
+g(V1()), V1 no member                                      direct av         compiled at AV       av
+g(V2()), named in the union                                direct av         compiled at AV       av
+g(V1()), V1 in PP (traits §6.2: the AV method)             direct av         compiled at AV       av
+g(V2())                                                    direct av         compiled at AV       av
+## 3. a trait's method against a union that names the type: h(::Shape), h(::Union{Circle,Shape})
+   order of (Shape, Union{Circle,Shape}): the first comes first
+h(Circle()), Circle no member                              direct union      compiled at Any      union
+h(Circle()), Circle in Shape                               direct shape      compiled at Any      shape
+## 4. the same with an unrelated trait in the union: k(::Shape), k(::Union{Disk,Table})
+   order of (Shape, Union{Disk,Table}): neither comes first
+k(Disk()), Disk no member                                  direct union      compiled at Any      union
+WARNING: method k4 at k4(Main.Shape) is ambiguous for Main.Disk, a member of Main.Shape, with the method at k4(Union{Main.Disk, Main.Table}); a method at k4(Union{Main.Disk, All{Main.Shape, Main.Table}}) would resolve it
+k(Disk()), Disk in Shape                                   direct AMBIGUOUS  compiled at Any      AMBIGUOUS
+## 5. Union{Nothing,Trait}, Union{Missing,Trait}
+beside f(::Any): n(nothing)                                direct union      compiled at Any      union
+   order of (Union{Nothing,Missing}, Union{Nothing,Shape}): the first comes first
+beside f(::Union{Nothing,Missing}): n(nothing)             direct closed_union compiled at Any      closed_union
+beside f(::Shape): n(missing)                              direct union      compiled at Any      union
+beside f(::Shape): n(Circle())                             direct shape      compiled at Any      shape
+beside f(::Sup), a supertrait: n(Circle())                 direct union      compiled at Any      union
+beside f(::Sup): n(missing)                                direct union      compiled at Any      union
+## 6. Union{AbstractVector,Trait}
+   order of (AbstractArray, Union{AbstractVector,Table}): the first comes first
+beside f(::AbstractArray): a([1])                          direct array      compiled at AbstractArray array
+f(::AbstractVector) beside Union{AbstractArray,Table}: a([1]) direct vector     compiled at AbstractArray vector
+the same: a([1 2])                                         direct union      compiled at AbstractArray union
+beside f(::Ix), AbstractVector in Ix: a([1])               direct AMBIGUOUS  compiled at AbstractArray AMBIGUOUS
+## 7. inside a parameter, a bound, two arguments
+Vector{<:Number} beside Vector{<:Union{Int,Table}}: v([1]) direct number     compiled at Vector   number
+f(::Number) beside x::T where T<:Union{Int,Table}: w(1)    direct number     compiled at Number   number
+p(::Number, ::Any) beside p(::Union{Int,Table}, ::Int): p(1, 1) direct AMBIGUOUS
+Tuple{Number} beside Tuple{Union{Int,Table}}: t((1,))      direct number     compiled at Tuple    number
+## 8. a chain through a pair of closed types that plain Julia's union rule orders
+   Union{A1, V1}          before AW                    : true
+   Union{A1, V1}          before All{AV, PP}           : false
+   AW                     before Union{A1, V1}         : false
+   AW                     before All{AV, PP}           : true
+   All{AV, PP}            before Union{A1, V1}         : false
+   All{AV, PP}            before AW                    : false
+q(V1()), V1 in PP, under all three                         direct NOMETHOD   compiled at AW       NOMETHOD
+the same, compiled at AV                                   direct NOMETHOD   compiled at AV       NOMETHOD
+the same, compiled at Any                                  direct NOMETHOD   compiled at Any      NOMETHOD
+# exit 0

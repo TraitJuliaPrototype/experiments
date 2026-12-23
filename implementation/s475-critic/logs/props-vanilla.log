@@ -1,0 +1,59 @@
+# props.jl | julia vanilla 45b6d15e34, library e5e2a9a, 2026-12-23T11:17:14+01:00 csp14c01
+# E-904 props: 29 types at one argument: I F N S Z X Y Any Union{I,F} Union{I,S} Union{I,Z} Union{I,X} Union{I,Y} Union{F,S} Union{F,Z} Union{F,X} Union{F,Y} Union{N,S} Union{N,Z} Union{N,X} Union{N,Y} Union{S,Z} Union{S,X} Union{S,Y} Union{Z,X} Union{Z,Y} Union{X,Y} All{N,X} All{X,Y}
+plain Julia: Union{I,AS} before N: true; N before Union{I,AS}: false
+
+## Part 1. The demands
+  CT   a closed type (not Any) before a trait: 10 pairs asked, 0 refused
+  NW   the narrower as written (by the declared types) first: 113 pairs asked, 0 refused
+  PL   two closed types as plain Julia orders them: 50 pairs asked, 132 refused
+  SUBw a broader closed type is not before a union that names a narrower one beside a trait (no silent change of the winner): 0 pairs asked, 4 refused
+  SUBs such a union is before the broader closed type, as with an abstract type in the trait's place: 4 pairs asked, 0 refused
+  G62  a method that takes a type only through a trait is not before one at a closed type the type is under (traits §6.2): 0 pairs asked, 166 refused
+  G62u the same, also where the type is under a closed part of a union that has a trait part too: 0 pairs asked, 290 refused
+  T    transitive where a value could be under all three
+  A    never both ways (always asked)
+minimal sets that cannot hold together (5; every other set of the 7 demands, with or without T, can, unless it holds one of these):
+  {NW, G62u}
+      X before Union{I,X} [NW]; but not, by G62u
+  {SUBs, G62}
+      Union{I,X} before N [SUBs]; but not, by G62
+  {SUBs, G62u}
+      Union{I,X} before N [SUBs]; but not, by G62u
+  {CT, NW, SUBs, T}
+      N before X [CT]; and X before Union{I,X} [NW], Union{I,X} before N [SUBs] => X before N [T] [A]
+  {CT, NW, SUBw, T}
+      N before X [CT], X before Union{I,X} [NW] => N before Union{I,X} [T]; but not, by SUBw
+  {CT, NW, PL, G62, T}: can hold together
+  {CT, NW, PL, G62}: can hold together
+  {CT, NW, PL, G62, SUBw, T}: cannot
+  {CT, NW, PL, G62, SUBw}: can hold together
+  {CT, NW, PL, SUBs, T}: cannot
+  {CT, NW, PL, SUBs}: can hold together
+  {CT, NW, PL, G62u, T}: cannot
+  {CT, NW, PL, G62u}: cannot
+
+## Part 2. What a call gets: every set of two and three of the 29 types as methods, 4 values, 256 worlds
+order (a): pairs 306, both ways 0, chains with a trait that are not transitive where a value could be under all three 0
+rule (a): 57680 calls. 
+    G62u: the same, where the value is under a closed part of a union with a trait part                                      3586   e.g. methods at X, Union{I,X}; a call at I, in X: X; without it Union{I,X}
+    SUBs: the union's method does not run at a part it names                                                                   16   e.g. methods at N, Union{I,X}; a call at I, in X: N
+    SUBw: the broader closed type's method runs at a part the union names, silently                                            16   e.g. methods at N, Union{I,X}; a call at I, in X: N
+order (b): pairs 262, both ways 0, chains with a trait that are not transitive where a value could be under all three 108
+rule (b): 57680 calls. 
+    G62: a method that takes the value only through a trait changes a call a method at a closed type takes                   2246   e.g. methods at N, Union{I,X}; a call at F, in X: ambiguous; without it N
+    G62u: the same, where the value is under a closed part of a union with a trait part                                      5832   e.g. methods at N, Union{I,X}; a call at F, in X: ambiguous; without it N
+    SUBs: the union's method does not run at a part it names                                                                   16   e.g. methods at N, Union{I,X}; a call at I, in X: ambiguous
+    a chain and a direct question differ                                                                                      358   e.g. methods at N, X, Union{I,X}; a call at I, in X: ambiguous, by a chain N
+order (d): pairs 264, both ways 0, chains with a trait that are not transitive where a value could be under all three 202
+rule (d): 57680 calls. 
+    G62: a method that takes the value only through a trait changes a call a method at a closed type takes                   2344   e.g. methods at N, Union{I,X}; a call at F, in X: Union{I,X}; without it N
+    G62u: the same, where the value is under a closed part of a union with a trait part                                      6556   e.g. methods at N, Union{I,X}; a call at F, in X: Union{I,X}; without it N
+    a chain and a direct question differ                                                                                      564   e.g. methods at N, X, Union{I,Y}; a call at I, in X: ambiguous, by a chain Union{I,Y}
+order (n): pairs 274, both ways 0, chains with a trait that are not transitive where a value could be under all three 266
+rule (n): 57680 calls. 
+    G62: a method that takes the value only through a trait changes a call a method at a closed type takes                   2336   e.g. methods at N, Union{I,X}; a call at F, in X: Union{I,X}; without it N
+    G62u: the same, where the value is under a closed part of a union with a trait part                                      6244   e.g. methods at N, Union{I,X}; a call at F, in X: Union{I,X}; without it N
+    a chain and a direct question differ                                                                                      830   e.g. methods at X, Y, Union{I,X}; a call at I, in X and Y: ambiguous, by a chain X
+rule (c): 57680 calls. 
+    NW: the narrower signature as written does not run                                                                         48   e.g. methods at X, Union{I,X}; a call at I, in X: Union{I,X}
+# exit 0
