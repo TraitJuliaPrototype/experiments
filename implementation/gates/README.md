@@ -331,6 +331,11 @@ gates in its header comment.
   whichever object it is. Fails on m440 1730ae0a5e, with internal errors of inference
 - `n217_declared_type_field.jl` — finding 513, compiler §4.8 (review of m440; TraitWorld): a field with no parameter that names
   the declared type is asked by the declaration. Fails on m440 1730ae0a5e and on `next` e3ca681860
+- `n223_absence_through_bounds.jl` — findings 510, 501, 502, 526, 528, compiler §4.8, §5.5 (stage m510; TraitWorld): compiled
+  code that rests on "no membership holds" ends with a membership that makes one hold through a family's bound; "it holds" ends
+  with the element's membership. Fails on cbae4ae030
+- `n224_absence_images.jl` — findings 510, 501, compiler §5.6 (stage m510; TraitWorld): the same with the callers, the family and
+  the element's membership in package images, in 9 load orders (`../m510/images.jl`). Fails on cbae4ae030, with signal 4
 - `n192_bound_by_parameter.jl` — finding 465, compiler §4.8 (review of m424; TraitWorld): a bound that is another parameter
   asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
 - `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take
