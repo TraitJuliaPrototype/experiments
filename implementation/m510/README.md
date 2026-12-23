@@ -57,15 +57,15 @@ load 45; `logs/load-base.log`, `logs/load-fix.log`). The library is TraitWorld 4
 
 - One membership declared in a session with the ODE port loaded, whose set bounds a family: 49.8 ms and 50.8 ms, one run each. It
   includes the macro's expansion and compilation.
-- The step first ran at an image's activation for every membership: +3.6 % and +1.4 %. It is needed only for a pattern at a
+- The step first ran at an image's activation for every membership: +3.6 % and +1.4 % (the build 68821e3247; its log was written over). It is needed only for a pattern at a
   set: the others' methods ended their absences when they were inserted.
 
 ## Findings
 
 - **510** fixed. **501, 502** fixed, by one rule.
 - **525** (library, open): `@implement Q Vector{T} where {T<:Union{AbstractFloat,Int}}` declares `Vector{AbstractFloat}` and
-  `Vector{Int}`, not `Vector{T}` for each `T` under the union. `Vector{Float64} <: Q` is false, without a message (asked on the
-  baseline). `cases.jl` declares its union bound with the runtime's own call.
+  `Vector{Int}`, not `Vector{T}` for each `T` under the union. `Vector{Float64} <: Q` is false, without a message
+  (`union.jl`, `logs/union-base.log`). `cases.jl` declares its union bound with the runtime's own call.
 - **526** fixed: a folded "it holds" through a family recorded the family's membership only, not the element's. After
   `delete_membership(R, HT)`, or in an older world, compiled code still said `Vector{HT} <: Q`. On the baseline too.
 - **527** (open): inference narrows a `typeassert` by this world's meet, with no edge. `x::Union{I1,I2}` with `x` of the set `Q` is typed
@@ -83,9 +83,17 @@ load 45; `logs/load-base.log`, `logs/load-fix.log`). The library is TraitWorld 4
   answer. `typeintersect(Tuple{Type{HT},Any}, Tuple{Type{T},Fi{T}} where T)` is `Tuple{Type{HT},Fi{HT}}` though no value is in it yet.
 - (mine) Only the applications in the entry's own instance are asked, not those inside the values of its variables: a value
   is a type in its own right. (Asking them again ended in a stack overflow at a type whose field names itself: seed 8.)
-- (mine) An order step for derived sets was tried and left out: the baseline was right in 24 histories of that shape.
+- (mine) An order step for derived sets was tried and left out: the baseline was right in 24 histories of that shape
+  (`derived.jl`, `logs/derived-base.log`).
 - Left alone: inference does not fold an absence where a set-bounded pattern is on the way (`jl_membership_final`). With the walk
   as it is now it could; that would be more folding, not a repair.
+
+## The oracles
+
+The full oracles on julia dc97afb3f2, TraitWorld 4cdd2d5, experiments 1d2561cd, three jobs (`../oracle-runs/m510-full/summary.md`): `mbuilds` and
+`sagc` PASS; `corpus`, `gates`, `lib`, `suites`, `base`, `scan`, `record` KNOWN, no item that no exception names. They ran before the
+merge of m391, m494, t498 and finding 493 into `next` (377500eb5a) was in this branch: not run on the merge. `mbuilds` reads the
+workspace's TraitWorld.
 
 ## Gates
 
