@@ -6,6 +6,8 @@ bit(t, g) = ccall(:jl_applies_bounds, Cint, (Any, Cint), t, g) != 0
 names_set(t) = isa(t, Union{Type,TypeVar}) && ccall(:jl_has_open_set, Cint, (Any,), t) != 0
 free(t) = Base.has_free_typevars(t)
 decl(t) = Base.unwrap_unionall(t.name.wrapper)::DataType
+# (since stage m440: an application asks what its fields ask, those that name a parameter)
+fields(d) = d.name === Tuple.name || !isdefined(d, :types) ? Any[] : Any[f for f in d.types if free(f)]
 const ALL = Base.IdSet{DataType}(); const NAMES = Base.IdSet{Core.TypeName}()
 function visit(@nospecialize(t))
     todo = Any[t]
@@ -16,7 +18,7 @@ function visit(@nospecialize(t))
         elseif t isa Union; push!(todo, t.a, t.b)
         elseif t isa Core.TypeofVararg; isdefined(t, :T) && push!(todo, t.T)
         elseif t isa DataType && !(t in ALL)
-            push!(ALL, t); append!(todo, t.parameters); push!(todo, t.name.wrapper); isdefined(t, :super) && push!(todo, t.super)
+            push!(ALL, t); append!(todo, t.parameters); push!(todo, t.name.wrapper); isdefined(t, :super) && push!(todo, t.super); t === decl(t) && append!(todo, fields(t))
             t.name in NAMES || for c in (t.name.cache, t.name.linearcache), i in 1:length(c); isassigned(c, i) && push!(todo, c[i]); end
             push!(NAMES, t.name)
         end
@@ -44,7 +46,7 @@ function def(@nospecialize(t), g)
 end
 function own(t::DataType, g)
     d = decl(t)
-    d === t && (w = t.name.wrapper; (def(w, g) || (isdefined(t, :super) && def(t.super, g))) && return true)
+    d === t && (w = t.name.wrapper; (def(w, g) || (isdefined(t, :super) && def(t.super, g)) || any(f -> def(f, g), fields(t))) && return true)
     d === t || get(BITS[g+1], d, false) && return true
     d === t || (g == 0 && names_set(t) && get(BITS[2], d, false)) && return true
     return any(p -> def(p, g), t.parameters)
@@ -82,11 +84,15 @@ struct W6{E,V} <: APlain{Col{E,V},E} end
 struct W7{T<:Q} <: APlain{Vector{W7{T}},T} end
 struct W8{T}; a::Vector{W8{T}}; b::Union{Nothing,W8{Vector{T}}}; end
 struct W9{T,S>:T} <: APlain{T,Tuple{W9{T,S},S}} end
+struct W11{T}; a::Vector{W11{T}}; b::Union{Nothing,Fi{T}}; end                       # a field asks; `Vector{W11{T}}` made before
+struct W12{T}; n::W11{T}; m::Vector{W12{T}}; end                                        # its field's field
+struct W13{E,V}; c::Vector{Col{E,V}}; d::Vector{W13{Int,Vector{Int}}}; end              # by parameter, in a field
+struct W14{T}; a::Vector{W14{Int}}; b::T; c::Fi{HU}; end                                # a field without a parameter: nothing asks
 primitive type W10{T} <: APlain{W10{T},Fi{T}} 8 end
-const AL3{T} = Vector{W3{T}}; const AL4{E,V} = Vector{W4{E,V}}; const AL6{E,V} = Tuple{W6{E,V}}
+const AL3{T} = Vector{W3{T}}; const AL4{E,V} = Vector{W4{E,V}}; const AL6{E,V} = Tuple{W6{E,V}}; const AL12{T} = Vector{W12{T}}
 audit("types named in their supertype")
 t(f) = try f(); :made catch e; e isa TypeError ? :raises : typeof(e) end
-applications() = (t(() -> AL3{HT}), t(() -> W3{HT}), t(() -> AL4{Q,Vector{HT}}), t(() -> W5{Vector{HT}}), t(() -> AL6{Q,Vector{HT}}), t(() -> W7{HT}), t(() -> Low{HT,Q}), t(() -> W9{HT,Q}), t(() -> W10{HT}))
+applications() = (t(() -> AL3{HT}), t(() -> W3{HT}), t(() -> AL4{Q,Vector{HT}}), t(() -> W5{Vector{HT}}), t(() -> AL6{Q,Vector{HT}}), t(() -> W7{HT}), t(() -> Low{HT,Q}), t(() -> W9{HT,Q}), t(() -> W10{HT}), t(() -> W11{HT}), t(() -> AL12{HT}), t(() -> W13{Q,Vector{HT}}))
 row(p, want) = (a = Base.invokelatest(applications); println(rpad(p, 34), join(a, " "), all(==(want), a) ? "  right" : "  WRONG"))
 row("none", :raises); @implement Q HT; row("member", :made)
 audit("with a member"); delete_membership(Q, HT); row("ended", :raises); @implement Q HT; row("again", :made)
