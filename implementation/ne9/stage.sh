@@ -3,7 +3,7 @@
 # wt/ne9-depot, its logs here (as ../ne8b/stage.sh).
 #     [LIB=wt/ne8b-tw] tools-local/onnode.sh -c 8 -m 40G -t 2:00:00 -- bash <this> <script of ne8> <label> [args…]
 H=$(cd "$(dirname "$0")" && pwd); W=$(cd "$H/../../.." && pwd); D=$W/ne9-depot
-export JT=$(cd ${JT:-$W/m384-julia} && pwd) LIB=$(cd ${LIB:-$W/ne9-tw} && pwd)
+export JT=$(cd ${JT:-$W/w352c-julia} && pwd) LIB=$(cd ${LIB:-$W/ne9-tw} && pwd)
 A=$(basename $JT)-$(basename $LIB); S=$H/../ne9-tmp-$A-$2-$(basename $1 .sh); rm -rf $S; mkdir -p $S      # (not committed)
 for f in $H/../ne8/* $H/audit.*; do [ $(basename $f) = logs ] || cp -r $f $S/; done; ln -s $H/logs $S/logs
 sed -i "s#\$R/wt/ne8-depot#$D/stage#g; s#\$W/ne8-depot#$D/stage#g; s#wt/ne8-exp/implementation/ne8#$S#g" $S/*.sh

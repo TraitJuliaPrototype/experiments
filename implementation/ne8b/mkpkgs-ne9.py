@@ -30,7 +30,9 @@ Base.@constprop :aggressive Base.sum(h::N6; dim::Symbol) = kk(dim === :n ? 1 : R
 Base.get(h::N7, s::Symbol, d::Int) = s === :n ? d : string(d)
 struct T1; x::Int; end
 Base.convert(::Type{{T1}}, x::Int) = T1(x)
-mutable struct Rq; n::T1; s::String; end''', (), checked=False)
+mutable struct Rq; n::T1; s::String; end
+low1(x) = 1; bad1(x::String) = 1; inv1(x::N1) = low1(x.x); inv2(x::N1, i::Int) = low1(i == 1 ? x.x : REF[])
+Base.isless(a::N9, b::N9)::Bool = low1(a.x) == 1''', (), checked=False)
 def e(name, T, expr, pre='', deps=('YPl',)): pk(name, f'export e\n{pre}\ne(h::{T})::Int = h.x > 9 ? ({expr}) : 1', list(deps))
 e('Y1', 'N1', 'h[1]')                                     # an index
 e('Y2', 'Union{N1,N2}', 'h[1]')                           # a call two methods take
@@ -44,6 +46,9 @@ e('Y9', 'N1', 'h[I]', 'const I = 1')                      # a constant of the pa
 e('Y10', 'N7', 'get(h, FLD, 2)')                          # a constant of another package's
 e('Y11', 'N1', 'pick(h, 1)', 'pick(h::N1, i::Int) = h[i]')     # the constant given to an own helper
 e('Y12', 'N1', 'h[first((1, h))]')                        # the constant is a result at a constant
+e('Y13', 'N1', '(invoke(YPl.inv1, Tuple{N1}, h); 2)')          # invoke: every run raises, or none
+e('Y14', 'N1', '(invoke(YPl.inv2, Tuple{N1,Int}, h, 1); 2)')   # the same at a constant
+e('Y15', 'N9', '(isless((h, 1), (h, 2)); 2)')                  # a declared function of Julia's: its method's raise
 for n, (src, deps) in P.items():
     os.makedirs(f'{D}/{n}/src', exist_ok=True)
     open(f'{D}/{n}/Project.toml', 'w').write(f'name = "{n}"\nuuid = "{uid(n)}"\nversion = "0.1.0"\n' + ('\n[deps]\n' + ''.join(f'{d} = "{uid(d)}"\n' for d in deps) if deps else ''))
