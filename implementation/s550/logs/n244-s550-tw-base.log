@@ -1,0 +1,42 @@
+FAIL a package's own build says it
+    said 0, wanted 1
+    == using NPWhole
+PASS its load does not say it again
+FAIL two packages, at the second's load; a membership, at its load
+    said 0, wanted 2
+    == using NPOwner
+    == using NPUnion
+    == using NPNumber
+    == using NPMember
+    ┌ Warning: @implement NPOwner.Shape NPOwner.Ring in NPMember: NPMember owns neither the trait (owned by NPOwner) nor the type (owned by NPOwner): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-tw-base/src/ownership.jl:654
+    
+      1 dependency had output during precompilation:
+    ┌ NPMember
+    │  [Output was shown above]
+    └  
+    area(1) number, area(Ring(), 1) shape
+FAIL in another order, once each
+    said 0, wanted 2
+    == using NPOwner
+    == using NPMember
+    == using NPNumber
+    == using NPUnion
+    area(1) number, area(Ring(), 1) shape
+FAIL a method written with the union's package loaded: its build
+    said 0, wanted 1
+    == using NPOwner
+    == using NPUnion
+    == using NPBoth
+    area(1) real, area(Ring(), 1) union
+PASS its load does not say it again
+FAIL strict mode: the package is refused
+    said 0, wanted 1
+    == using NPWhole
+FAIL strict mode: at a load, an error's message
+    said 0, wanted 1
+    == using NPOwner
+    == using NPUnion
+    == using NPNumber
+    area(1) number, area(Ring(), 1) union
+n244: FAILED: a package's own build says it, two packages, at the second's load; a membership, at its load, in another order, once each, a method written with the union's package loaded: its build, strict mode: the package is refused, strict mode: at a load, an error's message

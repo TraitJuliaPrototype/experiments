@@ -1,0 +1,125 @@
+# tieloads.jl | julia 09a15b530a, library with fb7d288, 2026-12-23T16:32:08+01:00 csp14c03
+## the build of TBGlue1
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+## the build of TBGlue2
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+## the build of TBUser
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+  1 dependency had output during precompilation:
+┌ TBUser
+│  [Output was shown above]
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+## the build of TBEarly
+## TBCore TBDiag TBTypes TBSparse @call
+== using TBCore
+== using TBDiag
+== using TBTypes
+== using TBSparse
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+   gram at the tie: ambiguous
+gram at the tie: ambiguous
+## TBCore TBDiag TBTypes TBSparse @call TBGlue1 @call
+== using TBCore
+== using TBDiag
+== using TBTypes
+== using TBSparse
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+   gram at the tie: ambiguous
+== using TBGlue1
+   gram at the tie: 7.0
+gram at the tie: 7.0
+## TBGlue1 @call
+== using TBGlue1
+   gram at the tie: 7.0
+gram at the tie: 7.0
+## TBCore TBDiag TBTypes TBSparse TBUser @call TBGlue1
+== using TBCore
+== using TBDiag
+== using TBTypes
+== using TBSparse
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method mul(::Mat, ::SparseB) of TBSparse (TBSparse.jl:5) is ambiguous with mul(::DiagA, ::Mat) of TBDiag (TBDiag.jl:8) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+== using TBUser
+   gram at the tie: ambiguous
+== using TBGlue1
+TBUser's own code: 7.0
+gram at the tie: 7.0
+## TBGlue1 TBUser
+== using TBGlue1
+== using TBUser
+TBUser's own code: 7.0
+gram at the tie: 7.0
+## TBGlue1 TBGlue2
+== using TBGlue1
+== using TBGlue2
+┌ Warning: two packages define one method that the later does not own; the later's is in force (traits §12.2):
+│   mul(::DiagA, ::SparseB) of TBGlue2 (TBGlue2.jl:6) replaces that of TBGlue1 (TBGlue1.jl:6)
+│   Load only one of the two: which answers depends on the order of the loads.
+gram at the tie: 101.0
+## TBGlue1 @call TBGlue2 @call
+== using TBGlue1
+   gram at the tie: 7.0
+== using TBGlue2
+┌ Warning: two packages define one method that the later does not own; the later's is in force (traits §12.2):
+│   mul(::DiagA, ::SparseB) of TBGlue2 (TBGlue2.jl:6) replaces that of TBGlue1 (TBGlue1.jl:6)
+│   Load only one of the two: which answers depends on the order of the loads.
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `mul(::DiagA, ::SparseB)`, defined by TBGlue2 in TBGlue2, which owns neither the function nor a type in it. It ended 1 instance: TBCore.gram. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+   gram at the tie: 101.0
+gram at the tie: 101.0
+## TBGlue2 TBGlue1
+== using TBGlue2
+== using TBGlue1
+┌ Warning: two packages define one method that the later does not own; the later's is in force (traits §12.2):
+│   mul(::DiagA, ::SparseB) of TBGlue1 (TBGlue1.jl:6) replaces that of TBGlue2 (TBGlue2.jl:6)
+│   Load only one of the two: which answers depends on the order of the loads.
+gram at the tie: 7.0
+## TBCore TBDiag TBTypes TBEarly
+== using TBCore
+== using TBDiag
+== using TBTypes
+== using TBEarly
+gram at the tie: 0.0
+## TBCore TBDiag TBTypes @call TBEarly @call TBSparse @call
+== using TBCore
+== using TBDiag
+== using TBTypes
+   gram at the tie: 7.0
+== using TBEarly
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `mul(::DiagA, ::SparseB)`, defined by TBEarly in TBEarly, which owns neither the function nor a type in it. It ended 1 instance: TBCore.gram. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+   gram at the tie: 0.0
+== using TBSparse
+   gram at the tie: 0.0
+gram at the tie: 0.0
+## TBCore TBDiag TBTypes TBEarly TBSparse TBUser
+== using TBCore
+== using TBDiag
+== using TBTypes
+== using TBEarly
+== using TBSparse
+== using TBUser
+┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `mul(::DiagA, ::SparseB)`, defined by TBEarly in TBEarly, which owns neither the function nor a type in it, wins at `mul(::DiagA, ::SparseB)`. It ended 1 instance: TBCore.gram. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
+TBUser's own code: 0.0
+gram at the tie: 0.0
+## TBGlue1 TBEarly
+== using TBGlue1
+== using TBEarly
+┌ Warning: two packages define one method that the later does not own; the later's is in force (traits §12.2):
+│   mul(::DiagA, ::SparseB) of TBEarly (TBEarly.jl:5) replaces that of TBGlue1 (TBGlue1.jl:6)
+│   Load only one of the two: which answers depends on the order of the loads.
+gram at the tie: 0.0
+## TBEarlyT
+== using TBEarlyT
+ERROR: LoadError: OwnershipError: mul(::DiagA, ::SparseB) in TBEarlyT is a pirate, and the scope declares `no_pirates`: TBEarlyT owns neither the function (owned by TBCore) nor a type in each of its signatures (owned by TBDiag, TBTypes). The function's owner or the owner of a type it is for defines it, or names TBEarlyT a joint owner (`@joint_owners`)
+Stacktrace:
+
+  1 dependency had output during precompilation:
+┌ TBEarlyT
+│  [Output was shown above]
+   refused: The following 1 package failed to precompile:
+gram at the tie: -
