@@ -26,5 +26,9 @@ check("applications", 2 * length(CASES), (), ["all.jl", "cases"])
 check("the pattern", length(PATTERN), (), ["all.jl", "pattern", PATTERN...])
 pkg = ("JULIA_DEPOT_PATH" => join([depot; filter(!isempty, DEPOT_PATH)], ":"), "JULIA_LOAD_PATH" => "@:$(joinpath(M, "pkgs")):@stdlib", "JULIA_PKG_OFFLINE" => "true")
 for k in ("none", "session", "before", "after", "ended"); check("image, $k", 1, pkg, ["images.jl", k]); end
+# Finding 627: an application at a value of one of two types, one of which the bound refuses, in plain code: it raises. (With a set: the cases
+# `unionsplit` and `unionsplitmember`.) v1.13.2 fails: the result is known, since only the other type gives one, and the compiler took it for an application that cannot raise.
+struct Pl{T<:Integer} end; const BP = Ref(true); pl(x) = (y = BP[] ? x : 1; Pl{typeof(y)})
+plain = (try pl("s"); false catch e; e isa TypeError end); println(plain ? "PASS " : "FAIL ", "plain, one of two types refused"); plain || push!(fails, "plain")
 isempty(fails) || (println("n181_applied_bound_variants: FAILED: ", join(fails, ", ")); exit(1))
 println("n181_applied_bound_variants: OK")

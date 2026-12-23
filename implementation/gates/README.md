@@ -383,5 +383,6 @@ gates in its header comment.
   Julia takes a type of its own; the types of a tuple, a vararg and a loop at a set, an intersection and a union of sets. Fails on `next` 09a15b530a
 - `n243_two_facts_met.jl` — findings 573, 620, compiler §4.8 (stage t561; TraitWorld): two facts about one value met; a union of which one
   type may join an intersection with a set. Fails on `next` 09a15b530a
+- `n181_applied_bound_variants.jl` also has, since stage t561, an application at one of two types (finding 627; plain v1.13.2 fails too). Fails on `next` 09a15b530a
 - `n224_absence_images.jl` also runs, since stage t561, `../t561/absence.jl` (findings 579, 580), `../t561/review/held.jl` (621) and
   `../t561/review/vcall.jl` (625). Fails on `next` 09a15b530a and, by 621, on 4f9b7114ca
