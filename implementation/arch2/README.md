@@ -130,7 +130,8 @@ numbers here come from those logs. Marks: verified (a log), read (code or messag
 - **The untouched files at members:** containers' four instances are one method (`setindex!` of a pair where a key is an `Int`); TOML's and `Statistics`' are values in `Any` or at an abstract element. (`members-asis-*.log`, the first run, could not read most of the containers' instances by name and
   counted some made at stand-ins; it is replaced by `asis2`. The same holds for `members-containers-r1.log`, replaced by `r1b`: 162 of 164.)
 - **At members the ports are clean:** after the last round the closed check has nothing at 210 instances of containers, 112 of `Statistics`, and the 119 of TOML's trait layer (16 of TOML's 53 plain-layer instances, at `Dict{String,Any}`, leave a call to dispatch).
-  Read at members in place of stand-ins, *all* the engine's rules still say "not yet" at 115 instances of containers, none of them a raise: of the engine, a check at members should take the rules about raises only.
+  Read at members in place of stand-ins, *all* the engine's rules still say "not yet" at 115 instances of containers, none of them a raise: of the engine, a check at members should take the rules about raises and dispatch only.
+  Those two say something at 48 of the 1,214 instances that the closed check finds clean, over the untouched files and the end states (`agree-1.log`); which of the 48 are right is not checked.
 - **The library's own check at a module's end** (the one an author meets) refuses 5 of `TraitHeaps`' 18 methods that `check_bounds` passes: the forwarders its boxes generate (`said-containers-end.log`, finding 603). Counted by it, containers' P is 22 of 25.
 
 ## What the port cost
