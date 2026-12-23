@@ -11,7 +11,7 @@ documents are paused: no reference, open issue or registry row; the findings and
 sections.
 
 - **Status:** built and checked; stopped before the merge, for the review.
-- **Julia:** branch `m368`, 78b5bac030 on `next` 89d9f2c4a3 (`src/gf.c`, `src/jltypes.c`, `src/subtype.c`).
+- **Julia:** branch `m368`, 8a48c036c7 (four commits) on `next` 89d9f2c4a3 (`src/gf.c`, `src/jltypes.c`, `src/subtype.c`).
 - **Library:** unchanged, TraitWorld f09d0c3, read from `wt/ne8b-tw`.
 - **The baseline** "`next`" is `wt/w352c-julia`, exactly 89d9f2c4a3: a regression control. Every log names its commits.
 
@@ -53,6 +53,11 @@ The same confusion in four more places, each found by a row or by the fuzzer:
   signature in the world, else the signature. A signature with variables gives no such guard; the entry is then made at the
   call's own types.
 - **Identity of types** is by the declared types (`types_equal_declared`; compiler §4.9, "a membership never absorbs").
+- **A variable that an invariant position fixes has that one value** (`var_gt`, `equal_var`; finding 479). `Vector{T}` at
+  `Vector{X}` beside a `T` at a member S gave `T = Union{X,S}`. The type cache's equality by memberships used to hide this
+  in places: `Dynamic{Union{X,S}}` came back as `Dynamic{X}`. With the cache by the declared types, gate n33 failed in the
+  first full oracles (`logs/oracles-first.log`): a box of a subset was given a box at the union. The value is now right
+  where it is made.
 - **An insertion** passes over an entry (`invalidate_mt_cache`, `could_lower_mt_cache`), or stops its search
   (`get_intersect_visitor`), only where the cover holds by the declared types.
 - **A lock:** `cache_method` returned with the method cache's write lock held where the entry was already there
@@ -108,14 +113,15 @@ The fuzzers (E-826), warm against cold:
 
 | | `next` | fix | Log |
 |---|---|---|---|
-| `fuzz357.jl`, seeds 1 to 16, 90 s | 10 mismatches in 73,300 calls | **0** in 74,320 | `logs/fuzz357-1.log` |
-| `fuzz368.jl`, seeds 1 to 16, 60 s | 100 in 60,328 | 10 in 61,936 | `logs/fuzz368-1-next.log`, `-1-fix.log` |
-| `fuzz368.jl`, seeds 101 to 120, 90 s | 161 in 92,528 | 8 in 93,368 | `logs/fuzz368-101.log` |
+| `fuzz357.jl`, seeds 1 to 16, 90 s | 10 mismatches in 74,280 calls | **0** in 72,560 | `logs/fuzz357-1.log` |
+| `fuzz368.jl`, seeds 1 to 16, 60 s | 100 in 60,328 | 9 in 59,704 | `logs/fuzz368-1-next.log`, `-1-fix.log` |
+| `fuzz368.jl`, seeds 101 to 120, 90 s | 163 in 92,480 | 8 in 90,680 | `logs/fuzz368-101.log` |
 
 - `fuzz368.jl` adds unions with sets, bounds, varargs, two sets, equal signatures, and in each function a method added, a
   membership added and one ended.
-- The 18 left are read one by one. 16 of them, in 7 functions, rest on a plain type's membership that ended (finding 476). 2, in one
-  function, are finding 477.
+- The 17 left are read one by one. 15 of them, in 6 functions, rest on a plain type's membership that ended (finding 476);
+  2, in one function, are finding 477.
+- The runs are cut by time, so the trials reached differ a little from run to run.
 
 ## 5. The cost (E-827)
 
@@ -125,20 +131,27 @@ The fuzzers (E-826), warm against cold:
 |---|---|---|
 | **plain code** | | |
 | guards in the process | 110 entries, 208 guards | the same |
-| the process, instructions | 19.00 to 19.01 G | 18.85 to 18.92 G |
-| a call through a wide entry, one guard / three guards | 0.04 / 0.09 µs | the same |
+| the process, instructions | 19.01 G | 18.99 to 19.00 G |
+| a warm call through a wide entry, one guard / three guards | 0.04 / 0.09 µs | the same |
+| a first call, a specialized function | 8.2 to 8.6 µs | 8.3 to 8.4 µs |
 | **trait code** | | |
 | `Union{Gro,Int}`, `Gro`, `Any`: the guards | 1 (one is missing) | 2 |
-| the same, a warm call | 0.056 µs | 0.09 µs |
-| one method at `Gro` and one at `y::Int` | 0.046 µs | the same |
-| two sets, a member of one: a warm call | 180 to 187 µs | 0.057 µs |
+| the same, a warm call | 0.057 µs | 0.091 µs |
+| one method at `Gro` and one at `y::Int`, a warm call | 0.046 µs | the same |
+| two sets, a member of one: a warm call | 180 to 185 µs | 0.057 µs |
 | the same: entries for 500 argument types | 1000, none serving a call | 1 |
-| two sets, a signature with a variable: first / warm | 65 / 183 µs | 4.8 / 0.10 µs |
-| six sets: a warm call | 210 to 214 µs | 0.15 µs |
+| two sets, a signature with a variable: first / warm | 65 / 183 µs | 4.9 / 0.11 µs |
+| six sets: a warm call | 212 µs | 0.15 µs |
 
 - The rows for two and six sets are `next`'s false guards (§1): each call was a full lookup and left an entry more.
 - The dearer row is the missing guard, now checked.
-- Loading TraitWorld from its image: 1.621 G instructions on `next`, 1.626 G on the fix (`logs/load.log`).
+- Loading TraitWorld from its image: 1.621 G instructions on `next`, 1.619 G on the fix (`logs/load.log`).
+- Plain code's paths through the changed runtime, by instructions (`first.sh`, `logs/first.log`): 8000 new types and a first
+  call for each, 2.260 G on `next` and 2.292 G on the fix; 4000 methods, 10.671 and 10.696 G.
+  - Another build of `next`'s own commit (the checkout `julia-next`) gives 2.277 and 10.689 G. So about half to
+    two thirds of the difference is what two builds of one source differ by.
+  - A profile puts it in `jl_idset_put_key`, the hash set of global roots, which this stage does not touch and whose
+    probing depends on the image. No changed function shows.
 
 ## 6. Gates and oracles
 
@@ -148,11 +161,12 @@ The fuzzers (E-826), warm against cold:
   called and compiled.
 - **n196**: a guard turns away no call of its own method; the entry's lock is given back. A second shape: n147 asks for a
   guard that is missing, this one for a guard that is false.
-- **n197**: a cover that rests on a membership ends with it. A third: only the insertion's and the match's cover fail here.
+- **n197**: a cover that rests on a membership ends with it; types keep their identity, and a fixed variable its value.
+  A third shape: neither n147 nor n196 ends a membership.
 
 n146 passes on both.
 
-The full oracles on 78b5bac030 with TraitWorld f09d0c3: running, label `m368-full`.
+The full oracles: below, once they have run.
 
 ## 7. What is not checked
 
@@ -168,7 +182,8 @@ From the workspace root, `source env.sh`, on a compute node (`tools-local/onnode
 
     bash experiments/implementation/m368/cover.sh <label> <julia tree> [library]             # E-825; ONLY=<regex>, GUARDS=1
     bash experiments/implementation/m368/fuzz.sh <fuzz357|fuzz368> <s> <seed> <K> [next|fix]  # E-826
-    bash experiments/implementation/m368/cost.sh <rounds> <F>                                # E-827
+    bash experiments/implementation/m368/cost.sh <rounds> <F>                                # E-827; first.sh, load.sh
+    bash experiments/implementation/m368/gates.sh <label> <julia tree> <depot under wt/> <gate>...
     julia --project=<TraitWorld> experiments/implementation/gates/n147_wide_entry_union_guard.jl   # and n196, n197
 
 ## Findings
@@ -186,14 +201,16 @@ From the workspace root, `source env.sh`, on a compute node (`tools-local/onnode
   keep answering 1 (`fuzz368` seed 111). Only the end of a set's place in a set lowers them
   (`membership_removal_unorder`). Proposal: the same for a type that a method's signature names beside a set. On `next`
   too. Proposed deviation C-223.
-- **477 (open).** An insertion can leave an entry's answer standing where the order is not transitive: a later method makes
-  the call ambiguous, the warm function still answers (`fuzz368` seed 8, trial 18). On `next` too. Likely Julia's own rule
-  for insertions; not traced.
+- **477 (open).** The order of methods at sets is not transitive, and two places trust that it is.
+  - It can run in a circle: a type comes before a set, a set before a union that holds it, that union before the type. This
+    stage makes the lookup answer by the direct order where two of the three apply. Where all three apply, the call is
+    ambiguous.
+  - An insertion can leave an entry's answer standing: a later method makes the call ambiguous, and the warm function still
+    answers (`fuzz368` seed 8, trial 18). On `next` too. Not traced; the code is Julia's own rule for insertions.
 - **478 (fixed here).** `cache_method` returned with the method cache's write lock held where the entry exists. The
-  same path is in Julia v1.13.2. Another task's first call then waits for ever.
-- **479 (open, for the synthesis).** The order of methods at sets is not transitive: a type comes before a set, a set
-  before a union that holds it, that union before the type. This stage makes the lookup give one answer where two of the
-  three apply. Where all three apply the call is ambiguous.
+  same path is in Julia v1.13.2 (by reading). Another task's first call then waits for ever.
+- **479 (fixed here).** A method's variable fixed at a set by an invariant position took the union with a member met beside
+  it: `f(::Vector{T}, ::T) where {T} = Vector{T}` at `X[]` and a member S gave `Vector{Union{X,S}}` on `next`.
 - Findings **402 and 432** (`jl_subtype_declared` in the mode): their proposal is applied.
 - Finding **442** (a diagonal variable after a membership ends) does not look like this cause: row `diagonal` is right on
   both builds. That row ends no membership, so it does not test 442 itself.
@@ -206,6 +223,9 @@ All mine; none needs the user before the merge.
   it ambiguous in the mode, and the smaller set's entry would be guarded against its own calls.
 - In a circle, the direct order of two methods decides over a chain. What users see: `f(1)` takes the method at
   `Union{Gro,Int}` over the one at `Number`, whatever third method there is.
+- `T` in `f(::Vector{T}, ::T)` at `X[]` and a member is `X`. What users see: `Vector{T}` is the argument's own type.
+- `Tuple{Union{X,S}}` and `Tuple{X}` are two types while S is in X, always; before, the one made first could be given for
+  the other. The reference says so already (compiler §4.9).
 - A guard may be wider than the match's types (the whole signature). The calls it turns away get entries of their own.
 - A signature with variables gets no guard where its match only could apply: the call's own types are cached, more entries
   for a right answer.
