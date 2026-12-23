@@ -1,14 +1,16 @@
 # t561 (E-926): a value known only by the set `Q` at a place that takes a type of Julia's own (`Bool`, `Symbol`, `Int`, ...). Compiled and run while
-# that type is not in `Q`, run again after `@implement Q <type>`, compared with a copy compiled then.
+# that type is not in `Q`, run again after `@implement Q <type>`, compared with a copy compiled then,
+# and that copy with the same code at a field of type `Any`.
 #     builtin.jl <row>   one row (a wrong one may end the process); builtin.jl count
 using TraitWorld
 struct A; v::Int; end; struct S2; a::Int; b::Int; end; mutable struct M2; a::Int; end; struct It; first::Any; end; struct IQ; end; struct IU; end; struct IS; end
 @trait Q
-struct R; q::Q; end
+struct R; q::Q; end; struct RA; q::Any; end; struct IQA; end; struct ISA; end
 @implement Q A
 const IV = Ref{Any}(A(1)); gx = 5; const MEM = Memory{Int}([7, 8, 9]); const REF = Core.memoryrefnew(MEM)
 Base.iterate(::IQ) = IV[]::Q; Base.iterate(::IQ, s) = nothing
 Base.iterate(::IS) = (1, 1); Base.iterate(::IS, s) = IV[]::Q
+Base.iterate(::IQA) = IV[]; Base.iterate(::IQA, s) = nothing; Base.iterate(::ISA) = (1, 1); Base.iterate(::ISA, s) = IV[]
 g1(x) = 10
 const C = Core
 const ROWS = [  # name | code | the value | the type that joins
@@ -84,6 +86,10 @@ before = ask(old, R(A(1))); ask(old, R(A(1)))
 v = eval(Meta.parse(val)); IV[] = v
 try eval(Meta.parse("@implement Q $joins")) catch e; println(rpad(name, 36), "not asked: ", first(split(sprint(showerror, e), '\n'))); exit() end
 print(rpad(name, 36), rpad("inferred $rt0, before $before", 44)); flush(stdout)
+# the expected value: the same code at a field and an iterator that name no set
+plain = replace(code, "IQ()" => "IQA()", "IS()" => "ISA()", r"\bQ\[" => "Any[", "NEWOC(Ref{Union{Bool,A}}(r.q))(1)" => "r.q")
+want = ask(eval(Meta.parse(plain)), RA(v)); global gx = 5
 r = Base.invokelatest(R, v); fresh = ask(eval(Meta.parse(code)), r); print("fresh ", fresh, "  "); flush(stdout)
+isequal(fresh, want) || print("WRONG fresh, expected $want  ")
 global gx = 5
 o = ask(old, r); println(isequal(o, fresh) ? "right" : "WRONG after: $o")

@@ -19,4 +19,5 @@ print(rpad(name, 36), "inferred ", Base.code_typed(old, (V,))[1][2], "  "); flus
 @implement Q B
 Fns.pk(s::S) = (s.u::Union{A,B})::Q; @implement T1 S; @implement T2 S
 r = Base.invokelatest(V, S(B(2.5))); fresh = ask(eval(Meta.parse(code)), r); print("fresh ", fresh, "  "); flush(stdout)
+want = endswith(code, ".v") ? 2.5 : B(2.5); fresh === want || print("WRONG fresh, expected $want  ")
 o = ask(old, r); println(isequal(o, fresh) ? "right" : "WRONG after: $o")

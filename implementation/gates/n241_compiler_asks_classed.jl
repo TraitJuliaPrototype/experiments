@@ -1,14 +1,16 @@
 # Gate (finding 572; stage t561; compiler §4.8, "a negative is recorded, or it is not folded"): every place in `Compiler/src` that asks whether two
-# types meet (`typeintersect`, `tmeet`, `⊓`, `hasintersect`, the runtime's functions of the same question), and every `<:`, `⊑`, `⊏`, `⋤` whose "no" the
+# types meet (`typeintersect`, `tmeet`, `⊓`, `intersects_now`, the runtime's functions of the same question), and every `<:`, `⊑`, `⊏`, `⋤` whose "no" the
 # code goes on with (negated, before `||`, or a condition with an `else`), is named in `../t561/asks-allowed.txt` with its class and the reason:
 #     none      no set reaches it, or no membership can change the answer        closed    a closed build, whose memberships are final
 #     wide      a "no" that a membership ends only widens or costs, or is blocked before it is used
 #     recorded  the frame records the absence, or its caller does               def       the meet itself, or a function made of it
 #     wrong     unrecorded and relied on: a program of `../t561` shows it       open      the same form, with no program
+# The compiler's `hasintersect` is not among them: its "no" holds in every world (`typeutils.jl`), so whoever asks it may rely on it. Base's own, which
+# answers by the members of today, may not be taken (`Base.hasintersect`, or named in a `using`): the gate fails on it.
 # A place is <file>:<function>|<question>, with its count: a new one, one more or one fewer, one with no class or no reason fails.
 # It reads the source: it sees no question behind another name, none of codegen or of the runtime, and no answer passed on by a function (`x = a <: b`).
 #     julia n241_compiler_asks_classed.jl [list | <Compiler/src>]
-const MEET = Set(split("typeintersect tmeet ⊓ hasintersect jl_type_intersection jl_type_intersection_with_env jl_has_empty_intersection jl_has_empty_intersection_noenv"))
+const MEET = Set(split("typeintersect tmeet ⊓ intersects_now jl_type_intersection jl_type_intersection_with_env jl_has_empty_intersection jl_has_empty_intersection_noenv"))
 const SUB = Set(split("<: >: issubtype jl_subtype jl_subtype_declared ⊑ ⊏ ⋤ ⊑ᵢ ⊏ᵢ ⋤ᵢ ⊑ₒ ⊏ₒ ⋤ₒ ⊑ₚ ⊏ₚ ⋤ₚ"))
 const CLASSES = Set(split("none closed wide recorded def wrong open"))
 name(x) = x isa Symbol ? x : x isa QuoteNode && x.value isa Symbol ? x.value : x isa Expr && x.head === :. && length(x.args) == 2 ? name(x.args[2]) :
@@ -64,13 +66,20 @@ for l in eachline(joinpath(@__DIR__, "..", "t561", "asks-allowed.txt"))
 end
 # the controls: a question added to the source, of each form, is found
 ok = true
-for (what, line) in ("hasintersect" => "control_ask(a, b) = hasintersect(a, Bool) || return b", "tmeet" => "function control_ask(𝕃, a, b)\n    r = tmeet(𝕃, a, b)\nend",
+for (what, line) in ("intersects_now" => "control_ask(a, b) = intersects_now(a, Bool) || return b", "tmeet" => "function control_ask(𝕃, a, b)\n    r = tmeet(𝕃, a, b)\nend",
                      "jl_type_intersection" => "control_ask(a, b) = ccall(:jl_type_intersection, Any, (Any, Any), a, b)",
                      "<:" => "control_ask(a) = (if !(Int <: a); return 1; end; 2)", "⊑" => "control_ask(a) = a ⊑ Bool || return 1", "<:" => "control_ask(a) = a <: Bool ? 1 : 2")
     n = count(startswith("control.jl:control_ask|$what:"), faults([srcs; "control.jl" => line], allow))
     n == 1 || (println("the control ", what, ": found ", n, " times"); global ok = false)
 end
 bad = faults(srcs, allow)
+# Base's question under its own name
+takes(x) = x isa Expr && ((x.head === :. && length(x.args) == 2 && x.args[1] === :Base && name(x.args[2]) === :hasintersect) ||
+    (x.head === :(:) && x.args[1] == Expr(:., :Base) && Expr(:., :hasintersect) in x.args) || any(takes, x.args))
+for (what, line) in ("a qualified name" => "f(a, b) = Base.hasintersect(a, b)", "a using" => "using Base: isType, hasintersect")
+    takes(Meta.parseall(line)) || (println("the control ", what, " is not seen"); global ok = false)
+end
+append!(bad, ("$f: takes Base's `hasintersect`" for (f, s) in srcs if takes(Meta.parseall(s; filename = f))))
 foreach(x -> println("! ", x), bad)
 count_of(c) = sum(x -> x[2] == c ? x[1] : 0, Iterators.flatten(values(allow)); init = 0)
 println(length(SITES), " kinds of places, ", sum(length, values(SITES)), " places (", join(("$c $(count_of(c))" for c in split("none closed wide recorded def wrong open")), ", "), "), ", length(bad), " faults")

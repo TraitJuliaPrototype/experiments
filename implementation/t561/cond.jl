@@ -37,4 +37,5 @@ old = eval(Meta.parse(code)); a, b = HU(A(1)), HU(B(2.5))
 print(rpad(name, 36), "inferred ", rpad(Base.code_typed(old, (HU,))[1][2], 24), " before ", ask(old, a), ", ", ask(old, b), "  "); flush(stdout)
 @implement Q B
 fresh = ask(eval(Meta.parse(code)), b); print("fresh ", fresh, "  "); flush(stdout)
+fresh === 2.5 || print("WRONG fresh, expected 2.5  ")
 o = ask(old, b); println(isequal(o, fresh) ? "right" : "WRONG after: $o")
