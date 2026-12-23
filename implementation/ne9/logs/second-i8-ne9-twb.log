@@ -1,0 +1,70 @@
+node csp14c01, load 34.34 33.40 34.02, 2026-12-23T02:45:08+01:00, julia w352c-julia 89d9f2c4a3, TraitWorld ne9-twb 9a289eb, setting on
+inv-dep                 refuse  pass     raises MethodError  WRONG ACCEPTANCE  1.05 s  
+inv-dep-ok              pass    pass     returns             ok                0.05 s  
+inv-dep-const           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.2 s  
+inv-dep-const-ok        pass    pass     returns             ok                0.09 s  
+inv-dep-union           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.21 s  
+inv-dep-union-ok        pass    pass     returns             ok                0.06 s  
+inv-purpose             pass    pass     returns             ok                0.04 s  
+inv-purpose-const       pass    pass     returns             ok                0.05 s  
+inv-outside             any     pass     returns             ok                0.04 s  
+inv-outside2            any     pass     returns             ok                0.04 s  
+inv-other               refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+inv-shadowed            pass    pass     returns             ok                0.04 s  
+inv-own                 refuse  refused  -                   ok                0.05 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:7)
+inv-own-ok              pass    pass     returns             ok                0.04 s  
+inv-own-const           refuse  refused  -                   ok                0.08 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_inv_own_constA.Rec, Symbol, String} (string:7)
+inv-own-const-ok        pass    pass     returns             ok                0.09 s  
+inv-nomethod            refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+inv-super               pass    pass     returns             ok                0.12 s  
+inv-super-str           pass    pass     returns             ok                0.21 s  
+inv-kw-base             pass    pass     raises NotFullyTypedErrorok                0.06 s  
+inv-eq                  pass    pass     returns             ok                0.04 s  
+inv-declared            refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.08 s  
+inv-T                   refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.04 s  
+inv-T-ok                pass    pass     returns             ok                0.04 s  
+inv-open                any     pass     returns             ok                0.07 s  
+dcl-ok                  pass    pass     returns             ok                0.05 s  
+dcl-same                pass    pass     returns             ok                0.04 s  
+dcl-some                any     pass     raises MethodError  WRONG ACCEPTANCE  0.04 s  
+dcl-union               refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.04 s  
+dcl-union-ok            pass    pass     returns             ok                0.04 s  
+dcl-eq                  refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.04 s  
+dcl-hash                pass    pass     returns             ok                0.05 s  
+dcl-eq-ok               pass    pass     returns             ok                0.05 s  
+dcl-missing             pass    pass     returns             ok                0.04 s  
+dcl-show                pass    pass     returns             ok                0.04 s  
+dcl-len                 pass    pass     returns             ok                0.05 s  
+dcl-own                 refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.06 s  
+dcl-own-ok              pass    pass     returns             ok                0.05 s  
+dcl-sqrt                pass    pass     returns             ok                0.04 s  
+dcl-conv                pass    pass     returns             ok                0.06 s  
+dcl-inexact             any     pass     returns             ok                0.06 s  
+note-both               refuse  refused  -                   ok                0.08 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_bothA.Rec, Symbol, String} (string:8)
+note-good               pass    pass     returns             ok                0.1 s  
+note-after              refuse  refused  -                   ok                0.07 s   z: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_afterA.Rec, Symbol, String} (string:8)
+note-before             refuse  refused  -                   ok                0.07 s   a: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_beforeA.Rec, Symbol, String} (string:9)
+rec-down                pass    pass     returns             ok                0.09 s  
+rec-down-bad            refuse  refused  -                   ok                0.06 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_rec_down_badA.Rec, Symbol, String} (string:7)
+rec-open                pass    pass     returns             ok                0.08 s  
+mutual                  pass    pass     returns             ok                0.21 s  
+mutual-bad              refuse  refused  -                   ok                0.06 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_mutual_badA.Rec, Symbol, String} (string:7)
+fib                     pass    pass     returns             ok                0.04 s  
+ack                     pass    refused  -                   false refusal     0.03 s   e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7) / e: dispatch: left to dispatch at the module's own function: Tuple{Main.X_ack.var"#f", Int64, Any} (one method that covers each split of its unions settles it) (string:7)
+lit-flag                pass    refused  -                   false refusal     0.01 s   e: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
+lit-acc                 pass    refused  -                   false refusal     0.01 s   e: dispatch: left to dispatch: Tuple{typeof(+), Int64, Any} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
+lit-mutual              pass    refused  -                   false refusal     0.08 s   e: notyet: not yet: the pass raised unhandled LimitedAccuracy (string:9) / e: result: returns Any, outside the declared Int64 (string:9)
+lit-union               pass    refused  -                   false refusal     0.02 s   e: dispatch: left to dispatch: Tuple{typeof(length), Any} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Union{Int64, String}}, Any} (string:7)
+lit-undeclared          pass    refused  -                   false refusal     0.01 s   e: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:7)
+lit-bad                 refuse  refused  -                   ok                0.06 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_lit_badA.Rec, Symbol, String} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Nothing}, Any} (string:7)
+lit-bad-mutual          refuse  refused  -                   ok                0.06 s   e: notyet: not yet: the pass raised unhandled LimitedAccuracy (string:9) / e: result: returns Any, outside the declared Int64 (string:9)
+lit-closure             pass    refused  -                   false refusal     0.28 s   e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:9)
+lit-tuple               pass    pass     returns             ok                0.05 s  
+inv-splat               pass    pass     returns             ok                0.04 s  
+inv-splat-bad           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.04 s  
+inv-opt                 pass    pass     returns             ok                0.04 s  
+inv-va                  pass    pass     returns             ok                0.05 s  
+obl-call                refuse  refused  -                   ok                0.1 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.some), Int64} (string:9)
+obl-invoke              refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+total: 11 wrong acceptances, 7 false refusals
+exit 0
