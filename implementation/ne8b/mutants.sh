@@ -4,8 +4,8 @@
 #     tools-local/onnode.sh -c 24 -t 6:00:00 -m 90G -- env JOBS=22 bash wt/ne8b-exp/implementation/ne8b/mutants.sh <label> [kind…]
 # DB=<dir> gives a run beside another its own packages. One line per kind: the table's verdict. `trusted` and `residuals` are expected to pass (README, "Questions that never decide alone").
 source "$(dirname "$0")/common.sh"
-label=$1; shift; M=$DB/mutants; S=$LIB; out=$H/logs/mutants-$label.log
-kinds=${@:-lookup global invoke code subtype meet signature passed discharged residuals trusted julia asserts loose}
+label=$1; shift; M=$DB/mutants; S=$LIB; LD=${LOGS:-$H/logs}; out=$LD/mutants-$label.log
+kinds=${@:-lookup global invoke code subtype meet signature passed discharged residuals trusted julia known asserts loose}
 mk() { mkdir -p $M/m-$1; cp -r $S/{src,test,Project.toml} $M/m-$1/; [ -f $S/Manifest.toml ] && cp $S/Manifest.toml $M/m-$1/
   python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); assert s.count(a)==1; open(p,"w").write(s.replace(a,b))' "$M/m-$1/src/bounds.jl" "$2" "$3" || exit 2; }
 KA='    i = get!(K.index, (kind, a, b)) do'
@@ -14,6 +14,7 @@ for k in $kinds; do
   case $k in
     julia) mk julia "            elseif q.kind === :julia
                 keep_julia!(K, R, st, q.a)" "            elseif q.kind === :julia" ;;
+    known) mk known "                keep_known!(K, R, st, q.a::KnownRow)" "                nothing" ;;
     asserts) mk asserts "function asserts(K::Kept, @nospecialize(m))
 " "function asserts(K::Kept, @nospecialize(m))
     return false
@@ -23,7 +24,7 @@ for k in $kinds; do
 $KA" ;;
   esac
   LIB=$M/m-$k JT=$JT DB=$M/db bash $H/table.sh mutant-$label-$k > /dev/null 2>&1
-  L=$H/logs/table-mutant-$label-$k.log; v=$(grep '^VERDICT' $L); w=$(grep '^wrong acceptances\|^passes held' $L | awk -F'[: ]+' '{match($0, /: [0-9]+/); t+=substr($0, RSTART+2, RLENGTH-2)} END {print t+0}')
+  L=$LD/table-mutant-$label-$k.log; v=$(grep '^VERDICT' $L); w=$(grep '^wrong acceptances\|^passes held' $L | awk -F'[: ]+' '{match($0, /: [0-9]+/); t+=substr($0, RSTART+2, RLENGTH-2)} END {print t+0}')
   echo "dropped $k: $w wrong acceptances or passes held wrongly; ${v:0:200}" | tee -a $out
   case $k in trusted|residuals) [ "$v" = "VERDICT: PASS" ] ;; *) [ "$w" -gt 0 ] ;; esac || e=1
 done

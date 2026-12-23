@@ -129,6 +129,73 @@ names `report` (a pirate's method reported to it, the package not refused).
 | RO1 | Z1's shape with a passing module checked between (a package's pass keyed by the package) | refuse | the review of the new engine, O1 |
 | RW1 | the same module checked again in a later world (the engine's tables per world) | refuse (the second check) | the review of the new engine, W1 |
 | RE1 | a method added later by the owner at an abstract type (the edit path with the engine on) | refuse | the review of the new engine, E1 (L1's shape) |
+| K1 | a field written at a type its declared type cannot take, fields of two types: s.n = a String | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K2 | K1 with fields of one type | refuse | finding 380 (`../ne9`) |
+| K3 | K1 with a union written: one split raises a MethodError | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K4 | a call no method takes at a tuple's element: t[2] a String pushed to a Vector{Int} | refuse | finding 355 (`../ne9`) |
+| K5 | a field that is not there: every run raises a FieldError | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K6 | K1 with the field not read after: the function returns 0 | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K7 | K6 with a union written: one split raises | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K8 | K6 at an open value: a field of a struct family | refuse | finding 380 (`../ne9`) |
+| K9 | a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K10 | a call two methods take, each raising at the constant | refuse | finding 380 (`../ne9`) |
+| K11 | a keyword call: the constant is a keyword | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K13 | an index that is a constant at a loop's first turn only: t[i] at the second is a String | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K14 | a helper read at a constant by one entry and at none by the next: the constant's result is not the other's | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K15 | K14 with the entry that knows no constant first | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K16 | the constant given to an own helper that writes the field | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K17 | the constant is the result of a call of Julia's at a constant | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K18 | every argument a constant: a constant global's field | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K19 | the constant in a splatted tuple | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K20 | an entry of any number of arguments: what a constant makes of the sampled length holds at that length only | refuse | finding 380 (`../ne9`) |
+| K21 | a comparison of types that no run fulfils: its value in the callee is false | refuse; T-215's expected failure (the present check) | finding 380 (`../ne9`) |
+| K22 | a tuple argument of any length: what a constant makes of the sampled length holds at that length only | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K23 | K22 with a least length | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K24 | K22 with the length in a variable's bound | refuse | finding 480 (`../ne9`) |
+| K25 | K22 with the tuple in a union | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K26 | K22 with an alias of the tuple type | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K27 | K22 with the tuple inside a tuple | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K28 | K22 with the test in an own helper | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K29 | K22 with get past the sampled length | refuse; T-215's expected failure (the present check) | finding 480 (`../ne9`) |
+| K30 | K22 with the tuple a struct's field, its length in the parameter's bound | refuse | finding 480 (`../ne9`) |
+| K31 | K22 in an inner constructor | refuse | finding 480 (`../ne9`) |
+| K32 | K22 with the length kept in a struct by its constructor | refuse | finding 480 (`../ne9`) |
+| K33 | invoke of a method of Julia's that raises a MethodError at every run | refuse | finding 451 (`../ne9`) |
+| K34 | K33 at a constant: a field's name | refuse; T-215's expected failure (the present check) | finding 451 (`../ne9`) |
+| K35 | K33 with a union written: one split raises | refuse; T-215's expected failure (the present check) | finding 451 (`../ne9`) |
+| K36 | a declared function of Julia's whose method raises a MethodError at every run: Int < Int | refuse | finding 482 (`../ne9`) |
+| K37 | K36 at tuples: isless of a String and an Int inside | refuse; T-215's expected failure (the present check) | finding 482 (`../ne9`) |
+| K38 | K37 with a union written: one split raises | refuse; T-215's expected failure (the present check) | finding 482 (`../ne9`) |
+| K39 | K37 at constants, in an own generic helper | refuse; T-215's expected failure (the present check) | finding 482 (`../ne9`) |
+| K40 | a recursive call with a literal whose every run raises: a call of a frame that is still inferred is not read at constants | refuse; finding 455's expected failure (both checks) | finding 455 (`../ne9`) |
+| K41 | an entry read at one length: a test of the length as a parameter | refuse; finding 450's expected failure (the bounds engine) | finding 450 (`../ne9`) |
+| K42 | K41 with nfields | refuse; finding 450's expected failure (both checks) | finding 450 (`../ne9`) |
+| K43 | a method of the module's own that takes the sampled length only | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
+| K44 | methods of the module's own by length: the sampled one is read | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
+| K45 | a test of the sampled length by isa | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
+| K46 | K45 at a vararg | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
+| K47 | a test for no argument at all | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
+| K48 | a generated function's body, made for one element | refuse; finding 484's expected failure (the bounds engine) | finding 484 (`../ne9`) |
+| K49 | K48 at a tuple argument | refuse; finding 484's expected failure (the bounds engine) | finding 484 (`../ne9`) |
+| J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
+| J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
+| J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |
+| J4 | a tuple's index | pass | finding 355 (`../ne9`) |
+| J5 | a field written at its declared type, fields of two types | pass | finding 380 (`../ne9`) |
+| J6 | a pair destructured in a loop over a Dict | pass | finding 355 (`../ne9`) |
+| J7 | J5 at an open value: a field of a struct family written at its declared type | pass | finding 380 (`../ne9`) |
+| J8 | a call two methods take, each at the constant index | pass | finding 355 (`../ne9`) |
+| J9 | an entry of any number of arguments that indexes past the sampled length, after a check of it | pass | finding 380 (`../ne9`) |
+| J10 | a tuple's constant index beside an element of a union | pass | finding 355 (`../ne9`) |
+| J11 | a raise on purpose the constant selects: every run of the call raises, none by a missing method | pass | finding 380 (`../ne9`) |
+| J12 | two fields of a struct family read by name at an open value | pass | finding 355 (`../ne9`) |
+| J13 | invoke of a method of Julia's that takes the values, a union among them | pass | finding 451 (`../ne9`) |
+| J14 | invoke of a method of Julia's that raises on purpose, not reached | pass | finding 451 (`../ne9`) |
+| J15 | K37 where the first elements decide: no run compares a String and an Int | pass | finding 482 (`../ne9`) |
+| J16 | a declared function of Julia's at a union each split of which it takes | pass | finding 482 (`../ne9`) |
+| J17 | a recursive call with a literal: its frame's result is not known where it is inferred | pass | finding 455 (`../ne9`) |
+| J18 | J17 with two functions that call each other | pass | finding 455 (`../ne9`) |
+| J19 | J17 with a declared union result and none declared | pass | finding 455 (`../ne9`) |
 
 Not in the corpus yet: a box's object after `unwrap` passed to an owner-only function, a method added by a package
 extension, instances at composed types (finding 8).

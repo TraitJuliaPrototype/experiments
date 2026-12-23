@@ -301,3 +301,6 @@ gates in its header comment.
   where the bounds engine asks it. Reads `src/bounds.jl`: every place that asks the world outside the noting functions is
   named in `../ne8b/asks-allowed.txt`, with its count and its reason. It knows a question by its name. Three controls, each a
   question added to the source, are found in every run. (Seconds)
+- `n185_bounds_notes_by_constants.jl` — findings 455, 481, 485 (stage ne9; TraitWorld): the order in which entries are checked changes
+  no verdict, a caller's constants included, and a recursive call with a literal passes. Small modules, each checked in several
+  orders, in a process with the engine compiled in. Fails at TraitWorld 9a289eb. (A minute, the library's compile)
