@@ -370,3 +370,6 @@ gates in its header comment.
 - `n244_named_parts.jl` — finding 550, traits §6.3 (stage s550; TraitWorld): a closed type that a method's union names loses its
   calls to another method: said by the package's build, or by the load that brings it about, once; refused under strict mode
   (packages: `../s550/pkgs`). Fails on TraitWorld 0624bcd
+- `n245_ties_by_images.jl` — finding 609, traits §12.2, rule 17 (stage s550; TraitWorld): a method that takes only calls that were
+  ambiguous is no pirate, from an image, before or after the code compiled with the tie; a second one is said (packages:
+  `../s550/pkgs`). Fails on TraitWorld 0624bcd

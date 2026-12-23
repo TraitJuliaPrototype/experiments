@@ -1,0 +1,48 @@
+# tie.jl (strict) | julia 09a15b530a, library with 183971c, 2026-12-23T15:26:36+01:00 csp14c06
+the reports so far:
+  an ambiguity between two packages (rule 17): method mul(::Mat, ::SparseB) of Main.Sparse9 (tie.jl:50) is ambiguous with mul(::DiagA, ::Mat) of Main.Diag9 (tie.jl:37) at mul(::DiagA, ::SparseB); a method at mul(::DiagA, ::SparseB) would resolve it
+    Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+  an ambiguity between two packages (rule 17): method mul2(::Mat, ::Union{SparseB, SparseC}) of Main.Sparse9 (tie.jl:51) is ambiguous with mul2(::DiagA, ::Mat) of Main.Diag9 (tie.jl:38) at mul2(::DiagA, ::Union{SparseB, SparseC}); a method at mul2(::DiagA, ::Union{SparseB, SparseC}) would resolve it
+    Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+  an ambiguity between two packages (rule 17): method mul4(::Mat, ::SparseB) of Main.Sparse9 (tie.jl:52) is ambiguous with mul4(::DiagA, ::Mat) of Main.Diag9 (tie.jl:39) at mul4(::DiagA, ::SparseB); a method at mul4(::DiagA, ::SparseB) would resolve it
+    Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+  an ambiguity between two packages (rule 17): method kwcall(::NamedTuple, ::typeof(mul4), ::Mat, ::SparseB) of Main.Sparse9 (tie.jl:52) is ambiguous with kwcall(::NamedTuple, ::typeof(mul4), ::DiagA, ::Mat) of Main.Diag9 (tie.jl:39) at kwcall(::NamedTuple, ::typeof(mul4), ::DiagA, ::SparseB); a method at kwcall(::NamedTuple, ::typeof(mul4), ::DiagA, ::SparseB) would resolve it
+    Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+
+== the tie of two packages at (DiagA, SparseB)
+wider than the tie: (Union{DiagA,DiagB}, SparseB)                  typed refused           as expected  ambiguous -> ambiguous, 4.0 -> 4.0
+      OwnershipError: mul(::Union{DiagA, DiagB}, ::SparseB) in Main.Glue1 is a pirate, and the scope declares `no_pirates`: Main.Glue1 owns neither the function (owned by Main.Core9) nor a type in each of its signatures (owned by Main.Diag9, Main.Sparse9). The function's owner or the owner of a type it is for defines it, or names Main
+a call that works: (DiagA, SparseC)                                typed refused           as expected  11.0 -> 11.0
+      OwnershipError: mul(::DiagA, ::SparseC) in Main.Glue2 is a pirate, and the scope declares `no_pirates`: Main.Glue2 owns neither the function (owned by Main.Core9) nor a type in each of its signatures (owned by Main.Diag9, Main.Sparse9). The function's owner or the owner of a type it is for defines it, or names Main.Glue2 a joint
+the tie itself                                                     typed defined           as expected  ambiguous -> 7.0
+another package, the same tie again                                typed refused           as expected  7.0 -> 7.0
+      OwnershipError: mul(::DiagA, ::SparseB) in Main.Glue4 is a pirate, and the scope declares `no_pirates`: Main.Glue4 owns neither the function (owned by Main.Core9) nor a type in each of its signatures (owned by Main.Diag9, Main.Sparse9). The function's owner or the owner of a type it is for defines it, or names Main.Glue4 a joint
+another package, plain                                             plain refused           as expected  7.0 -> 7.0
+      PirateError: strict mode refuses `mul(::DiagA, ::SparseB)`, defined by Main.Glue5.   It would win at the call `mul(::DiagA, ::SparseB)`, which code compiled by facts makes (in `Main.Core9.gram`).   Main.Glue5 owns neither the function nor a type in that signature (a pirate). Define it where a type it is for is owned, name the de
+
+== a tie with a narrower method inside it
+(DiagA, Union{SparseB,SparseC}): the narrower keeps its call       typed defined           as expected  ambiguous -> 3, 12 -> 12
+
+== keywords: a method the tied ones do not have
+(DiagA, SparseB; k), as the tied have                              typed defined           as expected  ambiguous -> 3, ambiguous -> 3
+(DiagA, SparseB, more)                                             typed refused           as expected  no method -> no method
+      OwnershipError: mul2(::DiagA, ::SparseB, ::Vararg{Any}) in Main.Glue8 is a pirate, and the scope declares `no_pirates`: Main.Glue8 owns neither the function (owned by Main.Core9b) nor a type in each of its signatures (owned by Julia, Main.Diag9, Main.Sparse9). The function's owner or the owner of a type it is for defines it, or 
+
+== a tie of two traits, before and after a type is a member of both
+(All{X9,Y9}), no member yet                                        typed defined           as expected  
+  (strict mode refuses the membership that ties, until the method is there: ImplementError: S9 cannot be a member of Y9
+  - strict mode )
+(All{X9,Y9}, Int), a member that ties                              typed defined           as expected  x -> x, x -> x
+  with the method: S9 in Y9, mul5(S9(), 1) = both
+(All{X9,Y9}, Any)                                                  typed refused           as expected  
+      OwnershipError: mul5(::All{X9, Y9}, ::Any) in Main.Glue11 is a pirate, and the scope declares `no_pirates`: Main.Glue11 owns neither the function (owned by Main.Core9b) nor a type in each of its signatures (owned by Julia, Main.TraitX9, Main.TraitY9). The function's owner or the owner of a type it is for defines it, or names Mai
+
+== an owner-only function: judged by its owner alone
+(Int, Int) of an owner-only function                               typed refused           as expected  ambiguous -> ambiguous
+      OwnershipError: mul6(::Int64, ::Int64) in Main.Glue12 is a pirate, and the scope declares `no_pirates`: `mul6` is an owner-only function of Main.Core9b (declared `@owner_only`): only Main.Core9b adds methods to it, whatever types they are for. To let other modules add methods, Main.Core9b does not declare it `@owner_only`, or na
+
+== the same package writes its method again
+defined  String[] (another package's method is there now: refused as a pirate)
+defined  String[]  4
+rows not as expected: 0
+# exit 0

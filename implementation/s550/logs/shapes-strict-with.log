@@ -1,4 +1,4 @@
-# shapes.jl (strict) | julia 09a15b530a, library with 0624bcd+dirty, 2026-12-23T14:26:57+01:00 csp14c04
+# shapes.jl (strict) | julia 09a15b530a, library with 183971c, 2026-12-23T15:25:56+01:00 csp14c06
 ## at a definition, the union second
 f1  ::Number, ::Union{Int,Shape}                            refused  as expected
       NamedPartError: the method is refused under strict mode: f1(::Number) (shapes.jl:38) takes Int64 before f1(::Union{Int64, Shape}) (shapes.jl:38), which names it; a method at f1(::Int64) would decide it
@@ -61,13 +61,13 @@ h9  a second time: nothing new                              refused  as expected
         - strict mode refuses the membership: h9(::Shape) (shapes.jl:69) takes Sq before h9(::Union{Sq, Shape}) (shapes.jl:69), which names it; a method at h9(::Sq) would decide it
 h9b beside: an unrelated type joins Shape                   none     as expected
 s1  ::Sup, ::Union{Sq3,Table}                               none     as expected
-s1  Sq3 joins Sub, a trait that joins Sup: the ambiguity reportrefused  NOT AS EXPECTED
+s1  Sq3 joins Sub, a trait that joins Sup: the ambiguity reportrefused  as expected
       ImplementError: Sq3 cannot be a member of Sub
         - strict mode refuses the membership of Main.Sq3 in Main.Sub: it makes methods ambiguous for Main.Sq3
         method s1 at s1(Main.Sup) with the method at s1(Union{Main.Sq3, Main.Table}): a method at s1(Union{Main.Sq3, All{Main.Sup, Main.Table}}) would resolve it
 s2  ::PP, ::Union{Sq4,Shape}                                none     as expected
 s2  Sq4 joins Shape                                         none     as expected
-s2  Sq4 joins PP: the ambiguity report                      refused  NOT AS EXPECTED
+s2  Sq4 joins PP: the ambiguity report                      refused  as expected
       ImplementError: Sq4 cannot be a member of PP
         - strict mode refuses the membership of Main.Sq4 in Main.PP: it makes methods ambiguous for Main.Sq4
         method s2 at s2(Main.PP) with the method at s2(Union{Main.Sq4, Main.Shape}): a method at s2(Union{Main.Sq4, All{Main.PP, Main.Shape}}) would resolve it
@@ -97,5 +97,5 @@ z4  Type{<:Union{Int,Shape}}                                refused  as expected
 z5  an erasing trait's union                                refused  as expected
       NamedPartError: the method is refused under strict mode: z5(::Number) (shapes.jl:96) takes Int64 before z5(::Union{Int64, Er}) (shapes.jl:96), which names it; a method at z5(::Int64) would decide it
 the calls: z1(V1()) 1, z3(Union{Int,Shape}[1]) 2
-rows not as expected: 2
+rows not as expected: 0
 # exit 0
