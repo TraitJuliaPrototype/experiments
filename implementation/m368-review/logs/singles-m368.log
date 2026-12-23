@@ -1,0 +1,94 @@
+# julia m368 8a48c036c7, library 4cdd2d5, 2026-12-23T04:48:48+01:00 csp14c01
+== small
+A1 T, Type{<:T}, T<:PP             dynamic 1   compiled ME  want 1     <<<
+A2 T, Type{<:T}, another member    dynamic 1   compiled ME  want 1     <<<
+A3 T, Type{<:T}, T free            dynamic 1   compiled 1   want 1  
+A4 T, Vector{<:T}, T<:PP           dynamic 1   compiled 1   want 1  
+A5 T, Type{<:T} own type           dynamic 1   compiled 1   want 1  
+A6 the same, plain                 dynamic 1   compiled ME  want 1     <<<
+A7 the same, plain, siblings       dynamic 1   compiled ME  want 1     <<<
+A8 the same, plain, free           dynamic 1   compiled 1   want 1  
+A9 the same, plain, two methods    dynamic 1   compiled 1   want 1  
+B1 trial 2168                      dynamic 1   compiled 1   want 1  
+D1 QQ, then PP                     dynamic ME  compiled ME  want ME  before: 3
+D2 with a union of QQ and RR       dynamic 3   compiled 3   want ME  before: 3   <<<
+D3 with a union of QQ and Int      dynamic 3   compiled 3   want ME  before: 3   <<<
+D4 with Any                        dynamic ME  compiled ME  want ME  before: 3
+D5 with a union, no declared cover dynamic 2   compiled 2   want ME  before: 2   <<<
+E1 two sets, at Union{PP,Int}      dynamic ME  compiled ME  want ME 
+E2 the same, at PP                 dynamic ME  compiled ME  want ME 
+E3 and Any                         dynamic ME  compiled ME  want ME 
+E4 and a union with PP             dynamic ME  compiled 2   want ME    <<<
+E5 the same, at PP                 dynamic ME  compiled 2   want ME    <<<
+E6 the union with a set's type     dynamic ME  compiled 2   want ME    <<<
+E7 no method at PP alone           dynamic 3   compiled 3   want 3  
+E8 1123: closed parts              dynamic 5   compiled 5   want 5  
+E9 1123                            dynamic ME  compiled 5   want ME    <<<
+== t495
+order before: Z over the union false, the union over Z true
+a before: Tuple{Type, Int64, Int64}[(Union{A1, QQ}, 3, 0), (Z, 1, 1)]
+WARNING: method g at g(Union{Main.A1, Main.QQ}) is ambiguous for Main.Z, a member of Main.QQ, with the method at g(Union{Int64, Main.Z}); a method at g(Main.Z) would resolve it
+order after:  Z over the union true, the union over Z false
+a after: Tuple{Type, Int64, Int64}[(Union{A1, QQ}, 3, 0), (Z, 1, 1)]
+first calls after the join, each wants 1: a 2 b (other order) 2 c (no union) 1 d 2 e 2 g MethodError o 2
+a2, defined after the join: 1
+which(a, M) Tuple{typeof(a), Union{A1, QQ}}
+== t497
+F{T}: F{Union{A1, PP}} | F{Union{A1, PP}} | F{PP}
+G{T}: G{Union{A1, PP}} | G{Union{A1, PP}} | G{PP}
+T: Union{A1, PP} | Union{A1, PP} | PP
+Vector: Union{A1, PP} | Union{A1, PP} | PP
+  instance Tuple{typeof(id), Type{PP}}
+  instance Tuple{typeof(id), Type{Union{A1, PP}}}
+types equal: true; Type equal: false; isa true; <: false
+== t498
+ERROR r1(x::S) where {T<:Integer,S<:T} = 1  unhandled TypeVar, methods: 1
+ERROR r2(x::S) where {T,S<:T} = 1  unhandled TypeVar, methods: 1
+ERROR r3(x::T, y::S) where {T,S<:T} = 1  unhandled TypeVar, methods: 1
+ok    r4(x::Vector{S}) where {T,S<:T} = 1
+ERROR r5(x::Vector{T}, y::S) where {T,S<:T} = 1  unhandled TypeVar, methods: 1
+== t499
+dynamic 1  compiled MethodError  MethodError
+under the signature true  intersection Tuple{typeof(f), Int64, Type{Float64}}  lookup 1  Int64
+== ttypes
+eltype: Union{A2, PP}; typeof Vector{Union{A2, PP}}; similar: Vector{Union{A2, PP}}; Union{A2,PP}[]: Vector{Union{A2, PP}}
+zero-arg make: Vector{Union{A2, PP}} Set Set{Union{A2, PP}} Dict Dict{Int64, Union{A2, PP}}
+Base.RefValue{Union{A2, PP}}
+three methods: 3 (1, 1, 3)
+again: (3, 1, 1)
+g: (1, 0, 0, 0)
+PP first: (PP, Union{A1, PP}, Union{A1, PP})
+convert: ArgumentError
+== conv
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+convert: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+construct: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+copyto: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+to PP: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+ 
+from PP: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+append: ArgumentError
+ArgumentError: jl_genericmemory_copyto requires source and dest to have same type
+vcat: ArgumentError
+== conv2
+Vector{PP} Vector{Union{A1, PP}}: <: true; intersect Tuple{Vector{PP}, Vector{Union{A1, PP}}}; isa true; equal false
+Vector{Union{A1, PP}} Vector{PP}: <: true; intersect Tuple{Vector{Union{A1, PP}}, Vector{PP}}; isa true; equal false
+Vector{Union{A1, PP}} Vector{Union{A2, PP}}: <: true; intersect Tuple{Vector{Union{A1, PP}}, Vector{Union{A2, PP}}}; isa true; equal false
+run time: same Union{A1, PP} | compiled: same Union{A1, PP} | which Tuple{typeof(s), Vector{T}, Vector{T}} where T
+run time: same PP | compiled: same PP | which Tuple{typeof(s), Vector{T}, Vector{T}} where T
+run time: same Union{A2, PP} | compiled: same Union{A2, PP} | which Tuple{typeof(s), Vector{T}, Vector{T}} where T
+Tuple{typeof(copyto!), Array{T}, Array{T}} where T
+same
+two copies: PP[A1()]
+== spec
+before: true true
+one type? false  instances of h DataType[Tuple{PP}, Tuple{A1}, Tuple{E1}, Tuple{Union{E1, PP}}] of h2 DataType[Tuple{E2}, Tuple{Union{E2, PP}}]
+after, each wants -1: a caller from before -1  h2's -1  dynamic -1 -1
+a caller made after: -1  instances DataType[Tuple{PP}, Tuple{A1}, Tuple{E1}, Tuple{Union{E1, PP}}]
+union first: 12 DataType[Tuple{E3}, Tuple{PP}, Tuple{A1}, Tuple{Union{E3, PP}}]
+after: 12

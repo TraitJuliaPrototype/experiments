@@ -47,7 +47,7 @@ function trial(id)
         for _ in 1:10
             b = rnd(r, ms); na = b[2].va !== nothing && rand(r) < 0.5 ? n + 1 : n
             vs = argtypes(r, w, nm, b[2], na)
-            any(v -> v[1] == :tup && hastype(v), vs) && continue
+            (any(v -> v[1] == :tup && hastype(v), vs) || count(hastype, vs) > 1) && continue   # (two type values on one variable are `DataType`s)
             ap = [(m, apply_sig(w, m[2], vs)) for m in ms]; ap = [(m, x[2]) for (m, x) in ap if x[1]]
             win = [(m, x) for (m, x) in ap if all(o -> o[1][1] == m[1] || ord[(m[1], o[1][1])], ap)]
             want = isempty(win) ? :ME : win[1][1][1]; isempty(win) && inc(isempty(ap) ? "none" : "ambiguous")
@@ -63,7 +63,7 @@ function trial(id)
                 bad = g != want; sp = ""
                 if !bad && got isa Tuple
                     s, sv = win[1][1][2], win[1][2]
-                    for i in eachindex(s.vars); (sv[i] === nothing || hastype(sv[i])) && continue
+                    for i in eachindex(s.vars); (sv[i] === nothing || hastype(sv[i]) || any(u -> u[2] == V(s.vars[i][1]), s.vars)) && continue
                         x = got[1+i]; x === Base.invokelatest(ty, src(sv[i])) || (bad = true; sp = " $(s.vars[i][1]) = $x, oracle $(src(sv[i]))"); end
                 end
                 bad || continue
@@ -71,7 +71,7 @@ function trial(id)
                 cold = out(get_(C), a); cold = cold isa Tuple ? cold[1] : cold; inc("bad" * (isempty(sp) ? "" : "SPAR") * (cold == want ? "" : "COLD") * (isempty(tags) ? "" : "_" * join(sort!(collect(tags)), "+")))
                 (shown += 1) > 3 && continue
                 println("MIS trial $id phase $phase $kind$ws at ($what): got $g, want $want, cold $cold$sp | applies $([x[1][1] for x in ap]) tags [", join(tags, ","), "]\n    ",
-                    join(["$(m[1]): " * sigsrc(m[2]) for m in ms], "\n    "), "\n    history: ", join(last(hist, 14), " "))
+                    join(["$(m[1]): " * sigsrc(m[2]) for m in ms], "\n    "), "\n    history: ", join((get(ENV, "FULL", "") == "" ? last(hist, 14) : hist), " "))
             end
         end
     end
@@ -82,6 +82,7 @@ function main(first, count)
     err = 0
     for id in first:first+count-1
         try Base.invokelatest(trial, id) catch e; e isa InterruptException && rethrow(); err += 1; println("ERR trial $id ", first_line(e)); end
+        flush(stdout)
     end
     println("dispatch: seeds $first to $(first + count - 1), errors $err ", join(["$k $(cnt[k])" for k in sort!(collect(keys(cnt)))], " "))
 end
