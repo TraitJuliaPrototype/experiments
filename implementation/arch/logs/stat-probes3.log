@@ -1,0 +1,74 @@
+node csp14c01, load 84.67 82.89 83.19, 2026-12-23T14:08:32+01:00, julia t527-julia 21a661647d, TraitWorld t527-tw 014af5b, setting on
+P	Float64	joined
+P	Int64	joined
+P	Complex{Int64}	joined
+P	Missing	joined
+P	Number	does not join: ImplementError: Number cannot be a member of Main.Statistics.Avg - a family or abstract member states the trait's instance with its variables, as @implement Main.Statistics.Avg{…} S{T} where {T}
+P	Union{Missing, Float64}	joined
+P	Any	does not join: ImplementError: Any cannot be a member of Main.Statistics.Avg - a family or abstract member states the trait's instance with its variables, as @implement Main.Statistics.Avg{…} S{T} where {T}
+Q	Vector{Float64}	1.5
+Q	Vector{Int64}	1.5
+Q	Vector{Complex{Int64}}	1.5 + 0.5im
+Q	Vector{Union{Missing, Float64}}	MethodError: no method matching avg(::Vector{Union{Missing, Float64}}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexab
+Q	Vector{Number}	MethodError: no method matching avg(::Vector{Number}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexable{T}) where {R, 
+Q	Vector{Any}	MethodError: no method matching avg(::Vector{Any}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexable{T}) where {R, T<:
+Q	Vector{Real}	MethodError: no method matching avg(::Vector{Real}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexable{T}) where {R, T<
+Q	ap(sqrt, 4.0)	UndefVarError: `R` not defined in static parameter matching Suggestion: run Test.detect_unbound_args to detect method arguments that do not fully constrain a type parameter.
+P2	Number	ImplementError: Number cannot be a member of Main.Statistics.Avg{Number} - a member of Number is a member of Avg at another instance already
+P2	Any	ImplementError: Any cannot be a member of Main.Statistics.Avg{Any} - a member of Any is a member of Avg at another instance already
+Q2	Vector{Number}	MethodError: no method matching avg(::Vector{Number}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexable{T}) where {R, 
+Q2	Vector{Any}	MethodError: no method matching avg(::Vector{Any}) The function `avg` exists, but no method is defined for this combination of argument types. Closest candidates are: avg(::Indexable{T}) where {R, T<:
+entries read 20 pass 10 refused 0 notyet 10
+V	probes3.jl:5	notyet	avgtype	Type{TraitWorld.Opaque{1}}	returns Type	obl 1 res 1
+F	notyet	probes3.jl:5	not yet: Julia's undeclared typeof(Base.promote_op) at an open value, its result at the bound Type (no declaration states it in the variable's terms)
+S	residual	probes3.jl:5	rests on Base's undeclared typeof(Base.promote_op) at Tuple{typeof(Base.promote_op), typeof(/), Type{TraitWorld.Opaque{1}}, Type{Int64}}
+V	probes3.jl:6	notyet	avgtype	Compiled{TraitWorld.Opaque{1}}	returns Union{}	obl 0 res 0
+F	nomethod	probes3.jl:6	no method for some type under the bound: Tuple{typeof(Main.Statistics.avgtype), TraitWorld.Opaque{1}}
+F	narrow	probes3.jl:6	a method takes the call at Compiled, a type no stand-in stands under: its arm cannot be read (avgtype)
+F	narrow	probes3.jl:6	a method takes the call at Dynamic, a type no stand-in stands under: its arm cannot be read (avgtype)
+F	notyet	probes3.jl:6	not yet: narrowing to Type{Compiled{var"##W#148"}} where var"##W#148" (avgtype)
+F	notyet	probes3.jl:6	not yet: narrowing to Type{Dynamic{var"##Z#147"}} where var"##Z#147" (avgtype)
+F	notyet	probes3.jl:6	not yet: narrowing to Type (avgtype)
+V	probes3.jl:6	notyet	avgtype	Dynamic{TraitWorld.Opaque{1}}	returns Any	obl 0 res 0
+F	notyet	probes3.jl:6	not yet: another owner's undeclared function given the module's code at an open value: Tuple{typeof(Base._equation_value), typeof(Main.Statistics.avgtype), Type{TraitWorld.Opaque{1}}}
+F	notyet	probes3.jl:6	not yet: invoke at an open value
+V	probes3.jl:6	notyet	avgtype	Type{Compiled{TraitWorld.Opaque{1}}}	returns Type	obl 2 res 1
+F	notyet	probes3.jl:5	not yet: Julia's undeclared typeof(Base.promote_op) at an open value, its result at the bound Type (no declaration states it in the variable's terms)
+F	narrow	probes3.jl:6	a method takes the call at Compiled, a type no stand-in stands under: its arm cannot be read (avgtype)
+F	narrow	probes3.jl:6	a method takes the call at Dynamic, a type no stand-in stands under: its arm cannot be read (avgtype)
+S	residual	probes3.jl:5	rests on Base's undeclared typeof(Base.promote_op) at Tuple{typeof(Base.promote_op), typeof(/), Type{TraitWorld.Opaque{1}}, Type{Int64}}
+V	probes3.jl:6	notyet	avgtype	Type{Dynamic{TraitWorld.Opaque{1}}}	returns Any	obl 0 res 0
+F	notyet	probes3.jl:6	not yet: another owner's undeclared function given the module's code at an open value: Tuple{typeof(Base._equation_value), typeof(Main.Statistics.avgtype), Type{TraitWorld.Opaque{1}}}
+F	notyet	probes3.jl:6	not yet: invoke at an open value
+V	probes3.jl:6	pass	_equation_value	TraitWorld.Opaque{1}, Type{Main.Statistics.Avg{TraitWorld.Opaque{2}}}	returns Union{Base.NoEquation, Type{TraitWorld.Opaque{2}}}	obl 1 res 0
+V	probes3.jl:11	pass	avg	Dynamic{Indexable{TraitWorld.StandIns.Opaque_2_under_MainStatisticsAvgTraitWorldOpaque1}}	returns TraitWorld.Opaque{1}	obl 7 res 0
+V	probes3.jl:19	notyet	ap	Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{1}	returns Any	obl 0 res 2
+F	notyet	probes3.jl:19	not yet: Julia's undeclared Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}}} at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+F	notyet	probes3.jl:19	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+F	notyet	probes3.jl:19	not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{2}
+F	result	probes3.jl:19	returns Any, outside the declared TraitWorld.Opaque{2}
+S	residual	probes3.jl:19	rests on Core's undeclared Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}}} at Tuple{Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{1}}
+S	residual	probes3.jl:19	rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.Opaque{2}}, Any}
+V	probes3.jl:24	pass	avgdiv	Int64, Int64	returns Float64	obl 1 res 0
+V	probes3.jl:24	pass	avgdiv	Float64, Int64	returns Float64	obl 1 res 0
+V	probes3.jl:24	pass	avgdiv	Complex{Int64}, Int64	returns ComplexF64	obl 1 res 0
+V	probes3.jl:24	pass	avgdiv	Missing, Int64	returns Missing	obl 1 res 0
+V	probes3.jl:24	notyet	avgdiv	TraitWorld.StandIns.Opaque_1_under_Number, Int64	returns Any	obl 0 res 1
+F	notyet	probes3.jl:24	not yet: Julia's undeclared typeof(/) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+S	residual	probes3.jl:24	rests on Base's undeclared typeof(/) at Tuple{typeof(/), TraitWorld.StandIns.Opaque_1_under_Number, Int64}
+V	probes3.jl:24	notyet	avgdiv	TraitWorld.Opaque{1}, Int64	returns Any	obl 0 res 1
+F	nomethod	probes3.jl:24	no method for some type under the bound: Tuple{typeof(/), TraitWorld.Opaque{1}, Int64}
+F	notyet	probes3.jl:24	not yet: Julia's undeclared typeof(/) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+S	residual	probes3.jl:24	rests on Base's undeclared typeof(/) at Tuple{typeof(/), TraitWorld.Opaque{1}, Int64}
+V	probes3.jl:24	pass	avgadd	Int64, Int64	returns Int64	obl 1 res 0
+V	probes3.jl:24	pass	avgadd	Float64, Float64	returns Float64	obl 1 res 0
+V	probes3.jl:24	pass	avgadd	Complex{Int64}, Complex{Int64}	returns Complex{Int64}	obl 1 res 0
+V	probes3.jl:24	pass	avgadd	Missing, Missing	returns Missing	obl 1 res 0
+V	probes3.jl:24	notyet	avgadd	TraitWorld.StandIns.Opaque_1_under_Number, TraitWorld.StandIns.Opaque_2_under_Number	returns Number	obl 0 res 1
+F	dispatch	probes3.jl:24	an ambiguity for some type under the bound: Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Number, TraitWorld.StandIns.Opaque_2_under_Number}
+F	notyet	probes3.jl:24	not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+S	residual	probes3.jl:24	rests on Base's undeclared typeof(+) at Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Number, TraitWorld.StandIns.Opaque_2_under_Number}
+V	probes3.jl:24	notyet	avgadd	TraitWorld.Opaque{1}, TraitWorld.Opaque{2}	returns Any	obl 0 res 1
+F	notyet	probes3.jl:24	not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+S	residual	probes3.jl:24	rests on Base's undeclared typeof(+) at Tuple{typeof(+), TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}
+exit 0

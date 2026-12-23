@@ -1,0 +1,35 @@
+== a lying shim, warnings on
+WARNING: Detected access to binding `Main.Use1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Use2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Warning: BoundsCheckError: the bounds check of Main.Use1 refused 1 of 3 methods
+│   w: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Shim.strs), String} (string:11)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/bounds.jl:3809
+┌ Warning: BoundsCheckError: the bounds check of Main.Use2 refused 1 of 3 methods
+│   w: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Shim.strs), String} (string:11)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/bounds.jl:3809
+== a module restricted to the surface, using a declared plain shim
+-- @trait_module
+  g pass
+  h pass
+  w notyet
+     notyet not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Shim.strs), String}
+-- @trait_module surface = TraitBase
+  g pass
+  h pass
+  w notyet
+     notyet not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Shim.strs), String}
+== a member Base has no method for
+closed at NoStep: (0, 1)
+== speed, 10^6 Float64, ms, best of 30
+through the shims 0.532   plain Julia 0.524
+closed g: (0, 0) h: (0, 0)

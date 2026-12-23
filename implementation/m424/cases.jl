@@ -24,6 +24,7 @@ c("ntuple", FOO, "NTuple{2,Foo{HT}}")
 c("super", "abstract type AF{T<:Q} end; struct Foo{T} <: AF{T} end", "Foo{HT}")
 c("splat", FOO, "Foo{(HT,)...}")
 c("unionsplit", "struct Foo{T<:Union{Q,Int}} end; const BB = Ref(true)", "(y = BB[] ? x : 1; Foo{typeof(y)})")
+c("unionsplitmember", FOO * "struct HM end; @implement Q HM; const BB = Ref(true)", "(y = BB[] ? x : HM(); Foo{typeof(y)})")   # finding 627
 c("inner", FOO * "h(@nospecialize T) = Foo{T}", "h(HT)")
 c("innerhead", FOO * "h(F, T) = F{T}", "h(Foo, HT)")
 c("foldable", FOO * "Base.@assume_effects :foldable h(T) = Foo{T}", "h(HT)")

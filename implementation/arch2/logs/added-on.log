@@ -1,0 +1,45 @@
+node csp14c02, load 46.27 43.79 43.17, 2026-12-23T15:14:44+01:00, julia s475r-julia2 09a15b530a, TraitWorld b5s1-tw 0624bcd, setting on
+sources 38968818+dirty
+DECLERROR	copy(d::Dict{K, V})::(Dict{K, V} where {K, V})	ArgumentError: reducing over an empty collection is not allowed; consider supplying `init` to the reducer
+VERDICTS	the port alone	pass 34 of 34	changed: Any[]
+STEP	1: a fully typed module adds a member	defined
+SAYS	(nothing)
+VERDICTS	after 1: a fully typed module adds a member	pass 34 of 34	changed: Any[]
+RUN	the port at SecondPkg.Money	Pair{Symbol, Main.SecondPkg.Money}[:a => Main.SecondPkg.Money(2), :b => Main.SecondPkg.Money(1)]
+STEP	2: not fully typed: a member without an order	REFUSED ImplementError: Main.ThirdA.A cannot be a member of Main.TraitCounters.Count - no method serves isless(a::Comparable, b::Self)::Bool at Main.ThirdA.A; its methods there: isless(::Any, ::Missing) @ Base missing.jl:88
+SAYS	(nothing)
+VERDICTS	after 2: not fully typed: a member without an order	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdA.A	RAISES TypeError: in Accumulator, in V, expected V<:Arithmetic, got Type{Main.ThirdA.A}
+STEP	3: not fully typed: a member whose + returns another type	REFUSED ImplementError: Main.ThirdB.B cannot be a member of Main.TraitCounters.Count - +'s method at Main.ThirdB.B infers its result as Float64, outside the declared Self = Main.ThirdB.B
+SAYS	(nothing)
+VERDICTS	after 3: not fully typed: a member whose + returns another type	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdB.B	RAISES TypeError: in Accumulator, in V, expected V<:Arithmetic, got Type{Main.ThirdB.B}
+STEP	4: not fully typed: a right member	defined
+SAYS	(nothing)
+VERDICTS	after 4: not fully typed: a right member	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdC.C	Pair{Symbol, Main.ThirdC.C}[:a => Main.ThirdC.C(2), :b => Main.ThirdC.C(1)]
+STEP	5: another module redefines its + with another result	REFUSED ImplementError: a method is refused: Main.ThirdC.C is a member of Main.TraitCounters.Count, and the method would break its check - the method +(a::Main.ThirdC.C, b::Main.ThirdC.C) @ Main.FourthD 5: another module redefines its + with another result:3 would serve the member Main.ThirdC.C's call of Main.TraitCounters.Count's +(a::Additive, b::Self)::Self and infers its result as String, outside the declared Main.ThirdC.C fix: return within Main.ThirdC.C, or do not define the method at this member
+SAYS	(nothing)
+VERDICTS	after 5: another module redefines its + with another result	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdC.C	Pair{Symbol, Main.ThirdC.C}[:a => Main.ThirdC.C(2), :b => Main.ThirdC.C(1)]
+STEP	6: a member whose + raises	REFUSED ImplementError: Main.ThirdE.E cannot be a member of Main.TraitCounters.Count - +'s method at Main.ThirdE.E infers its result as Any, wider than the declared Self = Main.ThirdE.E
+SAYS	(nothing)
+VERDICTS	after 6: a member whose + raises	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdE.E	RAISES TypeError: in Accumulator, in V, expected V<:Arithmetic, got Type{Main.ThirdE.E}
+STEP	7: not fully typed: a method of get at its own key that breaks the declaration	defined
+SAYS	┌ Warning: `get(d::Dict{Main.ThirdF.K, V}, k::Main.ThirdF.K, default) where V` at 7: not fully typed: a method of get at its own key that breaks the declaration:3 (Main.ThirdF) returns Symbol, outside Union{V, arg 3}, the declared result of `get(::Dict{K, V}, ::K, ::D)::Union{V, D} where {K, V, D}` (Base, tier:1). Return within Union{V, arg 3} (traits §6.8) └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/declared.jl:572 
+VERDICTS	after 7: not fully typed: a method of get at its own key that breaks the declaration	pass 34 of 34	changed: Any[]
+RUN	ct[k] at ThirdF.K	RAISES MethodError: Cannot `convert` an object of type Symbol to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are: convert(::Type{T}, !Matched::T) where T<:Number @ Base num
+STEP	8: not fully typed: a key without a right hash	defined
+SAYS	┌ Warning: `hash(::Main.ThirdG.K, h::UInt64)` at 8: not fully typed: a key without a right hash:3 (Main.ThirdG) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:169). Return within UInt64 (traits §6.8) └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/declared.jl:572 
+VERDICTS	after 8: not fully typed: a key without a right hash	pass 34 of 34	changed: Any[]
+RUN	counter at ThirdG.K	RAISES TypeError: in typeassert, expected UInt64, got a value of type String
+STEP	9: not fully typed: a method of the port's own function at its own member, another result	defined
+SAYS	┌ Warning: `inc!(ct::Main.TraitCounters.Accumulator{K, Main.ThirdC.C}, x::K) where K` at 9: not fully typed: a method of the port's own function at its own member, another result:4 (Main.ThirdH) returns String, outside Main.ThirdC.C, the declared result of `inc!(::Main.TraitCounters.Accumulator{K, V<:Arithmetic}, ::K)::V<:Arithmetic where {K, V <: Arithmetic}` (Main.TraitCounters, trait.jl:61). Return within Main.ThirdC.C (traits §6.8) └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/declared.jl:572 
+VERDICTS	after 9: not fully typed: a method of the port's own function at its own member, another result	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdC.C	RAISES BoundsError
+STEP	10: not fully typed: a member whose order raises at some values	defined
+SAYS	(nothing)
+VERDICTS	after 10: not fully typed: a member whose order raises at some values	pass 34 of 34	changed: Any[]
+RUN	the port at ThirdI.H	RAISES no order
+exit 0

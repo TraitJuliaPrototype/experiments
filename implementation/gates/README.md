@@ -371,3 +371,18 @@ gates in its header comment.
   2894fa5e8d
 - `n227_one_order_everywhere.jl` — findings 477 and 496, compiler §5.2, §5.5 (stage s475; TraitWorld): one answer from dispatch,
   after an insertion and from compiled code. Fails on `next` 2894fa5e8d
+- `n244_named_parts.jl` — finding 550, traits §6.3 (stage s550; TraitWorld): a closed type that a method's union names loses its
+  calls to another method: said by the package's build, or by the load that brings it about, once; refused under strict mode
+  (packages: `../s550/pkgs`). Fails on TraitWorld 0624bcd
+- `n245_ties_by_images.jl` — finding 609, traits §12.2, rule 17 (stage s550; TraitWorld): a method that takes only calls that were
+  ambiguous is no pirate, from an image, before or after the code compiled with the tie; a second one is said (packages:
+  `../s550/pkgs`). Fails on TraitWorld 0624bcd
+- `n241_compiler_asks_classed.jl` — findings 572, 573 (stage t561; no package): every place in Julia's compiler that asks whether two types
+  meet, by the members of today, is named with a class and a reason in `../t561/asks-allowed.txt`. Fails on `next` 09a15b530a
+- `n242_set_where_julia_takes_its_own.jl` — findings 572, 574, 623, compiler §4.8 (stage t561; TraitWorld): a value known by a set where
+  Julia takes a type of its own; the types of a tuple, a vararg and a loop at a set, an intersection and a union of sets. Fails on `next` 09a15b530a
+- `n243_two_facts_met.jl` — findings 573, 620, compiler §4.8 (stage t561; TraitWorld): two facts about one value met; a union of which one
+  type may join an intersection with a set. Fails on `next` 09a15b530a
+- `n181_applied_bound_variants.jl` also has, since stage t561, an application at one of two types (finding 627; plain v1.13.2 fails too). Fails on `next` 09a15b530a
+- `n224_absence_images.jl` also runs, since stage t561, `../t561/absence.jl` (findings 579, 580), `../t561/review/held.jl` (621) and
+  `../t561/review/vcall.jl` (625). Fails on `next` 09a15b530a and, by 621, on 4f9b7114ca

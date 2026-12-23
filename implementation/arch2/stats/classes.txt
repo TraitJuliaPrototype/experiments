@@ -1,0 +1,29 @@
+# an item is given the cause whose repair removed it
+1\|(openvalue|nomethod)\|collect\|	R-t	`collect` at a box of `Iterable` raises (it asks for `length`)
+1\|[^|]*\|step\|	R-b	`step`: a subtype of `AbstractRange` need not have the method
+1\|dispatch\|asfloat\|var/1\|	R-b	`step`: a subtype of `AbstractRange` need not have the method
+2\|nomethod\|first\|middle/1\|	R-b	`middle` at a type that is a number and a range: ambiguous
+1\|(nomethod|notyet:Julia s)\|/\|	R-b	`total / count`: `FloatLike` has `/` with its own type only
+1\|(notyet:Julia s|notyet:an assertion|result)\|(convert|an assertion.*|returns.*)\|(mean/[12]|var/1|varm/2)\|	R-b	`total / count`: `FloatLike` has `/` with its own type only
+1\|(notyet:Julia s|dispatch)\|(\+|-|\*|/|oftype)\|var/1\|	R-b	`total / count`: `FloatLike` has `/` with its own type only
+1\|dispatch\|\+\|middle/2\|	R-b	`total / count`: `FloatLike` has `/` with its own type only
+Dynamic\{Callable\{Tuple	F	the result of a `Callable{A, S}` whose `S` is a variable is known by its bound only
+3\|notyet:Julia s\|\+\|mean/2	F	the result of a `Callable{A, S}` whose `S` is a variable is known by its bound only
+4\|(dispatch\|\+\|mean/2|notyet:an assertion.*median/4)	F	the result of a `Callable{A, S}` whose `S` is a variable is known by its bound only
+1\|nomethod\|(typeof|kwcall)\|	F	two arguments tied by an associated type (`T <: Datum{F}`, `m::F`): the call of the module's own method finds none
+1\|dispatch\|sqrt\|	F	two arguments tied by an associated type (`T <: Datum{F}`, `m::F`): the call of the module's own method finds none
+3\|nomethod\|varm\|stdm	F	two arguments tied by an associated type (`T <: Datum{F}`, `m::F`): the call of the module's own method finds none
+1\|dispatch\|asfloat\|(@trait Datum|middle/[12])\|	F	the module's own trait at a box is read through every member
+1\|notyet:another owner	F	a function of the module handed on (to Base's `sum`, `mapreduce`, `findfirst`)
+1\|dispatch\|/\|(mean|varm)/[12]\|	F	a function of the module handed on (to Base's `sum`, `mapreduce`, `findfirst`)
+1\|[^|]*\|(getindex|asfloat|convert|an assertion.*|returns.*|findfirst)\|median!/1\|	F	a function of the module handed on (to Base's `sum`, `mapreduce`, `findfirst`)
+2\|(notyet:a declared function[^|]*|dispatch)\|(sum|findfirst)\|	F	a function of the module handed on (to Base's `sum`, `mapreduce`, `findfirst`)
+2\|dispatch\|over\|(mean/2|varm/2)\|	F	a function of the module handed on (to Base's `sum`, `mapreduce`, `findfirst`)
+1\|[^|]*\|(map|median!)\|median/4	F	`map`: no sound row names its result (it narrows the element type)
+2\|[^|]*\|(getindex|middle)\|middle/2\|	F	a tuple read by position
+2\|nomethod\|Int64\|	S-	a row that asks for less than the code needs (`length(r)::Integer`), taken back
+[34]\|dispatch\|(convert|Int64)\|	F	a declared result that is a trait, unboxed, is read as each of its members (`length(r)::IntegerLike`)
+5\|	F	a declared result that is a trait, unboxed, is read as each of its members (`length(r)::IntegerLike`)
+2\|[^|]*\|(\*|\+)\|(varm/2|var/1)\|	S	sums and products of three: a declaration of Base's function
+2\|dispatch\|over\|var/1\|	S	sums and products of three: a declaration of Base's function
+.	S	a declaration of Base's function (or what follows from its absence)

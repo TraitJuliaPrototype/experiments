@@ -1,0 +1,121 @@
+# shapes.jl | julia 09a15b530a, library with fb7d288, 2026-12-23T16:31:15+01:00 csp14c03
+## at a definition, the union second
+f1  ::Number, ::Union{Int,Shape}                            report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        f1(::Number) (shapes.jl:38) takes Int64 before f1(::Union{Int64, Shape}) (shapes.jl:38), which names it; a method at f1(::Int64) would decide it
+f1b ::Real                                                  report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        f1b(::Real) (shapes.jl:39) takes Int64 before f1b(::Union{Int64, Shape}) (shapes.jl:39), which names it; a method at f1b(::Int64) would decide it
+f1d ::Any                                                   none     as expected
+f1e the deciding method first                               none     as expected
+g2  a type's own supertype                                  report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        g2(::AV) (shapes.jl:42) takes V2 before g2(::Union{V2, PP}) (shapes.jl:42), which names it; a method at g2(::V2) would decide it
+h3  ::Shape, ::Union{Circle,Shape}, Circle a member         report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        h3(::Shape) (shapes.jl:43) takes Circle before h3(::Union{Circle, Shape}) (shapes.jl:43), which names it; a method at h3(::Circle) would decide it
+k4  an unrelated trait                                      report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        k4(::Shape) (shapes.jl:44) is ambiguous with k4(::Union{Disk, Table}) (shapes.jl:44), which names Disk, at k4(::Disk); a method at k4(::Disk) would decide it
+n5  ::Any, ::Union{Nothing,Shape}                           none     as expected
+n5b ::Union{Nothing,Missing} (known: one too many)          report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        n5b(::Union{Missing, Nothing}) (shapes.jl:46) takes Nothing before n5b(::Union{Nothing, Shape}) (shapes.jl:46), which names it; a method at n5b(::Nothing) would decide it
+n5c ::Shape, ::Union{Missing,Shape}                         none     as expected
+n5d ::Sup, ::Union{Missing,Sub}                             none     as expected
+a6  ::AbstractArray, ::Union{AbstractVector,Table}          report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        a6(::AbstractArray) (shapes.jl:49) takes AbstractVector before a6(::Union{Table, AbstractVector}) (shapes.jl:49), which names it; a method at a6(::AbstractVector) would decide it
+a6b ::AbstractVector, ::Union{AbstractArray,Table}          none     as expected
+a6c ::Ix, AbstractVector in Ix                              report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        a6c(::Ix) (shapes.jl:51) is ambiguous with a6c(::Union{Table, AbstractVector}) (shapes.jl:51), which names AbstractVector, at a6c(::AbstractVector); a method at a6c(::AbstractVector) would decide it
+v7  Vector{<:Union{Int,Table}}                              report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        v7(::Vector{<:Number}) (shapes.jl:52) takes Vector{<:Int64} before v7(::Vector{<:Union{Int64, Table}}) (shapes.jl:52), which names it; a method at v7(::Vector{<:Int64}) would decide it
+w7  x::T where T<:Union{Int,Table}                          report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        w7(::Number) (shapes.jl:53) takes Int64 before w7(::T<:Union{Int64, Table}) where {T<:Union{Int64, Table}} (shapes.jl:53), which names it; a method at w7(::T<:Int64) where {T<:Int64} would decide it
+p7  two arguments                                           report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        p7(::Number, ::Any) (shapes.jl:54) is ambiguous with p7(::Union{Int64, Table}, ::Int64) (shapes.jl:54), which names Int64, at p7(::Int64, ::Int64); a method at p7(::Int64, ::Int64) would decide it
+t7  a tuple's element                                       report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        t7(::Tuple{Number}) (shapes.jl:55) takes Tuple{Int64} before t7(::Tuple{Union{Int64, Table}}) (shapes.jl:55), which names it; a method at t7(::Tuple{Int64}) would decide it
+q8  a third method takes them                               none     as expected
+x1  Vararg                                                  report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        x1(::Vararg{Number}) (shapes.jl:57) takes Int64 before x1(::Vararg{Union{Int64, Table}}) (shapes.jl:57), which names it; a method at x1(::Vararg{Int64}) would decide it
+x2  Union{Int,T} where T<:Table                             report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        x2(::Number) (shapes.jl:58) takes Int64 before x2(::Union{Int64, T<:Table}) where {T<:Table} (shapes.jl:58), which names it; a method at x2(::Int64) would decide it
+x3  an optional argument                                    report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        x3(::Number) (shapes.jl:59) takes Int64 before x3(::Union{Int64, Table}) (shapes.jl:59), which names it; a method at x3(::Int64) would decide it
+x4  a keyword method, said once                             report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        x4(::Number) (shapes.jl:60) takes Int64 before x4(::Union{Int64, Table}) (shapes.jl:60), which names it; a method at x4(::Int64) would decide it
+x5  a constructor                                           report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        X5(::Number) (shapes.jl:61) takes Int64 before X5(::Union{Int64, Table}) (shapes.jl:61), which names it; a method at X5(::Int64) would decide it
+x6  a callable                                              report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        (::X6)(::Number) (shapes.jl:62) takes Int64 before (::X6)(::Union{Int64, Table}) (shapes.jl:62), which names it; a method at (::X6)(::Int64) would decide it
+x7  the twin does not come first either: an ambiguity       none     as expected
+x8  the one argument is another trait                       report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        x8(::Shape, ::Any) (shapes.jl:64) is ambiguous with x8(::Union{Disk, Table}, ::Int64) (shapes.jl:64), which names Disk, at x8(::Disk, ::Int64); a method at x8(::Disk, ::Int64) would decide it
+## at a definition, the union first
+r1  ::Union{Int,Shape}, then ::Number                       report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        r1(::Number) (shapes.jl:66) takes Int64 before r1(::Union{Int64, Shape}) (shapes.jl:66), which names it; a method at r1(::Int64) would decide it
+r2  ... and ::Int before ::Number                           none     as expected
+## at a membership
+h9  ::Shape, ::Union{Sq,Shape}, Sq no member                none     as expected
+h9  Sq joins Shape                                          report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        h9(::Shape) (shapes.jl:69) takes Sq before h9(::Union{Sq, Shape}) (shapes.jl:69), which names it; a method at h9(::Sq) would decide it
+h9  a second time: nothing new                              none     as expected
+h9b beside: an unrelated type joins Shape                   none     as expected
+s1  ::Sup, ::Union{Sq3,Table}                               none     as expected
+s1  Sq3 joins Sub, a trait that joins Sup: the ambiguity reportnone     as expected
+      (another report) WARNING: method s1 at s1(Main.Sup) is ambiguous for Main.Sq3, a member of Main.Sup, with the method at s1(Union{Main.Sq3, Main.Table}); a method at s1(Union{Main.Sq3, All{Main.Sup, Main.Table}}) would resolve it
+s2  ::PP, ::Union{Sq4,Shape}                                none     as expected
+s2  Sq4 joins Shape                                         none     as expected
+s2  Sq4 joins PP: the ambiguity report                      none     as expected
+      (another report) WARNING: method s2 at s2(Main.PP) is ambiguous for Main.Sq4, a member of Main.PP, with the method at s2(Union{Main.Sq4, Main.Shape}); a method at s2(Union{Main.Sq4, All{Main.PP, Main.Shape}}) would resolve it
+## at a method's deletion, or a trait that joins a trait
+j1  ::Table, ::Union{Circle,Shape}                          none     as expected
+j1  Shape joins Table: the union is the narrower            none     as expected
+      (another report) WARNING: method p7 at p7(Union{Int64, Main.Table}, Int64) is ambiguous for Main.Shape, a member of Main.Table, with the method at p7(Number, Any); a method at p7(Union{Int64, All{Number, Main.Table}}, Int64) would resolve it
+j2  ::Up, ::Union{Sq5,Up}; Sq5 in Low                       none     as expected
+j2  Low joins Up                                            report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        j2(::Up) (shapes.jl:82) takes Sq5 before j2(::Union{Sq5, Up}) (shapes.jl:82), which names it; a method at j2(::Sq5) would decide it
+d1  decided by a closed method                              none     as expected
+d1  that method deleted (known: silent)                     none     as expected
+## in a module: judged at its end
+m1  the case                                                report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        f(::Number) (shapes.jl:87) takes Int64 before f(::Union{Int64, Shape}) (shapes.jl:87), which names it; a method at f(::Int64) would decide it
+m2  decided later in the module                             none     as expected
+m3  a module in it: once                                    report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        f(::Number) (shapes.jl:89) takes Int64 before f(::Union{Int64, Shape}) (shapes.jl:89), which names it; a method at f(::Int64) would decide it
+m4  a membership in it                                      report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        f(::Shape) (shapes.jl:90) takes C before f(::Union{C, Shape}) (shapes.jl:90), which names it; a method at f(::C) would decide it
+      (another report) WARNING: method x8 at x8(Main.Shape, Any) is ambiguous for M4.C, a member of Main.Shape, with the method at x8(Union{Main.Disk, Main.Table}, Int64); a method at x8(Main.Shape, Int64) would resolve it
+## the silent forms
+z1  an arm that is an intersection (known)                  none     as expected
+z2  the other method is the twin itself                     none     as expected
+z3  Vector{Union{Int,Shape}}, an invariant parameter        none     as expected
+z4  Type{<:Union{Int,Shape}}                                report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        z4(::Type{<:Number}) (shapes.jl:95) takes Type{<:Int64} before z4(::Type{<:Union{Int64, Shape}}) (shapes.jl:95), which names it; a method at z4(::Type{<:Int64}) would decide it
+z5  an erasing trait's union                                report   as expected
+      a type that a method names loses its calls to another method (traits §6.3):
+        z5(::Number) (shapes.jl:96) takes Int64 before z5(::Union{Int64, Er}) (shapes.jl:96), which names it; a method at z5(::Int64) would decide it
+the calls: z1(V1()) 1, z3(Union{Int,Shape}[1]) 2, z4(Int) 1, z5(1) 1, z5(1.5) 1, d1(1) 1
+rows not as expected: 0
+# exit 0

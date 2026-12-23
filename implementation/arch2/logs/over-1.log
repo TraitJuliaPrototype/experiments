@@ -1,0 +1,43 @@
+node csp14c12, load 27.01 26.45 28.30, 2026-12-23T20:56:33+01:00, julia s475r-julia2 09a15b530a, TraitWorld b5s1-tw 0624bcd, setting on
+sources 514d92e2
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: fully typed: over(::Dynamic{FloatLike}, ::Int64)
+│   1 call has no method at the types known, in code in `@warn_not_fully_typed` (reported):
+│   /p/projects/coen/julia-trait-bound/wt/arch2-exp/implementation/arch2/stats/trait.jl:26  /(::Dynamic{FloatLike}, ::Arithmetic)
+│       no method: no method of the call applies at the types it knows (in `@warn_not_fully_typed`)
+│       (the owners of the call's function and argument types: Base, Core)
+│       (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+│   1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+│   /p/projects/coen/julia-trait-bound/wt/arch2-exp/implementation/arch2/stats/trait.jl:26  /(::Dynamic{FloatLike}, ::Arithmetic)
+│   the result is Any: the result of a call dispatched when it runs: `/(…)` is Any
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/b5s1-tw/src/fullytyped.jl:1105
+RUN	over(box, 2)	RAISES MethodError: no method matching /(::Dynamic{FloatLike}, ::Float64) The function `/` exists, but no method is defined for this combination of argument types. Hint: `/` is declared `/(a::FloatLike, b::Self)::Self` by FloatLike  Closest candidates are:   /(!Matched::Missing, ::Number)    @ Base 
+RUN	over(box of Float32, 2)	RAISES MethodError: no method matching /(::Dynamic{FloatLike}, ::Float32) The function `/` exists, but no method is defined for this combination of argument types. Hint: `/` is declared `/(a::FloatLike, b::Self)::Self` by FloatLike  Closest candidates are:   /(!Matched::Missing, ::Number)    @ Base 
+RUN	oftype(box, 2)	2.0 :: Float64
+RUN	over(6.0, 2)	3.0 :: Float64
+RUN	middle(box)	RAISES MethodError: no method matching middle(::Dynamic{FloatLike}) The function `middle` exists, but no method is defined for this combination of argument types. Hint: `Dynamic{FloatLike}` is not a member of `Datum`; `@implement Datum Dynamic{FloatLike}` declares it  Closest candidates are:   middl
+RUN	middle(box, box)	RAISES MethodError: no method matching middle(::Dynamic{FloatLike}, ::Dynamic{FloatLike}) The function `middle` exists, but no method is defined for this combination of argument types. Hint: `Dynamic{FloatLike}` is not a member of `Datum`; `@implement Datum Dynamic{FloatLike}` declares it  Closest c
+RUN	mean(Vector of boxes)	RAISES MethodError: no method matching mean(::Vector{Dynamic{FloatLike}}) The function `mean` exists, but no method is defined for this combination of argument types.  Closest candidates are:   mean(::Iterable{T}) where {F<:FloatLike, T<:Main.TraitDatum.Datum{F}}    @ Main.TraitStatistics /p/project
+RUN	mean(Vector{Float64})	6.0 :: Float64
+RUN	middle(Vector of boxes)	RAISES MethodError: no method matching middle(::Vector{Dynamic{FloatLike}}) The function `middle` exists, but no method is defined for this combination of argument types. Hint: `Vector{Dynamic{FloatLike}}` is not a member of `Datum`; `@implement Datum Vector{Dynamic{FloatLike}}` declares it  Closest
+RUN	var(Vector of boxes)	RAISES MethodError: no method matching var(::Vector{Dynamic{FloatLike}}) The function `var` exists, but no method is defined for this combination of argument types.  Closest candidates are:   var(::Iterable{T}; corrected) where {F<:FloatLike, T<:Main.TraitDatum.Datum{F}}    @ Main.TraitStatistics /p
+RUN	median!(Vector of boxes)	RAISES MethodError: no method matching median!(::Vector{Dynamic{FloatLike}}) The function `median!` exists, but no method is defined for this combination of argument types.  Closest candidates are:   median!(!Matched::Vector{T}) where {F<:FloatLike, T<:Main.TraitDatum.Datum{F}}    @ Main.TraitStatis
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.mean), Dynamic{Iterable{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}}	31
+VERDICT	notyet	Tuple{typeof(Main.TraitStatistics.mean), Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_2_under_FloatLike}}, Dynamic{Iterable{TraitWorld.Opaque{1}}}}	41
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.mean), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	50
+VERDICT	notyet	Tuple{typeof(Main.TraitStatistics.mean), Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_2_under_FloatLike}}, Vector{TraitWorld.Opaque{1}}}	59
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.mean), TraitWorld.StandIns.Opaque_3_under_AbstractRangeTraitWorldStandInsOpaque2un}	67
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.var), Dynamic{Iterable{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}}	74
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.var), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	108
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.var), TraitWorld.StandIns.Opaque_3_under_AbstractRangeTraitWorldStandInsOpaque2un}	120
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.middle), Dynamic{Main.TraitDatum.Datum{TraitWorld.StandIns.Opaque_1_under_FloatLike}}}	141
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.middle), TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa, TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}	142
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.middle), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	143
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.middle), TraitWorld.StandIns.Opaque_3_under_AbstractRangeTraitWorldStandInsOpaque2un}	144
+VERDICT	pass	Tuple{typeof(Main.TraitStatistics.median!), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	148
+VERDICT	pass	Tuple{typeof(Core.kwcall), @NamedTuple{corrected::Bool}, typeof(Main.TraitStatistics.var), Dynamic{Iterable{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}}	74
+VERDICT	pass	Tuple{typeof(Core.kwcall), @NamedTuple{}, typeof(Main.TraitStatistics.var), Dynamic{Iterable{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}}	74
+VERDICT	pass	Tuple{typeof(Core.kwcall), @NamedTuple{corrected::Bool}, typeof(Main.TraitStatistics.var), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	108
+VERDICT	pass	Tuple{typeof(Core.kwcall), @NamedTuple{}, typeof(Main.TraitStatistics.var), Vector{TraitWorld.StandIns.Opaque_2_under_MainTraitDatumDatumTraitWorldStandInsOpa}}	108
+closed check of middle(box): UndefVarError: `check_instance` not defined in `TraitWorld`
+Suggestion: check for spelling errors or missing imports.
+exit 0

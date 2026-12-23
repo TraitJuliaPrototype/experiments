@@ -1,0 +1,69 @@
+PASS FUse fam elt
+PASS FUse FFam FElt
+PASS FUse FElt FFam
+PASS FUse FBoth
+PASS FElt FUse FFam
+PASS FBoth FUse
+PASS FUseFam FElt
+PASS FUse FLowJoin
+PASS FUse FLow FElt FJoin
+FAIL session
+      joins a subset of Q by definition, Base.RefValue{AbsB}        before  names no pair
+      joins a set declared in Q, Base.RefValue{AbsB}                before  names no pair
+      joins a set two below Q, Base.RefValue{AbsB}                  before  names no pair
+      joins a parametric subset of Q, Base.RefValue{AbsB}           before  names no pair
+      its set joins a subset of Q, Base.RefValue{AbsB}              before  names no pair
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         after  DROPPED
+      a disjoint one joins a subset of Q, Base.RefValue{AbsB}       before  names no pair
+      joins Q, Base.RefValue{Type}                                  before  names no pair
+      joins a subset of Q by definition, Base.RefValue{Type}        before  names no pair
+      joins a set declared in Q, Base.RefValue{Type}                before  names no pair
+      joins a set two below Q, Base.RefValue{Type}                  before  names no pair
+      joins a parametric subset of Q, Base.RefValue{Type}           before  names no pair
+      its set joins Q, Base.RefValue{Type}                          before  names no pair
+      its set joins a subset of Q, Base.RefValue{Type}              before  names no pair
+      its set joins Q, then it the set, Base.RefValue{Type}         before  names no pair
+      Q has a disjoint abstract type, Base.RefValue{Type}           before  names no pair
+      a disjoint abstract type joins Q, Base.RefValue{Type}         before  names no pair
+      a disjoint one joins a subset of Q, Base.RefValue{Type}       before  names no pair
+    session                   asked 114, wrong 0, code that names a pair 80; where nothing joined: kept 65, dropped 1
+FAIL images AbsU late
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsU after AbsU  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after late  DROPPED
+    images AbsU late          asked 114, wrong 0, code that names a pair 80; where nothing joined: kept 64, dropped 2
+FAIL images AbsU AbsJ
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsU after AbsU  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after AbsJ  DROPPED
+    images AbsU AbsJ          asked 114, wrong 0, code that names a pair 80; where nothing joined: kept 64, dropped 2
+FAIL images AbsJ AbsU
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after AbsU  DROPPED
+    images AbsJ AbsU          asked 57, wrong 0, code that names a pair 40; where nothing joined: kept 8, dropped 1
+FAIL images AbsU AbsV late
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsU after AbsU  DROPPED
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsV after AbsV  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after late  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsV after late  DROPPED
+    images AbsU AbsV late     asked 285, wrong 0, code that names a pair 200; where nothing joined: kept 185, dropped 4
+FAIL images AbsU late AbsV
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsU after AbsU  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after late  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsV after AbsV  DROPPED
+    images AbsU late AbsV     asked 228, wrong 0, code that names a pair 126; where nothing joined: kept 81, dropped 3
+FAIL images AbsU AbsJ AbsV
+      Q has a disjoint abstract type, Base.RefValue{AbsB}           AbsU after AbsU  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsU after AbsJ  DROPPED
+      a disjoint abstract type joins Q, Base.RefValue{AbsB}         AbsV after AbsV  DROPPED
+    images AbsU AbsJ AbsV     asked 228, wrong 0, code that names a pair 126; where nothing joined: kept 81, dropped 3
+PASS held J U
+PASS held J warm U
+PASS held late warm U
+PASS held V U
+PASS held U J
+FAIL vcall J U
+      f1  kept false  answer 1
+      f2  kept false  answer 1
+      f3  kept true  answer 0  WRONG
+      f4  kept false  answer 1
+    J U: wrong 1 of 4
+PASS vcall U J
+n224_absence_images: FAILED: session, images AbsU late, images AbsU AbsJ, images AbsJ AbsU, images AbsU AbsV late, images AbsU late AbsV, images AbsU AbsJ AbsV, vcall J U
