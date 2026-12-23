@@ -1,14 +1,21 @@
 # t561: a "no" about a set is asked by one question of the compiler's own (compiler §4.8)
 
 - **The answers are right, and loading costs what it did.** The repair of findings 572, 573 and 574 is built, and the two repairs at loading (579, 580) with it.
-  Loading `TraitDifferentialEquations` costs 0.9 % more instructions than on the base, the other two packages 0.3 and 0.4 %; inference costs the same.
-- Julia: `t561` 4f9b7114ca on 09a15b530a. Library: 0624bcd (`wt/b5s1-tw`, read only).
+  Loading the three packages costs 0 to 0.6 % more instructions than on the base; inference costs the same.
+- The review's findings 620, 621 and 623 are repaired, and 625 and 627, found on the way ("The review").
+- Julia: `t561` 5e7c0bb4a8 on 09a15b530a. Library: fb7d288 (`wt/s550-tw`, read only). Numbers from the build before the review name it: 4f9b7114ca, with the library 0624bcd.
 - The audit that led here, with its counts, is the second half of this file.
 
 ## The rule as built
 
 - **`hasintersect` in the compiler says "no" only where no membership could change it.** It replaces Base's by one definition in `typeutils.jl`. With a frame it records the
   absence instead. In a closed program the memberships are final.
+- **The rule rests on three things below it:**
+  1. **`jl_could_join` says 0 only where no membership could come.** An unrecorded "no" is as good as that function. A union could join where one of its types could (620).
+  2. **An edge that names a pair says that the pair is absent.** The edge at every membership of a set names none, and is no absence (621).
+  3. **Nobody else decides by the members of today.** Codegen does (622, open), and n241 does not see it.
+- **A "no" is asked part by part** (`jl_membership_final_cells`, 623). Every type of a union must be absent; of an intersection one absent component is enough. `isa`, `<:`, `hasintersect` and the
+  meets ask there, so all have the same precision.
 - Who records by hand asks `intersects_now`: the members of today. `may_intersect` is gone.
 - A field's or a global's name is asked by the same question, not by `Int <: name || Symbol <: name`.
 - **Meets** (573): the conditions (`ifelse`, a predicate's result, a condition passed on) and the declared results of one operation take `relied_meet`.
@@ -18,14 +25,47 @@
   - With the default alone, `for x in v` over a `Vector{Q}` lost its types: `iterate` returns a tuple. Three files of the library's tests failed, and the trimmed `table` build had 942 errors.
   - A tuple's type records the pair now, and so does a vararg's, once its frame exists. `precise.jl`: every row as precise as on the base (`logs/load.log`).
 
-## What a reviewer should try to break first
+## The review (`../t561-review/REVIEW.md` on the branch `t561-review`; E-948)
 
-1. `jl_absence_held_since`: an image's edge is not looked up where a valid instance rests on the pair. Find an instance that is valid in the latest world while a membership of its
-   pair is in force: then a second image's code is wrong as well.
-2. `jl_absence_met_at_bottom`: find a membership that meets an absence's signature at `Type{Union{}}` alone and still puts a type of the family in the set.
-3. (`Q`, `Type`) as a final pair (`jl_membership_final`): find a way a type object joins `Q` that gives no method of `implements` under `Type{S} where S<:Type`.
-4. A place where the compiler says "no" by another question than `hasintersect`: n241 lists the names it knows.
-5. A tuple or a vararg whose type was made before its frame existed, and is used without being asked again.
+Wrong rows, on the base (09a15b530a), on the reviewed build (4f9b7114ca) and now; blank: not run. The programs are copied to `review/`, extended where the table says so; logs in `review/logs/`, the reviewed build's in the review.
+
+| Finding | Program | Base | Reviewed | Now |
+|---|---|---|---|---|
+| 620 | `allq.jl`, 10 rows | 6 | 6 | 0 |
+| 620 | `no.jl`, 8640 seeds | 22 | 22 | 0 |
+| 621 | `held.sh`, 14 rows (3 are new), five orders | 0 | 6 in three orders | 0 |
+| 623 | `prec.jl` against the base | | wider at `All{Q,R}`, `Union{Q,Nothing}`, `Union{Q,R}` | every row equal |
+| 623, 622 | `tag.jl`, 56 rows | 4 | 10 | 4, the base's |
+| 623, 622 | `seg1.jl`, 11 rows | 0 | 6 | 0 |
+| 625 | `vcall.sh`, 4 rows | 1 in one order | | 0 |
+| 627 | the rows `unionsplit…` of gate n181, 4 | 2 | | 0 |
+| | `forms.jl`, 147 rows | 9 | 0 | 0 |
+| | `images.sh`, seeds 101 to 156 | 10 lines (seeds 125, 146) | also 101, 132, 147 | 0 |
+| | `stress.sh`, 24 seeds of 4150 | | 0 | 0 |
+| | `abs.jl`, seeds 1 to 48: old code against new | 0 | 0 | 0 |
+
+- **620, repaired in C:** `jl_could_join` splits the member side's union before it asks an intersection's components. One branch moved. It reaches no further that I can see: of the
+  random pairs' 200015 answers "no", 237 are no longer said, and no gate or oracle failed by it.
+- **621, repaired at both ends, not in the caller.** The reviewer's repair, in Julia, asks `jl_absence_held_since` only where the edge names a pair. It is not enough: 2 of 14 rows stay wrong
+  (`heldfix-t561-julia-4f9b.log`).
+  - **An edge that named a pair was not always an absence either.** A lookup at `All{P,R}` drops a method at `N`, which is in `P` and not in `R`. The edges were (`P`, `N`), a pair in force, and (`R`, `N`).
+  - *The maker:* an edge names a pair only where the pair is absent in the world of the question; else it is the edge at every membership (`jl_membership_final_cell`). And a lookup at an
+    intersection records one component that keeps the method out, not every one (`drop_position`).
+  - *The reader:* `jl_absence_held_since` answers 0 for an edge that names no pair. So a new caller cannot take one for a proof.
+- **623, repaired in C,** in the function that all negatives ask, not in `hasintersect` alone.
+- **622 is not repaired here.** It has the base's counts again.
+- **625, found by following the review's doubt about `verify_call`.** Where an image's call has two matches or more, the loader asks which methods added since meet the call. It asked in the world of the
+  loading code, where the memberships of the images loaded before are not in force. So: package `J` makes `N` a member and adds a method at `N`; then package `U` loads, whose image calls the
+  function at the set. Its old code was kept, and answered by the old method. On the base too. `verify_method_graph` sets the world it verifies for now: one line. Gate n241's note on that place is right now.
+- **627, found by gate n181.** `Foo{typeof(y)}`, `y` one of two types, `Foo{T<:Q}` with only the second in `Q`: at the first it must raise, and returned `Foo` of the second.
+  - The compiler asks each type by itself. One raises, the other gives a constant, and `apply_type_nothrow` took a constant for "cannot raise".
+  - **v1.13.2 has it in plain code** (`plainapply.jl`: `Pl{Int64}` where a `String` is refused), and the base has it with a bound at a set too. The repair of 623 made it worse: with the bound
+    `Union{Q,Int}` the "no" is recorded now, where it was "do not know". So it is repaired: a constant proves it only where the parameters are not split. One condition. Plain code raises now too.
+- **626 (on the base too, open): a type object in two sets is not `isa` their intersection.** After `@implement Q Type{A}` and `@implement R Type{A}`, `A isa Q` and `A isa R` are true, `A isa All{Q,R}` is false,
+  and a field of that type refuses it with a TypeError. `Type{A} <: All{Q,R}` is true (`typevalue.jl`). I did not look for the place.
+- **`abs.jl` also prints 4 lines about edges, as in the review** (1 on the base, which has no `absence_lookup` to ask). Three are the edge at every membership. Seed 22's names a pair whose lookup meets a membership though no value is in both: careful, not wrong.
+
+What the review tried and did not break: `jl_absence_met_at_bottom`; (`Q`, `Type`) as a final pair; a type made before its frame; tasks that infer while images load.
 
 ## Loading: the two repairs
 
@@ -43,10 +83,11 @@
   - **a family or a union with `where`: ends** at `Q` itself; **does not end** at a set under `Q`.
 - **So each pair is asked once instead,** and the signature stays `Type{<:Q}`:
   - An image's edge is looked up only where no valid instance rests on the pair (`jl_absence_held_since`). A valid instance is the proof: a membership of the pair would have ended it.
+    That holds for an edge that names a pair, and such an edge is made only where the pair is absent (621).
     So a pair is asked once for all images of a session. Once per image was not enough: 21 lookups for 12 pairs, and 3.8 % more at `TraitDifferentialEquations`.
   - A membership asks each signature once, not once per instance that rests on it. 17 instances of Julia's own image rest on (`Callable`, `Type`), and every membership loaded asked it 17 times.
     That was the whole cost at `TraitMakie` and `TraitTables`.
-- With both, no row is wrong and no untouched code is dropped, in the session and in seven orders of the images (`logs/absence-after.log`). Gate n224 runs them.
+- With both, no row is wrong and no untouched code is dropped, in the session and in seven orders of the images (`logs/absence-review.log`). Gate n224 runs them.
 
 ## Checks
 
@@ -57,9 +98,10 @@
 | `cond.jl`, 18 | 4 wrong | 0 |
 | `declared.jl`, 3 | 3 wrong | 0 |
 | `absence.jl`, 57 rows, in a session and through images | 0 wrong; untouched code dropped in every order | 0 wrong, 0 dropped |
-| gate n224 (579, 580: `absence.jl`) | fails | OK |
-| gate n242 (572, 574) | the process ends, signal 4 | OK |
-| gate n243 (573) | a `B`'s bits as an `A`'s | OK |
+| gate n224 (579, 580: `absence.jl`; 621: `held.jl`; 625: `vcall.jl`) | fails, not by 621 | OK |
+| gate n181 (627) | 2 rows wrong | OK |
+| gate n242 (572, 574; 623) | the process ends, signal 4 | OK |
+| gate n243 (573; 620) | a `B`'s bits as an `A`'s | OK |
 | gate n241 (every place that asks) | fails | OK: 205 places, none `wrong`, none `open` |
 | `../t527/fuzz.sh`, seeds 1 to 700, 17955 questions | 0 wrong | 0 wrong |
 | m510's `odd`, `user`, `callset`, `over`, and `fuzz` in two modes | | the same lines as the base; `callset` has 5 wrong on both |
@@ -67,14 +109,26 @@
 
 - The programs compare old code with fresh code, and fresh code with an expected value: the same code at a field that names no set.
 - Two of the base's 20 in `builtin2.jl` were wrong in fresh code too: old code of `iterate` and of a vararg's callee, still in use.
-- **The oracles** (`../oracle-runs/merge-t561/`, 254584c9ce): all nine run, only known failures. corpus 259 of 317 pass and 58 known; gates 238 pass, n75 (289)
+- The programs' logs on the final build are `logs/*-review.log`; the random ones of t527 and m510 differ from the base's by the head line only (`fuzz`: addresses and line numbers).
+- **The oracles** (`../oracle-runs/merge-t561-r/`, 5e7c0bb4a8 with fb7d288): all nine run, only known failures. corpus 259 of 317 pass and 58 known; gates 240 pass, n75 (289)
   fails; lib `declsigs.jl` (309); suites E-373 (2); base `ambiguous` (304, 2); scan E-615 (2); record 755 known (299, 308, T-207, T-208, T-248); sagc 0 findings; mbuilds 4 builds, 0 errors, equal
-  output. The record's dynamic calls: 74468, on the base 74512 (`merge-b5s1-m1`).
-- `mbuilds` reads the checkout `R/TraitWorld` (0624bcd), not `LIB`.
+  output. The record's dynamic calls: 74729, on the base 74711 (`s550`).
+- **A gate found a fault that the repair of 623 brought,** before this run: n181, finding 627 below.
 
 ## Cost (E-933)
 
-Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, where the noise is). The instances are inferred again one by one.
+**Now** (5e7c0bb4a8 against the base, both with today's checkouts of the packages; `cost-review-base.log`, `cost-review.log`). Instructions of one process, three runs. The instances are inferred again one by one.
+
+| | inference, base | stage | `using` it, base | stage |
+|---|---|---|---|---|
+| TraitDifferentialEquations | 41.70 G | 41.88 G (+0.4 %) | 3.903 G | 3.925 G (+0.6 %) |
+| TraitMakie | 36.35 G | 36.30 G | 2.504 G | 2.503 G |
+| TraitTables | 30.58 G | 30.58 G | 1.610 G | 1.609 G |
+| an eighth of Base's image | 40.22 G | 40.00 G (−0.6 %) | | |
+
+- No kept type differs in the three packages. In Base's image 2 do, both narrower, as before.
+
+**Before the review** (4f9b7114ca; `cost-base2.log`, `cost-repaired.log`, where the noise is):
 
 | | inference, base | stage | `using` it, base | before the two repairs | stage |
 |---|---|---|---|---|---|
@@ -98,7 +152,7 @@ Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, 
 
 ## The difference to Julia's compiler
 
-- **It does not shrink**, against what the audit expected: `Compiler/src` differs from v1.13.2 in 6232 lines before and 6311 after (`diff -r`, lines of either side, comments included).
+- **It does not shrink**, against what the audit expected: `Compiler/src` differs from v1.13.2 in 6232 lines before, 6311 at the review and 6318 after (`diff -r`, lines of either side, comments included).
 - The places that ask are Julia's lines again (`ssair/passes.jl` has no difference left). The meets, the tuple and the vararg need the frame, and add more than that saves.
 
 ## What would show this architecture wrong too
@@ -112,7 +166,9 @@ Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, 
 
 ## Left open, not checked
 
-- `jl_absence_held_since` with tasks that infer while an image loads: read, not run.
+- 622 (codegen) and 626. The 4 wrong rows of `tag.jl` are 622, as on the base.
+- Gate n224 as extended was not run on 4f9b7114ca. Its program for 621, `held.sh`, was: 6 of 14 rows wrong.
+- `apply_type_nothrow` proves less where parameters are split and all of them hold: right, less precise. Of the kept results I compared the types, not the effects.
 - The rule at `Type{Union{}}` for a membership taken back: that path does not ask it, and I did not probe it.
 - The iteration of 574 gives `Any` where a set could hold the step: right, less precise. Not measured.
 - A tuple type made in the optimizer (a vararg inlined) or by the meet of a partly known tuple has no frame, and stays `Union{Q,Type}`: right, less precise. Not measured.
@@ -121,6 +177,7 @@ Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, 
 
 ## Findings
 
+- **620, 621, 623, 625, 627** (repaired), **622, 626** (open, on the base too): "The review", above.
 - **579** (repaired): the absence edge of an abstract family meets a disjoint family's membership at `Union{}`, and was never valid at load. For (`Callable`, `Type`), and on the base for any abstract type.
 - **580** (repaired by asking once): the lookup of an absence edge scans `implements`. The scan itself remains.
 - **581** (on the base too, open): where `Q` has a subset, "no `AbsB` is in `Q`" is not final for an abstract type `AbsB`, so `x isa Q` is not folded there. For `Type` it is. Right, less precise
@@ -129,7 +186,8 @@ Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, 
 ## Rule choices (mine)
 
 - "No type object is in the set" is a negative that can be final, as an abstract type's.
-- A valid instance that rests on a pair stands for the pair's lookup, across images.
+- A valid instance that rests on a pair stands for the pair's lookup, across images. So an edge names a pair only where the pair is absent.
+- An image's code is verified with the memberships of the world it is verified for (625).
 - A membership that meets an absence at `Union{}` alone ends nothing, in a session too.
 - `hasintersect` leaves n241's list: its "no" holds in every world. The gate watches the raw questions.
 
