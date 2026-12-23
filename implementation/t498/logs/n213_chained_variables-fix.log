@@ -1,4 +1,4 @@
-# julia e3ca681860, library fix 4cdd2d5+dirty, 2026-12-23T05:53:36+01:00 csp14c01
+# julia e3ca681860, library fix ee1e1be, 2026-12-23T06:09:22+01:00 csp14c01
 PASS defined in a plain module: r1(x::S) where {T,S<:T} = 1
 PASS defined in a plain module: r2(x::S, y::T) where {T,S<:T} = 1
 PASS defined in a plain module: r3(x::S) where {T,S>:T} = 1
@@ -89,14 +89,19 @@ PASS `Callable`: a variable under its result, written plainly
 PASS `Callable`: a variable under its result, with chains
 PASS a declared function: a result outside the declared one, written plainly
 PASS a declared function: a result outside the declared one, with chains
-FAIL fully typed: `plus` of two members of one trait, written plainly   got: (:PackageCheckError, true, nothing, "PackageCheckError: the module Main.M90 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):\ncheck_fully_typed(Main.M90), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there\n  rule 7: f(:
-FAIL fully typed: `plus` of two members of one trait, with chains   got: (:PackageCheckError, true, nothing, "PackageCheckError: the module Main.M91 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):\ncheck_fully_typed(Main.M91), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there\n  rule 7: f(:
+PASS fully typed: `plus` of two members of one trait, written plainly
+PASS fully typed: `plus` of two members of one trait, with chains
 PASS fully typed: a call of the contract, written plainly
 PASS fully typed: a call of the contract, with chains
 PASS an argument below a vector's element type is not boxed
 PASS fully typed: `w[1]` put into a vector of the type above it is accepted
 PASS fully typed: `v[1]` put into a vector of the type below it is refused
+PASS in a fully typed module, a tuple of a number of elements
+PASS in a fully typed module, a union with an arm the check cannot form
+PASS in a fully typed module, a constructor at a union
+PASS in a fully typed module, a method at `Type{Union{}}`
+PASS in a fully typed module, a bare vararg
 PASS the ambiguity of two traits, written plainly
 PASS the ambiguity of two traits, with chains
-n213_chained_variables: FAILED: 2 cases
-exit 1
+n213_chained_variables: OK
+exit 0

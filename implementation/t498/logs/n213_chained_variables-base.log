@@ -1,4 +1,4 @@
-# julia e3ca681860, library base 4cdd2d5, 2026-12-23T05:52:58+01:00 csp14c02
+# julia e3ca681860, library base 4cdd2d5, 2026-12-23T06:09:03+01:00 csp14c01
 FAIL defined in a plain module: r1(x::S) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 FAIL defined in a plain module: r2(x::S, y::T) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 PASS defined in a plain module: r3(x::S) where {T,S>:T} = 1
@@ -9,11 +9,11 @@ FAIL defined in a plain module: r7(x::S; k = 1) where {T,S<:T} = k   got: ("unha
 PASS defined in a plain module: r8(::Type{S}) where {T,S<:T} = S
 PASS defined in a plain module: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
 FAIL defined in a plain module: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1   got: ("unhandled TypeVar", "", 1)
-FAIL defined in a plain module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,U}} = 1   got: ("unhandled TypeVar", "WARNING: method definition for r11 at none:4 declares type variable U but does not use it.\n", 1)
+PASS defined in a plain module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
 PASS defined in a plain module: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
 PASS defined in a plain module: r13(x::S) where {Int<:S<:Real} = 1
 PASS defined in a plain module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
-FAIL defined in a plain module: r15(x::S)::S where {S} = x   got: ("UndefVarError: `S` not defined in `Main.M15`\nSuggestion: check for spelling errors or missing imports.", "", :MethodError)
+FAIL defined in a plain module: function r15(x::S)::T where {T,S<:T}; return x; end   got: ("unhandled TypeVar", "", 1)
 PASS defined in a plain module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a plain module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
 FAIL defined in a trait module: r1(x::S) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
@@ -26,11 +26,11 @@ FAIL defined in a trait module: r7(x::S; k = 1) where {T,S<:T} = k   got: ("unha
 PASS defined in a trait module: r8(::Type{S}) where {T,S<:T} = S
 PASS defined in a trait module: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
 FAIL defined in a trait module: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1   got: ("unhandled TypeVar", "", 1)
-FAIL defined in a trait module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,U}} = 1   got: ("unhandled TypeVar", "WARNING: method definition for r11 at none:4 declares type variable U but does not use it.\n", 1)
+PASS defined in a trait module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
 PASS defined in a trait module: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
 PASS defined in a trait module: r13(x::S) where {Int<:S<:Real} = 1
 PASS defined in a trait module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
-FAIL defined in a trait module: r15(x::S)::S where {S} = x   got: ("UndefVarError: `S` not defined in `Main.M32`\nSuggestion: check for spelling errors or missing imports.", "", :MethodError)
+FAIL defined in a trait module: function r15(x::S)::T where {T,S<:T}; return x; end   got: ("unhandled TypeVar", "", 1)
 PASS defined in a trait module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a trait module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
 PASS defined in a module that warns: r1(x::S) where {T,S<:T} = 1
@@ -43,11 +43,11 @@ PASS defined in a module that warns: r7(x::S; k = 1) where {T,S<:T} = k
 PASS defined in a module that warns: r8(::Type{S}) where {T,S<:T} = S
 PASS defined in a module that warns: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
 PASS defined in a module that warns: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1
-PASS defined in a module that warns: r11(x::S) where {T<:Real,U<:T,S<:Union{T,U}} = 1
+PASS defined in a module that warns: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
 PASS defined in a module that warns: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
 PASS defined in a module that warns: r13(x::S) where {Int<:S<:Real} = 1
 PASS defined in a module that warns: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
-FAIL defined in a module that warns: r15(x::S)::S where {S} = x   got: ("UndefVarError: `S` not defined in `Main.M49`\nSuggestion: check for spelling errors or missing imports.", "", :MethodError)
+PASS defined in a module that warns: function r15(x::S)::T where {T,S<:T}; return x; end
 PASS defined in a module that warns: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a module that warns: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
 FAIL a package precompiles, and runs from its image   got: ERROR: LoadError: unhandled TypeVar Stacktrace:   [1] error(s::String)     @ Base ./error.jl:44   [2] widenconst(::TypeVar)     @ Compiler ./../usr/share/julia/Compiler/src/typelattice.jl:718   [3] _trait_of(T::Any)     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498-tw-base/src/classify.jl:
@@ -67,9 +67,9 @@ PASS bounded: an untyped argument above another is untyped, written plainly
 FAIL bounded: an untyped argument above another is untyped, with chains   got: (:ErrorException, true, (1.0, 0.0), "unhandled TypeVar")
 PASS bounded: two traits, one chain each, written plainly
 FAIL bounded: two traits, one chain each, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
-FAIL no_pirates: a method of another module's function at its trait, written plainly   got: (:OwnershipError, true, nothing, "OwnershipError: pf(::S<:Sh) where {S<:Sh} in Main.M68 is a pirate, and the scope declares `no_pirates`: Main.M68 owns neither the function (owned by Main.P) nor a type in each of its signatures (owned by Main.P). The function's owner or the owner of a type it is for
-FAIL no_pirates: a method of another module's function at its trait, with chains   got: (:OwnershipError, true, nothing, "OwnershipError: pf(::S<:X<:Sh) where {X<:Sh, S<:X<:Sh} in Main.M69 is a pirate, and the scope declares `no_pirates`: Main.M69 owns neither the function (owned by Main.P) nor a type in each of its signatures (owned by Main.P). The function's owner or the owner of a t
-FAIL no_pirates: a union reached through a variable, written plainly   got: (:OwnershipError, true, nothing, "OwnershipError: pf(::Union{Own, Int64}) in Main.M70 is a pirate, and the scope declares `no_pirates`: Main.M70 owns neither the function (owned by Main.P) nor a type in each of its signatures (owned by Julia, Main.M70). The function's owner or the owner of a type it
+PASS no_pirates: a method of another module's function at its trait, written plainly
+PASS no_pirates: a method of another module's function at its trait, with chains
+PASS no_pirates: a union reached through a variable, written plainly
 FAIL no_pirates: a union reached through a variable, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
 PASS no_pirates: one's own type at a chain's end, written plainly
 FAIL no_pirates: one's own type at a chain's end, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
@@ -89,14 +89,19 @@ PASS `Callable`: a variable under its result, written plainly
 FAIL `Callable`: a variable under its result, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
 PASS a declared function: a result outside the declared one, written plainly
 PASS a declared function: a result outside the declared one, with chains
-FAIL ambiguity of two traits, written plainly   got: (nothing, false, nothing, "")
-FAIL ambiguity of two traits, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
 PASS fully typed: `plus` of two members of one trait, written plainly
-PASS fully typed: `plus` of two members of one trait, with chains
-FAIL fully typed: a call of the contract, written plainly   got: (:UndefVarError, true, :MethodError, "UndefVarError: `S` not defined in `Main.M94`\nSuggestion: check for spelling errors or missing imports.")
-FAIL fully typed: a call of the contract, with chains   got: (:UndefVarError, true, :MethodError, "UndefVarError: `S` not defined in `Main.M95`\nSuggestion: check for spelling errors or missing imports.")
+FAIL fully typed: `plus` of two members of one trait, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
+PASS fully typed: a call of the contract, written plainly
+FAIL fully typed: a call of the contract, with chains   got: (:ErrorException, true, 1.0, "unhandled TypeVar")
 FAIL an argument below a vector's element type is not boxed   got: (A, A)
-FAIL fully typed: `w[1]` put into a vector of the type above it is accepted   got: UndefVarError: `X` not defined in `Main.M97` Suggestion: check for spelling errors or missing imports.
+FAIL fully typed: `w[1]` put into a vector of the type above it is accepted   got: unhandled TypeVar
 PASS fully typed: `v[1]` put into a vector of the type below it is refused
-n213_chained_variables: FAILED: 42 cases
+PASS in a fully typed module, a tuple of a number of elements
+FAIL in a fully typed module, a union with an arm the check cannot form   got: TypeError: in Union, expected Type, got a value of type Nothing
+FAIL in a fully typed module, a constructor at a union   got: MethodError: no method matching parentmodule(::Type{Union{Main.M99.W{Float64}, Main.M99.W{Int64}}}) The function `parentmodule` exists, but no method is defined for this combination of argument types.  Closest candidates are:   parentmodule(::Any, !Matched::Any)    @ Base reflection.jl:1030   parent
+PASS in a fully typed module, a method at `Type{Union{}}`
+PASS in a fully typed module, a bare vararg
+PASS the ambiguity of two traits, written plainly
+FAIL the ambiguity of two traits, with chains   got: (:ErrorException, :ErrorException, 1)
+n213_chained_variables: FAILED: 37 cases
 exit 1

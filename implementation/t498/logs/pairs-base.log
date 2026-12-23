@@ -1,56 +1,56 @@
-# julia e3ca681860, library base 4cdd2d5, 2026-12-23T05:53:09+01:00 csp14c02
-== seed 1, 100 cases
-== seed 2, 100 cases
-== seed 3, 100 cases
-== seed 4, 100 cases
-== seed 5, 100 cases
-== seed 6, 100 cases
-== seed 7, 100 cases
-== seed 8, 100 cases
-    800  cases that differ
-    484  definition differs, bounded
-    643  definition differs, enforce
-    484  definition differs, no_pirates
-    593  definition differs, plain
-    643  definition differs, warn
-    800  definitions, bounded
-    800  definitions, enforce
-    800  definitions, no_pirates
-    800  definitions, plain
-    800  definitions, warn
-    672  method pairs
-    139  number of methods differs, bounded
-    133  number of methods differs, enforce
-    127  number of methods differs, no_pirates
-    157  number of methods differs, plain
-     67  number of methods differs, warn
-      1  raises an internal error, plainly written, enforce
-      1  raises an internal error, plainly written, warn
-    484  raises an internal error, with chains, bounded
-    644  raises an internal error, with chains, enforce
-    484  raises an internal error, with chains, no_pirates
-    593  raises an internal error, with chains, plain
-    644  raises an internal error, with chains, warn
-    418  reading differs: ahead
-      1  reading differs: ambiguity_scope
-    436  reading differs: argument_traits
-    436  reading differs: at_box_checked
-     72  reading differs: box_signature
-     96  reading differs: check_signature
-     73  reading differs: declared_by
-    176  reading differs: names_own_type
-      1  reading differs: names_set
-     36  reading differs: scan_methods
-     77  reading differs: sig_alternatives
-    672  reading differs: signature_not_rule6
-    436  reading differs: trait_arguments
-      2  said differs, plain
-    597  said differs, warn
+# julia e3ca681860, library base 4cdd2d5, 2026-12-23T06:15:19+01:00 csp14c01
+== seed 1, 250 cases
+== seed 2, 250 cases
+== seed 3, 250 cases
+== seed 4, 250 cases
+== seed 5, 250 cases
+== seed 6, 250 cases
+== seed 7, 250 cases
+== seed 8, 250 cases
+   2000  cases that differ
+   1166  definition differs, bounded
+   1628  definition differs, enforce
+   1166  definition differs, no_pirates
+   1377  definition differs, plain
+   1627  definition differs, warn
+   2000  definitions, bounded
+   2000  definitions, enforce
+   2000  definitions, no_pirates
+   2000  definitions, plain
+   2000  definitions, warn
+   1706  method pairs
+    348  number of methods differs, bounded
+    298  number of methods differs, enforce
+    308  number of methods differs, no_pirates
+    384  number of methods differs, plain
+    156  number of methods differs, warn
+      6  raises an internal error, plainly written, enforce
+      7  raises an internal error, plainly written, warn
+   1166  raises an internal error, with chains, bounded
+   1634  raises an internal error, with chains, enforce
+   1166  raises an internal error, with chains, no_pirates
+   1377  raises an internal error, with chains, plain
+   1634  raises an internal error, with chains, warn
+    952  reading differs: ahead
+      2  reading differs: ambiguity_scope
+    993  reading differs: argument_traits
+    993  reading differs: at_box_checked
+    164  reading differs: box_signature
+    376  reading differs: check_signature
+    168  reading differs: declared_by
+    508  reading differs: names_own_type
+      2  reading differs: names_set
+     60  reading differs: scan_methods
+    152  reading differs: sig_alternatives
+   1706  reading differs: signature_not_rule6
+    993  reading differs: trait_arguments
+     12  said differs, plain
+   1536  said differs, warn
 
 == the first differing pairs
 
-f(x1::Vector{S1}) where {S1<:All{Sh,Er}} = plus(x1, x1)
-f(x1::Vector{S1}) where {X1<:All{Sh,Er}, Y11<:X1, Y12<:Y11, Y13<:Y12, S1<:Y13} = plus(x1, x1)
+f(x1::Union{S1,Nothing}) where {S1<:All{Sh,Er}} = plus(x1, x1)
+f(x1::Union{S1,Nothing}) where {X1<:All{Sh,Er}, Y11<:X1, Y12<:Y11, Y13<:Y12, S1<:Y13} = plus(x1, x1)
     signature_not_rule6: true
          => RAISES unhandled TypeVar
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
@@ -89,8 +89,8 @@ f(x1::S1, x2::S2) where {S1<:Dynamic{Sh}, S2<:Type{<:Sh}} = erarea(x1)
 f(x1::S1, x2::S2) where {X1<:Dynamic{Sh}, Y11<:X1, Y12<:Y11, Y13<:Y12, S1<:Y13, X2<:Type{<:Sh}, Y21<:X2, Y22<:Y21, Y23<:Y22, S2<:Y23} = erarea(x1)
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
 
-f(x1::Type{S1}) where {S1<:Callable{Tuple{Int},Int}} = (x1, x1)
-f(x1::Type{S1}) where {X1<:Callable{Tuple{Int},Int}, S1<:X1} = (x1, x1)
+f(x1::Union{S1,Nothing}) where {S1<:Callable{Tuple{Int},Int}} = (x1, x1)
+f(x1::Union{S1,Nothing}) where {X1<:Callable{Tuple{Int},Int}, S1<:X1} = (x1, x1)
     signature_not_rule6: true
          => RAISES unhandled TypeVar
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
@@ -102,8 +102,8 @@ f(x1::Type{S1}) where {X1<:Callable{Tuple{Int},Int}, S1<:X1} = (x1, x1)
     definition, enforce: PackageCheckError
          => ErrorException: unhandled TypeVar
 
-P.pf(x1::Vector{<:S1}, x2::S2, x3::Tuple{S3,Int}) where {S1<:Union{Sh,Nothing}, S2<:Vector{Int}, S3<:Any} = sin(x1)
-P.pf(x1::Vector{<:S1}, x2::S2, x3::Tuple{S3,Int}) where {X1<:Union{Sh,Nothing}, Y11<:X1, Y12<:Y11, S1<:Y12, X2<:Vector{Int}, Y21<:X2, S2<:Y21, X3<:Any, Y31<:X3, Y32<:Y31, S3<:Y32} = sin(x1)
+P.pf(x1::AbstractArray{S1,N}, x2::S2, x3::Boxy{S3}) where {S1<:Union{Sh,Nothing}, S2<:Vector{Int}, S3<:Any, N} = sin(x1)
+P.pf(x1::AbstractArray{S1,N}, x2::S2, x3::Boxy{S3}) where {X1<:Union{Sh,Nothing}, Y11<:X1, Y12<:Y11, S1<:Y12, X2<:Vector{Int}, Y21<:X2, S2<:Y21, X3<:Any, Y31<:X3, Y32<:Y31, S3<:Y32, N} = sin(x1)
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
          => unhandled TypeVar
     definition, plain: defined
@@ -114,24 +114,28 @@ P.pf(x1::Vector{<:S1}, x2::S2, x3::Tuple{S3,Int}) where {X1<:Union{Sh,Nothing}, 
          => RAISED unhandled TypeVar
     argument_traits: Any[]
          => RAISED unhandled TypeVar
+    check_signature: Tuple{typeof(Main.P.pf), TraitWorld.StandIns.Opaque_6_under_AbstractArrayUnionNothingDynamicShTraitW, Vector{Int64}, Boxy{TraitWorld.·}}
+         => Tuple{typeof(Main.P.pf), TraitWorld.StandIns.Opaque_14_under_AbstractArrayUnionNothingDynamicShTraitW, Vector{Int64}, Boxy{TraitWorld.·}}
     ahead: [nothing, nothing]
          => RAISED unhandled TypeVar
-    signature_not_rule6: true
+    signature_not_rule6: false
          => RAISES unhandled TypeVar
 
-f(x1::Vector{S1}) where {S1<:Union{Sh,Nothing}} = x1
-f(x1::Vector{S1}) where {X1<:Union{Sh,Nothing}, Y11<:X1, Y12<:Y11, S1<:Y12} = x1
+f(x1::Type{S1}) where {S1<:Union{Sh,Nothing}} = x1
+f(x1::Type{S1}) where {X1<:Union{Sh,Nothing}, Y11<:X1, Y12<:Y11, S1<:Y12} = x1
     signature_not_rule6: true
          => RAISES unhandled TypeVar
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
          => unhandled TypeVar
     definition, warn: defined
-         => ErrorException: unhandled TypeVar
-    said, warn: SubString{String}["no declared", "not fully typed"]
 
-f(x1::Vector{<:S1}, x2::Vector{<:S2}) where {S1<:Dynamic{<:Er}, S2<:Tuple{Sh,Int}} = erarea(x1)
-f(x1::Vector{<:S1}, x2::Vector{<:S2}) where {X1<:Dynamic{<:Er}, S1<:X1, X2<:Tuple{Sh,Int}, Y21<:X2, Y22<:Y21, Y23<:Y22, S2<:Y23} = erarea(x1)
-    signature_not_rule6: true
+f(x1::AbstractArray{S1,N}, x2::AbstractArray{S2,N}) where {S1<:Dynamic{<:Er}, S2<:Tuple{Sh,Int}, N} = erarea(x1)
+f(x1::AbstractArray{S1,N}, x2::AbstractArray{S2,N}) where {X1<:Dynamic{<:Er}, S1<:X1, X2<:Tuple{Sh,Int}, Y21<:X2, Y22<:Y21, Y23<:Y22, S2<:Y23, N} = erarea(x1)
+    check_signature: Tuple{Q.var"#f", TraitWorld.StandIns.Opaque_5_under_AbstractArrayDynamicDynamicErTraitWorldO, TraitWorld.StandIns.Opaque_6_under_AbstractArrayTupleDynamicShInt64TraitWor}
+         => Tuple{Q.var"#f", TraitWorld.StandIns.Opaque_10_under_AbstractArrayDynamicDynamicErTraitWorldO, TraitWorld.StandIns.Opaque_11_under_AbstractArrayTupleDynamicShInt64TraitWor}
+    names_own_type: true
+         => false
+    signature_not_rule6: false
          => RAISES unhandled TypeVar
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
          => unhandled TypeVar
@@ -142,8 +146,8 @@ f(x1::Vector{<:S1}, x2::Vector{<:S2}) where {X1<:Dynamic{<:Er}, S1<:X1, X2<:Tupl
     definition, enforce: PackageCheckError
          => ErrorException: unhandled TypeVar
 
-f(x1::S1, x2::S2, x3::Union{S3,Nothing}) where {S1<:All{Sh,Er}, S2<:AbstractVector, S3<:Add} = x1
-f(x1::S1, x2::S2, x3::Union{S3,Nothing}) where {X1<:All{Sh,Er}, Y11<:X1, S1<:Y11, X2<:AbstractVector, S2<:X2, X3<:Add, Y31<:X3, Y32<:Y31, Y33<:Y32, S3<:Y33} = x1
+f(x1::S1, x2::S2, x3::Tuple{S3,Int}) where {S1<:All{Sh,Er}, S2<:AbstractVector, S3<:Add} = x1
+f(x1::S1, x2::S2, x3::Tuple{S3,Int}) where {X1<:All{Sh,Er}, Y11<:X1, S1<:Y11, X2<:AbstractVector, S2<:X2, X3<:Add, Y31<:X3, Y32<:Y31, Y33<:Y32, S3<:Y33} = x1
     INTERNAL ERROR with chains: ErrorException: unhandled TypeVar
          => unhandled TypeVar
     definition, plain: defined
@@ -163,8 +167,4 @@ f(x1::S1, x2::S2, x3::Union{S3,Nothing}) where {X1<:All{Sh,Er}, Y11<:X1, S1<:Y11
     said, warn: SubString{String}["no declared", "not fully typed"]
          => SubString{String}[]
     methods, warn: 2
-         => 1
-    definition, enforce: PackageCheckError
-         => ErrorException: unhandled TypeVar
-    methods, enforce: 2
          => 1

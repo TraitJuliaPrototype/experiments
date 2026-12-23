@@ -22,7 +22,7 @@ end
 using .P
 const BOUNDS = ["Any", "Real", "Int", "Fam", "Sh", "Er", "Col{Int}", "Col", "Add", "All{Sh,Er}", "All{Sh,Add}", "Union{Int,String}", "Union{Own,Int}", "Own", "AbstractVector",
     "Vector{Int}", "Vector{<:Sh}", "Callable{Tuple{Int},Int}", "Tuple{Sh,Int}", "Union{Sh,Nothing}", "Boxy{Int}", "Boxy{<:Real}", "Type{<:Sh}", "Dynamic{Sh}", "Dynamic{<:Er}", "NTuple{2,Int}"]
-const SHAPES = ["S" => 10, "Vector{S}" => 2, "Type{S}" => 1, "Union{S,Nothing}" => 1, "Tuple{S,Int}" => 1, "Boxy{S}" => 1, "Vector{<:S}" => 1]
+const SHAPES = ["S" => 10, "Vector{S}" => 2, "Type{S}" => 1, "Union{S,Nothing}" => 1, "Tuple{S,Int}" => 1, "Boxy{S}" => 1, "Vector{<:S}" => 1, "NTuple{N,S}" => 1, "AbstractArray{S,N}" => 1]
 pick(r, ws) = (k = rand(r, 1:sum(last, ws)); for (x, w) in ws; k -= w; k <= 0 && return x; end)
 function make(r)
     n = rand(r, 1:3); plain = String[]; chain = String[]; args = String[]; ends = Pair{String,String}[]
@@ -42,6 +42,7 @@ function make(r)
         for k in 1:rand(r, 0:3); push!(chain, "Y$i$k<:$top"); top = "Y$i$k"; end
         push!(chain, "$s<:$top")
     end
+    any(occursin("N", split(a, "::")[2]) && occursin(r"\bN\b", a) for a in args) && (push!(plain, "N"); push!(chain, "N"))
     kw = rand(r) < 0.15 ? "; k::Int=1" : ""
     body = rand(r, ["1", "nothing", "area(x1)", "erarea(x1)", "sin(x1)", "x1.field", "x1", "(x1, x$n)", "plus(x1, x$n)", "g(x1, x$n)", "S1"])
     f = rand(r) < 0.1 ? "decl" : rand(r) < 0.1 ? "P.pf" : "f"

@@ -103,7 +103,7 @@ const TRAITS = [
     ("no_pirates: one's own type at a chain's end", NP, "struct Own end\nP.pf(x::S) where {S<:Own} = 1", "struct Own end\nP.pf(x::S) where {X<:Own,S<:X} = 1", nothing, "", nothing),
     ("an erasing trait: the argument is in its box", "", "f(x::S) where {S<:Er} = (size2(x), typeof(x))", "f(x::S) where {X<:Er,S<:X} = (size2(x), typeof(x))", nothing, "", "f(A())" => (1, Dynamic{Er})),
     ("an erasing trait: two arguments under one variable", "", "f(x::S, y::R) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R) where {X<:Er,S<:X,R<:X} = (typeof(x), typeof(y))", nothing, "", "f(A(), B())" => (Dynamic{Er}, Dynamic{Er})),
-    ("an erasing trait: beside an argument that is not boxed", "", "f(x::S, y::R, z::Vector{R}) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R, z::Vector{R}) where {X<:Er,S<:X,R<:X} = (typeof(x), typeof(y))", nothing, "", "f(A(), B(), [B()])" => (Dynamic{Er}, B)),
+    ("an erasing trait: beside an argument that is not boxed", "", "f(x::S, y::R, z::Vector{R}) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R, z::Vector{R}) where {X<:Er,Z<:X,Y<:X,S<:Z,R<:Y} = (typeof(x), typeof(y))", nothing, "", "f(A(), B(), [B()])" => (Dynamic{Er}, B)),
     ("an erasing trait: an untyped argument above it", "", "f(x::S, y::Z) where {S<:Er,Z} = (typeof(x), typeof(y))", "f(x::S, y::Z) where {X<:Er,S<:X,Z>:S} = (typeof(x), typeof(y))", nothing, "", "f(A(), 1)" => (Dynamic{Er}, Int)),
     ("an erasing trait: a vector's members keep their type", "", "f(v::Vector{S}) where {S<:Er} = S", "f(v::Vector{S}) where {X<:Er,S<:X} = S", nothing, "", "f([A()])" => A),
     ("`Callable`: the function's result, checked", "", "f(g::C) where {C<:Callable{Tuple{Int},Int}} = g(1)", "f(g::C) where {D<:Callable{Tuple{Int},Int},C<:D} = g(1)", nothing, "", "f(abs)" => 1),
@@ -116,7 +116,7 @@ for (name, opt, plain, chain, want, holds, call) in TRAITS
     rs = map((plain, chain)) do def
         M, err, said, e = mod(opt, def)
         got = call === nothing ? nothing : val(M, first(call))
-        (err, isempty(holds) || occursin(holds, said), got, e === nothing ? said : sprint(showerror, e))
+        (err, isempty(holds) ? err !== nothing || isempty(said) : occursin(holds, said), got, e === nothing ? said : sprint(showerror, e))
     end
     good = map(rs) do (err, held, got, _)
         (want === :any ? err !== nothing : err === want) && held && (call === nothing || got == last(call))
@@ -132,6 +132,15 @@ for (name, def, fails) in [("`w[1]` put into a vector of the type above it", "ex
         ("`v[1]` put into a vector of the type below it", "export f\nfunction f(v::Vector{X}, w::Vector{S})::Int where {X,S<:X}; w[1] = v[1]; return 1; end", true)]
     _, err, said, e = mod(EN, def)
     ok("fully typed: $name is $(fails ? "refused" : "accepted")", (err !== nothing) == fails, e === nothing ? said : sprint(showerror, e))
+end
+# the check signature and the declarations read signatures of other shapes (on 4cdd2d5 the second and the third raise an internal error)
+for (what, def) in [("a tuple of a number of elements", "function f(x::NTuple{N,T}, i::Int)::Int where {N,T}; return i; end"),
+        ("a union with an arm the check cannot form", "function f(x::StridedMatrix{Float64}, y::StridedMatrix)::Int; return 1; end"),
+        ("a constructor at a union", "struct W{A}; a::A; end\nconst EU = Union{W{Int},W{Float64}}\nfunction (::Type{EU})(x::String)::Int; return 1; end"),
+        ("a method at `Type{Union{}}`", "function f(::Type{Union{}})::Int; return 1; end"),
+        ("a bare vararg", "function f(x::Int, y::Vararg)::Int; return x; end")]
+    _, err, said, e = mod("@warn_not_fully_typed @trait_module", "export f\nfunction f end\n" * def)
+    ok("in a fully typed module, $what", err === nothing && !occursin(r"TypeError|MethodError|UndefRefError", said), e === nothing ? said : sprint(showerror, e))
 end
 # rule 17: two modules' methods of one function at two traits that have a member in common
 for (how, a, b) in [("written plainly", "S<:Sh", "S<:Add"), ("with chains", "X<:Sh,S<:X", "X<:Add,Y<:X,S<:Y")]
