@@ -1,0 +1,390 @@
+files: 87 runs at the bound, 87 at members; 3846 lines, 2280 that make code
+lines that make code: run at members 1827 (also at the bound 1802, at members only 25); at the bound only 99; in no run 354
+whole blocks (raw lines, comments and blanks with them): {'nocode': (429, 92), 'members': (3125, 254), 'bound': (42, 8), 'norun': (250, 24)} before the first 0
+inside the blocks that run at members: code lines run there 1827 of 2135 ; at the bound only 70
+nocode	1	23	module Bounds	0	0	0
+nocode	24	24	import ..TraitWorld	0	0	0
+nocode	25	25	const TW = TraitWorld	0	0	0
+nocode	26	26	const CC = Base.Compiler	0	0	0
+nocode	27	29	using Base.Compiler: AbstractInterpreter, NativeInterpreter, AbsIntState, widenconst, Const, MethodMatches,	0	0	0
+members	30	39	struct BoundsFault	1	1	0
+members	40	43	struct Msg	1	1	0
+members	44	44	Msg(xs...) = Msg(xs)	1	1	0
+bound	45	45	Msg(s::AbstractString) = Msg((s,))     # (the struct's own constructor would take one part as the tuple, and c	1	0	1
+members	46	46	Base.string(m::Msg) = string(m.parts...)	1	1	0
+members	47	47	Base.print(io::IO, m::Msg) = foreach(x -> print(io, x), m.parts)	1	1	0
+members	48	48	Base.:(==)(a::Msg, b::Msg) = a.parts == b.parts	1	1	0
+members	49	53	struct Obligation	1	1	0
+members	54	60	struct CallRow	1	1	0
+members	61	75	struct BoundsVerdict	1	1	0
+members	76	81	struct BoundsReport	1	1	0
+members	82	83	passes(r::BoundsReport) = all(v -> v.verdict === :pass, r.verdicts)	1	1	0
+members	84	96	mutable struct FrameNotes	1	1	0
+members	97	97	FrameNotes() = FrameNotes(BoundsFault[], BoundsFault[], Obligation[], CallRow[], Any[], Tuple{Int,CC.Inference	1	1	0
+members	98	107	struct Ask	1	1	0
+nocode	108	109	Ask(kind::Symbol, @nospecialize(a)) = Ask(kind, a, nothing)	0	0	0
+members	110	126	struct WorldTables	1	1	0
+members	127	131	WorldTables() = WorldTables(Dict{Tuple{Method,Any},BoundsVerdict}(), IdDict{Any,Any}(),	1	1	0
+members	132	157	mutable struct State	1	1	0
+members	158	161	State(root, world, bound, memo, gmemo, notes, tabs, sv) =	1	1	0
+members	162	165	reads_of(st::State) = st.sink !== nothing ? st.sink::Vector{Any} : st.sv === nothing ? st.loose : frame_notes(	1	1	0
+members	166	166	asked!(st::State, kind::Symbol, @nospecialize(a), @nospecialize(b) = nothing) = (push!(reads_of(st), Ask(kind,	1	1	0
+members	167	190	function ask_declared!(st::State, @nospecialize(ft), @nospecialize(atype))	21	21	0
+members	191	196	function noting(f, st::State)	4	4	0
+members	197	198	ask_lookup(st::State, @nospecialize(sig), lim::Int; couldmode::Bool = false) =	2	2	0
+members	199	204	function ask_below(st::State, @nospecialize(a), @nospecialize(b))	3	3	0
+members	205	209	function ask_meet(st::State, @nospecialize(a), @nospecialize(b))	3	3	0
+nocode	210	216	const CACHE = Dict{UInt,WorldTables}()	0	0	0
+nocode	217	217	const OWNER = Dict{Tuple{UInt,Module,Bool},Any}()	0	0	0
+nocode	218	218	const NOTES = Dict{Tuple{UInt,Module,Bool},IdDict{Any,FrameNotes}}()	0	0	0
+members	219	219	cache_of(world::UInt) = get!(WorldTables, CACHE, world)	1	1	0
+members	220	220	notes_of(world::UInt, root::Module, sampled::Bool) = get!(IdDict{Any,FrameNotes}, NOTES, (world, root, sampled	1	1	0
+members	221	222	owner_of(world::UInt, root::Module, sampled::Bool) = get!(() -> Ref(world), OWNER, (world, root, sampled))	1	1	0
+members	223	231	function isstandin(st::State, @nospecialize(T))	6	3	0
+nocode	232	237	const NONE = 0x00	0	0	0
+nocode	238	238	const HELD = 0x01	0	0	0
+nocode	239	239	const UNDECIDED = 0x02	0	0	0
+nocode	240	240	const CUT = 256	0	0	0
+nocode	241	241	const BUDGET = 100_000	0	0	0
+nocode	242	242	const UNDECIDED_N = Ref(0)	0	0	0
+members	243	243	@inline _or(a::UInt8, b::UInt8) = a === HELD || b === HELD ? HELD : a === UNDECIDED || b === UNDECIDED ? UNDEC	1	1	0
+norun	244	244	undecided() = (UNDECIDED_N[] += 1; UNDECIDED)	1	0	0
+members	245	245	holds_standin(st::State, @nospecialize(T)) = _holds_type(st, T, 0) !== NONE	1	1	0
+members	246	280	function _holds_type(st::State, @nospecialize(T), depth::Int)	31	31	0
+members	281	283	holds(st::State, @nospecialize(a)) = _holds_lat(st, a, 0) !== NONE	1	1	0
+members	284	304	function _holds_lat(st::State, @nospecialize(a), d::Int)	17	15	0
+nocode	305	311	function holds_val(st::State, @nospecialize(v))	0	0	0
+members	312	313	_bare(@nospecialize(x)) = x isa Symbol || x isa String || x isa Module || x isa Core.TypeName || x isa Method 	1	1	0
+members	314	358	function _holds_value(st::State, @nospecialize(v), depth::Int)	41	36	0
+members	359	359	holds_standin_lat(st::State, @nospecialize(a)) = holds(st, a)	1	1	0
+members	360	361	standin_value(st::State, @nospecialize(a)) =	2	2	0
+bound	362	366	standin_typeobj(st::State, @nospecialize(a)) =	2	0	2
+members	367	375	function within(m, root::Module)	8	8	0
+members	376	379	function frame_method(sv)	2	2	0
+members	380	380	own_frame(st::State, sv) = (m = frame_method(sv); m !== nothing && within(m.module, st.root))	1	1	0
+members	381	383	engine_frame(st::State, sv) = own_frame(st, sv) || holds_standin(st, CC.frame_instance(sv).specTypes)	1	1	0
+members	384	389	mark!(st::State, sv, rule::Symbol) = st.marking ? mark_stmt!(st, sv, rule) : nothing	1	1	0
+members	390	396	function mark_stmt!(st::State, sv, rule::Symbol)	6	6	0
+members	397	406	function mark_none!(st::State, sv, ts::Vector{Any}; stmt::Bool = false)	8	8	0
+members	407	416	function fn_module(@nospecialize(ft))	8	8	0
+members	417	417	is_julias(m) = m isa Module && (within(m, Base) || within(m, Core) || within(m, TW) || _is_stdlib(m))	1	1	0
+members	418	419	_is_stdlib(m::Module) = (r = Base.moduleroot(m); p = pathof(r); p !== nothing && startswith(p, Sys.STDLIB))	1	1	0
+members	420	427	function known_by_set(st::State, @nospecialize(a))	5	5	0
+members	428	437	function place(sv)	8	7	0
+members	438	441	frame_key(sv) = sv isa CC.InferenceState && sv.result.overridden_by_const !== nothing ? sv.result : CC.frame_i	1	1	0
+members	442	442	frame_notes(st::State, sv) = get!(FrameNotes, st.notes, frame_key(sv))	1	1	0
+members	443	452	function fault!(st::State, sv, kind::Symbol, @nospecialize(owner), what; residual::Bool = false)	9	9	0
+members	453	459	function row!(st::State, sv, kind::Symbol, @nospecialize(sig))	5	5	0
+members	460	465	struct BoundsMT <: CC.MethodTableView	1	1	0
+members	466	471	struct BoundsInterp <: AbstractInterpreter	1	1	0
+members	472	472	CC.InferenceParams(i::BoundsInterp) = CC.InferenceParams(i.native)	1	1	0
+norun	473	473	CC.OptimizationParams(i::BoundsInterp) = CC.OptimizationParams(i.native)	1	0	0
+members	474	474	CC.get_inference_world(i::BoundsInterp) = CC.get_inference_world(i.native)	1	1	0
+members	475	475	CC.get_inference_cache(i::BoundsInterp) = CC.get_inference_cache(i.native)	1	1	0
+members	476	476	CC.cache_owner(i::BoundsInterp) = i.owner	1	1	0
+members	477	477	CC.method_table(i::BoundsInterp) = i.mt	1	1	0
+nocode	478	478	CC.may_optimize(::BoundsInterp) = false	0	0	0
+nocode	479	479	CC.may_compress(::BoundsInterp) = false	0	0	0
+nocode	480	480	CC.may_discard_trees(::BoundsInterp) = false	0	0	0
+members	481	481	CC.code_policy(i::BoundsInterp) = CC.code_policy(i.native)	1	1	0
+members	482	482	CC.closed_root(i::BoundsInterp) = CC.closed_root(i.native)	1	1	0
+members	483	483	CC.closed_modular(i::BoundsInterp) = CC.closed_modular(i.native)	1	1	0
+members	484	484	CC.reads_declarations(i::BoundsInterp, sv::AbsIntState) = CC.reads_declarations(i.native, sv)	1	1	0
+nocode	485	485	CC.closed_package_check(i::BoundsInterp) = CC.closed_package_check(i.native)	0	0	0
+members	486	486	CC.closed_build(i::BoundsInterp) = CC.closed_build(i.native)	1	1	0
+members	487	487	CC.closed_process(i::BoundsInterp) = CC.closed_process(i.native)	1	1	0
+members	488	488	CC.closed_package(i::BoundsInterp) = CC.closed_package(i.native)	1	1	0
+members	489	489	CC.closed_program(i::BoundsInterp) = CC.closed_program(i.native)	1	1	0
+members	490	491	CC.closed_modular_result(i::BoundsInterp, @nospecialize(atype), @nospecialize(rt), sv::AbsIntState) =	1	1	0
+members	492	492	CC.isoverlayed(t::BoundsMT) = CC.isoverlayed(t.inner)	1	1	0
+members	493	494	CC.findsup(@nospecialize(sig::Type), t::BoundsMT) = CC.findsup(sig, t.inner)	1	1	0
+nocode	495	501	const AMBIGUOUS = :ambiguous	0	0	0
+nocode	502	502	const LOOKUP_OWNER = :bounds_check_lookup	0	0	0
+nocode	503	503	const LOOKUPS = Dict{Tuple{Int,Bool},IdDict{Any,Tuple{Any,UInt,Core.CodeInstance}}}()	0	0	0
+nocode	504	504	_anchor() = nothing	0	0	0
+nocode	505	505	const ANCHOR = Ref{Any}(nothing)	0	0	0
+members	506	506	anchor_mi() = (a = ANCHOR[]; a === nothing ? (ANCHOR[] = CC.specialize_method(only(methods(_anchor)), Tuple{ty	1	1	0
+members	507	518	function validity(@nospecialize(sig), ms, world::UInt)	9	9	0
+members	519	519	valid_in(ci::Core.CodeInstance, w0::UInt, world::UInt) = w0 <= world <= (@atomic :acquire ci.max_world)	1	1	0
+members	520	531	function lookup(@nospecialize(sig), lim::Int, world::UInt; couldmode::Bool = false)	10	10	0
+members	532	534	lookup_valid_from(@nospecialize(sig), lim::Int, couldmode::Bool = false) =	2	2	0
+members	535	536	could(f, on::Bool) = on ? (old = ccall(:jl_set_membership_could, Cint, (Cint,), 1);	2	2	0
+members	537	538	has_open(@nospecialize(T)) = ccall(:jl_has_open_set, Cint, (Any,), T) != 0	1	1	0
+bound	539	544	mutable struct CutVar end    # (a key of its own per variable the generalization makes at a limit)	1	0	1
+members	545	552	function generalize(st::State, @nospecialize(T))	7	7	0
+bound	553	553	_cutvar(vars) = (v = TypeVar(Symbol("_C", length(vars) + 1), Any); vars[CutVar()] = v; v)	1	0	1
+members	554	571	function _gen(st::State, @nospecialize(T), vars, depth)	16	10	3
+members	572	578	generalized(st::State, @nospecialize(sig)) = get!(st.tabs.generalized, sig) do	3	3	0
+members	579	582	function under_bound(st::State, @nospecialize(sig))	3	3	0
+members	583	583	covers_bound(ms) = ms isa Vector && any(mm -> mm isa Core.MethodMatch && mm.fully_covers, ms)	1	1	0
+members	584	584	ambiguous(ms) = ms isa Vector && !isempty(ms) && ms[1] === AMBIGUOUS	1	1	0
+members	585	586	matches(ms) = ms isa Vector ? Any[x for x in ms if x isa Core.MethodMatch] : ms	1	1	0
+members	587	612	function narrow_to!(st::State, @nospecialize(S), @nospecialize(I))	18	18	0
+members	613	616	representable(@nospecialize(I)) = (J = Base.unwrap_unionall(I); J isa DataType && isabstracttype(J))	1	1	0
+members	617	625	function place_type(m::Method, i::Int)	7	7	0
+members	626	647	function substitute(@nospecialize(T), sub::IdDict{Any,Any}, depth::Int = 0)	17	13	2
+members	648	663	function narrowed_arm(st::State, @nospecialize(sig), m::Method)	9	9	0
+members	664	722	function narrowed_spec(st::State, @nospecialize(sig), m::Method)	50	27	21
+members	723	725	mkmatch(@nospecialize(spec), m::Method, covers::Bool) =	1	1	0
+members	726	793	function CC.findall(@nospecialize(sig::Type), t::BoundsMT; limit::Int = -1)	47	43	0
+members	794	804	function carries_code(st::State, @nospecialize(t))	5	5	0
+members	805	820	function settled(st::State, @nospecialize(sig))	13	13	0
+nocode	821	827	const SPLIT_MAX = 64	0	0	0
+nocode	828	828	const SPLITS = IdDict{Any,Any}()	0	0	0
+members	829	829	splits_of(@nospecialize(sig)) = get!(() -> _splits_of(sig), SPLITS, sig)	1	1	0
+members	830	844	function _splits_of(@nospecialize(sig))	14	14	0
+members	845	876	function _leaves(@nospecialize(p))	27	24	2
+nocode	877	878	const NT_NAME = (NamedTuple.body.body::DataType).name	0	0	0
+members	879	886	function some_method(st::State, @nospecialize(atype))	3	3	0
+nocode	887	894	const JRT = IdDict{Any,Tuple{Any,Any,UInt,Any,Vector{Core.CodeInstance}}}()	0	0	0
+members	895	895	julia_rt(st::State, @nospecialize(sig), maxm::Int) = widenconst(first(julia_rtx(st, sig, maxm)))	1	1	0
+members	896	913	function julia_rtx(st::State, @nospecialize(sig), maxm::Int)	14	14	0
+members	914	915	at_count(st::State, @nospecialize(r)) = st.sampled ? widenconst(r) : r	1	1	0
+members	916	947	function _julia_rt(st::State, @nospecialize(sig), cis::Vector{Core.CodeInstance})	25	25	0
+members	948	958	informs(@nospecialize(a)) = a isa Core.PartialStruct || (a isa Const && !(a.val isa Type) && !Base.issingleton	1	1	0
+members	959	959	value_of(@nospecialize(a)) = a isa Core.TypeofVararg ? a : CC.widenslotwrapper(CC.ignorelimited(a))	1	1	0
+members	960	960	as_known(@nospecialize(a)) = (a = value_of(a); a isa Core.TypeofVararg || informs(a) ? a : widenconst(a))	1	1	0
+members	961	965	function known_args(st::State, argtypes::Vector{Any})	4	4	0
+members	966	976	function known_args(st::State, @nospecialize(gen), argtypes::Vector{Any})	8	8	0
+members	977	991	function known_at(st::State, @nospecialize(s), known::Vector{Any})	12	12	0
+members	992	1005	function within_type(st::State, @nospecialize(a), @nospecialize(T))	13	2	0
+members	1006	1010	function same_known(@nospecialize(a), @nospecialize(b))	4	4	0
+members	1011	1012	same_known(a::Vector{Any}, b::Vector{Any}) = length(a) == length(b) && all(i -> same_known(a[i], b[i]), eachin	1	1	0
+members	1013	1025	struct KnownRow	1	1	0
+members	1026	1065	function known_row(st::State, @nospecialize(sig), known::Vector{Any}, ms::Vector{Any}, invoked::Union{Nothing,	34	29	0
+members	1066	1068	known_interp(st::State, mi::Core.MethodInstance) =	2	2	0
+members	1069	1076	function known_callee(nat::NativeInterpreter, mi::Core.MethodInstance, known::Vector{Any})	7	7	0
+members	1077	1084	function known_frame(nat::NativeInterpreter, c::CC.InferenceResult)	6	6	0
+members	1085	1104	function julia_known(st::State, @nospecialize(sig), known, maxm::Int, invoked::Union{Nothing,Method} = nothing	13	10	0
+members	1105	1106	done(@nospecialize(rt), @nospecialize(exct = Any)) = CC.Future(CC.CallMeta(rt, exct, CC.Effects(), CC.NoCallIn	1	1	0
+members	1107	1134	function raise_rule!(st::State, sv, @nospecialize(fm), @nospecialize(atype), @nospecialize(sig), @nospecialize	13	13	0
+members	1135	1139	function named_constants(known::Vector{Any})	2	2	0
+members	1140	1163	function split_raise_rule!(st::State, sv, @nospecialize(fm), @nospecialize(atype), @nospecialize(sig), max_met	15	13	0
+nocode	1164	1164	const SPLIT_N = Ref(0)          # (the calls read at their splits, and the splits read: counted for the stage'	0	0	0
+nocode	1165	1165	const SPLIT_READ = Ref(0)	0	0	0
+members	1166	1173	function raise_checked(interp::BoundsInterp, st::State, sv, call::CC.Future, @nospecialize(atype), @nospeciali	5	5	0
+members	1174	1192	function raise_checked_known(interp::BoundsInterp, st::State, sv, call::CC.Future, @nospecialize(atype), @nosp	10	10	0
+nocode	1193	1200	const RAISE = Dict{Tuple{Any,UInt},Tuple{Symbol,Vector{Any}}}()     # (an instance, the world) => its kind, an	0	0	0
+nocode	1201	1201	const PURPOSE_FNS = Any[throw, rethrow, Core.throw, Base.rethrow]	0	0	0
+members	1202	1206	function raise_kind_of(st::State, @nospecialize(sig))	4	4	0
+members	1207	1207	_combine_raises(ks) = any(==(:method), ks) ? :method : all(==(:purpose), ks) ? :purpose : :unknown	1	1	0
+members	1208	1218	function raise_kind(st::State, @nospecialize(mi), depth::Int)	9	9	0
+members	1219	1245	function _raise_kind(st::State, @nospecialize(callee), depth::Int)	19	19	0
+members	1246	1266	function const_raise_kind(st::State, @nospecialize(info), mi::Core.MethodInstance, depth::Int)	17	2	0
+members	1267	1284	function split_raise_kind(st::State, @nospecialize(info), depth::Int)	16	4	0
+nocode	1285	1297	function evaluated_callee(st::State, fr::CC.InferenceState, x::Expr, mi::Core.MethodInstance)	0	0	0
+members	1298	1322	function stmt_raise_kind(st::State, fr::CC.InferenceState, pc::Int, @nospecialize(x), depth::Int)	22	22	0
+nocode	1323	1324	const NOT_YET_FNS = Any[Base.broadcasted, Base.materialize, Base.Broadcast.instantiate, Base.invokelatest,	0	0	0
+nocode	1325	1326	const BY_METHODS_FNS = Any[applicable, hasmethod, Base.which, methods, Core._hasmethod]	0	0	0
+members	1327	1327	isfn(@nospecialize(ft), fns) = ft isa DataType && isdefined(ft, :instance) && any(x -> x === ft.instance, fns)	1	1	0
+members	1328	1329	has_contract_fn(@nospecialize(ft)) = TW._is_operation_fn(ft) ||	2	2	0
+nocode	1330	1330	const DYNAMIC = (Base.unwrap_unionall(Core.Dynamic)::DataType).name	0	0	0
+members	1331	1340	function at_box(@nospecialize(sig))	9	9	0
+members	1341	1354	function takes_box(@nospecialize(sig))	11	11	0
+members	1355	1357	library_call(ms) = ms isa Vector && !isempty(ms) &&	2	2	0
+nocode	1358	1359	const FORWARDER = IdDict{Method,Bool}()	0	0	0
+members	1360	1360	is_forwarder(m::Method) = get!(() -> TW._is_forwarder(m), FORWARDER, m)	1	1	0
+members	1361	1362	is_box(@nospecialize(a)) = !(a isa Core.TypeofVararg) && (t = widenconst(a); t isa DataType && t.name === DYNA	1	1	0
+nocode	1363	1373	const CONTROL = Ref{Any}(nothing)   # (read from the process's environment at its first call, not the image's)	0	0	0
+members	1374	1374	control(x::Symbol) = (c = CONTROL[]; c === nothing && (c = CONTROL[] = Symbol.(split(get(ENV, "FTA2_CONTROL", 	1	1	0
+members	1375	1375	entry_off() = control(:entry)	1	1	0
+members	1376	1408	function CC.abstract_call_known(interp::BoundsInterp, @nospecialize(f), arginfo::CC.ArgInfo, si::CC.StmtInfo,	23	20	0
+norun	1409	1419	function finalizer_call(interp::BoundsInterp, arginfo::CC.ArgInfo, sv::AbsIntState, max_methods::Int)	3	0	0
+members	1420	1432	function CC.abstract_apply(interp::BoundsInterp, argtypes::Vector{Any}, si::CC.StmtInfo, sv::AbsIntState)	8	6	0
+members	1433	1438	in_progress(sv::AbsIntState, m::Method) = !(sv isa CC.InferenceState) || any(x -> x isa CC.InferenceState && f	1	1	0
+members	1439	1441	CC.add_remark!(interp::BoundsInterp, sv::CC.InferenceState, s) =	2	2	0
+members	1442	1442	read_si(si::CC.StmtInfo) = CC.StmtInfo(true, si.saw_latestworld)	1	1	0
+members	1443	1459	function CC.abstract_call_method(interp::BoundsInterp, method::Method, @nospecialize(sig), sparams::Core.Simpl	12	12	0
+members	1460	1465	function claim!(st::State, sv)	3	3	0
+members	1466	1478	function CC.abstract_call_unknown(interp::BoundsInterp, @nospecialize(ft), arginfo::CC.ArgInfo, si::CC.StmtInf	9	9	0
+members	1479	1520	function unknown_at(interp::BoundsInterp, st::State, @nospecialize(ft), arginfo::CC.ArgInfo, si::CC.StmtInfo,	30	18	0
+nocode	1521	1525	const DENY_KNOWN = Any[Core.typename, TypeVar, UnionAll, Core.setglobal!, Core.swapglobal!, Core.setglobalonce	0	0	0
+nocode	1526	1530	const SPECIAL_BUILTINS = Any[Core._apply_iterate, invoke, applicable, Core._hasmethod, throw, Core.throw_metho	0	0	0
+nocode	1531	1533	const TYPEOF_FNS = Any[Core._typeof_captured_variable, Core.Typeof]	0	0	0
+members	1534	1585	function call_at_standin(interp::BoundsInterp, st::State, @nospecialize(f), arginfo::CC.ArgInfo, si::CC.StmtIn	37	21	2
+members	1586	1597	function callee_unknown(st::State, @nospecialize(kft))	7	2	5
+members	1598	1611	function bottom_checked(interp::BoundsInterp, st::State, sv, call::CC.Future, @nospecialize(atype), @nospecial	9	3	0
+members	1612	1643	function abstract_place(st::State, @nospecialize(T), key)	22	22	0
+members	1644	1661	function abstract_args(st::State, argtypes::Vector{Any}, @nospecialize(atype))	16	16	0
+members	1662	1675	struct Reach	1	1	0
+nocode	1676	1676	const REACH = IdDict{Core.CodeInstance,Reach}()	0	0	0
+nocode	1677	1677	const NO_REACH = IdSet{Core.CodeInstance}()       # Julia's code whose edges never leave Julia (a code instanc	0	0	0
+members	1678	1679	callee_type(@nospecialize(sig)) = (ps = (Base.unwrap_unionall(sig)::DataType).parameters;	2	2	0
+members	1680	1713	function reach_of(ci::Core.CodeInstance)	26	26	0
+members	1714	1727	function given_code(st::State, @nospecialize(t))	9	9	0
+members	1728	1746	function _given!(out::Vector{Any}, st::State, @nospecialize(t), d::Int)	15	15	0
+members	1747	1747	callable(st::State, @nospecialize(t)) = (ms = matches(ask_lookup(st, Tuple{t, Vararg{Any}}, 60)); !(ms isa Vec	1	1	0
+members	1748	1758	function names(@nospecialize(t), @nospecialize(g), d::Int = 0)	9	9	0
+members	1759	1760	names_box(@nospecialize(t), d::Int = 0) = d < 8 && (t isa Union ? names_box(t.a, d + 1) || names_box(t.b, d + 	2	2	0
+members	1761	1765	holds_unseen(@nospecialize(t)) = !(isbitstype(t) || t === String || t === Symbol || t === Union{} ||	1	1	0
+members	1766	1770	read_here(st::State, m::Method) = m in st.ms || read_by_check(m) ||	2	2	0
+members	1771	1772	of_library(m::Method) = (Base.unwrap_unionall(m.sig)::DataType).parameters[1] === typeof(Core.implements) || i	1	1	0
+members	1773	1802	function owner_asks!(st::State, sv, @nospecialize(fm), @nospecialize(atype), m::Method, by = "")	18	15	2
+members	1803	1849	function asks!(st::State, sv, @nospecialize(fm), @nospecialize(kft), @nospecialize(atype), ms::Vector, cis, ar	35	35	0
+members	1850	1856	function reached(rs::Vector{Reach}, @nospecialize(g))	5	3	0
+nocode	1857	1861	function named_by(argtypes, @nospecialize(g))	0	0	0
+members	1862	1873	function wholly_read(st::State, @nospecialize(g))	9	7	2
+members	1874	1875	methods_of(ms) = ms isa Vector ? Method[(mm::Core.MethodMatch).method for mm in ms if mm isa Core.MethodMatch]	1	1	0
+members	1876	1877	code_of(@nospecialize(sig)) = (h = get(JRT, sig, nothing); h === nothing ? Core.CodeInstance[] : h[5])	1	1	0
+nocode	1878	1881	const UNKNOWN_FNS = Any[Core.invoke_in_world, Core._call_in_world_total, Base.invokelatest_gr, Core.eval, Base	0	0	0
+members	1882	1882	is_unknown_way(@nospecialize(kft)) = isfn(kft, UNKNOWN_FNS) || kft === Core.EvalInto || kft === Base.IncludeIn	1	1	0
+members	1883	1885	unknown_way!(st::State, sv, @nospecialize(f), argtypes) =	1	1	0
+members	1886	1893	function unknown_callee(@nospecialize(ft))	6	6	0
+members	1894	1896	unknown_callee!(st::State, sv, @nospecialize(ft), argtypes) =	1	1	0
+members	1897	1898	opaque_callee(@nospecialize(ft)) = !(ft isa CC.PartialOpaque) && (t = widenconst(ft); t !== Union{} && t <: Co	1	1	0
+members	1899	2127	function CC.abstract_call_gf_by_type(interp::BoundsInterp, @nospecialize(func), arginfo::CC.ArgInfo, si::CC.St	143	125	2
+members	2128	2132	machinery_call(ms) = ms isa Vector && !isempty(ms) &&	2	2	0
+nocode	2133	2141	const DEFAULT_GETPROPERTY = Ref{Any}(nothing)	0	0	0
+bound	2142	2142	default_getproperty() = (m = DEFAULT_GETPROPERTY[]; m === nothing ? (DEFAULT_GETPROPERTY[] = Base.which(getpro	1	0	1
+members	2143	2208	function other_owner_open_call(interp::BoundsInterp, st::State, sv, @nospecialize(kft), @nospecialize(fm), @no	44	27	16
+members	2209	2225	function branch_needs_bool!(me::CC.InferenceState, st::State)	14	14	0
+nocode	2226	2227	const _MI = Core.MethodInstance	0	0	0
+nocode	2228	2234	const TYPED_HEADS = (:call, :new, :splatnew, :foreigncall, :cfunction, :static_parameter, :isdefined, :invoke,	0	0	0
+nocode	2235	2235	const TRIP = Any[]          # (method, statement, head, its mark) per hit, in the process	0	0	0
+nocode	2236	2236	const TRIP_FRAMES = Ref(0)  # the frames the tripwire read	0	0	0
+nocode	2237	2237	const TRIP_STMTS = Ref(0)   # the statements whose types hold a stand-in among them	0	0	0
+members	2238	2245	_trip_stop(@nospecialize(y)) = isbits(y) || y isa Symbol || y isa String || y isa Module || y isa Core.TypeNam	1	1	0
+members	2246	2246	is_standin_type(st::State, @nospecialize(y)) = y isa DataType && (TW.is_standin(y) || haskey(st.bound, y))	1	1	0
+members	2247	2286	function trip_holds(st::State, @nospecialize(x))	34	34	0
+members	2287	2313	function trip_collect!(st::State, @nospecialize(x), out::IdSet{Any})	22	19	0
+members	2314	2322	function operand_type(me::CC.InferenceState, @nospecialize(a), cur::Vector{Any})	7	7	0
+nocode	2323	2323	const TRIP_DONE = Dict{Int,Symbol}()  # (a frame the tripwire read: `finishinfer!` is reached twice per frame)	0	0	0
+members	2324	2390	function tripwire!(me::CC.InferenceState, st::State)	54	46	0
+nocode	2391	2392	tripwire() = (TRIP_FRAMES[], TRIP_STMTS[], length(TRIP))	0	0	0
+nocode	2393	2393	tripwire_reset!() = (empty!(TRIP); TRIP_FRAMES[] = 0; TRIP_STMTS[] = 0; nothing)	0	0	0
+members	2394	2417	function note_frame!(me::CC.InferenceState, st::State)	16	14	0
+members	2418	2430	function note_edges!(me::CC.InferenceState, st::State, cycleid::Int)	8	8	0
+members	2431	2438	function CC.finishinfer!(me::CC.InferenceState, interp::BoundsInterp, cycleid::Int, opt_cache::IdDict{_MI,Core	6	6	0
+members	2439	2450	function CC.finishinfer!(me::CC.InferenceState, interp::BoundsInterp, cycleid::Int, opt_cache::IdDict{_MI,Core	8	8	0
+members	2451	2467	function CC.abstract_applicable(interp::BoundsInterp, argtypes::Vector{Any}, sv::AbsIntState)	9	5	4
+members	2468	2478	function CC._hasmethod_tfunc(interp::BoundsInterp, argtypes::Vector{Any}, sv::AbsIntState)	8	5	0
+members	2479	2514	function CC.abstract_invoke(interp::BoundsInterp, arginfo::CC.ArgInfo, si::CC.StmtInfo, sv::AbsIntState)	27	12	3
+nocode	2515	2535	const UNIFORM = Any[tuple, typeof, Core.svec, Core.ifelse, throw, Core.throw_methoderror, Core.donotdelete,	0	0	0
+nocode	2536	2537	const STRUCT_FIELDS = Any[getfield, setfield!, isdefined, nfields, swapfield!, modifyfield!, replacefield!,	0	0	0
+nocode	2538	2539	const BY_METHODS = Any[Core._hasmethod, applicable]	0	0	0
+members	2540	2545	function CC.builtin_tfunction(interp::BoundsInterp, @nospecialize(f), argtypes::Vector{Any}, sv::Union{AbsIntS	4	4	0
+members	2546	2548	gen_lat(st::State, @nospecialize(a)) =	1	1	0
+members	2549	2549	gen_of(st::State, @nospecialize(a)) = a isa Core.TypeofVararg ? nothing : widenconst(gen_lat(st, a))	1	1	0
+members	2550	2551	julias(interp, @nospecialize(f), argtypes::Vector{Any}, sv) =	2	2	0
+members	2552	2554	at_generalization(interp, st::State, @nospecialize(f), argtypes::Vector{Any}, sv) =	1	1	0
+members	2555	2565	function known_struct(st::State, @nospecialize(a))	8	8	0
+bound	2566	2571	function known_type_object(st::State, @nospecialize(a))	3	0	3
+members	2572	2605	function builtin_table(interp, st::State, @nospecialize(f), argtypes::Vector{Any}, sv)	26	19	0
+members	2606	2616	function test_answer(st::State, @nospecialize(x), @nospecialize(T))	9	9	0
+nocode	2617	2623	function subtype_answer(st::State, @nospecialize(a), @nospecialize(b))	0	0	0
+members	2624	2651	function assert_answer(st::State, sv, @nospecialize(x), @nospecialize(Tl))	22	8	3
+members	2652	2654	lat_holds(st::State, @nospecialize(a)) = holds(st, a)	1	1	0
+members	2655	2671	function CC.abstract_call_builtin(interp::BoundsInterp, f::Core.Builtin, arginfo::CC.ArgInfo, sv::AbsIntState)	11	9	0
+members	2672	2690	function isa_branch(st::State, sv, @nospecialize(farg), @nospecialize(x), @nospecialize(c))	16	11	0
+members	2691	2698	function egal_branch(st::State, sv, @nospecialize(farg), @nospecialize(x), @nospecialize(c))	6	6	0
+members	2699	2707	function CC.from_interprocedural!(interp::BoundsInterp, @nospecialize(rt), sv::AbsIntState, arginfo::CC.ArgInf	3	3	0
+norun	2708	2720	function CC.global_assignment_rt_exct(interp::BoundsInterp, sv::AbsIntState, saw_latestworld::Bool, g::GlobalR	9	0	0
+nocode	2721	2728	const UNIFORM_HEADS = (:isdefined, :boundscheck, :gc_preserve_begin, :gc_preserve_end, :aliasscope, :popaliass	0	0	0
+members	2729	2778	function CC.abstract_eval_statement_expr(interp::BoundsInterp, e::Expr, sstate::CC.StatementState, sv::AbsIntS	39	31	0
+nocode	2779	2784	function standin_in_declared(st::State, mi, ts, @nospecialize(rt), isret::Bool)	0	0	0
+members	2785	2802	function CC.abstract_eval_foreigncall(interp::BoundsInterp, e::Expr, sstate::CC.StatementState, sv::AbsIntStat	15	6	0
+members	2803	2810	function CC.abstract_eval_cfunction(interp::BoundsInterp, e::Expr, sstate::CC.StatementState, sv::AbsIntState)	6	5	0
+members	2811	2813	CC.bail_out_call(interp::BoundsInterp, state::CC.InferenceLoopState, sv::CC.InferenceState) =	1	1	0
+members	2814	2816	CC.bail_out_apply(interp::BoundsInterp, state::CC.InferenceLoopState, sv::CC.InferenceState) =	1	1	0
+members	2817	2820	CC.force_const_prop(interp::BoundsInterp, @nospecialize(f), method::Method) =	1	1	0
+members	2821	2835	function CC.const_prop_call(interp::BoundsInterp, mi::Core.MethodInstance, result::CC.MethodCallResult, arginf	9	9	0
+members	2836	2847	function CC.concrete_eval_eligible(interp::BoundsInterp, @nospecialize(f), result::CC.MethodCallResult,	4	4	0
+members	2848	2859	function narrow_ok(st::State, @nospecialize(oldtyp), @nospecialize(newtyp))	4	3	0
+members	2860	2874	function CC.conditional_change(interp::BoundsInterp, 𝕃ᵢ::CC.AbstractLattice, currstate::CC.VarTable,	11	10	0
+members	2875	2883	function register!(st::State, vars)	6	6	0
+members	2884	2894	function register_all!(st::State, @nospecialize(T), d::Int = 0)	8	7	0
+members	2895	2907	function place_seeds(tabs::WorldTables, @nospecialize(sig))	9	9	0
+members	2908	2914	function push_edges!(work::Vector{Any}, edges)	4	4	0
+members	2915	2916	owned_ci(r::CC.InferenceResult, owner) = isdefined(r, :ci_as_edge) ? r.ci_as_edge : nothing	1	1	0
+members	2917	2924	function owned_ci(mi::Core.MethodInstance, owner)	7	7	0
+nocode	2925	2925	const UNREACHED = Ref(0)   # the frames the pass inferred with faults that neither walk reaches (read by the v	0	0	0
+members	2926	2985	function reach_notes(st::State, mi, fr, owner, read::Vector{Method} = Method[], frames::Vector{Any} = Any[])	49	49	0
+members	2986	3101	function check_bounds(M::Module; ms::Vector{Method} = bounds_entries(M), root::Module = TW._package_root(M),	75	68	2
+nocode	3102	3102	const MTS = Dict{UInt,Any}()	0	0	0
+norun	3103	3104	reset!() = (empty!(CACHE); empty!(OWNER); empty!(NOTES); empty!(MTS); nothing)	1	0	0
+members	3105	3107	verdict_of(fs) = isempty(fs) ? :pass : any(f -> f.kind === :notyet, fs) ? :notyet : :refused	1	1	0
+nocode	3108	3110	const RESIDUALS = IdDict{Module,Int}()	0	0	0
+nocode	3111	3111	const PASSED = IdDict{Module,Bool}()	0	0	0
+nocode	3112	3112	const READ = IdDict{Module,IdSet{Method}}()     # the methods a package's check read: an obligation on another	0	0	0
+nocode	3113	3115	const PARTS = IdDict{Module,Dict{Any,Tuple{Bool,Int,Vector{Method}}}}()	0	0	0
+members	3116	3124	function record_result!(M::Module, r::BoundsReport)	8	8	0
+members	3125	3132	function record_refused!(M::Module)	6	6	0
+members	3133	3133	read_by_check(m::Method) = m in get(READ, TW._package_root(m.module), IdSet{Method}())	1	1	0
+members	3134	3134	discharged(m::Method) = passed(m.module) && read_by_check(m)	1	1	0
+members	3135	3135	passed(m::Module) = get(PASSED, TW._package_root(m), false)	1	1	0
+members	3136	3137	residuals_of(m::Module) = get(RESIDUALS, TW._package_root(m), 0)	1	1	0
+nocode	3138	3159	struct KeptAsk	0	0	0
+norun	3160	3166	struct KeptEntry	1	0	0
+norun	3167	3173	mutable struct Kept	1	0	0
+norun	3174	3175	Kept() = Kept(true, KeptEntry[], KeptAsk[], IdDict{Any,Any}())	1	0	0
+nocode	3176	3176	const KEPT_LIMIT = 60           # the engine's limit of a lookup under the bound (its answers at a lower one f	0	0	0
+nocode	3177	3185	function lookup_answer(@nospecialize(ms))	0	0	0
+nocode	3186	3190	function invoke_answer(@nospecialize(sig), world::UInt)	0	0	0
+nocode	3191	3196	function global_answer(b::Core.Binding, world::UInt)	0	0	0
+nocode	3197	3210	function answer_of(kind::Symbol, @nospecialize(a), @nospecialize(b), world::UInt)	0	0	0
+nocode	3211	3219	function same_answer(@nospecialize(a), @nospecialize(b))	0	0	0
+members	3220	3221	check_signature_of(m::Method) = TW._served_check_signature(m, TW.check_signature(m))	1	1	0
+members	3222	3232	struct Keywords	1	1	0
+nocode	3233	3233	const KEYWORDS = IdDict{Method,Union{Nothing,Keywords}}()	0	0	0
+members	3234	3234	is_kwcall(m::Method) = (u = Base.unwrap_unionall(m.sig); u isa DataType && length(u.parameters) >= 3 && u.para	1	1	0
+members	3235	3243	function positional_method(km::Method)	7	7	0
+members	3244	3244	keywords(km::Method) = get!(() -> (try _keywords(km) catch; nothing end), KEYWORDS, km)	1	1	0
+members	3245	3267	function _keywords(km::Method)	20	19	0
+members	3268	3283	function body_method(m::Method)	13	13	0
+bound	3284	3304	function check_signatures_of(m::Method)	19	0	19
+members	3305	3319	function of_names(@nospecialize(ft), argtypes::Vector{Any})	11	11	0
+members	3320	3320	nt_names(@nospecialize(T)) = (b = Base.unwrap_unionall(T); b isa DataType && b.name === NT_NAME && b.parameter	1	1	0
+members	3321	3346	function keywords_fit!(st::State, sv, @nospecialize(fm), @nospecialize(atype), maxm::Int)	23	23	0
+members	3347	3363	function bounds_entries(M::Module; own::Bool = false)	13	13	0
+nocode	3364	3365	in_image(@nospecialize(x)) = ccall(:jl_object_in_image, UInt8, (Any,), x) != 0x00	0	0	0
+norun	3366	3370	mutable struct Rests	1	0	0
+norun	3371	3371	Rests() = Rests(BitSet(), true)	1	0	0
+norun	3372	3372	add!(R::Rests, S::Rests) = (union!(R.ix, S.ix); R.sure &= S.sure; nothing)	1	0	0
+nocode	3373	3380	function keep_ask!(K::Kept, R::Rests, world::UInt, kind::Symbol, @nospecialize(a), @nospecialize(b) = nothing)	0	0	0
+norun	3381	3381	unsure!(R::Rests, why::Symbol, @nospecialize(x)) = (TRACE[] && trace(:unsure, (why, x)); R.sure = false; nothi	1	0	0
+nocode	3382	3391	function keep_lookup!(K::Kept, R::Rests, st::State, @nospecialize(sig), could::Bool; edge::Bool = true)	0	0	0
+norun	3392	3402	function keep_globals!(K::Kept, R::Rests, st::State, @nospecialize(m))	4	0	0
+nocode	3403	3435	function keep_edges!(callee, K::Kept, R::Rests, st::State, es::Core.SimpleVector)	0	0	0
+norun	3436	3448	function asserts(K::Kept, @nospecialize(m))	4	0	0
+nocode	3449	3469	function rests_on_assertion(K::Kept, ci::Core.CodeInstance)	0	0	0
+norun	3470	3495	function code_rests!(K::Kept, st::State, ci::Core.CodeInstance)	2	0	0
+nocode	3496	3501	function own_policy_code(mm::Core.MethodMatch, world::UInt)	0	0	0
+nocode	3502	3517	function keep_julia!(K::Kept, R::Rests, st::State, @nospecialize(sig))	0	0	0
+norun	3518	3525	function keep_known!(K::Kept, R::Rests, st::State, k::KnownRow)	4	0	0
+norun	3526	3574	function keep_entry!(K::Kept, st::State, v::BoundsVerdict)	34	0	0
+norun	3575	3576	selects_itself(m::Method) = (m.dispatch_status & CC.ReinferUtils.METHOD_SIG_LATEST_WHICH) != 0x00	1	0	0
+norun	3577	3577	in_table(m::Method) = selects_itself(m) || TW._method_in_table(m)	1	0	0
+norun	3578	3598	function ended_entries(K::Kept, es::Vector{KeptEntry} = K.entries)	13	0	0
+members	3599	3601	keeping() = ccall(:jl_generating_output, Cint, ()) != 0 && isempty(get(ENV, "FTA2_CONTROL", ""))	1	1	0
+members	3602	3606	function kept_of(root::Module)	3	1	0
+norun	3607	3624	function mark_kept!(root::Module, K::Kept, r::BoundsReport)	12	0	0
+norun	3625	3634	function replace_entries!(old::Kept, K::Kept)	8	0	0
+nocode	3635	3640	const KEPT = IdDict{Module,Kept}()	0	0	0
+nocode	3641	3641	const WHY = IdDict{Module,Any}()              # why a package's kept pass does not hold, for the obligation's 	0	0	0
+bound	3642	3642	why_ended(fm::Module) = (w = get(WHY, TW._package_root(fm), nothing); w === nothing ? "" : w)	1	0	1
+members	3643	3679	function take_kept!(root::Module)	28	9	0
+nocode	3680	3681	const RECHECKED = Ref(0)                      # the entries of loaded packages checked again, in the process	0	0	0
+nocode	3682	3687	const ENGINE = Ref(true)	0	0	0
+nocode	3688	3690	const PROGRESS = Ref(false)	0	0	0
+nocode	3691	3692	const TRACE = Ref(false)	0	0	0
+nocode	3693	3693	const TRACE_N = Dict{Symbol,Int}()	0	0	0
+norun	3694	3698	function trace(kind::Symbol, @nospecialize(x))	4	0	0
+members	3699	3699	bounds_engine!(on::Bool) = (ENGINE[] = on; nothing)	1	1	0
+members	3700	3701	use_bounds() = ENGINE[] || ccall(:jl_generating_output, Cint, ()) != 0	1	1	0
+nocode	3702	3702	const BoundsCheckError = TW.BoundsCheckError	0	0	0
+members	3703	3709	function show_bounds_error(io::IO, r::BoundsReport)	5	5	0
+members	3710	3711	Base.showerror(io::IO, e::BoundsCheckError) = e.report isa BoundsReport ? show_bounds_error(io, e.report) : pr	1	1	0
+norun	3712	3745	function drop_code!()	7	0	0
+members	3746	3770	function record_reach!(M::Module, r::BoundsReport)	19	18	1
+members	3771	3812	function check_at_end(M::Module, mode::Int)	29	26	0
+members	3813	3840	function check_edit(M::Module, m::Method, again::Vector{Method}, mode::Int)	18	12	0
+nocode	3841	3844	include("bounds_builds.jl")	0	0	0
+nocode	3845	3846	using .Bounds: check_bounds, bounds_engine!, BoundsReport, BoundsVerdict, builds_ahead, program_report, promis	0	0	0
+
+by reading, raw lines: {'members': 1326, 'mixed': 740, 'bound': 1121, 'keep': 659} sum 3846
+by reading, lines that make code: {'members': 785, 'mixed': 459, 'bound': 747, 'keep': 289}
+names not found: ['holds_lat']
+members module:23 import:1 TW:1 CC:1 using:3 BoundsFault:10 Msg:4 Msg:1 Msg:1 Base.string:1 Base.print:1 Base.:1 Obligation:5 CallRow:7 BoundsVerdict:15 BoundsReport:6 passes:2 FrameNotes:13 FrameNotes:1 Ask:10 Ask:2 reads_of:4 asked!:1 ask_declared!:24 noting:6 ask_lookup:2 CACHE:7 OWNER:1 NOTES:1 cache_of:1 notes_of:1 owner_of:2 NONE:6 UNDECIDED:1 BUDGET:1 UNDECIDED_N:1 :1 undecided:1 _bare:2 within:9 frame_method:4 own_frame:1 engine_frame:3 fn_module:10 is_julias:1 _is_stdlib:2 known_by_set:8 place:10 frame_key:4 frame_notes:1 fault!:10 row!:7 BoundsMT:6 CC.InferenceParams:1 CC.OptimizationParams:1 CC.get_inference_world:1 CC.get_inference_cache:1 CC.cache_owner:1 CC.method_table:1 CC.may_optimize:1 CC.may_compress:1 CC.may_discard_trees:1 CC.code_policy:1 CC.closed_root:1 CC.closed_modular:1 CC.reads_declarations:1 CC.closed_package_check:1 CC.closed_build:1 CC.closed_process:1 CC.closed_package:1 CC.closed_program:1 CC.closed_modular_result:2 CC.isoverlayed:1 CC.findsup:2 AMBIGUOUS:7 LOOKUP_OWNER:1 LOOKUPS:1 _anchor:1 ANCHOR:1 anchor_mi:1 validity:12 valid_in:1 lookup:12 lookup_valid_from:3 could:2 has_open:2 ambiguous:1 matches:2 SPLIT_MAX:7 SPLITS:1 splits_of:1 _splits_of:15 _leaves:32 NT_NAME:2 some_method:8 JRT:8 julia_rt:1 julia_rtx:18 at_count:2 _julia_rt:32 informs:11 value_of:1 as_known:1 known_args:5 known_args:11 known_at:15 within_type:14 same_known:5 same_known:2 KnownRow:13 known_row:40 known_interp:3 known_callee:8 known_frame:8 julia_known:20 done:2 raise_rule!:28 named_constants:5 split_raise_rule!:24 SPLIT_N:1 SPLIT_READ:1 raise_checked:8 raise_checked_known:19 RAISE:8 PURPOSE_FNS:1 raise_kind_of:5 _combine_raises:1 raise_kind:11 _raise_kind:27 const_raise_kind:21 split_raise_kind:18 evaluated_callee:13 stmt_raise_kind:25 NOT_YET_FNS:2 BY_METHODS_FNS:2 isfn:1 has_contract_fn:2 DYNAMIC:1 at_box:10 takes_box:14 library_call:3 FORWARDER:2 is_forwarder:1 is_box:2 finalizer_call:11 in_progress:6 CC.add_remark!:3 read_si:1 unknown_callee!:3 machinery_call:5 _MI:2 note_frame!:24 note_edges!:13 STRUCT_FIELDS:2 BY_METHODS:2 CC.global_assignment_rt_exct:13 CC.bail_out_call:3 CC.bail_out_apply:3 push_edges!:7 owned_ci:2 owned_ci:8 UNREACHED:1 reach_notes:60 MTS:1 reset!:2 verdict_of:3 RESIDUALS:3 PASSED:1 READ:1 PARTS:3 record_result!:9 record_refused!:8 read_by_check:1 discharged:1 passed:1 residuals_of:2 Keywords:11 KEYWORDS:1 is_kwcall:1 positional_method:9 keywords:1 _keywords:23 body_method:16 of_names:15 nt_names:1 keywords_fit!:26 bounds_entries:17 ENGINE:6 PROGRESS:3 TRACE:2 TRACE_N:1 trace:5 bounds_engine!:1 use_bounds:2 BoundsCheckError:1 show_bounds_error:7 Base.showerror:2 drop_code!:34 check_at_end:42 check_edit:28 include:4 using:2
+mixed WorldTables:17 WorldTables:5 State:26 State:4 BoundsInterp:6 CC.findall:68 CC.abstract_call_known:33 CC.abstract_apply:13 CC.abstract_call_method:17 CC.abstract_call_unknown:13 unknown_at:42 CC.abstract_call_gf_by_type:229 branch_needs_bool!:17 CC.finishinfer!:8 CC.finishinfer!:12 CC.abstract_invoke:36 CC.from_interprocedural!:9 CC.abstract_eval_statement_expr:50 CC.force_const_prop:4 CC.const_prop_call:15 check_bounds:116
+bound ask_below:6 ask_meet:5 isstandin:9 HELD:1 CUT:1 holds_standin:1 _holds_type:35 holds:3 _holds_lat:21 holds_val:7 _holds_value:45 holds_standin_lat:1 standin_value:2 standin_typeobj:5 mark!:6 mark_stmt!:7 mark_none!:10 CutVar:6 generalize:8 _cutvar:1 _gen:18 generalized:7 under_bound:4 covers_bound:1 narrow_to!:26 representable:4 place_type:9 substitute:22 narrowed_arm:16 narrowed_spec:59 mkmatch:3 carries_code:11 settled:16 CONTROL:11 control:1 entry_off:1 claim!:6 DENY_KNOWN:5 SPECIAL_BUILTINS:5 TYPEOF_FNS:3 call_at_standin:52 callee_unknown:12 bottom_checked:14 abstract_place:32 abstract_args:18 opaque_callee:2 DEFAULT_GETPROPERTY:9 default_getproperty:1 other_owner_open_call:66 TYPED_HEADS:7 TRIP:1 TRIP_FRAMES:1 TRIP_STMTS:1 _trip_stop:8 is_standin_type:1 trip_holds:40 trip_collect!:27 operand_type:9 TRIP_DONE:1 tripwire!:67 tripwire:2 tripwire_reset!:1 CC.abstract_applicable:17 CC._hasmethod_tfunc:11 UNIFORM:21 CC.builtin_tfunction:6 gen_lat:3 gen_of:1 julias:2 at_generalization:3 known_struct:11 known_type_object:6 builtin_table:34 test_answer:11 subtype_answer:7 assert_answer:28 lat_holds:3 CC.abstract_call_builtin:17 isa_branch:19 egal_branch:8 UNIFORM_HEADS:8 standin_in_declared:6 CC.abstract_eval_foreigncall:18 CC.abstract_eval_cfunction:8 CC.concrete_eval_eligible:12 narrow_ok:12 CC.conditional_change:15 register!:9 register_all!:11 place_seeds:13 check_signatures_of:21
+keep Reach:14 REACH:1 NO_REACH:1 callee_type:2 reach_of:34 given_code:14 _given!:19 callable:1 names:11 names_box:2 holds_unseen:5 read_here:5 of_library:2 owner_asks!:30 asks!:47 reached:7 named_by:5 wholly_read:12 methods_of:2 code_of:2 UNKNOWN_FNS:4 is_unknown_way:1 unknown_way!:3 unknown_callee:8 KeptAsk:22 KeptEntry:7 Kept:7 Kept:2 KEPT_LIMIT:1 lookup_answer:9 invoke_answer:5 global_answer:6 answer_of:14 same_answer:9 check_signature_of:2 in_image:2 Rests:5 Rests:1 add!:1 keep_ask!:8 unsure!:1 keep_lookup!:10 keep_globals!:11 keep_edges!:33 asserts:13 rests_on_assertion:21 code_rests!:26 own_policy_code:6 keep_julia!:16 keep_known!:8 keep_entry!:49 selects_itself:2 in_table:1 ended_entries:21 keeping:3 kept_of:5 mark_kept!:18 replace_entries!:10 KEPT:6 WHY:1 why_ended:1 take_kept!:37 RECHECKED:2 record_reach!:25
