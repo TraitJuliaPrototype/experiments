@@ -323,3 +323,13 @@ gates in its header comment.
 - `n194_several_bounds.jl` — finding 472, compiler §4.8 (review of m424; TraitWorld): an application with several bounds, one
   of them met without a membership (`D{Nothing,HT}`), follows the membership of the others; each case in a process. Fails on m424
   f428b3f1cd
+- `n147_wide_entry_union_guard.jl` — finding 368, compiler §5.5 (stage m368; TraitWorld): a wide cache entry is guarded by every
+  method a call under it could take: a set in a union, in a bound, nested, varargs, keywords, type values. Fails on `next` 89d9f2c4a3
+- `n196_guard_serves.jl` — findings 368, 478 (stage m368; TraitWorld): a guard turns away no call of its own method; the method
+  cache's lock is given back where the entry exists. Fails on `next` 89d9f2c4a3
+- `n197_cover_can_end.jl` — findings 368, 479 (stage m368; TraitWorld): a cover that rests on a membership ends with it; a type
+  keeps its identity, a fixed variable its value. Fails on `next` 89d9f2c4a3
+- `n207_join_reorders.jl` — finding 495, compiler §5.5 (review of m368; TraitWorld): a set that joins a set reorders the methods
+  made before. Fails on m368 8a48c036c7
+- `n208_type_values_declared.jl` — finding 497, compiler §4.5, §4.9 (review of m368; TraitWorld): `Type`'s parameter and a variable
+  fixed twice compare by the declared types. Fails on m368 8a48c036c7

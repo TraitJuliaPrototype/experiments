@@ -1,6 +1,6 @@
-# Proposed gate (compiler §5.5; finding 495; the review of m368): a set that joins a set after two methods were made can put the
+# Gate (compiler §5.5; finding 495; the review of m368): a set that joins a set after two methods were made can put the
 # one at the smaller set first; dispatch and a compiled caller follow the order now in force, as for methods made after it.
-#     julia --project=<TraitWorld> n207_join_reorders.jl          fails on `next`, m368 and their merge with m424
+#     julia --project=<TraitWorld> n207_join_reorders.jl          fails on `next`, m368 (8a48c036c7) and their merge with m424
 # project: TraitWorld
 using TraitWorld, Test
 @trait Q207; struct A207 end; struct B207 end; @implement Q207 B207

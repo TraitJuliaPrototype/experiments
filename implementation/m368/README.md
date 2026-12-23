@@ -10,8 +10,10 @@ From the recheck of stage w352b ([`../w352-review/`](../w352-review/README.md), 
 documents are paused: no reference, open issue or registry row; the findings and the rule choices are in the last two
 sections.
 
-- **Status:** built and checked; stopped before the merge, for the review.
-- **Julia:** branch `m368`, 8a48c036c7 (four commits) on `next` 89d9f2c4a3 (`src/gf.c`, `src/jltypes.c`, `src/subtype.c`).
+- **Status:** built, reviewed ([`../m368-review/`](../m368-review/README.md)), and finished on top of m424: §8. Sections 1 to 7
+  are the stage as it went to the review, on 8a48c036c7.
+- **Julia:** branch `m368`. As reviewed: 8a48c036c7 (four commits) on `next` 89d9f2c4a3 (`src/gf.c`, `src/jltypes.c`,
+  `src/subtype.c`). Final: 0086605708, with `next` e3ca681860 merged in and the fixes of 495 and 497.
 - **Library:** unchanged, TraitWorld f09d0c3, read from `wt/ne8b-tw`.
 - **The baseline** "`next`" is `wt/w352c-julia`, exactly 89d9f2c4a3: a regression control. Every log names its commits.
 
@@ -180,6 +182,25 @@ exactly those of `next`'s run `merge-w352-m1` ([`../oracle-runs/m368-full/summar
   grow.
 - No measurement on a demonstrator; the cost is of small functions.
 - Threads: no test races an insertion against a lookup in the mode. The mode is a field of the task.
+
+## 8. After the review
+
+The review: merge after the fix of 497. Taken with it, both the reviewer's patches as they stood
+([`../m368-review/fix-495-497.patch`](../m368-review/fix-495-497.patch)):
+
+- **497:** `Type`'s parameter (`jl_isa`, the method cache's two comparisons) and a variable that two invariant positions fix
+  compare by the declared types, as the type cache does since this stage. Without it `vcat` and `append!` between
+  `Vector{Union{A1,PP}}` and `Vector{Union{A2,PP}}`, `A1` and `A2` in `PP`, raised an error that `next` did not. Gate n208.
+- **495:** where a set joins a set, the order of the methods at its two sides is updated, as where it ends. Gate n207.
+- One function answers for the type cache and for these places (`jl_types_equal_declared`); it was written twice.
+- **The cost of 495's walk at a load** (E-828, `load495.sh`, `logs/load495-merge.log`, `logs/load495-fix.log`): a process that
+  loads a package from its image, G instructions without the walk (87b8d30fa7) and with it (36e188a0a2): TraitWorld 1.629 and
+  1.631, TraitTables 1.569 and 1.569, TraitMakie 2.440 and 2.444, TraitDifferentialEquations 3.748 and 3.751; the table
+  program's session 2.763 and 2.766, the ODE program's 6.361 and 6.362. At most 0.2%.
+  - Not measured: a set joined to a set in a session with many methods at both (each pair of methods is compared, and the
+    shared leaf cache is emptied).
+
+The review's findings 496, 498 and 499 stay open; they are in its README and in the findings list.
 
 ## How to run
 

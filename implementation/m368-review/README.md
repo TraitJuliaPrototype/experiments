@@ -31,7 +31,7 @@ The oracle (`prog/oracle.jl`) computes applicability and static parameters from 
 - The 33 on the merge are all finding 497.
 - `types.jl` missed the second half of 497: its values take one type for a variable, so two unlike vectors never met `Vector{T}, Vector{T}`.
 - The gates of both stages: `logs/gates.log`. The full oracles: `../oracle-runs/m368r-merge/` (all nine), `../oracle-runs/m368r-fix/` (gates, corpus, lib, base, sagc).
-- `gates_proposed/`: n207 (495) and n208 (497). They fail on `next`, m368 and the merge, and pass on the fix (`logs/gates-proposed.log`). They are not in `gates/`: they would fail until a fix is in.
+- The gates n207 (495) and n208 (497), now in `../gates/`. They fail on `next`, m368 and the merge, and pass on the fix (`logs/gates-proposed.log`). They are not in `gates/`: they would fail until a fix is in.
 
 ## How to run
 

@@ -1,6 +1,6 @@
-# Proposed gate (compiler §4.5, §4.9; finding 497; the review of m368): `Type`'s parameter and a variable that two invariant
+# Gate (compiler §4.5, §4.9; finding 497; the review of m368): `Type`'s parameter and a variable that two invariant
 # positions fix compare by the declared types: `Union{X, S}` with S in X is another type than X and than `Union{X, T}`.
-#     julia --project=<TraitWorld> n208_type_values_declared.jl   fails on `next`, m368 and their merge with m424
+#     julia --project=<TraitWorld> n208_type_values_declared.jl   fails on `next`, m368 (8a48c036c7) and their merge with m424
 # project: TraitWorld
 using TraitWorld, Test
 @trait P208; struct S208 end; struct T208 end; @implement P208 S208; @implement P208 T208
