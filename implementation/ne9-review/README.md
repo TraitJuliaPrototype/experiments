@@ -77,3 +77,43 @@ one line of `enter_callbacks!`, one for each signature a frame was read at. Two 
 ## Not run
 
 The oracles; the gates but n170; the ports' packages; precompile times. No gate was written: `sampled.jl` and the Z packages are the tests to take over.
+
+# The recheck of 4cdd2d5, 2026-12-23 (E-840 to E-842)
+
+TraitWorld `ne9` 4cdd2d5 on julia 89d9f2c4a3. Comparisons: 9a289eb (`ne9r-twb`), f09d0c3 (`ne8b-tw`). Trial: TraitWorld `ne9-review` d6d275b (`ne9r-tw`),
+4cdd2d5 with the fix of finding 487.
+
+```
+-c 6 -m 30G -t 40:00 -- env JT=wt/w352c-julia bash $P/run.sh recheck|recheck2|recheck3|recheck4|recheck5 <label> [names…]     # E-840; env LIBS
+-c 12 -m 60G -t 40:00 -- env JT=wt/w352c-julia LIB=wt/ne9-tw P=12 bash $P/orders.sh <label> <programs a part>                 # E-841
+-c 2 -m 12G -t 10:00 -- env LIB=wt/ne9-tw SETTING=on|off bash $P/one.sh callable.jl <label>                                    # finding 488
+```
+
+**E-840, 152 cases** (`recheck*-r-*`). A wrong acceptance: the entry passes and the run raises a `MethodError`.
+
+| | f09d0c3 | 9a289eb | 4cdd2d5 |
+|---|---|---|---|
+| `recheck`: recursion, cycles, growth, a trait's operation | 23 | 1 | **3**: `in-cycle`, `in-cycle-always` (455), `prop-cycle` (486) |
+| `recheck2`: counts, `invoke` | 6 | 10 | **3**: `type-ntuple` (450), and `ctor-base`, `broadcast`, which raise on some runs only |
+| `recheck4`: growth with an unused result | 4 | not run | **4** (487); the trial 0 |
+
+- `s-op-varargs`, `s-op-tuple` name ERROR in the whole file, as a module before them is closed. Alone they are refused, as they should be (`recheck2-one`, `-two`).
+- `s-callable-tuple` is an error of the library (488, `recheck3`, `callable-on`, `callable-off`).
+- `recheck3`, `recheck5`: calls whose run raises `NotFullyTypedError`. The harness does not count them. They are read by hand.
+
+**E-841, random call graphs** (`orders-*`): 2 to 6 own functions that pass a Symbol on or give a constant, by a call, a closure, a loop, `invoke`, a keyword;
+40% have cycles. Each entry checked alone against three orders. What passes is kept, a method of another owner is added, and the kept
+questions are compared with a fresh check. 2400 programs in run `c`:
+
+| | Order changes a verdict | the same, with cycles | Ended rightly | Held wrongly |
+|---|---|---|---|---|
+| 9a289eb | 234 | 637 | 1696 | **57** |
+| 4cdd2d5 | **0** | 30 | 2533 | **0** |
+
+All 30 pass alone and are refused among others (455). Runs `a` and `b` are the program's first forms; their other owner's code asks at the types what it asks
+at constants, so they test the order only.
+
+**E-842, the trial of 487** (`*-r487`, d6d275b): the table PASS, 417 of 432 the same; the corpus verdict by verdict as `../ne9/logs/rows-i8`; the
+cores 12, 3, 6 and 69, 2, 57 as `cores-i8`, ODECore's "not yet" 786 (780).
+
+**Not run:** the oracles, `sampled`, `raise`, `more`, `consts`, `notes`, `kw`, the constants' fuzz and the mutants on 4cdd2d5 (the builder's logs `*-i8*`), precompile times.
