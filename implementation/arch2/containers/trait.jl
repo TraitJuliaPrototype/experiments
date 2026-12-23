@@ -1,8 +1,13 @@
 # E-944: the trait layer of DataStructures' accumulator and binary heap (rule 20's `TraitPkg`)
 module TraitCounters
 using TraitWorld
-@warn_not_fully_typed @trait_module surface = TraitBase
-export Accumulator, counter, inc!, dec!, reset!, nlargest, MultiplicityException
+@warn_not_fully_typed @trait_module surface = Main.Tier
+export Accumulator, counter, inc!, dec!, reset!, nlargest, Count, MultiplicityException
+
+"A count: added and ordered. (`All{Arithmetic, Comparable}` as a variable's bound is read at its box, where `a - b` has no method.)"
+@trait Count <: (Arithmetic, Comparable) begin end
+@implement Count IntegerLike
+@implement Count FloatLike
 
 "Totals per key: `V` can be added; the comparisons ask for an order of it."
 struct Accumulator{K, V <: Arithmetic} <: AbstractDict{K, V}
@@ -53,7 +58,7 @@ function inc!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
     return ct[x] += v
 end
 function inc!(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
-    return inc!(ct, x, one(V))
+    return inc!(ct, x, one(zero(V)))
 end
 function dec!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
     return ct[x] -= v
@@ -71,8 +76,10 @@ function reset!(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
 end
 
 "The `n` most common keys with their counts, the most common first."
-function nlargest(acc::Accumulator{K, V}, n::Int)::Vector{Pair{K, V}} where {K, V <: All{Arithmetic, Comparable}}
-    return sort!(collect(acc), by = last, rev = true)[1:n]
+function nlargest(acc::Accumulator{K, V}, n::Int)::Vector{Pair{K, V}} where {K, V <: Count}
+    v = collect(acc.map)
+    sort!(v; lt = (a, b) -> isless(last(b), last(a)))
+    return v[1:n]
 end
 
 ## Multiset operations
@@ -85,11 +92,11 @@ function Base.showerror(io::IO, err::MultiplicityException)::Nothing
     print(io, " element `$(err.k)` has multiplicity $(err.v)")
 end
 
-ispositive(v::V) where {V <: All{Arithmetic, Comparable}} = isless(zero(V), v)
-isnegative(v::V) where {V <: All{Arithmetic, Comparable}} = isless(v, zero(V))
+ispositive(v::V) where {V <: Count} = isless(zero(V), v)
+isnegative(v::V) where {V <: Count} = isless(v, zero(V))
 drop_nonpositive!(a::Accumulator, k) = (ispositive(a[k]) || delete!(a.map, k); nothing)
 
-function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
+function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
     ret = copy(a)
     for (k, v) in b
         ispositive(v) || throw(MultiplicityException(k, v))
@@ -99,11 +106,14 @@ function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K
     return ret
 end
 
-function Base.issubset(a::Accumulator{K, V}, b::Accumulator{K, V})::Bool where {K, V <: All{Arithmetic, Comparable}}
-    return all(!isless(b[k], v) for (k, v) in a)
+function Base.issubset(a::Accumulator{K, V}, b::Accumulator{K, V})::Bool where {K, V <: Count}
+    for (k, v) in a
+        isless(b[k], v) && return false
+    end
+    return true
 end
 
-function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
+function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
     for (kb, vb) in b
         va = a[kb]
         isnegative(vb) && throw(MultiplicityException(kb, vb))
@@ -113,12 +123,14 @@ function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K,
     return a
 end
 
-function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
-    for k in union(keys(a), keys(b)) # union not intersection as we want to check both multiplicities
-        va = a[k]
-        vb = b[k]
-        isnegative(va) && throw(MultiplicityException(k, va))
+function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Count}
+    # both multiplicities are checked, so the keys of each are visited; `a` is changed only after its keys are read
+    for (k, vb) in b
         isnegative(vb) && throw(MultiplicityException(k, vb))
+    end
+    for (k, va) in collect(a.map)
+        isnegative(va) && throw(MultiplicityException(k, va))
+        vb = b[k]
         a[k] = isless(vb, va) ? vb : va
         drop_nonpositive!(a, k) # Drop any that ended up zero
     end
@@ -132,11 +144,11 @@ function Base.show(io::IO, acc::Accumulator{K, V})::Nothing where {K, V <: Arith
     else
         print(io, "Accumulator{$K,$V}(")
     end
-    for (count, (k, v)) in enumerate(acc)
+    first = true
+    for (k, v) in acc
+        first || print(io, ", ")
+        first = false
         print(io, k, " => ", v)
-        if count < l
-            print(io, ", ")
-        end
     end
     print(io, ")")
 end
@@ -144,7 +156,7 @@ end
 
 module TraitHeaps
 using TraitWorld
-@warn_not_fully_typed @trait_module surface = TraitBase
+@warn_not_fully_typed @trait_module surface = Main.Tier
 export Heap, heapify!, heappush!, heappop!, isheap, nextreme
 
 # The order is a function `less(a, b)`: any element type has a heap, given an order of it.
@@ -179,7 +191,7 @@ end
 
 "Turn a one-based collection into a binary min-heap by `less`, in linear time."
 function heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
-    Base.require_one_based_indexing(xs)
+    firstindex(xs) == 1 || throw(ArgumentError("a heap needs a one-based collection"))
     n = length(xs)
     for i in heapparent(n):-1:1
         percolate_down!(xs, i, xs[i], less, n)
@@ -205,7 +217,7 @@ function heappop!(xs::Vector{T}, less::Callable{Tuple{T, T}, Bool})::T where {T}
 end
 
 function isheap(xs::Indexable{T}, less::Callable{Tuple{T, T}, Bool})::Bool where {T}
-    Base.require_one_based_indexing(xs)
+    firstindex(xs) == 1 || throw(ArgumentError("a heap needs a one-based collection"))
     n = length(xs)
     for i in 1:div(n, 2)
         if less(xs[heapleft(i)], xs[i]) ||
