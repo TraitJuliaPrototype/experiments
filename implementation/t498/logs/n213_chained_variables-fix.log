@@ -1,0 +1,102 @@
+# julia e3ca681860, library fix 4cdd2d5+dirty, 2026-12-23T05:53:36+01:00 csp14c01
+PASS defined in a plain module: r1(x::S) where {T,S<:T} = 1
+PASS defined in a plain module: r2(x::S, y::T) where {T,S<:T} = 1
+PASS defined in a plain module: r3(x::S) where {T,S>:T} = 1
+PASS defined in a plain module: r4(v::Vector{S}) where {T,S<:T} = S
+PASS defined in a plain module: r5(v::Vector{T}, x::S) where {T,S<:T} = (T, S)
+PASS defined in a plain module: r6(xs::S...) where {T,S<:T} = length(xs)
+PASS defined in a plain module: r7(x::S; k = 1) where {T,S<:T} = k
+PASS defined in a plain module: r8(::Type{S}) where {T,S<:T} = S
+PASS defined in a plain module: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
+PASS defined in a plain module: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1
+PASS defined in a plain module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
+PASS defined in a plain module: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
+PASS defined in a plain module: r13(x::S) where {Int<:S<:Real} = 1
+PASS defined in a plain module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
+PASS defined in a plain module: function r15(x::S)::T where {T,S<:T}; return x; end
+PASS defined in a plain module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
+PASS defined in a plain module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a trait module: r1(x::S) where {T,S<:T} = 1
+PASS defined in a trait module: r2(x::S, y::T) where {T,S<:T} = 1
+PASS defined in a trait module: r3(x::S) where {T,S>:T} = 1
+PASS defined in a trait module: r4(v::Vector{S}) where {T,S<:T} = S
+PASS defined in a trait module: r5(v::Vector{T}, x::S) where {T,S<:T} = (T, S)
+PASS defined in a trait module: r6(xs::S...) where {T,S<:T} = length(xs)
+PASS defined in a trait module: r7(x::S; k = 1) where {T,S<:T} = k
+PASS defined in a trait module: r8(::Type{S}) where {T,S<:T} = S
+PASS defined in a trait module: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
+PASS defined in a trait module: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1
+PASS defined in a trait module: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
+PASS defined in a trait module: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
+PASS defined in a trait module: r13(x::S) where {Int<:S<:Real} = 1
+PASS defined in a trait module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
+PASS defined in a trait module: function r15(x::S)::T where {T,S<:T}; return x; end
+PASS defined in a trait module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
+PASS defined in a trait module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a module that warns: r1(x::S) where {T,S<:T} = 1
+PASS defined in a module that warns: r2(x::S, y::T) where {T,S<:T} = 1
+PASS defined in a module that warns: r3(x::S) where {T,S>:T} = 1
+PASS defined in a module that warns: r4(v::Vector{S}) where {T,S<:T} = S
+PASS defined in a module that warns: r5(v::Vector{T}, x::S) where {T,S<:T} = (T, S)
+PASS defined in a module that warns: r6(xs::S...) where {T,S<:T} = length(xs)
+PASS defined in a module that warns: r7(x::S; k = 1) where {T,S<:T} = k
+PASS defined in a module that warns: r8(::Type{S}) where {T,S<:T} = S
+PASS defined in a module that warns: r9(x::Union{S,Nothing}) where {T<:Real,S<:T} = 1
+PASS defined in a module that warns: r10(x::S) where {A,B<:A,C<:B,S<:C} = 1
+PASS defined in a module that warns: r11(x::S) where {T<:Real,U<:T,S<:Union{T,Vector{U}}} = 1
+PASS defined in a module that warns: r12(x::(Vector{S} where S<:T)) where {T<:Real} = T
+PASS defined in a module that warns: r13(x::S) where {Int<:S<:Real} = 1
+PASS defined in a module that warns: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:Vector{<:R}} = 1
+PASS defined in a module that warns: function r15(x::S)::T where {T,S<:T}; return x; end
+PASS defined in a module that warns: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
+PASS defined in a module that warns: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS a package precompiles, and runs from its image
+PASS bounded: a call the contract has, written plainly
+PASS bounded: a call the contract has, with chains
+PASS bounded: a call outside the contract is refused, written plainly
+PASS bounded: a call outside the contract is refused, with chains
+PASS bounded: a field outside the contract is refused, written plainly
+PASS bounded: a field outside the contract is refused, with chains
+PASS bounded: a vararg, written plainly
+PASS bounded: a vararg, with chains
+PASS bounded: a keyword method, written plainly
+PASS bounded: a keyword method, with chains
+PASS bounded: `Union{S,Nothing}`, written plainly
+PASS bounded: `Union{S,Nothing}`, with chains
+PASS bounded: an untyped argument above another is untyped, written plainly
+PASS bounded: an untyped argument above another is untyped, with chains
+PASS bounded: two traits, one chain each, written plainly
+PASS bounded: two traits, one chain each, with chains
+PASS no_pirates: a method of another module's function at its trait, written plainly
+PASS no_pirates: a method of another module's function at its trait, with chains
+PASS no_pirates: a union reached through a variable, written plainly
+PASS no_pirates: a union reached through a variable, with chains
+PASS no_pirates: one's own type at a chain's end, written plainly
+PASS no_pirates: one's own type at a chain's end, with chains
+PASS an erasing trait: the argument is in its box, written plainly
+PASS an erasing trait: the argument is in its box, with chains
+PASS an erasing trait: two arguments under one variable, written plainly
+PASS an erasing trait: two arguments under one variable, with chains
+PASS an erasing trait: beside an argument that is not boxed, written plainly
+PASS an erasing trait: beside an argument that is not boxed, with chains
+PASS an erasing trait: an untyped argument above it, written plainly
+PASS an erasing trait: an untyped argument above it, with chains
+PASS an erasing trait: a vector's members keep their type, written plainly
+PASS an erasing trait: a vector's members keep their type, with chains
+PASS `Callable`: the function's result, checked, written plainly
+PASS `Callable`: the function's result, checked, with chains
+PASS `Callable`: a variable under its result, written plainly
+PASS `Callable`: a variable under its result, with chains
+PASS a declared function: a result outside the declared one, written plainly
+PASS a declared function: a result outside the declared one, with chains
+FAIL fully typed: `plus` of two members of one trait, written plainly   got: (:PackageCheckError, true, nothing, "PackageCheckError: the module Main.M90 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):\ncheck_fully_typed(Main.M90), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there\n  rule 7: f(:
+FAIL fully typed: `plus` of two members of one trait, with chains   got: (:PackageCheckError, true, nothing, "PackageCheckError: the module Main.M91 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):\ncheck_fully_typed(Main.M91), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there\n  rule 7: f(:
+PASS fully typed: a call of the contract, written plainly
+PASS fully typed: a call of the contract, with chains
+PASS an argument below a vector's element type is not boxed
+PASS fully typed: `w[1]` put into a vector of the type above it is accepted
+PASS fully typed: `v[1]` put into a vector of the type below it is refused
+PASS the ambiguity of two traits, written plainly
+PASS the ambiguity of two traits, with chains
+n213_chained_variables: FAILED: 2 cases
+exit 1
