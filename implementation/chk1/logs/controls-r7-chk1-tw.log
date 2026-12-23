@@ -1,0 +1,53 @@
+node csp14c10, load 40.04 39.93 38.59, 2026-12-23T23:00:03+01:00, julia s475r-julia2 09a15b530a, TraitWorld chk1-tw 587f533+dirty, setting on
+sources db967d59+dirty
+1 own struct as declared result	declared	PASS	1
+1 own struct as declared result	not declared	PASS	1
+1 own struct as declared result	by @declare	PASS	1
+1 own struct as declared result	declared, no variable	PASS	1
+1 own struct as declared result	declared, another's struct (Pair)	PASS	1
+1 own struct as declared result	a bounded variable	PASS	1
+1 own struct as declared result	returned by a call of the module's own	PASS	2
+2 own method of Base's function at an own type	iterate, called	PASS	2
+2 own method of Base's function at an own type	the module's own function in its place	PASS	2
+2 own method of Base's function at an own type	iterate, its result declared	PASS	2
+2 own method of Base's function at an own type	copy	PASS	2
+2 own method of Base's function at an own type	length (Base declares nothing for it either)	PASS	2
+2 own method of Base's function at an own type	the type without a variable	PASS	2
+3 taken apart by position	a pair destructured	PASS	1
+3 taken apart by position	a pair's fields	PASS	1
+3 taken apart by position	a tuple destructured	PASS	1
+3 taken apart by position	a tuple indexed	PASS	1
+3 taken apart by position	getfield at a constant	PASS	1
+4 an own function handed on	own function to an own method	PASS	3
+4 an own function handed on	own closure to an own method	PASS	3
+4 an own function handed on	boxed first, once	PASS	3
+4 an own function handed on	Julia's function (isequal at one type)	PASS	2
+4 an own function handed on	own function to Base's `any`	PASS	3
+4 an own function handed on	own function to Base's `any`, Vector{Int}	PASS	3
+5 a bound that is an intersection, at its box	All{Arithmetic, Comparable}	refused f	2
+			nomethod	no method: Tuple{typeof(-), Dynamic{All{Arithmetic, Comparable}}, Dynamic{All{Arithmetic, Comparable}}}
+5 a bound that is an intersection, at its box	a trait under both	PASS	3
+6 a family as a member of the module's own trait	Vector{X} where X <: the trait	PASS	1
+6 a family as a member of the module's own trait	an own struct with boxes	PASS	2
+7 the module's own trait at a box	two members, a method at the box	PASS	3
+7 the module's own trait at a box	five members	PASS	6
+7 the module's own trait at a box	five members, a variable in the trait	PASS	6
+7 the module's own trait at a box	the same, the trait in another module	PASS	1
+7 the module's own trait at a box	a recursive value	PASS	3
+8 a Callable's result named by a variable	bounded: F <: FloatLike	PASS	1
+8 a Callable's result named by a variable	unbounded	PASS	1
+8 a Callable's result named by a variable	Float64	PASS	1
+8 a Callable's result named by a variable	bounded, then used	PASS	1
+9 two arguments tied by an associated type	at a value: a(x::T, m::F), T <: Dt{F}	PASS	2
+9 two arguments tied by an associated type	in a Vector	PASS	2
+9 two arguments tied by an associated type	in a box of Iterable	PASS	2
+9 two arguments tied by an associated type	in a box of Iterable, no tie	PASS	2
+9 two arguments tied by an associated type	in a Vector, by keyword	PASS	4
+9 two arguments tied by an associated type	in a Vector, by keyword, no tie	PASS	4
+10 a declared result that is a trait	Int(n), n::IntegerLike from a declared function	refused f	1
+			dispatch	left to dispatch: Tuple{typeof(getproperty), Any, Symbol}
+			notyet	not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			dispatch	left to dispatch: Tuple{Type{Int64}, Any}
+10 a declared result that is a trait	the same	PASS	1
+10 a declared result that is a trait	at an argument known by the trait	PASS	1
+exit 0

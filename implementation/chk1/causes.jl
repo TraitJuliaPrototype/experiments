@@ -69,3 +69,18 @@ ok("5 a pair of an own dictionary, a trait under both", "@trait Both <: (Arithme
 ok("5 the same, the intersection itself", replace(D, "Both" => "All{Arithmetic, Comparable}") * "function g(a::Ac{K, V})::Bool where {K, V <: All{Arithmetic, Comparable}}\nfor (k, v) in a\nisless(zero(V), v) || return false\nend\nreturn true\nend")
 ok("9 a trait's parameter read from the argument", U * "a(x::Dt{F})::F where {F <: FloatLike} = asf(x)\nb(v::Vector{T})::F where {F <: FloatLike, T <: Dt{F}} = a(v[1])")
 no("9 the same, its result another", U * "a(x::Dt{F})::F where {F <: FloatLike} = asf(x)\nb(v::Vector{T}, m::G)::G where {F <: FloatLike, G <: FloatLike, T <: Dt{F}} = a(v[1])")
+# --- 10: a value whose type is the trait itself
+quiet(() -> include_string(Main, "module PreN\nusing TraitWorld\n@declare n(x::Any)::IntegerLike\nn(x::Any) = 3\nend"))
+N = "import ..PreN\n"
+ok("10 Int of a declared result that is a trait", N * "f(x::K)::Int where {K} = Int(PreN.n(x))")
+ok("10 Int of an element known by the trait", "f(v::Vector{IntegerLike})::Int = Int(v[1])")
+ok("10 an own operation of an element known by the trait", U * "f(v::Vector{Dt{Float64}})::Float64 = asf(v[1])")
+no("10 a member the function has no method for", N * "f(x::K)::Int where {K} = nosuch(PreN.n(x))\nnosuch(x::Int) = x")
+no("10 a member's method of the module breaks the contract", U * "PreD.asf(x::Int64) = \"a\"\nf(v::Vector{Dt{Float64}})::Float64 = asf(v[1])")
+no("10 outside the contract", N * "f(x::K)::String where {K} = Int(PreN.n(x))")
+no("10 the same, a declared method that covers one member", N * "f(x::K)::Int where {K} = nosuch(PreN.n(x))\nnosuch(x::IntegerLike)::Int = 1\nnosuch(x::Int8)::Int = nosuch2(x)")
+no("10 a function of Julia's some members have", N * "f(x::K)::Int where {K} = (bswap(PreN.n(x)); 1)")
+no("10 the same, at an element", "f(v::Vector{IntegerLike})::Int = (bswap(v[1]); 1)")
+ok("10 an own function at every member", N * "f(x::K)::Int where {K} = a(PreN.n(x))\na(x::IntegerLike)::Int = 1")
+ok("10 a function of Julia's every value has", N * "f(x::K)::Bool where {K} = PreN.n(x) === nothing")
+ok("10 a union of two members' types", "f(v::Vector{Union{Int, String}})::Int = a(v[1])\na(x::Int)::Int = 1\na(x::String)::Int = 2")

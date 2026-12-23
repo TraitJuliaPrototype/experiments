@@ -1,0 +1,26 @@
+node csp14c10, load 40.51 39.98 38.57, 2026-12-23T22:59:39+01:00, julia s475r-julia2 09a15b530a, TraitWorld chk1-base fb7d288, setting on
+sources db967d59+dirty
+ok	10 Int of a length	PASS	1
+ok	10 an own result	PASS	1
+no	10 used as one member	refused g	1
+			nomethod	no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.StandIns.Opaque_2_under_IntegerLike}
+ok	10 Int of a declared result that is a trait	refused f	1
+			dispatch	left to dispatch: Tuple{Type{Int64}, Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8, BigInt}}
+ok	10 Int of an element known by the trait	refused f	1
+			dispatch	left to dispatch: Tuple{Type{Int64}, Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8, BigInt}}
+ok	10 an own operation of an element known by the trait	refused f	1
+			dispatch	left to dispatch: Tuple{typeof(Main.PreD.asf), Union{Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}}
+no	10 a member the function has no method for	PASS	2
+no	10 a member's method of the module breaks the contract	does not load: LoadError: OwnershipError: asf(::Int64) in Main.Ctl7 is a pirate, and the scope declares `no_pirates`: Main.Ctl7 owns neither the function (owned by Main.PreD) nor a type in each of its signatures (owned by Julia). The function's owner or the owner of a type it is for defines it, or names Main.Ctl7 a joint owner (`@joint_owners`) in expression starting at string:1
+no	10 outside the contract	refused f	1
+			dispatch	left to dispatch: Tuple{Type{Int64}, Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8, BigInt}}
+			nomethod	no method: Tuple{typeof(convert), Type{String}, Int64}
+no	10 the same, a declared method that covers one member	refused nosuch	3
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int8}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+no	10 a function of Julia's some members have	PASS	1
+no	10 the same, at an element	PASS	1
+ok	10 an own function at every member	PASS	2
+ok	10 a function of Julia's every value has	PASS	1
+ok	10 a union of two members' types	PASS	3
+exit 0
