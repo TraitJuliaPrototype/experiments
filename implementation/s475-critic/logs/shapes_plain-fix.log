@@ -1,0 +1,25 @@
+# shapes_plain.jl | julia fix 8c3d0db29b, library e5e2a9a, 2026-12-23T10:51:34+01:00 csp14c01
+## 1. f(::Number), f(::Union{Int,Shape})
+f(1)                                                       direct union      compiled at Number   union
+f(1.5)                                                     direct number     compiled at Number   number
+beside f(::Real): f(1)                                     direct union      compiled at Real     union
+beside f(::Signed): f(1)                                   direct union      compiled at Signed   union
+beside f(::Any): f(1)                                      direct union      compiled at Any      union
+## 3. h(::Shape), h(::Union{Int,Shape})
+h(Circle())                                                direct shape      compiled at Any      shape
+h(1)                                                       direct union      compiled at Any      union
+## 5. Union{Nothing,Shape}, Union{Missing,Shape}
+beside f(::Any): n(nothing)                                direct union      compiled at Any      union
+beside f(::Union{Nothing,Missing}): n(nothing)             direct AMBIGUOUS  compiled at Any      AMBIGUOUS
+beside f(::Shape): n(missing)                              direct union      compiled at Any      union
+beside f(::Shape): n(Circle())                             direct shape      compiled at Any      shape
+beside f(::Sup), a supertype: n(SubC())                    direct union      compiled at Any      union
+## 6. Union{AbstractVector,Table}
+beside f(::AbstractArray): a([1])                          direct union      compiled at AbstractArray union
+f(::AbstractVector) beside Union{AbstractArray,Table}: a([1]) direct vector     compiled at AbstractArray vector
+## 7. inside a parameter, a bound, two arguments
+Vector{<:Number} beside Vector{<:Union{Int,Table}}: v([1]) direct union      compiled at Vector   union
+f(::Number) beside x::T where T<:Union{Int,Table}: w(1)    direct union      compiled at Number   union
+p(::Number, ::Any) beside p(::Union{Int,Table}, ::Int): p(1, 1) direct union
+Tuple{Number} beside Tuple{Union{Int,Table}}: t((1,))      direct union      compiled at Tuple    union
+# exit 0

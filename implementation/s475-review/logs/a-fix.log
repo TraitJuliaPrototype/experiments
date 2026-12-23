@@ -1,0 +1,57 @@
+# a.jl | julia fix 8c3d0db29b, library e5e2a9a, 2026-12-23T11:46:29+01:00 csp14c03
+WARNING: Detected access to binding `Main.f1a` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+1a fix1, bound, define            1
+1b morespecific                   RAISED TypeError: in Fi2, in T, expected T<:Q, got Type{HU}
+1c the bound's membership ended   RAISED TypeError: in Fi2, in T, expected T<:Q, got Type{HU}
+1d plain pair, membership ended   RAISED TypeError: in Fi2, in T, expected T<:Q, got Type{HU}
+2a SD, R                          (1, 0)
+2b AD, R                          (1, 0)
+2c U{SD,R}, AD                    (0, 1)
+2d AD, U{SD,R}                    (1, 0)
+2e whole, X<:AV                   (1, 0)
+2f whole, X<:AD                   (1, 0)
+2g Ref{>:V1}, Ref{>:R}            (0, 1)
+2h Ref{>:SD}, Ref{>:R}            (0, 1)
+2i V{<:V1},V{<:R}                 (1, 0)
+2j V{<:SD},V{<:R}                 (1, 0)
+2k V{<:AD},V{<:U{R,Int}}          (1, 0)
+2l Ref{>:R},Ref{>:Sub}            (1, 0)
+2m T{AD},T{<:R}                   (1, 0)
+2n T{V1},T{<:R}                   (1, 0)
+2o T{<:AD},T{<:R}                 (1, 0)
+2p T{V1},R                        (1, 0)
+2q Any,U{Any..}                   (0, 1)
+2r DataType,R                     (1, 0)
+2s Tuple{},R                      (1, 0)
+2t Tuple{Q},R                     (1, 0)
+2u diag T,T <: U{Int,Q}; U,U      (1, 0)
+2v diag T,T <: Q ; Number,Q       (0, 1)
+2w Int,Q ; T,T <: U{Number,Q}     (1, 0)
+2x Vararg                         (0, 1)
+2y Vararg fixed                   (0, 0)
+2z Bottom type                    (1, 0)
+3a P2{F}, P{F} (only P2{Int} in P)(1, 0)
+3b P2{Int}, P{Int}                (1, 0)
+3c P2{Int}, P{F}                  (1, 0)
+3d P2, P                          (1, 0)
+3e call at a member of both       2
+3f Y0{HT}, X0 (T<:Q)              (1, 0)
+3g Y0{V1}, X0                     (1, 0)
+3h V{<:Y0{HT}}, V{<:X0}           (1, 0)
+3i U{Y0{HT},X0}, X0               (0, 1)
+4a All3,All2                      (1, 0)
+4b All{Sub,R},All{Q,R}            (1, 0)
+4c All{Sub,R},All{Q,PQ}           (0, 0)
+4d All{AV,Q},V1                   (0, 1)
+4e All{AV,Q},AV                   (1, 0)
+4f All{AV,Q},U{AV,R}              (1, 0)
+4g U{All{Q,R},V1},Q               (1, 0)
+4h U{All{Q,R},V1},AV              (0, 1)
+4i V{<:All{Q,R}},V{<:Q}           (1, 0)
+4j All{Q,R},All{R,PQ}             (0, 0)
+# exit 0

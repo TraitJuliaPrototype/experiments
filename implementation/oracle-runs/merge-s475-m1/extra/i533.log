@@ -1,0 +1,84 @@
+("direct", 1, 4)(:u, 1)(:uw, 1, 4)(:ua, 1, 4)(:ud, 1)
+Any[CodeInfo(
+1 ─ %1  =   builtin (isa)(r, Base.RefValue{Any})::Bool
+└──       goto #3 if not %1
+2 ─ %3  = π (r, Base.RefValue{Any})
+│   %4  =   builtin Base.getfield(%3, :x)::Any
+└──       goto #4
+3 ─ %6  =   dynamic Base.getindex(r)::Any
+└──       goto #4
+4 ┄ %8  = φ (#2 => %4, #3 => %6)::Any
+│   %9  =   builtin (isa)(%8, All{AV, Gro})::Bool
+└──       goto #6 if not %9
+5 ─       goto #9
+6 ─ %12 =   builtin (isa)(%8, AV)::Bool
+└──       goto #8 if not %12
+7 ─       goto #9
+8 ─         builtin Core.throw_methoderror(Main.f, %8)::Union{}
+└──       unreachable
+9 ┄ %17 = φ (#5 => 1, #7 => 4)::Int64
+└──       return %17
+) => Int64]
+Any[CodeInfo(
+1 ─ %1 = Main.f::Core.Const(Main.f)
+│   %2 =   dynamic Base.getindex(r)::Any
+│   %3 =   dynamic (%1)(%2)::Int64
+└──      return %3
+) => Int64]
+Any[CodeInfo(
+1 ─ %1  =   builtin (isa)(r, Base.RefValue{AV})::Bool
+└──       goto #3 if not %1
+2 ─ %3  = π (r, Base.RefValue{AV})
+│   %4  =   builtin Base.getfield(%3, :x)::AV
+└──       goto #4
+3 ─ %6  =   dynamic Base.getindex(r)::Any
+└──       goto #4
+4 ┄ %8  = φ (#2 => %4, #3 => %6)::Any
+│   %9  =   builtin (isa)(%8, All{AV, Gro})::Bool
+└──       goto #6 if not %9
+5 ─       goto #9
+6 ─ %12 =   builtin (isa)(%8, AV)::Bool
+└──       goto #8 if not %12
+7 ─       goto #9
+8 ─         builtin Core.throw_methoderror(Main.f, %8)::Union{}
+└──       unreachable
+9 ┄ %17 = φ (#5 => 1, #7 => 4)::Int64
+└──       return %17
+) => Int64]
+Core.MethodMatch(Tuple{typeof(f), All{AV, Gro}}, svec(), f(x::All{AV, Gro}) @ Main /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/i533.jl:4, false)
+Core.MethodMatch(Tuple{typeof(f), AV}, svec(), f(x::AV) @ Main /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/i533.jl:4, false)
+truefalsetrue
+Any[CodeInfo(
+1 ─ %1 =   builtin (isa)(r, Base.RefValue{Any})::Bool
+└──      goto #3 if not %1
+2 ─ %3 = π (r, Base.RefValue{Any})
+│   %4 =   builtin Base.getfield(%3, :x)::Any
+└──      goto #4
+3 ─ %6 =   dynamic Base.getindex(r)::Any
+└──      goto #4
+4 ┄ %8 = φ (#2 => %4, #3 => %6)::Any
+│   %9 =   builtin (%8 isa All{AV, Gro})::Bool
+└──      return %9
+) => Bool]
+Any[CodeInfo(
+1 ─ %1 =   builtin (isa)(r, Base.RefValue{AV})::Bool
+└──      goto #3 if not %1
+2 ─ %3 = π (r, Base.RefValue{AV})
+│   %4 =   builtin Base.getfield(%3, :x)::AV
+└──      goto #4
+3 ─ %6 =   dynamic Base.getindex(r)::Any
+└──      goto #4
+4 ┄ %8 = φ (#2 => %4, #3 => %6)::Any
+│   %9 =   builtin (%8 isa All{AV, Gro})::Bool
+└──      return %9
+) => Bool]
+Any[CodeInfo(
+1 ─ %1 =   builtin Core.apply_type(All, a, b)::Type
+└──      return %1
+) => Type]
+Any[CodeInfo(
+1 ─ %1 =   builtin Core.apply_type(All, a, b)::Type
+└──      return %1
+) => Type]
+Any[Type{All{AV, Gro}}]
+exit 0
