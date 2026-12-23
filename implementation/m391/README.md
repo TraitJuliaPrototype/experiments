@@ -54,7 +54,7 @@ Two of the five commits fix defects of plain Julia that are older than 391 and 4
 - `ca82f043ce`, the exit by a signal waits for the hold (`src/signals-unix.c`, finding 491);
 - `1a302dc088`, cache files are read from streams without a lock (`base/loading.jl`, `base/sessionstore.jl`, finding 491).
 
-**Taken out at the merge (2026-12-23): `1a302dc088`.** It fixed a defect of plain Julia that the design does not make worse (103 of 288 processes on v1.13.2), and the triage rule records such a defect. So on the merged Julia, a Ctrl-C while a cache file's checksum is read can again hang the process at its exit. The rows below that name the commit are of the stage's build. `ca82f043ce` stays: with members the hang at exit came in 10 of 50 runs on `next`, against 1 of 50 without.
+**Taken out at the merge (2026-12-23): `1a302dc088`.** It fixed a defect of plain Julia that the design does not make worse (103 of 288 processes on v1.13.2), and the triage rule records such a defect. So on the merged Julia, a Ctrl-C while a cache file's checksum is read can again hang the process at its exit. The rows below that name the commit are of the stage's build. `ca82f043ce` stays: with members the hang at exit came at 10 of 50 moments on `next`, against 1 of 50 for a plain package on v1.13.2 (the table in §3).
 
 The hold in `loading.jl` (`f0a52ea59f`, finding 492) is the rule applied to a package image's restore. The JIT's roots (finding 490) are needed: without them wrong values stay (§1 (b)).
 
