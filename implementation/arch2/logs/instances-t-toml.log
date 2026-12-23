@@ -1,0 +1,35 @@
+node csp14c01, load 80.27 81.12 81.37, 2026-12-23T15:56:22+01:00, julia s475r-julia2 09a15b530a, TraitWorld b5s1-tw 0624bcd, setting off
+sources 919f4133+dirty
+DECLERROR	copy(d::Dict{K, V})::(Dict{K, V} where {K, V})	ArgumentError: reducing over an empty collection is not allowed; consider supplying `init` to the reducer
+DECLERROR	copy(d::AbstractDict{K, V})::(AbstractDict{K, V} where {K, V})	ArgumentError: reducing over an empty collection is not allowed; consider supplying `init` to the reducer
+
+vec with dicts and non-dicts: Test Failed at toml_print.jl:111
+  Expression: toml_str(d) do x
+        #= toml_print.jl:112 =#
+        x isa MyStruct && return Dict("a" => x.a)
+    end == "b = [{a = 1}, {a = 2}]\n"
+   Evaluated: "[[b]]\na = 1\n\n[[b]]\na = 2\n" == "b = [{a = 1}, {a = 2}]\n"
+  Stacktrace:
+   [1] top-level scope
+     @ toml_print.jl:85
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/s475r-julia2/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ toml_print.jl:111 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/s475r-julia2/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+Test Summary:                  | Pass  Fail  Total   Time
+TOML printer                   |   28     1     29  11.3s
+  empty dict print             |    1            1   0.1s
+  special characters           |    2            2   1.8s
+  vec with dicts and non-dicts |    3     1      4   1.4s
+  unsigned integers            |    1            1   0.1s
+  unsigned integers            |    1            1   0.0s
+  unsigned integers            |    1            1   0.0s
+  unsigned integers            |    1            1   0.0s
+  unsigned integers            |    1            1   0.0s
+RNG of the outermost testset: Random.Xoshiro(0x1d8240b9ccd78a7f, 0xa92f73160bc9888e, 0xd424cd86e53f91c1, 0x2d5ca50ed56e444e, 0x7b5121064075db10)
+TESTS RAISE LoadError: Some tests did not pass: 28 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/arch2-exp/implementation/arch2/toml/runtests.jl:8
+139 instances of 80 methods
+exit 0

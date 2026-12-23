@@ -17,7 +17,6 @@ end
 @inplace containers Base getindex(v::Vector{T}, r::UnitRange{Int})::Vector{T} where {T}
 @inplace containers Base getindex(t::Type{T})::Vector{T} where {T}
 @inplace containers Base setindex!(v::Vector{T}, x::T, i::Int)::Vector{T} where {T}
-@inplace containers Base push!(v::Vector{T}, x::T)::Vector{T} where {T}
 @inplace containers Base pop!(v::Vector{T})::T where {T}
 @inplace containers Base copy(v::Vector{T})::Vector{T} where {T}
 @inplace containers Base sort!(v::Vector{T}; lt::Callable{Tuple{T, T}, Bool})::Vector{T} where {T}
