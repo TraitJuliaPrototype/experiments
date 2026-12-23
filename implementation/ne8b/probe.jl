@@ -15,6 +15,7 @@ end
 ev(s) = try include_string(Main, s) catch e; e isa LoadError && (e = e.error); println("  (the change raised: ", one(e), ")") end
 function fresh(roots)
     for t in (:PASSED, :READ, :RESIDUALS, :KEPT, :WHY, :LOOKUPS, :JRT); isdefined(B, t) && empty!(getglobal(B, t)); end; B.reset!()
+    for M in values(Base.loaded_modules); isdefined(M, :STANDS) && Base.invokelatest(M.STANDS); end      # (stands.py)
     out = String[]
     for r in roots
         ms = r isa Module ? [r] : r[2]; P = TraitWorld._package_root(ms[1])
@@ -117,7 +118,7 @@ end
 for (P, l) in ("RApp" => "", "RInv" => "", "RInvD" => ", RDep", "RIsa" => ", RPl", "RMem" => ", RPl", "RGetp" => ", RDep", "RImp" => ", RDep", "RImx" => ", RDep", "RGen" => ", RDep",
                "RGeo" => "", "RStr" => "", "RFor" => "", "RAmb" => "", "RSpl" => "", "RRt" => "", "RCt" => ", RDep", "RC3" => ", RC2b, RDep", "RCo" => "", "RL1" => ", RPl", "RM1" => ", RPp", "RL8" => ", RPl")
     b = P in ("RIsa", "RMem") ? EH : P == "RCo" ? "d(x::Vector{Int})::Int = e(x)" : startswith(P, r"R[LM]\d") ? "d(x::H$(P[3]))::Int = ln(x)" : E
-    c("none-$P", P * l, P in ("RCt", "RC3") ? Symbol.(split("RDep " * (P == "RC3" ? "RC2b " : "") * P)) : [Symbol(P)], ["", ""], P * (occursin("RP", l) ? l : ""), b)
+    c("none-$P", P * l, P in ("RCt", "RC3", "RInvD") ? Symbol.(split("RDep " * (P == "RC3" ? "RC2b " : "") * P)) : [Symbol(P)], ["", ""], P * (occursin("RP", l) ? l : ""), b)
 end
 # --- this stage's (ne8b): `mkpkgs.py` says what each package is for
 E2 = "d(x::Int)::Int = e2(x)"

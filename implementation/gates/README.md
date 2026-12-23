@@ -355,6 +355,8 @@ gates in its header comment.
   fixed twice compare by the declared types. Fails on m368 8a48c036c7
 - `n218_exit_waits_and_collects.jl` — finding 515 (review of m391): the exit by a signal waits for a held interrupt, and the
   program collects meanwhile. Fails on m391 c4733c5e97 (58 GB, killed)
+- `n231_keywords_and_given_code_images.jl` — findings 452, 456, 483 (stage ne10; TraitWorld): a kept verdict that rests on a call by keyword, on a function given to `map`, on a `==` reached by a value's type: held with nothing changed, refused after a change behind each; a keyword method edited after its module's end (packages: `../ne10/pkgs`)
+- `n232_ways_to_run_code.jl` — findings 452, 456, 483, 487, 489 (stage ne10; TraitWorld): the table of ways a frame comes to run code, one checked package per cell (`../ne10/ways.jl`): no cell passes that must be refused, none is refused that must pass
 - `n225_wait_passes_errors_on.jl` — finding 531, compiler §10.4 (the merge of m391; its own trait): a task that waits for another's
   check passes on what `yield` throws. Hangs on `next` cbae4ae030
 - `n220_world_moves_in_inference.jl` — finding 494, compiler §10.4 (stage m494; TraitWorld): a failing member used in blocks and
