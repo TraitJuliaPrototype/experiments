@@ -26,7 +26,6 @@ end
 @inplace containers Base iterate(v::Vector{T}, i::Int)::Union{Nothing, Tuple{T, Int}} where {T}
 # --- containers: dictionaries
 @inplace containers Base copy(d::Dict{K, V})::Dict{K, V} where {K, V}
-@inplace containers Base get(d::Dict{K, V}, k::K, default::D)::Union{V, D} where {K, V, D}
 @inplace containers Base pop!(d::Dict{K, V}, k::K)::V where {K, V}
 @inplace containers Base delete!(d::Dict{K, V}, k::K)::Dict{K, V} where {K, V}
 @inplace containers Base iterate(d::Dict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V}
@@ -34,8 +33,28 @@ end
 @inplace containers Base collect(d::Dict{K, V})::Vector{Pair{K, V}} where {K, V}
 @inplace containers Base last(p::Pair{A, B})::B where {A, B}
 # (a method of a package's own dictionary: its type is no `Dict`)
+@inplace containers Base get(d::AbstractDict{K, V}, k::K, default::D)::Union{V, D} where {K, V, D}
+@inplace containers Base copy(d::AbstractDict{K, V})::AbstractDict{K, V} where {K, V}
+@inplace containers Base iterate(d::AbstractDict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
+@inplace containers Base iterate(d::AbstractDict{K, V}, s)::Union{Nothing, Tuple{Pair{K, V}, Any}} where {K, V}
+@inplace containers Base merge!(d::D, other::AbstractDict)::D where {D <: AbstractDict}
 @inplace containers Base getindex(d::AbstractDict{K, V}, k::K)::V where {K, V}
 @inplace containers Base setindex!(d::D, v::V, k::K)::D where {K, V, D <: AbstractDict{K, V}}
+# --- containers: what a package's own collection adds methods to (rule 10)
+@inplace containers Base push!(c::C, x::Any)::C where {C}
+@inplace containers Base pop!(c::Any)::Any
+@inplace containers Base union!(a::C, b::Any)::C where {C}
+@inplace containers Base intersect!(a::C, b::Any)::C where {C}
+@inplace containers Base issubset(a::Any, b::Any)::Bool
+@inplace containers Base setdiff(a::Any, b::Any)::Any
+# --- containers: numbers, ranges, text
+@inplace containers Base (>)(a::Any, b::Any)::Base.BoolLike
+@inplace containers Base (>=)(a::Any, b::Any)::Base.BoolLike
+@inplace containers Base div(a::T, b::T)::T where {T <: Integer}
+@inplace containers Base (:)(a::T, b::T)::UnitRange{T} where {T <: Integer}
+@inplace containers Base (:)(a::T, s::T, b::T)::StepRange{T, T} where {T <: Integer}
+@inplace containers Base isempty(x::Any)::Bool
+@inplace containers Base string(xs::Any...)::String
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))
