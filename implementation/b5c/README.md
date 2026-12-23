@@ -42,7 +42,7 @@ b5's protocol for passed entries (`../b5/obligations.jl`): a stand-in at `Float6
 - In a session all four `rows` give the same columns.
 - `take` and `cell` as entries are not yet: `eltype` at the box and `setindex!`, `getindex` at an open value (the surface).
 
-## E-923 again, by line (`logs/sites-r1.log`; the script is in the log's header line and in the review's commit message)
+## E-923 again, by line (`sites.py`, `logs/sites-r1.log`)
 
 b5's classes (`../b5/classify.py`) counted by distinct source line: ODECore P1 40 entries at 83 lines, D2 27 at 25, D1 12 at 10, P2 12 at 1, S1 42 at 61, S2 36 at 49. P1's distinct (line, call) pairs: 192, of them 121 with an argument already at `Any`.
 
