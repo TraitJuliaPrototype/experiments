@@ -1,7 +1,5 @@
 # ftb: could fully typed code change a build's time? Where the time goes first (E-949)
 
-**Status: the first measurement only. No fix is built.** What comes next is in the design repository's `session-notes/2026-12-23-handover.md`, §4.
-
 julia `next` 09a15b530a (`wt/s475r-julia2`), vanilla v1.13.2 (`julia-vanilla`), TraitWorld 0624bcd. One build each, side by side on two shared
 compute nodes at load 51 to 58, `--trim=safe`, one thread. `one.sh` (its header: the arguments), `trace.sh`; logs in `logs/`.
 
@@ -18,8 +16,31 @@ compute nodes at load 51 to 58, `--trim=safe`, one thread. `one.sh` (its header:
   - Two methods are 34.9 s of it: the closure `closed_choose` of `closed_nospecializeinfer_call` (29.1 s) and `verify_typeinf_trim`
     (5.8 s; on vanilla 0.8 s). A time may hold the inference of what the method calls.
   - 2.8 s is code compiled again (570 methods marked `# recompile`).
-- **The cause is open.** The image does hold `closed_choose`'s inferred code. The likely cause, not confirmed: once the output's compile starts,
-  every interpreter gets the build's closed mode, and the cache refuses a session's code, so the compiler's own methods are inferred again.
-  `control-driver.jl` (not run) is the control: it asks for the two methods before the output's compile, under a session's rules.
+- The cause: "The control" below.
 - **What the programs add** (hooks off): the table 5.5 s, the ODE 13.8 s over hello with the library.
 - **Limits:** one run each.
+
+## The control (E-950)
+
+`control.sh`, julia 09a15b530a, three runs of each arm side by side on csp14c25, load 16 to 31 (`logs/control.log`). One arm asks for the two
+methods in the build's script, before the output's compile starts.
+- **The image does not lack them.** Asked for in the script, `closed_choose` takes 0.0007 s and `verify_typeinf_trim` 0.30 s; in the build 29.4 to 29.7 s
+  and 5.8 to 6.0 s.
+- **The cost is not the method's.** With `closed_choose` compiled before, the next method of the compiler the process asks for (`handle1`) takes the
+  29.1 to 30.3 s in its place. The build goes from 48.1 to 48.6 s to 42.0 to 43.4 s.
+- **The reading:** the first method the process needs once the output's compile has started is inferred by the build's rules. `default_mode`
+  (`types.jl`) gives every interpreter the build's mode, and the cache's lookup (`cicache.jl`, bcf9d2939c) refuses and ends a session's code, so
+  the method is inferred with everything it calls: the compiler. The control does not show that the mode is the cause; the fix does, or refutes it.
+
+## The design of the fix (written before it was built)
+
+1. **The rule:** a build's rules are its output's. Code the build's process runs is a session's (compiler §7.6 says so for code run while the program loads).
+2. **Who asks decides:** the runtime asks for code to run through `typeinf_ext_toplevel(mi, world, SOURCE_MODE_ABI, ...)`; the output's queue asks
+   through `typeinf_ext_toplevel(methods, worlds, ...)`. For the first, no check or build is in progress (`CLOSED_ACTIVE` is `nothing` until it returns).
+3. **The mark:** one bit in the code's flags, "for a build's output", a second bit of the policy (plain or by facts) every lookup already names.
+4. **Neither is taken for the other:** each lookup of code to run asks for a policy without the bit, so it passes over the output's code (one compiled
+   to a constant too); the output's cache asks with the bit, so it passes over a session's. Reservations in the engine are per policy, so also per kind.
+5. **A session's code is no longer ended by the output's lookups.** Both kinds lie side by side in a method instance's cache.
+6. **The image:** where an instance has code of the output, the trimmed image's writer leaves out the session's; it clears the bit, as it clears all but three.
+7. **What would show it wrong:** the 29 s stay; a program that needs one method in both roles prints a wrong value or runs the other kind's code
+   (gate n246, both orders); a trimmed program's output differs or has errors; n123 or n124 fail; the oracles find a new failure.
