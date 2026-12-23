@@ -1,0 +1,50 @@
+# E-935: the 47 public methods of Statistics by the largest thing each still needs (README's classes). By reading of the source, its tests (line numbers of its `test/runtests.jl`) and the engine's
+# faults (logs/faults-asis.log, logs/faults-narrow.log); not by a run, but where a log or a probe is named. d: E, the element types; S, the shape of the code.
+# counts: b 15, d 27, e 1, f 3, pass 1; of d: elements 19, shape 8
+44	d	E	mean(itr): `mean(v for v in x)` (tests 172, 179: a generator's eltype is `Any`), `(1, 2, missing, 4, 5)` (117)
+61	d	E	mean(f, itr): the same iterators, through line 44; also (a) `/` by a count, (e) `y === nothing`
+104	d	S	mean(f, A; dims): `result ./= n` a broadcast; an ordinary `f` has no result type a signature can bind (probes3 `ap`); (a) sum, first, unique, mapreduce
+106	d	S	mean(f::Number, itr::Number): calls a `Number`, and reads the `MethodError` it raises: a shape no bound describes; remove the method or bound `f` by `Callable`
+145	d	S	mean!(R, A): `R .= R .* x`: a loop; (a) sum!
+179	d	E	mean(A; dims): `[1, missing]` (136), `Number[1, 1.5, 2+3im]` (178); also the broadcast of 184
+200	b	-	mean(r::AbstractRange{T}): `T` bounded; (a) isempty, first, last at a range, `/ 2` and its result type
+211	b	-	var(iterable): `Iterable{T}`, `mean::Union{Nothing, M}`; (a) mixed arithmetic of an item and its mean, zero, oftype; (e) `y === nothing`
+340	d	E	varm(A, m; dims): `[missing 1.0; 2.0 3.0]` with dims (374); broadcasts of varm!; (f) at its default `dims`
+345	d	E	varm(A, m): `[1, missing]`, `m = missing` (378 to 384)
+381	d	E	var(A; mean, dims): `[1, missing]` (371), dims (374)
+397	b	-	varm(iterable, m): as 211
+401	f	-	varm(v::AbstractRange, m::AbstractArray): `first(v) - m` is a number minus an array: it raises at every argument (logs/errors-vanilla.log)
+402	b	-	varm(v::AbstractRange, m): (a) first, step, length at a range, mixed arithmetic
+415	b	-	var(v::AbstractRange): (a) step, length at a range
+462	d	E	std(A; mean, dims): as 381; `sqrt.(…)`
+476	b	-	std(iterable): as 211; (a) sqrt with its result type
+503	d	S	stdm(A, m::AbstractArray; dims): `sqrt.(var(…))` a broadcast; (f) at its default `dims`, through 345
+506	d	E	stdm(iterable, m): `[1, missing]`, `m = missing` (378 to 384)
+588	d	E	cov(x): `[1, missing]` (523)
+597	d	S	cov(X; dims): `x .- xmean`, `A .= A .* b`: loops; (a) adjoint, `*` of matrices, size
+608	d	E	cov(x, y): `[1, missing]` (524)
+623	d	E	cov(X, Y; dims): `cov([1 2; 2 3], [1, missing])` (528); broadcasts; a union of vector and matrix
+745	d	E	cor(x): `[missing]`, `[1, missing]` (623, 633)
+753	d	S	cor(X; dims): `x .- xmean`; (a) as 597
+760	d	E	cor(x, y): `Any[1, 2]` (610), `[1, missing]` (635)
+773	d	E	cor(x, y; dims): `[1, missing]` with a matrix (639); broadcasts
+788	e	-	middle(x::Union of 11 integer types): `Float64(x)` holds at each; refused, since the union has more than 4 parts (3 pass, 5 do not: probes p7, p8)
+790	pass	-	middle(x::AbstractFloat)
+791	b	-	middle(x::Number): a trait in place of `Number`; (a) `/ 1` with its result type
+799	b	-	middle(x, y): the same; (a) mixed arithmetic
+824	b	-	middle(a::AbstractArray): (a) extrema
+826	b	-	middle(a::AbstractRange): (a) isempty, first, last at a range
+836	d	E	median!(v): `Any[NaN, 0.0, 1.0]`, `[1, missing]`, through 899 (55, 66)
+851	b	-	median!(v::AbstractArray): (a) vec, partialsort!, findfirst given the module's code
+883	b	-	median(itr): `Iterable{T}`; (a) collect, and median!'s
+899	d	E	median(v; dims): `Any[…]`, `[1, missing]` (55, 66 to 71)
+905	b	-	median(r::AbstractRange{<:Real}): as 200 (its narrow signature passes)
+923	d	S	median(f, v): `f.(v)`: `map` or a loop
+988	b	-	quantile!(q, v, p): (a) extrema, sort!, eachindex, fma, `<=` against a literal
+1005	d	E	quantile!(v, p): `Any[4, 9, …]`, `Any[0.1, …]` (661 to 670), through 1163
+1013	f	-	quantile!(a::AbstractArray, p): passes `beta=alpha`, so `beta` is ignored (logs/errors-vanilla.log); no check of types can see it; else (b), (a)
+1017	f	-	quantile!(q, a::AbstractArray, p): the same
+1021	d	E	quantile!(v, p::Real): `Any[1, 2, 3]` (677 to 681), through 1163
+1133	b	-	quantile(itr, p): `Iterable{T}`; (a) collect, and 1005's
+1160	d	S	quantile(f, v, p): `f.(v)`: `map` or a loop
+1163	d	E	quantile(v, p): `Any[…]` (661 to 681)

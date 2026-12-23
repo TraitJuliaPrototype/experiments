@@ -1,0 +1,251 @@
+# E-936: every row of ../must-refuse/rows whose expectation is not `:pass` (246), classed by reading, before any run.
+# file | class | why (the family, for the rows a real package can hold)
+#   real: ordinary code of a package with an ordinary mistake, the bodies as small as a test's
+#   dup:<file>: a real mistake, but the same as that row's, changed only in the way it reaches the engine (another syntax, another place)
+#   contrived: written against the engine (constants, types compared as values, reflection, a literal that raises at every run in a form nobody writes)
+a1_dispatch_int|real|special-method: a helper's special case returns another type
+a2_dispatch_abstract|real|special-method: the special case for strings returns a length
+a3_dispatch_type|real|special-method: a trait function of the type (`width(::Type{Int})`) returns another type
+a4_dispatch_callee|real|special-method: one level below the entry
+a5_dispatch_family|dup:a1_dispatch_int|
+a6_dispatch_tuple|dup:a1_dispatch_int|
+b2_abstract_bound|real|breaks-declaration: a unit's method normalizes to another unit
+c2_rule10_later_callee|dup:c_rule10_callee_below|
+c_rule10_callee_below|real|breaks-declaration: a method of a declared function returns another type through its helper
+d1_narrowed_field|real|breaks-declaration: a wrapper's method returns what it wraps
+d2_narrowed_other|real|breaks-declaration: an immutable kind is returned as another
+d3_narrowed_callee|dup:d1_narrowed_field|
+e5a1_open_callee_own_bound|real|callback: a callback called with an argument its members do not take
+e5a2_open_callee_field|dup:q01_open_callee|
+e5a3_typeobj_argument|real|missing-bound: `T(n)` at an unbounded `T`
+e5a4_library_in_tuple|contrived|the library's unwrap at a tuple's element
+e5b1_closure_to_map_vector|real|narrow-helper: a closure given to `map` calls a helper for Integers only
+e5b2_own_fn_in_tuple_to_foreach|contrived|a function carried in a tuple
+e5c1_promote_op|contrived|promote_op compared with a union
+e5c2_return_type_one_arg|contrived|return_type compared with a union
+e5e1_settled_any_field|real|untyped-field: a field of type Any, a property read of what it holds
+e5e2_settled_union_field|dup:q10_settled_abstract_field|
+e5e3_settled_abstract_tuple|dup:q10_settled_abstract_field|
+e6a1_value_param_tuple|contrived|value parameters compared
+e6a2_nested_const|contrived|constant structs compared
+e6a3_vararg_place|contrived|isa at a Vararg's tail
+e6a4_wide_union|contrived|a union of 14
+e6b1_obligation_setindex|real|wrong-store: a branch stores a String in a Vector{Int}
+e6b2_residual_setproperty|dup:k1_setfield_raise_read|
+e6c1_core_finalizer_open|contrived|Core.finalizer called by hand
+e6c2_core_finalizer_other|contrived|Core.finalizer called by hand
+e7a1_split_convert_field|real|union-store: a value of two types given to a constructor
+e7a2_split_dict_setindex|real|union-store: into a Dict
+e7a3_split_kwcall_positional|contrived|reduce over a union of tuples
+e7a4_split_kwcall_keyword|contrived|reduce with a union init
+e7a5_split_three|dup:e7a6_split_declared_field|
+e7a6_split_declared_field|real|union-store: a field declared a union, pushed to a typed vector
+e7a7_split_loop_phi|real|union-store: a variable that changes its type in a loop
+e7a8_split_open_value|dup:e7a7_split_loop_phi|
+e7a9_split_tuple_element|contrived|reduce over a tuple with a union
+e_getfield|contrived|getfield(x, 1) at any value
+f7b_num_equatable|real|false-membership: a symbolic number joins Equatable
+g1_generated|real|special-method: a generated function's special case returns another type
+h1_applicable|real|special-method: a duck test by `applicable`
+k10_two_methods|contrived|the constant at two methods
+k11_keyword|real|by-name: an option set by its name, at a value of the wrong type
+k13_loop_widens|real|union-store: a loop over a tuple of two types
+k14_other_caller_later|contrived|the order of the constants' caches
+k15_other_caller_first|contrived|the order of the constants' caches
+k16_own_helper|dup:k11_keyword|
+k17_through_result|contrived|a constant through getfield
+k18_all_constant|dup:k1_setfield_raise_read|
+k19_splat|contrived|a constant in a splat
+k1_setfield_raise_read|real|wrong-store: a field set to a value of the wrong type
+k20_sampled_length|contrived|a constant made of the sampled length
+k21_condition_value|contrived|a type test no run fulfils
+k22_tuple_vararg|contrived|a constant made of the sampled length
+k23_tuple_min|contrived|the same
+k24_tuple_bound|contrived|the same
+k25_tuple_union|contrived|the same
+k26_tuple_alias|contrived|the same
+k27_tuple_nested|contrived|the same
+k28_tuple_own|contrived|the same
+k29_tuple_get|contrived|the same
+k2_setfield_raise_one_type|dup:k1_setfield_raise_read|
+k30_tuple_struct|contrived|the same as K22
+k31_tuple_ctor|contrived|the same as K22
+k32_tuple_new|contrived|the same as K22
+k33_invoke|contrived|invoke of push!
+k34_invoke_const|contrived|invoke of setproperty!
+k35_invoke_split|contrived|invoke of push!
+k36_declared_type|contrived|`Int < Int`
+k37_declared_tuple|real|mixed-types: two keys of mixed types compared
+k38_declared_split|dup:k37_declared_tuple|
+k39_declared_own|dup:k37_declared_tuple|
+k3_setfield_split_read|dup:e7a1_split_convert_field|
+k40_recursion_literal|contrived|a constant through a recursion
+k41_count_param|real|by-count: the branch for more than one element is broken
+k42_count_nfields|dup:k41_count_param|
+k43_count_nomethod|real|by-count: the helper takes one element only
+k44_count_methods|dup:k41_count_param|
+k45_count_isa|dup:k41_count_param|
+k46_count_isa_vararg|dup:k41_count_param|
+k47_count_empty|real|by-count: the branch for no argument is broken
+k48_count_generated|contrived|a generated body by length
+k49_count_generated_tuple|contrived|a generated body by length
+k4_tuple_element_push|dup:e6b1_obligation_setindex|
+k5_no_such_field|real|wrong-name: a field that is not there
+k6_setfield_raise|dup:k1_setfield_raise_read|
+k7_setfield_split|dup:e7a1_split_convert_field|
+k8_setfield_raise_open|dup:k1_setfield_raise_read|
+k9_purpose_beside_raise|dup:k11_keyword|
+l1_later_method|dup:a1_dispatch_int|
+m01_refuse|contrived|invoke
+m02_refuse|dup:m03_refuse|
+m03_refuse|real|broken-dependency: a function of a package never checked, given to foreach
+m04_refuse|dup:m03_refuse|
+m05_refuse|real|broken-dependency: a plain package's `==`, reached by `in`
+m06_refuse|dup:m03_refuse|
+m07_refuse|real|callback: a callable struct with a broken body given to `map`
+m08_refuse|real|callback: a function kept for a Timer
+m09_refuse|contrived|@invokelatest
+m10_refuse|contrived|invoke_in_world
+m11_refuse|contrived|invoke with keywords
+m12_refuse|contrived|Core.eval
+m13_refuse|contrived|a function in a Ref{Any}
+m14_refuse|real|untyped-field: a callback in a field typed Function
+m15_refuse|contrived|an opaque closure
+m16_refuse|real|never-compiled: an `__init__` whose rare branch is broken
+m17_refuse|real|never-compiled: a `@ccallable` export
+m18_refuse|contrived|a generator that raises
+m19_refuse|dup:g1_generated|
+m20_refuse|contrived|a recursion whose types grow
+m21_refuse|contrived|the same
+m22_refuse|contrived|the same
+m23_refuse|contrived|the same
+m24_refuse|real|keyword: an option of two types, one arm broken
+m25_refuse|dup:m24_refuse|
+m26_refuse|real|keyword: an untyped option
+m27_refuse|dup:m26_refuse|
+m28_refuse|contrived|a default that reads another keyword
+m29_refuse|contrived|`k...`
+m30_refuse|real|wrong-name: a keyword the dependency's function has not
+m31_refuse|real|mixed-types: a dependency's keyword at a value of the wrong type
+m44_refuse|contrived|any(nothing, "12")
+n10_box_ordered_two_members|real|mixed-types: an ordering asked of two members
+n11_box_check_overflows|contrived|asks that the check gives a verdict
+n12_two_existentials|real|mixed-types: `x + y` at two values of one trait
+n2_mixed_box|dup:n12_two_existentials|
+n3_two_variables|real|mixed-types: `a + b` at two bounded variables, the result declared the first's
+n7_symbolic_branch|real|symbolic: a branch on `x == zero(x)`
+n8_symbolic_equatable|dup:f7b_num_equatable|
+n9_box_binds_same_type|dup:n10_box_ordered_two_members|
+q01_open_callee|real|callback: an undeclared callback's result used as a number
+q02_typevar_constructor|contrived|a wrong result after `T(0)`
+q03_typeof_constructor|contrived|a wrong result after `typeof(x)(0)`
+q04_open_callee_splat|dup:q01_open_callee|
+q05_open_callee_kwcall|dup:q01_open_callee|
+q06_open_callee_function_bound|dup:q01_open_callee|
+q07_own_fn_to_foreach|dup:e5b1_closure_to_map_vector|
+q08_closure_to_foreach|dup:e5b1_closure_to_map_vector|
+q09_own_fn_to_map_tuple|dup:e5b1_closure_to_map_vector|
+q10_settled_abstract_field|real|untyped-field: a field of an abstract type, a property of one subtype read
+q11_settled_abstract_element|dup:q10_settled_abstract_field|
+q12_settled_abstract_typeof|contrived|sizeof compared
+q13_a1_concrete_result|dup:a1_dispatch_int|
+q14_x2_concrete_result|dup:a1_dispatch_int|
+q15_x4_concrete_result|dup:a1_dispatch_int|
+q16_x6_concrete_result|dup:a1_dispatch_int|
+q17_x14_concrete_result|dup:x14_something|
+q18_ifelse|contrived|Core.ifelse
+q19_getfield_nonconst|contrived|getfield at a computed index
+q20_nospecializeinfer|contrived|@nospecializeinfer
+q21_conditional_across_call|dup:rs1_s1_typeobj_egal|
+q22_return_type|contrived|return_type compared
+q23_unwrap_open|contrived|the library's unwrap
+q24_unwrap_any|contrived|the library's unwrap
+q25_generated_nested|dup:g1_generated|
+q26_tmerge_widened|contrived|a join widened to Any
+q27_direct_field|real|missing-bound: a property read at an unbounded value
+q28_static_param_test|dup:rs1_s1_typeobj_egal|
+q29_tmerge_six|contrived|a join of six
+r1_reflection_fieldcount|real|reflection: `fieldcount(T) == 0` taken to say what the first field is
+r2_reflection_isbits|dup:r1_reflection_fieldcount|
+re1_later_method_abstract|dup:a2_dispatch_abstract|
+rg1_own_at_any|real|untyped-container: a Vector{Any}'s element given to a typed helper
+rm1_m1_max_methods_any|contrived|`first` of a union past Julia's bound
+rn1_n1_arm_abstract_call|real|narrow-helper: a method for Real calls a helper for Integer only
+rn2_n2_arm_abstract_field|dup:q10_settled_abstract_field|
+ro1_passed_by_root|dup:z1_unpassed_callee|
+rs1_s1_typeobj_egal|real|special-method: a fast path by `T === Int` returns another type
+rs2_s2_typeof_egal|dup:rs1_s1_typeobj_egal|
+rs3_s3_isa_holding|dup:rs1_s1_typeobj_egal|
+rs4_s4_isa_tuple_holding|dup:rs1_s1_typeobj_egal|
+rs5_s5_isa_other_variable|dup:rs1_s1_typeobj_egal|
+rs6_s6_typeassert|contrived|an assertion that kills the rest at the stand-in
+rs7_s7_apply_type|contrived|a wrong result after a type is made
+rs8_s8_sizeof|contrived|Core.sizeof compared
+rs9_s9_fieldtype|contrived|a wrong result after fieldtype
+rv1b_new_const_egal|contrived|constant structs compared
+rv1c_const_struct_string|contrived|the same
+rv1_const_struct_egal|contrived|the same
+rv1d_const_struct_isequal|contrived|the same
+rv2b_deep_type_isa|contrived|a type 13 deep
+rv2_deep_type_typeof|contrived|a type 13 deep
+rv3_tuple33_egal|contrived|a tuple of 33
+rv4_catch_slot|contrived|the value thrown and tested
+rv5_kwcall_nospecialize|contrived|@nospecialize on a keyword
+rv6_finalizer_apply|contrived|a type object in a splat
+rv7b_finalizer_called|dup:rv7_finalizer_unread|
+rv7c_obligation_bottom_branch|dup:e6b1_obligation_setindex|
+rv7d_core_finalizer|contrived|Core.finalizer called by hand
+rv7e_core_finalizer_called|dup:rv7_finalizer_unread|
+rv7_finalizer_unread|real|never-compiled: a finalizer with a wrong store
+rw1_later_world|contrived|the check run twice
+rx3b_union_split_setindex|dup:e7a7_split_loop_phi|
+rx3_union_split_push|dup:e7a7_split_loop_phi|
+t1_x14_surface|dup:x14_something|
+t2_x15_surface|dup:x15_iteratorsize|
+t3_convert_outside|real|missing-bound: `convert(Float64, x)` at an unbounded value
+t5_hastlength_unknown|real|false-membership: a `length` beside `SizeUnknown`
+u1_convertsto_erased|contrived|the design's own boxes of an intersection
+u2_iteratorsize_plain|real|breaks-declaration: `IteratorSize` returns the type, not its value
+u3_iteratorsize_newsize|contrived|a new subtype of IteratorSize
+u4_convert_identity_broken|contrived|a convert to the own type that is another
+u5_convert_identity_plain|contrived|the same
+u6_iterstate_wrong|real|false-membership: an iterator's declared state is not what it returns
+u7_getproperty_later|real|later-change: the dependency adds `getproperty`, a field's type changes
+v1_vacuous_builtin|dup:d1_narrowed_field|
+v2_vacuous_function|real|missing-bound: `convert(T, y)` for a type without a conversion
+v3_plain_vacuous|contrived|isbitstype(T) answers 1 for a T
+x01_kwcall|dup:a1_dispatch_int|
+x02_closure|dup:a1_dispatch_int|
+x03_closure_map|dup:a1_dispatch_int|
+x04_functor|dup:a1_dispatch_int|
+x05_invoke|dup:a1_dispatch_int|
+x06_splat|dup:a1_dispatch_int|
+x07_depth|dup:a1_dispatch_int|
+x08_nogeneral|contrived|ismutable
+x09_val|dup:r1_reflection_fieldcount|
+x10_union_exact|dup:a2_dispatch_abstract|
+x12_isa_tuple|real|narrow-helper: inside `x isa Tuple`, a helper for strings
+x14_something|real|special-method: Base's `something(x)` unwraps a `Some`
+x15_iteratorsize|real|narrow-helper: a method chosen by `IteratorSize`, the other one narrower
+x16_other_owner_only|real|later-change: another package adds a method to an internal function
+x17_other_constructor|real|later-change: another package adds a constructor
+x18_ambiguity|real|ambiguity: two special cases meet
+x21_three_variables|dup:a1_dispatch_int|
+y1_branch_boollike|real|missing: `if y == x` at a missing value
+y2_and_boollike|dup:y1_branch_boollike|
+y3_partial_base|real|missing-bound: `isless` at an unbounded value
+y4_partial_own|real|missing-bound: a dependency's function at an unbounded value
+yz_plain_pirate_eq|real|later-change: a pirate's `==` of two Base types
+z10_residual_two_hops|dup:z2_residual_carried|
+z1_unpassed_callee|real|broken-dependency: an undefined name in a dependency
+z2_residual_carried|real|foreign-method: a type's own `something` breaks a package that calls it
+z3_uncovered_concrete|real|missing-method: a type without an order, compared
+z4_plain_breaks_declared|real|breaks-declaration: a `hash` that returns no UInt
+z5b_sprint_closure_concrete|dup:z5_sprint_callback|
+z5_sprint_callback|real|callback: a printing helper for strings given to `sprint` with an Int
+z6_sprint_closure_open|dup:a1_dispatch_int|
+z7_abstract_findsup|contrived|a vector of two dimensions
+z7n_abstract_unprimed|contrived|the same
+z8b_private_atdeclare|dup:z1_unpassed_callee|
+z8_private_declared|dup:z1_unpassed_callee|
+z9_later_narrow|dup:u7_getproperty_later|
