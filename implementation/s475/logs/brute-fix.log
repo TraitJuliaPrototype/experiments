@@ -1,0 +1,24 @@
+# brute.jl two | julia fix c3adc3eb07, library e5e2a9a, 2026-12-23T09:08:17+01:00 csp14c06
+# E-887 brute: 117 types at one argument (43 name no set)
+Julia's order: ordered pairs 5212; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, not transitive, at a common value 85; sets, not transitive, no common value 81
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, not transitive, at a common value: Union{A1,V1}  >  AW  >  Core.All{AV,PP}
+    e.g. sets, not transitive, no common value: Union{A1,V1}  >  AW  >  Core.All{AV,QQ}
+the rule: ordered pairs 5212; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, not transitive, at a common value 85; sets, not transitive, no common value 81
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, not transitive, at a common value: Union{A1,V1}  >  AW  >  Core.All{AV,PP}
+    e.g. sets, not transitive, no common value: Union{A1,V1}  >  AW  >  Core.All{AV,QQ}
+the rule: chains with a set that are not transitive 166; of them through a pair of closed types that only plain Julia's union rule orders 166
+a union against a set only: ordered pairs 5212; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, not transitive, at a common value 85; sets, not transitive, no common value 81
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, not transitive, at a common value: Union{A1,V1}  >  AW  >  Core.All{AV,PP}
+    e.g. sets, not transitive, no common value: Union{A1,V1}  >  AW  >  Core.All{AV,QQ}
+pairs where Julia differs from the rule: 0, at a common value 0; of them a plain pair: 0
+two arguments: 2139631 chains of 700 signatures; plain, not transitive, no common value 87; sets, not transitive, at common values 1967; sets, not transitive, no common value 16577
+    e.g. plain, not transitive, no common value: (V2, V1)  >  (Union{V1,V2}, Union{A3,V1})  >  (Union{A2,AW}, Union{A3,AV})
+    e.g. sets, not transitive, no common value: (Core.All{AV,PP}, Union{A3,V2})  >  (QQ, AV)  >  (Union{V1,QQ}, Union{Core.All{AV,QQ},A1})
+    e.g. sets, not transitive, at common values: (Union{Core.All{PP,QQ},V2}, Union{A2,V1})  >  (QQ, AV)  >  (Union{A2,QQ}, Union{Core.All{AV,PP},A1})
+# exit 0

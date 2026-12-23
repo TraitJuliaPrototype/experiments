@@ -58,6 +58,19 @@ end
 report("Julia's order", M)
 R = [i != j && (plain[i] && plain[j] ? M[i, j] : before(uni[i], uni[j])) for i in 1:n, j in 1:n]
 report("the rule", R)
+# what is left with sets: is there in each triple a pair of closed types that plain Julia orders and `le` does not? (Julia's own
+# rule for unions of closed types: one part more specific is enough)
+let _ = 0, left = 0, own = 0
+    for i in 1:n, j in 1:n, k in 1:n
+        (i != j && j != k && i != k && R[i, j] && R[j, k] && !R[i, k]) || continue
+        plain[i] && plain[j] && plain[k] && continue
+        left += 1; own += any(((x, y),) -> plain[x] && plain[y] && !le(uni[x], uni[y]), ((i, j), (j, k)))
+    end
+    println("the rule: chains with a set that are not transitive $left; of them through a pair of closed types that only plain Julia's union rule orders $own")
+end
+# the review's proposal taken alone: only a union against a set changes
+V = [i != j && (uni[i] isa Tuple && uni[i][1] === :U && isset(uni[j]) ? before(uni[i], uni[j]) : M[i, j]) for i in 1:n, j in 1:n]
+report("a union against a set only", V)
 d = [(i, j) for i in 1:n for j in 1:n if i != j && M[i, j] != R[i, j]]
 dm = [(i, j) for (i, j) in d if any(at[i] .& at[j])]
 println("pairs where Julia differs from the rule: $(length(d)), at a common value $(length(dm)); of them a plain pair: $(count(x -> plain[x[1]] && plain[x[2]], d))")
@@ -73,7 +86,8 @@ if "two" in ARGS     # signatures of two arguments: sampled triples a > b > c
             (k == i || k == j || !mm[j, k]) && continue
             global T += 1; mm[i, k] && continue
             pl = all(x -> plain[S[x][1]] && plain[S[x][2]], (i, j, k))
-            key = (pl ? "plain, " : "sets, ") * (mm[k, i] ? "circle" : "not transitive") * (meet2(i, j, k) ? ", at common values" : ", no common value")
+            own(x, y) = any(c -> plain[S[x][c]] && plain[S[y][c]] && M[S[x][c], S[y][c]] && !le(uni[S[x][c]], uni[S[y][c]]), 1:2)
+            key = (pl ? "plain, " : own(i, j) || own(j, k) ? "sets, through a closed pair of plain Julia's union rule, " : "sets, ") * (mm[k, i] ? "circle" : "not transitive") * (meet2(i, j, k) ? ", at common values" : ", no common value")
             bad[key] = get(bad, key, 0) + 1; get!(exs, key, (i, j, k))
         end
     end

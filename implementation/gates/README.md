@@ -355,3 +355,8 @@ gates in its header comment.
 - `n220_world_moves_in_inference.jl` — finding 494, compiler §10.4 (stage m494; TraitWorld): a failing member used in blocks and
   functions while another task defines methods and globals; no use returns what the check refuses. Runs itself with four threads.
   Fails on `next` 0086605708
+- `n226_order_as_written.jl` — findings 475 and 476, compiler §5.2 (stage s475; TraitWorld): the order of two methods reads the
+  declared supertypes and the supertraits, no type's membership; no circle and no gap over a small universe. Fails on `next`
+  2894fa5e8d
+- `n227_one_order_everywhere.jl` — findings 477 and 496, compiler §5.2, §5.5 (stage s475; TraitWorld): one answer from dispatch,
+  after an insertion and from compiled code. Fails on `next` 2894fa5e8d

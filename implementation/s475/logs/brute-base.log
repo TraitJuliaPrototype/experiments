@@ -1,0 +1,38 @@
+# brute.jl two | julia base 7cb616fb47, library e5e2a9a, 2026-12-23T08:45:51+01:00 csp14c02
+# E-887 brute: 117 types at one argument (43 name no set)
+Julia's order: ordered pairs 4942; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, circle, at a common value 882; sets, circle, no common value 2031; sets, not transitive, at a common value 3367; sets, not transitive, no common value 4800
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, circle, at a common value: AV  >  PP  >  Union{V2,PP}
+    e.g. sets, circle, no common value: AW  >  QQ  >  Union{V1,QQ}
+    e.g. sets, not transitive, at a common value: PP  >  Union{A2,PP}  >  QQ
+    e.g. sets, not transitive, no common value: A1  >  Union{V1,QQ}  >  AW
+the rule: ordered pairs 5212; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, not transitive, at a common value 85; sets, not transitive, no common value 81
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, not transitive, at a common value: Union{A1,V1}  >  AW  >  Core.All{AV,PP}
+    e.g. sets, not transitive, no common value: Union{A1,V1}  >  AW  >  Core.All{AV,QQ}
+the rule: chains with a set that are not transitive 166; of them through a pair of closed types that only plain Julia's union rule orders 166
+a union against a set only: ordered pairs 4873; plain, not transitive, at a common value 72; plain, not transitive, no common value 286; sets, circle, at a common value 789; sets, circle, no common value 1803; sets, not transitive, at a common value 2913; sets, not transitive, no common value 4273
+    e.g. plain, not transitive, at a common value: Union{A1,A2}  >  Union{A1,A2,V1}  >  Union{A1,AW}
+    e.g. plain, not transitive, no common value: A1  >  Union{A1,V1}  >  AW
+    e.g. sets, circle, at a common value: AV  >  PP  >  Union{V2,PP}
+    e.g. sets, circle, no common value: AW  >  QQ  >  Union{V1,QQ}
+    e.g. sets, not transitive, at a common value: Union{V1,QQ}  >  AW  >  PP
+    e.g. sets, not transitive, no common value: A1  >  Union{V1,QQ}  >  AW
+pairs where Julia differs from the rule: 1220, at a common value 953; of them a plain pair: 0
+    AW before Union{V1,QQ}: Julia false, the rule true
+    AW before Union{V1,RR}: Julia false, the rule true
+    AV before Union{V1,QQ}: Julia false, the rule true
+    AV before Union{V1,RR}: Julia false, the rule true
+    AV before Union{V2,PP}: Julia false, the rule true
+    AV before Union{V2,QQ}: Julia false, the rule true
+    AV before Union{V2,RR}: Julia false, the rule true
+    AV before Union{AW,PP}: Julia false, the rule true
+two arguments: 2360417 chains of 700 signatures; plain, not transitive, no common value 87; sets, circle, at common values 30; sets, circle, no common value 1755; sets, not transitive, at common values 39832; sets, not transitive, no common value 433646
+    e.g. plain, not transitive, no common value: (V2, V1)  >  (Union{V1,V2}, Union{A3,V1})  >  (Union{A2,AW}, Union{A3,AV})
+    e.g. sets, circle, no common value: (Union{Core.All{QQ,RR},AV}, Union{Core.All{PP,QQ},A1})  >  (Union{Core.All{QQ,RR},AV}, Union{AW,PP})  >  (Union{Core.All{QQ,RR},AV}, Core.All{AV,QQ})
+    e.g. sets, not transitive, no common value: (Union{Core.All{AV,PP},A1}, Union{A1,AW})  >  (Union{AV,RR}, QQ)  >  (Union{QQ,RR}, Union{V1,QQ})
+    e.g. sets, circle, at common values: (AV, Union{AW,PP})  >  (Union{A1,PP}, AV)  >  (Union{AW,PP}, Union{A1,PP})
+    e.g. sets, not transitive, at common values: (Union{Core.All{AV,PP},A1}, Union{A1,AW})  >  (Union{AW,PP}, Union{AW,PP})  >  (AV, Union{AW,PP})
+# exit 0
