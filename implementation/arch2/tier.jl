@@ -3,7 +3,9 @@
 #   module that owns the function, as `base/declared.jl` enters Base's.
 # - TIER=off: nothing is declared (today's surface). TIER=wide: beside each function's rows its companion `f(xs...)::Any` (see `WIDE`).
 using TraitWorld
+# - DROP=<i>: row i is not declared (`ROWS` numbers them, constructors after the rest); KEEP=<i,j,…>: only these are.
 const TIER = get(ENV, "TIER", "on")
+dropped(i) = haskey(ENV, "DROP") ? string(i) == ENV["DROP"] : haskey(ENV, "KEEP") ? !(string(i) in split(ENV["KEEP"], ',')) : false
 const DECLS = Tuple{Symbol,Symbol,Module,Expr}[]           # (piece, function, its owner, the declaration)
 macro inplace(piece, mod, ex)
     c = ex; while c isa Expr && c.head in (:where, :(::)); c = c.args[1]; end
@@ -112,11 +114,13 @@ function enter_ctor!((p, X, sig, rt))
     return nothing
 end
 if TIER != "off"
-    for (p, f, M, ex) in DECLS
+    for (i, (p, f, M, ex)) in enumerate(DECLS)
+        dropped(i) && continue
         try Core.eval(M, declare_expr(M, ex))
         catch e; println("DECLERROR\t", ex, "\t", first(replace(sprint(showerror, e), r"\s+" => " "), 500)); end
     end
-    for c in CTORS
+    for (i, c) in enumerate(CTORS)
+        dropped(length(DECLS) + i) && continue
         try enter_ctor!(c)
         catch e; println("DECLERROR\t", c[3], "\t", first(sprint(showerror, e), 500)); end
     end
