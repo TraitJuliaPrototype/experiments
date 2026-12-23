@@ -362,6 +362,10 @@ gates in its header comment.
 - `n220_world_moves_in_inference.jl` — finding 494, compiler §10.4 (stage m494; TraitWorld): a failing member used in blocks and
   functions while another task defines methods and globals; no use returns what the check refuses. Runs itself with four threads.
   Fails on `next` 0086605708
+- `n239_a_verdict_says_whether_it_builds.jl` — finding 567 (move 5, stage 1; TraitWorld): an entry that passes says whether it builds
+  ahead, in agreement with the closed check of the whole entry on 31 written ones; an open type is unbacked; `program_report`
+  promises a build only where each reached entry passes and builds (`../b5s1/n239.jl`). Its other half, trimmed binaries, is
+  n240 (`../b5s1/n240.sh`), run by hand
 - `n226_order_as_written.jl` — findings 475 and 476, compiler §5.2 (stage s475; TraitWorld): the order of two methods reads the
   declared supertypes and the supertraits, no type's membership; no circle and no gap over a small universe. Fails on `next`
   2894fa5e8d
