@@ -22,7 +22,7 @@ From the workspace's root, on a compute node (`tools-local/onnode.sh`), in this 
 
 | ID | Script | Question | Result |
 |---|---|---|---|
-| E-876 | `prog/erase.jl` | Do random functions at an erasing trait answer as the same methods at a trait that does not erase? | `fix`: 10 of 200 functions differ, all of finding 520's shape. `new`: 5 of 600 (seeds 1, 2, 4, 6 to 8 give 4, seed 5 gives 1), and seed 3 shows 2 before finding 523's hang. Those pass a caller's box, as `box_mixed` does with no chain on `base`. `base`: 5 of 700, with about 4 in 10 definitions raising; seed 3 did not finish. |
+| E-876 | `prog/erase.jl` | Do random functions at an erasing trait answer as the same methods at a trait that does not erase? | `fix`: 10 of 200 functions differ, all of finding 520's shape. `new`: 5 of 700, and seed 3 shows 2 before finding 523's hang. Those pass a caller's box, as `box_mixed` does with no chain on `base`. `base`: 5 of 700, with about 4 in 10 definitions raising; seed 3 did not finish. |
 | E-877 | `prog/checksig.jl` | Does the check of a fully typed module accept a method that then raises? | 720 definitions, `fix` and `new` alike: 248 accepted and run, 121 refused where a call raises, 253 refused with no raising call found, 94 never called, 4 accepted wrongly. `cs_cases-*-4`: 3 of the 4 are accepted with no chain on `base` too; in the fourth Julia matches the method where `V2<:V1` does not hold. |
 | E-878 | `prog/pirates.jl` | Does the pirate rule per argument agree with the product of the unions' members? | 12000 signatures, 0 differ. |
 | E-879 | `prog/verdicts.jl` | How do the verdicts change over 480 random signatures in 5 kinds of module? | `logs/verdicts-compare.log` |
