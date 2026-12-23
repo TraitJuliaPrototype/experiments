@@ -9,7 +9,7 @@ def load(d):
         for l in open(f, errors="replace"):
             p = l.rstrip("\n").split("\t")
             if len(p) != 5: continue
-            if p[3] in SKIP: continue
+            if len(p) == 5 and p[3] in SKIP: continue
             r[(p[0], p[1], p[3])] = (p[2], num.sub("Opaque", p[4]))
     return r
 a, b = load(sys.argv[1]), load(sys.argv[2])
