@@ -24,8 +24,8 @@ Core.eval(Statistics, quote
         dims !== (:) ? _var(A, corrected, mean, dims) : mean === nothing ? TS.var(A; corrected) : fits(T, mean) ? TS.varm(A, mean, corrected) : _var(A, corrected, mean, dims)
     varm(A::Vector{T}, m::Number; corrected::Bool = true) where {T <: Reals} = fits(T, m) ? TS.varm(A, m, corrected) : _varm(A, m, corrected, :)
     varm(t::Tuple{T, Vararg{T}}, m; corrected::Bool = true) where {T <: Reals} = fits(T, m) ? TS.varm(it(t), m, corrected) : _var(t, corrected, m)
-    varm(v::AbstractRange{T}, m) where {T <: Reals} = fits(T, m) ? TS.varm(v, m) : range_varm(v, m)
-    var(v::AbstractRange{<:Reals}) = TS.var(v)
+    varm(v::AbstractRange{T}, m) where {T <: Reals} = fits(T, m) && length(v) isa Int ? TS.varm(v, m) : range_varm(v, m)
+    var(v::AbstractRange{<:Reals}) = length(v) isa Int ? TS.var(v) : invoke(var, Tuple{AbstractRange}, v)
     std(A::Vector{T}; corrected::Bool = true, mean = nothing, dims = :) where {T <: Reals} =
         dims === (:) && mean === nothing ? TS.std(A; corrected) : _std(A, corrected, mean, dims)
     std(t::Tuple{T, Vararg{T}}; corrected::Bool = true, mean = nothing) where {T <: Reals} = mean === nothing ? TS.std(it(t); corrected) : sqrt(var(t; corrected, mean))

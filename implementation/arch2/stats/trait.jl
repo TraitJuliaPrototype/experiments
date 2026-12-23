@@ -106,12 +106,11 @@ function varm(A::Vector{T}, m::F, corrected::Bool)::F where {F <: FloatLike, T <
     return over(sum(xs), n - Int(corrected))
 end
 var(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = varm(A, mean(A), corrected)
-# (boxed: the result of `length` at a range, some integer, is read as each of eleven types, and `Int` of it left to dispatch)
-count(v::AbstractRange) = Int(Dynamic{IntegerLike}(length(v)))
 "The step of a range of `l > 1` numbers. (`step(v)` need not be a `T`.)"
 gap(v::AbstractRange{T}, l::Int) where {F <: FloatLike, T <: Datum{F}} = over(asfloat(last(v)) - asfloat(first(v)), l - 1)
+# (ranges with a length of another integer type, `Int128(1):Int128(3)`, are given up here: `Int(length(v))` is left to dispatch over eleven types)
 function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}}
-    l = count(v)
+    l = length(v)::Int
     (l == 0 || l == 1) && return nan(F)
     f = asfloat(first(v)) - m
     s = gap(v, l)
@@ -119,7 +118,7 @@ function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}
     return over(abs2(f) * n, l - 1) + f * s * n + over(abs2(s) * n * oftype(m, 2 * l - 1), 6)
 end
 function var(v::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
-    l = count(v)
+    l = length(v)::Int
     (l == 0 || l == 1) && return nan(F)
     s = gap(v, l)
     return over(abs2(s) * oftype(s, l + 1) * oftype(s, l), 12)
