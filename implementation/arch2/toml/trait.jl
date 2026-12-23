@@ -1,13 +1,32 @@
 # E-945: the trait layer of TOML's printer (rule 20's `TraitPkg`)
-module TraitTOML
+# (the trait in a package of its own: in the module that declares it, a call at a box is read through every member, and the tree's recursion ends the pass)
+module TraitTOMLValue
 using TraitWorld
 @warn_not_fully_typed @trait_module surface = Main.Tier
-export Value, Table, Inline, Options, print_toml, print_toml_escaped, printkey, print_inline_table
+export Value, Options, printvalue, is_table, is_array_of_tables, is_inline, print_blocks, print_table, print_toml_escaped, printkey
+
+"How a tree is printed: keys sorted by `less` or in the tables' own order; the tables of `inline` on one line."
+struct Options
+    sorted::Bool
+    less::Dynamic{Callable{Tuple{String, String}, Bool}}
+    inline::IdSet{Any}
+end
+
+"A value TOML has a syntax for."
+@trait Value begin
+    printvalue(io::IO, value::Value, sorted::Bool)::Nothing
+    is_table(value::Value)::Bool = false
+    is_array_of_tables(value::Value)::Bool = false
+    is_inline(value::Value, o::Options)::Bool = false
+    # the blocks `[ks]` or `[[ks]]` of a table or an array of tables; whether the next block is the first
+    print_blocks(io::IO, value::Value, ks::Vector{String}, indent::Int, first_block::Bool, o::Options)::Bool = first_block
+    print_table(io::IO, value::Value, ks::Vector{String}, indent::Int, first_block::Bool, o::Options)::Nothing = throw(ErrorException("array should contain only tables"))
+end
 
 function print_toml_escaped(io::IO, s::String)::Nothing
     for c in s
         if !isvalid(c)
-            error("TOML print: invalid character $(repr(c)) encountered when printing string")
+            throw(ErrorException("TOML print: invalid character $(repr(c)) encountered when printing string"))
         end
         if c == '\b'
             print(io, '\\', 'b')
@@ -65,62 +84,6 @@ end
 ##########
 # Values #
 ##########
-
-"How a tree is printed: keys sorted by `less` or in the tables' own order; the tables of `inline` on one line."
-struct Options
-    sorted::Bool
-    less::Dynamic{Callable{Tuple{String, String}, Bool}}
-    inline::IdSet{Any}
-end
-
-"A value TOML has a syntax for."
-@trait Value begin
-    printvalue(io::IO, value::Value, sorted::Bool)::Nothing
-    is_table(value::Value)::Bool = false
-    is_array_of_tables(value::Value)::Bool = false
-    is_inline(value::Value, o::Options)::Bool = false
-    # the blocks `[ks]` or `[[ks]]` of a table or an array of tables; whether the next block is the first
-    print_blocks(io::IO, value::Value, ks::Vector{String}, indent::Int, first_block::Bool, o::Options)::Bool = first_block
-    print_table(io::IO, value::Value, ks::Vector{String}, indent::Int, first_block::Bool, o::Options)::Nothing = error("array should contain only tables")
-end
-is_tabular(value::Value)::Bool = is_table(value) || is_array_of_tables(value)
-
-"A table: its keys in order, and their values."
-struct Table
-    names::Vector{String}
-    map::Dict{String, Dynamic{Value}}
-end
-
-@implement Value Vector{Dynamic{Value}} begin
-    function printvalue(io, value, sorted)
-        print(io, "[")
-        first = true
-        for x in value
-            first || print(io, ", ")
-            first = false
-            printvalue(io, x, sorted)
-        end
-        print(io, "]")
-    end
-    function is_array_of_tables(value)
-        for v in value
-            is_table(v) || return false
-        end
-        return length(value) > 0
-    end
-    function print_blocks(io, value, ks, indent, first_block, o)
-        for v in value
-            first_block || println(io)
-            first_block = false
-            print(io, ' '^4indent)
-            print(io, "[[")
-            printkey(io, ks)
-            print(io, "]]\n")
-            print_table(io, v, ks, indent + 1, true, o)
-        end
-        return first_block
-    end
-end
 
 @implement Value Base.TOML.DateTime begin
     function printvalue(io, value, sorted)
@@ -190,6 +153,58 @@ end
         print(io, qmark)
         print_toml_escaped(io, s)
         print(io, qmark)
+    end
+end
+end
+
+module TraitTOML
+using TraitWorld
+using ..TraitTOMLValue
+import ..TraitTOMLValue: printvalue, is_table, is_array_of_tables, is_inline, print_blocks, print_table
+@warn_not_fully_typed @trait_module surface = Main.Tier
+export List, Table, Inline, print_toml, print_inline_table
+
+is_tabular(value::Value)::Bool = is_table(value) || is_array_of_tables(value)
+
+"An array."
+struct List
+    values::Vector{Dynamic{Value}}
+end
+
+"A table: its keys in order, and their values."
+struct Table
+    names::Vector{String}
+    map::Dict{String, Dynamic{Value}}
+end
+
+@implement Value List begin
+    function printvalue(io, value, sorted)
+        print(io, "[")
+        first = true
+        for x in value.values
+            first || print(io, ", ")
+            first = false
+            printvalue(io, x, sorted)
+        end
+        print(io, "]")
+    end
+    function is_array_of_tables(value)
+        for v in value.values
+            is_table(v) || return false
+        end
+        return length(value.values) > 0
+    end
+    function print_blocks(io, value, ks, indent, first_block, o)
+        for v in value.values
+            first_block || println(io)
+            first_block = false
+            print(io, ' '^4indent)
+            print(io, "[[")
+            printkey(io, ks)
+            print(io, "]]\n")
+            print_table(io, v, ks, indent + 1, true, o)
+        end
+        return first_block
     end
 end
 

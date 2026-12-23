@@ -59,7 +59,7 @@ end
 @inplace toml Base.Unicode iscntrl(c::AbstractChar)::Bool
 @inplace toml Base contains(a::AbstractString, b::Any)::Bool
 @inplace toml Base ndigits(x::Integer; base::Integer, pad::Integer)::Int
-@inplace toml Base error(xs::Any...)::Union{}
+# (`error(xs::Any...)::Union{}`: holds, and Julia's inference raised an internal error in plain code that calls it, rounds 2 and 3)
 # --- toml: numbers, collections, destructuring
 @inplace toml Base (!=)(a::Any, b::Any)::Base.BoolLike
 @inplace toml Base isinf(x::Real)::Bool
