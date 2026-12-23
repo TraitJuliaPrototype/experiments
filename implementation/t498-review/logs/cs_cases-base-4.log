@@ -1,0 +1,57 @@
+# julia 0086605708, library base 4cdd2d5, 2026-12-23T08:14:51+01:00 csp14c02
+WARNING: method definition for f at none:9 declares type variable V2 but does not use it.
+WARNING: Detected access to binding `Q6.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q7.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+
+function f(x1::V2, x2::Vector{V2})::Int where {V1<:Add, V2<:V1}; plus(x1, x2[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q1.f), TraitWorld.StandIns.Opaque_1_under_Add, Vector{TraitWorld.StandIns.Opaque_1_under_Add}}
+    refused: 
+    f(A(), Union{A,B}[B()]) => MethodError: no method matching plus(::A, ::B)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x1::V2, x2::Vector{V2})::Int where {V2<:Add}; plus(x1, x2[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q2.f), TraitWorld.StandIns.Opaque_1_under_Add, Vector{TraitWorld.StandIns.Opaque_1_under_Add}}
+    accepted
+    f(A(), Union{A,B}[B()]) => MethodError: no method matching plus(::A, ::B)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x1::Vector{V2}, x2::V2)::Int where {V1<:Add, V2<:V1}; plus(x1[1], x2); return 1; end
+    check signature: Tuple{typeof(Main.Q3.f), Vector{TraitWorld.StandIns.Opaque_1_under_Add}, TraitWorld.StandIns.Opaque_1_under_Add}
+    refused: 
+    f(Union{A,B}[B()], A()) => MethodError: no method matching plus(::B, ::A)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x1::Vector{V1}, x2::Vector{V1})::Int where {V1<:Add, V1<:V2<:Add}; plus(x2[1], x1[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q4.f), Vector{TraitWorld.StandIns.Opaque_1_under_Add}, Vector{TraitWorld.StandIns.Opaque_1_under_Add}}
+    accepted
+    f(Union{A,B}[A()], Union{A,B}[B()]) => MethodError: no method matching plus(::B, ::A)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x1::Vector{V1}, x2::Vector{V1})::Int where {V1<:Add}; plus(x2[1], x1[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q5.f), Vector{TraitWorld.StandIns.Opaque_1_under_Add}, Vector{TraitWorld.StandIns.Opaque_1_under_Add}}
+    accepted
+    f(Union{A,B}[A()], Union{A,B}[B()]) => MethodError: no method matching plus(::B, ::A)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x1::Vector{V1}, x2::Vector{V3}, x3::Boxy{V2})::Int where {V1, V2<:V1, V3>:V2}; x1[1] = x3.x; return 1; end
+    check signature: Tuple{typeof(Main.Q6.f), Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{3}}, Main.Q6.Boxy{TraitWorld.Opaque{1}}}
+    refused: 
+    f([1], Any["s"], Boxy{Union{String,Symbol}}("s")) => MethodError: no method matching f(::Vector{Int64}, ::Vector{Any}, ::Main.Q6.Boxy{Union{String, Symbol}})
+The function `f
+
+function f(x1::Vector{V1}, x3::Boxy{V2})::Int where {V1, V2<:V1}; x1[1] = x3.x; return 1; end
+    check signature: Tuple{typeof(Main.Q7.f), Vector{TraitWorld.Opaque{1}}, Main.Q7.Boxy{TraitWorld.Opaque{1}}}
+    refused: 
+    f([1], Boxy{Union{String,Symbol}}("s")) => MethodError: no method matching f(::Vector{Int64}, ::Main.Q7.Boxy{Union{String, Symbol}})
+The function `f` exists, but n
+exit 0

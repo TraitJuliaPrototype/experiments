@@ -1,0 +1,100 @@
+# julia 0086605708, library base 4cdd2d5, 2026-12-23T07:27:33+01:00 csp14c02
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q1), mode warn: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+│   rule 6: f(::V{T, A<:(AbstractVector)}, ::A<:(AbstractVector), ::Int64) where {T, A<:(AbstractVector)} (none:9): the variable A <: AbstractVector is bounded by a type that is no trait
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q2), mode warn: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 6: f(::V{T, A<:(AbstractVector)}, ::A<:(AbstractVector), ::Int64) where {A<:(AbstractVector), T} (none:9): the variable A <: AbstractVector is bounded by a type that is no trait
+│   rule 7: f(::V{T, A<:(AbstractVector)}, ::A<:(AbstractVector), ::Int64) where {A<:(AbstractVector), T}: no check signature ()
+│       A (under): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q4), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::V{T, A<:(Vector)}, ::Int64) where {A<:(Vector), T}: no check signature ()
+│       A (under): parametric
+│       T of A (open): parametric
+│       T (open): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q5), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::V{T, A}, ::Int64) where {A, T}: no check signature ()
+│       A (open): parametric
+│       T (open): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q6), mode warn: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+│   rule 6: f(::V{T, A<:(DenseVector)}, ::Int64) where {T, A<:(DenseVector)} (none:9): the variable A <: DenseVector is bounded by a type that is no trait
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q7), mode warn: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+│   rule 6: f(::V{T<:Add, A<:(DenseVector)}, ::Int64) where {T<:Add, A<:(DenseVector)} (none:9): the variable A <: DenseVector is bounded by a type that is no trait
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q8), mode warn: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+│   rule 6: f(::Pair{A<:(AbstractVector), V{T, A<:(AbstractVector)}}, ::Int64) where {T, A<:(AbstractVector)} (none:9): the variable A <: AbstractVector is bounded by a type that is no trait
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q9), mode warn: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 6: f(::V{Int64, A<:(AbstractVector)}, ::Int64) where {A<:(AbstractVector)} (none:9): the variable A <: AbstractVector is bounded by a type that is no trait
+│   rule 7: f(::V{Int64, A<:(AbstractVector)}, ::Int64) where {A<:(AbstractVector)}: no check signature ()
+│       A (under): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q10), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::V{Int64, A<:(Vector)}, ::Int64) where {A<:(Vector)}: no check signature ()
+│       A (under): parametric
+│       T of A (open): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.Q12), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+│   rule 7: f(::Complex{T}) where {T}: no check signature ()
+│       T (open): parametric
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498r-depot-base-w/pkgs/TraitWorld/src/package.jl:1026
+
+function f(w::V{T,A}, a::A, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+    check signature: Tuple{typeof(Main.Q1.f), Main.Q1.V{TraitWorld.Opaque{1}, TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1}, TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, Int64}
+    accepted
+
+function f(w::V{T,A}, a::A, i::Int)::Int where {A<:AbstractVector, T}; return i; end
+    check signature: none: String[]
+    accepted
+
+function f(w::V{T,A}, i::Int)::Int where {T, A<:Vector}; return i; end
+    check signature: Tuple{typeof(Main.Q3.f), Main.Q3.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}, Int64}
+    accepted
+
+function f(w::V{T,A}, i::Int)::Int where {A<:Vector, T}; return i; end
+    check signature: none: String[]
+    accepted
+
+function f(w::V{T,A}, i::Int)::Int where {A, T}; return i; end
+    check signature: none: String[]
+    accepted
+
+function f(w::V{T,A}, i::Int)::Int where {T, A<:DenseVector}; return i; end
+    check signature: Tuple{typeof(Main.Q6.f), Main.Q6.V{TraitWorld.Opaque{1}, TraitWorld.StandIns.Opaque_2_under_DenseVectorTraitWorldOpaque1}, Int64}
+    accepted
+
+function f(w::V{T,A}, i::Int)::Int where {T<:Add, A<:DenseVector}; return i; end
+    check signature: Tuple{typeof(Main.Q7.f), Main.Q7.V{TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_DenseVectorTraitWorldStandInsOpaque1unde}, Int64}
+    accepted
+
+function f(p::Pair{A,V{T,A}}, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+    check signature: Tuple{typeof(Main.Q8.f), Pair{TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, Main.Q8.V{TraitWorld.Opaque{1}, TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1}}, Int64}
+    accepted
+
+function f(p::V{Int,A}, i::Int)::Int where {A<:AbstractVector}; return i; end
+    check signature: none: String[]
+    accepted
+
+function f(p::V{Int,A}, i::Int)::Int where {A<:Vector}; return i; end
+    check signature: none: String[]
+    accepted
+
+function f(a::A, i::Int)::Int where {A<:Vector}; return i; end
+    check signature: Tuple{typeof(Main.Q11.f), Vector{TraitWorld.Opaque{2}}, Int64}
+    accepted
+
+function f(z::Complex{T})::Int where {T}; return 1; end
+    check signature: none: String[]
+    accepted
+
+function f(z::Complex)::Int; return 1; end
+    check signature: Tuple{typeof(Main.Q13.f), Complex{TraitWorld.StandIns.Opaque_1_under_Real}}
+    accepted
+
+function f(x::Union{Vector{S}, V{S}})::Int where {S}; return 1; end
+    check signature: Tuple{typeof(Main.Q14.f), Union{Main.Q14.V{TraitWorld.Opaque{1}, TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1}, Vector{TraitWorld.Opaque{1}}}}
+    accepted
+exit 0

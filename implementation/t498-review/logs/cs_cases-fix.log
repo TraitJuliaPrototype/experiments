@@ -1,0 +1,196 @@
+# julia 0086605708, library fix eae563b, 2026-12-23T07:22:27+01:00 csp14c02
+WARNING: Detected access to binding `Q1.mk` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q2.mk` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q15.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q16.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q17.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Q21.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: method definition for f at none:9 declares type variable Int but does not use it.
+
+function f(x::V1, y::Vector{V3}, z::Vector{V2})::Int where {V1, V2<:V1, V3}; mk(V1, y[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q1.f), TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{3}}, Vector{TraitWorld.Opaque{2}}}
+    refused: PackageCheckError: the module Main.Q1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | V1 (open): fault | nomethod: mk(::Type{V1} where V1<:Union{Opaque{1}, Opaque{2}}, ::Opaque{3}) has no method (none:9)
+    f(1, ["a"], [2]) => MethodError: no method matching mk(::Type{Int64}, ::String)
+The function `mk` exists, but no method is defined for this 
+
+function f(x::V1, y::Vector{V3})::Int where {V1, V3}; mk(V1, y[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q2.f), TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{2}}}
+    refused: PackageCheckError: the module Main.Q2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | V1 (open): fault | nomethod: mk(::Type{Opaque{1}}, ::Opaque{2}) has no method (none:9)
+    f(1, ["a"]) => MethodError: no method matching mk(::Type{Int64}, ::String)
+The function `mk` exists, but no method is defined for this 
+
+function f(x::V1, z::Vector{V2})::Int where {V1, V2<:V1}; mk(V1, z[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q3.f), TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{2}}}
+    refused: PackageCheckError: the module Main.Q3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | V1 (open): fault | refusal: unresolved call: mk(
+    f(1, ["a"]) => NotFullyTypedError: not fully typed: f(::Int64, ::Vector{String})
+  1 call is left to run time, which a closed build ref
+
+function f(x::V1, z::V2)::Int where {V1, V2<:V1}; mk(V1, z); return 1; end
+    check signature: Tuple{typeof(Main.Q4.f), TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}
+    refused: PackageCheckError: the module Main.Q4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | V1 (open): fault | refusal: unresolved call: mk(
+    f(1, "a") => NotFullyTypedError: not fully typed: f(::Int64, ::String)
+  1 call is left to run time, which a closed build refuses:
+  
+
+function f(v::Vector{X}, x::X)::Int where {X}; v[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q5.f), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+    accepted
+    f([1], 2) => 1
+
+function f(v::Vector{X}, x::S)::Int where {X, S<:X}; v[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q6.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{2}}
+    accepted
+    f(Any[1], 2) => 1
+
+function f(v::Vector{X}, x::X, w::Vector{S})::Int where {X, S<:X}; v[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q7.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Vector{TraitWorld.Opaque{2}}}
+    accepted
+    f(Any[1], 2, [1]) => 1
+
+function f(x::X, y::X, z::S)::Int where {X<:Add, S<:X}; plus(x, y); return 1; end
+    check signature: Tuple{typeof(Main.Q8.f), Union{TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_Add}, Union{TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_Add}, TraitWorld.StandIns.Opaque_2_under_Add}
+    accepted
+    f(A(), A(), A()) => 1
+
+function f(v::Vector{X}, z::S)::Int where {X<:Add, S<:X}; plus(v[1], v[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q9.f), Vector{Union{TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_Add}}, TraitWorld.StandIns.Opaque_2_under_Add}
+    refused: PackageCheckError: the module Main.Q9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | nomethod: plus(::Union{Opaque_1_under_Add, Opaque_2_under_Add}, ::Union{Opaque_1_under_Add, Opaque_2_under_Add}) has no method (none:9)
+    f(A[A()], A()) => 1
+
+function f(v::Vector{X}, z::Vector{S})::Int where {X<:Add, S<:X}; plus(v[1], v[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q10.f), Vector{Union{TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_Add}}, Vector{TraitWorld.StandIns.Opaque_2_under_Add}}
+    refused: PackageCheckError: the module Main.Q10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | nomethod: plus(::Union{Opaque_1_under_Add, Opaque_2_under_Add}, ::Union{Opaque_1_under_Add, Opaque_2_under_Add}) has no method (none:9)
+    f(A[A()], [A()]) => 1
+
+function f(v::Vector{X}, z::Vector{S})::Int where {X, S<:X}; push!(v, z[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q11.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, Vector{TraitWorld.Opaque{2}}}
+    accepted
+    f(Any[1], [2]) => 1
+
+function f(v::Vector{X}, z::Vector{S})::Int where {X, S<:X}; append!(v, z); return 1; end
+    check signature: Tuple{typeof(Main.Q12.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, Vector{TraitWorld.Opaque{2}}}
+    accepted
+    f(Any[1], [2]) => 1
+
+function f(v::Vector{X}, z::Vector{S})::Vector{X} where {X, S<:X}; u = copy(v); u[1] = z[1]; return u; end
+    check signature: Tuple{typeof(Main.Q13.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, Vector{TraitWorld.Opaque{2}}}
+    accepted
+    f(Any[1], [2]) => Any[2]
+
+function f(b::Boxy{X}, x::S)::Boxy{X} where {X, S<:X}; return Boxy{X}(x); end
+    check signature: Tuple{typeof(Main.Q14.f), Main.Q14.Boxy{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{2}}
+    accepted
+    f(Boxy{Any}(1), 2) => Main.Q14.Boxy{Any}(2)
+
+function f(w::V{T,A}, a::A, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+    refused: DeclarationError: f(::V{T, A<:(AbstractVector)}, ::A<:(AbstractVector), ::Int64) where {T, A<:(AbstractVector)}::Int64 at none:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable A <: AbstractVector is bounded by a type that is no trait
+    f(V{Int,Vector{Int}}([1]), [1], 1) => MethodError: no method matching f(::Main.Q15.V{Int64, Vector{Int64}}, ::Vector{Int64}, ::Int64)
+The function `f` exists,
+
+function f(w::V{T,A}, a::A, i::Int)::Int where {A<:AbstractVector, T}; return i; end
+    refused: DeclarationError: f(::V{T, A<:(AbstractVector)}, ::A<:(AbstractVector), ::Int64) where {A<:(AbstractVector), T}::Int64 at none:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable A <: AbstractVector is bounded by a type that is no trait
+    f(V{Int,Vector{Int}}([1]), [1], 1) => MethodError: no method matching f(::Main.Q16.V{Int64, Vector{Int64}}, ::Vector{Int64}, ::Int64)
+The function `f` exists,
+
+function f(w::V{T,A}, a::A, i::Int)::Int where {T, A<:AbstractVector{T}}; return i; end
+    refused: DeclarationError: f(::V{T, A<:AbstractArray{T, 1}}, ::A<:AbstractArray{T, 1}, ::Int64) where {T, A<:AbstractArray{T, 1}}::Int64 at none:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable A <: AbstractArray{T, 1} is bounded by a type that is no trait
+    f(V{Int,Vector{Int}}([1]), [1], 1) => MethodError: no method matching f(::Main.Q17.V{Int64, Vector{Int64}}, ::Vector{Int64}, ::Int64)
+The function `f` exists,
+
+function f(w::V{T,A}, i::Int)::Int where {T, A<:Vector}; return i; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q18), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T, A<:(Vector)}, ::Int64) where {T, A<:(Vector)}: no check signature ()
+    f(V{Int,Vector{Int}}([1]), 1) => 1
+
+function f(w::V{T,A}, i::Int)::Int where {T, A<:Vector{T}}; return i; end
+    check signature: Tuple{typeof(Main.Q19.f), Main.Q19.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}, Int64}
+    accepted
+    f(V{Int,Vector{Int}}([1]), 1) => 1
+
+function f(w::V{T,A}, a::T)::Int where {T, A<:Vector}; w.a[1] = a; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q20 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q20), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T, A<:(Vector)}, ::T) where {T, A<:(Vector)}: no check signature ()
+    f(V{Int,Vector{Int}}([1]), 1) => 1
+
+function f(p::Pair{A,V{T,A}}, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+    refused: DeclarationError: f(::Pair{A<:(AbstractVector), V{T, A<:(AbstractVector)}}, ::Int64) where {T, A<:(AbstractVector)}::Int64 at none:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable A <: AbstractVector is bounded by a type that is no trait
+    f([1] => V{Int,Vector{Int}}([1]), 1) => MethodError: no method matching f(::Pair{Vector{Int64}, Main.Q21.V{Int64, Vector{Int64}}}, ::Int64)
+The function `f` exi
+
+function f(x::X, y::X)::Int where {X, Int<:X}; return take2(x, y); end
+    check signature: Tuple{typeof(Main.Q22.f), Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}
+    refused: PackageCheckError: the module Main.Q22 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q22), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | refusal: unresolved call: convert(
+
+function f(x::X, y::S)::Int where {X, S>:X}; return 1; end
+    check signature: Tuple{typeof(Main.Q23.f), TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}
+    accepted
+    f(1, 2) => 1
+
+function f(v::Vector{S}, x::X)::Int where {X, S>:X}; v[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q24.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{1}}
+    accepted
+    f(Any[1], 2) => 1
+
+function f(v::Vector{S}, x::X)::Int where {X, S>:X}; take2(v[1], v[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q25.f), Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}, TraitWorld.Opaque{1}}
+    accepted
+    f(Any[1, "a"], 2) => NotFullyTypedError: not fully typed: f(::Vector{Any}, ::Int64)
+  1 call is left to run time, which a closed build refuse
+
+function f(xs::S...)::Int where {X<:Add, S<:X}; plus(xs[1], xs[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q26.f), TraitWorld.StandIns.Opaque_1_under_Add}
+    accepted
+    f(A(), A()) => 1
+
+function f(x::X, xs::S...)::Int where {X<:Add, S<:X}; plus(x, xs[1]); return 1; end
+    check signature: Tuple{typeof(Main.Q27.f), TraitWorld.StandIns.Opaque_1_under_Add, TraitWorld.StandIns.Opaque_2_under_Add}
+    refused: PackageCheckError: the module Main.Q27 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q27), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | nomethod: plus(::Opaque_1_under_Add, ::Opaque_2_under_Add) has no method (none:9)
+    f(A(), B()) => MethodError: no method matching plus(::A, ::B)
+The function `plus` exists, but no method is defined for this combination
+
+function f(x::Vector{X}, xs::Vector{<:X}...)::Int where {X}; x[1] = xs[1][1]; return 1; end
+    check signature: Tuple{typeof(Main.Q28.f), Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}}
+    accepted
+    f(Any[1], [1]) => 1
+
+function f(x::Vector{X}, xs::Vector{<:X})::Int where {X}; x[1] = xs[1]; return 1; end
+    check signature: Tuple{typeof(Main.Q29.f), Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}}
+    accepted
+    f(Any[1], [1]) => 1
+
+function f(x::Vector{X}, xs::Vector{<:X})::Int where {X}; xs[1] = x[1]; return 1; end
+    check signature: Tuple{typeof(Main.Q30.f), Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}}
+    accepted
+    f(Any["a"], [1]) => NotFullyTypedError: not fully typed: f(::Vector{Any}, ::Vector{Int64})
+  1 call is left to run time, which a closed buil
+exit 0

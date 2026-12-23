@@ -1,0 +1,77 @@
+# julia 0086605708, library new 136e80d, 2026-12-23T07:54:05+01:00 csp14c06
+COUNT seed 1 cases 100: functions with an erased method 62, definitions raising 0, calls 4000, answered 1138, cases that differ 0
+COUNT seed 2 cases 100: functions with an erased method 62, definitions raising 0, calls 4000, answered 1137, cases that differ 3
+COUNT seed 4 cases 100: functions with an erased method 57, definitions raising 0, calls 4000, answered 1123, cases that differ 0
+COUNT seed 6 cases 100: functions with an erased method 55, definitions raising 0, calls 4000, answered 1189, cases that differ 1
+COUNT seed 7 cases 100: functions with an erased method 63, definitions raising 0, calls 4000, answered 1155, cases that differ 0
+COUNT seed 8 cases 100: functions with an erased method 56, definitions raising 0, calls 4000, answered 1169, cases that differ 0
+NOT FINISHED 3:      f(x1::Z, x2::V3) where {V1<:Er, V2<:V1, V3<:V1, Z>:V2} = (1, (x1, x2,))
+     f(x1::Any, x2::Vector{<:V1}) where {V1<:Er, V2<:V1} = (2, (x1, x2,))
+     f(x1::V1, x2::V2) where {V1<:Er, V2<:V1} = (3, (x1, x2,))
+NOT FINISHED 5: DIFF Any[:boxA, B()]   not erased: ambiguous   erased: (2, (A(), (B(),)))
+     f(x1::V3, x2::V2...) where {V1<:Er, V2<:Union{Er,Nothing}, V3<:V2, V4<:V3, V5<:V2} = (1, (x1, x2,))
+     f(x1::V1, x2::Er...) where {V1<:Er} = (2, (x1, x2,))
+
+DIFF Any[:boxA]   not erased: methoderror   erased: (3, (A(), ()))
+     f(x1::Union{V1,Nothing}) where {V1<:Er, V2<:V1, V3<:Er} = (1, (x1,))
+     f(x1::Any, x2::Tuple{V2}) where {V1<:Er, V2<:V1, V3<:Er} = (2, (x1, x2,))
+     f(x1::V3, x2::Er...) where {V1<:Er, V2<:V1, V3<:V1, V4<:V2, V5<:Union{A,Int}} = (3, (x1, x2,))
+DIFF Any[B(), :boxA]   not erased: (2, (B(), A()))   erased: methoderror
+     f(x1::Z, x2::V1) where {V1<:Er, Z>:V1} = (1, (x1, x2,))
+     f(x1::V1, x2::V2) where {V1<:Er, V2<:V1, V3<:V1} = (2, (x1, x2,))
+DIFF Any[:boxA, :boxA]   not erased: (1, ((A(), A()),))   erased: methoderror
+     f(x1::V1...) where {V1<:Er} = (1, (x1,))
+     f(x1::V2) where {V1<:Er, V2<:V1, V3<:V2, V4<:V1} = (2, (x1,))
+     f(x1::Any, x2::V4) where {V1<:Er, V2<:Er, V3<:V1, V4<:Er, V5<:V4} = (3, (x1, x2,))
+DIFF Any[:boxB]   not erased: methoderror   erased: (1, (B(), ()))
+     f(x1::V4, x2::Vector{V1}...) where {V1<:Er, V2<:Er, V3<:Er, V4<:V2} = (1, (x1, x2,))
+     f(x1::Union{V2,Nothing}) where {V1<:Er, V2<:V1, V3<:Union{A,Int}, V3<:V4<:V1, V5<:V4} = (2, (x1,))
+     f(x1::Type{V1}) where {V1<:Er, V2<:V1, V3<:Er, V2<:V4<:Union{A,Int}, V5<:V3, Z>:V3} = (3, (x1,))
+DIFF Any[B(), :boxB]   not erased: (3, (B(), B()))   erased: methoderror
+     f(x1::Z, x2::V3) where {V1<:Er, V2<:V1, V3<:V1, Z>:V2} = (1, (x1, x2,))
+     f(x1::Any, x2::Vector{<:V1}) where {V1<:Er, V2<:V1} = (2, (x1, x2,))
+     f(x1::V1, x2::V2) where {V1<:Er, V2<:V1} = (3, (x1, x2,))
+
+[2900983] signal 15: Terminated
+in expression starting at /p/projects/coen/julia-trait-bound/wt/t498r-exp/implementation/t498-review/prog/erase.jl:73
+lookup at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:142 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5264
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5262 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5269 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5258 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5269 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5258 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5269 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5258 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5269 [inlined]
+compareto_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5258 [inlined]
+subtype_by_bounds at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5282
+subtype_by_bounds at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5280 [inlined]
+try_subtype_by_bounds at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3936
+try_subtype_by_bounds at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3931
+try_subtype_in_env at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3946 [inlined]
+intersect_var_ at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4119
+intersect_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4048 [inlined]
+intersect at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5630
+intersect_all at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5882
+intersect_aside at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3826
+intersect_var_ at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4108
+intersect_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4048 [inlined]
+intersect at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5630
+intersect_all at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5882
+intersect_aside at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3826
+intersect_var_ at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4108
+intersect_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4048 [inlined]
+intersect at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5630
+intersect_all at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5882
+intersect_aside at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3826
+intersect_var_ at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4108
+intersect_var at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4048 [inlined]
+intersect at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5630
+intersect_union at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:3857
+intersect at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:5645
+intersect_tuple at /p/projects/coen/julia-trait-bound/wt/m368-julia/src/subtype.c:4971
+DIFF Any[:boxB]   not erased: methoderror   erased: (3, (B(), ()))
+     f(x1::Tuple{V1}, x2::Union{V3,Nothing}) where {V1<:Er, V2<:V1, V3<:V1, V4<:Er, Z>:V2} = (1, (x1, x2,))
+     f(x1::V1; k = 0) where {V1<:Union{Er,Nothing}, V2<:Er, V3<:V2} = (2, (x1,), k)
+     f(x1::V1, x2::V2...) where {V1<:Er, V2<:Er} = (3, (x1, x2,))

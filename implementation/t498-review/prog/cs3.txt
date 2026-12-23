@@ -1,0 +1,6 @@
+function f(w::Vector{<:V{T,A} where T}, i::Int)::Int where {A<:Vector}; return i; end
+function f(w::V{T,A}, u::Union{V{T,A},Nothing})::Int where {A<:Vector, T}; return 1; end
+function f(w::V{T,A}, x::S)::Int where {A<:Vector, T, S<:T}; w.a[1] = x; return 1; end ## f(V{Any,Vector{Any}}([1]), 1)
+function f(w::V{T,A}, x::T)::Int where {A<:Vector, S, T>:S}; w.a[1] = x; return 1; end
+function f(xs::V{T,A}...)::Int where {A<:Vector, T}; return 1; end ## f(V{Any,Vector{Any}}([1]))
+function f(w::V{T,A})::Int where {T, B<:Vector, A<:B}; return 1; end ## f(V{Any,Vector{Any}}([1]))

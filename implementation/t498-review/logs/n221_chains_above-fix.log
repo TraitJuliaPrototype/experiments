@@ -1,0 +1,33 @@
+# julia 0086605708, library fix eae563b, 2026-12-23T07:38:55+01:00 csp14c07
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+WARNING: method definition for f at none:4 declares type variable X but does not use it.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+FAIL 520: f(v::Vector{S}, x::X) where {X<:Er, S<:X} = (S, er(x))   got: (nothing, :StackOverflowError)
+FAIL 520: f(x::X, v::Vector{S}) where {X<:Er, S<:X} = (er(x), S)   got: (nothing, :StackOverflowError)
+FAIL 520: f(x::S, y::X, z::S) where {X<:Er, S<:X} = (S, er(y))   got: (nothing, :StackOverflowError)
+FAIL 520: f(x::Union{S,Nothing}, y::X) where {X<:Er, S<:X} = er(y)   got: (nothing, :StackOverflowError)
+FAIL 520: f(v::Vector{S}, x::Y) where {X<:Er, Y<:X, S<:Y} = er(x)   got: (nothing, :StackOverflowError)
+FAIL 520: f(v::Vector{S}, x::X; k = 1) where {X<:Er, S<:X} = er(x) + k   got: (nothing, :StackOverflowError)
+FAIL 520: f(v::Vector{S}, x::X, y::R) where {X<:Er, S<:X, R<:X} = (er(x), typeof(y))   got: (nothing, :StackOverflowError)
+FAIL 520: struct W{X<:Er,S<:X}; a::X; b::Vector{S}; end   got: (nothing, :StackOverflowError)
+FAIL 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = sin(x) is refused   got: nothing
+FAIL 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = x.field is refused   got: nothing
+FAIL 521: f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = sin(x) is refused   got: nothing
+FAIL 521: f(x::S, v::V) where {S<:Sh, V<:Matrix} = sin(x) is refused   got: nothing
+FAIL 521: f(x::S, v::V) where {S<:Sh, V<:Set} = sin(x) is refused   got: nothing
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Real} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) is accepted
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) + sin(v[1]) is accepted
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = area(x) + area(v[1]) is accepted
+FAIL 522: fully typed, W{T,A} where {T, A<:Vector}, `w.a[1] = t; return 1` is accepted   got: PackageCheckError: the module Main.M18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M18), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there   rule 7: f(::W{T, A<:(Vector)}, ::T) where {T, A<:(
+FAIL 522: fully typed, W{T,A} where {A<:Vector, T}, `return 1` is accepted   got: PackageCheckError: the module Main.M19 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M19), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there   rule 7: f(::W{T, A<:(Vector)}, ::T) where {A<:(Vec
+PASS 522: fully typed, W{T,A} where {T, A<:Vector{T}}, `return 1` is accepted
+FAIL 522: fully typed, W{T,A} where {T, A<:Vector}, `return sin(t)` is refused   got: PackageCheckError: the module Main.M21 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M21), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there   rule 7: f(::W{T, A<:(Vector)}, ::T) where {T, A<:(
+n221_chains_above: FAILED: 16 cases
+exit 1

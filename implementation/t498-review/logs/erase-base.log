@@ -1,0 +1,28 @@
+# julia 0086605708, library base 4cdd2d5, 2026-12-23T08:09:07+01:00 csp14c06
+COUNT seed 1 cases 100: functions with an erased method 27, definitions raising 45, calls 2200, answered 642, cases that differ 0
+COUNT seed 2 cases 100: functions with an erased method 36, definitions raising 39, calls 2440, answered 803, cases that differ 2
+COUNT seed 4 cases 100: functions with an erased method 19, definitions raising 48, calls 2080, answered 536, cases that differ 0
+COUNT seed 5 cases 100: functions with an erased method 33, definitions raising 49, calls 2040, answered 555, cases that differ 0
+COUNT seed 6 cases 100: functions with an erased method 25, definitions raising 44, calls 2240, answered 589, cases that differ 0
+COUNT seed 7 cases 100: functions with an erased method 27, definitions raising 39, calls 2440, answered 541, cases that differ 2
+COUNT seed 8 cases 100: functions with an erased method 32, definitions raising 37, calls 2520, answered 683, cases that differ 1
+NOT FINISHED 3: 
+
+DIFF Any[:boxA, A()]   not erased: (1, (A(), A()))   erased: methoderror
+     f(x1::V3, x2::V1) where {V1<:Er, V2<:V1, V3<:Er} = (1, (x1, x2,))
+     f(x1::V1, x2::Any) where {V1<:Er} = (2, (x1, x2,))
+DIFF Any[:boxB, B()]   not erased: (1, (B(), B()), 0)   erased: methoderror
+     f(x1::V1, x2::V2; k = 0) where {V1<:Er, V2<:Er} = (1, (x1, x2,), k)
+     f(x1::V4, x2::Any) where {V1<:Er, V2<:V1, V3<:V2, V4<:Er, Z>:V4} = (2, (x1, x2,))
+DIFF Any[B(), :boxB, A()]   not erased: (3, (B(), B(), A()))   erased: methoderror
+     f(x1::Any, x2::Any) where {V1<:Er, V2<:Er, Z>:V2} = (1, (x1, x2,))
+     f(x1::V1, x2::V1, x3::Er) where {V1} = (2, (x1, x2, x3,))
+     f(x1::Er, x2::Any, x3::V3) where {V1<:Er, V2<:V1, V3<:V2} = (3, (x1, x2, x3,))
+DIFF Any[A()]   not erased: (3, (A(),))   erased: (1, (A(),))
+     f(x1::V1) where {A<:V1<:Er} = (1, (x1,))
+     f(x1::V1, x2::V1, x3::Vector{Z}) where {V1<:Er, V2<:V1, Z>:V1} = (2, (x1, x2, x3,))
+     f(x1::V1) where {V1<:Er, V2<:V1, V3<:V2, V4<:V1} = (3, (x1,))
+DIFF Any[A, :boxA]   not erased: (3, (A, A()))   erased: methoderror
+     f(x1::Any, x2::Er) where {V1<:Er, V2<:V1, V3<:V2} = (1, (x1, x2,))
+     f(x1::Vector{V2}, x2::V1) where {V1>:A, V2<:V1} = (2, (x1, x2,))
+     f(x1::Type{V2}, x2::V1) where {A<:V1<:Er, V2<:V1, V3<:Union{Er,Nothing}} = (3, (x1, x2,))
