@@ -4,7 +4,9 @@ Two things a user needs where the order of methods surprises: a message where a 
 calls, and the right to write the method that ends an ambiguity. Written while the design documents are paused: the findings
 and the rule choices are in the last sections.
 
-Heads: TraitWorld branch `s550`, 183971c, on 0624bcd. Julia `next` 09a15b530a, not changed. "Without" below is 0624bcd.
+Heads: TraitWorld branch `s550`, 87bc70c, on 0624bcd. Julia `next` 09a15b530a, not changed. "Without" below is 0624bcd.
+`logs/dispatch-*.log` and `logs/fuzz357-*.log` ran on 183971c, which differs in the types of three flags and in where one filter is
+written.
 
 ## 1. The named-part report (finding 550)
 
@@ -63,24 +65,24 @@ User instructions, 10^9, the least of five runs (`cost.sh`; `logs/cost.log`). Bo
 
 | | without | with | |
 |---|---|---|---|
-| `using TraitWorld` | 1.664 | 1.680 | +1.0 % |
-| the four demonstrators' packages | 5.312 | 5.422 | **+2.1 %** |
-| the table program | 2.794 | 2.823 | +1.0 % |
-| 300 plain definitions (`plain 300`) | 5.886 | 5.922 | +0.6 % |
-| 300 functions with the closed method written (`closed 300`) | 6.611 | 6.278 | -5.0 % |
-| 300 functions with a twin (`twins 300`) | 7.124 | 6.821 | -4.3 % |
-| 300 memberships (`member 300`) | 34.90 | 35.43 | +1.5 %; the runs of one build differ by 1.3 to 2.0 % |
+| `using TraitWorld` | 1.664 | 1.679 | +0.9 % |
+| the four demonstrators' packages | 5.312 | 5.419 | **+2.0 %** |
+| the table program | 2.794 | 2.822 | +1.0 % |
+| 300 plain definitions (`plain 300`) | 5.885 | 5.919 | +0.6 % |
+| 300 functions with the closed method written (`closed 300`) | 6.609 | 6.276 | -5.0 % |
+| 300 functions with a twin (`twins 300`) | 7.124 | 6.820 | -4.3 % |
+| 300 memberships (`member 300`) | 34.64 | 35.31 | +1.9 %; the runs of one build differ by 0.6 to 0.9 % |
 
 The two falls are not explained: they are at definitions at traits, and I did not look for their cause.
 
-**Where the 2.1 % at the demonstrators' load goes** (`ablate.sh`; `logs/ablate.log`: a copy of the library with parts left out;
-5.427 with all, 5.312 without the stage; about 7000 methods and the memberships of all the packages):
+**Where the 2.0 % at the demonstrators' load goes** (`ablate.sh`; `logs/ablate.log`: a copy of the library with parts left out;
+5.423 with all, 5.312 without the stage; about 7000 methods and the memberships of all the packages):
 
-- the hook after a load, 64 M: 26 M of it the memberships that images bring (asked against the methods with a twin), the rest
+- the hook after a load, 61 M: 25 M of it the memberships that images bring (asked against the methods with a twin), the rest
   the images' methods asked once;
-- the walk over each image's methods, 48 M, which feeds that hook and finds a tie broken twice (part 2). The two together 92 M,
+- the walk over each image's methods, 45 M, which feeds that hook and finds a tie broken twice (part 2). The two together 91 M,
   since the hook has less to ask without the walk;
-- 23 M remain with both left out: the larger image of the library.
+- 19 M remain with both left out: the larger image of the library.
 
 It is work per method and per membership of an image, not a compilation at the load. It was 3.7 % before three changes: a loop
 in place of a closure compiled at each load, functions asked once, constructors by their type. What would remove most of the rest:
@@ -146,7 +148,9 @@ Rule 17's last sentence says where the method may be written:
 > without it, so it is no pirate's (traits §12.2).
 
 Where the rule does not cover the signature: "The owner of the function, or of a type in the signature, can define that method."
-While a package is built, the report waits for the package's end, so the package that breaks the tie builds without it.
+While a package is built, the report waits for the package's end, so the package that breaks the tie builds without it. The first
+`using` that also builds that package still shows the tie once (`logs/tieloads.log`, "the build of TBGlue1"); later sessions are
+quiet. I did not look for the cause.
 
 ## 4. What was checked
 
@@ -171,8 +175,9 @@ Not checked:
   report, which has its own test (`_live`). No wrong result looked for.
 - **598:** the runtime's warning at a membership that makes two methods ambiguous names the method to write, not who may write
   it: the third package reads it and does not learn that it may (part 2). It is a string in Julia (`src/gf.c`, `src/datatype.c`).
-- **599:** the first `using` that also builds the packages says a tie of rule 17 once, though the package being loaded breaks it:
-  the builds of its dependencies' dependents print it. Later sessions are quiet.
+- **599** (the scan's, no defect): the φ-type scan (E-615) calls a φ "wider" where a loop carries a value that a branch has
+  tested: `none = isempty(x)` with `x::Any`, then `none && continue`. After the branch the value is a `Bool`, and the scan's tests
+  of a value do not count a branch. Seen at three places of this stage's code, whose flags are now typed.
 - Older, seen again: strict mode refuses four memberships of the fork of CSV at its load beside DataFrames
   (`logs/ports/forks-strict.log`), as pirates' memberships. Not of this stage.
 
@@ -184,7 +189,8 @@ Not checked:
 4. Under strict mode a case between two loaded packages is logged as an error and both are loaded, as for rule 17.
 5. The tie rule leaves owner-only functions out, and refuses what one pair does not decide.
 6. Two packages that break one tie: the later's is in force, as before, and it is said. This covers every replacement of another
-   package's method by a non-owner at a load, not only at a tie.
+   package's method by a non-owner at a load, not only at a tie, for the functions rule 17's report covers (those with a method at
+   a trait or in a module in a fully typed mode).
 7. A non-owner still may not write the method for a named part that is *ordered* (part 1): that call works, and the method would
    change it. The report's "would decide it" is then for the owner of the function or of the type.
 8. Deleting such a method under strict mode is judged as before.
