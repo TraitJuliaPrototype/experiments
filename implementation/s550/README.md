@@ -201,4 +201,15 @@ Not checked:
 
 ## 7. The oracles
 
-(to be filled)
+`../oracle-runs/s550/verdicts.txt`, on julia 09a15b530a, TraitWorld fb7d288, experiments e1c7382b; one job each, side by side.
+**Only known failures,** and in every oracle the same items as in the run of b5s1's merge (`../oracle-runs/merge-b5s1-m1`):
+
+- corpus 259 of 317, 58 known; gates 237 pass, 1 known (n75); the library's files 27 pass, 1 known (309); suites 2 known; Base 2
+  known; the φ scan 4 known; the record 755 known; the check of GC roots passes.
+- The four trimmed builds (`../oracle-runs/s550-mb`): 0 errors, outputs and PNGs equal to a session's. The builds of table and plot
+  were stopped once and run again: both hung on one node in the file system (`cxiWaitEventWait`, no processor time used). The line
+  `mbuilds: not finished` in `verdicts.txt` is of the run that does not hold them.
+
+An earlier round, on 183971c, found two faults of the stage: the image hook's instance had left the deep class (gate n36), and
+three φs the scan counts (finding 599). Gate n75, known to fail from a worktree, hid a third: the load compiled three instances of
+the report (`n75.sh`). All are fixed in the head above.
