@@ -1,0 +1,85 @@
+node csp14c10, load 38.18 38.93 36.83, 2026-12-23T22:42:16+01:00, julia s475r-julia2 09a15b530a, TraitWorld chk1-tw 630e95a+dirty, setting on
+sources 9e1c702a+dirty
+ok	sum(asfloat, A)	PASS	2
+ok	any	PASS	2
+ok	all, a closure over a stand-in	PASS	1
+ok	findfirst	PASS	2
+ok	map	refused g	2
+			result	returns Vector, outside the declared Vector{Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{1}}}
+ok	foreach	PASS	2
+ok	count	PASS	2
+ok	map over a tuple	PASS	2
+ok	sort! by a key	refused g	2
+			notyet	not yet: another owner's undeclared function given Main.Ctl8.var"#p" at an open value: Tuple{typeof(Core.kwcall), @NamedTuple{by::Main.Ctl8.var"#p"}, typeof(sort!), Vector{TraitWorld.Opaque{1}}}; read, at Tuple{typeof(Base.Sort.defalg), Vector{Missing}} dispatch does not choose Tuple{typeof(Base.Sort.defalg), AbstractArray{<:Union{Missing, Number}}} (an ambiguity or another method) (sort.jl:1739)
+ok	mapreduce	PASS	2
+ok	filter	PASS	2
+ok	ntuple, Val	refused g	1
+			generated	a generated function at an open value: its generator reads the type, ntuple
+			notyet	not yet: another owner's undeclared function given Main.Ctl11.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof(ntuple), Main.Ctl11.var"#g##0#g##1"{TraitWorld.Opaque{1}}, Val{3}}
+ok	ntuple	PASS	1
+no	raises at some member	refused p	2
+			notyet	not yet: Julia's undeclared typeof(<) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+no	no method at some member	refused g	2
+			notyet	not yet: another owner's undeclared function given Main.Ctl14.var"#p" at an open value: Tuple{typeof(any), Main.Ctl14.var"#p", Vec … ypeof(any), Main.Ctl14.var"#p", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main.Ctl14.var"#p" at an open value: Tuple{typeof(Base._any), Main.Ctl14.var"#p", Vector{TraitWorld.Opaque{1}}, Colon}; read, no method for some type under the bound: Tuple{Main.Ctl14.var"#p", TraitWorld.Opaque{1}} (anyall.jl:124) (reducedim.jl:1010) (reducedim.jl:1010)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+no	a method raises at some member	refused p	3
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, String}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+no	no Bool at one member	refused g	3
+			notyet	not yet: another owner's undeclared function given Main.Ctl16.var"#p" at an open value: Tuple{typeof(any), Main.Ctl16.var"#p", Vec … #770", Colon, typeof(any), Main.Ctl16.var"#p", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main.Ctl16.var"#p" at an open value: Tuple{typeof(Base._any), Main.Ctl16.var"#p", Vector{TraitWorld.Opaque{1}}, Colon}; read, a branch needs a Bool: its condition is Union{Bool, Int64} (statement 21) (anyall.jl:120) (reducedim.jl:1010) (reducedim.jl:1010)
+no	called at a type it does not name	refused g	2
+			notyet	not yet: another owner's undeclared function given Main.Ctl17.var"#p" at an open value: Tuple{typeof(map), Main.Ctl17.var"#p", Vec …  Base.EltypeUnknown, Base.HasShape{1}}; read, not yet: another owner's undeclared function given Main.Ctl17.var"#p" at an open value: Tuple{typeof(iterate), Base.Generator{Vector{TraitWorld.Opaque{1}}, Main.Ctl17.var"#p"}}; read, no method for some type under the bound: Tuple{Main.Ctl17.var"#p", TraitWorld.Opaque{1}} (generator.jl:48) (array.jl:848) (array.jl:763) (abstractarray.jl:3396)
+no	mutates what it captures	refused g	1
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+ok	mutates a vector	PASS	1
+no	generated	refused g	1
+			notyet	not yet: another owner's undeclared function given Main.Ctl20.var"#p" at an open value: Tuple{typeof(map), Main.Ctl20.var"#p", Vec … in.Ctl20.var"#p"}, Base.EltypeUnknown, Base.HasShape{1}}; read, not yet: another owner's undeclared function given Main.Ctl20.var"#p" at an open value: Tuple{typeof(iterate), Base.Generator{Vector{TraitWorld.Opaque{1}}, Main.Ctl20.var"#p"}}; read, a generated function at an open value: its generator reads the type, p (generator.jl:48) (array.jl:848) (array.jl:763) (abstractarray.jl:3396)
+no	kept for later	refused g	1
+			notyet	not yet: another owner's undeclared function given Main.Ctl21.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof … lared function given Main.Ctl21.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof(Base.__safe_setindex!), Vector{Any}, Main.Ctl21.var"#g##0#g##1"{TraitWorld.Opaque{1}}, Int64}; read, not yet: Julia's code keeps Main.Ctl21.var"#g##0#g##1"{TraitWorld.Opaque{1}} at a place of type MemoryRef{Any}, which does not name it, and may run it later (array.jl:1042) (array.jl:1356)
+no	a type test by identity in it	refused p	2
+			notyet	not yet: Julia's undeclared typeof(sizeof) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+no	a closure of another result, declared	refused g	1
+			result	returns Vector, outside the declared Vector{TraitWorld.Opaque{1}}
+no	atexit	refused g	1
+			notyet	not yet: another owner's undeclared function given Main.Ctl24.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof … #1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof(Base.__safe_setindex!), Vector{Callable}, Main.Ctl24.var"#g##0#g##1"{TraitWorld.Opaque{1}}, Int64}; read, not yet: Julia's code keeps Main.Ctl24.var"#g##0#g##1"{TraitWorld.Opaque{1}} at a place of type MemoryRef{Callable}, which does not name it, and may run it later (array.jl:1044) (array.jl:1758) (array.jl:1754) (initdefs.jl:455)
+no	a task	refused g	1
+			notyet	not yet: another owner's undeclared function given Main.Ctl25.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{Type{T … ared function given Main.Ctl25.var"#g##0#g##1"{TraitWorld.Opaque{1}} at an open value: Tuple{typeof(Core._Task), Main.Ctl25.var"#g##0#g##1"{TraitWorld.Opaque{1}}, Int64, Base.GenericCondition{Base.Threads.SpinLock}}; read, not yet: a foreign call given code, Main.Ctl25.var"#g##0#g##1"{TraitWorld.Opaque{1}}, which it may run where no check asks for it (boot.jl:660) (task.jl:5) (task.jl:5)
+ok	concrete: any	PASS	2
+ok	concrete: any, a function that is no entry	PASS	2
+ok	concrete: a generator	PASS	2
+no	concrete: a function that is no entry raises	refused g	1
+			notyet	not yet: Julia's typeof(any) is given Main.Ctl29.var"#p" and leaves a call to dispatch, so that it is not known what it runs (write its loop in the module's own code): Tuple{typeof(any), Main.Ctl29.var"#p", Vector{Int64}}
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64}
+no	concrete: kept	refused g	1
+			notyet	not yet: Julia's typeof(push!) may keep Main.Ctl30.var"#p" and run it later, where no check asks for it (call it from the module's own code): Tuple{typeof(push!), Vector{Any}, Main.Ctl30.var"#p"}
+ok	own Callable, open	PASS	3
+ok	own Callable, closure	PASS	2
+ok	own Callable, handed on to Base	PASS	1
+ok	own Callable, result a variable	PASS	1
+ok	another package's, concrete (545)	PASS	1
+ok	another package's, own function	PASS	2
+ok	another package's, open	PASS	1
+no	wrong result, own	refused g	2
+			result	a function given at `Callable{Tuple{TraitWorld.Opaque{1}}, Bool}` returns Int64 there: Main.Ctl38.var"#g##0#g##1"
+no	wrong result at one member	refused g	4
+			result	a function given at `Callable{Tuple{TraitWorld.Opaque{1}}, Bool}` returns Union{Bool, Int64} there: Main.Ctl39.var"#yes"
+no	no method at A	refused g	2
+			notyet	not yet: a package's function given Main.Ctl40.var"#h" for a box: Tuple{typeof(Main.OtH.solve), Main.Ctl40.var"#h", Float64}; read, no method takes the call: Tuple{Main.Ctl40.var"#h", Float64} (string:5)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Float64}, Any}
+no	wrong result, another package's	refused g	1
+			notyet	not yet: a package's function given Main.Ctl41.var"#g##0#g##1" for a box: Tuple{typeof(Main.OtH.solve), Main.Ctl41.var"#g##0#g##1", Float64}; read, a function given at `Callable{Tuple{Float64}, Float64}` returns Int64 there: Main.Ctl41.var"#g##0#g##1" (string:5)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Float64}, Any}
+no	raises, another package's	refused g	1
+			notyet	not yet: a package's function given Main.Ctl42.var"#g##0#g##1" for a box: Tuple{typeof(Main.OtH.solve), Main.Ctl42.var"#g##0#g##1", Float64}; read, a function given at `Callable{Tuple{Float64}, Float64}` returns Any there: Main.Ctl42.var"#g##0#g##1" (string:5)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Float64}, Any}
+no	wrong result, another package's, open	refused g	1
+			result	a function given at `Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}` returns Int64 there: Main.Ctl43.var"#g##0#g##1"
+no	callee calls it at another type	refused ap	1
+			nomethod	a call outside its Callable's signature Tuple{TraitWorld.Opaque{1}}: Tuple{Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, Bool}}, Int64}
+no	callee calls it at a wider type	PASS	1
+no	callee hands it to Base at another type	PASS	1
+ok	mapreduce, no init	PASS	2
+ok	mapreduce, no init, a closure	PASS	1
+ok	mapreduce, no init, from another type	PASS	2
+exit 0

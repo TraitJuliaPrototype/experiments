@@ -1,0 +1,78 @@
+node csp14c10, load 29.04 30.87 45.90, 2026-12-23T22:09:00+01:00, julia s475r-julia2 09a15b530a, TraitWorld chk1-tw b299a03+dirty, setting on
+sources 9e1c702a+dirty
+ok	7 own trait at a box	refused g	14
+			dispatch	left to dispatch at the module's own function: Tuple{Main.Ctl0.var"#asf", Union{Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}} (one method that covers each split of its unions settles it)
+ok	7 own trait at a box, F free	refused g	14
+			nomethod	no method takes the call: Tuple{Main.Ctl1.var"#asf", Dynamic{Main.Ctl1.Dt}}
+ok	7 own trait at a stand-in	PASS	14
+ok	7 in a vector of boxes	refused g	14
+			dispatch	left to dispatch at the module's own function: Tuple{Main.Ctl3.var"#asf", Union{Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}} (one method that covers each split of its unions settles it)
+ok	7 a default body	PASS	15
+ok	7 a recursion through the trait	PASS	3
+no	7 a member's method breaks the contract	does not load: LoadError: ImplementError: Float64 cannot be a member of Main.Ctl6.Vb - vb's method at Float64 infers its result as Any, wider than the declared Int = Int64 in expression starting at string:1
+no	7 a more specific method of the module breaks it	does not load: LoadError: ImplementError: a method is refused: Int64 is a member of Main.Ctl7.Dt, and the method would break its check - the method asf(x::Int64) @ Main.Ctl7 string:19 would serve the member Int64's call of Main.Ctl7.Dt's asf(x::Dt{F})::F and infers its result as String, outside the declared Float64 fix: return within Float64, or do not define the method at this member in expression starting at string:1
+no	7 the default raises	PASS	1
+no	7 outside the contract	refused g	14
+			dispatch	left to dispatch at the module's own function: Tuple{Main.Ctl9.var"#asf", Union{Float64, Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}} (one method that covers each split of its unions settles it)
+no	7 a function that is no operation	refused g	15
+			nomethod	no method takes the call: Tuple{Main.Ctl10.var"#af", Dynamic{Main.Ctl10.Dt{Float64}}}
+ok	9 passed on	PASS	2
+ok	9 passed on, a vector	PASS	2
+ok	9 passed on, a value	PASS	2
+ok	9 keywords	PASS	3
+no	9 the tie broken	refused b	2
+			nomethod	no method for some type under the bound: Tuple{Main.Ctl15.var"#a", Vector{TraitWorld.StandIns.Opaque_3_under_MainPreDDtTraitWorldStandInsOpaque1under}, TraitWorld.StandIns.Opaque_2_under_FloatLike}
+			notyet	not yet: the variables of a method at Tuple{Main.Ctl15.var"#a", Vector{TraitWorld.StandIns.Opaque_3_under_MainPreDDtTraitWorldStandInsOpaque1under}, TraitWorld.StandIns.Opaque_2_under_FloatLike} (a)
+no	9 a member's own method returns another type	refused a	3
+			result	returns String, outside the declared Int64
+no	9 a member's own method raises	refused a	3
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+no	9 a test's branch	refused b	1
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+no	9 a test's branch, the result	refused b	1
+			nomethod	no method: Tuple{typeof(convert), Type{Int64}, String}
+no	9 an assertion's result	refused b	1
+			nomethod	no method: Tuple{typeof(convert), Type{String}, Int64}
+ok	union: literal power	refused g	1
+			notyet	not yet: narrowing to Union{Float16, Float32, Float64} (literal_pow)
+ok	union: own method	PASS	3
+no	union: one member raises	refused a	3
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, String}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+no	union: another result	refused a	3
+			result	returns Union{Int64, String}, outside the declared Int64
+ok	585 a written loop	PASS	0
+ok	585 === nothing	PASS	0
+ok	585 isnothing	PASS	0
+ok	585 iterable	PASS	0
+no	585 the test turned	PASS	0
+no	585 the element may be nothing	PASS	0
+ok	2 iterate	PASS	2
+ok	2 copy	PASS	2
+ok	3 destructuring	PASS	1
+ok	3 a tuple's	PASS	1
+no	2 raises	refused copy g	2
+			notyet	not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			notyet	not yet: Julia's undeclared typeof(copy) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8)
+			nomethod	no method for some type under the bound: Tuple{typeof(convert), Type{Main.Ctl35.Wr{TraitWorld.Opaque{1}}}, Any}
+			result	returns Any, outside the declared Main.Ctl35.Wr{TraitWorld.Opaque{1}}
+no	2 returns another	refused g	2
+			nomethod	no method under the bound: Tuple{typeof(convert), Type{Main.Ctl36.Wr{TraitWorld.Opaque{1}}}, Int64}
+			notyet	not yet: another owner's undeclared function given Type{Main.Ctl36.Wr{TraitWorld.Opaque{1}}} at an open value: Tuple{typeof(convert), Type{Main.Ctl36.Wr{TraitWorld.Opaque{1}}}, Int64}
+			result	returns Union{Int64, Main.Ctl36.Wr{TraitWorld.Opaque{1}}}, outside the declared Main.Ctl36.Wr{TraitWorld.Opaque{1}}
+no	2 one instance's own method	refused g	3
+			nomethod	no method for some type under the bound: Tuple{typeof(convert), Type{Main.Ctl37.Wr{TraitWorld.Opaque{1}}}, Union{Int64, Main.Ctl37.Wr{TraitWorld.Opaque{1}}}}
+			nomethod	every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(convert), Type{Main.Ctl37.Wr{_S1}}, Int64} where _S1: Tuple{typeof(convert), Type{Main.Ctl37.Wr{TraitWorld.Opaque{1}}}, Union{Int64, Main.Ctl37.Wr{TraitWorld.Opaque{1}}}}
+			result	returns Union{Int64, Main.Ctl37.Wr{TraitWorld.Opaque{1}}}, outside the declared Main.Ctl37.Wr{TraitWorld.Opaque{1}}
+no	3 the wrong place	refused g	1
+			notyet	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			result	returns Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, outside the declared TraitWorld.Opaque{2}
+no	3 a place it has not	refused g	1
+			notyet	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at 3: Tuple{typeof(getindex), Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Int64}
+ok	10 Int of a length	PASS	1
+ok	10 an own result	PASS	1
+no	10 used as one member	refused g	1
+			nomethod	no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.StandIns.Opaque_2_under_IntegerLike}
+exit 0
