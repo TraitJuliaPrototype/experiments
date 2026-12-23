@@ -4,7 +4,7 @@ using TraitWorld
 const TW = TraitWorld
 const CC = Base.Compiler
 include("rows.jl")
-const KEY, VER, ARM = ARGS     # (ARM: engine, other, members)
+const KEY, VER, ARM = ARGS     # (ARM: engine, other, members, recheck)
 row = only(r for r in ROWS if (haskey(r, :file) ? r.file : r.id) == KEY)
 const ID = haskey(row, :file) ? row.file : row.id
 crow = haskey(row, :file) ? Base.include(Module(), joinpath(@__DIR__, "../must-refuse/rows", row.file * ".jl")) : nothing
@@ -283,8 +283,11 @@ for i in 1:length(parts) - 1
         ARM == "engine" ? foreach(q -> checked(q) && engine!(q, "AFTER"), parts[1:i-1]) : (empty!(done_inst); alternative!(i - 1; receiver_all = "AFTER"))
     else
         declared!(p)
-        ARM == "engine" ? (checked(p) && engine!(p, p.name)) : alternative!(i)
+        ARM == "engine" ? (checked(p) && engine!(p, p.name)) : ARM == "recheck" ? nothing : alternative!(i)
     end
+end
+if ARM == "recheck"      # (added later: every checked module read again once all are defined)
+    for p in parts[1:end-1]; checked(p) && mod_of(p) isa Module && engine!(p, "RECHECK"); end
 end
 ARM == "members" && for (k, n) in asked; out("asked", split(k)[1], split(k)[2], "", 0, n); end
 if ARM == "other"

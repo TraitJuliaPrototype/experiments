@@ -1,0 +1,54 @@
+node csp14c02, load 39.54 39.67 42.50, 2026-12-23T14:12:59+01:00, julia t527-julia 21a661647d, TraitWorld t527-tw 014af5b, setting on
+=== C5-bad
+R	C5	bad	recheck	RECHECK	verdicts	standin	C5A	0	-	-	ga=pass usea=pass
+R	C5	bad	recheck	RECHECK	verdicts	standin	C5B	0	-	-	ga=pass
+R	C5	bad	recheck	RECHECK	verdicts	standin	C5User	0	-	-	M5=pass va=pass wb=pass
+OK	C5	9:C5A 20:C5B 28:C5User 31:C5User
+DONE	C5	bad	recheck
+=== C5-good
+R	C5	good	recheck	RECHECK	verdicts	standin	C5A	0	-	-	ga=pass usea=pass
+R	C5	good	recheck	RECHECK	verdicts	standin	C5B	0	-	-	ga=pass
+R	C5	good	recheck	RECHECK	verdicts	standin	C5User	0	-	-	M5=pass ga=pass va=pass wb=pass
+DONE	C5	good	recheck
+=== C6-bad
+R	C6	bad	recheck	RECHECK	verdicts	standin	C6A	0	-	-	describe6=pass use6=pass
+R	C6	bad	recheck	RECHECK	verdicts	standin	C6User	0	-	-	M6=pass val6=pass describe6=pass
+OK	C6	8:C6A 20:C6User
+DONE	C6	bad	recheck
+=== C6-good
+R	C6	good	recheck	RECHECK	verdicts	standin	C6A	0	-	-	describe6=pass use6=pass
+R	C6	good	recheck	RECHECK	verdicts	standin	C6User	0	-	-	M6=pass val6=pass describe6=pass
+DONE	C6	good	recheck
+=== O8-bad
+R	O8	bad	recheck	RECHECK	verdicts	standin	O8Core	0	-	-	mul=pass gram=pass
+R	O8	bad	recheck	RECHECK	verdicts	standin	O8Diag	0	-	-	DiagA=pass entry=pass mul=pass
+R	O8	bad	recheck	RECHECK	verdicts	standin	O8Sparse	0	-	-	SparseB=pass entry=pass mul=pass
+OK	O8	9:O8Core 22:O8Diag 34:O8Sparse
+DONE	O8	bad	recheck
+=== O8-good
+R	O8	good	recheck	RECHECK	verdicts	standin	O8Core	0	-	-	mul=pass gram=pass
+R	O8	good	recheck	RECHECK	verdicts	standin	O8Diag	0	-	-	DiagA=pass entry=pass mul=pass
+R	O8	good	recheck	RECHECK	verdicts	standin	O8Sparse	0	-	-	SparseB=pass entry=pass
+DONE	O8	good	recheck
+=== z2_residual_carried-bad
+R	z2_residual_carried	bad	recheck	RECHECK	fault:obligation	standin	unsome2	6	MR_PZ2A	return something(x)	an obligation on another package's code whose check refused it: Tuple{typeof(something), TraitWorld.Opaque{1}}
+R	z2_residual_carried	bad	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: Julia's undeclared typeof(something) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	z2_residual_carried	bad	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	z2_residual_carried	bad	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+R	z2_residual_carried	bad	recheck	RECHECK	fault:result	standin	unsome2	5	MR_PZ2A	function unsome2(x::T)::T where {T}	returns Any, outside the declared TraitWorld.Opaque{1}
+R	z2_residual_carried	bad	recheck	RECHECK	verdicts	standin	MR_PZ2A	0	-	-	unsome2=notyet
+R	z2_residual_carried	bad	recheck	RECHECK	fault:obligation	standin	useit	15	MR_PZ2B	useit(s::S2)::S2 = unsome2(s)	an obligation on another package's code whose check refused it: Tuple{typeof(Main.MR_PZ2A.unsome2), Main.MR_PZ2B.S2}
+R	z2_residual_carried	bad	recheck	RECHECK	fault:nomethod	standin	useit	15	MR_PZ2B	useit(s::S2)::S2 = unsome2(s)	every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.MR_PZ2A.unsome2), Main.MR_PZ2B.S2}
+R	z2_residual_carried	bad	recheck	RECHECK	verdicts	standin	MR_PZ2B	0	-	-	S2=pass something=pass useit=refused
+OK	z2_residual_carried	6:MR_PZ2A 14:MR_PZ2B
+DONE	z2_residual_carried	bad	recheck
+=== z2_residual_carried-good
+R	z2_residual_carried	good	recheck	RECHECK	fault:obligation	standin	unsome2	6	MR_PZ2A	return something(x)	an obligation on another package's code whose check refused it: Tuple{typeof(something), TraitWorld.Opaque{1}}
+R	z2_residual_carried	good	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: Julia's undeclared typeof(something) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	z2_residual_carried	good	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	z2_residual_carried	good	recheck	RECHECK	fault:notyet	standin	unsome2	6	MR_PZ2A	return something(x)	not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+R	z2_residual_carried	good	recheck	RECHECK	fault:result	standin	unsome2	5	MR_PZ2A	function unsome2(x::T)::T where {T}	returns Any, outside the declared TraitWorld.Opaque{1}
+R	z2_residual_carried	good	recheck	RECHECK	verdicts	standin	MR_PZ2A	0	-	-	unsome2=notyet
+R	z2_residual_carried	good	recheck	RECHECK	fault:obligation	standin	useit	15	MR_PZ2B	useit(s::S2)::S2 = unsome2(s)	an obligation on another package's code whose check refused it: Tuple{typeof(Main.MR_PZ2A.unsome2), Main.MR_PZ2B.S2}
+R	z2_residual_carried	good	recheck	RECHECK	verdicts	standin	MR_PZ2B	0	-	-	S2=pass something=pass useit=refused
+DONE	z2_residual_carried	good	recheck

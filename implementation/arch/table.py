@@ -56,6 +56,12 @@ if "-v" in sys.argv:
     print(f'{"row":28} {"engine":8}{"line":5}{"strict":8}{"line":5}{"battery":8}{"line":5}{"program":8}{"line":5}{"members":8}{"line":5}{"m+batt":8}{"line":5} the run as written')
     for o in out: print(f'{o["row"][:27]:28} {o["e"] + ("*" if o["only_ny"] else "") + ("+" if o["sens"] else ""):8}{"y" if o["ea"] else "-":5}{o["s"]:8}{"y" if o["sa"] else "-":5}{o["t"]:8}{"y" if o["ta"] else "-":5}{o["p"]:8}{"y" if o["pa"] else "-":5}{o["m"]:8}{"y" if o["ma"] else "-":5}{o["mt"]:8}{"y" if o["mta"] else "-":5} {o["run"][:60]}')
     print("(* : by a `not yet` that the repaired twin has not; + : either way, with a fault at a repair line that the twin has not)")
+PRES = {}      # the library's present check (added later): a surface fault or a refusal that the twin has not
+for a in sys.argv[2:]:
+    if a.endswith(".log"):
+        for l in open(a, errors="replace"):
+            f = l.rstrip("\n").split("\t")
+            if f[0] == "T": PRES[f[1]] = f[4] != "new: " or f[5].startswith("REFUSED")
 def summary(name, rows):
     n = len(rows)
     if not n: return
@@ -80,6 +86,13 @@ def summary(name, rows):
         print("     strict members or program:", pc(cnt(lambda o: C(o["m"]) or C(o["s"]) or C(o["p"]))), "; battery members or program:", pc(cnt(lambda o: C(o["mt"]) or C(o["t"]) or C(o["p"]))), "; engine or program:", pc(cnt(lambda o: C(o["e"]) or C(o["p"]))), "; all:", pc(cnt(lambda o: any(C(o[k]) for k in ("e", "s", "t", "p", "m", "mt")))))
         print("     an actionable line: members strict", cnt(lambda o: o["ma"]), "with the battery", cnt(lambda o: o["mta"]), "; only the engine at stand-ins reaches the owner at a repair line, against strict members and program:", pc(cnt(lambda o: o["ea"] and not (o["sa"] or o["ma"] or o["pa"]))), "; with the battery:", pc(cnt(lambda o: o["ea"] and not (o["ta"] or o["mta"] or o["pa"]))))
         print("     the engine refuses the row as written in any way (either way counted):", cnt(lambda o: o["e"] != "no"), "; of these alone, against strict members and program:", cnt(lambda o: o["e"] != "no" and not (C(o["m"]) or C(o["s"]) or C(o["p"]))), "; with the battery:", cnt(lambda o: o["e"] != "no" and not any(C(o[k]) for k in ("m", "s", "p", "t", "mt"))))
+    if PRES:
+        P = lambda o: PRES[o["row"]]
+        print("   ADDED LATER. The present check (the engine off):", pc(cnt(P)), "; engine or program:", pc(cnt(lambda o: C(o["e"]) or C(o["p"]))), "; present check, strict or program:", pc(cnt(lambda o: P(o) or C(o["s"]) or C(o["p"]))))
+        for lab, X in (("strict and program", ("s", "p")), ("strict members read by the engine's rules, and program", ("s", "p", "m")), ("the same with the battery", ("s", "p", "m", "t", "mt"))):
+            a = [o for o in rows if C(o["e"]) and not P(o) and not any(C(o[k]) for k in X)]
+            print("     only the engine at stand-ins, against the present check,", lab + ":", pc(len(a)), *[o["row"] for o in a])
+        print("     before any program: the engine", cnt(lambda o: C(o["e"])), "; present check and strict members read by the engine's rules", cnt(lambda o: P(o) or C(o["s"]) or C(o["m"])), "; with the battery", cnt(lambda o: P(o) or C(o["t"]) or C(o["mt"])))
     print("   not the engine, but strict or program:", *[o["row"] for o in rows if not C(o["e"]) and (C(o["s"]) or C(o["p"]))])
 summary("all", rows)
 for s in ("corpus", "C", "O"): summary(s, [o for o in rows if o["src"] == s])
