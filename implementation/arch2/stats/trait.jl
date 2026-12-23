@@ -42,7 +42,7 @@ function mean(f::Callable{Tuple{X}, F}, itr::Iterable{X})::F where {X, F <: Floa
     count = 0
     total = zero(F)
     for x in itr
-        total += f(x)::F
+        total += f(x)
         count += 1
     end
     return over(total, count)
@@ -60,7 +60,7 @@ function mean(f::Callable{Tuple{X}, F}, A::Vector{X})::F where {X, F <: FloatLik
     isempty(A) && return nan(F)
     xs = F[]
     for x in A
-        push!(xs, convert(F, f(x)))
+        push!(xs, f(x))
     end
     return over(sum(xs), length(A))
 end
@@ -106,10 +106,12 @@ function varm(A::Vector{T}, m::F, corrected::Bool)::F where {F <: FloatLike, T <
     return over(sum(xs), n - Int(corrected))
 end
 var(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = varm(A, mean(A), corrected)
+# (boxed: the result of `length` at a range, some integer, is read as each of eleven types, and `Int` of it left to dispatch)
+count(v::AbstractRange) = Int(Dynamic{IntegerLike}(length(v)))
 "The step of a range of `l > 1` numbers. (`step(v)` need not be a `T`.)"
 gap(v::AbstractRange{T}, l::Int) where {F <: FloatLike, T <: Datum{F}} = over(asfloat(last(v)) - asfloat(first(v)), l - 1)
 function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}}
-    l = Int(length(v))
+    l = count(v)
     (l == 0 || l == 1) && return nan(F)
     f = asfloat(first(v)) - m
     s = gap(v, l)
@@ -117,7 +119,7 @@ function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}
     return over(abs2(f) * n, l - 1) + f * s * n + over(abs2(s) * n * oftype(m, 2 * l - 1), 6)
 end
 function var(v::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
-    l = Int(length(v))
+    l = count(v)
     (l == 0 || l == 1) && return nan(F)
     s = gap(v, l)
     return over(abs2(s) * oftype(s, l + 1) * oftype(s, l), 12)
@@ -170,7 +172,7 @@ median(r::AbstractRange{T}) where {F <: FloatLike, T <: Datum{F}} = mean(r)
 function median(f::Callable{Tuple{X}, T}, v::Vector{X}) where {X, F <: FloatLike, T <: Datum{F}}
     ys = T[]
     for x in v
-        push!(ys, f(x)::T)
+        push!(ys, f(x))
     end
     return median!(ys)
 end
