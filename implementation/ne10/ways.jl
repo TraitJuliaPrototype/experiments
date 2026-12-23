@@ -21,7 +21,7 @@ end
 module DepC
 using TraitWorld
 @enforce_fully_typed @trait_module
-export d, dtwice, K, Cal, dk, dk2, It, HOOK
+export d, dtwice, K, Cal, dk, dk2, It, HOOK, dfw
 d(x::Int)::Int = x + 1
 d(x::Int, y::Int)::Int = x + y
 bad(x::Int) = push!(Int[], "x")[1]
@@ -36,6 +36,7 @@ dk2(x::Int, y::Int = 2; k::Int, j::Int = k)::Int = x + y + k + j
 struct It; n::Int; end
 Base.iterate(i::It, s::Int = 1)::Union{Nothing,Tuple{Int,Int}} = s > i.n ? nothing : (s, s + 1)
 const HOOK = Any[]
+dfw(f::Callable{Tuple{Int},Int}, x::Int; k::Int = 1)::Int = f(x) + k
 end
 const C = Any[]
 # (`run`: the call made after the check; `want`: `:refuse`, `:pass`, `:gap`)
@@ -134,6 +135,11 @@ c("kw-call/dep-unread", :refuse, E1("DepC.hk(x; k = 2)")); c("kw-call/plain", :r
 c("kw-wrongname/dep", :refuse, E1("dk(x; q = 2)")); c("kw-invoke/julia", :refuse, E1("invoke(sort, Tuple{Any}, [x]; rev = true)")); c("kw-invoke/dep", :gap, E1("invoke(dk, Tuple{Int}, x; k = 2)"))
 c("kw-latest/julia", :pass, E1("Base.invokelatest(sort, [x]; rev = true)")); c("kw-atlatest/dep", :gap, E1("Base.@invokelatest dk(x; k = 2)"))
 c("kw-call/own-bad", :refuse, OWN * "f(x::Int; k::Int = 1) = bad(k)\n" * E1("f(x; k = 2)")); c("kw-call/own", :pass, OWN * "f(x::Int; k::Int = 1) = good(k)\n" * E1("f(x; k = 2)"))
+FW = "fw(f::Callable{Tuple{Int},Int}, x::Int; k::Int = 1)::Int = f(x) + k\n"
+c("kw-box/own", :pass, FW * E1("fw(y -> y + 1, x; k = 2)")); c("kw-box-wrongname/own", :refuse, FW * E1("fw(y -> y + 1, x; q = 2)")); c("kw-box-wrongtype/own", :refuse, FW * E1("fw(y -> y + 1, x; k = \"a\")")); 
+c("kw-box/dep", :gap, E1("dfw(y -> y + 1, x; k = 2)")); c("kw-box-wrongname/dep", :refuse, E1("dfw(y -> y + 1, x; q = 2)")); c("kw-box-wrongtype/dep", :refuse, E1("dfw(y -> y + 1, x; k = \"a\")")); 
+c("box/own", :pass, FW * E1("fw(y -> y + 1, x)")); c("box/dep", :gap, E1("dfw(y -> y + 1, x)")); c("box-good/dep", :gap, OWN * E1("dfw(good, x)")); c("box-dep/dep", :pass, E1("dfw(d, x)"))
+c("box/own-bad", :refuse, OWN * FW * E1("fw(bad, x)")); c("box/own-bad-dep", :refuse, OWN * E1("dfw(bad, x)")); c("box-abs/dep", :pass, E1("dfw(abs, x)"))
 S1 = "o(s::String)::Int = 1\n"
 kw(n, want, body, call) = c("kw-entry-$n", want, S1 * body, call)
 kw("required/own-bad", :refuse, "e(x::Int; k::Int)::Int = o(k)", "e(1; k = 2)"); kw("required/own", :pass, "e(x::Int; k::String)::Int = o(k)", "e(1; k = \"a\")")

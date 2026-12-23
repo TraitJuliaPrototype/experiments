@@ -49,6 +49,8 @@ e('Y12', 'N1', 'h[first((1, h))]')                        # the constant is a re
 e('Y13', 'N1', '(invoke(YPl.inv1, Tuple{N1}, h); 2)')          # invoke: every run raises, or none
 e('Y14', 'N1', '(invoke(YPl.inv2, Tuple{N1,Int}, h, 1); 2)')   # the same at a constant
 e('Y15', 'N9', '(isless((h, 1), (h, 2)); 2)')                  # a declared function of Julia's: its method's raise
+from stands import stands
+stands(P, 'YPl')
 for n, (src, deps) in P.items():
     os.makedirs(f'{D}/{n}/src', exist_ok=True)
     open(f'{D}/{n}/Project.toml', 'w').write(f'name = "{n}"\nuuid = "{uid(n)}"\nversion = "0.1.0"\n' + ('\n[deps]\n' + ''.join(f'{d} = "{uid(d)}"\n' for d in deps) if deps else ''))

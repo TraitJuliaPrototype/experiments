@@ -81,7 +81,7 @@ pk('VSn', 'export e\nmodule Q; end\nusing .Q\ne(x::Int)::Int = x > 9 ? one(x) : 
 # 13. a type's constructor, a field's type parameter, a convert at a declared field
 pk('VCv', 'export e\nstruct Hd; x::HT; end\nmutable struct Md; v::Int; end\nBase.convert(::Type{HT}, x::Int) = HT(x)\ne(x::Int)::Int = x > 9 ? Hd(x).x.x : 1', ['RPl'])
 pk('VKw', 'export e\nkf(x; k = 1) = k\ne(x::Int)::Int = x > 9 ? kf(x; k = 2) : 1')
-pk('VCb', 'export e\nstruct Fn; x::Int; end\n(f::Fn)(y) = 1\ne(x::Int)::Int = x > 9 ? sum(Fn(x), (1, 2)) : 1')
+pk('VCb', 'export e\nstruct Fn; x::Int; end\n(f::Fn)(y) = 1\ne(x::Int)::Int = x > 9 ? Fn(x)(1) : 1')
 pk('VTf', 'export e\nstruct Tf{T}; x::T; end\nTf(x::Int) = Tf{Int}(x)\ne(x::Int)::Int = x > 9 ? Tf(x).x : 1')
 # 14. an entry of a set and a type: a box at the plain type
 pk('VBx', 'export e\ne(x::Base.Equatable)::Int = x isa HT ? "s" : 1', ['RPl'])
@@ -137,6 +137,8 @@ pk('WMt', 'export e, mk\nabstract type AbP{A} end\nstruct Cc{A} <: AbP{A}; x::In
 pk('WPa', 'export pf, po\npf(x::Int) = 1\nhh(x) = 1\npo(x::Int)::Int = hh(x)')
 pk('WPb', 'export PA\nstruct PA; x::Int; end\nWPa.pf(x::PA) = 2', ['WPa'])
 pk('WPc', 'export e\ne(x::Int)::Int = x > 9 ? pf(PA(x)) : 1', ['WPa', 'WPb'])
+from stands import stands
+stands(P, 'VPa', 'VGd')
 for n, (src, deps) in P.items():
     os.makedirs(f'{D}/{n}/src', exist_ok=True)
     open(f'{D}/{n}/Project.toml', 'w').write(f'name = "{n}"\nuuid = "{uid(n)}"\nversion = "0.1.0"\n' + ('\n[deps]\n' + ''.join(f'{d} = "{uid(d)}"\n' for d in deps) if deps else ''))

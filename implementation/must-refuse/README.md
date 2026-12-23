@@ -177,6 +177,49 @@ names `report` (a pirate's method reported to it, the package not refused).
 | K47 | a test for no argument at all | refuse; finding 484's expected failure (both checks) | finding 484 (`../ne9`) |
 | K48 | a generated function's body, made for one element | refuse; finding 484's expected failure (the bounds engine) | finding 484 (`../ne9`) |
 | K49 | K48 at a tuple argument | refuse; finding 484's expected failure (the bounds engine) | finding 484 (`../ne9`) |
+| M1 | `invoke` of a method no check read | refuse | finding 456 (`../ne10`) |
+| M2 | a function of a checked package that no entry reaches, given to `map` | refuse | finding 456 (`../ne10`) |
+| M3 | a function of a package no check read, given to `foreach` | refuse | finding 456 (`../ne10`) |
+| M4 | the same in a broadcast | refuse | finding 456 (`../ne10`) |
+| M5 | a method of Base's function reached by a value's type: `in` runs a plain package's `==` | refuse | finding 456 (`../ne10`) |
+| M6 | a function given to a call of Julia's that leaves it to dispatch (`map` at a `Vector{Any}`) | refuse | finding 456 (`../ne10`) |
+| M7 | a callable struct of the module's own given to `map`, no entry of its check | refuse | finding 456 (`../ne10`) |
+| M8 | a function kept for later (`Timer`) | refuse | finding 456 (`../ne10`) |
+| M9 | `@invokelatest`: Julia types it `Any`, and it raises in strict mode | refuse | finding 489 (`../ne10`) |
+| M10 | `invoke_in_world` | refuse | finding 489 (`../ne10`) |
+| M11 | `invoke` with keywords | refuse | finding 489 (`../ne10`) |
+| M12 | `Core.eval` of an expression | refuse; T-246's expected failure (the present check) | finding 489 (`../ne10`) |
+| M13 | a call of a value whose type names no function | refuse | finding 489 (`../ne10`) |
+| M14 | a call of a field typed `Function`, of an argument | refuse | finding 489 (`../ne10`) |
+| M15 | a call of an opaque closure whose body the call does not know | refuse | finding 489 (`../ne10`) |
+| M16 | a module's `__init__` | refuse; T-246's expected failure (the present check) | stage ne10 (`../ne10`) |
+| M17 | a `@ccallable` method | refuse; T-246's expected failure (the present check) | stage ne10 (`../ne10`) |
+| M18 | a generated function's generator that raises | refuse | stage ne10 (`../ne10`) |
+| M19 | a generated entry whose body is another at another type | refuse | stage ne10 (`../ne10`) |
+| M20 | a recursion whose types grow, its result unused | refuse | finding 487 (`../ne10`) |
+| M21 | the same through two functions | refuse | finding 487 (`../ne10`) |
+| M22 | the same through a struct's parameter | refuse | finding 487 (`../ne10`) |
+| M23 | the same through `invoke` | refuse | finding 487 (`../ne10`) |
+| M24 | a keyword read at its default only, of a union type | refuse | finding 483 (`../ne10`) |
+| M25 | a required keyword | refuse | finding 483 (`../ne10`) |
+| M26 | an untyped keyword | refuse | finding 483 (`../ne10`) |
+| M27 | a keyword at a trait bound | refuse | finding 483 (`../ne10`) |
+| M28 | a keyword's default that reads another keyword | refuse | finding 483 (`../ne10`) |
+| M29 | keywords of any name, `k...` | refuse | finding 483 (`../ne10`) |
+| M30 | a keyword another checked package's function has not | refuse | finding 452 (`../ne10`) |
+| M31 | a keyword outside its declared type | refuse | finding 452 (`../ne10`) |
+| M32 | a checked package's function given to `map`, `foreach` and a broadcast | pass | finding 456 (`../ne10`) |
+| M33 | `invoke` of a checked package's method | pass | finding 456 (`../ne10`) |
+| M34 | `in` with a checked package's `==` | pass | finding 456 (`../ne10`) |
+| M35 | the module's own exported function given to `map` | pass | finding 456 (`../ne10`) |
+| M36 | a constructor given to `map` | pass | finding 456 (`../ne10`) |
+| M37 | `invokelatest` of a named function | pass | finding 489 (`../ne10`) |
+| M38 | a recursion at the same types, its result unused | pass | finding 487 (`../ne10`) |
+| M39 | a mutual recursion at the same types | pass | finding 487 (`../ne10`) |
+| M40 | another checked package's keyword function | pass; T-247's expected failure (the present check) | finding 452 (`../ne10`) |
+| M41 | a keyword of a union type, asked first | pass; T-247's expected failure (the present check) | finding 483 (`../ne10`) |
+| M42 | a keyword's default that reads another keyword, both typed | pass; T-247's expected failure (the present check) | finding 483 (`../ne10`) |
+| M43 | an `__init__` and a `@ccallable` method that are right | pass | stage ne10 (`../ne10`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

@@ -1,0 +1,70 @@
+node csp14c04, load 44.29 43.28 44.36, 2026-12-23T11:11:04+01:00, julia m391r-julia 377500eb5a, TraitWorld ne10-tw 9e06155, setting on
+inv-dep                 refuse  refused  -                   ok                1.71 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), String} (string:9) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.Plain.any1), String} (string:9)
+inv-dep-ok              pass    refused  -                   false refusal     0.03 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:9)
+inv-dep-const           refuse  refused  -                   ok                0.19 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.anyput), Main.X_inv_dep_constA.Rec, Symbol, String} (string:9) / e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(Main.Plain.anyput), Main.X_inv_dep_constA.Rec, Symbol, 
+inv-dep-const-ok        pass    refused  -                   false refusal     0.17 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.anyput), Main.X_inv_dep_const_okA.Rec, Symbol, String} (string:9)
+inv-dep-union           refuse  refused  -                   ok                0.23 s   e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(Main.Plain.any1), String}: Tuple{typeof(Main.Plain.any1), Union{Int64, String}} (string:9) / e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Uni
+inv-dep-union-ok        pass    refused  -                   false refusal     0.06 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Union{Float64, Int64}} (string:9)
+inv-purpose             pass    refused  -                   false refusal     0.19 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.thrower), Int64, String} (string:9)
+inv-purpose-const       pass    refused  -                   false refusal     0.03 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.thrower), Int64, String} (string:9)
+inv-outside             any     refused  -                   ok                0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.str1), String} (string:8)
+inv-outside2            any     refused  -                   ok                0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.str1), String} (string:8)
+inv-other               refuse  refused  -                   ok                0.06 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.str1), Int64} (string:9) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.Plain.str1), Int64} (string:9)
+inv-shadowed            pass    refused  -                   false refusal     0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:9) / e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.str1), String} (string:9)
+inv-own                 refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:7)
+inv-own-ok              pass    pass     returns             ok                0.06 s  
+inv-own-const           refuse  refused  -                   ok                0.27 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_inv_own_constA.Rec, Symbol, String} (string:7)
+inv-own-const-ok        pass    pass     returns             ok                0.18 s  
+inv-nomethod            refuse  refused  -                   ok                0.03 s   e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), typeof(Main.Plain.any1), Type{Tuple{Any, Any}}, Int64, Int64} (string:9)
+inv-super               pass    pass     returns             ok                0.23 s  
+inv-super-str           pass    pass     returns             ok                0.18 s  
+inv-kw-base             pass    refused  -                   false refusal     0.07 s   e: notyet: not yet: typeof(invoke) runs code that is not known where the call is typed (write the call itself; `invokelatest(f, x)` for the latest world's): Tuple{typeof(Core.kwcall), @NamedTuple{rev::Bool}, typeof(invoke), typeof(sort), Type{Tuple{Any}}, Vector{Int64}} (string:9)
+inv-eq                  pass    pass     returns             ok                0.05 s  
+inv-declared            refuse  refused  -                   ok                0.15 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isless), Tuple{Int64, String}, Tuple{Int64, Int64}} (string:9)
+inv-T                   refuse  refused  -                   ok                0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), String} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.Plain.any1), String} (string:7)
+inv-T-ok                pass    refused  -                   false refusal     0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:7)
+inv-open                any     refused  -                   ok                0.04 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:7)
+dcl-ok                  pass    pass     returns             ok                0.07 s  
+dcl-same                pass    pass     returns             ok                0.06 s  
+dcl-some                any     pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+dcl-union               refuse  refused  -                   ok                0.06 s   e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(isless), Tuple{String}, Tuple{Int64}}: Tuple{typeof(isless), Tuple{Union{Int64, String}}, Tuple{Int64}} (string:9)
+dcl-union-ok            pass    pass     returns             ok                0.06 s  
+dcl-eq                  refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isless), Tuple{String, Int64}, Tuple{Int64, Int64}} (string:9)
+dcl-hash                pass    pass     returns             ok                0.09 s  
+dcl-eq-ok               pass    pass     returns             ok                0.05 s  
+dcl-missing             pass    pass     returns             ok                0.1 s  
+dcl-show                pass    pass     returns             ok                0.06 s  
+dcl-len                 pass    pass     returns             ok                0.05 s  
+dcl-own                 refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isless), Tuple{Int64, String}, Tuple{Int64, Int64}} (string:7)
+dcl-own-ok              pass    pass     returns             ok                0.05 s  
+dcl-sqrt                pass    pass     returns             ok                0.13 s  
+dcl-conv                pass    pass     returns             ok                0.24 s  
+dcl-inexact             any     pass     returns             ok                0.06 s  
+note-both               refuse  refused  -                   ok                0.11 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_bothA.Rec, Symbol, String} (string:8)
+note-good               pass    pass     returns             ok                0.14 s  
+note-after              refuse  refused  -                   ok                0.1 s   z: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_afterA.Rec, Symbol, String} (string:8)
+note-before             refuse  refused  -                   ok                0.1 s   a: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_note_beforeA.Rec, Symbol, String} (string:9)
+rec-down                pass    pass     returns             ok                0.12 s  
+rec-down-bad            refuse  refused  -                   ok                0.09 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_rec_down_badA.Rec, Symbol, String} (string:7)
+rec-open                pass    pass     returns             ok                0.12 s  
+mutual                  pass    pass     returns             ok                0.25 s  
+mutual-bad              refuse  refused  -                   ok                0.09 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_mutual_badA.Rec, Symbol, String} (string:7)
+fib                     pass    pass     returns             ok                0.05 s  
+ack                     pass    pass     returns             ok                0.05 s  
+lit-flag                pass    pass     returns             ok                0.05 s  
+lit-acc                 pass    pass     returns             ok                0.05 s  
+lit-mutual              pass    pass     returns             ok                0.05 s  
+lit-union               pass    pass     returns             ok                0.05 s  
+lit-undeclared          pass    pass     returns             ok                0.05 s  
+lit-bad                 refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.13 s  
+lit-bad-mutual          refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.12 s  
+lit-closure             pass    refused  -                   false refusal     0.31 s   e: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64, Bool} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:9)
+lit-tuple               pass    pass     returns             ok                0.08 s  
+inv-splat               pass    refused  -                   false refusal     0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:9)
+inv-splat-bad           refuse  refused  -                   ok                0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), String} (string:9) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.Plain.any1), String} (string:9)
+inv-opt                 pass    pass     returns             ok                0.07 s  
+inv-va                  pass    refused  -                   false refusal     0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.any1), Int64} (string:7)
+obl-call                refuse  refused  -                   ok                0.04 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.some), Int64} (string:9)
+obl-invoke              refuse  refused  -                   ok                0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Plain.some), Int64} (string:9)
+total: 3 wrong acceptances, 11 false refusals
+exit 0
