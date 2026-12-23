@@ -1,4 +1,13 @@
-# ftb: could fully typed code change a build's time? Where the time goes first (E-949)
+# ftb: could fully typed code change a build's time?
+
+**In short.** A trimmed build spent most of its time compiling Julia's compiler and the library's checks for itself; fixed (E-951, E-952), hello with
+the library goes from 92 s to 18 s. With that gone, **the answer to the question is no, by the criterion below**: at sizes 4 and 16 the reusable
+code is 34 % and 21 % of a build beyond plain Julia's fixed cost, and reuse alone makes a rebuild 1.4 and 1.2 times faster. The largest part is the
+check of the program's own modules, made again at each build. Without that repeat and with reuse and no inference, the limit is 2.4 and 4.2 times.
+
+Heads: julia `ftb2` 88aecd1552 (on 09a15b530a), TraitWorld `ftb` 4788f98 (on fb7d288). Vanilla is v1.13.2.
+
+## Where the time went before (E-949)
 
 julia `next` 09a15b530a (`wt/s475r-julia2`), vanilla v1.13.2 (`julia-vanilla`), TraitWorld 0624bcd. One build each, side by side on two shared
 compute nodes at load 51 to 58, `--trim=safe`, one thread. `one.sh` (its header: the arguments), `trace.sh`; logs in `logs/`.
@@ -45,6 +54,40 @@ methods in the build's script, before the output's compile starts.
 7. **What would show it wrong:** the 29 s stay; a program that needs one method in both roles prints a wrong value or runs the other kind's code
    (gate n246, both orders); a trimmed program's output differs or has errors; n123 or n124 fail; the oracles find a new failure.
 
+## The fix, and what it changed (E-951, E-952)
+
+- **Built as designed above.** In Julia 11 files, +131/-72. One simplification beyond the design: the compiler no longer ends a session's code, so the
+  rule and the table for that are gone.
+- **Gate n246** (`logs/n246-unfixed.log`, `logs/n246-fixed.log`): one method needed by the build's process and by the output, in three orders. Before,
+  the process ran the output's code in each order, with a longest compilation of 28.4 to 29.1 s; after, each role has code of its own and the
+  longest is 0.9 s. n123, n124 and the other gates that build trimmed programs pass.
+- **The hooks' part (GT-43), measured again before anything was built for it.** Its member checks (18 s) were the same cause and are gone. Its rule 10 part
+  stayed (25.7 of 26 s in the build's script). It was compile time of the check itself, for methods it then did not need to judge:
+  - The build's script replaces methods of Base. Each replacement asked rule 10's check, and ended its code, so it was compiled nine times.
+  - *The rule:* a build judges a definition as a session does. A session does not judge a method evaluated into Base; the library took a
+    trimmed build for a package's precompile, whose author sees every report. Now it asks as a session does (`_author_sees`).
+  - The check after a definition is in the library's image. The first method of a declared function of Base's at the prompt goes from 1.72 s to 0.25 s.
+    The library's image grows from 10.2 to 12.1 MB.
+  - **Gate n247** (`logs/n247.log`): a program's `show` that returns an `Int` is reported once by the session and by the build, in the same words; a
+    program with no such method compiles nothing of the check.
+
+| The object, s (three runs each, one image thread) | before | the compiler's fix | and the library's |
+|---|---|---|---|
+| hello, no library | 54.1, 54.0, 54.4 | 11.3, 11.4, 11.3 | 10.9, 10.3, 10.9 |
+| hello | 90.7, 93.2, 91.7 | 45.3, 43.2, 42.6 | 17.6, 17.6, 17.5 |
+| table | 95.3, 92.7, 95.6 | 45.0, 45.8, 46.0 | 19.7, 20.9, 20.8 |
+| report | 99.1, 98.3, 100.3 | 51.0, 50.4, 51.0 | 25.9, 25.9, 26.0 |
+| plot | 98.0, 95.9, 100.4 | 49.4, 51.1, 48.3 | 24.1, 24.3, 24.1 |
+| ODE | 102.4, 104.3, 106.8 | 51.6, 52.3, 53.2 | 27.3, 25.8, 29.2 |
+
+`measure.sh`; the first two columns side by side (`logs/before-after.log`, load 85), the third with vanilla's hello, 5.1 s three times
+(`logs/after-lib.log`, `logs/vanilla.log`, load 62), all on csp14c25. The first column's library is fb7d288.
+
+- **What is still compiled again** in hello without the library: 47 methods, 1.4 s (`logs/after-hello0.trace`; 621 methods and 38.4 s before).
+- **What is left of hello against vanilla** (5.7 and 11.7 s sampled, `logs/p2-main/`): LLVM 2.0 s, inference and optimization 3.1 s, writing the files 0.6 s. The
+  output holds 800 instances where vanilla's holds 282, and 354 kB of machine code where vanilla's holds 186 kB.
+- **Julia's own build:** 888 s (939 s before; one build each, at different loads); `sys.so` 229.1 MB (229.3 MB).
+
 ## Could fully typed code change a build? The criterion (committed before a build of these programs was run)
 
 - **Yes** if the reusable code (packages' and Base's, which could be compiled beforehand) is more than half of a build beyond plain Julia's
@@ -63,3 +106,67 @@ methods in the build's script, before the output's compile starts.
   times Julia keeps on its code; code generation and LLVM shared out by each instance's machine code size.
 - **What the limits leave out:** the speed lost where a call to code compiled beforehand cannot be inlined, the time to find, check and link that
   code, and the cost of compiling it once.
+
+## The answer (E-953)
+
+`p2/campaign.sh main`, csp14c25, load 59 to 64, three timed runs, one sampled and one listed per program; the medians. `logs/p2-main/`: `results.txt`,
+`*.phases`, `*.owners`, `limits.txt` (from `p2/limits.py`). F, vanilla's hello, is 5.7 s.
+
+| Program | the object, s | check of its own modules, s | output: inference and optimization, s | output: code generation and LLVM, s | reusable work, of the build beyond F |
+|---|---|---|---|---|---|
+| fully typed, 1 | 28.4 | 8.3 | 4.6 | 5.1 | 9.6 s, 42 % |
+| fully typed, 4 | 35.7 | 13.9 | 5.1 | 5.6 | 10.3 s, 34 % |
+| fully typed, 16 | 63.4 | 37.7 | 6.7 | 6.8 | 12.4 s, 21 % |
+| its plain twin, 16, on this Julia | 21.4 | - | 7.1 | 8.1 | 11.0 s, 70 % |
+| its plain twin, 16, on vanilla | 12.4 | - | 1.2 | 6.2 | 5.6 s, 83 % |
+| table | 22.7 | - | 5.2 | 5.9 | 11.0 s, 65 % |
+| ODE | 29.4 | - | 8.1 | 7.3 | 15.1 s, 64 % |
+
+| Upper limit: a rebuild after a one-line edit | size 1 | size 4 | size 16 | table | ODE |
+|---|---|---|---|---|---|
+| (i) compiled code reused per package | 1.5x | 1.4x | 1.2x | 1.9x | 2.1x |
+| (ii) no second check of a module that did not change | 1.0x | 1.4x | 2.3x | 1.0x | 1.0x |
+| (iii) nothing inferred again | 1.2x | 1.2x | 1.1x | 1.3x | 1.4x |
+| all three | 1.5x | 2.4x | 4.2x | 1.9x | 2.1x |
+
+- **Both conditions fail at sizes 4 and 16.** The answer is no. The share falls with size, because the check of the program's modules grows faster (about
+  2.4 s a module) than the code compiled for it.
+- **Nearly all of the code is reusable.** At size 16, 93 % of the machine code is at types known without the program, and 89 % is compiled the same by a build
+  of the package's entries alone; Base's code is 67 % of it. The saving is small because that code costs only 12 s of the 63 s.
+- **The verifier is no second check worth removing:** at most 0.05 s in every program. (ii) is all the check at each `module ... end`.
+- **This is where fully typed code changes a build today, for the worse:** the plain twin of size 16 builds in a third of the time on the same Julia.
+- **What the three limits together say:** four times at size 16 needs the check's repeat gone first; reuse is worth having after that, not before.
+- **How each share was obtained:** phases by sampling; the owners' shares by Julia's own inference time per instance and by bytes of machine code; the check
+  as the time to the script's end, less that of the program without modules of its own.
+- **Not in the limits:** see the criterion's last bullet. Also: garbage collection (4.1 s at size 16) is given to no owner; the link of the object is not
+  timed; the sampled run is one per program; the table's and the ODE's percentages count work that vanilla's fixed cost holds too.
+- **The programs are synthetic:** blocks of one kind, a program about a quarter of its package's size. A program with more code of its own reuses less.
+
+## The checks
+
+- **Oracles** on the heads above, experiments a24d9252 (`../oracle-runs/ftb/`): no unexpected failure; the four trimmed builds 0 errors, outputs and PNGs equal
+  to a session's. The GC-root check reads the two C files changed, not the two C++ files (`engine.cpp`, `codegen.cpp`).
+- **The bounds engine on:** the corpus 299 of 317, the standing test `VERDICT: PASS`, 419 of 432 cases the same, as at the last merge (`../ne10/logs/{rows,table}-ftb.log`).
+- **Random programs** (`logs/random/`): types and tasks 0 wrong; memberships 13 of 14 seeds right, dispatch 1 error; both also on the base (findings 616, 617).
+
+## Findings
+
+- **611, resolved:** every trimmed build compiled Julia's compiler for itself, since the build's mode was given to code the process runs. Finding 610's open part (18 to 24 s
+  on 2026-12-06, 45 s before this stage) probably has the same cause; no old build was run.
+- **612, fixed here:** a trimmed build judged by rule 10 the methods of Base its own script replaces: 25 s of compilation in every build with the library.
+- **613, fixed here:** the first method of a declared function of Base's at the prompt compiled rule 10's check (1.4 s): it was not in the library's image.
+- **614, open:** the bounds check does not pass the plan's own example of generic code, `mapcells(f::Callable{Tuple{T},S}, ::Type{S}, v::Vector{T})::Vector{S} where {T,S}`: "not
+  yet" at `Vector{S}(undef, n)`, `v[i]`, the call of `f` and the result. The programs here use a variable bounded by a trait instead.
+- **615, open:** a build checks each of the program's modules again, about 2.4 s a module. In size 16, `_package_check_at_end` is compiled 16 times, once per module, 11.4 s
+  (`logs/prog16.trace`): each module ends the check's own code. The rule that ends it was not looked for.
+- **616, open, on the base too:** m510's random memberships, seed 3 with 60 steps: a caller compiled before a membership still raises `MethodError` where a new one
+  returns `(1, Vector{H2})`. 21 wrong answers, on 09a15b530a with the base library and here alike (`logs/random/base-with-base-library.log`).
+- **617, open, on the base too:** m368's random dispatch, seeds 171 to 180 in one process: a segmentation fault in 5 of 6 runs on 09a15b530a (with either library) and 3 of 6 here; each seed alone does
+  not crash, and seed 175 raises an error. The cause was not looked for.
+- **618, open:** the object of a program with checked modules of its own is large: 53.2 MB at size 16, against 15.4 MB for the program that only calls the package. The machine code is
+  0.6 MB in both. Probably the check's data in the image; not looked for.
+
+## Rule choices (mine)
+
+- In a trimmed build a plain module's method is reported by rule 10 where a session would report it: the program's own (`Main`), no other. Before, every method defined in the build's
+  process was judged, Base's replaced ones too; a replacement that broke Base's declaration would now be seen only by the build's own rules.

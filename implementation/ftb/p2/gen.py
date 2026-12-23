@@ -14,3 +14,7 @@ for n,plain in ((int(x),q) for x in sys.argv[2:] for q in (False,True)):
     calls="".join(f'    println(Core.stdout, {pkg}.B{i}.runblock(text, 100))\n    println(Core.stdout, P{i}.runprog(text, 100))\n' for i in range(1,n+1))
     open(f"{out}/{'plain' if plain else 'prog'}{n}.jl","w").write(f"{tw}using {pkg}\n"+"".join(fill(P,i,n,pkg) for i in range(1,n+1))
         +f'function (@main)(args::Vector{{String}})::Cint\n    text = "a,1.0,2.0,1.5\\nb,0.5,-1.0,2.0\\na,0.1,0.2,0.3\\n"\n{calls}    return 0\nend\n')
+    # the package's own entries, at types the package knows, and no block of the program: what could be compiled when the package is
+    if not plain:
+        calls="".join(f'    println(Core.stdout, {pkg}.B{i}.runblock(text, 100))\n    println(Core.stdout, {pkg}.B{i}.energy({pkg}.B{i}.addforce!({pkg}.B{i}.readworld(text), {pkg}.B{i}.Drag{i}(0.2))))\n' for i in range(1,n+1))
+        open(f"{out}/own{n}.jl","w").write(f'{tw}using {pkg}\nfunction (@main)(args::Vector{{String}})::Cint\n    text = "a,1.0,2.0,1.5\\nb,0.5,-1.0,2.0\\na,0.1,0.2,0.3\\n"\n{calls}    return 0\nend\n')
