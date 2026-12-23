@@ -29,7 +29,7 @@
 Looked at, with no fault of this cause:
 
 - the branches of `isa` (they record already), `convert`, and declared fields and variables (all through an assertion): in `narrow.jl`;
-- `typeassert_nothrow` asks the subtype question, which is recorded where it is positive (read);
+- `typeassert_nothrow` decides by a subtype, not by a meet, and says no where a membership could change that (read);
 - SROA prunes no leaf by a set, because `simple_walk_constraint` drops the constraint, as in v1.13.2 (read).
 
 ## Finding 525: the cause and the rule
