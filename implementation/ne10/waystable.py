@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# ne10: the table of the README from two logs of ways.jl: waystable.py <before.log> <after.log>
+# ne10: the table of the README from two logs of ways.jl: waystable.py <before.log>[,<the cells a timer's error garbled in it>] <after.log>
 import re, sys
 from collections import OrderedDict
 def read(f):
     d = OrderedDict()
-    for l in open(f, errors='replace'):
+    for l in (l for g in f.split(',') for l in open(g, errors='replace')):
         m = re.match(r'(\S+/\S+) +(refuse|pass|gap|any) +(pass|refused|not yet|ERROR) +(-|returns|raises \S+) ', l)
         if m: d[m[1]] = (m[2], m[3], m[4])
     return d

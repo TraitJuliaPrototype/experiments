@@ -1,5 +1,5 @@
 # A plain package that stands for one whose check passed. The cases are about the code its methods run, most of which a check
-# refuses; since stage ne10 a call of an unchecked package's method is refused before anything rests on it (findings 456, 544).
+# refuses; since stage ne10 a call of an unchecked package's method is refused before anything rests on it (finding 456).
 # The package marks itself read at load; probe.jl marks it again after a fresh check has emptied the engine's tables.
 #     python3 stands.py <its directory> <name> <the library's tree>      : a package already written, with no dependency
 import re, sys

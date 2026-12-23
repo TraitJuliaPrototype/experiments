@@ -113,6 +113,27 @@ record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(
 # present check refuses each row (experiments implementation/ne6/README.md, finding T-207)
 record T-207 ^b corpus package nomethod .* in MethodInstance for (Main\.E6_C1\.finc1|Main\.R5_P7D\.fin7d|setproperty!\(::Main\.R5_P7\.Cell7,)\(?.* pc [0-9]+: the frame is not in the record's reach
 record T-207 ^b corpus package unresolved finalizer at .* in MethodInstance for e6c2\(::Int64\) pc [0-9]+: the frame's record calls the call settled
+# seven rows of stage ne10, each refused by the present check, where the verifier names a frame its record does not: the code a
+# `Timer` runs when its function raises (M8: Base's display of a backtrace, 41 lines), an unresolved invoke of a recursion whose types
+# grow (M20 to M23) or of a generated function whose generator raises (M18), and a call keyed apart (M13). The library before the
+# stage gives the same lines (experiments implementation/ne10/README.md, T-248)
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\._backtrace_[a-z_]+!?\(::Vector\{Any\}\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for \(::Base\.var"#_backtrace_remove_kwcall_frames!##0#_backtrace_remove_kwcall_frames!##1"\)\(::Any\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\.var"#(show_backtrace|show_processed_backtrace|print_stackframe|show_tuple_as_call)#[0-9]+"\(.* pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for \(::Base\.var"#[0-9]+#[0-9]+"\)\(::Any\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\.Compiler\.IRShow\.append_scopes!\(.* pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\.show_mi\(.* pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\.StackTraces\.lookup\(::Base\.InterpreterIP\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Base\.displaysize_\(::IOContext\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for <\(::Int64, ::Timer\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for !=\(::Any, ::Nothing\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for >\(::Any, ::Int64\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for Pair\(::Symbol, ::Any\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for \(::Base\.BottomRF\{typeof\(Base\.add_sum\)\}\)\(::Any, ::Any\) pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package (unresolved|nomethod) \S+ at \S+ in MethodInstance for \(::Base\.var"#cvt1#convert##0"\{.* pc [0-9]+: the frame is not in the record's reach
+record T-248 ^b corpus package unresolved [pq] at string:[89] in MethodInstance for Main\.N10_M2[0-3]\.[pq]\(.* pc [0-9]+: the frame's record calls the call settled
+record T-248 ^b corpus package unresolved g at string:6 in MethodInstance for e\(::Int64\) pc 4: the frame's record calls the call settled
+record T-248 ^b corpus package unresolved h at string:15 in MethodInstance for e\(::Int64\) pc 11: keyed apart: the record names a fault at the line
 # the present check's record on row E7A3, which it accepts (T-208): Julia's code below the module's keyword call, at the
 # split the engine refuses (`reduce(+, ::Tuple{String, String}; init = 0)`), makes a generic call (experiments
 # implementation/ne7/README.md, T-208)
