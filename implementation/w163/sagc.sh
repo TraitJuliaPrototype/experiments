@@ -9,11 +9,12 @@
 # the design changed (git diff 45b6d15e34), minus rtutils.c (Julia's Makefile skips it), gc-mmtk.c (not the stock collector) and the files other files include (iddict.c, idset.c, staticdata_utils.c, …: src/Makefile's INCLUDED_C_FILES). The .cpp files run with `make -C src analyzegc`.
 # One line per finding in the log, then the notes; the summary at the end: "<file>: N findings".
 set -u
-TT=$(cd "$1" && pwd); CT=$(cd "$2" && pwd); LOG=$3; shift 3
+TT=$(cd "$1" && pwd -P); CT=$(cd "$2" && pwd -P); LOG=$3; shift 3      # (physical, as make prints them: a root of symlinks matched nothing)
 FILES=${*:-$(git -C "$TT" diff --name-only 45b6d15e34 -- src | grep -E '^src/[^/]+\.c$' | sed 's|src/||' | grep -vE '^(rtutils|gc-mmtk|staticdata_utils|precompile_utils|iddict|idset|crc32c-tables|signals-[a-z]+|mach_excServer)\.c$')}
 # the command make uses, for module.c, with the paths of the checked tree's src/
 CMD=$(make -n -C "$TT/src" clang-sagc-module 2>/dev/null | grep -o "$TT/usr/tools/clang -D__clang_gcanalyzer__.*" | sed "s| -x c $TT/src/module.c||")
 : > "$LOG"
+[ -n "$CMD" ] || { echo "THE CHECK DID NOT RUN: make gives no command for it in $TT/src" | tee -a "$LOG" >&2; exit 2; }
 for f in $FILES; do
   echo "### $f" >> "$LOG"
   # the checked tree's src first on the include path, then the tool tree's headers of the dependencies

@@ -1,0 +1,16 @@
+F = 5.7 s
+program                 |     T | output: infer+opt, codegen+LLVM | check of its modules | reusable work, of T-F | (i)        | (ii)       | (iii)      | all
+julia-vanilla-plain1    |   7.0 |   0.6   3.2                   |   0.0               |   3.7 s,  282 %      |  3.3  2.1x |  7.0  1.0x |  6.4  1.1x |  3.3  2.1x
+julia-vanilla-plain4    |   8.1 |   0.8   3.7                   |   0.0               |   4.0 s,  169 %      |  4.1  2.0x |  8.1  1.0x |  7.3  1.1x |  4.0  2.0x
+julia-vanilla-plain16   |  12.4 |   1.2   6.2                   |   0.0               |   5.6 s,   83 %      |  6.8  1.8x | 12.4  1.0x | 11.2  1.1x |  6.6  1.9x
+ftb-julia2-plain1       |  14.2 |   4.6   5.4                   |   0.0               |   9.7 s,  114 %      |  4.5  3.2x | 14.2  1.0x |  9.6  1.5x |  4.4  3.3x
+ftb-julia2-plain4       |  17.3 |   5.7   6.6                   |   0.0               |  11.2 s,   97 %      |  6.1  2.9x | 17.3  1.0x | 11.6  1.5x |  5.5  3.2x
+ftb-julia2-plain16      |  21.4 |   7.1   8.1                   |   0.0               |  11.0 s,   70 %      | 10.4  2.1x | 21.4  1.0x | 14.3  1.5x |  7.8  2.7x
+ftb-julia2-prog1        |  28.4 |   4.6   5.1                   |   8.3               |   9.6 s,   42 %      | 18.8  1.5x | 28.4  1.0x | 23.8  1.2x | 18.8  1.5x
+                          (i) with only what the package-only build compiles too: 18.9 s, 1.5x
+ftb-julia2-prog4        |  35.7 |   5.1   5.6                   |  13.9               |  10.3 s,   34 %      | 25.4  1.4x | 25.3  1.4x | 30.6  1.2x | 14.7  2.4x
+                          (i) with only what the package-only build compiles too: 25.5 s, 1.4x
+ftb-julia2-prog16       |  63.4 |   6.7   6.8                   |  37.7               |  12.4 s,   21 %      | 51.0  1.2x | 28.1  2.3x | 56.7  1.1x | 15.0  4.2x
+                          (i) with only what the package-only build compiles too: 51.5 s, 1.2x
+ftb-julia2-table        |  22.7 |   5.2   5.9                   |   0.0               |  11.0 s,   65 %      | 11.7  1.9x | 22.7  1.0x | 17.5  1.3x | 11.7  1.9x
+ftb-julia2-ode          |  29.4 |   8.1   7.3                   |   0.0               |  15.1 s,   64 %      | 14.3  2.1x | 29.4  1.0x | 21.3  1.4x | 14.1  2.1x
