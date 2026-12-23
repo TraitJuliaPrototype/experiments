@@ -2,7 +2,9 @@
 # inferred leaves code that the JIT has emitted and never compiles, held by the address of its CodeInstance: that stays alive, or a
 # block made later at its address runs the interrupted one's code (m391/prog/stale.jl shows it, by chance; here the block's module
 # is seen to live as long as the entry). A block that ran is released. (2) A package's load that is interrupted once its image is
-# restored (by the hook the runtime calls there) can be made again: the image is not restored a second time. No member is used.
+# restored (by the hook the runtime calls there) can be made again: the image is not restored a second time. (3) An exit
+# by a signal (a precompile worker's SIGINT) waits while a state is held half done: its hooks could wait for that state for ever.
+# No member is used.
 include(joinpath(@__DIR__, "util.jl")); Base.exit_on_sigint(false)
 const ON = Ref(false)
 @generated gen206(::Val{k}) where {k} = (ON[] && sigint!(); k)
@@ -32,4 +34,13 @@ LOADS[] > 0 || fails("n206: no image was restored")
 r = try; Core.eval(Main, :(using Tar; Tar.create isa Function)); catch e; e; end # (a second restore of the image: a crash)
 r === true || fails("n206: after an interrupted load, the load again: ", r)
 stopped || fails("n206: the interrupt does not reach the load")
+const CHILD = """
+const WHOLE = Ref(false); hook() = println("the hook sees the state ", WHOLE[] ? "whole" : "half done"); precompile(hook, ()); atexit(hook)
+Base.exit_on_sigint(true); Base.sigatomic_begin()
+ccall(:kill, Cint, (Cint, Cint), getpid(), 2)
+t = time(); while time() - t < 0.5; end
+WHOLE[] = true; Base.sigatomic_end(); sleep(20); println("no exit")
+"""
+seen = readchomp(ignorestatus(pipeline(`timeout -k 5 60 $(Base.julia_cmd()) --startup-file=no -e $CHILD`; stderr = devnull)))
+seen == "the hook sees the state whole" || fails("n206: an exit by a signal in a held state: ", seen)
 println("n206_interrupted_block_and_load: OK")
