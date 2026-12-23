@@ -87,7 +87,7 @@ for ambiguities: about 3 M instructions of 100 M per membership, at a trait with
   since the hook has less to ask without the walk;
 - 17 M remain with both left out: the larger image of the library.
 
-It is work per method and per membership of an image, not a compilation at the load. It was 3.7 % before four changes: a loop
+It is work per method and per membership of an image, not a compilation at the load. It was 3.7 % (a run whose log was not kept) before four changes: a loop
 in place of a closure compiled at each load, functions asked once, constructors by their type, three instances that were compiled
 at the load. The forks' load compiles the same 8 instances with and without the stage (`n75.sh`; `logs/n75-*.log`). What would remove most of the rest:
 the image keeping that its own methods hold no twin, so that a load asks only across packages. Not done.
