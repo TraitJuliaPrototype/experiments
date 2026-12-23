@@ -79,6 +79,8 @@ end
 @inplace stats Base maximum(v::Vector{T})::T where {T <: Comparable}
 @inplace stats Base findfirst(f::Callable{Tuple{T}, Bool}, v::Vector{T})::Union{Nothing, Int} where {T}
 @inplace stats Base.Sort partialsort!(v::Vector{T}, k::Int)::T where {T <: Base.Comparable}
+@inplace stats Base (+)(a::T, b::T, c::T)::T where {T <: Additive}
+@inplace stats Base (*)(a::T, b::T, c::T)::T where {T <: Arithmetic}
 @inplace stats Base isodd(n::Integer)::Bool
 @inplace stats Base isnothing(x::Any)::Bool
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
