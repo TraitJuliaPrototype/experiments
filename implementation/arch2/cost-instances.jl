@@ -3,8 +3,9 @@
 using TraitWorld
 app, name, out = ARGS
 include(app)
-Base.invokelatest(App.tmain, String[])
-M = only(unique(m for m in values(Base.loaded_modules) if nameof(m) === Symbol(name)); init = nothing)
+Base.invokelatest(App.tmain, String.(split(get(ENV, "APPARGS", ""))))
+const FOUND = unique(m for m in values(Base.loaded_modules) if nameof(m) === Symbol(name))
+M = isempty(FOUND) ? nothing : only(FOUND)
 if M === nothing      # a submodule of a loaded package
     M = first(getglobal(m, Symbol(name)) for m in values(Base.loaded_modules) if isdefined(m, Symbol(name)) && getglobal(m, Symbol(name)) isa Module)
 end

@@ -100,4 +100,116 @@ The user (2026-12-23): "In general fully typed should be a property of the packa
 
 # The results
 
-*(none yet)*
+*(2026-12-23, compute nodes, julia 09a15b530a, TraitWorld 0624bcd. A verdict or a count is one run of a deterministic check. The end states of containers and TOML are run again with the tier as `Statistics` left it; the
+numbers here come from those logs. Marks: verified (a log), read (code or messages read), reasoned. "Added later" marks what the criteria did not name.)*
+
+## Against the criteria
+
+| | containers (E-944) | TOML (E-945) | `Statistics` (E-946) | log |
+|---|---|---|---|---|
+| Rounds | 6 | 5 | 7, stopped: the class counts no longer change the outcome | `check-<piece>-r*.log` |
+| Readings that pass, by round | 7/33, 18, 26, 31, 34, 34 of 34 | 10/19, 12/19, 16/25, 27/29, 29/29 | 17/51, 28/51, 39/45, 40, 40, 40, 42/45 | the same |
+| **P,** listed methods that pass at the end | **25 of 25** | **17 of 17** | **21 of 24** (87.5 %; not `mean(f, itr)`, `mean(f, A)`, `median(f, v)`) | `check-*-end.log`, `check-stats-r7.log` |
+| Readings with today's surface (nothing of `tier.jl`) | 12 of 34 | 24 of 29 | 32 of 45 | `check-*-off.log` |
+| The original's tests, through the plain layer | 120 of 120 and 472 of 472 (two sets) | 29 of 29 | 365 of 365, each round | `instances-*.log` |
+| R-b, a bound missing: items (causes) | 3 (1) | 7 (1) | 34 (3) | `<piece>/items.tsv` |
+| R-t, at a type the piece means: items (causes) | 2 (1) | 0 | 2 (1) | the same |
+| W | 0 | 0 | 0 | |
+| **X + F:** items (causes); an item both false and rewritten is an F | **66 (5)** | **16 (3)** | **51 (7)** | |
+| S; S- (a declaration tried and taken back) | 85; 0 | 4; 7 | 32; 2 | |
+| R that is the check's alone | R-b only | R-b only | R-b only | `members-*.log` |
+| **The row that holds** | **against** (66 ≥ 2 × 5) | **against** (16 ≥ 2 × 7) | **undecided** (P for; 51 > 36, 51 < 72) | |
+
+- **Over the pieces: against,** by two pieces. TOML is against by two items. By causes: 5 against 2, 3 against 1, 7 against 4: the same rows for the first two; `Statistics` the same.
+- **The only R that are the check's alone are missing bounds** (`one(V)`, `Float64(x)` at an `AbstractFloat`, `total / count`, `step`, `middle`). The report must say that the verdict's other half rests on them.
+  They are real: a member written for the purpose raises (`member-1.log`: `mean` at a `FloatLike` whose `/` takes its own type only), as does a range without `step` (`real-r1.log`).
+- **The two R-t are the same mistake:** a function that a box, a declared member, cannot take (`collect`, `Base.require_one_based_indexing`). The closed check finds both where it builds the box, and not otherwise
+  (`members-stats-r1boxed.log`, `members-containers-r1b.log`; at the other instances nothing). The original's tests reach neither.
+- **At members the ports are clean:** after the last round the closed check has nothing at 210 instances of containers, 112 of `Statistics`, and the 119 of TOML's trait layer (16 of TOML's 53 plain-layer instances, at `Dict{String,Any}`, leave a call to dispatch).
+  Read at members in place of stand-ins, *all* the engine's rules still say "not yet" at 115 instances of containers, none of them a raise: of the engine, a check at members should take the rules about raises only.
+- **The library's own check at a module's end** (the one an author meets) refuses 5 of `TraitHeaps`' 18 methods that `check_bounds` passes: the forwarders its boxes generate (`said-containers-end.log`, finding 603). Counted by it, containers' P is 22 of 25.
+
+## What the port cost
+
+- **Lines** (`wc -l`): containers 289 trait and 93 plain layer, against 695 of the four files; TOML 300 and 33 against 271; `Statistics` 178 and 43, against 184 code lines of the 24 methods and their helpers. The tier: 147, shared.
+- **Speed,** ms, against the original (one loop each, `speed-*.log`): the counter 1.07, 1.07; the heap 2.15, plain layer 7.41, trait layer 52.8, with `compiled_for` 6.4; TOML 5.17, 3.66, 1.83. `Statistics` at 10^6 `Float64`: `mean` 0.094, plain layer 2.2, trait layer 1.7;
+  `var` 0.186, 4.7, 3.7; `median` 2.99, 5.4, 5.4. Round 1's port, written as one would write it (`sum(asfloat, A)`), had `mean` at 0.094 and `var` at 0.188 (`speed1-r1.log`): the factor of about 18 is what the rewriting for the check cost
+  (a function handed to `sum` is refused; a loop passes and fails the original's test of accuracy; a vector of floats passes).
+- **Given up:** a range whose length is no `Int` stays in the plain layer; `corrected` by position; heaps, counters and tables made without destructuring; `sum(f, A)`, `any(f, v)`, `findfirst(f, v)` as loops.
+
+## The surface (`tier.jl`)
+
+- **60 rows** (57 in place, 3 constructors). Needed by an end state (each left out once, then only the needed ones kept: the same passes; `needed-*.log`): containers **23**, TOML **1**, `Statistics` **15**. Of the 15, containers needed 5 too, one more was declared
+  earlier, **9 are new**. The other rows are names that the option `surface` asks for, at calls the engine takes at concrete types.
+- **It does not converge on this evidence.** TOML is almost all concrete. The second generic piece needed 9 rows no earlier one had, of 15.
+- **Base breaks,** run (`breaks-1.log`): `setindex!(d::D, …)::D` and `push!(c::C, x)::C` at `ENV` (`Nothing`), `push!` at a `CompositeException` (a `Vector`), `string(xs...)::String` at a string type of one's own, `>(a, b)::BoolLike` at a symbolic order,
+  `in(x, s::AbstractSet)::Bool` for `missing`. Other rows reach further than inference can follow and hold when run (`sound-end.log`, `sound-stats.log`). Not tested: the constructor rows of `Dict` and `NamedTuple` (the tool gives no verdict).
+- **Not stated soundly:** `step(r::AbstractRange{T})::T`, `map(f, v)::Vector{…}`, `collect(itr::Iterable{T})::Vector{T}` (each run, `breaks-1.log`); `getindex(t::Tuple, i)` and destructuring (the result depends on the position); `iterate(::AbstractDict)`
+  (the declaration's own check did not return); `setdiff` other than `::Any`. A broadcast: not tried; the pieces have none.
+
+## Added members (`added-on.log`, and with the present tier `added-on2.log`)
+
+The port's verdict is 34 of 34 before and after each of ten steps, of a fully typed module and of others. A wrong member is refused or warned of where it is defined, but for two: an order that raises at some values (nothing said), and another result for the port's own
+`inc!` at its member (a warning, then a `BoundsError` when run). *Reasoned:* a check at members has no such property: its verdict names the members it built.
+
+## What each check costs
+
+Seconds. Packages: a precompile, 3 runs (`cost-1.log`). Ports: the trait layer loaded in a session, 3 runs (`cost-1.log`, `cost2-1.log`; without a check: the engine's end-of-module check made empty). The rows marked *added* are timed in a session at the listed
+instances (`cost-1.log`, `cost3-1.log`; the build of the two packages from source, no image, `cost4-1.log`), the checker's warm-up included. **The totals at members are sums of two measurements, no measured precompile.** Shared nodes, 4 cores.
+
+| | `ODECore` | `TableCore` | containers | TOML | `Statistics` |
+|---|---|---|---|---|---|
+| Plain (no check) | 6.5 to 6.6 | 3.0 to 3.6 | 3.4 | 3.7 | 4.7 |
+| The present check | 67.1 to 68.8 | 12.5 to 12.8 | 21.5 to 22.0 | 16.5 to 16.8 | 17.2 to 17.3 |
+| **The engine, at the bound** | **17.4 to 17.8** | **4.6 to 4.8** | **5.2 to 5.7** | **6.2 to 6.8** | **6.1 to 6.6** |
+| Instances (methods) | 385 (187) | 115 (29) | 210 (44) | 172 (49) | 112 (49) |
+| *added:* their build | 4.6 to 5.2 | 1.3 to 1.5 | 2.7 | 1.6 | 2.4 |
+| *added:* the engine's rules read there | 11.8 to 12.1 | 3.3 to 3.4 | 3.1 | 4.0 | 1.7 |
+| *added:* today's closed check there | 73.4 | 14.5 | 12.6 | 43.8 | 5.3 |
+| **At members, build and the engine's rules** *(estimate)* | **23 to 24** | **8 to 9** | **9** | **9** | **9** |
+| **At members, with the closed check too** *(estimate)* | **96 to 97** | **22 to 23** | **22** | **53** | **14** |
+
+- The instances are those a demonstrator's program, or the original's tests, use. All declared members at every argument are more; the cost at members grows with them, the cost at the bound does not (*reasoned*).
+- The engine refuses 74 of `ODECore`'s 154 methods and 9 of `TableCore`'s 21; its time there is a refusing check's.
+
+## The size of the engine: `src/bounds.jl`, 3,846 lines (`split-1.log`)
+
+| | lines | rule |
+|---|---|---|
+| *Measured* (line coverage; 87 programs at the bound, the same 87 with the engine's rules at members) | | |
+| definitions of which a line runs at members | 3,125 | |
+| only at the bound | 42 | |
+| in no run; no code of their own | 250; 429 | |
+| *By reading* (`split-read.py` lists every definition) | | |
+| **only the check at the bound** | **1,121** | its work is only on a type that holds a stand-in: make, find, generalize, narrow, answer a builtin at the bound, the tripwire |
+| both, in one definition | 740 | it has branches for a stand-in |
+| what a check at members needs too | 1,326 | the calls that raise, known arguments, lookups, notes, reports, the entries |
+| verdicts and obligations kept across images | 659 | whether a check at members needs them is not known: it keeps compiled code, which has Julia's own edges |
+
+- **The measured split overstates what members need:** the test "does this type hold a stand-in" runs at every call, and the engine makes stand-ins of its own at an abstract place inside a body (open issue 325). One program of the 87 alone runs `narrowed_spec` at members.
+- **So a check at members saves an estimated 1,100 to 1,800 of the 3,846 lines** (29 to 46 %), and part of the 740. The rest of the library (`standin.jl`, 1,672 lines, and the present check's files) is not split.
+
+## The causes of the false refusals: the rule, and the repair
+
+Each has a control, the smallest program and its passing twin (`controls-1.log`, `controls2-1.log`, `controls3-1.log`, `t200-1.log`). The rule is *read* in `src/bounds.jl`; the size of the repair is *reasoned*, none is built.
+
+| Cause (items: containers, TOML, `Statistics`) | What the control shows | The rule | The repair |
+|---|---|---|---|
+| 1. A declared result that is the module's own struct (23, 0, 0) | refused with a declared result; passes without, by `@declare`, or without a variable; `Pair` refused too | "a declared function given the module's code" takes `Type{W{T}}` of the lowered `convert(W{T}, x)` for code | at the rule, small: `convert` to a type the value has is the value |
+| 2. An own method of Base's function at an own type (18, 0, 0) | `iterate`, `copy` refused; an own function, `length`, or a type without a variable pass | ownership is the function's module, not the method's | at the rule, small to moderate: read it where every method under the bound is the module's |
+| 3. A pair or tuple by position (12, 0, 2) | destructuring and `p[1]` refused; fields pass | `indexed_iterate`, `getindex` undeclared; no declaration can state the result | small, but a listed exception, as `getproperty` has |
+| 4a. A function given to a `Callable` parameter (4, 1, 0) | refused also for Julia's `isequal` | the library's own box check counts as another owner's function given code | small: the library's machinery |
+| 4b. A function given to Base's `any`, `sum`, `sort!`, or a result of that (8, 3, 16) | refused at `Vector{T}`, passes at `Vector{Int}` | the module's code is not followed into another owner's | **a new rule:** the function read at the `Callable`'s signature the declaration names |
+| 5. A variable bounded by `All{…}` at its box (1, 0, 0) | passes at a trait under both; the call at two boxes raises for both when run | subtyping does not read the intersection (T-200) | **a new idea,** in the compiler |
+| 6. A family as a member (0, 8, 0) | **not reproduced**; refused only with five leaves, as 7 | the cause as named is not shown | with 7, if it is 7 |
+| 7. The module's own trait at a box (0, 4, 3) | passes with 1 to 4 members, **refused at the fifth**; passes with the trait in another module | the own function's branch stands before the contract's, and splits at most 4 | small: the order of two tests |
+| 8. A `Callable`'s result that is a variable (0, 0, 7) | refused; `Float64` passes | a box type that holds a stand-in counts as a callee of unknown owner | small |
+| 9. Two arguments tied by an associated type (0, 0, 7) | refused in a box of `Iterable` iff the trait has a supertrait, with one member too | "no method for some type under the bound"; why the supertrait matters is **not known** | not known |
+| 10. A declared result that is a trait (0, 0, 14) | refused; passes where an argument is known by the trait | the result is read as each member | moderate: a fresh stand-in, as own calls get |
+| 11. `map` (0, 0, 2) | | none of the engine's | the surface needs a function with a sound result |
+
+- **Added later, arithmetic on the items, no experiment:** with 1, 2, 3, 4a, 6, 7 and 8 repaired, X + F would be 9, 3 and 39 against 5, 7 and 36: containers undecided, TOML for, `Statistics` undecided. A repair can also uncover items behind it.
+
+## How to run
+
+Scripts through `tools-local/onnode.sh`: `end.sh` (an end state), `go.sh` (a round), `sound.sh`, `needed.sh`, `cost.sh` to `cost4.sh`, `cov.sh` then `split.py -v` and `split-read.py`, `one.sh <program> <label>` for the controls and probes. Each names its use in its head.
