@@ -325,6 +325,12 @@ gates in its header comment.
   hold one type with two layouts
 - `n212_field_bound_random.jl` — finding 440 (stage m440; TraitWorld): random declarations and memberships, the expected answer
   computed from them (`../m440/fuzz.jl`). Fails on `next` e3ca681860
+- `n215_finalizer_type_state.jl` — finding 511, compiler §4.8 (review of m440): a finalizer that runs while a type's fields
+  are made asks a bound as any other code (`../m440-review/fin.jl`). Fails on m440 1730ae0a5e
+- `n216_given_equal_type.jl` — finding 512, compiler §4.8 (review of m440; TraitWorld): a parameter given is not asked,
+  whichever object it is. Fails on m440 1730ae0a5e, with internal errors of inference
+- `n217_declared_type_field.jl` — finding 513, compiler §4.8 (review of m440; TraitWorld): a field with no parameter that names
+  the declared type is asked by the declaration. Fails on m440 1730ae0a5e and on `next` e3ca681860
 - `n192_bound_by_parameter.jl` — finding 465, compiler §4.8 (review of m424; TraitWorld): a bound that is another parameter
   asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
 - `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take

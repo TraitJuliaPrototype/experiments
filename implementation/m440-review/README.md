@@ -48,4 +48,4 @@ On a compute node (`tools-local/onnode.sh -c 16 -m 60G -t 1:00:00 -- …`), `TRE
     TREE=m440r-julia bash family.sh
     TREE=m440r-julia bash gates.sh          # the gates proposed, n215 to n217
 
-`gates_proposed/` holds the gates n215 (511), n216 (512) and n217 (513). They are not in `../gates/`: they would fail until a fix is in.
+The gates n215 (511), n216 (512) and n217 (513) are in `../gates/`, in force since the patch was taken into m440 (julia cbae4ae030).
