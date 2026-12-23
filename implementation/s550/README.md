@@ -4,9 +4,9 @@ Two things a user needs where the order of methods surprises: a message where a 
 calls, and the right to write the method that ends an ambiguity. Written while the design documents are paused: the findings
 and the rule choices are in the last sections.
 
-Heads: TraitWorld branch `s550`, 87bc70c, on 0624bcd. Julia `next` 09a15b530a, not changed. "Without" below is 0624bcd.
-`logs/dispatch-*.log` and `logs/fuzz357-*.log` ran on 183971c, which differs in the types of three flags and in where one filter is
-written.
+Heads: TraitWorld branch `s550`, fb7d288, on 0624bcd. Julia `next` 09a15b530a, not changed. "Without" below is 0624bcd.
+`logs/dispatch-*.log` and `logs/fuzz357-*.log` ran on 183971c, an earlier head of the
+stage: the two commits after it change types, precompile lines and where one filter is written, not what is said.
 
 ## 1. The named-part report (finding 550)
 
@@ -65,27 +65,31 @@ User instructions, 10^9, the least of five runs (`cost.sh`; `logs/cost.log`). Bo
 
 | | without | with | |
 |---|---|---|---|
-| `using TraitWorld` | 1.664 | 1.679 | +0.9 % |
-| the four demonstrators' packages | 5.312 | 5.419 | **+2.0 %** |
-| the table program | 2.794 | 2.822 | +1.0 % |
-| 300 plain definitions (`plain 300`) | 5.885 | 5.919 | +0.6 % |
-| 300 functions with the closed method written (`closed 300`) | 6.609 | 6.276 | -5.0 % |
-| 300 functions with a twin (`twins 300`) | 7.124 | 6.820 | -4.3 % |
-| 300 memberships (`member 300`) | 34.64 | 35.31 | +1.9 %; the runs of one build differ by 0.6 to 0.9 % |
+| `using TraitWorld` | 1.664 | 1.678 | +0.9 % |
+| the four demonstrators' packages | 5.312 | 5.408 | **+1.8 %** |
+| the table program | 2.794 | 2.814 | +0.7 % |
+| 300 plain definitions (`plain 300`) | 5.886 | 5.922 | +0.6 % |
+| 300 functions with the closed method written (`closed 300`) | 6.612 | 6.279 | -5.0 % |
+| 300 functions with a twin (`twins 300`) | 7.124 | 6.822 | -4.2 % |
+| 300 memberships (`member 300`) | 34.68 | 35.62 | **+2.7 %**; the runs of one build differ by 2.0 to 2.5 %, and two earlier heads gave +1.5 and +1.9 % |
 
 The two falls are not explained: they are at definitions at traits, and I did not look for their cause.
 
-**Where the 2.0 % at the demonstrators' load goes** (`ablate.sh`; `logs/ablate.log`: a copy of the library with parts left out;
-5.423 with all, 5.312 without the stage; about 7000 methods and the memberships of all the packages):
+**At a membership** the report walks the methods at the trait and at the traits it joins, once more after the runtime's own walk
+for ambiguities: about 3 M instructions of 100 M per membership, at a trait with 20 such methods. I did not split it further.
 
-- the hook after a load, 61 M: 25 M of it the memberships that images bring (asked against the methods with a twin), the rest
+**Where the 1.8 % at the demonstrators' load goes** (`ablate.sh`; `logs/ablate.log`: a copy of the library with parts left out;
+5.404 with all, 5.312 without the stage; about 7000 methods and the memberships of all the packages):
+
+- the hook after a load, 47 M: 23 M of it the memberships that images bring (asked against the methods with a twin), the rest
   the images' methods asked once;
-- the walk over each image's methods, 45 M, which feeds that hook and finds a tie broken twice (part 2). The two together 91 M,
+- the walk over each image's methods, 45 M, which feeds that hook and finds a tie broken twice (part 2). The two together 75 M,
   since the hook has less to ask without the walk;
-- 19 M remain with both left out: the larger image of the library.
+- 17 M remain with both left out: the larger image of the library.
 
-It is work per method and per membership of an image, not a compilation at the load. It was 3.7 % before three changes: a loop
-in place of a closure compiled at each load, functions asked once, constructors by their type. What would remove most of the rest:
+It is work per method and per membership of an image, not a compilation at the load. It was 3.7 % before four changes: a loop
+in place of a closure compiled at each load, functions asked once, constructors by their type, three instances that were compiled
+at the load. The forks' load compiles the same 8 instances with and without the stage (`n75.sh`; `logs/n75-*.log`). What would remove most of the rest:
 the image keeping that its own methods hold no twin, so that a load asks only across packages. Not done.
 
 ## 3. Who may break a tie (finding 609, E-947)
