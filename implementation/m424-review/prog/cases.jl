@@ -103,6 +103,17 @@ c("inv_try", "h(x) = 1; h(x::Q) = 2", "(try; invoke(h, Tuple{Q}, x); :made; catc
 c("nt_assert", "", "((a = x, b = 1)::NamedTuple{(:a,:b),<:Tuple{Q,Int}}; 1)")
 c("tupassert_try", "", "(try; (x, 1)::Tuple{Q,Int}; :made; catch; :caught; end)", [":caught", ":made", ":caught", ":made"])
 c("tupisa", "", "((x, 1) isa Tuple{Q,Int})", FT)
+# several bounds: one met without a membership beside one that asks it (E-824)
+c("several_nothing", "struct D{T<:Union{Nothing,Q},S<:Q} end", "D{Nothing,HT}")
+c("several_set", "struct D{T<:Union{Nothing,Q},S<:Q} end", "D{Q,HT}")
+c("several_param", "struct D{T<:Union{Nothing,Q},S<:T} end", "D{Q,HT}")
+c("several_plain", "struct D{T<:Q,S<:Q} end", "D{Q,HT}")
+c("several_real", "struct D{T<:Real,S<:Q} end", "D{Int,HT}")
+c("several_last", "struct D{T<:Q,S<:Union{Nothing,Q}} end", "D{HT,Nothing}")
+c("several_member", "struct HU end; @implement Q HU; struct D{T<:Union{Nothing,Q},S<:Q} end", "D{HU,HT}")
+c("union_bound", "struct D{T<:Union{Nothing,Q}} end", "D{HT}")
+c("union_bound_nothing", "struct D{T<:Union{Nothing,Q}} end", "D{Nothing}", fill("made", 4))
+c("isa_union", "", "(nothing isa Union{Nothing,Q}) & (x isa Q)", FT)
 word(v) = v isa Bool || v isa Symbol ? repr(v) : "made"
 call(g) = try word(g()) catch e; (e isa LoadError && (e = e.error); e isa TypeError || (e isa ErrorException) ) ? "raises" : "?" * string(typeof(e)) end
 function run1(n)
