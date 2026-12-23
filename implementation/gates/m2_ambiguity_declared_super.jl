@@ -6,7 +6,7 @@
 #   E  a superset's method at a member of a set in it: one warning
 #   F  a set the member is in through an entry on its declared supertype: one warning
 #   G  a joint method at All{X, Y} tied with a third set's: one warning
-#   H  a method at a union with a closed arm: more specific, silent
+#   H  a method at a union with a closed arm: a tie, as its other arm is one (s475): one warning
 #   K  `struct S <: X` then `@implement Y S`: one warning, whatever the order
 #   L  three sets: the joint of every tied method
 #   H1 a set joining a set, a method at an unrelated set with a pattern member in each: silent
@@ -164,7 +164,7 @@ nw(f) = count(w -> occursin("method $f ", w), warns)
 @assert occursin("CHILD_E ambiguous", out) && nw("pE") == 1 "E: a superset's method"
 @assert occursin("CHILD_F ambiguous", out) && nw("qF") == 1 "F: a set by an entry on the declared supertype"
 @assert occursin("CHILD_G ambiguous", out) && nw("sG") == 1 "G: the joint method tied with a third set's"
-@assert occursin("CHILD_H u", out) && nw("tH") == 0 "H: a union with a closed arm wins, no warning"
+@assert occursin("CHILD_H ambiguous", out) && nw("tH") == 1 "H: a union is as specific as its least specific part"
 @assert occursin("CHILD_K ambiguous", out) && nw("kK") == 1 "K: a member by its definition, then a second trait"
 @assert occursin("CHILD_L ambiguous", out) && nw("wL") == 2 "L: one warning at the second set, one at the third: $warns"
 @assert any(w -> occursin("method wL ", w) && occursin(r"All\{Main\.[XYZ]L, Main\.[XYZ]L, Main\.[XYZ]L\}", w), warns) "L names the joint of all three: $warns"

@@ -1,0 +1,41 @@
+# older3.jl | julia base 377500eb5a, library e5e2a9a, 2026-12-23T12:40:09+01:00 csp14c04
+type joins    one               (2, 2, 2)
+type joins    vararg            (2, 1, 2)   STALE
+type joins    vararg Int        (2, 1, 2)   STALE
+type joins    vararg T          (2, 1, 2)   STALE
+type joins    vararg T,N        (2, 1, 2)   STALE
+type joins    vararg N          (2, 1, 2)   STALE
+type joins    vararg T<:Number  (2, 1, 2)   STALE
+type joins    S<:J, vararg T    (2, 1, 2)   STALE
+type joins    JP{T}, vararg T   (2, 1, 2)   STALE
+trait joins   one               (2, 2, 2)
+trait joins   vararg            (2, 1, 2)   STALE
+trait joins   vararg Int        (2, 1, 2)   STALE
+trait joins   vararg T          (2, 1, 2)   STALE
+trait joins   vararg T,N        (2, 1, 2)   STALE
+trait joins   vararg N          (2, 1, 2)   STALE
+trait joins   vararg T<:Number  (2, 1, 2)   STALE
+trait joins   S<:J, vararg T    (2, 1, 2)   STALE
+trait joins   JP{T}, vararg T   (2, 1, 2)   STALE
+ERROR: LoadError: ArgumentError: @implement: the member is a type or a family of types; got T<:Z19
+Stacktrace:
+ [1] _implement_vars!(mod::Module, traits::Vector{Any}, body::Any, tvs::Vector{Any}, by::Nothing, block::Nothing)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s475r-depot-base/pkgs/TraitWorld/src/implement.jl:186
+ [2] _implement_caught!(mod::Module, traits::Vector{Any}, body::Any, tvs::Vector{Any}, by::Nothing, block::Nothing)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s475r-depot-base/pkgs/TraitWorld/src/implement.jl:155
+ [3] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/older3.jl:14
+ [4] eval(m::Module, e::Any)
+   @ Core ./boot.jl:569
+ [5] ev(e::Expr)
+   @ Main /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/older3.jl:4
+ [6] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/older3.jl:14
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [9] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/s475r-exp/implementation/s475-review/prog/older3.jl:8
+# exit 1

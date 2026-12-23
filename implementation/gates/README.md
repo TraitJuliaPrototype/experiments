@@ -366,3 +366,8 @@ gates in its header comment.
   ahead, in agreement with the closed check of the whole entry on 31 written ones; an open type is unbacked; `program_report`
   promises a build only where each reached entry passes and builds (`../b5s1/n239.jl`). Its other half, trimmed binaries, is
   n240 (`../b5s1/n240.sh`), run by hand
+- `n226_order_as_written.jl` — findings 475 and 476, compiler §5.2 (stage s475; TraitWorld): the order of two methods reads the
+  declared supertypes and the supertraits, no type's membership; no circle and no gap over a small universe. Fails on `next`
+  2894fa5e8d
+- `n227_one_order_everywhere.jl` — findings 477 and 496, compiler §5.2, §5.5 (stage s475; TraitWorld): one answer from dispatch,
+  after an insertion and from compiled code. Fails on `next` 2894fa5e8d

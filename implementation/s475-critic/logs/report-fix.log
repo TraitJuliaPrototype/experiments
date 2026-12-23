@@ -1,0 +1,41 @@
+# report.jl | julia fix 8c3d0db29b, library e5e2a9a, 2026-12-23T11:34:10+01:00 csp14c02
+f1   report    as expected
+        (Number) hides (Int64) of (Union{Int64, Shape})
+f1b  report    as expected
+        (Real) hides (Int64) of (Union{Int64, Shape})
+f1c  report    as expected
+        (Signed) hides (Int64) of (Union{Int64, Shape})
+f1d  no report as expected
+f1e  no report as expected
+g2   report    as expected
+        (AV) hides (V2) of (Union{V2, PP})
+h3   report    as expected
+        (Shape) hides (Circle) of (Union{Circle, Shape})
+k4   report    as expected
+        (Shape) hides (Disk) of (Union{Disk, Table})  [the two are not ordered]
+n5   no report as expected
+n5b  report    as expected
+        (Union{Missing, Nothing}) hides (Nothing) of (Union{Nothing, Shape})
+n5c  no report as expected
+n5d  no report as expected
+a6   report    as expected
+        (AbstractArray) hides (AbstractVector) of (Union{Table, AbstractVector})
+a6b  no report as expected
+a6c  report    as expected
+        (Ix) hides (AbstractVector) of (Union{Table, AbstractVector})  [the two are not ordered]
+v7   report    as expected
+        (Vector{<:Number}) hides (Vector{<:Int64}) of (Vector{<:Union{Int64, Table}})
+w7   report    as expected
+        (Number) hides (T<:Int64) of (T<:Union{Int64, Table})
+p7   report    as expected
+        (Number, Any) hides (Int64, Int64) of (Union{Int64, Table}, Int64)  [the two are not ordered]
+t7   report    as expected
+        (Tuple{Number}) hides (Tuple{Int64}) of (Tuple{Union{Int64, Table}})
+q8   no report as expected
+h9, Sq no member of Shape: no report; h9(Sq()) = union
+h9, Sq in Shape: report; h9(Sq()) = shape
+        (Shape) hides (Sq) of (Union{Sq, Shape})
+z1(V1()) = av, beside it the intersection alone: z1b(V1()) = all; no report
+z2(1) = closed_union; no report
+rows not as expected: 0
+# exit 0
