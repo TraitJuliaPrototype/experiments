@@ -5,7 +5,7 @@ if [ $L != vanilla ]; then
   $J -e 'using TraitWorld'
   for p in odd user callset over; do { header; timeout 900 $J $p.jl; echo "exit $?"; } > logs/$p-$L.log 2>&1 & done; wait
   for m in "" NODECL; do
-    o=logs/fuzz$m-$L.log; header > $o; t=$R/wt/t527-depot/earlier/fuzz$m-$L; mkdir -p $t
+    o=logs/fuzz$m-$L.log; header > $o; t=$R/${DEP:-wt/t527-depot}/earlier/fuzz$m-$L; mkdir -p $t
     [ -n "$m" ] && export NODECL=1
     export J t
     seq 1 200 | xargs -P ${PAR:-14} -I{} bash -c 'timeout -k 5 900 $J fuzz.jl {} 4 > $t/{} 2>&1; r=$?; [ $r = 0 ] || echo "seed {} exit $r CRASH WRONG" >> $t/{}'
