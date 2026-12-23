@@ -1,0 +1,253 @@
+node csp14c06, load 25.66 23.63 15.62, 2026-12-23T06:26:03+01:00, julia m424-julia e3ca681860, TraitWorld 4cdd2d5
+== after
+show                  ok
+show plain            ok
+show vector           ok
+show dict             ok
+show type             ok
+dump                  ok
+copy                  ok
+map                   ok
+collect               ok
+broadcast             ok
+filter                ok
+vcat                  ok
+push                  ok
+dict                  ok
+dict copy             ok
+merge                 ok
+set union             ok
+deepcopy              ok
+deepcopy vector       ok
+sort                  ok
+similar               ok
+zeros                 ok
+convert               ok
+typejoin              ok
+promote               ok
+literal               ok
+tuple                 ok
+namedtuple            ok
+ref                   ok
+isequal               ok
+hash                  ok
+MethodError           ok
+methods               ok
+return_types          ok
+code_typed            ok
+ctor, given T         ok
+inferred ctor         ok
+reconstruct           ok
+wrapper               ok
+sizeof                ok
+fieldtypes            ok
+serialize             TypeError: TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+task                  ok
+reshape               ok
+view                  ok
+accumulate            ok
+hcat                  ok
+comprehension         ok
+Test                  ok
+setfield              ok
+BA                    ok
+  exit 0, internal errors 0, overflows 0
+== after_own
+show                  ok
+show plain            ok
+show vector           ok
+show dict             ok
+show type             ok
+dump                  ok
+copy                  ok
+map                   ok
+collect               ok
+broadcast             ok
+filter                ok
+vcat                  ok
+push                  ok
+dict                  ok
+dict copy             ok
+merge                 ok
+set union             ok
+deepcopy              ok
+deepcopy vector       ok
+sort                  ok
+similar               ok
+zeros                 ok
+convert               ok
+typejoin              ok
+promote               ok
+literal               ok
+tuple                 ok
+namedtuple            ok
+ref                   ok
+isequal               ok
+hash                  ok
+MethodError           ok
+methods               ok
+return_types          ok
+code_typed            ok
+ctor, given T         ok
+inferred ctor         ok
+reconstruct           MethodError: MethodError: no method matching T(::HT)
+The type `T` exists, but no method is defined for this combination of argument types when trying 
+wrapper               TypeError: TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+sizeof                ok
+fieldtypes            ok
+serialize             TypeError: TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+task                  ok
+reshape               ok
+view                  ok
+accumulate            ok
+hcat                  ok
+comprehension         ok
+Test                  ok
+setfield              ok
+BA                    ok
+  exit 0, internal errors 2, overflows 0
+Internal error: during type inference of
+t(String, Main.var"#29#30")
+Encountered unexpected error in runtime:
+TypeError(func=:Fi, context="T", expected=T<:Main.Q, got=Main.HT)
+--
+Internal error: during type inference of
+t(String, Main.var"#167#168")
+Encountered unexpected error in runtime:
+TypeError(func=:Fi, context="T", expected=T<:Main.Q, got=Main.HT)
+== builtin
+  before = DataType   WRONG, wanted TypeError
+  member = false   WRONG, wanted true
+  control = Union{}   WRONG, wanted Union{Nothing, Fi{typeof(getfield)}}
+  field = Union{}   WRONG, wanted Union{Nothing, Fi{typeof(getfield)}}
+  exit 0, internal errors 0, overflows 0
+== condfamily
+  none = false false 2 false 0   right
+  none2 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  none3 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== condfamily2
+  none = false false 2 false 0   right
+  none2 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  none3 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== condfamily3
+  none = false false 2 false 0   right
+  none2 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  none3 = TypeError ND{Vector{HT}}   WRONG, wanted TypeError TypeError
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== contract
+  before_field = ok   right
+  before_own = TypeError: in Fn, in T, expected T<:Tn, got Type{A4}   WRONG, wanted ok
+  block_field = ok   right
+  declared_super = ok   right
+  result = ok   right
+  exit 0, internal errors 0, overflows 0
+== cycle
+  none = Tr{HT} Tr2{HT} Vector{Tr{HT}} AN{Tr2{HT}} Tr3{Tr2{HT}} Tr3{HT}   WRONG, wanted TypeError TypeError TypeError TypeError TypeError Tr3{HT}
+  member = 111111   right
+  kids = (Vector{Leaf{Tr2{HT}, HT}},)   right
+  ended = Tr{HT} Tr2{HT} Vector{Tr{HT}} AN{Tr2{HT}} Tr3{Tr2{HT}} Tr3{HT}   WRONG, wanted TypeError TypeError TypeError TypeError TypeError Tr3{HT}
+  exit 0, internal errors 0, overflows 0
+== declself
+  declared = declared   WRONG, wanted TypeError
+  applied = Union{Nothing, A{HT}}   WRONG, wanted TypeError
+  direct = A{HT}   WRONG, wanted TypeError
+  union = Union{Nothing, A{HT}}   WRONG, wanted TypeError
+  exit 0, internal errors 0, overflows 0
+== expanding
+  declare = ok   right
+  none = W{HT}   WRONG, wanted TypeError
+one 0.008726058
+  deep W{Vector{Vector{HT}}} 0.008004296
+  deep W{Vector{Vector{HT}}} 0.000864296
+  deep W{Vector{Vector{HT}}} 0.000646089
+  exit 0, internal errors 0, overflows 2
+== given
+  type = ok ok ok ok   right
+  union = ok ok ok ok   right
+  tuple = ok ok ok ok   right
+  vector = ok ok ok ok   right
+  vector_of_union = ok ok ok ok   right
+  unionall = ok ok ok ok   right
+  Type = ok ok ok ok   right
+  exit 0, internal errors 0, overflows 0
+== implself
+  instance = ok   right
+  family = ok   right
+  exit 1, internal errors 0, overflows 0
+ERROR: LoadError: ArgumentError: cannot convert a value to Union{} for assignment
+Stacktrace:
+  [1] convert(::Core.TypeofBottom, ::HT)
+    @ Base ./essentials.jl:472
+== implself_end
+  end = ok   right
+  again = ok   right
+  now = ok   right
+  endname = ok   right
+  gone = ImplementError: RH{HT} cannot be a member of Q
+  - no membership of RH{HT} in Q is in force to take back   WRONG, wanted an error
+  exit 0, internal errors 0, overflows 0
+== kinds
+DataType: Union{}
+Module: Union{}
+TypeVar: Union{}
+Tuple: Union{}
+NamedTuple: Union{}
+Type: Union{}
+closure: Union{}
+Union: Union{}
+MemoryRef: Union{}
+  exit 0, internal errors 0, overflows 0
+== memory
+  before = DataType   WRONG, wanted TypeError
+  member = false   WRONG, wanted true
+  control = Union{}   WRONG, wanted Union{Nothing, Fi{Memory{Int64}}}
+  field = Union{}   WRONG, wanted Union{Nothing, Fi{Memory{Int64}}}
+  value = TypeError   WRONG, wanted true
+  exit 0, internal errors 0, overflows 0
+== never
+  exit 0, internal errors 0, overflows 0
+== overflow
+  overflows = true   right
+  flag = TypeError   right
+  exit 0, internal errors 0, overflows 4
+== places
+isa 2
+empty ref true
+empty dict Dict{HT, Node{HT}}()
+argument default true
+hasfield true
+typed local nothing
+annotated method 1
+cache ArgumentError
+free signature 1
+  exit 0, internal errors 0, overflows 0
+== redeclare
+  none = X1{HT}   WRONG, wanted TypeError
+  same = true   right
+  again = X1{HT}   WRONG, wanted TypeError
+  other = X1{HT}   WRONG, wanted TypeError
+  nofield = X1{HT}   right
+  back = X1{HT}   WRONG, wanted TypeError
+  member = X1{HT}   right
+  exit 0, internal errors 0, overflows 0
+== selfmember
+  plainway = declared   right
+  declared = declared   right
+  use = true   right
+  exit 0, internal errors 0, overflows 0
+== shapes
+  none = Nt{HT} N0{3, HT} Nm{HT} Fn{HT} Ty{HT} Wh{HT} WhS{HT} Va{HT} Ch{HT} Di{HT} Ar{HT, 2} Ar{HT} N0{0, HT}   WRONG, wanted TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError
+  member = 1111111111111   right
+  fields = true true true true true true true true true true true false true   WRONG, wanted false false false false false false false false false false false false false
+  exit 0, internal errors 0, overflows 0
