@@ -88,6 +88,14 @@ end
 
 struct Site; mi; src; idx::Int; step::Int; end
 const STEP = Ref(0)
+# members that are type values (a trait of types, CSV's `CellType`): the present build reads them from the memberships, not from a flow
+const TYPEVALS = IdDict{Any,Vector{Any}}()
+function type_members(T)
+    get!(TYPEVALS, T) do
+        fr = FROZEN[]; FROZEN[] = false
+        try Any[C for C in something(CC.closed_candidates(T), Any[]) if C <: Type && !CC.has_free_typevars(C)] finally FROZEN[] = fr end
+    end
+end
 const SPECIAL = Any[Core._apply_iterate, Core.invokelatest, Core._call_latest, Core.invoke_in_world, Core.invoke, Core.finalizer, Core.modifyfield!, Core._call_in_world]
 function argts_of(mi, src)
     src.slottypes isa Vector{Any} && return src.slottypes
@@ -134,6 +142,7 @@ function reach(x, s::Site, spt, at, made)
         for q in get(CC.closed_tables().flows, pop!(work), ()); q in R || (push!(R, q); push!(work, q)); end
     end
     for t in CC.closed_tables().used_types; t <: T && CC.closed_reaches(t, R) && push!(out, t); end
+    T isa Union || T === Any || (for C in type_members(T); push!(out, C); end)
     return out
 end
 function made_types(infos)
