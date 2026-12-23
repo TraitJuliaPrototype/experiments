@@ -91,6 +91,13 @@ they stand) had run and its logs had not been read; no port had been run. The fi
   Beside it: P of the last round's sources with today's surface (`TraitBase` alone, nothing of `tier.jl` declared).
 - **New questions, no threshold:** how many declarations each piece needed; how many of them an earlier piece had brought; which could not be stated soundly, and why. Is the surface finite work or an open end?
 
+## Added after the second set, before any port was run: whose property "fully typed" is
+
+The user (2026-12-23): "In general fully typed should be a property of the package. It shouldn't change because another fully typed package adds a member. But it could change if a not fully typed package adds a member."
+
+- **Counts and thresholds stay.** The report's question changes: not which of the two is the gate, but whether the check at the bound is practical on ported code with the surface completed, what the surface costs, and what a check at members adds beside it.
+- **One probe, no threshold,** at the end state of the containers: a second fully typed module adds a member; then a module that is not fully typed adds one that breaks the contract. Does a verdict of the port change in the first case? Does anything say so in the second?
+
 # The results
 
 *(none yet)*
