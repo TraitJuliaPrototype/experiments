@@ -1,0 +1,181 @@
+methods: 39353 on 4cdd2d5, 39371 on the fix; answers: 1338002, 1338614; in both: 1321580
+methods by their variables' bounds (fix): {'-': 39134, 'lower': 21, 'named': 214, 'direct': 2}
+reading                 raises 4cdd2d5  raises fix  answers changed
+ahead                               68          68                0
+at_box_checked                      68          68                0
+check_signature                    423           0              329
+declared_by                          3           0                0
+declared_cheap                       2           0                0
+default_ctor                         3           0                0
+hook_after                          68          68                0
+names_own_type                       0           0               43
+signature_not_rule6                  2           0                0
+trait_arguments                     68          68                0
+all readings                       705         272              372
+methods that raise in a reading: 498 on 4cdd2d5, 68 on the fix
+
+changed: check_signature: 329
+   Base | Ref refpointer.jl:154 Tuple{Type{Ref{P}}, Array{T}} where {T, P<:Union{Cstring, Cwstring, Ptr}} 
+       Tuple{Type{Ref{Union{Cstring, Cwstring, Ptr{TraitWorld.·}}}}, Array{TraitWorld.·, Union{Cstring, Cwstring, Ptr{TraitWorld.·}}}} 
+    => Tuple{Type{Ref{Union{Cstring, Cwstring, Ptr{TraitWorld.·}}}}, Array{TraitWorld.·, TraitWorld.·}}
+   Base | _getindex abstractarray.jl:1401 Tuple{typeof(Base._getindex), IndexCartesian, AbstractArray, Vararg{Int64, M}} where M 
+       Tuple{typeof(Base._getindex), IndexCartesian, TraitWorld.StandIns.OpaqueAbstractArray1TraitWorldOpaque, Int64} 
+    => Tuple{typeof(Base._getindex), IndexCartesian, TraitWorld.StandIns.OpaqueAbstractArrayTraitWorldOpaqueTraitWorld, Int64}
+   Base | _setindex! abstractarray.jl:1484 Tuple{typeof(Base._setindex!), IndexLinear, AbstractArray, Any, Vararg{Int64, M}} where M 
+       Tuple{typeof(Base._setindex!), IndexLinear, TraitWorld.StandIns.OpaqueAbstractArray1TraitWorldOpaque, TraitWorld.·, Int64} 
+    => Tuple{typeof(Base._setindex!), IndexLinear, TraitWorld.StandIns.OpaqueAbstractArrayTraitWorldOpaqueTraitWorld, TraitWorld.·, Int64}
+   Base | convert missing.jl:69 Tuple{typeof(convert), Type{T}, T} where T>:Union{Missing, Nothing} 
+       "unhandled" 
+    => Tuple{typeof(convert), Type{Union{Missing, Nothing, TraitWorld.·}}, Union{Missing, Nothing, TraitWorld.·}}
+   Base | convert pointer.jl:23 Tuple{typeof(convert), Type{T}, Ptr} where T<:Integer 
+       Tuple{typeof(convert), Type{TraitWorld.StandIns.OpaqueInteger}, Ptr{TraitWorld.StandIns.OpaqueInteger}} 
+    => Tuple{typeof(convert), Type{TraitWorld.StandIns.OpaqueInteger}, Ptr{TraitWorld.·}}
+
+changed: names_own_type: 43
+   Base.Precompilation | #_precompilepkgs##33 precompilation.jl:1414 Tuple{Base.Precompilation.var"#_precompilepkgs##33#_precompilepkgs##34", Any} 
+       false 
+    => true
+   CSV | #directwave!##4 core.jl:4225 Tuple{CSV.var"#directwave!##4#directwave!##5", Any} 
+       false 
+    => true
+   LinearAlgebra | * matmul.jl:53 Tuple{typeof(*), Union{LinearAlgebra.Adjoint{<:Any, <:StridedMatrix{T}}, LinearAlgebra.Transpose{<:Any, <:StridedMatrix{T}}, StridedMatrix{T}}, StridedVector{S}} where {T<:Union{Float32, Float64, ComplexF6 
+       false 
+    => true
+   SentinelArrays | SentinelArray SentinelArrays.jl:61 Tuple{Type{SentinelArrays.SentinelArray}, AbstractArray{T, N}} where {T, N} 
+       false 
+    => true
+   CSV | #directwave!##6 core.jl:4282 Tuple{CSV.var"#directwave!##6#directwave!##7", Any, Any} 
+       false 
+    => true
+
+raised on 4cdd2d5: check_signature: 423
+  by text: {'RAISED TypeError: in Union, expected Type, got a value of type Nothing': 422, 'RAISED MethodError: no method matching widenconst(::Int64)': 1}
+   Base | _reverse_iter reduce.jl:207 Tuple{typeof(Base._reverse_iter), Union{Tuple, NamedTuple}} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | _rsearch search.jl:244 Tuple{typeof(Base._rsearch), Union{SubString{String}, String, SubArray{Int8, N, var"#s402", I, true} where {N, var"#s402"<:DenseArray, I<:Union{Tuple{Vararg{Real}}, Tuple{AbstractUnitRange, Vararg{ 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | allunique set.jl:548 Tuple{typeof(allunique), StridedArray} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | iterate dict.jl:712 Tuple{typeof(iterate), T} where T<:Union{Base.KeySet{<:Any, <:Dict}, Base.ValueIterator{<:Dict}} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | show show.jl:133 Tuple{typeof(show), IO, MIME{Symbol("text/plain")}, Union{Base.KeySet, Base.ValueIterator}} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+
+raised on 4cdd2d5: declared_by: 3
+  by text: {'RAISED ArgumentError: type does not have a definite number of fields': 3}
+   Core | NamedTuple boot.jl:927 Tuple{Type{NamedTuple{names}}, Tuple} where names 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+   Core | NamedTuple boot.jl:932 Tuple{Type{NamedTuple{names, T}}, T} where {names, T<:Tuple} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+   Core | NamedTuple boot.jl:925 Tuple{Type{NamedTuple}} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+
+raised on 4cdd2d5: declared_cheap: 2
+  by text: {'RAISED MethodError: no method matching parentmodule(::Type{Union{}})': 2}
+   Core | Type boot.jl:376 Tuple{Type{Union{}}, Vararg{Any}} 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+   Core | kwcall boot.jl:377 Tuple{typeof(Core.kwcall), Any, Type{Union{}}, Vararg{Any}} 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+
+raised on 4cdd2d5: default_ctor: 3
+  by text: {'RAISED ArgumentError: type does not have a definite number of fields': 3}
+   Core | NamedTuple boot.jl:927 Tuple{Type{NamedTuple{names}}, Tuple} where names 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+   Core | NamedTuple boot.jl:932 Tuple{Type{NamedTuple{names, T}}, T} where {names, T<:Tuple} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+   Core | NamedTuple boot.jl:925 Tuple{Type{NamedTuple}} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+
+raised on 4cdd2d5: signature_not_rule6: 2
+  by text: {'RAISED unhandled TypeVar': 2}
+   Base | Dynamic declared.jl:617 Tuple{Type{Dynamic{X}}, Dynamic{Y}} where {X<:ConvertsTo, Y<:X} 
+       RAISED unhandled TypeVar 
+    => 0
+   Core | Dynamic boot.jl:467 Tuple{Type{Dynamic{X}}, Dynamic{Y}} where {X, Y<:X} 
+       RAISED unhandled TypeVar 
+    => 0
+
+raises on the fix: ahead: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: at_box_checked: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: hook_after: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: trait_arguments: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 

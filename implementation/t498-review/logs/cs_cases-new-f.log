@@ -1,0 +1,29 @@
+# julia 0086605708, library new eae563b+dirty, 2026-12-23T07:46:07+01:00 csp14c07
+
+function f(w::Vector{<:V{T,A} where T}, i::Int)::Int where {A<:Vector}; return i; end
+    check signature: Tuple{typeof(Main.Q1.f), Vector{Main.Q1.V{T, Vector{TraitWorld.Opaque{2}}} where T}, Int64}
+    accepted
+
+function f(w::V{T,A}, u::Union{V{T,A},Nothing})::Int where {A<:Vector, T}; return 1; end
+    check signature: Tuple{typeof(Main.Q2.f), Main.Q2.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}, Union{Nothing, Main.Q2.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}}}
+    accepted
+
+function f(w::V{T,A}, x::S)::Int where {A<:Vector, T, S<:T}; w.a[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q3.f), Main.Q3.V{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}}, TraitWorld.Opaque{2}}
+    accepted
+    f(V{Any,Vector{Any}}([1]), 1) => 1
+
+function f(w::V{T,A}, x::T)::Int where {A<:Vector, S, T>:S}; w.a[1] = x; return 1; end
+    check signature: Tuple{typeof(Main.Q4.f), Main.Q4.V{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}, Vector{Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}}, Union{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}}
+    accepted
+
+function f(xs::V{T,A}...)::Int where {A<:Vector, T}; return 1; end
+    check signature: Tuple{typeof(Main.Q5.f), Main.Q5.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}}
+    accepted
+    f(V{Any,Vector{Any}}([1])) => 1
+
+function f(w::V{T,A})::Int where {T, B<:Vector, A<:B}; return 1; end
+    check signature: Tuple{typeof(Main.Q6.f), Main.Q6.V{TraitWorld.Opaque{1}, Vector{TraitWorld.Opaque{1}}}}
+    accepted
+    f(V{Any,Vector{Any}}([1])) => 1
+exit 0

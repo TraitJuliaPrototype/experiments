@@ -1,0 +1,48 @@
+# next 89d9f2c4a3: prog/exittop.jl, hung: the exit hook compiles, on top of the compile it interrupted, and waits for it
+#0  0x00007fd3d1e870da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007fd3d1e89632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007fd3d0d83a9b in jl_unique_gcsafe_lock::wait (cond=..., this=0x7ffe54981b40) at julia-next/src/julia_locks.h:141
+#3  jl_compile_codeinst_now (codeinst=0x0, codeinst@entry=0x7fd3b0bd1840) at julia-next/src/jitlayers.cpp:791
+#4  0x00007fd3d0d85300 in jl_compile_codeinst_impl (ci=0x7fd3b0bd1840) at julia-next/src/jitlayers.cpp:875
+#5  0x00007fd3d13ed1f2 in jl_compile_method_internal_policy (mi=mi@entry=0x7fd3b0baca10, world=world@entry=41075, facts=facts@entry=0) at /p/projects/coen/julia
+#6  0x00007fd3d13ef3fe in _jl_invoke (reach=<optimized out>, world=41075, mfunc=0x7fd3b0baca10, nargs=<optimized out>, args=<optimized out>, F=<optimized out>) 
+#7  apply_generic_reach (F=<optimized out>, args=<optimized out>, nargs=<optimized out>, ip=<optimized out>, reach=<optimized out>) at /p/projects/coen/julia-tr
+#8  0x00007fd3b28756b8 in julia__atexit_66465 () at initdefs.jl:487
+#9  0x00007fd3b28759f1 in jfptr.atexit_66466 () from julia-next/usr/lib/julia/sys.so
+#10 0x00007fd3d141c28a in jl_apply (nargs=2, args=0x7ffe54982010) at julia-next/src/julia.h:2398
+#11 ijl_atexit_hook (exitcode=exitcode@entry=128) at julia-next/src/init.c:263
+#12 0x00007fd3d146ef8a in jl_exit_thread0_cb () at julia-next/src/signals-unix.c:678
+#13 <signal handler called>
+#14 0x00007fd3cc248e70 in eliminateConstraints(llvm::Function&, llvm::DominatorTree&, llvm::LoopInfo&, llvm::ScalarEvolution&, llvm::OptimizationRemarkEmitter&)
+#15 0x00007fd3cc24d320 in eliminateConstraints(llvm::Function&, llvm::DominatorTree&, llvm::LoopInfo&, llvm::ScalarEvolution&, llvm::OptimizationRemarkEmitter&)
+#16 0x00007fd3cc24f999 in llvm::ConstraintEliminationPass::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) () from /p/projects/coen/julia-trait-bou
+#17 0x00007fd3d0e0b125 in llvm::detail::PassModel<llvm::Function, llvm::ConstraintEliminationPass, llvm::AnalysisManager<llvm::Function>>::run(llvm::Function&, 
+#18 0x00007fd3cae7df63 in llvm::PassManager<llvm::Function, llvm::AnalysisManager<llvm::Function>>::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&)
+#19 0x00007fd3d0e0b285 in llvm::detail::PassModel<llvm::Function, llvm::PassManager<llvm::Function, llvm::AnalysisManager<llvm::Function>>, llvm::AnalysisManage
+#20 0x00007fd3cae7e61f in llvm::ModuleToFunctionPassAdaptor::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) () from /p/projects/coen/julia-trait-bound
+#21 0x00007fd3d0e0b3d5 in llvm::detail::PassModel<llvm::Module, llvm::ModuleToFunctionPassAdaptor, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm
+#22 0x00007fd3cae7a5b3 in llvm::PassManager<llvm::Module, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) () from
+#23 0x00007fd3d0e2a7fe in NewPM::run (this=0x23dd280, M=...) at julia-next/src/pipeline.cpp:792
+#24 0x00007fd3d0d7d82e in operator() (__closure=__closure@entry=0x7ffe54985d98, M=...) at /p/system/packages_rhel9/compiler/gcc/13.2.0/include/c++/13.2.0/bits/u
+#25 0x00007fd3d0d7e393 in llvm::orc::ThreadSafeModule::withModuleDo<(anonymous namespace)::sizedOptimizerT<4>::operator()(llvm::orc::ThreadSafeModule)::<lambda(
+#26 (anonymous namespace)::sizedOptimizerT<4>::operator() (TSM=..., this=<optimized out>) at julia-next/src/jitlayers.cpp:147
+#27 JuliaOJIT::OptimizerT::operator() (TSM=..., this=<optimized out>) at julia-next/src/jitlayers.cpp:1648
+#28 JuliaOJIT::addModule (this=0x222c570, TSM=...) at julia-next/src/jitlayers.cpp:2117
+#29 0x00007fd3d0d83d98 in jl_compile_codeinst_now (codeinst=<optimized out>, codeinst@entry=0x7fd3b0bd1450) at julia-next/src
+#30 0x00007fd3d0d85300 in jl_compile_codeinst_impl (ci=0x7fd3b0bd1450) at julia-next/src/jitlayers.cpp:875
+#31 0x00007fd3d13f35c8 in jl_fptr_wait_for_compiled (f=0x0, args=0x0, nargs=0, m=0x7fd3b0bd1450) at julia-next/src/gf.c:7824
+#32 0x00007fd3d1439f1d in jl_toplevel_eval_flex (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, e=<optimized out>, fast=fast@entry=1, expanded=expand
+#33 0x00007fd3d143a34c in jl_eval_toplevel_stmts (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, stmts=0x7fd3b0bdd990, fast=fast@entry=1, need_value=
+#34 0x00007fd3d1439f4b in jl_toplevel_eval_flex (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, e=<optimized out>, fast=fast@entry=1, expanded=expand
+#35 0x00007fd3d143a34c in jl_eval_toplevel_stmts (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, stmts=0x7fd3b0bdd550, fast=fast@entry=1, need_value=
+#36 0x00007fd3d1439f4b in jl_toplevel_eval_flex (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, e=e@entry=0x7fd3b0bdd570, fast=fast@entry=1, expanded
+#37 0x00007fd3d143a5e6 in ijl_toplevel_eval (m=m@entry=0x7fd3b7dd51f0 <jl_system_image_data+79585776>, v=v@entry=0x7fd3b0bdd570) at /p/projects/coen/julia-trait
+#38 0x00007fd3d143ac05 in ijl_toplevel_eval_in (m=<optimized out>, ex=<optimized out>) at julia-next/src/toplevel.c:838
+#39 0x00007fd3b1b53243 in julia_eval_10396 () at boot.jl:569
+#40 0x00007fd3b27ba88b in julia_exec_options_50263 () at client.jl:310
+#41 0x00007fd3b22ac173 in julia__start_50140 () at client.jl:577
+#42 0x00007fd3b1d3f109 in jfptr.start_50141 () from julia-next/usr/lib/julia/sys.so
+#43 0x00007fd3d146b7a8 in jl_apply (nargs=1, args=0x7ffe549872c8) at julia-next/src/julia.h:2398
+#44 true_main (argc=0, argv=0x7ffe54987728) at julia-next/src/jlapi.c:985
+#45 0x00007fd3d146c4cb in jl_repl_entrypoint (argc=<optimized out>, argv=0x7ffe54987708) at julia-next/src/jlapi.c:1152
+#46 0x0000000000401059 in main (argc=<optimized out>, argv=<optimized out>) at julia-next/cli/loader_exe.c:58

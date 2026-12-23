@@ -48,3 +48,42 @@ function absence_kept(sig, ci)
     end
     return false
 end
+
+# The gates of interrupts (n203 to n205): a SIGINT raised at a chosen place, without timing. Such a gate calls
+# `Base.exit_on_sigint(false)` first
+# raised and arrived: pending, not thrown yet (this function has no safepoint)
+@noinline function sigint!()
+    ccall(:kill, Cint, (Cint, Cint), ccall(:getpid, Cint, ()), 2)
+    while unsafe_load(cglobal(:jl_signal_pending, Cint)) == 0
+        ccall(:usleep, Cint, (Cuint,), 20)
+    end
+    return nothing
+end
+# the same, and left for the next release of a runtime lock to throw, as one that arrives just before it: a region that
+# holds signals defers it, and the normal end of a `try` ends the region without throwing it
+@noinline function sigint_at_next_release!()
+    try
+        ccall(:jl_sigatomic_begin, Cvoid, ())
+        sigint!()
+        GC.safepoint()
+    catch
+    end
+    return nothing
+end
+# `f()` on another thread, its value or its exception; past the limit the process ends here, with nothing compiled (the
+# other thread may hold the compiler's lock)
+function elsewhere(f, what::String, limit = 10)
+    t = Threads.@spawn try; Base.invokelatest(f); catch e; e; end
+    t0 = time()
+    while !istaskdone(t) && time() - t0 < limit
+        ccall(:usleep, Cint, (Cuint,), 1000); GC.safepoint()
+    end
+    if !istaskdone(t)
+        ccall(:jl_safe_printf, Cvoid, (Cstring, Cstring...), "ERROR: %s: no end\n", what)
+        ccall(:_exit, Cvoid, (Cint,), 1)
+    end
+    return fetch(t)
+end
+interrupted(f) = (try; Base.invokelatest(f); catch e; e; end) isa InterruptException
+# ends the process at once: a thread may be waiting for ever
+fails(msg...) = (println(stderr, "ERROR: ", msg...); ccall(:_exit, Cvoid, (Cint,), 1))

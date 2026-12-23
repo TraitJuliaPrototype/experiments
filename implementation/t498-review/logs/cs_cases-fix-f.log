@@ -1,0 +1,29 @@
+# julia 0086605708, library fix eae563b, 2026-12-23T07:45:48+01:00 csp14c07
+
+function f(w::Vector{<:V{T,A} where T}, i::Int)::Int where {A<:Vector}; return i; end
+    check signature: Tuple{typeof(Main.Q1.f), Vector{Main.Q1.V{T, Vector{TraitWorld.Opaque{2}}} where T}, Int64}
+    accepted
+
+function f(w::V{T,A}, u::Union{V{T,A},Nothing})::Int where {A<:Vector, T}; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T, A<:(Vector)}, ::Union{Nothing, V{T, A<:(Vector)}}) where {A<:(Vector), T}: no check signature ()
+
+function f(w::V{T,A}, x::S)::Int where {A<:Vector, T, S<:T}; w.a[1] = x; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T, A<:(Vector)}, ::S<:T) where {A<:(Vector), T, S<:T}: no check signature ()
+    f(V{Any,Vector{Any}}([1]), 1) => 1
+
+function f(w::V{T,A}, x::T)::Int where {A<:Vector, S, T>:S}; w.a[1] = x; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T>:S, A<:(Vector)}, ::T>:S) where {A<:(Vector), S, T>:S}: no check signature ()
+
+function f(xs::V{T,A}...)::Int where {A<:Vector, T}; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::Vararg{V{T, A<:(Vector)}}) where {A<:(Vector), T}: no check signature ()
+    f(V{Any,Vector{Any}}([1])) => 1
+
+function f(w::V{T,A})::Int where {T, B<:Vector, A<:B}; return 1; end
+    check signature: none: String[]
+    refused: PackageCheckError: the module Main.Q6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.Q6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there | rule 7: f(::V{T, A<:B<:(Vector)}) where {T, B<:(Vector), A<:B<:(Vector)}: no check signature ()
+    f(V{Any,Vector{Any}}([1])) => 1
+exit 0

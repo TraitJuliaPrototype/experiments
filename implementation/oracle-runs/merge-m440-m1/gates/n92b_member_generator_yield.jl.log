@@ -1,0 +1,18 @@
+ERROR: LoadError: AssertionError: constant, 2 threads: wrong: 
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/m440r-exp/implementation/gates/n92b_member_generator_yield.jl:112
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/m440r-exp/implementation/gates/n92b_member_generator_yield.jl:112
+  yield, 1 threads: ok: the check runs after the expansion and before the code, which returns 2; fresh compiles 64; r = 2; log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :code_runs, :other_ran, :other_compiled]
+  yield, 2 threads: ok: the check runs after the expansion and before the code, which returns 2; fresh compiles 64; r = 2; log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :code_runs]
+  fail, 1 threads: ok: the call raises the check's error, twice, and the generated code never runs; fresh compiles 64; r = CheckFailed92b(W92b{Int64}); log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :expansion, :expansion, :expansion, :hook_enter, :other_ran, :other_compiled, :hook_leave, :expansion, :hook_enter, :hook_leave]
+  fail, 2 threads: ok: the call raises the check's error, twice, and the generated code never runs; fresh compiles 64; r = CheckFailed92b(W92b{Int64}); log Any[:expansion, :expansion_done, :hook_enter, :hook_leave, :expansion, :expansion, :expansion, :hook_enter, :hook_leave, :expansion, :hook_enter, :hook_leave]
+  constant, 1 threads: ok: the call returns 3 and its check ran; fresh compiles 64; r = 3; log Any[:hook_enter, :hook_leave, :other_ran, :other_compiled]
+  constant, 2 threads: wrong
+LIMIT: peak 402 MB, 15 s

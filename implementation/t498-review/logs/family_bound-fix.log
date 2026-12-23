@@ -1,0 +1,17 @@
+# julia 0086605708, library fix eae563b, 2026-12-23T07:30:51+01:00 csp14c01
+f(x::S, v::V) where {S<:Sh, V<:Vector} = sin(x)                                       accepted
+f(x::S, v::V) where {S<:Sh, V<:Vector} = x.field                                      accepted
+f(x::Sh, v::V) where {V<:Vector} = sin(x)                                             accepted
+f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = sin(x)                                 accepted
+f(x::S, v::V) where {S<:Sh, V<:Matrix} = sin(x)                                       accepted
+f(x::S, r::V) where {S<:Sh, V<:Ref} = sin(x)                                          accepted
+f(x::S, r::V) where {S<:Sh, V<:Set} = sin(x)                                          accepted
+f(x::S, r::V) where {S<:Sh, V<:Dict} = sin(x)                                         accepted
+f(x::S, r::V) where {S<:Sh, V<:AbstractVector} = sin(x)                               accepted
+f(x::S, r::V) where {S<:Sh, V<:Real} = sin(x)                                         refused: TraitUseError
+f(x::S, v::Vector) where {S<:Sh} = sin(x)                                             refused: TraitUseError
+f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) + sin(v[1])                          accepted
+f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) + area(v[1])                         accepted
+f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = area(x) + area(v[1])                   accepted
+f(x::S, r::V) where {S<:Sh, V<:Base.RefValue} = sin(x)                                accepted
+exit 0
