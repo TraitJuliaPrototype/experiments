@@ -1,0 +1,60 @@
+# loads.jl | julia 09a15b530a, library with 0624bcd+dirty, 2026-12-23T14:27:26+01:00 csp14c04
+## NPWhole
+== using NPWhole
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   g(::Number) (NPWhole.jl:3) takes Int64 before g(::Union{Int64, Shape}) (NPWhole.jl:4), which names it; a method at g(::Int64) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/namedparts.jl:266
+
+  1 dependency had output during precompilation:
+┌ NPWhole
+│  [Output was shown above]
+└  
+## NPWhole
+== using NPWhole
+## NPOwner NPUnion NPNumber NPMember
+== using NPOwner
+== using NPUnion
+== using NPNumber
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   area(::Number) (NPNumber.jl:3) takes Int64 before area(::Union{Int64, Shape}) (NPUnion.jl:3), which names it; a method at area(::Int64) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/namedparts.jl:266
+== using NPMember
+┌ Warning: @implement NPOwner.Shape NPOwner.Ring in NPMember: NPMember owns neither the trait (owned by NPOwner) nor the type (owned by NPOwner): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/ownership.jl:654
+
+  1 dependency had output during precompilation:
+┌ NPMember
+│  [Output was shown above]
+└  
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   area(::Shape, ::Int64) (NPNumber.jl:4) takes Ring before area(::Union{Ring, Shape}, ::Int64) (NPUnion.jl:4), which names it; a method at area(::Ring, ::Int64) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/namedparts.jl:266
+area(1) number, area(Ring(), 1) shape
+## NPOwner NPMember NPNumber NPUnion
+== using NPOwner
+== using NPMember
+== using NPNumber
+== using NPUnion
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   area(::Shape, ::Int64) (NPNumber.jl:4) takes Ring before area(::Union{Ring, Shape}, ::Int64) (NPUnion.jl:4), which names it; a method at area(::Ring, ::Int64) would decide it
+│   area(::Number) (NPNumber.jl:3) takes Int64 before area(::Union{Int64, Shape}) (NPUnion.jl:3), which names it; a method at area(::Int64) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/namedparts.jl:266
+area(1) number, area(Ring(), 1) shape
+## NPOwner NPUnion NPBoth
+== using NPOwner
+== using NPUnion
+== using NPBoth
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   area(::Real) (NPBoth.jl:3) takes Int64 before area(::Union{Int64, Shape}) (NPUnion.jl:3), which names it; a method at area(::Int64) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/s550-depot-with/pkgs/TraitWorld/src/namedparts.jl:266
+
+  1 dependency had output during precompilation:
+┌ NPBoth
+│  [Output was shown above]
+└  
+area(1) real, area(Ring(), 1) union
+## NPOwner NPUnion NPBoth
+== using NPOwner
+== using NPUnion
+== using NPBoth
+area(1) real, area(Ring(), 1) union

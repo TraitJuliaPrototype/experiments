@@ -367,3 +367,6 @@ gates in its header comment.
   2894fa5e8d
 - `n227_one_order_everywhere.jl` — findings 477 and 496, compiler §5.2, §5.5 (stage s475; TraitWorld): one answer from dispatch,
   after an insertion and from compiled code. Fails on `next` 2894fa5e8d
+- `n244_named_parts.jl` — finding 550, traits §6.3 (stage s550; TraitWorld): a closed type that a method's union names loses its
+  calls to another method: said by the package's build, or by the load that brings it about, once; refused under strict mode
+  (packages: `../s550/pkgs`). Fails on TraitWorld 0624bcd
