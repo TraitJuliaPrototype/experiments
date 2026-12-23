@@ -89,16 +89,20 @@ end
 swap(x) = x isa GlobalRef && x.name === :_declare_signature! ? enter! : x isa Symbol && x === :_declare_signature! ? enter! :
     x isa Expr ? (x.head === :. && x.args[end] == QuoteNode(:_declare_signature!) ? enter! : Expr(x.head, map(swap, x.args)...)) : x
 declare_expr(M, ex) = swap(macroexpand(M, Expr(:macrocall, GlobalRef(TraitWorld, Symbol("@declare")), LineNumberNode(1, :tier), ex)))
+function enter_ctor!((p, X, sig, rt))
+    vars = TypeVar[]; s = sig; while s isa UnionAll; push!(vars, s.var); s = s.body; end
+    r = rt; for v in vars; r = r{v}; end
+    ccall(:jl_declare_signature, Cvoid, (Any, Any), Base.unwrap_unionall(sig).parameters[1].parameters[1], Core.svec(sig, r, nothing, Base, :tier, 1))
+    return nothing
+end
 if TIER != "off"
     for (p, f, M, ex) in DECLS
         try Core.eval(M, declare_expr(M, ex))
         catch e; println("DECLERROR\t", ex, "\t", first(replace(sprint(showerror, e), r"\s+" => " "), 500)); end
     end
-    for (p, X, sig, rt) in CTORS
-        vars = TypeVar[]; s = sig; while s isa UnionAll; push!(vars, s.var); s = s.body; end
-        r = rt; for v in vars; r = r{v}; end
-        try ccall(:jl_declare_signature, Cvoid, (Any, Any), Base.unwrap_unionall(sig).parameters[1].parameters[1], Core.svec(sig, r, nothing, Base, :tier, 1))
-        catch e; println("DECLERROR\t", sig, "\t", first(sprint(showerror, e), 500)); end
+    for c in CTORS
+        try enter_ctor!(c)
+        catch e; println("DECLERROR\t", c[3], "\t", first(sprint(showerror, e), 500)); end
     end
     if TIER == "wide"
         for (f, M) in unique((f, M) for (_, f, M, _) in DECLS)
