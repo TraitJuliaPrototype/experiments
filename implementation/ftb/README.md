@@ -5,7 +5,8 @@ the library goes from 92 s to 18 s. With that gone, **the answer to the question
 code is 34 % and 21 % of a build beyond plain Julia's fixed cost, and reuse alone makes a rebuild 1.4 and 1.2 times faster. The largest part is the
 check of the program's own modules, made again at each build. Without that repeat and with reuse and no inference, the limit is 2.4 and 4.2 times.
 
-Heads: julia `ftb2` 88aecd1552 (on 09a15b530a), TraitWorld `ftb` 4788f98 (on fb7d288). Vanilla is v1.13.2.
+Heads: julia `ftb2` 989ee30f56 (next 5e7c0bb4a8 merged), TraitWorld `ftb` 5987069 (on fb7d288). Vanilla is v1.13.2. The measurements E-949 to E-953 are
+on the heads they name, 88aecd1552 and 4788f98 for the fix; the repair after the review and its numbers: "The repair", below.
 
 ## Where the time went before (E-949)
 
@@ -45,7 +46,7 @@ methods in the build's script, before the output's compile starts.
 
 1. **The rule:** a build's rules are its output's. Code the build's process runs is a session's (compiler §7.6 says so for code run while the program loads).
 2. **Who asks decides:** the runtime asks for code to run through `typeinf_ext_toplevel(mi, world, SOURCE_MODE_ABI, ...)`; the output's queue asks
-   through `typeinf_ext_toplevel(methods, worlds, ...)`. For the first, no check or build is in progress (`CLOSED_ACTIVE` is `nothing` until it returns).
+   through `typeinf_ext_toplevel(methods, worlds, ...)`. For the first, no check or build is in progress until it returns.
 3. **The mark:** one bit in the code's flags, "for a build's output", a second bit of the policy (plain or by facts) every lookup already names.
 4. **Neither is taken for the other:** each lookup of code to run asks for a policy without the bit, so it passes over the output's code (one compiled
    to a constant too); the output's cache asks with the bit, so it passes over a session's. Reservations in the engine are per policy, so also per kind.
@@ -87,6 +88,39 @@ methods in the build's script, before the output's compile starts.
 - **What is left of hello against vanilla** (5.7 and 11.7 s sampled, `logs/p2-main/`): LLVM 2.0 s, inference and optimization 3.1 s, writing the files 0.6 s. The
   output holds 800 instances where vanilla's holds 282, and 354 kB of machine code where vanilla's holds 186 kB.
 - **Julia's own build:** 888 s (939 s before; one build each, at different loads); `sys.so` 229.1 MB (229.3 MB).
+
+## The repair: a check's rules are its task's (findings 643, 644, 646)
+
+The review (`../ftb-review/REVIEW.md`, branch `ftb-review`) kept the rule and the flag bit, and found the switch wrong. The check or build in progress was
+one global of the process. Each compile set it to `nothing` and put it back, so a check on one thread answered by a session's rules while another thread compiled.
+
+- **What it is now:** a field of the task, `closed_active`, a typed field of `Task`, so both collectors mark it by the type's layout. `nothing` in a new task.
+  - `jl_type_infer_policy` sets it aside at `SOURCE_MODE_ABI`, and restores it with the membership world on every way out. The Julia side has no `try` for it.
+  - `closed_check`, `check_bounds` and `compile_and_emit_native` set it, and restore it first on their way out. The global is gone.
+  - Nothing in the code speaks against the field. It is not in the exception handlers' state, as the membership world is: each setter restores it itself.
+- **How the rules travel:** they do not. A task that inference starts has none in progress, and its code is a session's. `race/who.jl` counts, at each instance
+  inference takes, the task, what it has in progress and whose code is asked for (`logs/race/who-*.log`):
+  - *A build:* the output's code is asked for by one task on one thread, 9007 times (hello), 12691 (table), and by no other; every other request is a session's.
+    Julia waits until no task runs before it compiles an output, so other threads compile beside it only where a generator of the output starts them.
+    `race/who_app.jl` does that: 4000 instances compiled on other threads, all a session's, and the build stays in progress.
+  - *A check:* `fully_typed`, 31356 requests, all by the task of the check, none by a task without it. `check_bounds`, whose code has
+    an owner of its own: 24913, all by its one task, with the check in progress.
+- **Gate n254** (`race/{steps,accept,bounds}.jl`; three runs each, `logs/race/{before,after}.log`):
+
+| | 88aecd1552 | 43a229c634 |
+|---|---|---|
+| the interleaving made certain: errors where alone there are none; in progress after both | 1; the finished check | 0; nothing |
+| `fully_typed`, refused alone: accepted beside another thread's compiles | 199 of 1887 | 0 of 2079 |
+| `check_bounds`, three entries, two right: right code refused beside them | 7714 of 8241 | 0 of 6139 |
+
+- **646:** `record_code_of` compares the kind of code with what the task compiles; `record_code_at_policy` takes a session's code only.
+- **645, recorded, not changed:** what the build's process asks of inference itself while the output is compiled (`Base.infer_return_type`, `return_type`, a check
+  instance's interpreter) is still answered by the build's rules, as before this stage.
+- **The layout:** the field has offset 144 in C and in `Task`; the image writer refuses tasks. The hidden fields after it moved by 8 bytes; code reads them by `offsetof`.
+- **Old probes that read the global** (`fc1-review/p12_semiunion.jl`, `b5/onepass.jl`, `fta2/BoundsProbe.jl`, `fta3a-review/{nest,probes}.jl`) no longer run on this Julia.
+
+The object, s, three runs each, one image thread, csp14c12 at load 15 to 26, julia 43a229c634 (`logs/repair.log`): hello without the library 10.7, 10.7, 10.7; hello 17.2, 17.1,
+17.1; table 20.1, 20.4, 20.1; report 25.4, 25.4, 25.6; plot 23.8, 23.9, 23.8; ODE 26.0, 26.0, 26.1. Julia's own build: 879 s.
 
 ## Could fully typed code change a build? The criterion (committed before a build of these programs was run)
 
@@ -144,10 +178,16 @@ methods in the build's script, before the output's compile starts.
 
 ## The checks
 
-- **Oracles** on the heads above, experiments a24d9252 (`../oracle-runs/ftb/`): no unexpected failure; the four trimmed builds 0 errors, outputs and PNGs equal
-  to a session's. The GC-root check reads the two C files changed, not the two C++ files (`engine.cpp`, `codegen.cpp`).
-- **The bounds engine on:** the corpus 299 of 317, the standing test `VERDICT: PASS`, 419 of 432 cases the same, as at the last merge (`../ne10/logs/{rows,table}-ftb.log`).
-- **Random programs** (`logs/random/`): types and tasks 0 wrong; memberships 13 of 14 seeds right, dispatch 1 error; both also on the base (findings 616, 617).
+On julia 43a229c634 (next merged), TraitWorld 5987069, experiments 712fa264. 989ee30f56 differs from it by one annotation in a header, which the compiler sees as a space.
+- **Oracles** (`../oracle-runs/ftb-repair/`): no unexpected failure. Gates 243 pass and n75 (289) fails; corpus 259 of 317 and 58 known; the four trimmed builds 0 errors, outputs and
+  PNGs equal to a session's.
+- **The GC-root check:** 0 findings in the six C files that this stage or t561 changed, and in `engine.cpp`. `codegen.cpp`, which Julia's Makefile leaves out, has 108, the same on `next`
+  (`logs/race/roots-cpp.log`). The oracle's own runs were empty before (finding 648);
+  repaired, on 989ee30f56: 6 files, 0 findings, 207 s (`../oracle-runs/ftb-repair-sagc/`).
+- **The bounds engine on:** the corpus 299 of 317, the standing test `VERDICT: PASS`, 419 of 432 cases the same (`../ne10/logs/{rows,table}-ftb-repair.log`).
+- **Random programs** (`logs/random/repair-*.log`): types and tasks 0 wrong; memberships 13 of 14 seeds right (616); dispatch 0 errors in 17 of 18 processes, one ends in a segmentation
+  fault, at seeds 171 to 180 (617).
+- **Not checked:** the MMTk collector (not built); 32-bit; a build with more than one task that infers its output, which Julia has not.
 
 ## Findings
 
@@ -165,6 +205,13 @@ methods in the build's script, before the output's compile starts.
   not crash, and seed 175 raises an error. The cause was not looked for.
 - **618, open:** the object of a program with checked modules of its own is large: 53.2 MB at size 16, against 15.4 MB for the program that only calls the package. The machine code is
   0.6 MB in both. Probably the check's data in the image; not looked for.
+
+- **643, 644, 646, resolved; 645, recorded:** "The repair".
+- **648, resolved here:** the oracle for GC roots checked nothing where the workspace's root is a directory of symlinks: `w163/sagc.sh` compared logical paths with `make`'s physical ones, ran no
+  analyzer, and reported "0 findings" in 1 s. So for `s550`, `merge-t561-r` and `ftb`. It takes physical paths now, and fails where it has no command. Run on `next` 5e7c0bb4a8, it
+  finds one place (649).
+- **649, resolved here:** `jl_absence_held_since` (`gf.c`, t561) keeps the type of `Core.implements` across a lock, which the check cannot see is rooted. It is, by a global: no fault.
+  The function's declaration says so now.
 
 ## Rule choices (mine)
 
