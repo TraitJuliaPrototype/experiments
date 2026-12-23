@@ -308,3 +308,12 @@ gates in its header comment.
   conditions through "no member, a member, ended, a member again" and in the older world: the shapes of a bound and of an
   application, an `invoke` and a tuple's assertion outside a set, constants that hold a set, and a package image that
   folded a failed application. Fails on `next` 91711cfeda in all but one line (`../m424/logs/n181_applied_bound_variants-next.log`)
+- `n182_bounds_bits.jl` — findings 465, 467, compiler §4.8 (stage m424; TraitWorld): the two bits a type keeps about its bounds,
+  against the declarations, for every reachable type; types named in their own supertype, applied through "no member, a member,
+  ended, a member again" (`../m424/bits.jl`)
+- `n183_evaluation_asked.jl` — findings 443, 468, compiler §4.8 (stage m424; TraitWorld): an evaluation at compile time that
+  asked for a membership is not used: a set hidden in a deep constant, behind a `TypeName`, in a vector
+- `n192_bound_by_parameter.jl` — finding 465, compiler §4.8 (review of m424; TraitWorld): a bound that is another parameter
+  asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
+- `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take
+  well under a second. Fails on m424 751b8964a9

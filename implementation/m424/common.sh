@@ -2,7 +2,7 @@
 H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_PKG_OFFLINE=true
-JT=${JT:-$R/wt/m424-julia}; LIB=${LIB:-$R/TraitWorld}; ARM=$(basename $JT)
+JT=${JT:-$R/wt/m424-julia}; LIB=${LIB:-$R/wt/ne8b-tw}; ARM=$(basename $JT)
 DEPOT=$R/wt/m424-depot/$ARM; mkdir -p $DEPOT $H/logs
 export JULIA_DEPOT_PATH=$DEPOT:$R/.julia-depot:
 J="$JT/julia --startup-file=no --project=$LIB"
