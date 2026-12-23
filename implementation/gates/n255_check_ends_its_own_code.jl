@@ -1,0 +1,21 @@
+# Gate (findings 651, 652; stage pkb): in a process that writes an image, a module's check takes out all that is its own and nothing else.
+# 1. A package whose module's end discharges an obligation (`readworld(::String)`, by `fully_typed`, whose check a session keeps): its image, loaded,
+#    holds no code instance of a check.
+# 2. A trimmed build whose script holds two fully typed modules: after them no code instance of a check is left (an object would hold it), and the code of
+#    the check itself, compiled at the first module's end, still holds at the second's (code of the library that only names the stand-in family
+#    `OpaqueBits{N}` is no code at a stand-in).
+# (The control: at TraitWorld 5987069 the image holds 548 of them, the build leaves 2048, and the check's code is ended at the first module's end.)
+# project: TraitWorld
+#     julia --project=<TraitWorld tree> n255_check_ends_its_own_code.jl
+const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "pkb", "gate")
+const SYS = joinpath(Sys.BINDIR, "..", "lib", "julia", "sys.so")
+depot = mktempdir()
+env = ("JULIA_LOAD_PATH" => string("@:", D, ":@stdlib"), "JULIA_DEPOT_PATH" => string(depot, ":", join(DEPOT_PATH, ":")), "JULIA_PKG_OFFLINE" => "true")
+function run_(c, kind)
+    b = IOBuffer(); p = run(pipeline(ignorestatus(addenv(c, env..., "LEFT_KIND" => kind)); stdout = b, stderr = b)); s = String(take!(b)); print(s)
+    return success(p) ? s : ""
+end
+load = run_(`$J -t 1 --startup-file=no --project=$P $D/left.jl`, "load")
+build = run_(`$J -t 1 -J $SYS --startup-file=no --project=$P --output-o $(joinpath(depot, "x.a")) --output-incremental=no --experimental --trim=safe $D/left.jl`, "build")
+ok = occursin("load: the checks' code instances in the image: 0\n", load) && occursin("build: the checks' code instances left: 0; the check's own code held\n", build)
+println("n255: ", ok ? "OK" : "FAILED"); exit(ok ? 0 : 1)
