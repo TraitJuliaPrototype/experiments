@@ -89,7 +89,7 @@ hypothesis, to be read as one.)*
 - **Added later, the narrow signatures** (`stat/narrow.jl`, 73 signatures: `FloatLike`, `Vector{T}`, `Callable{Tuple{T}, T}`): 2 of 47 pass (`logs/stat-narrow.log`). So the elements are not all: under the narrowest bound the
   surface (`v[1]` at a `Vector{T}`, `x / 1`) and the code's shape still hold the rest.
 - **Added later, the other side** (`statalt.jl`, `logs/statalt-instances.log`): the same file with nothing changed, each method built at concrete types with the closed check: clean at `Float64` 43 of 47,
-  at `Int` 36 of 38, at `Union{Missing, Float64}` 31 of 38, at `Any` 1 of 38 (2 skipped).
+  at `Int` 36 of 38, at `Union{Missing, Float64}` 31 of 38 (2 of the 7 have no method there), at `Any` 1 of 36.
   - Three of the four not clean at `Float64` are a real error of `Statistics`: `varm(v, m::AbstractArray)` raises for a range, and for an array at its default `dims` (`stdm` through it); the fourth is `mean(f::Number, x)`.
 - **Real errors,** in plain Julia 1.13.2 (`logs/errors-vanilla.log`): `varm(1:3, [2.0])` and `varm([1, 2, 3], [2.0])` raise a `MethodError`; `quantile!(A::Matrix, p; alpha = 1, beta = 0)` ignores `beta` (1.9 where the vector gives 2.2).
   The engine names the first in its list (`-` at `Any` and an array, line 405), as one "no method" fault among others; the second no check of types sees.
@@ -123,8 +123,8 @@ The first run is `logs/rows-trial.log` (`logs/table-first.log`). Three repaired 
 - **Added later: the library's present check** (the engine off; it already reads each entry at an opaque type; `logs/surface-off.log`). It catches 30 of 80, with 4 of those 5 rows (all but C1).
   - Against the present check, strict members read by the engine's rules, and the program, the engine at stand-ins alone catches 1 of 80 (C1), with the battery 0.
   - The corpus holds rows the present check is known to accept; they are in the sample as drawn.
-- **How the choice of rows leans.** For the engine: 60 of 81 rows are its own test corpus. For the program: each program reaches its error by construction, so its column is an upper bound. Against the engine: `k43`, `k47` and `n10` are known
-  misses of its own (the corpus marks `k43` and `k47`); a repaired twin here mends one program, and the engine may rightly refuse the generic code still.
+- **How the choice of rows leans.** For the engine: 60 of 81 rows are its own test corpus. For the program: each program reaches its error by construction, so its column is an upper bound. Against the engine: `k43` and `k47` are known
+  misses of its own (deviation 484 in the corpus); a repaired twin here mends one program, and the engine may rightly refuse the generic code still.
 
 ## Not checked
 
