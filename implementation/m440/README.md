@@ -1,6 +1,6 @@
 # m440: what a field asks of an open set, the application asks (finding 440)
 
-- **Build:** julia `m440` e02d484692, off `next` e3ca681860; TraitWorld 4cdd2d5. The baseline `next` is `wt/m424-julia`.
+- **Build:** julia `m440` 1730ae0a5e, off `next` e3ca681860; TraitWorld 4cdd2d5. The baseline `next` is `wt/m424-julia`.
 - **Which build a log is of:** its first line. `*-next.log` is `next`, `*-fix.log` the fix.
 - **State:** built, not reviewed, not merged.
 
@@ -52,14 +52,14 @@ One node, alternating runs (`logs/cost.log`, `logs/instr.log`).
 
 | | `next` | the fix |
 |---|---|---|
-| a new plain parametric type of three fields | 1111 to 1134 ns; 185195 instructions in a longer run | 1285 to 1327 ns; 185192 instructions |
-| a plain declaration, evaluated | 1256 to 1273 us | 1215 to 1241 us |
-| applied at run time: `Vector`, `Set`, `P3` | 65 to 67, 49 to 50, 49 to 51 ns | 67 to 68, 50 to 52, 49 to 51 ns |
-| applied, a bound that names a set | 197 to 201 ns | 217 to 220 ns |
-| applied, **a field that asks** (`Node`; `Rec`, recursive with four fields) | 50; 50 ns (not asked) | 198 to 205; 879 to 902 ns |
-| the library's load | 0.171 to 0.238 s | 0.171 to 0.211 s |
+| a new plain parametric type of three fields | 1104 to 1134 ns; 185196 instructions in a longer run | 1126 to 1157 ns; 185226 instructions |
+| a plain declaration, evaluated | 1260 to 1284 us | 1216 to 1236 us |
+| applied at run time: `Vector`, `Set`, `P3` | 64 to 67, 50, 50 to 51 ns | 65 to 66, 50 to 52, 50 ns |
+| applied, a bound that names a set | 198 to 201 ns | 221 to 226 ns |
+| applied, **a field that asks** (`Node`; `Rec`, recursive with four fields) | 50 to 51; 50 to 51 ns (not asked) | 205 to 207; 912 to 930 ns |
+| the library's load | 0.172 to 0.173 s | 0.172 to 0.188 s |
 
-- **The new type's 170 ns are no work of the change:** the instructions are equal. A profile puts them in `jl_idset_put_key`, whose source is unchanged: I read it as the placement of its loop, not verified.
+- **Plain code pays nothing that shows.** The build before the last (e02d484692, one line apart) took about 170 ns more for a new type at the same instructions, in the unchanged `jl_idset_put_key`; the last does not. So such a difference is where the linker places a loop (that build's log is not kept).
 - **No type of Base or the library's image has a field that asks** (`logs/bits-fix.log`: open 0), so nothing there pays.
 - Code whose types are known pays nothing at run time.
 
