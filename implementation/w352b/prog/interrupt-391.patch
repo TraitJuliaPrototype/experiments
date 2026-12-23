@@ -1,0 +1,18 @@
+diff --git a/src/gf.c b/src/gf.c
+index a76601003f..e5baef7eac 100644
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -643,11 +643,12 @@ jl_code_instance_t *jl_type_infer_policy(jl_method_instance_t *mi, size_t world,
+         abort();
+ #endif
+     }
+-    JL_UNLOCK(&jl_typeinf_lock);
++    // (before the lock's release, where a pending interrupt is thrown: the task's next inference is outermost again)
+     jl_set_membership_query_world(last_mq);
+     ct->world_age = last_age;
+     ct->reentrant_timing -= 0b10;
+     ct->ptls->in_pure_callback = last_pure;
++    JL_UNLOCK(&jl_typeinf_lock);
+ #ifdef _OS_WINDOWS_
+     SetLastError(last_error);
+ #endif

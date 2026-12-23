@@ -25,15 +25,20 @@ fillci!(ci, w) = ccall(:jl_fill_codeinst, Cvoid, (Any, Any, Any, Any, Int32, UIn
                      ci, Int, Union{}, nothing, Int32(0), w, w, UInt32(0), nothing, nothing, Core.svec())
 update!(ci, w) = ccall(:jl_update_codeinst, Cvoid, (Any, Any, Int32, UInt, UInt, UInt32, Any, Float64, Float64, Float64, Any, Any),
                        ci, nothing, Int32(0), w, w, UInt32(0), nothing, 0.0, 0.0, 0.0, nothing, Core.svec())
-note!(T, ci) = ccall(:jl_member_note_use, Cint, (Any, Any, Any), Tuple{typeof(twice91), T}, which(twice91, (T,)), ci)
 ended(ci) = ci.max_world < ci.min_world
 w = Base.get_world_counter()
 a = newci(mi_of(u91, Int))               # not filled: the placeholder's worlds
 b = newci(mi_of(u92, Int)); fillci!(b, w)  # filled, not yet updated
 c = newci(mi_of(u93, Int))               # noted with a member whose check passes
-@assert note!(W91{Float64}, a) == 0
-@assert note!(W91{Float64}, b) == 0
-@assert note!(W91{Int}, c) == 0
+# the three notes in one compiled call, nothing else run between: a task about to run code answers the notes that wait
+# (`member_wait_queue`), so the next statement's calls may answer them, before the drain below
+note3(s1, s2, m, a, b, c) = (ccall(:jl_member_note_use, Cint, (Any, Any, Any), s1, m, a),
+                             ccall(:jl_member_note_use, Cint, (Any, Any, Any), s1, m, b),
+                             ccall(:jl_member_note_use, Cint, (Any, Any, Any), s2, m, c))
+const s1, s2, m91 = Tuple{typeof(twice91), W91{Float64}}, Tuple{typeof(twice91), W91{Int}}, which(twice91, (W91{Float64},))
+@assert which(twice91, (W91{Int},)) === m91
+const noted = note3(s1, s2, m91, a, b, c)
+@assert noted === (Cint(0), Cint(0), Cint(0))
 ccall(:jl_member_queue_drain, Cint, ())   # (an outermost inference since the notes may have drained them already)
 @assert ccall(:jl_member_note_use, Cint, (Any, Any, Any), Tuple{typeof(twice91), W91{Float64}}, which(twice91, (W91{Float64},)), nothing) == 1 "the check failed"
 @assert ended(b) "code filled before the failure is ended: $(b.min_world):$(b.max_world)"

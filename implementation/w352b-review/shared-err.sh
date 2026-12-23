@@ -1,0 +1,4 @@
+# the internal error of threads.jl shared on the candidate, 6 tasks
+source env.sh > /dev/null 2>&1; ulimit -c 0; H=wt/w352r-exp/implementation/w352b-review; B=$PWD/wt/w352r-depot/b-cand
+echo "# threads shared on wt/w352c-julia $(git -C wt/w352c-julia log -1 --format=%h), its error | $(date -Is) $(hostname); built $(JULIA_DEPOT_PATH=$B: wt/w352c-julia/julia --startup-file=no -e 'print(Base.GIT_VERSION_INFO.commit_short, " ", isdefined(Core.Compiler, :ended_in_every_world))')" > $H/logs/shared-err.log
+for k in 1 2 3 4; do ( JULIA_DEPOT_PATH=$B:$PWD/.julia-depot: JULIA_LOAD_PATH=$B/pkgs:@stdlib timeout -k 5 60 wt/w352c-julia/julia -t 7 --startup-file=no wt/w352r-exp/implementation/w352-review/prog/threads.jl shared 6 25 > $B/se$k.out 2>&1; echo "== $k exit $?"; grep -aE -A45 "^Internal error" $B/se$k.out | grep -vE "^jl_|^ijl_|^_jl|libc|libjulia" | cut -c1-240 | head -42 ) > $B/se$k.txt & done; wait; cat $B/se?.txt >> $H/logs/shared-err.log
