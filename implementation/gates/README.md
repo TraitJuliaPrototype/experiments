@@ -333,3 +333,6 @@ gates in its header comment.
   made before. Fails on m368 8a48c036c7
 - `n208_type_values_declared.jl` — finding 497, compiler §4.5, §4.9 (review of m368; TraitWorld): `Type`'s parameter and a variable
   fixed twice compare by the declared types. Fails on m368 8a48c036c7
+- `n220_world_moves_in_inference.jl` — finding 494, compiler §10.4 (stage m494; TraitWorld): a failing member used in blocks and
+  functions while another task defines methods and globals; no use returns what the check refuses. Runs itself with four threads.
+  Fails on `next` 0086605708
