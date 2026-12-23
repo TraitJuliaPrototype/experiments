@@ -1,0 +1,60 @@
+model seed 4, 400 signatures of 2 arguments : chain not transitive 22; chain not transitive, plain Julia's union rule in it 3; neither a subset, ordered 687; pairs 115606; subset 13018; subset, not ordered 26; subset, the other way 120; tie 46; tie, not ordered 1
+== chain not transitive
+   Tuple{Any, All{Q, R}}  |  Tuple{T1, R} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Any, All{Q, R}}  |  Tuple{T1, Union{Q, Vector{Int64}}} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Any, All{Q, R}}  |  Tuple{T1, Union{Q, R}} where T1>:All{Q, R}  |  Tuple{T1, T1} where T1
+   Tuple{Sub, Sub}  |  Tuple{Q, T1} where T1<:Union{AV, Sub}  |  Tuple{T1, T1} where T1<:Q
+   Tuple{Any, Q}  |  Tuple{T1, Union{Q, Vector{Int64}}} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Any, Q}  |  Tuple{T1, Union{Q, R}} where T1>:All{Q, R}  |  Tuple{T1, T1} where T1
+   Tuple{Any, SD}  |  Tuple{T1, Union{Q, Vector{Int64}}} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Any, SD}  |  Tuple{T1, Union{Q, R}} where T1>:All{Q, R}  |  Tuple{T1, T1} where T1
+   Tuple{Any, Sub}  |  Tuple{T1, Union{Q, Vector{Int64}}} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Any, Sub}  |  Tuple{T1, Union{Q, R}} where T1>:All{Q, R}  |  Tuple{T1, T1} where T1
+   Tuple{Any, Sub}  |  Tuple{T1, Union{AV, Sub}} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Q, Any}  |  Tuple{Union{Q, Vector{S} where S<:V1}, T1} where T1>:V2  |  Tuple{T1, T1} where T1
+== chain not transitive, plain Julia's union rule in it
+   Tuple{Union{Int64, Vector{S} where S<:Union{Number, Q}}, AV}  |  Tuple{Number, AV}  |  Tuple{Union{Number, Vector{Union{Float64, Int64}}}, AV}
+   Tuple{Vector{S} where S<:Int64, Type{Union{Int64, Q}}}  |  Tuple{Union{HT, Vector{S} where S<:Union{V1, Int64}}, Any}  |  Tuple{Vector{S} where S<:AV, Any}
+   Tuple{Vector{S} where S<:T1, Union{AV, Sub}} where T1<:Int64  |  Tuple{Union{HT, Vector{S} where S<:Union{V1, Int64}}, Any}  |  Tuple{Vector{S} where S<:AV, Any}
+== neither a subset, ordered
+   Tuple{T1, R} where T1  |  Tuple{T1, T1} where T1
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:Sub
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:Union{Q, R}
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:R
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:Union{Number, Q}
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:Q
+   Tuple{Number, Int64}  |  Tuple{T1, T1} where T1<:All{Q, R}
+   Tuple{Sub, SD}  |  Tuple{T1, T1} where T1<:Sub
+   Tuple{Sub, SD}  |  Tuple{T1, T1} where T1
+   Tuple{Sub, SD}  |  Tuple{T1, T1} where T1<:Union{Q, R}
+   Tuple{Sub, SD}  |  Tuple{T1, T1} where T1<:Union{Number, Q}
+   Tuple{Sub, SD}  |  Tuple{T1, T1} where T1<:Q
+== subset, not ordered
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Any, All{Q, R}}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Any, Q}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Any, Sub}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Q, Any}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{T1, Any} where T1<:All{AV, Q}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Any, Union{V1, R}}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Union{Q, R}, Any}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Any, Union{R, Vector{Union{Number, Q}}}}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{T1, Any} where T1<:Union{Number, Q}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Union{AV, Sub, Vector{S} where S<:Q}, Any}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Union{AV, Sub}, Any}
+   Tuple{Union{Number, Q}, Tuple{V2, Union{Float64, Int64}}}  |  Tuple{T1, Tuple{Q, Int64}} where T1
+== subset, the other way
+   Tuple{T1, T1} where T1>:V1  |  Tuple{T1, R} where T1
+   Tuple{T1, T1} where T1>:V1  |  Tuple{T1, T1} where T1<:Sub
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Sub, T1} where T1
+   Tuple{T1, T1} where T1>:V1  |  Tuple{AV, T1} where T1>:Union{Int64, Q}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Q, T1} where T1<:Q
+   Tuple{T1, T1} where T1>:V1  |  Tuple{AV, T1} where T1<:Union{Q, R}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{T1, T1} where T1<:Union{Q, R}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Sub, Sub}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{V1, R}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Sub, AV}
+   Tuple{T1, T1} where T1>:V1  |  Tuple{AV, T1} where T1<:Sub
+   Tuple{T1, T1} where T1>:V1  |  Tuple{Union{Q, R}, R}
+== tie, not ordered
+   Tuple{T1, Union{AV, Sub}} where T1<:All{AV, Q}  |  Tuple{AV, T1} where T1<:Sub
+exit 0
