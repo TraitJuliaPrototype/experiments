@@ -1,0 +1,90 @@
+node csp14c02, load 91.44 92.34 93.33, 2026-12-23T01:47:08+01:00, julia m384-julia 91711cfeda, TraitWorld ne9r-tw 7899b4a+dirty, setting on
+invoke                  refuse  refused  -                   ok                1.22 s   e: notyet: not yet: every run raises, and Julia's exception type Any does not tell why: an invoke of Base's method: Tuple{typeof(invoke), typeof(push!), Type{Tuple{Vector{Int64}, Any}}, Vector{Int64}, String} (string:8)
+invoke-const            refuse  refused  -                   ok                0.05 s   e: notyet: not yet: every run raises, and Julia's exception type Any does not tell why: an invoke of Base's method: Tuple{typeof(invoke), typeof(setproperty!), Type{Tuple{Any, Symbol, Any}}, Base.RefValue{Int64}, Symbol, String} (string:8)
+invoke-macro            refuse  refused  -                   ok                0.07 s   e: notyet: not yet: every run raises, and Julia's exception type Any does not tell why: an invoke of Base's method: Tuple{typeof(invoke), typeof(push!), Type{Tuple{Vector{Int64}, Any}}, Vector{Int64}, String} (string:8)
+invoke-ok               pass    pass     returns             ok                0.12 s  
+invoke-purpose          pass    pass     returns             ok                0.09 s  
+less-type               refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(<), Type{Int64}, Type{Int64}} (string:8)
+less-nothing            refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(<), Nothing, Nothing} (string:8)
+less-string             refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(<), Tuple{String}, Tuple{Int64}} (string:8)
+isless-tuple            refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isless), Tuple{String}, Tuple{Int64}} (string:8)
+hash                    refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(hash), Int64, String} (string:8)
+length                  refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(length), Symbol} (string:8)
+eqdict                  refuse  refused  -                   ok                0.15 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(<), Int64, String} (string:8)
+sort                    refuse  pass     raises NotFullyTypedErrorok                0.44 s  
+isequal                 refuse  refused  -                   ok                0.03 s   e: nomethod: a declared call no method takes: Tuple{typeof(isless), Base.RefValue{Int64}, Base.RefValue{Int64}} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isless), Base.RefValue{Int64}, Base.RefValue{Int64}} (string:8)
+iterate                 refuse  refused  -                   ok                0.02 s   e: nomethod: no method: Tuple{typeof(iterate), Symbol} (string:8)
+sum                     refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.06 s  
+map                     refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.08 s  
+invokelatest            refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+task                    refuse  refused  -                   ok                0.06 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task.var"#e##0#e##1"} (string:8) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:8) / e: dispatch: left to dispatch: Tuple{typeof(Base.Threads._spawn_set_thrpool), Any, Symbol} (strin
+error in running finalizer: MethodError(f=Base.push!, args=(Base.RefValue{Int64}(x=1),), world=0x000000000000a12f)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7056
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:7074
+jl_lookup_generic_ at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10550 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gf.c:10579
+run_finalizer at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gc-common.c:180
+jl_gc_run_finalizers_in_list at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gc-common.c:272
+run_finalizers at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gc-common.c:316
+ijl_gc_collect at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/gc-stock.c:3627
+gc at ./gcutils.jl:133 [inlined]
+gc at ./gcutils.jl:133 [inlined]
+e at ./string:8
+unknown function (ip: 0x7ff3cfab4a85) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:695
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/interpreter.c:907
+top-level scope at string:1
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:760
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:772
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:817
+eval at ./boot.jl:569
+include_string at ./loading.jl:3048
+include_string at ./loading.jl:3058 [inlined]
+include_string at ./loading.jl:3058
+unknown function (ip: 0x7ff3cf9cecd6) at (unknown file)
+jl_apply_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/builtins.c:693 [inlined]
+invokelatest_reach at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/builtins.c:930 [inlined]
+jl_f_invokelatest at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/builtins.c:937
+top-level scope at /p/projects/coen/julia-trait-bound/wt/ne9r-exp/implementation/ne9-review/harness.jl:26
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:749
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:772
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/toplevel.c:817
+eval at ./boot.jl:569
+include_string at ./loading.jl:3048
+_include at ./loading.jl:3108
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_53226 at /p/projects/coen/julia-trait-bound/wt/m384-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/julia.h:2398 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/m384-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/m384-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/m384-julia/julia (unknown line)
+finalizer               refuse  pass     returns             ok                0.06 s  
+convert-return          refuse  refused  -                   ok                0.02 s   e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+typed-local             refuse  refused  -                   ok                0.03 s   e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+typed-field             refuse  refused  -                   ok                0.03 s   e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
+typed-global            refuse  refused  -                   ok                0.02 s   e: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
+setindex                refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at 1: Tuple{typeof(setindex!), Vector{Int64}, String, Int64} (string:8)
+array-lit               refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(getindex), Type{Int64}, String} (string:8)
+getindex                refuse  pass     raises ArgumentErrorok                0.25 s  
+string-index            refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(getindex), String, Symbol} (string:8)
+dotcall                 refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.06 s  
+kwbase                  refuse  pass     returns             ok                0.1 s  
+splat                   refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+ref-opaque              refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{Type{Ref{Int64}}, String} (string:8)
+cfun                    refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Base.cconvert), Type{Int32}, String} (string:8)
+destructure             refuse  refused  -                   ok                0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :a, 1: Tuple{typeof(Base.indexed_iterate), Symbol, Int64} (string:8)
+cat                     refuse  refused  -                   ok                1.46 s   e: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:8)
+total: 3 wrong acceptances, 0 false refusals
+exit 0
