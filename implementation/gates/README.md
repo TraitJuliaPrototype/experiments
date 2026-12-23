@@ -320,3 +320,6 @@ gates in its header comment.
   asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
 - `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take
   well under a second. Fails on m424 751b8964a9
+- `n194_several_bounds.jl` — finding 472, compiler §4.8 (review of m424; TraitWorld): an application with several bounds, one
+  of them met without a membership (`D{Nothing,HT}`), follows the membership of the others; each case in a process. Fails on m424
+  f428b3f1cd
