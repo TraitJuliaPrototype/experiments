@@ -1,8 +1,8 @@
 # t561: a "no" about a set is asked by one question of the compiler's own (compiler §4.8)
 
-- **The answers are right, and loading costs too much.** The repair of findings 572, 573 and 574 is built. No program is wrong any more, and inference costs what it did.
-  Loading `TraitDifferentialEquations` costs 11 % more instructions, over the task's limit of about 2 %. The stage stops there: the cost is located, not repaired.
-- Julia: `t561` 254584c9ce on 09a15b530a. Library: 0624bcd (`wt/b5s1-tw`, read only).
+- **The answers are right, and loading costs what it did.** The repair of findings 572, 573 and 574 is built, and the two repairs at loading (579, 580) with it.
+  Loading `TraitDifferentialEquations` costs 0.9 % more instructions than on the base, the other two packages 0.3 and 0.4 %; inference costs the same.
+- Julia: `t561` 4f9b7114ca on 09a15b530a. Library: 0624bcd (`wt/b5s1-tw`, read only).
 - The audit that led here, with its counts, is the second half of this file.
 
 ## The rule as built
@@ -18,6 +18,36 @@
   - With the default alone, `for x in v` over a `Vector{Q}` lost its types: `iterate` returns a tuple. Three files of the library's tests failed, and the trimmed `table` build had 942 errors.
   - A tuple's type records the pair now, and so does a vararg's, once its frame exists. `precise.jl`: every row as precise as on the base (`logs/load.log`).
 
+## What a reviewer should try to break first
+
+1. `jl_absence_held_since`: an image's edge is not looked up where a valid instance rests on the pair. Find an instance that is valid in the latest world while a membership of its
+   pair is in force: then a second image's code is wrong as well.
+2. `jl_absence_met_at_bottom`: find a membership that meets an absence's signature at `Type{Union{}}` alone and still puts a type of the family in the set.
+3. (`Q`, `Type`) as a final pair (`jl_membership_final`): find a way a type object joins `Q` that gives no method of `implements` under `Type{S} where S<:Type`.
+4. A place where the compiler says "no" by another question than `hasintersect`: n241 lists the names it knows.
+5. A tuple or a vararg whose type was made before its frame existed, and is used without being asked again.
+
+## Loading: the two repairs
+
+- **579, a match at `Type{Union{}}` is no membership.** Two families with no type in common still meet there. One function of the runtime says so (`jl_absence_met_at_bottom`), and three places ask it:
+  - the validation of an image's edge, and the worlds of a negative in inference (both by `absence_lookup`);
+  - where a membership ends the code that rests on an absence. The task named the first two. The third is the same rule, and I added it: without it, a disjoint family's membership
+    ends the code in a session, and at the activation of an image.
+  - In inference the skip changes no answer: the worlds may still start at the disjoint membership's. That is narrower than needed, and right.
+- **An ordinary abstract type's edge fails the same way, on the base too.** With `@implement Q AbsA` in force, code that rests on "no `AbsB` is in `Q`" is dropped at every load
+  (`logs/absence-base.log`). (`Q`, `Type`) also failed wherever `Q` has a subset (`logs/absence-before.log`).
+- **580, the signature at `Type{Q}`: refused, shown by programs.** `absence.jl` has 57 rows: 11 ways a membership comes about, at a concrete type, an abstract type, `Type` and a family; families
+  and unions with `where`; and controls. With `Type{Q}` in place of `Type{<:Q}`, 19 of 57 are wrong in the session and 19 and 17 through images (`logs/absence-exact.log`):
+  - **a member joins a set under `Q`: does not end**, however the set is under `Q`;
+  - **a set under which the member stands joins `Q`: ends** where it joins `Q` itself; **does not end** where it joins a set under `Q`, or where the type joins the set afterwards;
+  - **a family or a union with `where`: ends** at `Q` itself; **does not end** at a set under `Q`.
+- **So each pair is asked once instead,** and the signature stays `Type{<:Q}`:
+  - An image's edge is looked up only where no valid instance rests on the pair (`jl_absence_held_since`). A valid instance is the proof: a membership of the pair would have ended it.
+    So a pair is asked once for all images of a session. Once per image was not enough: 21 lookups for 12 pairs, and 3.8 % more at `TraitDifferentialEquations`.
+  - A membership asks each signature once, not once per instance that rests on it. 17 instances of Julia's own image rest on (`Callable`, `Type`), and every membership loaded asked it 17 times.
+    That was the whole cost at `TraitMakie` and `TraitTables`.
+- With both, no row is wrong and no untouched code is dropped, in the session and in seven orders of the images (`logs/absence-after.log`). Gate n224 runs them.
+
 ## Checks
 
 | What | Base (09a15b530a) | Stage |
@@ -26,6 +56,8 @@
 | `builtin2.jl`, 35 rows | 20 wrong | 0 |
 | `cond.jl`, 18 | 4 wrong | 0 |
 | `declared.jl`, 3 | 3 wrong | 0 |
+| `absence.jl`, 57 rows, in a session and through images | 0 wrong; untouched code dropped in every order | 0 wrong, 0 dropped |
+| gate n224 (579, 580: `absence.jl`) | fails | OK |
 | gate n242 (572, 574) | the process ends, signal 4 | OK |
 | gate n243 (573) | a `B`'s bits as an `A`'s | OK |
 | gate n241 (every place that asks) | fails | OK: 205 places, none `wrong`, none `open` |
@@ -42,34 +74,31 @@
 
 ## Cost (E-933)
 
-Instructions of one process, three runs (`cost-base.log`, `cost-fix.log`, where the noise is). The instances are inferred again one by one.
+Instructions of one process, three runs (`cost-base2.log`, `cost-repaired.log`, where the noise is). The instances are inferred again one by one.
 
-| | inference, base | stage | `using` it, base | stage |
-|---|---|---|---|---|
-| TraitDifferentialEquations | 40.80 G | 40.97 G (+0.4 %) | 3.833 G | **4.258 G (+11 %)** |
-| TraitMakie | 35.44 G | 35.45 G | 2.469 G | **2.561 G (+3.7 %)** |
-| TraitTables | 29.73 G | 29.69 G | 1.594 G | **1.678 G (+5.3 %)** |
-| an eighth of Base's image | 40.25 G | 39.72 G (−1.3 %) | | |
+| | inference, base | stage | `using` it, base | before the two repairs | stage |
+|---|---|---|---|---|---|
+| TraitDifferentialEquations | 40.75 G | 40.92 G (+0.4 %) | 3.834 G | 4.258 G (+11 %) | **3.869 G (+0.9 %)** |
+| TraitMakie | 35.45 G | 35.49 G | 2.470 G | 2.561 G (+3.7 %) | **2.478 G (+0.3 %)** |
+| TraitTables | 29.74 G | 32.26 G, see below | 1.594 G | 1.678 G (+5.3 %) | **1.600 G (+0.4 %)** |
+| an eighth of Base's image | 40.23 G | 39.83 G (−1.0 %) | | | |
 
+- "Before the two repairs" is 254584c9ce (`cost-fix.log`).
+- **TraitTables' 8 % in inference is the size of Julia's cache of tuple types,** not the compiler. The session is at the edge of the table, which grew on one arm only. With it grown on both arms,
+  over two sets of images: 29.69 and 29.70 G on the base, 29.68 and 29.69 G on the stage (`cost-tuplecache.log`). An earlier build of the stage showed the same.
 - **No result of plain code is wider.** Of about 60 500 instances in Base's image, 2 differ, and both are narrower (`Core.Typeof` and `signature_type` at `Callable`). In the three packages
-  no kept result differs. 8 of TDE's 4419 instances are missing after loading, for the reason below.
-- An earlier build of the stage showed +7 % on TraitTables' inference. That was the size of Julia's cache of tuple types: the session is at its edge, and the table had grown on one arm
-  only. With it grown on both arms: 29.65 G and 29.58 to 29.65 G (`cost-tuplecache.log`).
+  no kept result differs and none is missing.
 
-### Where loading pays (E-934, `load.sh`)
+### The lookups (`lookups.sh`)
 
-- **The edge of (`Callable`, `Type`) is never valid at load.** Its lookup, `implements(Type{<:Callable}, Type{<:Type})`, finds Base's `implements(Type{Callable}, Type{S}) where S<:Function`.
-  The two families share only `Union{}`, which is no member. The code that recorded the edge is dropped at every load: TDE's verification log has 88 entries, the base's 7. Finding 579.
-  - An abstract type's final cell has the same form, so it can fail the same way. I did not try one.
-- **Each such lookup takes about 0.8 ms.** The signature is open in both parameters, so the lookup scans the methods of `implements`. TraitTables loses no code and pays 5 %. Finding 580.
-- **Two repairs, not built** (proposals):
-  1. A match at `Type{Union{}}` is no membership: skip it where the edge is validated and where its worlds are asked.
-  2. For a set without parameters, write the signature at `Type{Q}` instead of `Type{<:Q}`, so that the lookup can use the method table's index. Or validate each signature once per load:
-     there is one object per pair.
+- One lookup of a pair takes 0.5 to 0.9 ms: it still scans the methods of `implements` (357 to 471).
+- **The older edges get cheaper too.** The base's own code in `TraitDifferentialEquations` has 10 absence edges on 5 pairs. Asked one by one they take 6.6 ms, each pair once 3.4 ms. The stage's code has 29 edges on
+  12 pairs: 23.1 ms, and 9.3 ms. These are times of the lookups repeated after loading, not of the load itself.
+- Julia's own image has 17 absence edges on 14 signatures on the base, and 34 on 15 on the stage. So a membership asks 17 questions on the base, and 15 on the stage.
 
 ## The difference to Julia's compiler
 
-- **It does not shrink**, against what the audit expected: `Compiler/src` differs from v1.13.2 in 6232 lines before and 6289 after (`diff -r`, lines of either side, comments included).
+- **It does not shrink**, against what the audit expected: `Compiler/src` differs from v1.13.2 in 6232 lines before and 6311 after (`diff -r`, lines of either side, comments included).
 - The places that ask are Julia's lines again (`ssair/passes.jl` has no difference left). The meets, the tuple and the vararg need the frame, and add more than that saves.
 
 ## What would show this architecture wrong too
@@ -83,7 +112,8 @@ Instructions of one process, three runs (`cost-base.log`, `cost-fix.log`, where 
 
 ## Left open, not checked
 
-- The cost at load, above. After its repair the oracles run again.
+- `jl_absence_held_since` with tasks that infer while an image loads: read, not run.
+- The rule at `Type{Union{}}` for a membership taken back: that path does not ask it, and I did not probe it.
 - The iteration of 574 gives `Any` where a set could hold the step: right, less precise. Not measured.
 - A tuple type made in the optimizer (a vararg inlined) or by the meet of a partly known tuple has no frame, and stays `Union{Q,Type}`: right, less precise. Not measured.
 - `narrow_opaque_closure!`, `matching_cache_argtypes` and `apply_type`'s `Union{x}` of a union: repaired by reading; only the last has a row that failed before.
@@ -91,17 +121,21 @@ Instructions of one process, three runs (`cost-base.log`, `cost-fix.log`, where 
 
 ## Findings
 
-- **579**: the absence edge of an abstract family meets a disjoint family's membership at `Union{}`, and is never valid at load. Shown for (`Callable`, `Type`).
-- **580**: the lookup of an absence edge open in both parameters scans `implements`: about 0.8 ms each at load.
+- **579** (repaired): the absence edge of an abstract family meets a disjoint family's membership at `Union{}`, and was never valid at load. For (`Callable`, `Type`), and on the base for any abstract type.
+- **580** (repaired by asking once): the lookup of an absence edge scans `implements`. The scan itself remains.
+- **581** (on the base too, open): where `Q` has a subset, "no `AbsB` is in `Q`" is not final for an abstract type `AbsB`, so `x isa Q` is not folded there. For `Type` it is. Right, less precise
+  (the rows "names no pair" in `logs/absence-base.log`).
 
 ## Rule choices (mine)
 
 - "No type object is in the set" is a negative that can be final, as an abstract type's.
+- A valid instance that rests on a pair stands for the pair's lookup, across images.
+- A membership that meets an absence at `Union{}` alone ends nothing, in a session too.
 - `hasintersect` leaves n241's list: its "no" holds in every world. The gate watches the raw questions.
 
 ## How to run
 
-- `run.sh <program> <label>`, `cost.sh <label>`, `load.sh` in this directory, through `tools-local/onnode.sh`; `TREE` and `LIB` name the trees. The earlier random programs: `../t527/fuzz.sh` and
+- `run.sh <program> <label>`, `absence.sh <label>`, `cost.sh <label>`, `lookups.sh`, `load.sh` in this directory, through `tools-local/onnode.sh`; `TREE` and `LIB` name the trees. The earlier random programs: `../t527/fuzz.sh` and
   `../t527/earlier/run.sh` with `DEP` for the depot.
 
 # The audit (on 21a661647d, before the repair)
@@ -168,7 +202,8 @@ Each program is compiled and run, a type joins the set, and the old code is comp
     cannot see it. It needs a repair of its own in `inferiterate_2arg`.
 - **The change, estimated by reading:** about 40 lines.
   - One definition in `typeutils.jl` instead of the import from Base. The 28 places stay as v1.13.2 has them.
-  - `may_intersect` goes away: 7 of its 8 uses become v1.13.2's lines again (the eighth is in code of ours). So **our difference to Julia's compiler shrinks**, where a repair of each place would add 28 lines to it.
+  - `may_intersect` goes away: 7 of its 8 uses become v1.13.2's lines again (the eighth is in code of ours). A repair of each place would add 28 lines to our
+    difference to Julia's compiler. What the built repair does to that difference is measured: ["The difference to Julia's compiler"](#the-difference-to-julias-compiler), above.
   - The places that record (`isa`, `<:`, `invoke`, tuples, a closure's call) ask the raw question by another name: about 6 lines.
   - Two lines for the field's name, a few for the iteration.
 - **The meets cannot get a safe default without the frame.** `⊓` (4 places) and the declared results (5) take `relied_meet`, as t527's do. The gate holds the rest.

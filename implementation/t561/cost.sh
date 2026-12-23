@@ -4,7 +4,7 @@ H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=$H; while [ ! -f "$R/env.sh" 
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0; export JULIA_PKG_OFFLINE=true JULIA_NUM_THREADS=1
 JT=$R/$TREE; export JULIA_DEPOT_PATH=$R/wt/t561-depot/$(basename $JT):$R/.julia-depot:; mkdir -p $R/wt/t561-depot/$(basename $JT); o=$H/logs/cost-$1.log; D=$R/wt/t561-depot/cost-$1; mkdir -p $D
 echo "node $(hostname -s), load $(cut -d' ' -f1-3 /proc/loadavg), $(date -Is), julia $(git -C $JT rev-parse --short HEAD)$(git -C $JT diff --quiet || echo '+dirty'), the checkouts of the packages" > $o
-for p in TraitDifferentialEquations TraitMakie TraitTables Base; do
+for p in ${PKGS:-TraitDifferentialEquations TraitMakie TraitTables Base}; do
   P=$R/$p; [ $p = Base ] && P=$R/wt/t527-tw
   [ -d $P ] || { echo "$p: no checkout" >> $o; continue; }
   j="$JT/julia -t1 --startup-file=no --project=$P"
