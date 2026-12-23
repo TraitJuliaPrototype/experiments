@@ -36,10 +36,12 @@ r === true || fails("n206: after an interrupted load, the load again: ", r)
 stopped || fails("n206: the interrupt does not reach the load")
 const CHILD = """
 const WHOLE = Ref(false); hook() = println("the hook sees the state ", WHOLE[] ? "whole" : "half done"); precompile(hook, ()); atexit(hook)
-Base.exit_on_sigint(true); Base.sigatomic_begin()
-ccall(:kill, Cint, (Cint, Cint), getpid(), 2)
-t = time(); while time() - t < 0.5; end
-WHOLE[] = true; Base.sigatomic_end(); sleep(20); println("no exit")
+function step()
+    Base.sigatomic_begin(); ccall(:kill, Cint, (Cint, Cint), getpid(), 2)
+    t = time(); while time() - t < 0.5; end
+    WHOLE[] = true; Base.sigatomic_end()
+end
+Base.exit_on_sigint(true); step(); sleep(20); println("no exit")
 """
 seen = readchomp(ignorestatus(pipeline(`timeout -k 5 60 $(Base.julia_cmd()) --startup-file=no -e $CHILD`; stderr = devnull)))
 seen == "the hook sees the state whole" || fails("n206: an exit by a signal in a held state: ", seen)
