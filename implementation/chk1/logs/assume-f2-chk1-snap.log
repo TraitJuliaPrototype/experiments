@@ -1,0 +1,112 @@
+node csp14c10, load 51.41 46.90 44.67, 2026-12-24T00:07:26+01:00, julia ftb-julia2 989ee30f56, TraitWorld chk1-snap e28cf73, setting on
+sources e185c104+dirty
+┌ Warning: Main.Idle: assumptions the check does not need (it settles the call): sin(x)::Float64 (string:5)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4546
+┌ Warning: the method getindex(::NoStep, i::Int64) @ Main string:4 at string:4 (Main), defined after the end of Main.Ctl8, changes what Main.Ctl8's checked entries run (traits §14.3, §12.2): Main answers for it, not Main.Ctl8:
+│ BoundsCheckError: the bounds check of Main.Ctl8 refused 1 of 1 methods
+│   g: dispatch: left to dispatch: Tuple{typeof(Main.Pl.of), Any} (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4570
+┌ Warning: the method getindex(::NoStep, i::Int64) @ Main string:4 at string:4 (Main), defined after the end of Main.Ctl9, changes what Main.Ctl9's checked entries run (traits §14.3, §12.2): Main answers for it, not Main.Ctl9:
+│ BoundsCheckError: the bounds check of Main.Ctl9 refused 1 of 1 methods
+│   g: dispatch: an assumed call left to dispatch at an argument of type Any: two(x, v[1])::Int (string:7)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4570
+step_	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0) (0, 0)
+	Main.As1: fully typed, given 1 assumption; 1 entries
+	  assumed: Base.step(r)::T (string:7)
+		dispatch	an assumed call left to dispatch at an argument of type Any: Base.convert(T, @assume(Base.step(r)::Any))::T
+stepc	shim refused	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	BoundsCheckError: the bounds check of Main.As2 refused 1 of 1 methods
+	  stepc: dispatch: an assumed call left to dispatch at an argument of type Any: Base.convert(T, @assume(Base.step(r)::Any))::T (string:7)
+	  assumed: Base.step(r)::Any (string:7)
+	  assumed: Base.convert(T, @assume(Base.step(r)::Any))::T (string:7)
+collect_	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0) (0, 0)
+	Main.As3: fully typed, given 1 assumption; 1 entries
+	  assumed: Base.collect(r)::Vector{T} (string:7)
+fst	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As4: fully typed; 1 entries
+snd	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As5: fully typed; 1 entries
+rev	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0) (0, 0)
+	Main.As6: fully typed; 1 entries
+	  not needed, the check settles the call: @assume Base.reverse(v)::Vector{T} (string:6)
+uniq	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0) (0, 0)
+	Main.As7: fully typed, given 1 assumption; 1 entries
+	  assumed: Base.unique(v)::Vector{T} (string:6)
+addto!	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As8: fully typed, given 1 assumption; 1 entries
+	  assumed: Base.setindex!(d, x, k)::Dict{K, V} (string:6)
+total	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As9: fully typed; 1 entries
+	  not needed, the check settles the call: @assume Base.sum(v)::F (string:6)
+plus	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As10: fully typed, given 1 assumption; 1 entries
+	  assumed: (a .+ b)::Vector{F} (string:6)
+mapv	shim PASS	caller at open types PASS	at members (dispatch, no method) 
+	Main.As11: fully typed; 1 entries
+words	shim PASS	caller at open types PASS	at members (dispatch, no method) (0, 0)
+	Main.As12: fully typed; 1 entries
+	  not needed, the check settles the call: @assume Base.split(s)::Vector{SubString{String}} (string:6)
+caller at concrete types: PASS
+Main.Uc: fully typed, given 5 assumptions (5 of the packages it uses); 1 entries
+=== assumptions(Uc)
+Base.step(r)::T  in step_ (Main.As1, string:7)  at Tuple{typeof(step), AbstractRange}
+(a .+ b)::Vector{F}  in plus (Main.As10, string:6)  at Tuple{typeof(broadcast), typeof(+), Vector{_S1} where _S1<:FloatLike, Vector{_S1} where _S1<:FloatLike} returns Vector{_S1} where _S1<:FloatLike
+Base.split(s)::Vector{SubString{String}}  in words (Main.As12, string:6)  at Tuple{typeof(split), String} returns Vector{SubString{String}}
+Base.setindex!(d, x, k)::Dict{K, V}  in addto! (Main.As8, string:6)  at Tuple{typeof(setindex!), Dict, Any, Any} returns Dict
+Base.sum(v)::F  in total (Main.As9, string:6)  at Tuple{typeof(sum), Vector{_S1} where _S1<:FloatLike} returns FloatLike
+=== check_assumptions(Uc)
+Main.Uc: 5 assumptions asked at the types the session knows: 12 hold, 0 have no method, 0 break, 2 could not be told
+  unknown  Base.step(r)::T (string:7): T stands for any type under Any, not a list of members
+  unknown  Base.setindex!(d, x, k)::Dict{K, V} (string:6): K stands for any type under Any, not a list of members
+=== rows
+ok	another package's function, open	PASS	1
+ok	the same, concrete	PASS	1
+ok	a keyword call	PASS	1
+ok	a result that is a trait	PASS	1
+ok	a function given that is read	PASS	2
+no	a plain assertion	refused g	1
+			openvalue	another package's undeclared function at an open value: Tuple{typeof(Main.Pl.h), TraitWorld.Opaque{1}}
+no	the call used at another type	refused g	1
+			nomethod	no method for some type under the bound: Tuple{typeof(convert), Type{String}, TraitWorld.Opaque{1}}
+no	an argument at fault	refused g	1
+			notyet	not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+no	an argument of no known type	refused g	1
+			dispatch	left to dispatch: Tuple{typeof(Main.Pl.of), Any}
+no	the same beside an open one	refused g	1
+			dispatch	an assumed call left to dispatch at an argument of type Any: two(x, v[1])::Int
+no	a function given that raises	refused p	2
+			notyet	not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+no	a closure given that raises	refused g	1
+			notyet	not yet: another owner's undeclared function given Main.Ctl11.var"#g##0#g##1" at an open value: Tuple{typeof(map), Main.Ctl11.var"#g##0#g##1", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main.Ctl11.var"#g##0#g##1" at
+no	a function given to a plain package's	refused p	2
+			notyet	not yet: Julia's undeclared Any at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+no	the same, concrete	refused p g	2
+			dispatch	left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64}
+			dispatch	left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+			notyet	not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.Pl.two), Main.Ctl13.var"#p", Int64}
+no	the module's own function	refused g	2
+			assumed	an assumption about the module's own function, which the check reads (declare its result): o(x)::K
+no	a function that is a value	refused g	1
+			openvalue	a callee that holds a stand-in has no known owner (under the bound: more than 60 methods): Tuple{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}}
+no	no method at any type	refused g	1
+			nomethod	no method under the bound: Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1}, 5}}
+			nomethod	every run raises a MethodError (no method takes a call inside it): Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1}, 5}}
+no	another type than the one it returns	refused g	1
+			result	an assumption that holds at no type: the call returns UInt64: objectid(x)::Int
+=== not needed
+Main.Idle: fully typed; 1 entries
+  not needed, the check settles the call: @assume sin(x)::Float64 (string:5)
+=== the lying shim
+its check PASS, its caller's PASS
+AssumptionError: the assumption `Base.fill(1, 2)::Vector{T}` (Main.Lie, string:6) does not hold: the call returned a Vector{Int64}, not a Vector{String}
+at Int: [1, 1]
+Main.Lie: 1 assumptions asked at the types the session knows: 1 hold, 0 have no method, 1 break, 1 could not be told
+  unknown  Base.fill(1, 2)::Vector{T} (string:6): T stands for any type under Any, not a list of members
+  breaks  Base.fill(1, 2)::Vector{T} (string:6) at Tuple{typeof(Main.Lie.m), Vector{String}}: returns Vector{Int64}, no Vector{String}
+=== a member Base has no method for
+Main.As1: 1 assumptions asked at the types the session knows: 2 hold, 1 have no method, 0 break, 1 could not be told
+  unknown  Base.step(r)::T (string:7): T stands for any type under Any, not a list of members
+  no_method  Base.step(r)::T (string:7) at Tuple{typeof(Main.As1.step_), NoStep}: no method: Tuple{typeof(step), NoStep}
+exit 0

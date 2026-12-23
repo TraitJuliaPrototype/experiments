@@ -3,7 +3,7 @@
 # wt/chk1-depot, its logs here (as ../ne9/stage.sh).
 #     [LIB=wt/chk1-base] tools-local/onnode.sh -c 8 -m 40G -t 2:00:00 -- bash <this> <script of ne8> <label> [args…]
 H=$(cd "$(dirname "$0")" && pwd); W=$(cd "$H/../../.." && pwd); D=$W/chk1-depot
-export JT=$(cd ${JT:-$W/s475r-julia2} && pwd) LIB=$(cd ${LIB:-$W/chk1-tw} && pwd)
+export JT=$(cd ${JT:-$W/ftb-julia2} && pwd) LIB=$(cd ${LIB:-$W/chk1-tw} && pwd)
 A=$(basename $JT)-$(basename $LIB); S=$H/../chk1-tmp-$A-$2-$(basename $1 .sh); rm -rf $S; mkdir -p $S      # (not committed)
 for f in $H/../ne8/*; do [ $(basename $f) = logs ] || cp -r $f $S/; done; ln -s $H/logs $S/logs
 sed -i "s#\$R/wt/ne8-depot#$D/stage#g; s#\$W/ne8-depot#$D/stage#g; s#wt/ne8-exp/implementation/ne8#$S#g" $S/*.sh

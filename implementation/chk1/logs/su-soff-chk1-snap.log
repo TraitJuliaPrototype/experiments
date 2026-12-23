@@ -1,0 +1,56 @@
+node csp14c11, load 60.32 58.92 56.62, 2026-12-24T00:08:28+01:00, julia ftb-julia2 989ee30f56, TraitWorld chk1-snap e28cf73, setting off
+sources e185c104+dirty
+== S1 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sum` is not in the fully typed surface (string:6)
+== S2 @enforce_fully_typed @trait_module
+   PackageCheckError: the module Main.S2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{F<:FloatLike, 1}) where {F<:FloatLike}
+      F (member): bounded
+      refusal: unresolved call: reduce_empty(
+  op::typeof(Base.add_sum),
+  T::Type
+)::Any at reduce.jl:370 below g (string:6)
+== S3 @enforce_fully_typed @trait_module
+   PackageCheckError: the module Main.S3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{F<:FloatLike, 1}) where {F<:FloatLike}
+      F (member): bounded
+      refusal: unresolved call: reduce_empty(
+  op::typeof(Base.add_sum),
+  T::Type
+)::Any at reduce.jl:370 below g (string:6)
+      rests on: rests on Base's `sum` at sum(::Vector{Opaque_1_under_FloatLike}) in g (string:6)
+== S4 @enforce_fully_typed @trait_module
+   PackageCheckError: the module Main.S4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{F<:FloatLike, 1}) where {F<:FloatLike}
+      F (member): bounded
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below g (string:6)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+  )::Tuple{Vararg{Bool}}
+)::Tuple{Vararg{Bool}} at essentials.jl:539 belo
+      nomethod: uint_map(::Opaque_1_under_FloatLike, ::ForwardOrdering) has no method (sort.jl:2294)
+      nomethod: maybe_unsigned(::Opaque_1_under_FloatLike) has no method (sort.jl:932)
+      nomethod: convert(::Type{Opaque_1_under_FloatLike}, ::UInt64) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt64}, ::Opaque_1_under_Fl
+== S5 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S5 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sort` is not in the fully typed surface (string:6)
+== S6 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S6 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sum` is not in the fully typed surface (string:6)
+S1 3.0 TraitWorld.Assumption[Base.sum(v)::F  in g (Main.S1, string:6)  at Tuple{typeof(sum), Vector{F} where F<:FloatLike} returns FloatLike]
+S2 3.0 TraitWorld.Assumption[sum(v)::F  in g (Main.S2, string:6)  at Tuple{typeof(sum), Vector{V1} where V1<:FloatLike} returns FloatLike]
+S4 [2.0, 1.0] TraitWorld.Assumption[sort(v; rev = true)::Vector{F}  in g (Main.S4, string:6)  at Tuple{typeof(Core.kwcall), @NamedTuple{rev::Bool}, typeof(sort), Vector{V1} where V1<:FloatLike} returns Vector{V1} where V1<:FloatLike]
+S5 [2.0, 1.0] TraitWorld.Assumption[Base.sort(v; rev = true)::Vector{F}  in g (Main.S5, string:6)  at Tuple{typeof(Core.kwcall), @NamedTuple{rev::Bool}, typeof(sort), Vector{F} where F<:FloatLike} returns Vector{F} where F<:FloatLike]
+exit 0

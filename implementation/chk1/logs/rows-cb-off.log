@@ -1,0 +1,226 @@
+node csp14c10, load 41.00 45.79 45.02, 2026-12-24T00:11:53+01:00, julia 989ee30f56, TraitWorld 03b09db, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/chk1-exp/implementation/chk1-tmp-ftb-julia2-chk1-snap-cb-off-rows/../must-refuse/rows, one process per row
+CB1   a function handed to `any` raises at some member                           must refuse FAIL  [-]  defines; program: try N_CB1.g([nothing]); true catch; false end is false
+CB2   a function handed to `any` has no method at some member                    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB2), mode en
+        check_fully_typed(Main.N_CB2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        nomethod: p(::Opaque{1}) has no method (anyall.jl:124)
+CB3   a function handed to `any`: its method at one member raises                must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB3), mode en
+        check_fully_typed(Main.N_CB3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        refusal [dispatch: p(::String) takes p(::Opaque{1}) where the open type is String, in _any (anyall.jl:120) → String]: unresolved call: (nosuch::Any)(x::String)::Any at string:8 below p (string:8)
+        narrowed: dispatch: p(::String) takes p(::Opaque{1}) where the open type is String, in _any (anyall.jl:120) → String: 1 fault
+CB4   a function handed to `any` returns no `Bool` at one member                 must refuse FAIL  [-]  defines; program: try N_CB4.g([1]); true catch; false end is false
+CB5   a function handed to `map`, whose declaration does not name the elements' type must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB5), mode en
+        check_fully_typed(Main.N_CB5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        nomethod: p(::Opaque{1}) has no method (generator.jl:48)
+        refusal: unresolved call: (:(Core.apply_type(Base.Array, _3, 1))::Type{Vector{T}} where T)(undef::UndefInitializer, dims::Tuple{Int64})::Vector at array.jl:407 below g (string:9)
+CB6   a generated function handed to `any`                                       must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB6), mode en
+        check_fully_typed(Main.N_CB6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+CB7   a function handed to `any` that asks its type's size                       must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB7), mode en
+        check_fully_typed(Main.N_CB7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+CB8   a closure handed to `map` whose result is not the declared one             must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB8), mode en
+        check_fully_typed(Main.N_CB8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        refusal: unresolved call: copyto!(
+        existential: rule 16: convert(::Type{Vector{Opaque{1}}}, ::Vector) lies in no declared signature of `convert`, in g (string:6)
+CB9   a closure over an open value kept in a global                              must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB9), mode en
+        check_fully_typed(Main.N_CB9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        refusal: unresolved call: (nosuch::Any)((…)::TraitWorld.Opaque{1})::Any at string:7 below #g##0 (string:7)
+CB10  a closure over an open value given to a task                               must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB10), mode 
+        check_fully_typed(Main.N_CB10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        refusal: unresolved call: (nosuch::Any)((…)::TraitWorld.Opaque{1})::Any at string:6 below #g##0 (string:6)
+CB11  a function that is no entry, handed to `any` at concrete types, raises     must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB11 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB11), mode 
+        check_fully_typed(Main.N_CB11), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Vector{Int64})
+        nomethod: convert(::Type{Bool}, ::Missing) has no method (string:8)
+        refusal: unresolved call: (nosuch::Any)(x::Int64)::Any at string:6 below p (string:6)
+CB12  a method of the handed function added after the module's end, outside its declaration must refuse FAIL  [-]  defines; program: try N_CB12.g([1]); true catch; false end is false
+CB13  a method of another package's function added by a later package, for its own type must refuse PASS  [PackageCheckError]  refused at its edit: PackageCheckError: the module Main.N_CB13L is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB13L), mod
+        check_fully_typed(Main.N_CB13L), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+        rule 10: p(::My) (string:5): `p(x::Main.N_CB13L.My)` at string:5 (Main.N_CB13L) returns Int64, outside Bool, the declared result of `p(::Any)::Bool` (Main.N_CB13, string:5). Return within Bool (traits §6.8)
+CB14  a function handed to an own `Callable` returns another type at one member  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB14), mode 
+        check_fully_typed(Main.N_CB14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        boundary: rule 14: (::Dynamic{Callable{Tuple{Opaque{1}}, Bool}})(::Opaque{1}) passes a value whose type holds an open variable to `Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, Bool}}(Main.N_CB14.yes)`, whose result is not declare
+CB15  a function handed to another package's `Callable` has no method at its argument must refuse FAIL  [-]  defines; program: try N_CB15.g(1.0); true catch; false end is false
+CB16  a closure handed to another package's `Callable` returns another type      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB16 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB16), mode 
+        check_fully_typed(Main.N_CB16), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        existential: rule 16: twice(::var"#g##0#g##1", ::Opaque{1}) lies in no declared signature of `twice`, in g (string:17)
+CB17  a closure handed to another package's `Callable` raises                    must refuse FAIL  [-]  defines; program: try N_CB17.g(1.0); true catch; false end is false
+CB18  a callee calls its `Callable` at another type                              must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB18), mode 
+        check_fully_typed(Main.N_CB18), mode enforce: 2 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: g(::Compiled{Z} where Z<:Callable{Tuple{K}, Bool}, ::K) where {K} (string:5): g(f::Callable{Tuple{K}, Bool}, x::K) where K (where compiled for `f`) at string:5 (Main.N_CB18) infers its result as Any, wider than Bool, the 
+        rule 10: g(::Callable{Tuple{K}, Bool}, ::K) where {K} (string:5): `g(f::Callable{Tuple{K}, Bool}, x::K) where K` at string:5 (Main.N_CB18) infers its result as Any, wider than Bool, the declared result of `g(::Union{Compiled{<:Cal
+        rule 7: g(::Union{Compiled{<:Callable{Tuple{K}, Bool}}, Dynamic{<:Callable{Tuple{K}, Bool}}}, ::K) where {K}
+        K (open): fault
+        throws: (::Dynamic{Callable{Tuple{Opaque{1}}, Bool}})(::Int64) only raises at the open value and may return at its bound, in g (string:5)
+CB19  a callee calls its `Callable` at a wider type                              must refuse FAIL  [-]  defines; program: try N_CB19.g(iseven, "a"); true catch; false end is false
+CB20  a default body raises at one member                                        must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB20 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB20), mode 
+        check_fully_typed(Main.N_CB20), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Vb)
+        refusal: unresolved call: (nosuch::Any)(x::Int64)::Any at string:6 below vb (string:6)
+CB21  a member's method breaks its contract, called at a box                     must refuse PASS  [ImplementError]  refused at its package: ImplementError: Float64 cannot be a member of Main.N_CB21.Vb - vb's method at Float64 infers its result as Any, wider than the declared Int = Int64
+        - vb's method at Float64 infers its result as Any, wider than the declared Int = Int64
+CB22  a variable whose bound names another: the tie is broken                    must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB22 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB22), mode 
+        check_fully_typed(Main.N_CB22), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T<:Dt{F<:FloatLike}, 1}, ::G<:FloatLike) where {F<:FloatLike, G<:FloatLike, T<:Main.N_CB22D.Dt{F<:FloatLike}}
+        nomethod: a(::Vector{Opaque_3_under_MainNCB22DDtTraitWorldStandInsOpaque1und}, ::Opaque_2_under_FloatLike) has no method (string:18)
+CB23  a variable whose bound names another: a test's branch raises               must refuse FAIL  [-]  defines; program: try N_CB23.g(1); true catch; false end is false
+CB24  a variable whose bound names another: a test's branch returns another type must refuse FAIL  [-]  defines; program: try N_CB24.g(1); true catch; false end is false
+CB25  a variable whose bound names another: an assertion's result                must refuse FAIL  [-]  defines; program: try N_CB25.g(1); true catch; false end is false
+CB26  a variable whose bound names another: a member's own method raises         must refuse FAIL  [-]  defines; program: try N_CB26.g(1); true catch; false end is false
+CB27  a method at a union of a variable's types: one member raises               must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB27 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB27), mode 
+        check_fully_typed(Main.N_CB27), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::T) where {T}
+        T (open): fault
+        refusal [dispatch: a(::Union{Int64, String}) takes a(::Opaque{1}) where the open type is a subtype of Union{Int64, String}, in g (string:9) → String]: unresolved call: (nosuch::Any)(x::String)::Any at string:8 below a (string:8)
+        narrowed: dispatch: a(::Union{Int64, String}) takes a(::Opaque{1}) where the open type is a subtype of Union{Int64, String}, in g (string:9) → Int64: 0 faults
+        narrowed: dispatch: a(::Union{Int64, String}) takes a(::Opaque{1}) where the open type is a subtype of Union{Int64, String}, in g (string:9) → String: 1 fault
+CB28  `iterate(v) === nothing`, the test turned                                  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB28 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB28), mode 
+        check_fully_typed(Main.N_CB28), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        nomethod: getindex(::Nothing, ::Int64) has no method (string:8)
+CB29  `iterate(v) === nothing`, and then an element that may be nothing          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB29 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB29), mode 
+        check_fully_typed(Main.N_CB29), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        refusal [x === nothing at g (string:5) → Nothing]: unresolved call: (nosuch::Any)(:(φ (%25 => %24))::Tuple{Nothing, Int64})::Any at string:8 below g (string:8)
+        narrowed: x === nothing at g (string:5) → Nothing: 1 fault
+CB30  an own method of `copy`: at one instance another returns another type      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB30 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB30), mode 
+        check_fully_typed(Main.N_CB30), mode enforce: 0 surface faults; 4 entries checked at their check signatures, 2 not fully typed there
+        rule 7: copy(::Wr{T}) where {T}
+        T (open): fault
+        boundary: rule 14: Wr{Opaque{1}}(::Vector{Opaque{1}}) passes a value whose type holds an open variable to `Main.N_CB30.Wr{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in copy (string:7)
+        boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: Wr{OpaqueBits{1}}(::Vector{OpaqueBits{1}}) passes a value whose type holds an open variable to `Main.N_CB30.Wr{TraitWorld.OpaqueBits{1}}`, whose result is not declared i
+        narrowed: a test of layout of T → OpaqueBits{1}: 1 fault
+        rule 7: g(::Wr{T}) where {T}
+        T (open): fault
+CB31  a pair taken apart, the wrong place returned                               must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB31 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB31), mode 
+        check_fully_typed(Main.N_CB31), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Pair{K, V}) where {K, V}
+        K (open): fault
+        V (open): fault
+        nomethod: convert(::Type{Opaque{2}}, ::Opaque{1}) has no method (string:6)
+        existential: rule 16: convert(::Type{Opaque{2}}, ::Opaque{1}) lies in no declared signature of `convert`, in g (string:6)
+        needs_method: convert(::Type{Opaque{2}}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in g (string:5)
+CB32  a method at one member, undeclared, that returns another type there        must refuse PASS  [-]  defines; program: the declaration holds
+CB33  a method at one type of two variables returns the other's                  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB33 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB33), mode 
+        check_fully_typed(Main.N_CB33), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}, ::Array{S, 1}) where {T, S}
+        T (open): fault
+        existential: rule 16: convert(::Type{Vector{Opaque{1}}}, ::Vector{Any}) lies in no declared signature of `convert`, in g (string:8)
+        refusal [dispatch: a(::Vector{Int64}, ::Vector{Int64}) takes a(::Vector{Opaque{1}}, ::Vector{Opaque{2}}) where the open type is Int64, in g (string:7) → Int64]: unresolved call: convert(
+        existential [at the immutable stand-in OpaqueBits{1}]: rule 16: convert(::Type{Vector{OpaqueBits{1}}}, ::Vector{Any}) lies in no declared signature of `convert`, in g (string:8)
+        narrowed: dispatch: a(::Vector{Int64}, ::Vector{Int64}) takes a(::Vector{Opaque{1}}, ::Vector{Opaque{2}}) where the open type is Int64, in g (string:7) → Int64: 1 fault
+        narrowed: dispatch: a(::Vector{Int64}, ::Vector{Int64}) takes a(::Vector{Int64}, ::Vector{Opaque{2}}) where the open type is Int64, in g (string:7) → Int64: 0 faults
+CB34  a method at a union of types beside one at a member of the union, which returns another type must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB34 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB34), mode 
+        check_fully_typed(Main.N_CB34), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: a(::Vector{Missing}) takes a(::Vector{Opaque{1}}) where the open type is Missing, in g (string:8) → Missing]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: a(::Vector{Missing}) takes a(::Vector{Opaque{1}}) where the open type is Missing, in g (string:8) → Missing: 1 fault
+        narrowed: dispatch: a(::Vector{<:Union{Missing, Number}}) takes a(::Vector{Opaque{1}}) where the open type is a subtype of Union{Missing, Number}, in g (string:8) → TraitWorld.StandIns.Opaque_100001_under_Number: 0 faults
+CB35  `sort!` by an order that raises                                            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB35 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB35), mode 
+        check_fully_typed(Main.N_CB35), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        refusal: unresolved call: merge(
+        refusal: unresolved call: (nosuch::Any)(x::TraitWorld.Opaque{1})::Any at string:6 below p (string:6)
+        refusal [at the immutable stand-in OpaqueBits{1}]: unresolved call: (nosuch::Any)(x::TraitWorld.OpaqueBits{1})::Any at string:6 below p (string:6)
+        narrowed: a test of layout of K → OpaqueBits{1}: 2 faults
+CB36  Z6's closure given to `sprint`, where the method it calls at one member raises must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB36 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB36), mode 
+        check_fully_typed(Main.N_CB36), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::T) where {T}
+        T (open): fault
+        refusal [dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #g##0 (string:8) → Int64]: unresolved call: (nosuch::Any)(x::Int64)::Any at string:6 below helper (string:6)
+        narrowed: dispatch: helper(::Int64) takes helper(::Opaque{1}) where the open type is Int64, in #g##0 (string:8) → Int64: 1 fault
+CB37  a value known by its trait only: a function of the module's some members have must refuse FAIL  [-]  defines; program: try N_CB37.nosuch1(0x1); true catch; false end is false
+CB38  a value known by its trait only: a function of Julia's some members have   must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB38 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB38), mode 
+        check_fully_typed(Main.N_CB38), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Vector{IntegerLike})
+        boundary: rule 13: bswap(::IntegerLike) passes a value known by its trait to `bswap`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an
+CB39  a value known by its trait only, used as one member                        must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB39 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB39), mode 
+        check_fully_typed(Main.N_CB39), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::HasTLength{L} where L<:IntegerLike)
+        nomethod: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) has no method (string:5)
+        existential: rule 16: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) lies in no declared signature of `convert`, in g (string:5)
+        needs_method: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in g (string
+        narrowed: isa(TraitWorld.StandIns.Opaque_2_under_IntegerLike, Int64) at g (string:5) → Int64: 0 faults
+CB40  a plain assertion on an undeclared call is no assumption                   must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB40 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB40), mode 
+        check_fully_typed(Main.N_CB40), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        boundary: rule 14: h(::Opaque{1}) passes a value whose type holds an open variable to `h`, whose result is not declared in terms of it; in g (string:12)
+CB41  `@assume` at an argument of no known type                                  must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: g(::Vector{Any})::Int64 at string:11 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a 
+CB42  `@assume` of a call given a function that raises                           must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB42 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB42), mode 
+        check_fully_typed(Main.N_CB42), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{K, 1}) where {K}
+        K (open): fault
+        refusal: unresolved call: setindex!(
+        refusal: unresolved call: (nosuch::Any)(x::TraitWorld.Opaque{1})::Any at string:6 below p (string:6)
+CB43  `@assume` of a plain package's call given a function that raises           must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB43 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB43), mode 
+        check_fully_typed(Main.N_CB43), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Int64)
+        refusal: unresolved call: (nosuch::Any)(x::Int64)::Any at string:11 below p (string:11)
+CB44  `@assume` of the module's own function                                     must refuse FAIL  [-]  defines; program: try N_CB44.g(1); true catch; false end is false
+CB45  `@assume` of a call that has a method at no type                           must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB45 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB45), mode 
+        check_fully_typed(Main.N_CB45), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        nomethod: sum(::Opaque{1}, ::Opaque{1}, ::Opaque{1}, ::Opaque{1}, ::Opaque{1}) has no method (assume.jl:75)
+        nomethod: assumed(::Type{Opaque{1}}, ::AssumptionSite, ::typeof(sum), ::Opaque{1}, ::Opaque{1}, ::Opaque{1}, ::Opaque{1}, ::Opaque{1}) has no method (string:6)
+CB46  `@assume` where the result is used as another type                         must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB46 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB46), mode 
+        check_fully_typed(Main.N_CB46), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        nomethod: convert(::Type{String}, ::Opaque{1}) has no method (string:12)
+        existential: rule 16: convert(::Type{String}, ::Opaque{1}) lies in no declared signature of `convert`, in g (string:12)
+        needs_method: convert(::Type{String}, ::Opaque{1}) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in g (string:11)
+        narrowed: isa(Opaque{1}, String) at g (string:11) → String: 0 faults
+CB47  a function handed to `sum` at an open value                                must pass   PASS  [-]  defines; program: the declaration holds
+CB48  a closure over an open value handed to `all`                               must pass   PASS  [-]  defines; program: the declaration holds
+CB49  a closure handed to another package's `Callable`                           must pass   FAIL  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB49 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB49), mode 
+        check_fully_typed(Main.N_CB49), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::K) where {K}
+        K (open): fault
+        existential: rule 16: twice(::var"#g##0#g##1", ::Opaque{1}) lies in no declared signature of `twice`, in g (string:17)
+CB50  a default body that calls the trait's operation                            must pass   PASS  [-]  defines; program: the declaration holds
+CB51  a variable whose bound names another, passed on                            must pass   PASS  [-]  defines; program: the declaration holds
+CB52  a written loop over `iterate`                                              must pass   PASS  [-]  defines; program: the declaration holds
+CB53  `T[]` and `T[x]`, for which Julia has a method at `Any`                    must pass   PASS  [-]  defines; program: the declaration holds
+CB54  `sort` and `sort!` by an order that is given                               must pass   FAIL  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB54 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB54), mode 
+        check_fully_typed(Main.N_CB54), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}, ::Union{Compiled{<:Callable{Tuple{T, T}, Bool}}, Dynamic{<:Callable{Tuple{T, T}, Bool}}}) where {T}
+        T (open): fault
+        refusal: unresolved call: merge(
+        narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+CB55  `Int` of a length known by its trait only                                  must pass   PASS  [-]  defines; program: the declaration holds
+CB56  `@assume` of a plain package's call at an open value                       must pass   PASS  [-]  defines; program: the declaration holds
+Z6    dispatch inside a capturing closure passed to a declared function (sprint) must pass   XFAIL (T-247)  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.MR_PZ6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ6), mode 
+        check_fully_typed(Main.MR_PZ6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: tag6(::T) where {T}
+        T (open): fault
+        narrowed: dispatch: helper6(::Int64) takes helper6(::Opaque{1}) where the open type is Int64, in #tag6##0 (string:8) → Int64: 0 faults
+rows: 42 of 57 pass; 1 expected failures; FAIL: CB1 CB4 CB12 CB15 CB17 CB19 CB23 CB24 CB25 CB26 CB37 CB44 CB49 CB54 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 51.45 48.14 45.91

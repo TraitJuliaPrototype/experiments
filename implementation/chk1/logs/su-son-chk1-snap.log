@@ -1,0 +1,26 @@
+node csp14c10, load 52.35 47.25 44.81, 2026-12-24T00:07:35+01:00, julia ftb-julia2 989ee30f56, TraitWorld chk1-snap e28cf73, setting on
+sources e185c104+dirty
+┌ Warning: Main.S2: assumptions the check does not need (it settles the call): sum(v)::F (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4546
+┌ Warning: Main.S4: assumptions the check does not need (it settles the call): sort(v; rev = true)::Vector{F} (string:6)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4546
+== S1 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sum` is not in the fully typed surface (string:6)
+== S2 @enforce_fully_typed @trait_module
+   ok
+== S3 @enforce_fully_typed @trait_module
+   ok
+== S4 @enforce_fully_typed @trait_module
+   ok
+== S5 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S5 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sort` is not in the fully typed surface (string:6)
+== S6 @enforce_fully_typed @trait_module surface = TraitBase
+   SurfaceError: the module Main.S6 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it:
+  `Base.sum` is not in the fully typed surface (string:6)
+S1 3.0 TraitWorld.Assumption[Base.sum(v)::F  in g (Main.S1, string:6)  at Tuple{typeof(sum), Vector{F} where F<:FloatLike} returns FloatLike]
+S2 3.0 TraitWorld.Assumption[sum(v)::F  in g (Main.S2, string:6)  at Tuple{typeof(sum), Vector{F} where F<:FloatLike} returns FloatLike]
+S4 [2.0, 1.0] TraitWorld.Assumption[sort(v; rev = true)::Vector{F}  in g (Main.S4, string:6)  at Tuple{typeof(Core.kwcall), @NamedTuple{rev::Bool}, typeof(sort), Vector{F} where F<:FloatLike} returns Vector{F} where F<:FloatLike]
+S5 [2.0, 1.0] TraitWorld.Assumption[Base.sort(v; rev = true)::Vector{F}  in g (Main.S5, string:6)  at Tuple{typeof(Core.kwcall), @NamedTuple{rev::Bool}, typeof(sort), Vector{F} where F<:FloatLike} returns Vector{F} where F<:FloatLike]
+exit 0

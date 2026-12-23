@@ -1,0 +1,65 @@
+node csp14c11, load 46.68 50.02 52.08, 2026-12-23T23:54:41+01:00, julia ftb-julia2 989ee30f56, TraitWorld chk1-tw d5faddb, setting on
+sources e185c104+dirty
+(:report,)
+pass	twice(f::Union{Compiled{<:Callable{Tuple{T}, T}}, Dynamic{<:Callable{Tuple{T}, T}}}, x::T) where T @ Main.A1 string:5	Tuple{Main.A1.var"#twice", Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}}, TraitWorld.Opaque{1}}	Any[]5
+notyet	twice(f::Compiled{Z} where Z<:Callable{Tuple{T}, T}, x::T) where T @ Main.A1 string:5	Tuple{Main.A1.var"#twice", Compiled{Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}}}, TraitWorld.Opaque{1}}	["not yet: invoke at an open value", "returns Any, outside the declared TraitWorld.Opaque{1}"]5
+pass	twice(f::Callable{Tuple{T}, T}, x::T) where T @ Main.A1 string:5	Tuple{Main.A1.var"#twice", Dynamic{Callable{Tuple{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}}, TraitWorld.Opaque{1}}	Any[]5
+Core.CodeInfo[CodeInfo(
+1 ─      $(Expr(:meta, :erasing_forwarder))
+│        $(Expr(:meta, :bounded, false))
+│   %3 = TraitWorld._callable_entry_check
+│   %4 = $(Expr(:static_parameter, 1))
+│   %5 =   builtin Core.apply_type($(QuoteNode(Callable{Tuple{T}, T} where T)), %4)
+│   %6 =   builtin Core.getfield(f, :object)
+│   %7 =   builtin Core.tuple(f, x)
+│          dynamic (%3)(%5, %6, #self#, %7)
+│   %9 =   builtin Core.invoke(#self#, $(QuoteNode(Tuple{Union{Compiled{<:Callable{Tuple{T}, T}}, Dynamic{<:Callable{Tuple{T}, T}}}, T} where T)), f, x)
+└──      return %9
+), CodeInfo(
+1 ─ %1  = $(Expr(:static_parameter, 1))
+│         nothing
+│   %3  =   dynamic (f)(x)
+│         @_4 = %3
+│   %5  = @_4
+│   %6  =   builtin %5 isa %1
+└──       goto #3 if not %6
+2 ─       goto #4
+3 ─ %9  = @_4
+│   %10 =   dynamic Base.convert(%1, %9)
+└──       @_4 = Core.typeassert(%10, %1)
+4 ┄ %12 = @_4
+└──       return %12
+), CodeInfo(
+1 ─       $(Expr(:meta, :erasing_forwarder))
+│         $(Expr(:meta, :bounded, false))
+│         nothing
+│         Core.NewvarNode(:(#b2))
+│   %5  = $(Expr(:static_parameter, 1))
+│         #D2 = Core.apply_type($(QuoteNode(Dynamic{Callable{Tuple{T}, T}} where T)), %5)
+│   %7  =   builtin f isa $(QuoteNode(Union{Compiled, Dynamic}))
+└──       goto #3 if not %7
+2 ─ %9  = #D2
+│   %10 =   dynamic (%9)(f)
+│   %11 = #D2
+│         @_6 = Core.typeassert(%10, %11)
+└──       goto #4
+3 ─ %14 = TraitWorld._callable_box_check
+│   %15 = #D2
+│   %16 =   builtin Core.tuple(f, x)
+│           dynamic (%14)(%15, f, #self#, %16)
+│   %18 = #D2
+└──       @_6 = %new(%18, f)
+4 ┄ %20 = @_6
+│         #b2 = %20
+│   %22 = #b2
+│   %23 =   dynamic (#self#)(%22, x)
+└──       return %23
+)]
+# 3 methods for generic function "twice" from Main.A1:
+ [1] twice(f::Compiled{Z} where Z<:Callable{Tuple{T}, T}, x::T) where T
+     @ string:5
+ [2] twice(f::Union{Compiled{<:Callable{Tuple{T}, T}}, Dynamic{<:Callable{Tuple{T}, T}}}, x::T) where T
+     @ string:5
+ [3] twice(f::Callable{Tuple{T}, T}, x::T) where T
+     @ string:5
+exit 0
