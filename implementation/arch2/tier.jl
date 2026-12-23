@@ -30,6 +30,7 @@ end
 @inplace containers Base iterate(d::Dict{K, V})::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V}
 @inplace containers Base iterate(d::Dict{K, V}, s::Int)::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V}
 @inplace containers Base collect(d::Dict{K, V})::Vector{Pair{K, V}} where {K, V}
+@inplace containers Base last(p::Pair{A, B})::B where {A, B}
 # (a method of a package's own dictionary: its type is no `Dict`)
 @inplace containers Base getindex(d::AbstractDict{K, V}, k::K)::V where {K, V}
 @inplace containers Base setindex!(d::D, v::V, k::K)::D where {K, V, D <: AbstractDict{K, V}}

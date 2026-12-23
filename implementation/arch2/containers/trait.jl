@@ -66,7 +66,8 @@ function dec!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
 end
 
 function Base.merge!(ct::Accumulator{K, V}, other::Accumulator{K, V}) where {K, V <: Arithmetic}
-    for (x, v) in other.map
+    for p in other.map
+        x, v = p.first, p.second
         inc!(ct, x, v)
     end
     return ct
@@ -109,7 +110,8 @@ drop_nonpositive!(a::Accumulator, k) = (ispositive(a[k]) || delete!(a.map, k); n
 
 function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
     ret = copy(a)
-    for (k, v) in b.map
+    for p in b.map
+        k, v = p.first, p.second
         ispositive(v) || throw(MultiplicityException(k, v))
         dec!(ret, k, v)
         drop_nonpositive!(ret, k)
@@ -118,14 +120,16 @@ function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <:
 end
 
 function Base.issubset(a::Accumulator{K, V}, b::Accumulator{K, V})::Bool where {K, V <: Count}
-    for (k, v) in a.map
+    for p in a.map
+        k, v = p.first, p.second
         isless(b[k], v) && return false
     end
     return true
 end
 
 function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
-    for (kb, vb) in b.map
+    for p in b.map
+        kb, vb = p.first, p.second
         va = a[kb]
         isnegative(vb) && throw(MultiplicityException(kb, vb))
         isnegative(va) && throw(MultiplicityException(kb, va))
@@ -136,10 +140,12 @@ end
 
 function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V}) where {K, V <: Count}
     # both multiplicities are checked, so the keys of each are visited; `a` is changed only after its keys are read
-    for (k, vb) in b.map
+    for p in b.map
+        k, vb = p.first, p.second
         isnegative(vb) && throw(MultiplicityException(k, vb))
     end
-    for (k, va) in collect(a.map)
+    for p in collect(a.map)
+        k, va = p.first, p.second
         isnegative(va) && throw(MultiplicityException(k, va))
         vb = b[k]
         a[k] = isless(vb, va) ? vb : va
@@ -156,7 +162,8 @@ function Base.show(io::IO, acc::Accumulator{K, V})::Nothing where {K, V <: Arith
         print(io, "Accumulator{$K,$V}(")
     end
     first = true
-    for (k, v) in acc.map
+    for p in acc.map
+        k, v = p.first, p.second
         first || print(io, ", ")
         first = false
         print(io, k, " => ", v)
@@ -269,11 +276,11 @@ function nextreme(less::Callable{Tuple{T, T}, Bool}, n::Int, arr::Vector{T})::Ve
     end
     more = (a::T, b::T) -> less(b, a)
     buffer = arr[1:n]
-    _heapify!(buffer, more)
+    _heapify!(buffer, compiled_for(more))
     for i in n+1:length(arr)
         xi = arr[i]
         if more(buffer[1], xi)
-            percolate_down!(buffer, 1, xi, more, n)
+            percolate_down!(buffer, 1, xi, compiled_for(more), n)
         end
     end
     return sort!(buffer; lt = less)
