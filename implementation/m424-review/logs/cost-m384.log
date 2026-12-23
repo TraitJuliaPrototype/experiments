@@ -1,0 +1,22 @@
+node csp14c01, load 46.23 42.79 41.79, 2026-12-23T01:36:58+01:00, julia m384-julia 91711cfeda, TraitWorld f09d0c3
+application at run time, ns each (Vector{T} is an alias, its result is walked; Set{T} is a wrapper):
+  Int                        Vector 71.1  Matrix 70.9  Set 54.6
+  Dict{Int,Vector{String}}   Vector 73.2  Matrix 75.5  Set 56.1
+  NamedTuple of 20           Vector 78.9  Matrix 71.9  Set 55.6
+  NamedTuple of 200          Vector 71.3  Matrix 75.4  Set 56.2
+  a loop a user writes, `for T in Ts; push!(out, Vector{T}(undef, 1)); end`:
+  210.3 ns per element
+types that share their parts, P{T,T} nested n deep (2^n paths, n types):
+  n = 10: Vector{T} 0.0 us; inference of h(T, 1) 19.65 ms
+  n = 16: Vector{T} 0.0 us; inference of h(T, 1) 0.28 ms
+  n = 20: Vector{T} 0.0 us; inference of h(T, 1) 0.3 ms
+  n = 22: Vector{T} 0.0 us; inference of h(T, 1) 0.23 ms
+  n = 24: Vector{T} 0.0 us; inference of h(T, 1) 0.21 ms
+constants as arguments of calls evaluated while compiling:
+  W1 Tuple{Int64, String}: 100 calls inferred in 0.61 ms
+  W2 NTuple{200, String}: 100 calls inferred in 3.15 ms
+  W3 Core.SimpleVector: 100 calls inferred in 2.8 ms
+  W4 Core.SimpleVector: 100 calls inferred in 0.58 ms
+  W5 Core.SimpleVector: 100 calls inferred in 0.57 ms
+  W6 Node: 100 calls inferred in 2.84 ms
+exit 0

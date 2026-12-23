@@ -1,0 +1,107 @@
+diff --git a/src/gf.c b/src/gf.c
+index df434360d5..58841ee2bf 100644
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -6308,6 +6308,7 @@ static int membership_entry_satisfied(jl_value_t *member, jl_value_t *set_instan
+     return r;
+ }
+ 
++static void membership_removal_unorder(jl_value_t *member, jl_array_t *sets, size_t world);
+ JL_DLLEXPORT void jl_membership_dispatch_walk(jl_value_t *member, jl_value_t *set_instance,
+                                               size_t entry_min_world)
+ {
+@@ -6401,6 +6402,12 @@ JL_DLLEXPORT void jl_membership_dispatch_walk(jl_value_t *member, jl_value_t *se
+         walk_member_new = top_new || satisfied;
+     }
+     walk_member_new = top_new;
++    // a set that joins a set reverses an order made before: `Union{X, A}` came before the set Z by its closed part A, and Z
++    // comes before it once Z is in X. The insertions recorded the order of then (finding 495): the pairs of methods at the
++    // two sides are updated as at a removal
++    jl_value_t *muw = jl_unwrap_unionall(member);
++    if (jl_is_datatype(muw) && ((jl_datatype_t*)muw)->name->open_set)
++        membership_removal_unorder(member, sets, entry_min_world - 1);
+     jl_membership_log(member, set_instance, entry_min_world - 1, jl_array_nrows(derived) / 2);
+     shadow_cur_member = NULL;
+     shadow_cur_set = NULL;
+diff --git a/src/julia_internal.h b/src/julia_internal.h
+index 60b41d9be6..66282fdf2c 100644
+--- a/src/julia_internal.h
++++ b/src/julia_internal.h
+@@ -1071,6 +1071,7 @@ void jl_membership_walk_member_new(int on) JL_NOTSAFEPOINT;
+ void jl_membership_shadow_count_skip(void) JL_NOTSAFEPOINT;
+ // subtyping by declared supertypes and parameters alone, for normal forms (compiler §4.9)
+ JL_DLLEXPORT int jl_subtype_declared(jl_value_t *a, jl_value_t *b);
++int jl_types_equal_declared(jl_value_t *a, jl_value_t *b);
+ // the world range over which the memberships a question about t can read are what
+ // they are in `world`; returns whether t reaches any entry (*lo/*hi untouched if not)
+ void jl_membership_changed(size_t world) JL_NOTSAFEPOINT;
+diff --git a/src/subtype.c b/src/subtype.c
+index 8f749aaf4e..0c42e70c60 100644
+--- a/src/subtype.c
++++ b/src/subtype.c
+@@ -2054,6 +2054,16 @@ JL_DLLEXPORT int jl_subtype_declared(jl_value_t *a, jl_value_t *b)
+     return r;
+ }
+ 
++// Equality inside an invariant parameter: by the declared types (compiler §4.5, §4.9).
++int jl_types_equal_declared(jl_value_t *a, jl_value_t *b)
++{
++    if (!jl_types_equal(a, b))
++        return 0;
++    if (!jl_has_open_set_in(a) && !jl_has_open_set_in(b))
++        return 1;
++    return jl_subtype_declared(a, b) && jl_subtype_declared(b, a);
++}
++
+ // forward-looking conservative predicate for the inference lattice and the
+ // compiler's negative folds (compiler §4.7, §4.8): could a future declaration make
+ // S (or something structurally inside it) a subtype of X? Conservatively true is
+@@ -2882,6 +2892,8 @@ static int equal_var(jl_tvar_t *v, jl_value_t *x, jl_stenv_t *e)
+     jl_varbinding_t *vb = lookup(e, v);
+     if (e->intersection && vb != NULL && vb->lb == vb->ub && jl_is_typevar(vb->lb))
+         return equal_var((jl_tvar_t *)vb->lb, x, e);
++    // an invariant position met before gave the variable its one value: another one asks for the same declared type
++    int fixed = vb != NULL && vb->existential && !e->intersection && vb->occurs_inv && obviously_egal(vb->lb, vb->ub);
+     record_var_occurrence(vb, e, 2);
+     if (vb == NULL)
+         return e->ignore_free || (
+@@ -2892,6 +2904,8 @@ static int equal_var(jl_tvar_t *v, jl_value_t *x, jl_stenv_t *e)
+                local_forall_exists_subtype(vb->ub, x, e, 0, 0);
+     if (vb->lb == x)
+         return var_lt(v, x, e, 0);
++    if (fixed && (jl_has_open_set_in(x) || jl_has_open_set_in(vb->ub)) && !jl_has_free_typevars(x) && !jl_has_free_typevars(vb->ub))
++        return jl_types_equal_declared(vb->ub, x);
+     if (!subtype_ccheck(x, vb->ub, e, vb))
+         return 0;
+     jl_value_t *lb = simple_join(vb->lb, x);
+@@ -3722,7 +3736,7 @@ JL_DLLEXPORT int jl_isa(jl_value_t *x, jl_value_t *t)
+             if (jl_is_concrete_type(t))
+                 return 0;
+             if (jl_is_type_type(t))
+-                return jl_types_equal(x, jl_tparam0(t));
++                return jl_types_equal_declared(x, jl_tparam0(t));   // (`Type`'s parameter is invariant; compiler §4.5)
+             jl_value_t *t2 = jl_unwrap_unionall(t);
+             if (jl_is_datatype(t2)) {
+                 if (((jl_datatype_t*)t2)->name == jl_type_typename) {
+diff --git a/src/typemap.c b/src/typemap.c
+index ab70d0e951..3c1efb6c0a 100644
+--- a/src/typemap.c
++++ b/src/typemap.c
+@@ -139,7 +139,7 @@ static int sig_match_by_type_simple(jl_value_t **types, size_t n, jl_tupletype_t
+                         !jl_subtype(jl_tparam0(a), ((jl_tvar_t*)tp0)->ub))
+                         return 0;
+                 }
+-                else if (!jl_types_equal(jl_tparam0(a), tp0)) {
++                else if (!jl_types_equal_declared(jl_tparam0(a), tp0)) {
+                     return 0;
+                 }
+             }
+@@ -236,7 +236,7 @@ static inline int sig_match_simple(jl_value_t *arg1, jl_value_t **args, size_t n
+                         dt = (jl_datatype_t*)((jl_unionall_t*)dt)->body;
+                     if (jl_is_datatype(da) && jl_is_datatype(dt) && da->name != dt->name)
+                         return 0;
+-                    if (!jl_types_equal(a, tp0))
++                    if (!jl_types_equal_declared(a, tp0))
+                         return 0;
+                 }
+             }

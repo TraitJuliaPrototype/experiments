@@ -304,3 +304,32 @@ gates in its header comment.
 - `n185_bounds_notes_by_constants.jl` — findings 455, 481, 485 (stage ne9; TraitWorld): the order in which entries are checked changes
   no verdict, a caller's constants included, and a recursive call with a literal passes. Small modules, each checked in several
   orders, in a process with the engine compiled in. Fails at TraitWorld 9a289eb. (A minute, the library's compile)
+- `n180_applied_bound_crash.jl` — finding 424, compiler §4.8 (stage m424; TraitWorld): `Foo{HT}` with `Foo{T<:Base.Equatable}`,
+  compiled while `HT` is no member, after it implements the trait and after the membership has ended, `../m424/user.jl` in a
+  process of its own. Fails on `next` 91711cfeda ("Unreachable reached", signal 4)
+- `n181_applied_bound_variants.jl` — findings 424, 441, 443, compiler §4.8, §9 (stage m424; TraitWorld): `../m424`'s tables of
+  conditions through "no member, a member, ended, a member again" and in the older world: the shapes of a bound and of an
+  application, an `invoke` and a tuple's assertion outside a set, constants that hold a set, and a package image that
+  folded a failed application. Fails on `next` 91711cfeda in all but one line (`../m424/logs/n181_applied_bound_variants-next.log`)
+- `n182_bounds_bits.jl` — findings 465, 467, compiler §4.8 (stage m424; TraitWorld): the two bits a type keeps about its bounds,
+  against the declarations, for every reachable type; types named in their own supertype, applied through "no member, a member,
+  ended, a member again" (`../m424/bits.jl`)
+- `n183_evaluation_asked.jl` — findings 443, 468, compiler §4.8 (stage m424; TraitWorld): an evaluation at compile time that
+  asked for a membership is not used: a set hidden in a deep constant, behind a `TypeName`, in a vector
+- `n192_bound_by_parameter.jl` — finding 465, compiler §4.8 (review of m424; TraitWorld): a bound that is another parameter
+  asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
+- `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take
+  well under a second. Fails on m424 751b8964a9
+- `n194_several_bounds.jl` — finding 472, compiler §4.8 (review of m424; TraitWorld): an application with several bounds, one
+  of them met without a membership (`D{Nothing,HT}`), follows the membership of the others; each case in a process. Fails on m424
+  f428b3f1cd
+- `n147_wide_entry_union_guard.jl` — finding 368, compiler §5.5 (stage m368; TraitWorld): a wide cache entry is guarded by every
+  method a call under it could take: a set in a union, in a bound, nested, varargs, keywords, type values. Fails on `next` 89d9f2c4a3
+- `n196_guard_serves.jl` — findings 368, 478 (stage m368; TraitWorld): a guard turns away no call of its own method; the method
+  cache's lock is given back where the entry exists. Fails on `next` 89d9f2c4a3
+- `n197_cover_can_end.jl` — findings 368, 479 (stage m368; TraitWorld): a cover that rests on a membership ends with it; a type
+  keeps its identity, a fixed variable its value. Fails on `next` 89d9f2c4a3
+- `n207_join_reorders.jl` — finding 495, compiler §5.5 (review of m368; TraitWorld): a set that joins a set reorders the methods
+  made before. Fails on m368 8a48c036c7
+- `n208_type_values_declared.jl` — finding 497, compiler §4.5, §4.9 (review of m368; TraitWorld): `Type`'s parameter and a variable
+  fixed twice compare by the declared types. Fails on m368 8a48c036c7
