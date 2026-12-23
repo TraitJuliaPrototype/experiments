@@ -22,12 +22,13 @@ using Traits
 const MODE = ENV["N92B_MODE"]
 const NT = Threads.nthreads()
 const LOG = Any[]
+const ENTERED = Threads.Atomic{Bool}(false)      # (the waiting thread reads this, not LOG, which another thread grows)
 struct CheckFailed92b <: Exception; T; end
 const OTHER = Ref{Task}()
 needs_inference() = (push!(LOG, :other_ran); f = eval(:(x -> x + 17)); Base.invokelatest(f, 1); push!(LOG, :other_compiled); nothing)
 function hook92b(@nospecialize(T), @nospecialize(X))
     a = Threads.threadid()
-    push!(LOG, :hook_enter)
+    push!(LOG, :hook_enter); ENTERED[] = true
     if NT == 1
         isassigned(OTHER) && !istaskstarted(OTHER[]) && schedule(OTHER[])
         yield()
@@ -40,7 +41,7 @@ function hook92b(@nospecialize(T), @nospecialize(X))
     MODE == "fail" && throw(CheckFailed92b(T))
     return nothing
 end
-try hook92b(Int, Int) catch end; empty!(LOG)          # compiled before it is installed
+try hook92b(Int, Int) catch end; empty!(LOG); ENTERED[] = false          # compiled before it is installed
 ccall(:jl_set_member_hook, Cvoid, (Any,), hook92b)
 @trait Sized92b
 struct W92b{P}; x::P; end
@@ -67,7 +68,7 @@ else
     # the expanding task starts on thread 2 (thread 1 spins); once the hook sleeps, thread 2 gets a busy task and
     # thread 1 waits, so the task resumes on thread 1 (the review's probe 1 (c))
     t = Threads.@spawn case()
-    t1 = time(); while !(:hook_enter in LOG) && time() - t1 < 20; end
+    t1 = time(); while !ENTERED[] && time() - t1 < 20; end
     u = Threads.@spawn busy(0.3)
     busy(0.05)
     fetch(t)
@@ -91,6 +92,7 @@ else
 end
 NT == 1 && (ok &= pos(:other_compiled) > 0)
 println("RESULT ", ok && s[] == 64, " ", why, "; fresh compiles ", s[], "; r = ", repr(r), "; log ", LOG)
+flush(stdout)          # (the flush at exit can be lost where another thread runs: finding 530)
 """
 proj = dirname(@__DIR__)
 const FAILED = String[]

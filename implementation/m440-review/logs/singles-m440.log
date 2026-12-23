@@ -1,0 +1,264 @@
+node csp14c06, load 25.66 23.63 15.62, 2026-12-23T06:26:03+01:00, julia m440-julia 1730ae0a5e, TraitWorld 4cdd2d5
+== after
+show                  ok
+show plain            ok
+show vector           ok
+show dict             ok
+show type             ok
+dump                  ok
+copy                  ok
+map                   ok
+collect               ok
+broadcast             ok
+filter                ok
+vcat                  ok
+push                  ok
+dict                  ok
+dict copy             ok
+merge                 ok
+set union             ok
+deepcopy              ok
+deepcopy vector       ok
+sort                  ok
+similar               ok
+zeros                 ok
+convert               ok
+typejoin              ok
+promote               ok
+literal               ok
+tuple                 ok
+namedtuple            ok
+ref                   ok
+isequal               ok
+hash                  ok
+MethodError           ok
+methods               ok
+return_types          ok
+code_typed            ok
+ctor, given T         TypeError: TypeError: in Wr, in field w, in Node, in field v, in Fi, in T, expected T<:Q, got Type{HT}
+inferred ctor         TypeError: TypeError: in Wr, in field w, in Node, in field v, in Fi, in T, expected T<:Q, got Type{HT}
+reconstruct           ok
+wrapper               TypeError: TypeError: in Node, in field v, in Fi, in T, expected T<:Q, got Type{HT}
+sizeof                ok
+fieldtypes            ok
+serialize             TypeError: TypeError: in Node, in field v, in Fi, in T, expected T<:Q, got Type{HT}
+task                  ok
+reshape               ok
+view                  ok
+accumulate            ok
+hcat                  ok
+comprehension         ok
+Test                  ok
+setfield              ok
+BA                    ok
+  exit 0, internal errors 2, overflows 0
+Internal error: during type inference of
+t(String, Main.var"#29#30")
+Encountered unexpected error in runtime:
+TypeError(func=:Node, context="field v, in Fi, in T", expected=T<:Main.Q, got=Main.HT)
+--
+Internal error: during type inference of
+t(String, Main.var"#167#168")
+Encountered unexpected error in runtime:
+TypeError(func=:Node, context="field v, in Fi, in T", expected=T<:Main.Q, got=Main.HT)
+== after_own
+show                  ok
+show plain            ok
+show vector           ok
+show dict             ok
+show type             ok
+dump                  ok
+copy                  ok
+map                   ok
+collect               ok
+broadcast             ok
+filter                ok
+vcat                  ok
+push                  ok
+dict                  ok
+dict copy             ok
+merge                 ok
+set union             ok
+deepcopy              ok
+deepcopy vector       ok
+sort                  ok
+similar               ok
+zeros                 ok
+convert               ok
+typejoin              ok
+promote               ok
+literal               ok
+tuple                 ok
+namedtuple            ok
+ref                   ok
+isequal               ok
+hash                  ok
+MethodError           ok
+methods               ok
+return_types          ok
+code_typed            ok
+ctor, given T         TypeError: TypeError: in Wr, in field w, in Fi, in T, expected T<:Q, got Type{HT}
+inferred ctor         TypeError: TypeError: in Wr, in field w, in Fi, in T, expected T<:Q, got Type{HT}
+reconstruct           MethodError: MethodError: no method matching T(::HT)
+The type `T` exists, but no method is defined for this combination of argument types when trying 
+wrapper               TypeError: TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+sizeof                ok
+fieldtypes            ok
+serialize             TypeError: TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+task                  ok
+reshape               ok
+view                  ok
+accumulate            ok
+hcat                  ok
+comprehension         ok
+Test                  ok
+setfield              ok
+BA                    ok
+  exit 0, internal errors 2, overflows 0
+Internal error: during type inference of
+t(String, Main.var"#29#30")
+Encountered unexpected error in runtime:
+TypeError(func=:Fi, context="T", expected=T<:Main.Q, got=Main.HT)
+--
+Internal error: during type inference of
+t(String, Main.var"#167#168")
+Encountered unexpected error in runtime:
+TypeError(func=:Fi, context="T", expected=T<:Main.Q, got=Main.HT)
+== builtin
+  before = DataType   WRONG, wanted TypeError
+  member = false   WRONG, wanted true
+  control = Union{}   WRONG, wanted Union{Nothing, Fi{typeof(getfield)}}
+  field = Union{}   WRONG, wanted Union{Nothing, Fi{typeof(getfield)}}
+  exit 0, internal errors 0, overflows 0
+== condfamily
+  none = false false 2 false 0   right
+  none2 = TypeError TypeError   right
+  none3 = TypeError TypeError   right
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== condfamily2
+  none = false false 2 false 0   right
+  none2 = TypeError TypeError   right
+  none3 = TypeError TypeError   right
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== condfamily3
+  none = false false 2 false 0   right
+  none2 = TypeError TypeError   right
+  none3 = TypeError TypeError   right
+  fresh = true   right
+  member = true true 1 true D{Vector{HT}}   right
+  application = D{Vector{HT}} ND{Vector{HT}}   right
+  exit 0, internal errors 0, overflows 0
+== contract
+  before_field = TypeError: in Nn, in field v, in Fn, in T, expected T<:Tn, got Type{A1}   WRONG, wanted ok
+  before_own = TypeError: in Fn, in T, expected T<:Tn, got Type{A4}   WRONG, wanted ok
+  block_field = TypeError: in Nn, in field v, in Fn, in T, expected T<:Tn, got Type{A2}   WRONG, wanted ok
+  declared_super = ok   right
+  result = ok   right
+  exit 0, internal errors 0, overflows 0
+== cycle
+  none = TypeError TypeError TypeError TypeError TypeError Tr3{HT}   right
+  member = 111111   right
+  kids = (Vector{Leaf{Tr2{HT}, HT}},)   right
+  ended = TypeError TypeError TypeError TypeError TypeError Tr3{HT}   right
+  exit 0, internal errors 0, overflows 0
+== declself
+  declared = declared   WRONG, wanted TypeError
+  applied = Union{Nothing, A{HT}}   WRONG, wanted TypeError
+  direct = TypeError   right
+  union = TypeError   right
+  exit 0, internal errors 0, overflows 0
+== expanding
+  declare = ok   right
+  none = TypeError   right
+one 0.060567031
+  deep W{Vector{Vector{HT}}} 0.180636048
+  deep W{Vector{Vector{HT}}} 0.001685611
+  deep W{Vector{Vector{HT}}} 0.001024941
+  exit 0, internal errors 0, overflows 1
+== given
+  type = ok ok ok ok   right
+  union = ok ok TypeError ok   WRONG, wanted ok ok ok ok
+  tuple = ok ok ok ok   right
+  vector = ok ok ok ok   right
+  vector_of_union = ok ok ok ok   right
+  unionall = ok ok ok ok   right
+  Type = ok ok ok ok   right
+  exit 0, internal errors 0, overflows 0
+== implself
+  instance = TypeError: in R, in field a, in Fi, in T, expected T<:Q, got Type{R{HT}}   WRONG, wanted ok
+  family = ok   right
+  value = R{HT}   right
+  bysuper = ok   right
+  exit 0, internal errors 0, overflows 0
+== implself_end
+  end = ok   right
+  again = ok   right
+  now = ok   right
+  endname = ok   right
+  gone = TypeError: in R, in field a, in Fi, in T, expected T<:Q, got Type{R{HT}}   WRONG, wanted an error
+  exit 0, internal errors 0, overflows 0
+== kinds
+DataType: Union{}
+Module: Union{}
+TypeVar: Union{}
+Tuple: TypeError
+NamedTuple: TypeError
+Type: TypeError
+closure: TypeError
+Union: TypeError
+MemoryRef: Union{}
+  exit 0, internal errors 0, overflows 0
+== memory
+  before = DataType   WRONG, wanted TypeError
+  member = false   WRONG, wanted true
+  control = Union{}   WRONG, wanted Union{Nothing, Fi{Memory{Int64}}}
+  field = Union{}   WRONG, wanted Union{Nothing, Fi{Memory{Int64}}}
+  value = TypeError   WRONG, wanted true
+  exit 0, internal errors 0, overflows 0
+== never
+15 Mx{<:Any, HT}: ERROR TypeError: in Fi, in T, expected T<:Q, got Type{HT} ERROR TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+22 Mx{<:Any, HT}: ERROR TypeError: in Fi, in T, expected T<:Q, got Type{HT} ERROR TypeError: in Fi, in T, expected T<:Q, got Type{HT}
+  exit 0, internal errors 0, overflows 0
+== overflow
+LEFT SET after overflow 2: made
+LEFT SET after overflow 3: made
+LEFT SET after overflow 4: made
+  overflows = true   right
+  flag = made   WRONG, wanted TypeError
+  exit 0, internal errors 0, overflows 74
+== places
+isa TypeError
+empty ref TypeError
+empty dict TypeError
+argument default true
+hasfield TypeError
+typed local TypeError
+annotated method TypeError
+cache TypeError
+free signature 1
+  exit 0, internal errors 0, overflows 0
+== redeclare
+  none = TypeError   right
+  same = true   right
+  again = TypeError   right
+  other = TypeError   right
+  nofield = X1{HT}   right
+  back = TypeError   right
+  member = X1{HT}   right
+  exit 0, internal errors 0, overflows 0
+== selfmember
+  plainway = TypeError   WRONG, wanted declared
+  declared = declared   right
+  use = true   right
+  exit 0, internal errors 0, overflows 0
+== shapes
+  none = TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError Ar{HT} N0{0, HT}   WRONG, wanted TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError
+  member = 1111111111111   right
+  fields = false false false false false false false false false false false false false   right
+  exit 0, internal errors 0, overflows 0

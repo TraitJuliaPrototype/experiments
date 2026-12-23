@@ -311,11 +311,26 @@ gates in its header comment.
   conditions through "no member, a member, ended, a member again" and in the older world: the shapes of a bound and of an
   application, an `invoke` and a tuple's assertion outside a set, constants that hold a set, and a package image that
   folded a failed application. Fails on `next` 91711cfeda in all but one line (`../m424/logs/n181_applied_bound_variants-next.log`)
-- `n182_bounds_bits.jl` — findings 465, 467, compiler §4.8 (stage m424; TraitWorld): the two bits a type keeps about its bounds,
-  against the declarations, for every reachable type; types named in their own supertype, applied through "no member, a member,
+- `n182_bounds_bits.jl` — findings 465, 467, compiler §4.8 (stage m424; TraitWorld): the two bits a type keeps about its bounds
+  (those of its fields too, since m440), against the declarations, for every reachable type; types named in their own supertype, applied through "no member, a member,
   ended, a member again" (`../m424/bits.jl`)
 - `n183_evaluation_asked.jl` — findings 443, 468, compiler §4.8 (stage m424; TraitWorld): an evaluation at compile time that
   asked for a membership is not used: a set hidden in a deep constant, behind a `TypeName`, in a vector
+- `n210_field_bound.jl` — finding 440, compiler §4.8 (stage m440; TraitWorld): what a field asks of an open set, the
+  application asks, and the field's type rests on no membership: `../m440`'s conditions through "no member, a member, the
+  older world, ended, a member again", the messages, the places that make a type with no application, tasks beside a
+  declaration. Fails on `next` e3ca681860
+- `n211_field_bound_images.jl` — finding 440 (stage m440; TraitWorld): the same with the types and the code in package images,
+  the membership before, after, with them or in the session. Fails on `next` e3ca681860, with signal 11 where two images
+  hold one type with two layouts
+- `n212_field_bound_random.jl` — finding 440 (stage m440; TraitWorld): random declarations and memberships, the expected answer
+  computed from them (`../m440/fuzz.jl`). Fails on `next` e3ca681860
+- `n215_finalizer_type_state.jl` — finding 511, compiler §4.8 (review of m440): a finalizer that runs while a type's fields
+  are made asks a bound as any other code (`../m440-review/fin.jl`). Fails on m440 1730ae0a5e
+- `n216_given_equal_type.jl` — finding 512, compiler §4.8 (review of m440; TraitWorld): a parameter given is not asked,
+  whichever object it is. Fails on m440 1730ae0a5e, with internal errors of inference
+- `n217_declared_type_field.jl` — finding 513, compiler §4.8 (review of m440; TraitWorld): a field with no parameter that names
+  the declared type is asked by the declaration. Fails on m440 1730ae0a5e and on `next` e3ca681860
 - `n192_bound_by_parameter.jl` — finding 465, compiler §4.8 (review of m424; TraitWorld): a bound that is another parameter
   asks a set though the type names none; 12 cases, a process each. Fails on `next` 91711cfeda and on m424 751b8964a9
 - `n193_shared_type_walk.jl` — finding 467 (review of m424): `Vector{T}` at a type of 2^26 paths, and inference given it, take

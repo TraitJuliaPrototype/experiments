@@ -1,0 +1,94 @@
+node csp14c05, load 48.71 48.55 49.80, 2026-12-23T05:56:34+01:00, julia m440-julia 1730ae0a5e, TraitWorld 4cdd2d5
+seed 1: declared 11, ended 5, layouts 6, made 24, memberships 7, older world 173, raises 668, declarations refused 0; wrong 0  right
+seed 2: declared 11, ended 3, layouts 16, made 88, memberships 11, older world 185, raises 652, with a field Union{} 6, declarations refused 0; wrong 0  right
+seed 3: declared 16, ended 2, layouts 19, made 132, memberships 5, older world 94, raises 244, with a field Union{} 14, declarations refused 0; wrong 0  right
+seed 4: declared 17, ended 4, made 32, memberships 12, older world 115, raises 428, with a field Union{} 8, declarations refused 0; wrong 0  right
+seed 5: declared 14, ended 2, layouts 15, made 60, memberships 11, older world 78, raises 252, declarations refused 0; wrong 0  right
+seed 6: declared 12, ended 5, layouts 66, made 264, memberships 12, older world 196, raises 520, declarations refused 0; wrong 0  right
+seed 7: declared 13, ended 8, layouts 6, made 24, memberships 12, older world 153, raises 588, declarations refused 0; wrong 0  right
+seed 8: declared 12, ended 6, layouts 11, made 44, memberships 10, older world 150, raises 556, declarations refused 1; wrong 0  right
+seed 9: declared 17, ended 1, memberships 10, older world 82, raises 328, declarations refused 0; wrong 0  right
+seed 10: declared 14, ended 5, layouts 99, made 396, memberships 9, older world 199, raises 400, declarations refused 0; wrong 0  right
+seed 11: declared 17, ended 3, layouts 3, made 12, memberships 14, older world 177, raises 696, declarations refused 0; wrong 0  right
+seed 12: declared 11, ended 2, layouts 3, made 36, memberships 11, older world 154, raises 580, with a field Union{} 6, declarations refused 0; wrong 0  right
+  WRONG delete_membership(Q2, D1{T,S} where {T<:Union{Real,Q1},S}) (:error, "ImplementError: Main.B.D1 cannot be a member of Q2\n  - no membership of Main.B.D1 in Q2 is in force to take back")
+      struct D1{T<:Union{Real,Q1},S}; f1::Union{Nothing,T}; f2::Vector{D1{T,S}}; f3::S end   # ok
+      abstract type D2{T<:P{Int},S<:T} end   # ok
+      applied D1{H1,H3}
+      applied D1{Vector{H1},H1}
+      @implement Q2 H1   # ok
+      delete_membership(Q2, H1)   # ok
+      applied D1{H2,H3}
+      # parameters of D1{H2,D1{D1{Int,H1},Int}} refused
+      struct D3{T,S<:Real}; f1::Vector{D3{T,S}}; f2::Vector{D1{S,T}} end   # ok
+      struct D4{T}; f1::D1{D1{T,T},T}; f2::Tuple{Int8,Vector{T}}; f3::T end   # ok
+      # parameters of D3{D3{D3{H3,H1},Vector{H2}},Vector{H2}} refused
+      applied D4{H3}
+      mutable struct D5{T,S<:Union{Real,Q1}}; f1::S end   # ok
+      @implement Q2 D5{T,S} where {T,S<:Union{Real,Q1}}   # ok
+      struct D6{T}; f1::Vector{D1{T,T}}; f2::Union{Nothing,D3{T,T}}; f3::Vector{D6{T}} end   # ok
+      applied D4{H2}
+      applied D6{H1}
+      abstract type D7{T} end   # ok
+      applied D4{H1}
+      @implement Q2 D1{T,S} where {T<:Union{Real,Q1},S}   # ok
+      mutable struct D8{T,S<:AbstractVector{<:P{Int}}} <: D2{S,T}; f1::Vector{D8{T,S}}; f2::Vector{Tuple{Int8,S}}; f3::D6{Union{Nothing,S}} end   # ok
+      applied D3{Vector{H1},H3}
+      mutable struct D9{T}; f1::D6{T} end   # ok
+      delete_membership(Q2, D1{T,S} where {T<:Union{Real,Q1},S})   # (:error, "ImplementError: Main.B.D1 cannot be a member of Q2\n  - no membership of Main.B.D1 in Q2 is in force to take back")
+  WRONG D4{H2} compiled: raises, wanted made; in force Any[(:Q2, (:fam, :D1)), (:Q1, (:fam, :D4)), (:Q1, :H2), (:Q2, (:fam, :D5))]
+  WRONG D4{H2} evaluated: raises, wanted made; in force Any[(:Q2, (:fam, :D1)), (:Q1, (:fam, :D4)), (:Q1, :H2), (:Q2, (:fam, :D5))]
+  WRONG D4{H2} in try: raises, wanted made; in force Any[(:Q2, (:fam, :D1)), (:Q1, (:fam, :D4)), (:Q1, :H2), (:Q2, (:fam, :D5))]
+  WRONG D4{H2} static parameters: raises, wanted made; in force Any[(:Q2, (:fam, :D1)), (:Q1, (:fam, :D4)), (:Q1, :H2), (:Q2, (:fam, :D5))]
+seed 13: declared 18, ended 2, layouts 8, made 64, memberships 7, older world 100, raises 336, declarations refused 1; wrong 42  WRONG
+seed 14: declared 14, ended 3, made 16, memberships 9, older world 121, raises 468, with a field Union{} 4, declarations refused 1; wrong 0  right
+seed 15: declared 13, ended 5, layouts 6, made 24, memberships 10, older world 97, raises 364, declarations refused 2; wrong 0  right
+seed 16: declared 12, ended 2, layouts 49, made 204, memberships 4, older world 118, raises 268, with a field Union{} 2, declarations refused 0; wrong 0  right
+seed 17: declared 9, ended 7, layouts 26, made 256, memberships 13, older world 240, raises 704, with a field Union{} 38, declarations refused 0; wrong 0  right
+seed 18: declared 10, ended 8, layouts 122, made 504, memberships 11, older world 190, raises 256, declarations refused 0; wrong 0  right
+  WRONG delete_membership(Q1, D3{T} where {T<:Union{Real,Q1}}) (:error, "ImplementError: Main.B.D3 cannot be a member of Q1\n  - no membership of Main.B.D3 in Q1 is in force to take back")
+      struct D1{T<:AbstractVector{<:Q1},S>:H1}; f1::T end   # ok
+      struct D2{T<:Q1,S<:Real}; f1::D1{Vector{S},S}; f2::D1{S,T} end   # ok
+      applied D1{Vector{H3},H1}
+      applied D1{Vector{H1},H3}
+      mutable struct D3{T<:Union{Real,Q1}}; f1::D2{T,T}; f2::Vector{D3{T}}; f3::Vector{Tuple{Int8,T}} end   # ok
+      @implement P{Int} H2   # ok
+      applied D2{Int,H1}
+      mutable struct D4{T<:Q1}; f1::D2{T,D3{T}}; f2::Vector{Vector{D4{T}}}; f3::Tuple{Int8,D1{Vector{T},Q2}} end   # raises
+      struct D4{T<:P{Int}}; f1::Vector{D4{T}}; f2::Tuple{Int8,Vector{D4{T}}} end   # ok
+      applied D1{Vector{H1},H1}
+      @implement Q2 H1   # ok
+      applied D2{H1,H3}
+      @implement Q1 H2   # ok
+      applied D2{H3,H2}
+      @implement Q1 D3{T} where {T<:Union{Real,Q1}}   # ok
+      applied D4{H3}
+      applied D4{H1}
+      # parameters of D4{D2{H2,H3}} refused
+      struct D5{T<:Q2}; f1::D1{Vector{T},Q1} end   # ok
+      struct D6{T<:Union{Real,Q1},S>:H2}; f1::Vector{D6{T,S}}; f2::Union{Nothing,Vector{S}}; f3::Tuple{Int8,D2{S,T}} end   # ok
+      mutable struct D7{T<:P{H1},S<:P{Int}}; f1::D4{S} end   # ok
+      applied D1{Vector{Int},Q2}
+      @implement Q2 H2   # ok
+      delete_membership(Q1, H2)   # ok
+      applied D2{H3,H3}
+      applied D5{D4{H2}}
+      applied D2{Vector{Vector{H2}},H2}
+      struct D8{T}; f1::D5{T}; f2::Tuple{Int8,Vector{T}} end   # ok
+      delete_membership(Q1, D3{T} where {T<:Union{Real,Q1}})   # (:error, "ImplementError: Main.B.D3 cannot be a member of Q1\n  - no membership of Main.B.D3 in Q1 is in force to take back")
+  WRONG delete_membership(Q1, D3{T} where {T<:Union{Real,Q1}}) (:error, "ImplementError: Main.B.D3 cannot be a member of Q1\n  - no membership of Main.B.D3 in Q1 is in force to take back")
+seed 19: declared 15, ended 2, layouts 27, made 116, memberships 10, older world 147, raises 472, with a field Union{} 2, declarations refused 1; wrong 2  WRONG
+seed 20: declared 13, ended 3, layouts 16, made 64, memberships 9, older world 119, raises 412, declarations refused 0; wrong 0  right
+seed 21: declared 15, ended 4, layouts 22, made 88, memberships 14, older world 206, raises 736, declarations refused 0; wrong 0  right
+seed 22: declared 14, ended 4, layouts 128, made 512, memberships 7, older world 173, raises 180, declarations refused 0; wrong 0  right
+seed 23: declared 12, ended 4, layouts 12, made 148, memberships 9, older world 222, raises 740, with a field Union{} 25, declarations refused 0; wrong 0  right
+seed 24: declared 13, ended 7, layouts 1, made 4, memberships 8, older world 138, raises 548, declarations refused 0; wrong 0  right
+seed 25: declared 17, ended 4, layouts 3, made 12, memberships 8, older world 129, raises 504, declarations refused 2; wrong 0  right
+seed 26: declared 12, ended 4, layouts 18, made 180, memberships 7, older world 112, raises 268, with a field Union{} 24, declarations refused 2; wrong 0  right
+seed 27: declared 10, ended 4, layouts 55, made 248, memberships 9, older world 131, raises 276, with a field Union{} 7, declarations refused 2; wrong 0  right
+seed 28: declared 15, ended 9, layouts 121, made 484, memberships 11, older world 200, raises 316, declarations refused 1; wrong 0  right
+seed 29: declared 13, ended 4, layouts 12, made 128, memberships 9, older world 141, raises 436, with a field Union{} 20, declarations refused 0; wrong 0  right
+seed 30: declared 14, ended 6, layouts 18, made 112, memberships 8, older world 207, raises 716, with a field Union{} 10, declarations refused 0; wrong 0  right
+seed 31: declared 12, ended 5, layouts 8, made 32, memberships 6, older world 112, raises 416, declarations refused 0; wrong 0  right
+seed 32: declared 18, ended 4, layouts 36, made 240, memberships 9, older world 156, raises 384, with a field Union{} 24, declarations refused 2; wrong 0  right
+seeds right 30, wrong 2
