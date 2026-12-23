@@ -200,6 +200,8 @@ pk('RDis', 'export e\ne(x::Int)::Int = x > 9 ? RDep.low(x) : 1', ['RDep'])
 pk('RUs', 'export e\nh(x) = 1\ne(x::Union{Int,Float64})::Int = x > 9 ? h(x) : 1')
 pk('RFi', 'export e\nfy(x) = 1\nfz(r) = fy(r)\ne(x::Int)::Int = (Core.finalizer(fz, Ref(x)); 1)')
 pk('RClo', 'export e\nh(x) = 1\nap(f, x) = f(x)\ne(x::Int)::Int = x > 9 ? ap(y -> h(y), x) : 1')
+from stands import stands
+stands(P, 'RPl', 'RPp', 'RQl', 'RQp')
 for n, (src, deps) in P.items():
     os.makedirs(f'{D}/{n}/src', exist_ok=True)
     open(f'{D}/{n}/Project.toml', 'w').write(f'name = "{n}"\nuuid = "{uid(n)}"\nversion = "0.1.0"\n' + ('\n[deps]\n' + ''.join(f'{d} = "{uid(d)}"\n' for d in deps) if deps else ''))

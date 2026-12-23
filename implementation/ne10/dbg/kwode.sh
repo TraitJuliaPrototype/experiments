@@ -1,0 +1,5 @@
+#!/bin/bash
+# ne10: dbg/kwode.jl in the cores' environment, through stage.sh's copy: full.sh <label> tablecore|odecore [pattern]
+source "$(dirname "$0")/../common.sh"; l=$1; shift; R=$(cd $W/.. && pwd); D=$W/ne10-depot; E=$D/env-kwode-$(basename $LIB)-$l; mkdir -p $E
+cp $NH/../ne8/env/*.toml $E/; sed -i "s#/[^\"]*/wt/ne8-tw#$LIB#" $E/Manifest.toml
+{ header; $J --project=$E $NH/dbg/kwode.jl "$@"; echo "exit $?"; } > $NH/logs/kwode-$l-$(basename $LIB).log 2>&1

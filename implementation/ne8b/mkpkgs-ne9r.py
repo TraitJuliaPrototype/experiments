@@ -27,6 +27,8 @@ O = 'o(h::A1, i::Int)::Int = (h[i]; 1)\n'
 pk('ZE1', f'export a, o\na(h::A1)::Int = h.x > 9 ? o(h, 1) : 1\n{O}', ('ZPl',))
 pk('ZE2', f'export o, z\n{O}z(h::A1)::Int = h.x > 9 ? o(h, 1) : 1', ('ZPl',))
 pk('ZE3', f'export a, o\na(h::A1)::Int = h.x > 9 ? k(h) : 1\nk(h::A1)::Int = o(h, 1)\n{O}', ('ZPl',))
+from stands import stands
+stands(P, 'ZPl')
 for n, (src, deps) in P.items():
     os.makedirs(f'{D}/{n}/src', exist_ok=True)
     open(f'{D}/{n}/Project.toml', 'w').write(f'name = "{n}"\nuuid = "{uid(n)}"\nversion = "0.1.0"\n' + ('\n[deps]\n' + ''.join(f'{d} = "{uid(d)}"\n' for d in deps) if deps else ''))

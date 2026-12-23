@@ -1,0 +1,30 @@
+node csp14c03, load 42.33 46.71 48.90, 2026-12-23T11:56:32+01:00, julia m510r-julia c7ca8b0cfd, TraitWorld e5e2a9a
+an element                                        WRONG  Vector{Float64} <: Q is false, wanted true; Vector{Union{Float32,Int}} <: Q is false, wanted true; f(Float32[1]) == 1 is false, wanted true
+concrete parts                                    WRONG  Vector{Union{Float64,Int}} <: Q is false, wanted true
+a nested union                                    WRONG  Vector{Float32} <: Q is false, wanted true; Vector{Vector{Int8}} <: Q is false, wanted true; Vector{Vector{Char}} <: Q is false, wanted true
+two variables                                     WRONG  Dict{Symbol,Float64} <: Q is false, wanted true; Dict{String,Int} <: Q is false, wanted true; Dict{String,Float32} <: Q is false, wanted true
+a variable twice                                  WRONG  Pair{Float64,Float64} <: Q is false, wanted true
+in the trait's parameters                         WRONG  Vector{Float64} <: P{Float64} is false, wanted true; Vector{Float64} <: P is false, wanted true; g(Float64[]) === Float64 is MethodError, wanted true
+a trait as a part                                 WRONG  Vector{RA} <: Q is false, wanted true; (@eval (@implement R RB); Vector{RB} <: Q) is false, wanted true
+type values                                       WRONG  Float64 isa Q || err isa TraitWorld.ImplementError is false, wanted true
+type values, one bound                            right
+a bound that names a variable                     WRONG  Pair{Float64,Vector{Float64}} <: Q is false, wanted true; Pair{Int,Vector{Int}} <: Q is false, wanted true
+the whole member                                  right
+the whole member, an abstract part                right
+the whole member, a trait as a part               right
+the whole member, in the trait                    right
+the whole member, in the trait, an abstract part  WRONG  Float64 <: P{Float64} || err isa ArgumentError is UndefVarError, wanted true; Float64 <: P{AbstractFloat} is true, wanted false
+a block                                           WRONG  Vector{Float64} <: Z is false, wanted true; size1([1.0, 2.0]) == 2 is MethodError, wanted true
+a method with the bound                           WRONG  Vector{Float64} <: Z is false, wanted true; h(Float32[1]) == 1 is MethodError, wanted true
+a method missing for a part                       right
+forwarding                                        WRONG  Bo{Float64} <: Z is false, wanted true; size1(Bo([1.0])) == 1 is MethodError, wanted true
+taken back                                        WRONG  refused: LoadError: ImplementError: Vector{T} where T<:Union{Int64, AbstractFloat} cannot be a member of Main.var"##M#355".Q
+  - no membership of Vector{T} where T<:Union{Int64, AbstractFloat} in Main.var"##M#355".Q is in force to take back
+in expression starting at string:4
+its mark deleted                                  right
+the whole member's mark deleted                   right
+declared twice                                    WRONG  Vector{Float64} <: Q is false, wanted true; f([1.0]) == 1 is false, wanted true
+a second instance                                 WRONG  err isa TraitWorld.ImplementError is false, wanted true; Vector{Float64} <: P{Int} is false, wanted true
+a union of families                               right
+wrong 32 of 78
+exit 0
