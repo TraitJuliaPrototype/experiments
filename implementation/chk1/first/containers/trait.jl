@@ -1,0 +1,255 @@
+# E-944: the trait layer of DataStructures' accumulator and binary heap (rule 20's `TraitPkg`)
+module TraitCounters
+using TraitWorld
+@warn_not_fully_typed @trait_module surface = Main.Tier
+export Accumulator, counter, inc!, dec!, reset!, nlargest, MultiplicityException
+
+"Totals per key: `V` can be added; the comparisons ask for an order of it."
+struct Accumulator{K, V <: Arithmetic} <: AbstractDict{K, V}
+    map::Dict{K, V}
+end
+function Accumulator{K, V}()::Accumulator{K, V} where {K, V <: Arithmetic}
+    return Accumulator{K, V}(Dict{K, V}())
+end
+
+function counter(seq::Iterable{K})::Accumulator{K, Int} where {K}
+    ct = Accumulator{K, Int}()
+    for x in seq
+        inc!(ct, x)
+    end
+    return ct
+end
+
+function Base.copy(ct::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Arithmetic}
+    return Accumulator{K, V}(copy(ct.map))
+end
+Base.length(a::Accumulator)::Int = length(a.map)
+
+## retrieval
+function Base.get(ct::Accumulator{K, V}, x::K, default::D)::Union{V, D} where {K, V <: Arithmetic, D}
+    return get(ct.map, x, default)
+end
+function Base.getindex(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
+    return get(ct.map, x, zero(V))
+end
+function Base.setindex!(ct::Accumulator{K, V}, v::V, x::K)::Accumulator{K, V} where {K, V <: Arithmetic}
+    ct.map[x] = v
+    return ct
+end
+function Base.haskey(ct::Accumulator{K, V}, x::K)::Bool where {K, V <: Arithmetic}
+    return haskey(ct.map, x)
+end
+
+## iteration
+function Base.iterate(ct::Accumulator{K, V})::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V <: Arithmetic}
+    return iterate(ct.map)
+end
+function Base.iterate(ct::Accumulator{K, V}, s::Int)::Union{Nothing, Tuple{Pair{K, V}, Int}} where {K, V <: Arithmetic}
+    return iterate(ct.map, s)
+end
+
+# manipulation
+function inc!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
+    return ct[x] += v
+end
+function inc!(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
+    return inc!(ct, x, one(V))
+end
+function dec!(ct::Accumulator{K, V}, x::K, v::V)::V where {K, V <: Arithmetic}
+    return ct[x] -= v
+end
+
+function Base.merge!(ct::Accumulator{K, V}, other::Accumulator{K, V})::Accumulator{K, V} where {K, V <: Arithmetic}
+    for (x, v) in other
+        inc!(ct, x, v)
+    end
+    return ct
+end
+
+function reset!(ct::Accumulator{K, V}, x::K)::V where {K, V <: Arithmetic}
+    return haskey(ct.map, x) ? pop!(ct.map, x) : zero(V)
+end
+
+"The `n` most common keys with their counts, the most common first."
+function nlargest(acc::Accumulator{K, V}, n::Int)::Vector{Pair{K, V}} where {K, V <: All{Arithmetic, Comparable}}
+    return sort!(collect(acc), by = last, rev = true)[1:n]
+end
+
+## Multiset operations
+struct MultiplicityException{K, V} <: Exception
+    k::K
+    v::V
+end
+function Base.showerror(io::IO, err::MultiplicityException)::Nothing
+    print(io, "When using an `Accumulator` as a multiset, all elements must have positive multiplicity")
+    print(io, " element `$(err.k)` has multiplicity $(err.v)")
+end
+
+ispositive(v::V) where {V <: All{Arithmetic, Comparable}} = isless(zero(V), v)
+isnegative(v::V) where {V <: All{Arithmetic, Comparable}} = isless(v, zero(V))
+drop_nonpositive!(a::Accumulator, k) = (ispositive(a[k]) || delete!(a.map, k); nothing)
+
+function Base.setdiff(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
+    ret = copy(a)
+    for (k, v) in b
+        ispositive(v) || throw(MultiplicityException(k, v))
+        dec!(ret, k, v)
+        drop_nonpositive!(ret, k)
+    end
+    return ret
+end
+
+function Base.issubset(a::Accumulator{K, V}, b::Accumulator{K, V})::Bool where {K, V <: All{Arithmetic, Comparable}}
+    return all(!isless(b[k], v) for (k, v) in a)
+end
+
+function Base.union!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
+    for (kb, vb) in b
+        va = a[kb]
+        isnegative(vb) && throw(MultiplicityException(kb, vb))
+        isnegative(va) && throw(MultiplicityException(kb, va))
+        a[kb] = isless(va, vb) ? vb : va
+    end
+    return a
+end
+
+function Base.intersect!(a::Accumulator{K, V}, b::Accumulator{K, V})::Accumulator{K, V} where {K, V <: All{Arithmetic, Comparable}}
+    for k in union(keys(a), keys(b)) # union not intersection as we want to check both multiplicities
+        va = a[k]
+        vb = b[k]
+        isnegative(va) && throw(MultiplicityException(k, va))
+        isnegative(vb) && throw(MultiplicityException(k, vb))
+        a[k] = isless(vb, va) ? vb : va
+        drop_nonpositive!(a, k) # Drop any that ended up zero
+    end
+    return a
+end
+
+function Base.show(io::IO, acc::Accumulator{K, V})::Nothing where {K, V <: Arithmetic}
+    l = length(acc)
+    if l > 0
+        print(io, "Accumulator(")
+    else
+        print(io, "Accumulator{$K,$V}(")
+    end
+    for (count, (k, v)) in enumerate(acc)
+        print(io, k, " => ", v)
+        if count < l
+            print(io, ", ")
+        end
+    end
+    print(io, ")")
+end
+end
+
+module TraitHeaps
+using TraitWorld
+@warn_not_fully_typed @trait_module surface = Main.Tier
+export Heap, heapify!, heappush!, heappop!, isheap, nextreme
+
+# The order is a function `less(a, b)`: any element type has a heap, given an order of it.
+
+# Binary heap indexing
+heapleft(i::Int) = 2i
+heapright(i::Int) = 2i + 1
+heapparent(i::Int) = div(i, 2)
+
+# Binary min-heap percolate down.
+function percolate_down!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tuple{T, T}, Bool}, len::Int) where {T}
+    while (l = heapleft(i)) <= len
+        r = heapright(i)
+        j = r > len || less(xs[l], xs[r]) ? l : r
+        less(xs[j], x) || break
+        xs[i] = xs[j]
+        i = j
+    end
+    xs[i] = x
+    return nothing
+end
+# Binary min-heap percolate up.
+function percolate_up!(xs::MutableIndexable{T}, i::Int, x::T, less::Callable{Tuple{T, T}, Bool}) where {T}
+    while (j = heapparent(i)) >= 1
+        less(x, xs[j]) || break
+        xs[i] = xs[j]
+        i = j
+    end
+    xs[i] = x
+    return nothing
+end
+
+"Turn a one-based collection into a binary min-heap by `less`, in linear time."
+function heapify!(xs::MutableIndexable{T}, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
+    Base.require_one_based_indexing(xs)
+    n = length(xs)
+    for i in heapparent(n):-1:1
+        percolate_down!(xs, i, xs[i], less, n)
+    end
+    return nothing
+end
+
+"Push `x` into a heap-ordered vector, preserving the heap property."
+function heappush!(xs::Vector{T}, x::T, less::Callable{Tuple{T, T}, Bool})::Nothing where {T}
+    push!(xs, x)
+    percolate_up!(xs, length(xs), x, less)
+    return nothing
+end
+
+"Remove and return the lowest ordered element of a heap-ordered vector."
+function heappop!(xs::Vector{T}, less::Callable{Tuple{T, T}, Bool})::T where {T}
+    x = xs[1]
+    y = pop!(xs)
+    if !isempty(xs)
+        percolate_down!(xs, 1, y, less, length(xs))
+    end
+    return x
+end
+
+function isheap(xs::Indexable{T}, less::Callable{Tuple{T, T}, Bool})::Bool where {T}
+    Base.require_one_based_indexing(xs)
+    n = length(xs)
+    for i in 1:div(n, 2)
+        if less(xs[heapleft(i)], xs[i]) ||
+           (heapright(i) <= n && less(xs[heapright(i)], xs[i]))
+            return false
+        end
+    end
+    return true
+end
+
+"A binary heap: its first element is the least by `less`."
+struct Heap{T, F <: Callable{Tuple{T, T}, Bool}}
+    less::F
+    valtree::Vector{T}
+end
+function Heap(less::F, xs::Vector{T})::Heap{T, F} where {T, F <: Callable{Tuple{T, T}, Bool}}
+    v = copy(xs)
+    heapify!(v, less)
+    return Heap{T, F}(less, v)
+end
+function Base.push!(h::Heap{T, F}, x::T)::Heap{T, F} where {T, F <: Callable{Tuple{T, T}, Bool}}
+    heappush!(h.valtree, x, h.less)
+    return h
+end
+function Base.pop!(h::Heap{T, F})::T where {T, F <: Callable{Tuple{T, T}, Bool}}
+    return heappop!(h.valtree, h.less)
+end
+
+"The first `n` values of `arr` in the order `less`."
+function nextreme(less::Callable{Tuple{T, T}, Bool}, n::Int, arr::Vector{T})::Vector{T} where {T}
+    if n <= 0
+        return T[] # sort(arr)[1:n] returns [] for n <= 0
+    elseif n >= length(arr)
+        return sort(arr; lt = less)
+    end
+    more = (a::T, b::T) -> less(b, a)
+    buffer = arr[1:n]
+    heapify!(buffer, more)
+    for i in n+1:length(arr)
+        xi = arr[i]
+        if more(buffer[1], xi)
+            percolate_down!(buffer, 1, xi, more, n)
+        end
+    end
+    return sort!(buffer; lt = less)
+end
+end
