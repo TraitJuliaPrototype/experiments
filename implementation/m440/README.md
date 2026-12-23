@@ -65,7 +65,18 @@ One node, alternating runs (`logs/cost.log`, `logs/instr.log`).
 
 ## The oracles
 
-ORACLES
+The full matrix on 1730ae0a5e with TraitWorld 4cdd2d5 (`../oracle-runs/m440-full/summary.md`): **no FAIL**. Every count of a verdict but the record's is that of `next` (`../oracle-runs/merge-m424-m1/summary.md`), the gates with the three new ones.
+
+| oracle | verdict |
+|---|---|
+| corpus | known: 222 of 273 pass, 51 expected failures of deviation rows |
+| gates | known: 204 passed, 1 failed (`n75`, issue 289) |
+| lib, suites | known (309, E-373): 25 of 26 files; the TDE suite passes |
+| mbuilds | PASS: 0 errors, output equal in every program |
+| base | known (304), the counts of `next` |
+| scan | known (301, E-615) |
+| record | known (299, 308, T-207, T-208): 708 items, as on `next` |
+| sagc | PASS: 4 files, 0 findings (one on e02d484692, a null pointer that could not be; the last commit) |
 
 ## Findings
 
