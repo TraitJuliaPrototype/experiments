@@ -83,7 +83,7 @@ From the workspace's root, through `tools-local/onnode.sh`; P is `wt/ne9-exp/imp
   for a hole of the trial itself: the raise read at the types, where a `throw` in another branch hides the `MethodError`.
 - Not every row fails at f09d0c3: K1 to K4, for example, were refused there already, by another fault.
 
-### E-801: the cores (`cores-i7`, `cores-ne8b-i6`)
+### E-801: the cores (`cores-i7`, `cores-ne8b-i7`)
 
 | | pass | refused | not yet | faults: branch, dispatch, nomethod, notyet, narrow, openvalue |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ From the workspace's root, through `tools-local/onnode.sh`; P is `wt/ne9-exp/imp
 - **Fewer faults:** `x.f` has its field's type, so the calls on it are no longer read at the union of all fields.
 - **More of a kind** (narrow 6, openvalue 1): code past a call that is now typed is read further. In the printed faults (the first three of an
   entry) the new ones are `times` in `getindex(::ODESolution, …)` and `core_jacobian!`, `_ad_jacobian!` in `nlstage!`.
-- 9a289eb has 6 more "not yet" than e2c8c38 (747, 741). The verdicts and the printed faults are the same but for the order of printed
+- 9a289eb has 6 more "not yet" than e2c8c38 had (747, 741; that run's log is not kept). The verdicts and the printed faults are the same but for the order of printed
   type variables. I did not trace the six; that they are the same faults printed twice is a guess.
 
 **The audit: the five entries that newly pass.** Each was read by hand; `audit.jl` runs each at several instances (16 of 16 ok, `audit-i7`).
@@ -137,8 +137,8 @@ Two right programs stay refused, as before: `box-ok` (a boxed capture) and `boun
 | TableCore's precompile with the check | 4.2 to 4.4 s | 3.8 to 3.9 s |
 | ODECore's precompile with the check | 14.7 to 15.0 s | 13.0 to 13.1 s |
 | ODECore's image | 4.98 MB | 4.74 MB |
-| First check, TableCore; ODECore (one run each) | 2.3 s; 6.8 s | 1.8 s; 6.3 s |
-| Warm check, TableCore; ODECore | 48 ms; 1258 ms | 77 ms; 1255 ms |
+| First check, TableCore; ODECore (one run each) | 2.2 s; 6.6 s | 1.8 s; 6.3 s |
+| Warm check, TableCore; ODECore | 58 ms; 1215 ms | 77 ms; 1255 ms |
 
 TableCore's warm check is slower: more is read at constants. The first check varies between runs by a second.
 
