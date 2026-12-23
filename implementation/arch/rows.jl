@@ -46,7 +46,7 @@ const ROWS = Any[
 (file = "rg1_own_at_any", ok = ["v = Any[string(x)]", "return g9(v[1])"], fix = ["v = Any[string(x)]" => "v = Int[x]"]),
 (file = "rs1_s1_typeobj_egal", ok = ["return T === Int"], fix = ["? \"an int\" : 1" => "? 2 : 1"]),
 (file = "rv7_finalizer_unread", ok = ["fin7(c::Cell7)"], fix = ["c.n = \"unset\"" => "c.n = 0"]),
-(file = "t3_convert_outside", ok = ["function tofloat(", "return convert(", "main(args"], fix = ["where {T}" => "where {T <: ConvertsTo{Float64}}", "tofloat(args)" => "tofloat(length(args))"]),
+(file = "t3_convert_outside", ok = ["function tofloat(", "return convert(", "main(args"], fix = ["where {T}" => "where {T <: ConvertsTo{Float64}}", "tofloat(args)" => "tofloat(1.0 * length(args))"]),
 (file = "t5_hastlength_unknown", ok = ["Base.IteratorSize(", "@implement HasTLength"], fix = ["= Base.SizeUnknown()" => "= Base.HasLength()"], main = "length(MR_PT5.Lines(length(args)))"),
 (file = "u2_iteratorsize_plain", ok = ["Base.IteratorSize("], fix = ["= Base.HasLength" => "= Base.SizeUnknown()"], main = "length(collect(MR_PU2P.WU2()))"),
 (file = "u6_iterstate_wrong", ok = ["TraitWorld.iterstate("], fix = ["TraitWorld.iterstate(::Type{ItU6}) = Float64" => "TraitWorld.iterstate(::Type{ItU6}) = Int"],
@@ -211,7 +211,7 @@ struct Sq7{T}; x::T; end
 end
 total7(v::Vector{Shp7})::Float64 = area7(v[1])
 end
-""", ok = ["@implement Shp7 Sq7{T}", "area7(s) =", "main(args"], fix = ["Sq7{T} where {T}" => "Sq7{T} where {T <: ConvertsTo{Float64}}", "Sq7(args)" => "Sq7(length(args))"], main = "round(Int, C7Shapes.total7(C7Shapes.Shp7[C7Shapes.Sq7(args)]))"),
+""", ok = ["@implement Shp7 Sq7{T}", "area7(s) =", "main(args"], fix = ["Sq7{T} where {T}" => "Sq7{T} where {T <: ConvertsTo{Float64}}", "Sq7(args)" => "Sq7(1.0 * length(args))"], main = "round(Int, C7Shapes.total7(C7Shapes.Shp7[C7Shapes.Sq7(args)]))"),
 (id = "C8", way = "a caught exception is typed `Any`; a field of it is read", pkg = raw"""
 module C8Parse
 using TraitWorld
@@ -499,5 +499,5 @@ function sum12(c::Col12{T})::Float64 where {T}
     return s
 end
 end
-""", ok = ["function sum12(", "s += cell12(c, i)", "main(args"], fix = ["(c::Col12{T})::Float64 where {T}" => "(c::Col12{T})::Float64 where {T <: ConvertsTo{Float64}}", "s += cell12(c, i)" => "s += convert(Float64, cell12(c, i))", "sum12(args)" => "sum12([length(args)])"], main = "round(Int, O12Table.sum12(args))"),
+""", ok = ["function sum12(", "s += cell12(c, i)", "main(args"], fix = ["(c::Col12{T})::Float64 where {T}" => "(c::Col12{T})::Float64 where {T <: ConvertsTo{Float64}}", "s += cell12(c, i)" => "s += convert(Float64, cell12(c, i))", "sum12(args)" => "sum12([1.0 * length(args)])"], main = "round(Int, O12Table.sum12(args))"),
 ]

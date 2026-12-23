@@ -4,7 +4,7 @@ using TraitWorld
 const TW = TraitWorld
 const CC = Base.Compiler
 include("rows.jl")
-const KEY, VER, ARM = ARGS
+const KEY, VER, ARM = ARGS     # (ARM: engine, other, members)
 row = only(r for r in ROWS if (haskey(r, :file) ? r.file : r.id) == KEY)
 const ID = haskey(row, :file) ? row.file : row.id
 crow = haskey(row, :file) ? Base.include(Module(), joinpath(@__DIR__, "../must-refuse/rows", row.file * ".jl")) : nothing
@@ -27,12 +27,15 @@ lines = split(full, '\n')
 struct Part; name::String; from::Int; to::Int; end
 parts = Part[]
 ia = findfirst(==("#AFTER"), lines); ip = findfirst(==("#PROGRAM"), lines)
-let k = 1
-    while k < ia
-        m = match(r"^module (\w+)", lines[k])
-        if m === nothing; (isempty(strip(lines[k])) || startswith(lines[k], "#")) || error("row $ID: line $k outside a module: $(lines[k])"); k += 1; continue; end
-        e = occursin(r"\bend\s*$", lines[k]) && length(lines[k]) > 30 && !occursin(r"^module \w+\s*$", lines[k]) ? k : findnext(==("end"), lines, k)
-        push!(parts, Part(m.captures[1], k, e)); k = e + 1
+let src = join(lines[1:ia-1], "\n"), pos = 1
+    while true
+        while pos <= ncodeunits(src) && isspace(src[pos]); pos = nextind(src, pos); end
+        pos > ncodeunits(src) && break
+        from = count(==('\n'), SubString(src, 1, pos)) + 1
+        (e, next) = Meta.parse(src, pos)
+        to = count(==('\n'), rstrip(SubString(src, 1, prevind(src, next)))) + 1
+        e === nothing || (Meta.isexpr(e, :module) ? push!(parts, Part(string(e.args[2]), from, to)) : error("row $ID: line $from outside a module"))
+        pos = next
     end
 end
 ip > ia + 1 && push!(parts, Part("AFTER", ia + 1, ip - 1))
@@ -108,7 +111,7 @@ function cands(B, M; container = false)
             if u isa DataType && u.name.name === :Callable
                 push!(r, (Dynamic{X1}, "strict")); continue
             end
-            for T in members_of(X1)
+            for T in TW.members_of(X1)
                 T1s = T isa UnionAll ? Any[try T{S} catch; nothing end for S in (Int, Float64, String)] : Any[T]
                 for T1 in T1s
                     T1 isa DataType && isconcretetype(T1) && !(T1 <: Dynamic) && !(T1 <: Compiled) && T1 <: X1 || continue
@@ -172,7 +175,7 @@ function instances(sig, M)
                 T = isdefined(p, :T) ? p.T : Any
                 push!(args, Any[(:va, T)])
             elseif p isa DataType && p <: Tuple && any(q -> q isa Core.TypeofVararg, p.parameters)
-                push!(args, Any[(begin q = p.parameters[end]; Tuple{p.parameters[1:end-1]..., fill(q.T, k)...} end, "battery") for k in 0:3])
+                push!(args, Any[(Tuple{p.parameters[1:length(p.parameters)-1]..., fill(p.parameters[end].T, k)...}, "battery") for k in 0:3])
             elseif p isa DataType && isconcretetype(p) || p isa DataType && p <: Type
                 push!(args, Any[(p, "strict")])
             else
@@ -222,6 +225,21 @@ function refusals(sig)
     for s in r.nomethods_elsewhere; push!(o, ("elsewhere", 0, string(s.owner, ": ", s.call))); end
     return o
 end
+# Added after the first run (README, "added later"): the engine's own reading, at an instance in place of the stand-ins.
+const SIGS = Base.IdDict{Any,Any}(); const MEMBERS = Ref(false)
+if ARM == "members"
+    src = read(joinpath(ENV["LIB"], "src/bounds.jl"), String)
+    a = findfirst("\nfunction check_signatures_of(m::Method)", src); b = findnext("\nend\n", src, last(a))
+    Core.eval(TW.Bounds, Meta.parse(replace(src[first(a)+1:last(b)], "check_signatures_of" => "_check_signatures_of0")))
+    Core.eval(TW.Bounds, :(check_signatures_of(m::Method) = $MEMBERS[] ? get($SIGS, m, TW.CheckSignature[]) : _check_signatures_of0(m)))
+end
+function member_refusals(M, m, sig)
+    empty!(SIGS); SIGS[m] = TW.CheckSignature[TW.CheckSignature(m, sig, TW.StandInVar[], String[])]
+    MEMBERS[] = true
+    es = Base.invokelatest(TW.Bounds.bounds_entries, M); m in es || push!(es, m)
+    r = try Base.invokelatest(check_bounds, M; ms = es) finally MEMBERS[] = false end
+    return Any[("fault:$(f.kind)", line_in(f.file, f.line), string(f.what)) for v in r.verdicts for f in v.faults]
+end
 asked = Dict{String,Int}()
 done_inst = Set{Any}()
 function alternative!(upto; receiver_all = nothing)
@@ -240,7 +258,7 @@ function alternative!(upto; receiver_all = nothing)
             (receiver, sig) in done_inst && continue
             push!(done_inst, (receiver, sig))
             asked[string(receiver, " ", o)] = get(asked, string(receiver, " ", o), 0) + 1
-            rs = try refusals(sig) catch e; Any[("harness", 0, sprint(showerror, e))] end
+            rs = try ARM == "members" ? member_refusals(M, m, sig) : refusals(sig) catch e; Any[("harness", 0, sprint(showerror, e))] end
             for (k, l, msg) in rs
                 out(k, receiver, o, string(m.name, " ", join(sig.parameters[2:end], ", ")), l, msg)
             end
@@ -268,6 +286,7 @@ for i in 1:length(parts) - 1
         ARM == "engine" ? (checked(p) && engine!(p, p.name)) : alternative!(i)
     end
 end
+ARM == "members" && for (k, n) in asked; out("asked", split(k)[1], split(k)[2], "", 0, n); end
 if ARM == "other"
     Base.with_logger(() -> part!(length(parts)), Base.CoreLogging.NullLogger())
     n = match(r"^module (\w+)"m, text(parts[end])).captures[1]

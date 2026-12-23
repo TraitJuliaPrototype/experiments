@@ -1,0 +1,122 @@
+node csp14c09, load 12.23 6.19 3.81, 2026-12-23T13:56:31+01:00, julia t527-julia 21a661647d, TraitWorld t527-tw 014af5b, setting on
+=== C1-bad-engine
+R	C1	bad	engine	C1Gen	verdicts	standin	C1Gen	0	-	-	describe=pass
+R	C1	bad	engine	C1Own	fault:notyet	standin	show	14	C1Own	Base.show(io::IO, t::Temp)::Nothing = (print(io, t.celcius, " C"); nothing)	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at :celcius: Tuple{typeof(getproperty), Main.C1Own.Temp, Symbol}
+R	C1	bad	engine	C1Own	verdicts	standin	C1Own	0	-	-	Temp=pass show=notyet
+OK	C1	14:C1Own
+DONE	C1	bad	engine
+=== C1-bad-other
+R	C1	bad	other	PROGRAM	run	program	main	0	-	-	raises FieldError: type Main.C1Own.Temp has no field `celcius`, available fields: `celsius`
+R	C1	bad	other	C1Own	asked	strict		0	-	-	1
+R	C1	bad	other	C1Own	asked	battery		0	-	-	1
+R	C1	bad	other	C1Gen	asked	battery		0	-	-	9
+OK	C1	14:C1Own
+DONE	C1	bad	other
+=== C1-good-engine
+R	C1	good	engine	C1Gen	verdicts	standin	C1Gen	0	-	-	describe=pass
+R	C1	good	engine	C1Own	verdicts	standin	C1Own	0	-	-	Temp=pass show=pass
+DONE	C1	good	engine
+=== C1-good-other
+R	C1	good	other	PROGRAM	run	program	main	0	-	-	returns 5
+R	C1	good	other	C1Own	asked	strict		0	-	-	1
+R	C1	good	other	C1Own	asked	battery		0	-	-	1
+R	C1	good	other	C1Gen	asked	battery		0	-	-	9
+DONE	C1	good	other
+=== O1-bad-engine
+R	O1	bad	engine	O1Sum	fault:notyet	standin	total	7	O1Sum	for i in 1:length(v)	not yet: Julia's undeclared typeof(length) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	7	O1Sum	for i in 1:length(v)	left to dispatch: Tuple{Colon, Int64, Any}
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	7	O1Sum	for i in 1:length(v)	left to dispatch: Tuple{typeof(iterate), Any}
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	an ambiguity for some type under the bound: Tuple{typeof(getindex), TraitWorld.StandIns.Opaque_1_under_AbstractVectorFloat64, Any}
+R	O1	bad	engine	O1Sum	fault:notyet	standin	total	8	O1Sum	s += v[i]	not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	left to dispatch: Tuple{typeof(+), Float64, Any}
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	9	O1Sum	end	left to dispatch: Tuple{typeof(iterate), Any, Any}
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	left to dispatch: Tuple{typeof(+), Any, Any}
+R	O1	bad	engine	O1Sum	fault:dispatch	standin	total	10	O1Sum	return s	left to dispatch: Tuple{typeof(convert), Type{Float64}, Any}
+R	O1	bad	engine	O1Sum	verdicts	standin	O1Sum	0	-	-	total=notyet
+OK	O1	7:O1Sum
+DONE	O1	bad	engine
+=== O1-bad-other
+R	O1	bad	other	PROGRAM	run	program	main	0	-	-	raises BoundsError: attempt to access 3-element Vector{Float64} at index [4]
+R	O1	bad	other	O1Sum	asked	battery		0	-	-	1
+OK	O1	7:O1Sum
+DONE	O1	bad	other
+=== O1-good-engine
+R	O1	good	engine	O1Sum	fault:notyet	standin	total	7	O1Sum	for i in eachindex(v)	not yet: Julia's undeclared typeof(eachindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	7	O1Sum	for i in eachindex(v)	left to dispatch: Tuple{typeof(iterate), Any}
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	an ambiguity for some type under the bound: Tuple{typeof(getindex), TraitWorld.StandIns.Opaque_1_under_AbstractVectorFloat64, Any}
+R	O1	good	engine	O1Sum	fault:notyet	standin	total	8	O1Sum	s += v[i]	not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	left to dispatch: Tuple{typeof(+), Float64, Any}
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	9	O1Sum	end	left to dispatch: Tuple{typeof(iterate), Any, Any}
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	8	O1Sum	s += v[i]	left to dispatch: Tuple{typeof(+), Any, Any}
+R	O1	good	engine	O1Sum	fault:dispatch	standin	total	10	O1Sum	return s	left to dispatch: Tuple{typeof(convert), Type{Float64}, Any}
+R	O1	good	engine	O1Sum	verdicts	standin	O1Sum	0	-	-	total=notyet
+DONE	O1	good	engine
+=== O1-good-other
+R	O1	good	other	PROGRAM	run	program	main	0	-	-	returns 6
+R	O1	good	other	O1Sum	asked	battery		0	-	-	1
+DONE	O1	good	other
+=== O2-bad-engine
+R	O2	bad	engine	O2Model	fault:notyet	standin	squares!	21	O2Model	tmp[i] = x[i] * x[i]	not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Arithmetic (no declaration states it in the variable's terms)
+R	O2	bad	engine	O2Model	verdicts	standin	O2Model	0	-	-	squares!=notyet
+OK	O2	19:O2Model 21:O2Model
+DONE	O2	bad	engine
+=== O2-bad-other
+R	O2	bad	other	O2Model	harness	strict	squares!	0	-	-	UndefVarError: `members_of` not defined in `Main` Suggestion: check for spelling errors or missing imports.
+R	O2	bad	other	PROGRAM	nomethod	program	main	21	O2Model	tmp[i] = x[i] * x[i]	setindex!(::Vector{Float64}, ::Dual, ::Int64) | the call can only raise `MethodError`: below it, convert(::Type{Float64}, ::Dual) has no method at array.jl:1019 < no method: no method of the call applies at the types it knows
+R	O2	bad	other	PROGRAM	run	program	main	0	-	-	raises MethodError: Cannot `convert` an object of type Main.O2Dual.Dual to an object of type Float64 The function `convert` exists, but no method is defined for this c
+OK	O2	19:O2Model 21:O2Model
+DONE	O2	bad	other
+=== O2-good-engine
+R	O2	good	engine	O2Model	fault:notyet	standin	squares!	21	O2Model	tmp[i] = x[i] * x[i]	not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Arithmetic (no declaration states it in the variable's terms)
+R	O2	good	engine	O2Model	fault:notyet	standin	squares!	21	O2Model	tmp[i] = x[i] * x[i]	not yet: Julia's undeclared typeof(setindex!) at an open value, its result at the bound Vector{T} where T<:Arithmetic (no declaration states it in the variable's terms)
+R	O2	good	engine	O2Model	verdicts	standin	O2Model	0	-	-	squares!=notyet
+DONE	O2	good	engine
+=== O2-good-other
+R	O2	good	other	O2Model	harness	strict	squares!	0	-	-	UndefVarError: `members_of` not defined in `Main` Suggestion: check for spelling errors or missing imports.
+R	O2	good	other	PROGRAM	run	program	main	0	-	-	returns 1
+DONE	O2	good	other
+=== a1_dispatch_int-bad-engine
+R	a1_dispatch_int	bad	engine	MR_PA1	fault:notyet	standin	pick	8	MR_PA1	return helper(x)	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	a1_dispatch_int	bad	engine	MR_PA1	fault:notyet	standin	pick	8	MR_PA1	return helper(x)	not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+R	a1_dispatch_int	bad	engine	MR_PA1	fault:result	standin	pick	7	MR_PA1	function pick(x::T)::T where {T}	returns Any, outside the declared TraitWorld.Opaque{1}
+R	a1_dispatch_int	bad	engine	MR_PA1	verdicts	standin	MR_PA1	0	-	-	pick=notyet
+OK	a1_dispatch_int	6:MR_PA1 8:MR_PA1
+DONE	a1_dispatch_int	bad	engine
+=== a1_dispatch_int-bad-other
+R	a1_dispatch_int	bad	other	MR_PA1	nomethod	battery	pick Int64	8	MR_PA1	return helper(x)	convert(::Type{Int64}, ::String) | no method: no method of the call applies at the types it knows (in `@warn_not_fully_typed`)
+R	a1_dispatch_int	bad	other	PROGRAM	nomethod	program	main	13	PROGRAM	module MR_ProgA1; using ..MR_PA1; main(args::Vector{String}) = pick(length(args)); end	pick(::Int64) | the call can only raise `MethodError`: below it, convert(::Type{Int64}, ::String) has no method at row_a1_dispatch_int.jl:8 < no method: no method of the call applies at the types it knows
+R	a1_dispatch_int	bad	other	PROGRAM	nomethod	program	main	8	MR_PA1	return helper(x)	convert(::Type{Int64}, ::String) | no method: no method of the call applies at the types it knows (in `@warn_not_fully_typed`) < reached from main at row_a1_dispatch_int.jl:13
+R	a1_dispatch_int	bad	other	PROGRAM	run	program	main	0	-	-	raises MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination o
+R	a1_dispatch_int	bad	other	MR_PA1	asked	battery		0	-	-	9
+OK	a1_dispatch_int	6:MR_PA1 8:MR_PA1
+DONE	a1_dispatch_int	bad	other
+=== a1_dispatch_int-good-engine
+R	a1_dispatch_int	good	engine	MR_PA1	fault:notyet	standin	pick	8	MR_PA1	return helper(x)	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+R	a1_dispatch_int	good	engine	MR_PA1	fault:notyet	standin	pick	8	MR_PA1	return helper(x)	not yet: an assertion at a type that holds a stand-in, TraitWorld.Opaque{1}
+R	a1_dispatch_int	good	engine	MR_PA1	fault:result	standin	pick	7	MR_PA1	function pick(x::T)::T where {T}	returns Any, outside the declared TraitWorld.Opaque{1}
+R	a1_dispatch_int	good	engine	MR_PA1	verdicts	standin	MR_PA1	0	-	-	pick=notyet
+DONE	a1_dispatch_int	good	engine
+=== a1_dispatch_int-good-other
+R	a1_dispatch_int	good	other	PROGRAM	run	program	main	0	-	-	returns 2
+R	a1_dispatch_int	good	other	MR_PA1	asked	battery		0	-	-	9
+DONE	a1_dispatch_int	good	other
+=== b2_abstract_bound-bad-engine
+R	b2_abstract_bound	bad	engine	MR_OwnB2	verdicts	standin	MR_OwnB2	0	-	-	keep=pass
+R	b2_abstract_bound	bad	engine	MR_UnitsB2	fault:result	standin	keep	17	MR_UnitsB2	MR_OwnB2.keep(x::T) where {T <: Unit} = tom(x)	returns Union{Main.MR_UnitsB2.Meters, TraitWorld.StandIns.Opaque_1_under_MainMRUnitsB2Unit}, outside the declared TraitWorld.StandIns.Opaque_1_under_MainMRUnitsB2Unit
+R	b2_abstract_bound	bad	engine	MR_UnitsB2	verdicts	standin	MR_UnitsB2	0	-	-	keep=refused
+OK	b2_abstract_bound	16:MR_UnitsB2 17:MR_UnitsB2
+DONE	b2_abstract_bound	bad	engine
+=== b2_abstract_bound-bad-other
+R	b2_abstract_bound	bad	other	PROGRAM	run	program	main	0	-	-	returns 0
+R	b2_abstract_bound	bad	other	MR_OwnB2	asked	battery		0	-	-	9
+OK	b2_abstract_bound	16:MR_UnitsB2 17:MR_UnitsB2
+DONE	b2_abstract_bound	bad	other
+=== b2_abstract_bound-good-engine
+R	b2_abstract_bound	good	engine	MR_OwnB2	verdicts	standin	MR_OwnB2	0	-	-	keep=pass
+R	b2_abstract_bound	good	engine	MR_UnitsB2	fault:result	standin	keep	17	MR_UnitsB2	MR_OwnB2.keep(x::T) where {T <: Unit} = tom(x)	returns Union{Main.MR_UnitsB2.Feet, TraitWorld.StandIns.Opaque_1_under_MainMRUnitsB2Unit}, outside the declared TraitWorld.StandIns.Opaque_1_under_MainMRUnitsB2Unit
+R	b2_abstract_bound	good	engine	MR_UnitsB2	verdicts	standin	MR_UnitsB2	0	-	-	keep=refused
+DONE	b2_abstract_bound	good	engine
+=== b2_abstract_bound-good-other
+R	b2_abstract_bound	good	other	PROGRAM	run	program	main	0	-	-	returns 0
+R	b2_abstract_bound	good	other	MR_OwnB2	asked	battery		0	-	-	9
+DONE	b2_abstract_bound	good	other
