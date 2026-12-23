@@ -1,0 +1,64 @@
+node csp14c02, 2026-12-23T13:09:02+01:00, julia c7ca8b0cfd, TraitWorld b67e710, TraitTables e1ec1f4, TraitDifferentialEquations 21797a5
+┌ Warning: BoundsCheckError: the bounds check of Main.G refused 1 of 5 methods
+│   anynest: notyet: not yet: Julia's undeclared Type{Some{TraitWorld.Opaque{100001}}} at an open value, its result at the bound Some (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/b5-exp/implementation/b5/grow.jl:15)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/ne10-tw/src/bounds.jl:3808
+Wrap pass 
+area pass 
+wrap pass 
+nest pass 
+anynest notyet not yet: Julia's undeclared Type{Some{TraitWorld.Opaque{100002}}} at an open value, its result at the bound Some (no declaration states it in the variable's terms)
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: nest(::Circle, ::Int64)
+│   1 call is left to run time, which a closed build refuses:
+│   /p/projects/coen/julia-trait-bound/wt/b5-exp/implementation/b5/grow.jl:13  area(
+│   :(φ (%123 => %114, %15 => _2))::Union{Circle, Main.G.Wrap}
+│ )::Float64
+│       unresolved call
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne10-tw/src/fullytyped.jl:1105
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: anynest(::Int64)
+│   1 call is left to run time, which a closed build refuses:
+│   /p/projects/coen/julia-trait-bound/wt/b5-exp/implementation/b5/grow.jl:17  Main.G.mk(::Any)
+│       argument 1 is Any
+│       ← `getindex` returns Any at getindex(::RefValue{Any})
+│       ← field `x` of `Base.RefValue{Any}` is declared Any
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+│   /p/projects/coen/julia-trait-bound/wt/b5-exp/implementation/b5/grow.jl:17  setindex!(::Base.RefValue{Any}, ::Any)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ne10-tw/src/fullytyped.jl:1105
+4.0 2
+STOPPED at 40 steps
+
+=== nest (use)
+present: rounds 17, instances 2, code instances inferred 231 (by round 164 5 6 4 4 4 4 4 4 4 4 4 4 4 4 4 4), errors 1, 58.3 s
+one pass: worklist steps 41, instances 44, code instances inferred 201, inference 2.91 s, count 0.55 s (each step reads all code again)
+instances of the present build only that the one pass inferred and inlined everywhere: 0
+instances of the present build only: 0, of them at a method the one pass never reaches: 0; of the one pass only: 42 (42 at a method the present build does not reach)
+  one pass only Main Tuple{typeof(Main.G.area), Circle}
+  one pass only G Tuple{typeof(Main.G.wrap), Circle}
+  one pass only Base Tuple{typeof(convert), Type{Float64}, Float64}
+members, per place type a split was made at: present / one pass by use / types made
+  Main.G.Wrap: 17 / 0 / 20  MISSED: Main.G.Wrap{Circle}; Main.G.Wrap{Main.G.Wrap{Circle}}; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Circle}}}; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Circle}}}}; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Circle}}}}}; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Circle}}; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W; Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.Wrap{Main.G.W
+open calls 3: ok 3; Julia's special calls left: 0
+  by the owner of the code: Dict{Any, Int64}(:G => 3)
+open calls whose result keeps no type, by step (what no declaration states):
+  step 1 ok 21  G nest(s::Main.G.Shape, n::Int64) @ Main.G /p/projec  (typeof(Main.G.wrap), Any)::Any
+  step 1 ok 21  G nest(s::Main.G.Shape, n::Int64) @ Main.G /p/projec  (typeof(Main.G.area), Any)::Any
+  step 1 ok 1  G nest(s::Main.G.Shape, n::Int64) @ Main.G /p/projec  (typeof(convert), Type{Float64}, Any)::Any
+STOPPED at 40 steps
+
+=== anynest (use)
+present: rounds 1, instances 2, code instances inferred 36 (by round 36), errors 1, 0.0 s
+one pass: worklist steps 41, instances 42, code instances inferred 112, inference 0.01 s, count 0.0 s (each step reads all code again)
+instances of the present build only that the one pass inferred and inlined everywhere: 0
+instances of the present build only: 1, of them at a method the one pass never reaches: 1; of the one pass only: 41 (41 at a method the present build does not reach)
+  HOLE Base Tuple{Type{Some{_A}} where _A, Any}
+  one pass only G Tuple{typeof(Main.G.anynest), Int64}
+  one pass only G Tuple{typeof(Main.G.mk), Int64}
+  one pass only Base Tuple{typeof(setindex!), Base.RefValue{Any}, Some{Int64}}
+members, per place type a split was made at: present / one pass by use / types made
+open calls 2: ok 2; Julia's special calls left: 0
+  by the owner of the code: Dict{Any, Int64}(:G => 2)
+open calls whose result keeps no type, by step (what no declaration states):
+  step 1 ok 21  G anynest(n::Int64) @ Main.G /p/projects/coen/julia-  (typeof(Main.G.mk), Any)::Any
+  step 1 ok 20  G anynest(n::Int64) @ Main.G /p/projects/coen/julia-  (typeof(setindex!), Base.RefValue{Any}, Any)::Any
+exit 0

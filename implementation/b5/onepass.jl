@@ -4,6 +4,7 @@ using TraitWorld
 const TW = TraitWorld; const CC = Base.Compiler
 TW._build_base()
 const FROZEN = Ref(false)
+const RTS = IdDict{Any,Any}()        # the one pass: each inferred instance's result type
 # --- two of the compiler's functions with a switch: the members a split reads (none, in the one pass), and the place of an
 # open call's result (a site of its own, as a callee's result has)
 let src = readlines(joinpath(dirname(Sys.BINDIR), "..", "Compiler", "src", "typeinfer.jl"))
@@ -12,13 +13,38 @@ let src = readlines(joinpath(dirname(Sys.BINDIR), "..", "Compiler", "src", "type
     a = "        elseif isexpr(stmt, :call) && length(stmt.args) >= 3\n            f = singleton"
     @assert occursin(a, t)
     t = replace(t, a => "        elseif B5F[] && b5_open(stmt, src, sptypes, argts)\n            push!(out, closed_site(mi, 10000 + x.id, T))\n" * a)
-    Core.eval(CC, :(const B5F = $FROZEN))
+    # (a callee's result has the callee's place, whatever the caller's assertion knows of it: `Core._callable_result(x, S)::S`)
+    a2 = "push!(out, cmi isa MethodInstance ? closed_site(cmi, 0, edge isa CodeInstance ? widenconst(edge.rettype) : T) : T)"
+    @assert occursin(a2, t)
+    t = replace(t, a2 => "B5F[] && cmi isa MethodInstance && haskey(B5RT, cmi) ? push!(out, closed_site(cmi, 0, B5RT[cmi])) : " * a2)
+    Core.eval(CC, :(const B5F = $FROZEN)); Core.eval(CC, :(const B5RT = $RTS))
     Core.eval(CC, :(b5_open(s, src, sptypes, argts) = isexpr(s, :call) && !(widenconst(argextype(s.args[1], src, sptypes, argts)) <: Core.Builtin)))
     Core.eval(CC, Meta.parse(t))
     s2 = readlines(joinpath(dirname(Sys.BINDIR), "..", "Compiler", "src", "abstractinterpretation.jl"))
     i = findfirst(startswith("function closed_candidates(@nospecialize(p))"), s2); j = findnext(==("end"), s2, i)
     t = join(s2[i:j], "\n")
     Core.eval(CC, Meta.parse(replace(t, "p))\n" => "p))\n    B5F[] && return nothing\n"; count = 1)))
+    # B5_OPEN=1: a call at a type that hides a member's form (a record's family, a wrapper's, or a value of no known type in code
+    # that is not Julia's) is not inferred at that type: it is left open, as a session leaves it, for the count to answer
+    if get(ENV, "B5_OPEN", "0") == "1"
+        Core.eval(CC, quote
+            const B5N = Dict{Symbol,Int}()
+            b5_leave(@nospecialize(a)) = (isvarargtype(a) && return false; T = widenconst(a); (closed_keeps_type(T) || has_free_typevars(T) || isType(T)) && return false;
+                T isa Union ? (b5_leave(T.a) || b5_leave(T.b)) : (closed_wrapper_set(T) !== nothing || closed_record_family(T)))
+            b5_julia(sv) = (mi = frame_instance(sv); m = mi isa MethodInstance && mi.def isa Method ? mi.def.module : Core; r = Base.moduleroot(m); r === Base || r === Core)
+            b5_any(@nospecialize(a)) = !isvarargtype(a) && widenconst(a) === Any
+        end)
+        i = findfirst(startswith("function abstract_call_gf_by_type(interp::AbstractInterpreter"), s2); j = findnext(==("end"), s2, i)
+        b = findnext(l -> occursin("closed_bound = nothing))", l), s2, i)     # the end of the signature
+        t = join([s2[i:b]; "    if B5F[] && (any(b5_leave, arginfo.argtypes) || (!b5_julia(sv) && any(b5_any, arginfo.argtypes)))";
+            "        D = declared_result_type_at_call(interp, func, atype)"; "        return Future(CallMeta(D, Any, Effects(), NoCallInfo()))"; "    end"; s2[b+1:j]], "\n")
+        Core.eval(CC, :(declared_result_type_at_call(interp, @nospecialize(f), @nospecialize(at)) = Any))
+        Core.eval(CC, Meta.parse(t))
+    end
+    # (nor the session's split over a set's first four members)
+    i = findfirst(startswith("function operation_split_type("), s2); j = findnext(==("end"), s2, i)
+    t = join(s2[i:j], "\n"); a = "    tt = unwrap_unionall(atype)::DataType\n"; @assert occursin(a, t)
+    Core.eval(CC, Meta.parse(replace(t, a => "    B5F[] && return nothing\n" * a; count = 1)))
 end
 const BASE = TW._build_base()
 
@@ -60,7 +86,8 @@ function present(mis, world)
     return (; r..., infos, rounds = rounds + 1, perround, owner)
 end
 
-struct Site; mi; src; idx::Int; end
+struct Site; mi; src; idx::Int; step::Int; end
+const STEP = Ref(0)
 const SPECIAL = Any[Core._apply_iterate, Core.invokelatest, Core._call_latest, Core.invoke_in_world, Core.invoke, Core.finalizer, Core.modifyfield!, Core._call_in_world]
 function argts_of(mi, src)
     src.slottypes isa Vector{Any} && return src.slottypes
@@ -78,8 +105,8 @@ function collect_sites!(sites, special, infos, from)
             Meta.isexpr(s, :call) || continue
             ft = CC.widenconst(CC.argextype(s.args[1], it, spt, at))
             if ft <: Core.Builtin
-                f = CC.singleton_type(ft); (f === nothing || any(x -> x === f, SPECIAL)) && push!(special, Site(mi, it, i))
-            else push!(sites, Site(mi, it, i)) end
+                f = CC.singleton_type(ft); ft === Core.IntrinsicFunction || (f === nothing || any(x -> x === f, SPECIAL)) && push!(special, Site(mi, it, i, STEP[]))
+            else push!(sites, Site(mi, it, i, STEP[])) end
         end
     end
 end
@@ -119,14 +146,14 @@ function made_types(infos)
 end
 function onepass(mis, world; mode = :use, bound = 4096)
     owner = CC.ClosedCheck(BASE); infos = Any[]; steps = 0
-    FROZEN[] = true
+    FROZEN[] = true; empty!(RTS)
     try with_check(owner, world) do
         interp = CC.NativeInterpreter(world; inf_params = params(), closed = owner)
         lq = CC.CompilationQueue(; interp); wq = CC.CompilationQueue(; interp)
         sites = Site[]; special = Site[]; new = copy(mis); seenmi = Base.IdSet{Any}(); foreach(m -> push!(seenmi, m), mis)
         answers = IdDict{Any,Any}(); done = Set{Any}(); from = 1; tinf = 0.0; tflow = 0.0
         while true
-            steps += 1
+            steps += 1; STEP[] = steps; get(ENV, "B5V", "0") == "1" && println("step ", steps, ": ", length(new), " new instances, ", length(sites), " open calls")
             tinf += @elapsed begin
                 append!(wq, new); empty!(new)
                 CC.compile!(infos, wq; invokelatest_queue = lq, external_linkage = false)
@@ -135,8 +162,8 @@ function onepass(mis, world; mode = :use, bound = 4096)
             tflow += @elapsed begin
             collect_sites!(sites, special, infos, from); from = length(infos) + 1
             np = CC.closed_tables().used_pairs
+            rts = RTS; for it in infos; it isa Core.CodeInstance && (rts[CC.get_ci_mi(it)] = CC.widenconst(it.rettype)); end
             CC.closed_note_used!(infos)
-            rts = IdDict{Any,Any}(); for it in infos; it isa Core.CodeInstance && (rts[CC.get_ci_mi(it)] = CC.widenconst(it.rettype)); end
             made = mode === :made ? made_types(infos) : nothing
             for s in sites
                 st = s.src.code[s.idx]; Meta.isexpr(st, :(=)) && (st = st.args[2])
@@ -144,7 +171,7 @@ function onepass(mis, world; mode = :use, bound = 4096)
                 cs = Any[collect(reach(a, s, spt, at, made)) for a in st.args]
                 n = prod(big.(length.(cs)))
                 if n == 0 || n > bound
-                    answers[s] = (n == 0 ? :none : :many, findfirst(isempty, cs), Int(min(n, 10^9)), 0); continue
+                    answers[s] = (n == 0 ? :none : :many, findfirst(isempty, cs), Int(min(n, 10^9)), 0, length.(cs)); continue
                 end
                 T = CC.widenconst(s.src.ssavaluetypes[s.idx]); R = CC.closed_site(s.mi, 10000 + s.idx, T); hit = 0
                 for c in Iterators.product(cs...)
@@ -165,7 +192,7 @@ function onepass(mis, world; mode = :use, bound = 4096)
             end
             end
             (isempty(new) && CC.closed_tables().used_pairs == np) && break
-            steps > 200 && (println("STOPPED at 200 steps"); break)
+            steps > 40 && (println("STOPPED at 40 steps"); break)
         end
         FROZEN[] = false; CC.closed_memo_reset!()
         members(X) = Any[C for C in something(CC.closed_candidates(X), Any[]) if C <: X]
@@ -193,7 +220,10 @@ function compare(name, sig; detail = 40, mode = :use)
     println("one pass: worklist steps ", q.steps, ", instances ", length(Q), ", code instances inferred ", length(q.owner.codes), ", inference ", round(q.tinf; digits = 2), " s, count ", round(q.tflow; digits = 2), " s (each step reads all code again)")
     pm = Set(m.def for m in P); qm = Set(m.def for m in Q)
     a = [m for m in P if !(m in Q)]; b = [m for m in Q if !(m in P)]
+    inferred = Base.IdSet{Any}(); for c in q.owner.codes; push!(inferred, CC.get_ci_mi(c)); end
+    inl = [m for m in a if m in inferred]; a = [m for m in a if !(m in inferred)]      # inferred, and its code only inlined
     hole = [m for m in a if !(m.def in qm)]
+    println("instances of the present build only that the one pass inferred and inlined everywhere: ", length(inl))
     println("instances of the present build only: ", length(a), ", of them at a method the one pass never reaches: ", length(hole), "; of the one pass only: ", length(b), " (", count(m -> !(m.def in pm), b), " at a method the present build does not reach)")
     for m in first(hole, detail); println("  HOLE ", nameof(modof(m)), " ", sh(m.specTypes)); end
     for m in first([m for m in a if m.def in qm], detail ÷ 2); println("  other types ", nameof(modof(m)), " ", sh(m.specTypes)); end
@@ -207,7 +237,11 @@ function compare(name, sig; detail = 40, mode = :use)
     println("open calls ", length(q.sites), ": ", join(sort!(["$x $n" for (x, n) in k]), ", "), "; Julia's special calls left: ", length(q.special))
     own = Dict{Any,Int}(); for s in q.sites; o = nameof(modof(s.mi)); own[o] = get(own, o, 0) + 1; end; println("  by the owner of the code: ", own)
     for (s, a) in Iterators.take(((s, a) for (s, a) in q.answers if a[1] !== :ok), detail)
-        println("  ", a[1], a[1] === :none ? string(" at argument ", a[2] - 1) : string(" ", a[3]), "  ", nameof(modof(s.mi)), " ", sh(s.mi.def, 60), "  ", call_of(s))
+        println("  ", a[1], a[1] === :none ? string(" at argument ", a[2] - 1) : string(" ", a[3], a[1] === :many ? string(" ", a[5]) : ""), "  ", nameof(modof(s.mi)), " ", sh(s.mi.def, 60), "  ", call_of(s))
+    end
+    println("open calls whose result keeps no type, by step (what no declaration states):")
+    for s in sort([s for s in q.sites if !CC.closed_keeps_type(CC.widenconst(s.src.ssavaluetypes[s.idx]))]; by = s -> s.step)[1:min(end, 3detail)]
+        println("  step ", s.step, " ", q.answers[s][1], " ", q.answers[s][4], "  ", nameof(modof(s.mi)), " ", sh(s.mi.def, 50), "  ", call_of(s))
     end
     for s in first(q.special, detail); println("  special ", nameof(modof(s.mi)), " ", sh(s.mi.def, 60), "  ", call_of(s)); end
     return p, q
