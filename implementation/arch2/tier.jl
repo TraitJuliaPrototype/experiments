@@ -54,10 +54,26 @@ end
 @inplace containers Base (:)(a::T, s::T, b::T)::StepRange{T, T} where {T <: Integer}
 @inplace containers Base isempty(x::Any)::Bool
 @inplace containers Base string(xs::Any...)::String
+# --- toml: text
+@inplace toml Base isvalid(c::AbstractChar)::Bool
+@inplace toml Base.Unicode iscntrl(c::AbstractChar)::Bool
+@inplace toml Base contains(a::AbstractString, b::Any)::Bool
+@inplace toml Base ndigits(x::Integer; base::Integer, pad::Integer)::Int
+@inplace toml Base error(xs::Any...)::Union{}
+# --- toml: numbers, collections, destructuring
+@inplace toml Base (!=)(a::Any, b::Any)::Base.BoolLike
+@inplace toml Base isinf(x::Real)::Bool
+@inplace toml Base (in)(x::Any, s::AbstractSet)::Bool
+@inplace toml Base values(d::Dict{K, V})::Base.ValueIterator{Dict{K, V}} where {K, V}
+@inplace toml Base.Iterators enumerate(x::X)::Base.Iterators.Enumerate{X} where {X}
+@inplace toml Base vect(xs::T...)::Vector{T} where {T}
+@inplace toml Base indexed_iterate(x::Any, i::Int)::Tuple{Any, Any}
+@inplace toml Base indexed_iterate(x::Any, i::Int, s::Any)::Tuple{Any, Any}
 # a constructor's row is entered on the type (`Type{Dict{K, V}}`); `@declare` has no form for one, Julia's own entry point takes it
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))
 push!(CTORS, (:containers, NamedTuple, Tuple{Type{NamedTuple{N}}, T} where {N, T <: Tuple}, NamedTuple{N, T} where {N, T <: Tuple}))     # a keyword call builds one
+push!(CTORS, (:toml, String, Tuple{Type{String}, AbstractString}, String))
 
 if TIER != "off"
     for (p, f, M, ex) in DECLS

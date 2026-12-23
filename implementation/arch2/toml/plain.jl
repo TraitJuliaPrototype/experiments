@@ -14,7 +14,7 @@ function to_toml_value(@nospecialize(f::Function), value)
 end
 struct Tree; f::Function; from::Base.IdSet; to::IdSet{Any}; end          # the user's function; the inline tables, before and after
 value(t::Tree, @nospecialize(v)) = v isa AbstractDict ? Val(table(t, v)) : v isa AbstractVector ? Val(list(t, v)) :
-    v isa BaseTOMLValue ? Val(v) : value(t, to_toml_value(t.f, v))
+    v isa AbstractFloat ? Val(Float64(v)) : v isa BaseTOMLValue ? Val(v) : value(t, to_toml_value(t.f, v))
 # (an array is one of tables by its own elements, not by what the user's function makes of them)
 list(t::Tree, v) = (vs = Val[value(t, x) for x in v]; all(x -> x isa AbstractDict, v) ? vs : Val[Val(TT.Inline(x)) for x in vs])
 function table(t::Tree, d::AbstractDict)

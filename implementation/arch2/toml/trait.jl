@@ -37,6 +37,12 @@ end
 ########
 
 isvalid_barekey_char(c::Char) = 'a' <= c <= 'z' || 'A' <= c <= 'Z' || '0' <= c <= '9' || c == '-' || c == '_'
+function isbare(k::String)
+    for c in k
+        isvalid_barekey_char(c) || return false
+    end
+    return true
+end
 
 function printkey(io::IO, keys::Vector{String})::Nothing
     for (i, k) in enumerate(keys)
@@ -44,7 +50,7 @@ function printkey(io::IO, keys::Vector{String})::Nothing
         if length(k) == 0
             # empty key
             print(io, "\"\"")
-        elseif any(!isvalid_barekey_char, k)
+        elseif !isbare(k)
             # quoted key
             print(io, "\"")
             print_toml_escaped(io, k)
@@ -87,13 +93,20 @@ end
 @implement Value Vector{T} where {T <: Value} begin
     function printvalue(io, value, sorted)
         print(io, "[")
-        for (i, x) in enumerate(value)
-            i != 1 && print(io, ", ")
+        first = true
+        for x in value
+            first || print(io, ", ")
+            first = false
             printvalue(io, x, sorted)
         end
         print(io, "]")
     end
-    is_array_of_tables(value) = length(value) > 0 && all(is_table, value)
+    function is_array_of_tables(value)
+        for v in value
+            is_table(v) || return false
+        end
+        return length(value) > 0
+    end
     function print_blocks(io, value, ks, indent, first_block, o)
         for v in value
             first_block || println(io)
@@ -157,15 +170,14 @@ end
     end
 end
 
-@implement Value AbstractFloat begin
-    function printvalue(io, x, sorted)
-        value = Float64(x)
+@implement Value Float64 begin # TOML specifies IEEE 754 binary64 for float
+    function printvalue(io, value, sorted)
         if isnan(value)
             print(io, "nan")
         elseif isinf(value)
             print(io, value > 0 ? "+inf" : "-inf")
         else
-            print(io, value) # TOML specifies IEEE 754 binary64 for float
+            print(io, value)
         end
     end
 end
@@ -210,7 +222,10 @@ end
     is_inline(value, o) = value in o.inline
     function print_blocks(io, value, ks, indent, first_block, o)
         vs = values(value.map)
-        header = isempty(vs) || !all(is_tabular(v) for v in vs) || any(is_inline(v, o) for v in vs)
+        header = isempty(vs)
+        for v in vs
+            header |= !is_tabular(v) || is_inline(v, o)
+        end
         if header
             # print table
             first_block || println(io)
