@@ -220,6 +220,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | M41 | a keyword of a union type, asked first | pass; T-247's expected failure (the present check) | finding 483 (`../ne10`) |
 | M42 | a keyword's default that reads another keyword, both typed | pass; T-247's expected failure (the present check) | finding 483 (`../ne10`) |
 | M43 | an `__init__` and a `@ccallable` method that are right | pass | stage ne10 (`../ne10`) |
+| M44 | a call whose every returning run gives one constant, at constants where every run raises | refuse; T-215's expected failure (the present check) | stage ne10 (`../ne10`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

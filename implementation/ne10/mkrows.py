@@ -76,6 +76,7 @@ r('another checked package\'s keyword function', 452, ok, 'e(x::Int)::Int = dk(x
 r('a keyword of a union type, asked first', 483, ok, O + 'e(x::Int; k::Union{Nothing,String} = nothing)::Int = k === nothing ? 0 : o(k)', 'e(1; k = "a")')
 r('a keyword\'s default that reads another keyword, both typed', 483, ok, O + 'e(x::Int; a::String = "s", b::Int = o(a))::Int = b', 'e(1; a = "t")')
 r('an `__init__` and a `@ccallable` method that are right', 'none before', ok, OWN.split('\n')[1] + '\n__init__() = (good(1); nothing)\nBase.@ccallable ccg_{i}(x::Int)::Int = good(x)\ne(x::Int)::Int = x', 'ccg_{i}(1)')
+r('a call whose every returning run gives one constant, at constants where every run raises', 'none before', no, 'e(x::Int)::Bool = any(nothing, "12")')
 if __name__ == '__main__':
     import json, os
     devs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rowdevs.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rowdevs.json')) else {}
