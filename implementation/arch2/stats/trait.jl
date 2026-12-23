@@ -42,7 +42,7 @@ function mean(f::Callable{Tuple{X}, F}, itr::Iterable{X})::F where {X, F <: Floa
     count = 0
     total = zero(F)
     for x in itr
-        total += f(x)
+        total += f(x)::F
         count += 1
     end
     return over(total, count)
@@ -60,7 +60,7 @@ function mean(f::Callable{Tuple{X}, F}, A::Vector{X})::F where {X, F <: FloatLik
     isempty(A) && return nan(F)
     xs = F[]
     for x in A
-        push!(xs, f(x))
+        push!(xs, convert(F, f(x)))
     end
     return over(sum(xs), length(A))
 end
@@ -109,7 +109,7 @@ var(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} 
 "The step of a range of `l > 1` numbers. (`step(v)` need not be a `T`.)"
 gap(v::AbstractRange{T}, l::Int) where {F <: FloatLike, T <: Datum{F}} = over(asfloat(last(v)) - asfloat(first(v)), l - 1)
 function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}}
-    l = convert(Int, length(v))
+    l = Int(length(v))
     (l == 0 || l == 1) && return nan(F)
     f = asfloat(first(v)) - m
     s = gap(v, l)
@@ -117,14 +117,24 @@ function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}
     return over(abs2(f) * n, l - 1) + f * s * n + over(abs2(s) * n * oftype(m, 2 * l - 1), 6)
 end
 function var(v::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
-    l = convert(Int, length(v))
+    l = Int(length(v))
     (l == 0 || l == 1) && return nan(F)
     s = gap(v, l)
     return over(abs2(s) * oftype(s, l + 1) * oftype(s, l), 12)
 end
 std(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = sqrt(var(A; corrected))
 std(itr::Iterable{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = sqrt(var(itr; corrected))
-stdm(itr::Iterable{T}, m::F, corrected::Bool) where {F <: FloatLike, T <: Datum{F}} = sqrt(varm(itr, m, corrected))
+function stdm(itr::Iterable{T}, m::F, corrected::Bool) where {F <: FloatLike, T <: Datum{F}}
+    # (`varm`'s body: a call of `varm(itr, m, corrected)` finds no method where `T <: Datum{F}` and `m::F` share `F`)
+    count = 0
+    sum2 = zero(F)
+    for x in itr
+        sum2 += abs2(asfloat(x) - m)
+        count += 1
+    end
+    count == 0 && return nan(F)
+    return sqrt(over(sum2, count - Int(corrected)))
+end
 
 # median & middle
 middle(x::Datum{F}) where {F <: FloatLike} = asfloat(x)
@@ -160,7 +170,7 @@ median(r::AbstractRange{T}) where {F <: FloatLike, T <: Datum{F}} = mean(r)
 function median(f::Callable{Tuple{X}, T}, v::Vector{X}) where {X, F <: FloatLike, T <: Datum{F}}
     ys = T[]
     for x in v
-        push!(ys, f(x))
+        push!(ys, f(x)::T)
     end
     return median!(ys)
 end

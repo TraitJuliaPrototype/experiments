@@ -72,7 +72,7 @@ end
 #  `collect(itr::Iterable{T})::Vector{T}` does not: a matrix is a member)
 @inplace stats Base first(r::AbstractRange{T})::T where {T}
 @inplace stats Base last(r::AbstractRange{T})::T where {T}
-@inplace stats Base length(r::AbstractRange)::ConvertsTo{Int}
+@inplace stats Base length(r::AbstractRange)::IntegerLike
 @inplace stats Base sum(f::Callable{Tuple{T}, F}, v::Vector{T})::F where {T, F <: FloatLike}
 @inplace stats Base sum(v::Vector{F})::F where {F <: FloatLike}
 @inplace stats Base minimum(v::Vector{T})::T where {T <: Comparable}
