@@ -1,0 +1,31 @@
+diff --git a/src/builtins.c b/src/builtins.c
+index b31b9f3b0a..557ddf3f34 100644
+--- a/src/builtins.c
++++ b/src/builtins.c
+@@ -670,6 +670,7 @@ static jl_value_t *jl_arrayref(jl_array_t *a, size_t i)
+ static jl_value_t *apply_iterate_reach(jl_value_t **args, uint32_t nargs, int reach);
+ static jl_value_t *invokelatest_reach(jl_value_t **args, uint32_t nargs, int reach);
+ static jl_value_t *invoke_in_world_reach(jl_value_t **args, uint32_t nargs, int reach);
++JL_DLLEXPORT size_t jl_membership_asked(void) JL_NOTSAFEPOINT;
+ static jl_value_t *call_in_world_total_reach(jl_value_t **args, uint32_t nargs, int reach);
+ static jl_value_t *invoke_reach(jl_value_t **args, uint32_t nargs, int reach);
+ 
+@@ -991,7 +992,18 @@ static jl_value_t *call_in_world_total_reach(jl_value_t **args, uint32_t nargs,
+         ct->world_age = jl_atomic_load_acquire(&jl_world_counter);
+         if (ct->world_age > world)
+             ct->world_age = world;
++        size_t c0 = jl_membership_asked();
+         ret = jl_apply_reach(&args[1], nargs - 1, reach);
++        if (getenv("M424_EVAL")) {
++            size_t c1 = jl_membership_asked();
++            JL_GC_PUSH1(&ret);
++            jl_apply_reach(&args[1], nargs - 1, reach);
++            JL_GC_POP();
++            size_t c2 = jl_membership_asked();
++            jl_safe_printf("EVAL %d %d ", (int)(c1 - c0), (int)(c2 - c1));
++            if (c1 != c0) { jl_static_show((JL_STREAM*)STDERR_FILENO, args[1]); for (uint32_t k = 2; k < nargs && k < 6; k++) { jl_safe_printf(" :: "); jl_static_show((JL_STREAM*)STDERR_FILENO, jl_typeof(args[k])); } }
++            jl_safe_printf("\n");
++        }
+         ct->world_age = last_age;
+         ct->ptls->in_pure_callback = last_in;
+     }

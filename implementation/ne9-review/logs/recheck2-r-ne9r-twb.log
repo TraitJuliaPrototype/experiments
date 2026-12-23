@@ -1,0 +1,80 @@
+node csp14c01, load 32.58 33.16 32.52, 2026-12-23T03:12:56+01:00, julia w352c-julia 89d9f2c4a3, TraitWorld ne9r-twb 9a289eb, setting on
+s-trait-elem            refuse  refused  -                   ok                0.93 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-two                   refuse  refused  -                   ok                0.25 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-deep                  refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.12 s  
+s-deep8                 refuse  refused  -                   ok                0.1 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-union-deep            refuse  refused  -                   ok                0.21 s   e: nomethod: no method: Tuple{typeof(iterate), Nothing} (string:6)
+s-vec-elem              refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-vec-sub               refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-vec-T                 refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.06 s  
+s-absvec-T              refuse  refused  -                   ok                0.08 s   e: dispatch: an ambiguity for some type under the bound: Tuple{typeof(getindex), TraitWorld.StandIns.Opaque_2_under_AbstractVectorTupleInt64, Int64} (string:6) / e: notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:6) / e
+s-pair                  refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-type                  refuse  refused  -                   ok                0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-type-count            refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-type-ntuple           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.1 s  
+s-nt-Tva                refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-nt-names              refuse  refused  -                   ok                0.03 s   e: notyet: not yet: a check signature () (string:6)
+s-nt-sub                refuse  refused  -                   ok                0.02 s   e: notyet: not yet: a check signature (arg 1: NamedTuple{TraitWorld.Opaque{1}, <:Tuple{Vararg{Int64}}}) (string:6)
+s-bound-chain           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+s-bound-struct          refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.08 s  
+s-struct-param          refuse  refused  -                   ok                0.04 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+s-struct-sub            refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+s-struct-sub-ntuple     refuse  refused  -                   ok                0.01 s   e: notyet: not yet: a check signature () (string:8)
+s-struct-field          refuse  refused  -                   ok                0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+s-struct-default        refuse  refused  -                   ok                0.08 s   e: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 6 (string:8)
+s-struct-union          refuse  refused  -                   ok                0.06 s   e: builtin: getfield raises at the stand-in and may return under the bound: Tuple{Union{Nothing, Main.X_s_struct_union.S{TraitWorld.Opaque{1}}}, Symbol} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:8)
+s-op-varargs            refuse  ERROR    -                   ok                0.65 s  DeclarationError: the method getindex(v::Main.X_s_op_varargs.V, i::Int64...) @ Main.X_s_op_varargs string:9 at string:9 (Main.X_s_op_varargs), defined after the end of Main.X_s_trait_elem, changes what Main.X_s_trait_elem's checked entries run (traits §14.3, §12.2): Main.X_s_op_varargs answers for it, not Main.X_s_trait_elem: / 
+s-op-tuple              refuse  ERROR    -                   ok                0.02 s  DeclarationError: the method getindex(v::Main.X_s_op_tuple.V, i::Tuple{Vararg{Int64}}) @ Main.X_s_op_tuple string:8 at string:8 (Main.X_s_op_tuple), defined after the end of Main.X_s_trait_elem, changes what Main.X_s_trait_elem's checked entries run (traits §14.3, §12.2): Main.X_s_op_tuple answers for it, not Main.X_s_trait_elem
+s-callable-tuple        refuse  ERROR    -                   ok                0.31 s  MethodError: no method matching nameof(::Main.X_s_callable_tuple.V) / The function `nameof` exists, but no method is defined for this combination of argument types. / / Closest candidates are: / nameof(!Matched::Core.IntrinsicFunction) / @ Base reflection.jl:1011 / nameof(!Matched::Module) / @ Base essentials.jl:417 / nameof(!Ma
+s-opt                   refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+s-assert                refuse  refused  -                   ok                0.04 s   e: notyet: not yet: narrowing to Tuple{Vararg{Int64}} (string:6) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-fixed                 refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+s-fixed-ok              pass    pass     returns             ok                0.04 s  
+s-fixed-va-ok           pass    pass     returns             ok                0.04 s  
+s-fixed-N-ok            pass    pass     returns             ok                0.04 s  
+s-tuple-ok              pass    pass     returns             ok                0.04 s  
+i-method                refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+i-method-ok             pass    pass     returns             ok                0.05 s  
+i-method-own            refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+i-method-own-ok         pass    pass     returns             ok                0.04 s  
+i-method-nonconst       refuse  pass     raises NotFullyTypedErrorok                0.21 s  
+i-own-kw                refuse  refused  -                   ok                1.69 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Core.kwcall), @NamedTuple{k::String}, typeof(invoke), Main.X_i_own_kw.var"#o", Type{Tuple{Int64}}, Int64} (string:8)
+i-own-kw-ok             pass    refused  -                   false refusal     0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(invoke), Main.X_i_own_kw_ok.var"#o", Type{Tuple{Int64}}, Int64} (string:8)
+i-own-kw-const          refuse  refused  -                   ok                0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Core.kwcall), @NamedTuple{k::Symbol}, typeof(invoke), Main.X_i_own_kw_const.var"#o", Type{Tuple{Any}}, Main.X_i_own_kw_const.Rec} (string:9)
+i-base-kw               refuse  refused  -                   ok                0.03 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{NamedTuple{(:by,)}}, Tuple{Main.X_i_base_kw.var"#e##0#e##1"}} (string:8) / e: dispatch: left to dispatch: Tuple{typeof(Core.kwcall), Any, typeof(invoke), typeof(sort), Type{Tuple{Any}}, Vector{Int64}} (string:8)
+i-kw-wrong              refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+i-latest-own            refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(+), String, Int64} (string:6)
+i-latest-own-ok         pass    pass     returns             ok                0.04 s  
+i-latest-const          refuse  refused  -                   ok                0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_i_latest_const.Rec, Symbol, String} (string:7)
+i-in-world              refuse  pass     raises NotFullyTypedErrorok                0.07 s  
+i-macro                 refuse  refused  -                   ok                0.06 s   e: nomethod: no method: Tuple{typeof(+), String, Int64} (string:6)
+i-macro-ok              pass    pass     returns             ok                0.04 s  
+i-macrolatest           refuse  pass     raises NotFullyTypedErrorok                0.14 s  
+i-fn-union              refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+i-fn-union-ok           pass    pass     raises NotFullyTypedErrorok                0.04 s  
+i-closure               refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(+), String, Int64} (string:8)
+i-closure-ok            pass    pass     returns             ok                0.04 s  
+i-capture               refuse  refused  -                   ok                0.03 s   e: nomethod: no method: Tuple{typeof(+), Int64, String} (string:8)
+i-callable              refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(+), String, Int64} (string:7)
+i-callable-ok           pass    pass     returns             ok                0.04 s  
+i-ctor                  refuse  refused  -                   ok                0.01 s   e: nomethod: no method: Tuple{typeof(+), String, Int64} (string:6)
+i-ctor-ok               pass    pass     returns             ok                0.04 s  
+i-ctor-base             refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+i-ctor-julia            refuse  pass     raises TypeError    ok                0.04 s  
+i-type-value            refuse  pass     raises NotFullyTypedErrorok                0.16 s  
+i-super                 pass    pass     returns             ok                0.04 s  
+i-super-get             pass    pass     raises CanonicalIndexErrorok                0.05 s  
+i-va                    refuse  refused  -                   ok                0.07 s   e: nomethod: no method: Tuple{typeof(+), Vector{Any}, Int64} (string:8)
+i-va-splat              refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+i-broadcast             refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.06 s  
+i-indirect              refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.05 s  
+i-own-wrap              refuse  pass     raises NotFullyTypedErrorok                0.05 s  
+i-own-wrap-ok           pass    pass     returns             ok                0.05 s  
+i-fnarg                 refuse  refused  -                   ok                0.03 s   e: notyet: not yet: invoke at an open value (string:6)
+i-T                     any     refused  -                   ok                0.02 s   e: notyet: not yet: invoke at an open value (string:6)
+i-box                   any     pass     returns             ok                0.06 s  
+i-Tbad                  refuse  refused  -                   ok                0.02 s   e: notyet: not yet: invoke at an open value (string:6)
+i-throws                any     pass     raises ErrorExceptionok                0.04 s  
+i-purpose               pass    pass     returns             ok                0.04 s  
+total: 10 wrong acceptances, 1 false refusals
+exit 0

@@ -1,0 +1,61 @@
+node csp14c03, load 53.47 51.32 51.48, 2026-12-23T01:06:28+01:00, julia 91711cfeda, TraitWorld 9a289eb, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/ne9-exp/implementation/ne9-tmp-m384-julia-ne9-tw-new-off-i7-rows/../must-refuse/rows, one process per row
+J10   a tuple's constant index beside an element of a union                      must pass   PASS  [-]  defines; program: the declaration holds
+J11   a raise on purpose the constant selects: every run of the call raises, none by a missing method must pass   PASS  [-]  defines; program: the declaration holds
+J12   two fields of a struct family read by name at an open value                must pass   PASS  [-]  defines; program: the declaration holds
+J1    two fields of two types, each read by its name and used at its type        must pass   PASS  [-]  defines; program: the declaration holds
+J2    a destructured tuple of two types, each part used at its type              must pass   PASS  [-]  defines; program: the declaration holds
+J3    a destructured result of the module's own function, its part given to an own function must pass   PASS  [-]  defines; program: the declaration holds
+J4    a tuple's index                                                            must pass   PASS  [-]  defines; program: the declaration holds
+J5    a field written at its declared type, fields of two types                  must pass   PASS  [-]  defines; program: the declaration holds
+J6    a pair destructured in a loop over a Dict                                  must pass   PASS  [-]  defines; program: the declaration holds
+J7    J5 at an open value: a field of a struct family written at its declared type must pass   PASS  [-]  defines; program: the declaration holds
+J8    a call two methods take, each at the constant index                        must pass   PASS  [-]  defines; program: the declaration holds
+J9    an entry of any number of arguments that indexes past the sampled length, after a check of it must pass   PASS  [-]  defines; program: the declaration holds
+K10   a call two methods take, each raising at the constant                      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N9_K10A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N9_K10A), mod
+        check_fully_typed(Main.N9_K10A), mode enforce: 2 surface faults; 4 entries checked at their check signatures, 0 not fully typed there
+        rule 5: put(::Rec, ::Symbol, ::String) (string:7): no declared signature contains it: its result is not written
+        rule 5: put(::Rec2, ::Symbol, ::String) (string:8): no declared signature contains it: its result is not written
+        exempt from rule 5, checked at their callers: Rec(::Any, ::Any) at string:5; Rec2(::Any, ::Any, ::Any) at string:6
+K11   a keyword call: the constant is a keyword                                  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N9_K11A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N9_K11A), mod
+        check_fully_typed(Main.N9_K11A), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: put(::Rec) (string:6): no declared signature contains it: its result is not written
+        exempt from rule 5, checked at their callers: Rec(::Any, ::Any) at string:5
+K13   an index that is a constant at a loop's first turn only: t[i] at the second is a String must refuse XFAIL (T-215)  [-]  defines; program: try N9_K13.k13(1); true catch e; !(e isa MethodError) end is false
+K14   a helper read at a constant by one entry and at none by the next: the constant's result is not the other's must refuse XFAIL (T-215)  [-]  defines; program: try N9_K14.k14(2); true catch e; !(e isa MethodError) end is false
+K15   K14 with the entry that knows no constant first                            must refuse XFAIL (T-215)  [-]  defines; program: try N9_K15.k15(2); true catch e; !(e isa MethodError) end is false
+K16   the constant given to an own helper that writes the field                  must refuse XFAIL (T-215)  [-]  defines; program: try N9_K16.k16(1); true catch e; !(e isa MethodError) end is false
+K17   the constant is the result of a call of Julia's at a constant              must refuse XFAIL (T-215)  [-]  defines; program: try N9_K17.k17(1); true catch e; !(e isa MethodError) end is false
+K18   every argument a constant: a constant global's field                       must refuse XFAIL (T-215)  [-]  defines; program: try N9_K18.k18(1); true catch e; !(e isa MethodError) end is false
+K19   the constant in a splatted tuple                                           must refuse XFAIL (T-215)  [-]  defines; program: try N9_K19.k19(1); true catch e; !(e isa MethodError) end is false
+K1    a field written at a type its declared type cannot take, fields of two types: s.n = a String must refuse XFAIL (T-215)  [-]  defines; program: try N8_K1.k1(1) == 0 catch; false end is false
+K20   an entry of any number of arguments: what a constant makes of the sampled length holds at that length only must refuse PASS  [-]  defines; program: the declaration holds
+K21   a comparison of types that no run fulfils: its value in the callee is false must refuse XFAIL (T-215)  [-]  defines; program: try N9_K21.k21(1); true catch e; !(e isa MethodError) end is false
+K2    K1 with fields of one type                                                 must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K2), mode en
+        check_fully_typed(Main.N8_K2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k2(::Int64)
+        nomethod: setproperty!(::Rec, ::Symbol, ::String) has no method (string:8)
+K3    K1 with a union written: one split raises a MethodError                    must refuse XFAIL (T-215)  [-]  defines; program: try N8_K3.k3(1) == 0 catch; false end is false
+K4    a call no method takes at a tuple's element: t[2] a String pushed to a Vector{Int} must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K4), mode en
+        check_fully_typed(Main.N8_K4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k4(::Int64)
+        nomethod: push!(::Vector{Int64}, ::String) has no method (string:8)
+K5    a field that is not there: every run raises a FieldError                   must refuse XFAIL (T-215)  [-]  defines; program: try N8_K5.k5(1) == 0 catch; false end is false
+K6    K1 with the field not read after: the function returns 0                   must refuse XFAIL (T-215)  [-]  defines; program: try N8_K6.k6(1) == 0 catch; false end is false
+K7    K6 with a union written: one split raises                                  must refuse XFAIL (T-215)  [-]  defines; program: try N8_K7.k7(1) == 0 catch; false end is false
+K8    K6 at an open value: a field of a struct family                            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N8_K8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N8_K8), mode en
+        check_fully_typed(Main.N8_K8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 7: k8(::T) where {T}
+        T (open): fault
+        nomethod: convert(::Union{Type{Int64}, Type{Opaque{1}}}, ::String) has no method (Base_compiler.jl:65)
+        throws: setproperty!(::Gec{Opaque{1}}, ::Symbol, ::String) only raises at the open value and may return at its bound, in k8 (string:6)
+K9    a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N9_K9A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N9_K9A), mode 
+        check_fully_typed(Main.N9_K9A), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: put(::Rec, ::Symbol, ::String) (string:6): no declared signature contains it: its result is not written
+        exempt from rule 5, checked at their callers: Rec(::Any, ::Any) at string:5
+rows: 19 of 32 pass; 13 expected failures; FAIL: 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 67.39 55.72 52.98
