@@ -1,0 +1,181 @@
+== 1 hangs
+nd/wt/w352r-julia/src/init.c:263
+ijl_exit at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/init.c:199
+ijl_no_exc_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:776
+true_main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:992
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at wt/w352r-julia/julia (unknown line)
+$1 = 0
+$2 = 1
+$3 = 0
+Thread 7 (Thread 0x7f71d9ffd640 (LWP 1398871) "julia"):
+#0  0x00007f71fb3700da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f71fb372632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f71fa974cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f71fa92d6f3 in jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gc-stock.c:3769
+#4  0x00007f71fb373002 in start_thread () from /lib64/libc.so.6
+#5  0x00007f71fb3f8070 in clone3 () from /lib64/libc.so.6
+Thread 6 (Thread 0x7f71db7fe640 (LWP 1398870) "julia"):
+#0  0x00007f71fb3700da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f71fb372632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f71fa974cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f71fa92d6f3 in jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gc-stock.c:3769
+#4  0x00007f71fb373002 in start_thread () from /lib64/libc.so.6
+#5  0x00007f71fb3f8070 in clone3 () from /lib64/libc.so.6
+Thread 5 (Thread 0x7f71dbfff640 (LWP 1398869) "julia"):
+#0  0x00007f71fb3700da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f71fb372632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f71fa974cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f71fa8c3fa2 in ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:614
+#4  0x00007f71e936b5cc in julia_wait_4035 at task.jl:1375
+#5  0x00007f71e8c91b25 in julia_wait_forever_72107 at task.jl:1274
+#6  0x00007f71e875a0c9 in jfptr_wait_forever_72108 () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/lib/julia/sys.so
+#7  0x00007f71fa8816e2 in jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398
+#8  start_task at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:1293
+Thread 4 (Thread 0x7f71e1226640 (LWP 1398868) "julia"):
+#0  0x00007f71fb3700da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f71fb372632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f71fa974cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f71fa8c3fa2 in ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:614
+#4  0x00007f71e936b5cc in julia_wait_4035 at task.jl:1375
+#5  0x00007f71e8c91b25 in julia_wait_forever_72107 at task.jl:1274
+#6  0x00007f71e875a0c9 in jfptr_wait_forever_72108 () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/lib/julia/sys.so
+#7  0x00007f71fa8816e2 in jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398
+#8  start_task at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:1293
+Thread 3 (Thread 0x7f71e1a27640 (LWP 1398867) "julia"):
+#0  0x00007f71fb3700da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f71fb372632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f71fa974cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f71fa8d31b3 in jl_safepoint_wait_thread_resume at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/safepoint.c:292
+#4  0x00007f71fa8d33bc in jl_set_gc_and_wait at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/safepoint.c:249
+#5  0x00007f71fa8d2cdb in segv_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/signals-unix.c:528
+#6  segv_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/signals-unix.c:514
+#7  <signal handler called>
+#8  0x00007f71fa8c413c in jl_gc_state_set at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia_threads.h:366
+#9  jl_gc_state_set at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia_threads.h:359
+#10 ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:621
+#11 0x00007f71e936b5cc in julia_wait_4035 at task.jl:1375
+#12 0x00007f71e842f4b1 in julia_#wait#394_5008 at condition.jl:141
+#13 0x00007f71e8f56c08 in wait at condition.jl:136
+#14 julia__trywait_21310 at asyncevent.jl:186
+#15 0x00007f71e8f55f1e in julia_profile_printing_listener_21246 at Base.jl:348
+Thread 2 (Thread 0x7f71e8318640 (LWP 1398770) "julia"):
+#0  0x00007f71fb3288da in sigtimedwait () from /lib64/libc.so.6
+#1  0x00007f71fa8d1700 in signal_listener at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/signals-unix.c:1093
+#2  0x00007f71fb373002 in start_thread () from /lib64/libc.so.6
+#3  0x00007f71fb3f8070 in clone3 () from /lib64/libc.so.6
+Thread 1 (Thread 0x7f71fb2c3b80 (LWP 1398754) "julia"):
+#0  0x00007f71fb371fb5 in pthread_cond_destroy@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#1  0x00007f71fb32a7a7 in __cxa_finalize () from /lib64/libc.so.6
+#2  0x00007f71fa0f0d57 in __do_global_dtors_aux () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-codegen.so
+#3  0x00007ffda60fac00 in ?? ()
+#4  0x00007f71fb5082ce in _dl_fini at dl-fini.c:142
+== 2 hangs
+WARNING: Force throwing a SIGINT
+$1 = 70
+$2 = 1
+$3 = 70
+Thread 7 (Thread 0x7f7ba7546640 (LWP 1398918) "julia"):
+#0  0x00007f7bc2e930da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f7bc2e95632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f7bc2497cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f7bc24506f3 in jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gc-stock.c:3769
+#4  0x00007f7bc2e96002 in start_thread () from /lib64/libc.so.6
+#5  0x00007f7bc2f1b070 in clone3 () from /lib64/libc.so.6
+Thread 6 (Thread 0x7f7ba7d47640 (LWP 1398916) "julia"):
+#0  0x00007f7bc2e930da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f7bc2e95632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f7bc2497cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f7bc24506f3 in jl_parallel_gc_threadfun at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gc-stock.c:3769
+#4  0x00007f7bc2e96002 in start_thread () from /lib64/libc.so.6
+#5  0x00007f7bc2f1b070 in clone3 () from /lib64/libc.so.6
+Thread 5 (Thread 0x7f7ba8548640 (LWP 1398915) "julia"):
+#0  0x00007f7bc2e930da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f7bc2e95632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f7bc2497cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f7bc23e6fa2 in ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:614
+#4  0x00007f7bb0e8e5cc in julia_wait_4035 at task.jl:1375
+#5  0x00007f7bb07b4b25 in julia_wait_forever_72107 at task.jl:1274
+#6  0x00007f7bb027d0c9 in jfptr_wait_forever_72108 () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/lib/julia/sys.so
+#7  0x00007f7bc23a46e2 in jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398
+#8  start_task at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:1293
+Thread 4 (Thread 0x7f7ba8d49640 (LWP 1398913) "julia"):
+#0  0x00007f7bc2e930da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f7bc2e95632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f7bc2497cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f7bc23e6fa2 in ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:614
+#4  0x00007f7bb0e8e5cc in julia_wait_4035 at task.jl:1375
+#5  0x00007f7bb07b4b25 in julia_wait_forever_72107 at task.jl:1274
+#6  0x00007f7bb027d0c9 in jfptr_wait_forever_72108 () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/lib/julia/sys.so
+#7  0x00007f7bc23a46e2 in jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398
+#8  start_task at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:1293
+Thread 3 (Thread 0x7f7ba954a640 (LWP 1398910) "julia"):
+#0  0x00007f7bc2e930da in __futex_abstimed_wait_common () from /lib64/libc.so.6
+#1  0x00007f7bc2e95632 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6
+#2  0x00007f7bc2497cf6 in uv_cond_wait at src/unix/thread.c:822
+#3  0x00007f7bc23e6fa2 in ijl_task_get_next at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/scheduler.c:614
+#4  0x00007f7bb0e8e5cc in julia_wait_4035 at task.jl:1375
+#5  0x00007f7baff524b1 in julia_#wait#394_5008 at condition.jl:141
+#6  0x00007f7bb0a79c08 in wait at condition.jl:136
+#7  julia__trywait_21310 at asyncevent.jl:186
+#8  0x00007f7bb0a78f1e in julia_profile_printing_listener_21246 at Base.jl:348
+#9  0x00007f7bb0037f2c in julia_#start_profile_listener##0_21243 at Base.jl:368
+#10 0x00007f7bb0f7069f in jfptr_YY.start_profile_listenerYY.YY.0_21244 () from /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/lib/jul
+#11 0x00007f7bc23a46e2 in jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398
+#12 start_task at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:1293
+Thread 2 (Thread 0x7f7bafe3b640 (LWP 1398785) "julia"):
+#0  0x00007f7bc2e4b8da in sigtimedwait () from /lib64/libc.so.6
+#1  0x00007f7bc23f4700 in signal_listener at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/signals-unix.c:1093
+#2  0x00007f7bc2e96002 in start_thread () from /lib64/libc.so.6
+#3  0x00007f7bc2f1b070 in clone3 () from /lib64/libc.so.6
+Thread 1 (Thread 0x7f7bc2de6b80 (LWP 1398755) "julia"):
+#0  0x00007f7bc2e9323b in __lll_lock_wait_private () from /lib64/libc.so.6
+#1  0x00007f7bc2ea6b20 in calloc () from /lib64/libc.so.6
+#2  0x00007f7bc1d01272 in jl_getFunctionInfo_impl at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/debuginfo.cpp:1286
+#3  0x00007f7bc23e84dd in jl_fprint_native_codeloc at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/stackwalk.c:847
+#4  0x00007f7bc23e8f1b in jl_fprint_bt_entry_codeloc at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/stackwalk.c:942
+#5  jl_fprint_backtrace at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/stackwalk.c:1626
+#6  0x00007f7bc23a43c4 in ijl_no_exc_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:748
+#7  0x00007f7bc23f2384 in true_main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:992
+#8  0x00007f7bc23f2d1b in jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:1152
+#9  0x0000000000401059 in main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/cli/loader_exe.c:58
+== 3 ended
+/projects/coen/julia-trait-bound/wt/w352r-julia/src/gf.c:8234 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gf.c:10855
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398 [inlined]
+ijl_atexit_hook at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/init.c:263
+ijl_exit at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/init.c:199
+ijl_no_exc_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:776
+true_main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:992
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at wt/w352r-julia/julia (unknown line)
+== 4 ended
+sr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+ijl_atexit_hook at /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+ijl_exit at /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+ijl_no_exc_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+true_main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w352r-julia/usr/bin/../lib/libjulia-internal.so.1.13 (unknown line)
+main at wt/w352r-julia/julia (unknown line)
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at wt/w352r-julia/julia (unknown line)
+ERROR: InterruptException:== 5 ended
+projects/coen/julia-trait-bound/wt/w352r-julia/src/gf.c:10807 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/gf.c:10844
+jl_apply at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/julia.h:2398 [inlined]
+ijl_atexit_hook at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/init.c:263
+ijl_exit at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/init.c:199
+ijl_no_exc_handler at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/task.c:776
+true_main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:992
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/w352r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/w352r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at wt/w352r-julia/julia (unknown line)

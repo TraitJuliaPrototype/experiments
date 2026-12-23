@@ -1,0 +1,21 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index 0d1578c..36628d6 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -2442,6 +2442,7 @@ function check_bounds(M::Module; ms::Vector{Method} = TW.package_entries(M), roo
+             # it: its faults are the frames', a raise by the raise rule, open issue 340)
+             drt = try CC.declared_function_result(Base.unwrap_unionall(sig).parameters[1], sig) catch; nothing end
+             st.sv = nothing
++            ask_declared!(st, Base.unwrap_unionall(sig).parameters[1], sig)
+             if drt !== nothing && !ask_below(st, rt, drt)
+                 push!(n.faults, BoundsFault(:result, Msg("returns ", rt, ", outside the declared ", drt), m.module, m.file, Int(m.line)))
+             end
+@@ -2654,6 +2655,8 @@ end
+ # No question names it: an entry that reads such a method is never sure.
+ function asserts(K::Kept, @nospecialize(m))
+     (m isa Method && !is_julias(m.module)) || return false
++    # (a generated method: its generator's reads leave no edge, and what its code asserts is not in the method)
++    isdefined(m, :generator) && return true
+     return get!(K.index, (m, :asserts)) do
+         CC.decode_effects_override(m.purity).consistent ||
+             (isdefined(m, :source) && m.source isa CC.MaybeCompressed &&

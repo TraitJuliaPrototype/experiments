@@ -1,0 +1,27 @@
+node csp14c01, load 29.61 32.21 32.35, 2026-12-22T19:39:58+01:00, julia d6bdd51ceb, TraitWorld 28b8dac+dirty, setting on
+packages from image
+┌ Warning: BoundsCheckError: the bounds check of KW refused 1 of 2 methods
+│   wrong: nomethod: no method under the bound: Tuple{typeof(+), TraitWorld.Opaque{1}, String} (/p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KW/src/KW.jl:6)
+│   wrong: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(+), TraitWorld.Opaque{1}, String} (/p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KW/src/KW.jl:6)
+┌ Warning: the method classify2(x::Int64) @ KEdit /p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KEdit/src/KEdit.jl:13 at /p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KEdit/src/KEdit.jl:13 (KEdit), defined after the end of KEdit.Inner, changes what KEdit.Inner's checked entries run (traits §14.3, §12.2): KEdit answers for it, not KEdit.Inner:
+│ BoundsCheckError: the bounds check of KEdit.Inner refused 1 of 1 methods
+│   kind2: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (/p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KEdit/src/KEdit.jl:10)
+case binding      | the session replaces a constant KC.tag returns, which KC2's viatag rests on | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(KC2.viagen), Int64} (its image's pass does not hold with the methods loaded since, and checked again it is refused: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} at /p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KC2/src/KC2.jl:7) (string:5) [entries checked again: 2]
+  kept verdicts taken: KC passed, 2 entries, 0 lookups, 0 code, 2 bindings; KC2 refused, 1 entries, 2 lookups, 0 code, 7 bindings
+case bindnone     | KC2.viatag, the constant as it was | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KC passed, 2 entries, 0 lookups, 0 code, 1 bindings; KC2 passed, 2 entries, 2 lookups, 0 code, 7 bindings
+case constant     | the session replaces a constant stepped reads | REFUSED  BoundsCheckError: the bounds check of Main.D refused 1 of 1 methods d: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(KP.stepped), Int64} (its image's pass does not hold with the methods loaded since, and checked again it is refused: nomethod: no method: Tuple{typeof(+), Int64, String} at /p/projects/coen/julia-trait-bound/wt/ne8-exp/implementation/ne8/pkgs/KP/src/KP.jl:29) (string:5) [entries checked again: 1]
+  kept verdicts taken: KP refused, 7 entries, 12 lookups, 13 code, 15 bindings
+case pass         | KP's entries, no later method | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KP passed, 8 entries, 12 lookups, 13 code, 15 bindings
+case twolevel     | KD's entry, whose pass rests on KP's | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KP passed, 8 entries, 12 lookups, 13 code, 15 bindings; KD passed, 1 entries, 4 lookups, 1 code, 10 bindings
+case member       | KP.same at a member another package declared | ACCEPTED [entries checked again: 0]
+  kept verdicts taken: KP passed, 8 entries, 12 lookups, 13 code, 15 bindings; KDEq passed, 3 entries, 6 lookups, 1 code, 12 bindings
+case hash         | a loaded package's hash at its type | ACCEPTED [entries checked again: 1]
+  kept verdicts taken: KP passed, 8 entries, 16 lookups, 14 code, 23 bindings; KHash passed, 3 entries, 3 lookups, 0 code, 7 bindings
+case kdeq | a dependent package whose type joins Equatable | LOADED true
+  kept verdicts taken: 
+case kdtype | a dependent package with its own hash | LOADED true
+  kept verdicts taken: 
+exit 0
