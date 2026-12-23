@@ -8,6 +8,7 @@ piece, files, mods, inst = ARGS
 for f in split(files, ',')
     Base.with_logger(() -> include(joinpath(@__DIR__, piece, f)), Base.CoreLogging.NullLogger())
 end
+for m in split(mods, ','); Core.eval(Main, Meta.parse("using .$m")); end        # (a list printed where the module's names were visible)
 one(s, n = 260) = first(replace(string(s), r"\s+" => " "), n)
 const SIGS = Base.IdDict{Any,Any}(); const MEMBERS = Ref(false)
 let src = read(joinpath(ENV["LIB"], "src/bounds.jl"), String)
@@ -31,6 +32,7 @@ function closed_at(sig)
 end
 for l in eachline(joinpath(@__DIR__, inst))
     (isempty(strip(l)) || startswith(l, '#')) && continue
+    occursin("TraitWorld.Opaque", l) && continue                         # (made at a stand-in by the definition's own check: no member)
     sig = try Core.eval(Main, Meta.parse(l)) catch e; println("I\t?\terror\t", one(l), "\t", one(sprint(showerror, e))); continue end
     ms = Base._methods_by_ftype(sig, 2, Base.get_world_counter())
     if !(ms isa Vector && length(ms) == 1); println("I\t?\tno one method\t", one(l)); continue; end
