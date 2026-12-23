@@ -72,9 +72,11 @@ end
 #  `collect(itr::Iterable{T})::Vector{T}` does not: a matrix is a member)
 @inplace stats Base first(r::AbstractRange{T})::T where {T}
 @inplace stats Base last(r::AbstractRange{T})::T where {T}
-@inplace stats Base length(r::AbstractRange)::Integer
+@inplace stats Base length(r::AbstractRange)::ConvertsTo{Int}
 @inplace stats Base sum(f::Callable{Tuple{T}, F}, v::Vector{T})::F where {T, F <: FloatLike}
-@inplace stats Base extrema(v::Vector{T})::Tuple{T, T} where {T <: Comparable}
+@inplace stats Base sum(v::Vector{F})::F where {F <: FloatLike}
+@inplace stats Base minimum(v::Vector{T})::T where {T <: Comparable}
+@inplace stats Base maximum(v::Vector{T})::T where {T <: Comparable}
 @inplace stats Base findfirst(f::Callable{Tuple{T}, Bool}, v::Vector{T})::Union{Nothing, Int} where {T}
 @inplace stats Base.Sort partialsort!(v::Vector{T}, k::Int)::T where {T <: Base.Comparable}
 @inplace stats Base isodd(n::Integer)::Bool
@@ -83,7 +85,6 @@ end
 const CTORS = Tuple{Symbol,Any,Any,Any}[]                  # (piece, the type, the call's tuple type with the variables, the result)
 push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V} where {K, V}))
 push!(CTORS, (:containers, NamedTuple, Tuple{Type{NamedTuple{N}}, T} where {N, T <: Tuple}, NamedTuple{N, T} where {N, T <: Tuple}))     # a keyword call builds one
-push!(CTORS, (:stats, Int, Tuple{Type{Int}, Integer}, Int))
 push!(CTORS, (:toml, String, Tuple{Type{String}, AbstractString}, String))
 
 # `@declare` on Base's function in a session enters the row and then checks every method the function has against it, which takes minutes for the wide

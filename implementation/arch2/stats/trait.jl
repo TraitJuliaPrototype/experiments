@@ -37,22 +37,32 @@ function mean(itr::Iterable{T})::F where {F <: FloatLike, T <: Datum{F}}
     end
     return over(total, count)
 end
-function mean(f::Callable{Tuple{X}, T}, itr::Iterable{X})::F where {X, F <: FloatLike, T <: Datum{F}}
+# (`f` returns the floating-point type itself: the result of a `Callable{A, T}` with `T <: Datum{F}` is known as a `Datum{F}` only)
+function mean(f::Callable{Tuple{X}, F}, itr::Iterable{X})::F where {X, F <: FloatLike}
     count = 0
     total = zero(F)
     for x in itr
-        total += asfloat(f(x))
+        total += f(x)
         count += 1
     end
     return over(total, count)
 end
 function mean(A::Vector{T})::F where {F <: FloatLike, T <: Datum{F}}
     isempty(A) && return nan(F)
-    return over(sum(asfloat, A), length(A))
+    # (not `sum(asfloat, A)`: `sum` would be given a function of this package's; not a loop: `sum` adds pairwise, which the tests ask for)
+    xs = F[]
+    for x in A
+        push!(xs, asfloat(x))
+    end
+    return over(sum(xs), length(A))
 end
-function mean(f::Callable{Tuple{X}, T}, A::Vector{X})::F where {X, F <: FloatLike, T <: Datum{F}}
+function mean(f::Callable{Tuple{X}, F}, A::Vector{X})::F where {X, F <: FloatLike}
     isempty(A) && return nan(F)
-    return over(sum(x -> asfloat(f(x)), A), length(A))
+    xs = F[]
+    for x in A
+        push!(xs, f(x))
+    end
+    return over(sum(xs), length(A))
 end
 function mean(r::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
     isempty(r) && return nan(F)
@@ -75,7 +85,8 @@ function var(itr::Iterable{T}; corrected::Bool = true)::F where {F <: FloatLike,
     count == 0 && return nan(F)
     return over(S, count - Int(corrected))
 end
-function varm(itr::Iterable{T}, m::F; corrected::Bool = true)::F where {F <: FloatLike, T <: Datum{F}}
+# (`corrected` by position: the call of the keyword's method finds none where `T <: Datum{F}` and `m::F` share `F`)
+function varm(itr::Iterable{T}, m::F, corrected::Bool)::F where {F <: FloatLike, T <: Datum{F}}
     count = 0
     sum2 = zero(F)
     for x in itr
@@ -85,16 +96,20 @@ function varm(itr::Iterable{T}, m::F; corrected::Bool = true)::F where {F <: Flo
     count == 0 && return nan(F)
     return over(sum2, count - Int(corrected))
 end
-function varm(A::Vector{T}, m::F; corrected::Bool = true)::F where {F <: FloatLike, T <: Datum{F}}
+function varm(A::Vector{T}, m::F, corrected::Bool)::F where {F <: FloatLike, T <: Datum{F}}
     n = length(A)
     n == 0 && return nan(F)
-    return over(sum(x -> abs2(asfloat(x) - m), A), n - Int(corrected))
+    xs = F[]
+    for x in A
+        push!(xs, abs2(asfloat(x) - m))
+    end
+    return over(sum(xs), n - Int(corrected))
 end
-var(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = varm(A, mean(A); corrected)
+var(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = varm(A, mean(A), corrected)
 "The step of a range of `l > 1` numbers. (`step(v)` need not be a `T`.)"
 gap(v::AbstractRange{T}, l::Int) where {F <: FloatLike, T <: Datum{F}} = over(asfloat(last(v)) - asfloat(first(v)), l - 1)
 function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}}
-    l = Int(length(v))
+    l = convert(Int, length(v))
     (l == 0 || l == 1) && return nan(F)
     f = asfloat(first(v)) - m
     s = gap(v, l)
@@ -102,34 +117,32 @@ function varm(v::AbstractRange{T}, m::F)::F where {F <: FloatLike, T <: Datum{F}
     return over(abs2(f) * n, l - 1) + f * s * n + over(abs2(s) * n * oftype(m, 2 * l - 1), 6)
 end
 function var(v::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
-    l = Int(length(v))
+    l = convert(Int, length(v))
     (l == 0 || l == 1) && return nan(F)
     s = gap(v, l)
     return over(abs2(s) * oftype(s, l + 1) * oftype(s, l), 12)
 end
 std(A::Vector{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = sqrt(var(A; corrected))
 std(itr::Iterable{T}; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = sqrt(var(itr; corrected))
-stdm(itr::Iterable{T}, m::F; corrected::Bool = true) where {F <: FloatLike, T <: Datum{F}} = sqrt(varm(itr, m; corrected))
+stdm(itr::Iterable{T}, m::F, corrected::Bool) where {F <: FloatLike, T <: Datum{F}} = sqrt(varm(itr, m, corrected))
 
 # median & middle
 middle(x::Datum{F}) where {F <: FloatLike} = asfloat(x)
 middle(x::T, y::T) where {F <: FloatLike, T <: Datum{F}} = half(asfloat(x)) + half(asfloat(y))
-function middle(a::Vector{T}) where {F <: FloatLike, T <: Datum{F}}
-    v = extrema(a)
-    return middle(v[1], v[2])
-end
+middle(a::Vector{T}) where {F <: FloatLike, T <: Datum{F}} = middle(minimum(a), maximum(a))
 function middle(a::AbstractRange{T})::F where {F <: FloatLike, T <: Datum{F}}
     isempty(a) && throw(ArgumentError("middle of an empty range is undefined."))
     return middle(first(a), last(a))
 end
 function median!(v::Vector{T})::F where {F <: FloatLike, T <: Datum{F}}
     isempty(v) && throw(ArgumentError("median of an empty array is undefined, $(repr(v))"))
-    nanix = findfirst(x -> isnan(asfloat(x)), v)
-    isnothing(nanix) || return asfloat(v[nanix])
+    for x in v
+        isnan(asfloat(x)) && return asfloat(x)
+    end
     n = length(v)
     mid = div(1 + n, 2)
     if isodd(n)
-        return middle(partialsort!(v, mid))
+        return asfloat(partialsort!(v, mid))
     else
         a = partialsort!(v, mid)
         return middle(a, partialsort!(v, mid + 1))
@@ -144,5 +157,11 @@ function median(itr::Iterable{T}) where {F <: FloatLike, T <: Datum{F}}
 end
 median(v::Vector{T}) where {F <: FloatLike, T <: Datum{F}} = median!(copy(v))
 median(r::AbstractRange{T}) where {F <: FloatLike, T <: Datum{F}} = mean(r)
-median(f::Callable{Tuple{X}, T}, v::Vector{X}) where {X, F <: FloatLike, T <: Datum{F}} = median!(T[f(x) for x in v])
+function median(f::Callable{Tuple{X}, T}, v::Vector{X}) where {X, F <: FloatLike, T <: Datum{F}}
+    ys = T[]
+    for x in v
+        push!(ys, f(x))
+    end
+    return median!(ys)
+end
 end
