@@ -89,7 +89,20 @@ How to run: the first lines of `one.sh`, `cover.sh`, `many.sh`, `plain.sh`, `cou
 
 ## 4. The oracles
 
-Not run on this commit yet.
+Once, on julia 8c3d0db29b, TraitWorld e5e2a9a, experiments 009146d5: `../oracle-runs/s475/verdicts.txt`. **No unexpected
+failure.** The items that fail are known exceptions, and their counts are those of `../oracle-runs/merge-m391-m1`:
+
+| Oracle | Verdict |
+|---|---|
+| corpus | known: 51 (222 of 273 rows pass) |
+| gates | known: `n75_load_compiles` (open issue 289); 224 passed, n226 and n227 among them |
+| lib | known: `declsigs.jl` (309); 25 of 26 files passed |
+| suites | known: two files of NetworkDynamics (E-373); the ODE port's tests passed |
+| mbuilds | pass: four programs, 0 errors, outputs equal |
+| base | known: `ambiguous` and `detect_ambiguities(Base)` (304); `subtype`, `core`, `worlds`, `inline`, `inference` as vanilla |
+| scan | known: 4 (301, E-615) |
+| record | known: 708 (318 below, 386 settled, 4 verifier-only); 36,035 invokes of images' code not read |
+| sagc | pass: 11 files, 0 findings |
 
 ## Findings
 
