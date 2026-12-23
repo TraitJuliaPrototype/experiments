@@ -73,9 +73,25 @@ push!(CTORS, (:containers, Dict, Tuple{Type{Dict{K, V}}} where {K, V}, Dict{K, V
 push!(CTORS, (:containers, NamedTuple, Tuple{Type{NamedTuple{N}}, T} where {N, T <: Tuple}, NamedTuple{N, T} where {N, T <: Tuple}))     # a keyword call builds one
 push!(CTORS, (:toml, String, Tuple{Type{String}, AbstractString}, String))
 
+# `@declare` on Base's function in a session enters the row and then checks every method the function has against it, which takes minutes for the wide
+# functions (logs/rowtime-*.log). Here the row is entered as `base/declared.jl` enters Base's, unchecked; `sound.jl` checks the methods. The same steps
+# otherwise: the owner, the result's variables, the nesting with the other rows.
+function enter!(mod, f, sig, rt, kw, vars, file, line)
+    TW = TraitWorld; F = typeof(f); fm = F.name.module
+    fm === mod || throw(ArgumentError("$f is $fm's"))
+    free = TW._free_vars(sig)
+    for v in reverse(vars); any(w -> w === v, free) && (sig = UnionAll(v, sig)); end
+    all(v -> any(w -> w === v, free), TW._free_vars(rt)) || throw(ArgumentError("a variable of the result occurs in no argument"))
+    TW._check_nesting(f, sig, rt, kw)
+    ccall(:jl_declare_signature, Cvoid, (Any, Any), f, Core.svec(sig, rt, kw, mod, file, line)); TW._note_declared!(f)
+    return nothing
+end
+swap(x) = x isa GlobalRef && x.name === :_declare_signature! ? enter! : x isa Symbol && x === :_declare_signature! ? enter! :
+    x isa Expr ? (x.head === :. && x.args[end] == QuoteNode(:_declare_signature!) ? enter! : Expr(x.head, map(swap, x.args)...)) : x
+declare_expr(M, ex) = swap(macroexpand(M, Expr(:macrocall, GlobalRef(TraitWorld, Symbol("@declare")), LineNumberNode(1, :tier), ex)))
 if TIER != "off"
     for (p, f, M, ex) in DECLS
-        try Core.eval(M, Expr(:macrocall, GlobalRef(TraitWorld, Symbol("@declare")), LineNumberNode(1, :tier), ex))
+        try Core.eval(M, declare_expr(M, ex))
         catch e; println("DECLERROR\t", ex, "\t", first(replace(sprint(showerror, e), r"\s+" => " "), 500)); end
     end
     for (p, X, sig, rt) in CTORS
