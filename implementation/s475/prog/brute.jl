@@ -8,11 +8,11 @@ abstract type AV end; abstract type AW <: AV end
 struct A1 end; struct A2 end; struct A3 end; struct A4 end; struct V1 <: AW end; struct V2 <: AV end
 @implement PP A1; @implement QQ A2; @implement PP A3; @implement QQ A3; @implement RR A4; @implement PP V1
 const SETS = (:PP, :QQ, :RR)
-const SUPER = Dict(:A1 => [], :A2 => [], :A3 => [], :A4 => [], :V1 => [:AW, :AV], :V2 => [:AV], :AW => [:AV], :AV => [], :PP => [], :QQ => [], :RR => [:PP])
+const SUPER = Dict(:A1 => [], :A2 => [], :A3 => [], :A4 => [], :V1 => [:AW, :AV], :V2 => [:AV], :AW => [:AV], :AV => [], :PP => [], :QQ => [], :RR => [:PP], :Any => [])
 # --- the rule
 isset(a) = a isa Symbol && a in SETS
-sub1(a, b) = a === b || b in SUPER[a]                                     # two names, declared supertypes and supertraits
-le1(a, b) = sub1(a, b) || (isset(b) && !isset(a))                         # as specific as: rules 1 and 2
+sub1(a, b) = a === b || b === :Any || b in SUPER[a]                                     # two names, declared supertypes and supertraits
+le1(a, b) = sub1(a, b) || (isset(b) && !isset(a) && a !== :Any)                         # as specific as: rules 1 and 2
 arms(t) = t isa Symbol ? [t] : t[1] === :U ? reduce(vcat, arms.(t[2:end])) : [t]
 hasset(t) = any(a -> isset(a) || !(a isa Symbol), arms(t))
 part(a, b) = b isa Symbol ? (a isa Symbol ? le1(a, b) : any(c -> le1(c, b), a[2:end])) : all(c -> part(a, c), b[2:end])
@@ -27,7 +27,7 @@ unions2 = Any[(:U, a, b) for (i, a) in enumerate(NAMES) for b in NAMES[i+1:end]]
 unions3 = Any[(:U, a, b, c) for (i, a) in enumerate(NAMES) for (j, b) in enumerate(NAMES) for c in NAMES[max(i, j)+1:end] if j > i]
 unionsA = Any[(:U, a, b) for a in alls for b in (:A1, :PP, :QQ, :AV, :V2)]
 src(t) = t isa Symbol ? string(t) : (t[1] === :U ? "Union" : "Core.All") * "{" * join(src.(t[2:end]), ",") * "}"
-uni = Any[NAMES; alls; unions2; unions3; unionsA]
+uni = Any[NAMES; :Any; alls; unions2; unions3; unionsA]
 types = Any[Core.eval(Main, Meta.parse(src(t))) for t in uni]
 keep = unique(i -> types[i], eachindex(types)); uni = uni[keep]; types = types[keep]; n = length(uni)
 # an instance of each kind of concrete type, for "do three types meet at a value"

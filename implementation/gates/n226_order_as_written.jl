@@ -46,14 +46,16 @@ struct Bx{T}; x::T; end
 v1(x::S, y::Z) where {X<:Union{Bx{<:S226},Vector{<:S226}},S<:X,Z>:S} = 1; v1(x::S, y::Z) where {X<:S226,S<:X,Z>:S} = 2
 m1 = Base.morespecific(Tuple{typeof(v1),S,Z} where {X<:Union{Bx{<:S226},Vector{<:S226}},S<:X,Z>:S}, Tuple{typeof(v1),S,Z} where {X<:S226,S<:X,Z>:S})
 row("a closed bound before a set's, with a variable above", m1)
+w1(x::S) where {S} = 1; w1(@nospecialize(x)) = 2; w1(x::Union{S226,Int}...) = 3
+row("`Any` after every set, as a variable's bound too", (both(w1, 1), both(w1, B()), both(w1, "s")) === (3, 3, 2))
 # the order at one argument, by brute force
 abstract type AV end; abstract type AW <: AV end; struct V <: AW end; @implement S226 V
-let N = Any[A, B, L, V, AW, AV, S226, T226, Sub226], At = Any[Core.All{S226,T226}, Core.All{AV,S226}]
+let N = Any[Any, A, B, L, V, AW, AV, S226, T226, Sub226], At = Any[Core.All{S226,T226}, Core.All{AV,S226}]
     U = unique(Any[N; At; [Union{a,b} for a in N for b in N if a !== b]; [Union{a,b} for a in At for b in (A, T226, AV)]])
     closed(t) = t isa Union ? closed(t.a) && closed(t.b) : !(t === S226 || t === T226 || t === Sub226 || t in At)
     s = [Tuple{typeof(sin),t} for t in U]; M = [Base.morespecific(a, b) for a in s, b in s]; c = map(closed, U); I = eachindex(U)
     # an order between closed types that some part does not have is plain Julia's own
-    own(i, j) = c[i] && c[j] && !all(x -> any(y -> x <: y, Base.uniontypes(U[j])), Base.uniontypes(U[i]))
+    own(i, j) = U[j] !== Any && c[i] && c[j] && !all(x -> any(y -> x <: y, Base.uniontypes(U[j])), Base.uniontypes(U[i]))
     circles = count(M[i,j] && M[j,k] && M[k,i] && !(c[i] && c[j] && c[k]) for i in I, j in I, k in I)
     gaps = count(i != k && M[i,j] && M[j,k] && !M[i,k] && !(c[i] && c[j] && c[k]) && !own(i, j) && !own(j, k) for i in I, j in I, k in I)
     row("$(length(U)) types: circles $circles, chains not transitive $gaps", circles == 0 && gaps == 0)
