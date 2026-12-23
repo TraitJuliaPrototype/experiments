@@ -81,6 +81,15 @@ r("`T[]` and `T[x]`, for which Julia has a method at `Any`", ok, 'function g(v::
 r("`sort` and `sort!` by an order that is given", ok, 'g(x::Vector{T}, f::Callable{Tuple{T, T}, Bool})::Vector{T} where {T} = sort!(sort(x; lt = f); lt = f)', 'g([1, 2], isless)')
 r("`Int` of a length known by its trait only", ok, 'g(r::HasLength)::Int = Int(length(r))', 'g([1])')
 r("`@assume` of a plain package's call at an open value", ok, 'g(x::K)::K where {K} = @assume h(x)::K', 'g(2.0)', 'P')
+# --- what the first run of the mutants (mutants.sh) asked for
+r("a default body raises at one member, called at a box", no, VB.replace('{B}', ' = (x isa Int64 ? nosuch(x) : 1)') + '@implement Vb Int64 begin end\ng(x::Dynamic{Vb})::Int = vb(x)', 'g(Dynamic{N_{i}.Vb}(1))')
+r("a value known unequal to 1 may be 2", no, 'function g(v::Vector{F})::Int where {F <: FloatLike}\n    y = isempty(v) ? 2 : v[1]\n    y === 1 && return 1\n    y isa Int && return nosuch(y)\n    return 1\nend', 'g(Float64[])')
+BX = 'struct Bx; v::Any; end\nexport Bx\n'
+r("`@assume` at a field of type Any", no, BX + 'g(b::Bx)::Int = @assume of(b.v)::Int', 'g(N_{i}.Bx("a"))', 'P')
+r("`@assume` at a field of type Any beside an open value", no, BX + 'g(b::Bx, x::K)::K where {K} = @assume Base.sum(x, b.v)::K', 'g(N_{i}.Bx("a"), 1)')
+r("a function handed to `any`: the second of its methods raises", no, 'p(x::K)::Bool where {K} = nosuch(x)\np(x::String)::Bool = true\n' + V, 'g([1])')
+r("an own method of `isless` that states no type of its second argument raises, run by `minimum`", no, 'struct My; x::Int; end\nexport My\nBase.isless(a::My, b) = nosuch(a)\ng(v::Vector{My})::My = minimum(v)', 'g([N_{i}.My(1), N_{i}.My(2)])')
+r("a default body raises at one member, called by nobody in its package", no, VB.replace('{B}', ' = (x isa Int64 ? nosuch(x) : 1)') + '@implement Vb Int64 begin end', 'vb(1)', export='Vb, vb')
 def long(b):      # (a short form with a declared result and `where` is no definition: `function … end`)
     return '\n'.join((lambda m: f'function {m[1]}\n    return {m[2]}\nend' if m else l)(re.match(r'(?:Base\.)?(\w+\(.*?\)::[^=]+ where \{.*?\}) = (.*)$', l)) for l in b.split('\n'))
 if __name__ == '__main__':

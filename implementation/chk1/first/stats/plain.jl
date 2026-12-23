@@ -1,5 +1,5 @@
 # E-946: the plain layer (rule 20's `OldPkg`): Statistics as it is, and its core at real numbers forwarding to the trait layer.
-include(joinpath(@__DIR__, "../../arch/stat/original.jl"))
+include(joinpath(@__DIR__, "../../../arch/stat/original.jl"))
 Core.eval(Statistics, quote
     using ..TraitWorld: Dynamic, Callable, Iterable
     import ..TraitStatistics as TS
