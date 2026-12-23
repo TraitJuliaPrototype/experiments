@@ -1,0 +1,13 @@
+# julia 0086605708, library base 4cdd2d5, 2026-12-23T07:17:24+01:00 csp14c01
+put!(v::Vector{S}, x::X) where {X<:Er, S<:X} = er(x); put!([A()], B())        2
+put2(x::X, v::Vector{S}) where {X<:Er, S<:X} = er(x); put2(A(), [A()])        1
+three(x::S, y::X, z::S) where {X<:Er, S<:X} = er(y); three(A(), B(), A())     ErrorException
+two(x::Union{S,Nothing}, y::X) where {X<:Er, S<:X} = er(y); two(A(), B())     2
+kw(v::Vector{S}, x::X; k = 1) where {X<:Er, S<:X} = er(x) + k; kw([A()], B(); k = 3)5
+plain(v::Vector{S}, x::Er) where {S<:Er} = er(x); plain([A()], B())           2
+struct W{X<:Er,S<:X}; a::X; b::S; end; W(A(), A())                            Main.anonymous.W{A, A}(A(), A())
+struct W1{X<:Er}; a::X; end; W1(A())                                          Main.anonymous.W1{Dynamic{Er}}(Dynamic{Er}(A()))
+struct W2{X<:Er,S<:X}; a::X; b::Vector{S}; end; W2(A(), [A()])                Main.anonymous.W2{A, A}(A(), [A()])
+struct W3{X<:Er,S<:X}; a::X; b::S; c::S; end; W3(A(), B(), B())               UndefVarError
+struct W4{X<:Er,S<:Er}; a::X; b::S; end; W4(A(), A())                         Main.anonymous.W4{Dynamic{Er}, Dynamic{Er}}(Dynamic{Er}(A()), Dynamic{Er}(A()))
+exit 0

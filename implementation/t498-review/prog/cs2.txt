@@ -1,0 +1,14 @@
+function f(w::V{T,A}, a::A, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+function f(w::V{T,A}, a::A, i::Int)::Int where {A<:AbstractVector, T}; return i; end
+function f(w::V{T,A}, i::Int)::Int where {T, A<:Vector}; return i; end
+function f(w::V{T,A}, i::Int)::Int where {A<:Vector, T}; return i; end
+function f(w::V{T,A}, i::Int)::Int where {A, T}; return i; end
+function f(w::V{T,A}, i::Int)::Int where {T, A<:DenseVector}; return i; end
+function f(w::V{T,A}, i::Int)::Int where {T<:Add, A<:DenseVector}; return i; end
+function f(p::Pair{A,V{T,A}}, i::Int)::Int where {T, A<:AbstractVector}; return i; end
+function f(p::V{Int,A}, i::Int)::Int where {A<:AbstractVector}; return i; end
+function f(p::V{Int,A}, i::Int)::Int where {A<:Vector}; return i; end
+function f(a::A, i::Int)::Int where {A<:Vector}; return i; end
+function f(z::Complex{T})::Int where {T}; return 1; end
+function f(z::Complex)::Int; return 1; end
+function f(x::Union{Vector{S}, V{S}})::Int where {S}; return 1; end

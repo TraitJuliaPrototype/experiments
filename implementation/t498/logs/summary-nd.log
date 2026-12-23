@@ -1,0 +1,241 @@
+methods: 68558 on 4cdd2d5, 68577 on the fix; answers: 2330972, 2331618; in both: 2315468
+methods by their variables' bounds (fix): {'-': 67408, 'named': 1147, 'lower': 20, 'direct': 2}
+reading                 raises 4cdd2d5  raises fix  answers changed
+ahead                               68          68                0
+at_box_checked                      68          68                0
+bounded_head                         0           0                4
+box_signature                        0           0               12
+check_signature                    683           0              931
+declared_by                          3           0                0
+declared_cheap                      14           0                0
+default_ctor                         3           0                0
+hook_after                          68          68                0
+names_own_type                       0           0              218
+signature_not_rule6                  2           0                0
+trait_arguments                     68          68                0
+written_of_form                      0           0                8
+all readings                       977         272             1173
+methods that raise in a reading: 770 on 4cdd2d5, 68 on the fix
+
+changed: bounded_head: 4
+   ODECore | _core_jacobian frontend.jl:104 Tuple{typeof(ODECore._core_jacobian), Dynamic, Any, Vector{T}} where T 
+       "`_core_jacobian(jac::Dynamic, p, u::Vector{T}) where T` is declared bounded, and is not bounded: read with `jac` in a box, `Dynamic{Float64}`" 
+    => ""
+   TraitNonlinearSolve | _nl_jacobian problems.jl:134 Tuple{typeof(TraitNonlinearSolve._nl_jacobian), Type{C}, Tuple, Dynamic, Vector{T}} where {C, T} 
+       "`_nl_jacobian(::Type{C}, args::Tuple, jac::Dynamic, u::Vector{T}) where {C, T}` is declared bounded, and is not bounded: read with `jac` in a box, `Dynamic{Float64}`" 
+    => ""
+   TraitNonlinearSolve | _nl_function problems.jl:129 Tuple{typeof(TraitNonlinearSolve._nl_function), Type{C}, Tuple, Dynamic, Any, Vector} where C 
+       "`_nl_function(::Type{C}, args::Tuple, k::Dynamic, jac, u::Vector) where C` is declared bounded, and is not bounded: read with `k` in a box, `Dynamic{Float64}`" 
+    => ""
+   TraitRodas | dual_jacobian rodas5.jl:98 Tuple{typeof(TraitRodas.dual_jacobian), Dynamic, Int64, Val{N}} where N 
+       "`dual_jacobian(k::Dynamic, n::Int64, ::Val{N}) where N` is declared bounded, and is not bounded: read with `k` in a box, `Dynamic{Float64}`" 
+    => ""
+
+changed: box_signature: 12
+   ODECore | _core_jacobian frontend.jl:104 Tuple{typeof(ODECore._core_jacobian), Dynamic, Any, Vector{T}} where T 
+       Tuple{typeof(ODECore._core_jacobian), Dynamic{Float64}, Any, Vector{Float64}} 
+    => nothing
+   TraitNonlinearSolve | SteadyStateProblem problems.jl:234 Tuple{typeof(Core.kwcall), NamedTuple, typeof(TraitNonlinearSolve.SteadyStateProblem), Callable{Tuple{Vector{T}, Vector{T}, Nothing, Float64}, Nothing}, AbstractVector{T}} where T 
+       Tuple{typeof(Core.kwcall), NamedTuple{Float64}, typeof(TraitNonlinearSolve.SteadyStateProblem), Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Nothing, Float64}, Nothing}}, AbstractVector{Float64}} 
+    => Tuple{typeof(Core.kwcall), NamedTuple, typeof(TraitNonlinearSolve.SteadyStateProblem), Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Nothing, Float64}, Nothing}}, AbstractVector{Float64}}
+   TraitNonlinearSolve | _nl_jacobian problems.jl:134 Tuple{typeof(TraitNonlinearSolve._nl_jacobian), Type{C}, Tuple, Dynamic, Vector{T}} where {C, T} 
+       Tuple{typeof(TraitNonlinearSolve._nl_jacobian), Type{Float64}, Tuple{Float64}, Dynamic{Float64}, Vector{Float64}} 
+    => nothing
+   ODECore | ODEProblem frontend.jl:69 Tuple{typeof(Core.kwcall), NamedTuple, Type{ODECore.ODEProblem}, Callable{Tuple{Vector{T}, Vector{T}, P, Float64}, Nothing}, AbstractVector{T}, Any, P} where {T, P} 
+       Tuple{typeof(Core.kwcall), NamedTuple{Float64}, Type{ODECore.ODEProblem}, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64, Float64}, Nothing}}, AbstractVector{Float64}, Any, Float64} 
+    => Tuple{typeof(Core.kwcall), NamedTuple, Type{ODECore.ODEProblem}, Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64, Float64}, Nothing}}, AbstractVector{Float64}, Any, Float64}
+   TraitNonlinearSolve | SteadyStateProblem problems.jl:234 Tuple{typeof(Core.kwcall), NamedTuple, typeof(TraitNonlinearSolve.SteadyStateProblem), Union{Compiled{<:Callable{Tuple{Vector{T}, Vector{T}, Nothing, Float64}, Nothing}}, Dynamic{<:Call 
+       Tuple{typeof(Core.kwcall), NamedTuple{Float64}, typeof(TraitNonlinearSolve.SteadyStateProblem), Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Nothing, Float64}, Nothing}}, AbstractVector{Float64}} 
+    => Tuple{typeof(Core.kwcall), NamedTuple, typeof(TraitNonlinearSolve.SteadyStateProblem), Dynamic{Callable{Tuple{Vector{Float64}, Vector{Float64}, Nothing, Float64}, Nothing}}, AbstractVector{Float64}}
+
+changed: check_signature: 931
+   Base | LinearIndices indices.jl:523 Tuple{Type{LinearIndices}, R} where {N, R<:NTuple{N, AbstractUnitRange{Int64}}} 
+       "unhandled" 
+    => Tuple{Type{LinearIndices}, Tuple{TraitWorld.StandIns.OpaqueAbstractUnitRangeInt64}}
+   Base | _irrational_to_float irrationals.jl:101 Tuple{typeof(Base._irrational_to_float), Type{T}, AbstractIrrational, RoundingMode} where T<:Union{Float32, Float64} 
+       Tuple{typeof(Base._irrational_to_float), Type{Union{Float32, Float64}}, TraitWorld.StandIns.OpaqueAbstractIrrational, RoundingMode{Union{Float32, Float64}}} 
+    => Tuple{typeof(Base._irrational_to_float), Type{Union{Float32, Float64}}, TraitWorld.StandIns.OpaqueAbstractIrrational, RoundingMode{TraitWorld.·}}
+   Base | _typed_hvncat abstractarray.jl:2645 Tuple{typeof(Base._typed_hvncat), Type, NTuple{N, Tuple}, Bool, Vararg{Any}} where N 
+       Tuple{typeof(Base._typed_hvncat), Type{1}, Tuple{Tuple{TraitWorld.·}}, Bool, TraitWorld.·} 
+    => Tuple{typeof(Base._typed_hvncat), Type{TraitWorld.·}, Tuple{Tuple{TraitWorld.·}}, Bool, TraitWorld.·}
+   Base | compute_stride1 subarray.jl:440 Tuple{typeof(Base.compute_stride1), AbstractArray, NTuple{N, Any}} where N 
+       Tuple{typeof(Base.compute_stride1), TraitWorld.StandIns.OpaqueAbstractArray1TraitWorldOpaque, Tuple{TraitWorld.·}} 
+    => Tuple{typeof(Base.compute_stride1), TraitWorld.StandIns.OpaqueAbstractArrayTraitWorldOpaqueTraitWorld, Tuple{TraitWorld.·}}
+   Base | convert bitarray.jl:570 Tuple{typeof(convert), Type{T}, AbstractArray} where T<:BitArray 
+       Tuple{typeof(convert), Type{BitArray{TraitWorld.·}}, TraitWorld.StandIns.OpaqueAbstractArrayBitArrayTraitWorldOpaqueTr} 
+    => Tuple{typeof(convert), Type{BitArray{TraitWorld.·}}, TraitWorld.StandIns.OpaqueAbstractArrayTraitWorldOpaqueTraitWorld}
+
+changed: names_own_type: 218
+   Base | Slices slicearray.jl:41 Tuple{Type{Slices}, P, SM, AX} where {P, SM, AX} 
+       false 
+    => true
+   Base.Precompilation | #_precompilepkgs##29 precompilation.jl:1288 Tuple{Base.Precompilation.var"#_precompilepkgs##29#_precompilepkgs##30"} 
+       false 
+    => true
+   DataStructures | DefaultDictBase default_dict.jl:61 Tuple{typeof(Core.kwcall), NamedTuple, Type{DataStructures.DefaultDictBase}, F, AbstractArray{Tuple{K, V}}} where {K, V, F} 
+       false 
+    => true
+   DifferentiationInterface | ReverseOverReverseHVPPrep hvp.jl:641 Tuple{Type{DifferentiationInterface.ReverseOverReverseHVPPrep}, Val{SIG}, G, PO, PI} where {SIG, G, PO, PI} 
+       false 
+    => true
+   DifferentiationInterfaceSparseMatrixColoringsExt | SMCPushforwardSparseJacobianPrep jacobian.jl:13 Tuple{Type{DifferentiationInterfaceSparseMatrixColoringsExt.SMCPushforwardSparseJacobianPrep{SIG, BS, P, C, M, S, R, E}} where {SIG, BS<:DifferentiationInterface.BatchSizeS 
+       false 
+    => true
+
+changed: written_of_form: 8
+   ODECore | FunctionEventCallback core.jl:679 Tuple{Type{ODECore.FunctionEventCallback}, C, A, N, I} where {U, T, P, C<:Union{Compiled{<:Callable{Tuple{U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{T 
+       "`FunctionEventCallback(cond::C, aff::A, affneg::N, init::I) where {U, T, P, C<:Union{Compiled{<:Callable{Tuple{U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Float64}}, Dynamic{<:Callable{Tuple{U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Float64}}}, A< 
+    => "FunctionEventCallback(cond::Callable{Tuple{U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Float64}, aff::Callable{Tuple{Dynamic{ODECore.IntegratorView{U, T, P}}}, Nothing}, affneg::Callable{Tuple{Dynamic{ODECore.IntegratorView{U, T, P}}}, Nothing}, init::Ca
+   TraitRodas | DualJacobian rodas5.jl:70 Tuple{Type{TraitRodas.DualJacobian}, FD, Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}} where {N, FD<:Union{Compiled{<:Callable{T 
+       "`DualJacobian(fd::FD, ud::Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, dd::Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}) where {N, FD<:Union{Compiled{<:Callable{Tuple{Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, Array{ForwardDi 
+    => "DualJacobian(fd::Callable{Tuple{Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, Float64}, Nothing}, ud::Array{ForwardDiff.Dual{ODECore.ODETag, Float64, N}, 1}, dd::Array{ForwardDiff.Dual{ODECore.
+   TraitNonlinearSolve | NonlinearProblem problems.jl:150 Tuple{Type{TraitNonlinearSolve.NonlinearProblem}, F, Vector{T}, P, J, Bool, Any, Any} where {T, P, F<:Union{Compiled{<:Callable{Tuple{Vector{T}, Vector{T}}, Nothing}}, Dynamic{<:Callable{ 
+       "`NonlinearProblem(f::F, u0::Vector{T}, p::P, jac::J, ad::Bool, sys, jac_prototype) where {T, P, F<:Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}}, Nothing}}}, J<:Union{Compiled{<:Callab 
+    => "NonlinearProblem(f::Callable{Tuple{Array{T, 1}, Array{T, 1}}, Nothing}, u0::Vector{T}, p::P, jac::Callable{Tuple{Array{T, 2}, Array{T, 1}}, Nothing}, ad::Bool, sys, jac_prototype) where {T, P} (where `f` is boxed or compiled, where `jac` is boxed or compiled)
+   ODECore | CoreProblem core.jl:566 Tuple{Type{ODECore.CoreProblem}, F, Vector{T}, Tuple{Float64, Float64}, J, Bool} where {T, F<:Union{Compiled{<:Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Ve 
+       "`CoreProblem(f::F, u0::Vector{T}, tspan::Tuple{Float64, Float64}, jac::J, ad::Bool) where {T, F<:Union{Compiled{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Array{T, 1}, Array{T, 1}, Float64}, Nothing}}}, J<:Union{C 
+    => "CoreProblem(f::Callable{Tuple{Array{T, 1}, Array{T, 1}, Float64}, Nothing}, u0::Vector{T}, tspan::Tuple{Float64, Float64}, jac::Callable{Tuple{Array{T, 2}, Array{T, 1}, Float64}, Nothing}, ad::Bool) where {T, F} (where `f` is boxed or compiled, where `jac` is
+   ODECore | FunctionVectorEventCallback core.jl:696 Tuple{Type{ODECore.FunctionVectorEventCallback}, C, A, Int64, I} where {U, T, P, C<:Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{ODECore.IntegratorView{U, T, P}}} 
+       "`FunctionVectorEventCallback(cond::C, aff::A, len::Int64, init::I) where {U, T, P, C<:Union{Compiled{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{ODECore. 
+    => "FunctionVectorEventCallback(cond::Callable{Tuple{Vector{Float64}, U, T, Dynamic{ODECore.IntegratorView{U, T, P}}}, Nothing}, aff::Callable{Tuple{Dynamic{ODECore.IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, len::Int64, init::Callable{Tuple{U, T, Dynamic{
+
+raised on 4cdd2d5: check_signature: 683
+  by text: {'RAISED TypeError: in Union, expected Type, got a value of type Nothing': 679, 'RAISED MethodError: no method matching widenconst(::Int64)': 4}
+   Accessors | delete optics.jl:253 Tuple{typeof(Accessors.delete), Union{Tuple, AbstractDict, AbstractSet, NamedTuple, AbstractVector}, Accessors.Elements} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   ArrayInterface | indices_do_not_alias ArrayInterface.jl:900 Tuple{typeof(ArrayInterface.indices_do_not_alias), Type{A}} where {T, A<:(StridedArray{T})} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | _indsstring show.jl:3135 Tuple{typeof(Base._indsstring), Union{Base.IdentityUnitRange, Base.Slice}} 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | _search search.jl:192 Tuple{typeof(Base._search), Union{SubString{String}, String, SubArray{Int8, N, var"#s402", I, true} where {N, var"#s402"<:DenseArray, I<:Union{Tuple{Vararg{Real}}, Tuple{AbstractUnitRange, Vararg{An 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+   Base | _sub2ind abstractarray.jl:3145 Tuple{typeof(Base._sub2ind), Union{NTuple{N, Integer} where N, NTuple{N, AbstractUnitRange} where N}, AbstractVector{T}, Vararg{AbstractVector{T}}} where T<:Integer 
+       RAISED TypeError: in Union, expected Type, got a value of type Nothing 
+    => "unhandled"
+
+raised on 4cdd2d5: declared_by: 3
+  by text: {'RAISED ArgumentError: type does not have a definite number of fields': 3}
+   Core | NamedTuple boot.jl:927 Tuple{Type{NamedTuple{names}}, Tuple} where names 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+   Core | NamedTuple boot.jl:932 Tuple{Type{NamedTuple{names, T}}, T} where {names, T<:Tuple} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+   Core | NamedTuple boot.jl:925 Tuple{Type{NamedTuple}} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => nothing
+
+raised on 4cdd2d5: declared_cheap: 14
+  by text: {'RAISED MethodError: no method matching parentmodule(::Type{Union{FillArrays.RectDiagonal{T, FillArra': 10, 'RAISED MethodError: no method matching parentmodule(::Type{Union{}})': 2, 'RAISED MethodError: no method matching parentmodule(::Type{Union{Int64, Static.StaticInt}})': 2}
+   FillArrays | Type FillArrays.jl:533 Tuple{Type{FillArrays.Eye{T}}, AbstractMatrix} where T 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{FillArrays.RectDiagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}, Axes}, LinearAlgebra.Diagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}}}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+   FillArrays | Type FillArrays.jl:534 Tuple{Type{FillArrays.Eye}, AbstractMatrix} 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{FillArrays.RectDiagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}, Axes}, LinearAlgebra.Diagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}}}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+   FillArrays | Type FillArrays.jl:524 Tuple{Type{FillArrays.Eye{T}}, Tuple{AbstractUnitRange{Int64}, AbstractUnitRange{Int64}}} where T 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{FillArrays.RectDiagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}, Axes}, LinearAlgebra.Diagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}}}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+   FillArrays | Type FillArrays.jl:528 Tuple{Type{FillArrays.Eye}, Tuple{AbstractUnitRange{Int64}, AbstractUnitRange{Int64}}} 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{FillArrays.RectDiagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}, Axes}, LinearAlgebra.Diagonal{T, FillArrays.Ones{T, 1, Tuple{Axes}}}}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+   Core | Type boot.jl:376 Tuple{Type{Union{}}, Vararg{Any}} 
+       RAISED MethodError: no method matching parentmodule(::Type{Union{}}) 
+    => (Tuple{Symbol, Any}[], Any[])
+
+raised on 4cdd2d5: default_ctor: 3
+  by text: {'RAISED ArgumentError: type does not have a definite number of fields': 3}
+   Core | NamedTuple boot.jl:927 Tuple{Type{NamedTuple{names}}, Tuple} where names 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+   Core | NamedTuple boot.jl:932 Tuple{Type{NamedTuple{names, T}}, T} where {names, T<:Tuple} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+   Core | NamedTuple boot.jl:925 Tuple{Type{NamedTuple}} 
+       RAISED ArgumentError: type does not have a definite number of fields 
+    => :none
+
+raised on 4cdd2d5: signature_not_rule6: 2
+  by text: {'RAISED unhandled TypeVar': 2}
+   Core | Dynamic boot.jl:467 Tuple{Type{Dynamic{X}}, Dynamic{Y}} where {X, Y<:X} 
+       RAISED unhandled TypeVar 
+    => 0
+   Base | Dynamic declared.jl:617 Tuple{Type{Dynamic{X}}, Dynamic{Y}} where {X<:ConvertsTo, Y<:X} 
+       RAISED unhandled TypeVar 
+    => 0
+
+raises on the fix: ahead: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: at_box_checked: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: hook_after: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+
+raises on the fix: trait_arguments: 68
+  by text: {'RAISED Code for this Method is not available.': 68}
+   Core | _compute_sparams :0 Tuple{typeof(Core._compute_sparams), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | _using :0 Tuple{typeof(Core._using), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | memoryref_isassigned :0 Tuple{typeof(Core.memoryref_isassigned), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | nfields :0 Tuple{typeof(nfields), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 
+   Core | setfieldonce! :0 Tuple{typeof(setfieldonce!), Vararg{Any}} 
+       RAISED Code for this Method is not available. 
+    => 

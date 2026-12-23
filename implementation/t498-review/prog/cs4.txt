@@ -1,0 +1,8 @@
+# the four wrong acceptances of checksig.jl, each beside its writing with no chain
+function f(x1::V2, x2::Vector{V2})::Int where {V1<:Add, V2<:V1}; plus(x1, x2[1]); return 1; end ## f(A(), Union{A,B}[B()])
+function f(x1::V2, x2::Vector{V2})::Int where {V2<:Add}; plus(x1, x2[1]); return 1; end ## f(A(), Union{A,B}[B()])
+function f(x1::Vector{V2}, x2::V2)::Int where {V1<:Add, V2<:V1}; plus(x1[1], x2); return 1; end ## f(Union{A,B}[B()], A())
+function f(x1::Vector{V1}, x2::Vector{V1})::Int where {V1<:Add, V1<:V2<:Add}; plus(x2[1], x1[1]); return 1; end ## f(Union{A,B}[A()], Union{A,B}[B()])
+function f(x1::Vector{V1}, x2::Vector{V1})::Int where {V1<:Add}; plus(x2[1], x1[1]); return 1; end ## f(Union{A,B}[A()], Union{A,B}[B()])
+function f(x1::Vector{V1}, x2::Vector{V3}, x3::Boxy{V2})::Int where {V1, V2<:V1, V3>:V2}; x1[1] = x3.x; return 1; end ## f([1], Any["s"], Boxy{Union{String,Symbol}}("s"))
+function f(x1::Vector{V1}, x3::Boxy{V2})::Int where {V1, V2<:V1}; x1[1] = x3.x; return 1; end ## f([1], Boxy{Union{String,Symbol}}("s"))

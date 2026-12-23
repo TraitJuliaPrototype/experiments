@@ -1,0 +1,126 @@
+== python3 -I verdicts.py base fix
+cases 2400 of 2400 2400
+('1/11', 'plain') 
+    f(x1::S1, x2::Vector{S2}, x3::S3) where {S1<:Type{<:Sh}, S2<:Vector{Int}, S3} = nothing 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('1/16', 'plain') 
+    f(x1::S1, x2::Vector{S2}, x3::NTuple{N,S3}) where {S1<:AbstractVector, S2<:Union{Int,String}, S3<:Vector{<:Sh}, N} = g(x1, x3) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('1/2', 'plain') 
+    f(x1::S1, x2::S2...; k::Int=1) where {S1<:AbstractVector, S2<:VV} = x1 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,false 
+('1/20', 'plain') 
+    f(x1::Vector{S1}, x2::VV{S2}) where {S1<:AbstractVector, S2<:Boxy{Int}} = 1 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('1/24', 'plain') 
+    f(x1::Union{S1,Nothing}, x2::S2, x3::Vector{S3}; k::Int=1) where {S1<:AbstractVector{<:Sh}, S2<:All{Sh,Add}, S3<:AbstractVector} = area(x1) 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,false 
+('1/25', 'warn') 
+    (f(x1::S1, x2::VV{S2})::Any) where {S1<:Union{Int,String}, S2<:All{Sh,Er}} = erarea(x1) 
+    BEFORE defined not fully typed 1   
+    AFTER  defined  1  
+('1/41', 'plain') 
+    f(x1::S1, x2::VV{S2}) where {S1<:Callable{Tuple{Int},Int}, S2<:Callable{Tuple{Int},Int}} = 1 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,true 
+('1/5', 'plain') 
+    f(x1::Vector{S1}...; k::Int=1) where {S1<:Pair{<:Sh,Int}} = x1.field 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,false 
+('1/58', 'warn') 
+    (f(x1::S1, x2::VV{S2}, x3::S3)::Any) where {S1<:Vector{Int}, S2<:Matrix, S3} = sin(x1) 
+    BEFORE defined not fully typed 1   
+    AFTER  defined  1  
+('1/60', 'plain') 
+    f(x1::Union{S1,Nothing}, x2::S2, x3::Boxy{S3}...) where {S1<:VV{Int}, S2<:Callable{Tuple{Int},Int}, S3<:Any} = nothing 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,true 
+('1/9', 'warn') 
+    (f(x1::S1...)::Any) where {S1<:Vector{<:Sh}} = g(x1, x1) 
+    BEFORE defined not fully typed 1   
+    AFTER  defined  1  
+('2/57', 'bounded') 
+    f(x1::S1, x2::VV{S2}) where {S1<:All{Sh,Er}, S2<:Union{Own,Int}} = sin(x1) 
+    BEFORE defined  2   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{S2, A} where A<:AbstractVector{S2}) where {S1<:Union{Compiled{<:All{Er, Sh}}, Dynamic{<:All{Er, Sh}}}, S2<:Union{Own, Int64}}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{All{Er, Sh}}`:   sin(x1) 
+('2/57', 'plain') 
+    f(x1::S1, x2::VV{S2}) where {S1<:All{Sh,Er}, S2<:Union{Own,Int}} = sin(x1) 
+    BEFORE defined  2 false,false  
+    AFTER  defined  2 true,true 
+('5/55', 'bounded') 
+    f(x1::S1, x2::VV{N,S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:Vector{<:Sh}, S3<:Col, N} = x1.field 
+    BEFORE TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{N, S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:(Vector{<:Sh}), S3<:Col, N}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Sh}`, and `x3` in a box, `Dynamic{Col{Dynamic{Sh}}}`:   the field `field` is no 
+    AFTER  defined  1  
+65 ('plain', 'defined  1 false', 'defined  1 true')
+11 ('plain', 'defined  2 false,false', 'defined  2 true,false')
+4 ('plain', 'defined  2 false,false', 'defined  2 true,true')
+3 ('warn', 'defined not fully typed 1 ', 'defined  1 ')
+1 ('bounded', 'defined  2 ', 'TraitUseError  0 ')
+1 ('bounded', 'TraitUseError  0 ', 'defined  1 ')
+== python3 -I verdicts.py fix new
+cases 2400 of 2400 2400
+('2/32', 'plain') 
+    f(x1::VV{N,S1}, x2::Vector{Vector{S2}}) where {S1<:Vector, S2<:AbstractVector{<:Sh}, N} = erarea(x1) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('3/26', 'plain') 
+    decl(x1::VV{N,S1}, x2::S2, x3::Pair{S3,N}) where {S1<:Vector, S2, S3<:Type{<:Sh}, N} = erarea(x1) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('3/37', 'bounded') 
+    f(x1::S1, x2::S2, x3::S3; k::Int=1) where {S1<:Boxy{<:Real}, S2<:Union{Int,String}, S3<:Add} = plus(x1, x3) 
+    BEFORE defined  2   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::S2, x3::S3; k::Int64) where {S1<:(Boxy{<:Real}), S2<:Union{Int64, String}, S3<:Add}` is declared bounded, and is not bounded: read with `x3` in a box, `Dynamic{Add}`:   plus(x1, x3) has no method, at line 7
+('3/46', 'plain') 
+    P.pf(x1::Boxy{S1}, x2::VV{N,S2}, x3::S3) where {S1<:Union{Int,String}, S2<:Vector, S3, N} = (x1, x3) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('4/13', 'bounded') 
+    f(x1::S1, x2::VV{N,S2}) where {S1<:Col, S2<:Vector{<:Sh}, N} = sin(x1) 
+    BEFORE defined  1   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{N, S2}) where {S1<:Col, S2<:(Vector{<:Sh}), N}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Col{Float64}}`:   sin(x1) has no method, at line 7
+('5/55', 'bounded') 
+    f(x1::S1, x2::VV{N,S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:Vector{<:Sh}, S3<:Col, N} = x1.field 
+    BEFORE defined  1   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{N, S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:(Vector{<:Sh}), S3<:Col, N}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Sh}`, and `x3` in a box, `Dynamic{Col{Float64}}`:   the field `field` is no dec
+('7/4', 'bounded') 
+    f(x1::S1, x2::S2, x3::S3) where {S1<:Col{Int}, S2<:Dynamic{<:Er}, S3<:Col} = g(x1, x3) 
+    BEFORE defined  1   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::S2, x3::S3) where {S1<:Col{Int64}, S2<:(Dynamic{<:Er}), S3<:Col}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Col{Int64}}`, and `x2` in a box, `Dynamic{Dynamic{Er}}`, and `x3` in a box, `Dynamic{Col{
+7 ('plain', 'defined  1 false', 'defined  1 true')
+3 ('bounded', 'defined  1 ', 'TraitUseError  0 ')
+1 ('bounded', 'defined  2 ', 'TraitUseError  0 ')
+== python3 -I verdicts.py fix newf
+cases 2400 of 2400 2400
+('2/32', 'plain') 
+    f(x1::VV{N,S1}, x2::Vector{Vector{S2}}) where {S1<:Vector, S2<:AbstractVector{<:Sh}, N} = erarea(x1) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('3/26', 'plain') 
+    decl(x1::VV{N,S1}, x2::S2, x3::Pair{S3,N}) where {S1<:Vector, S2, S3<:Type{<:Sh}, N} = erarea(x1) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('3/37', 'bounded') 
+    f(x1::S1, x2::S2, x3::S3; k::Int=1) where {S1<:Boxy{<:Real}, S2<:Union{Int,String}, S3<:Add} = plus(x1, x3) 
+    BEFORE defined  2   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::S2, x3::S3; k::Int64) where {S1<:(Boxy{<:Real}), S2<:Union{Int64, String}, S3<:Add}` is declared bounded, and is not bounded: read with `x3` in a box, `Dynamic{Add}`:   plus(x1, x3) has no method, at line 7
+('3/46', 'plain') 
+    P.pf(x1::Boxy{S1}, x2::VV{N,S2}, x3::S3) where {S1<:Union{Int,String}, S2<:Vector, S3, N} = (x1, x3) 
+    BEFORE defined  1 false  
+    AFTER  defined  1 true 
+('4/13', 'bounded') 
+    f(x1::S1, x2::VV{N,S2}) where {S1<:Col, S2<:Vector{<:Sh}, N} = sin(x1) 
+    BEFORE defined  1   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{N, S2}) where {S1<:Col, S2<:(Vector{<:Sh}), N}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Col{Float64}}`:   sin(x1) has no method, at line 7
+('5/55', 'bounded') 
+    f(x1::S1, x2::VV{N,S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:Vector{<:Sh}, S3<:Col, N} = x1.field 
+    BEFORE defined  1   
+    AFTER  TraitUseError  0  TraitUseError: `f(x1::S1, x2::VV{N, S2}, x3::S3) where {S1<:Dynamic{Sh}, S2<:(Vector{<:Sh}), S3<:Col, N}` is declared bounded, and is not bounded: read with `x1` in a box, `Dynamic{Sh}`, and `x3` in a box, `Dynamic{Col{Float64}}`:   the field `field` is no dec
+7 ('plain', 'defined  1 false', 'defined  1 true')
+2 ('bounded', 'defined  1 ', 'TraitUseError  0 ')
+1 ('bounded', 'defined  2 ', 'TraitUseError  0 ')
