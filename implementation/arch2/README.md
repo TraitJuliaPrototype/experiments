@@ -119,12 +119,16 @@ numbers here come from those logs. Marks: verified (a log), read (code or messag
 | S; S- (a declaration tried and taken back) | 85; 0 | 4; 7 | 32; 2 | |
 | R that is the check's alone | R-b only | R-b only | R-b only | `members-*.log` |
 | **The row that holds** | **against** (66 ≥ 2 × 5) | **against** (16 ≥ 2 × 7) | **undecided** (P for; 51 > 36, 51 < 72) | |
+| *Step 1, the file as it stands:* readings at the bound that pass | 16 of 104 | 13 of 41 | 1 of 125 | `check-asis-*.log` |
+| the same file at members: instances the closed check finds clean | **248 of 252** | 44 of 91 | **444 of 471** | `members-asis2-*.log` |
 
 - **Over the pieces: against,** by two pieces. TOML is against by two items. By causes: 5 against 2, 3 against 1, 7 against 4: the same rows for the first two; `Statistics` the same.
 - **The only R that are the check's alone are missing bounds** (`one(V)`, `Float64(x)` at an `AbstractFloat`, `total / count`, `step`, `middle`). The report must say that the verdict's other half rests on them.
   They are real: a member written for the purpose raises (`member-1.log`: `mean` at a `FloatLike` whose `/` takes its own type only), as does a range without `step` (`real-r1.log`).
 - **The two R-t are the same mistake:** a function that a box, a declared member, cannot take (`collect`, `Base.require_one_based_indexing`). The closed check finds both where it builds the box, and not otherwise
   (`members-stats-r1boxed.log`, `members-containers-r1b.log`; at the other instances nothing). The original's tests reach neither.
+- **The untouched files at members:** containers' four instances are one method (`setindex!` of a pair where a key is an `Int`); TOML's and `Statistics`' are values in `Any` or at an abstract element. (`members-asis-*.log`, the first run, could not read most of the containers' instances by name and
+  counted some made at stand-ins; it is replaced by `asis2`. The same holds for `members-containers-r1.log`, replaced by `r1b`: 162 of 164.)
 - **At members the ports are clean:** after the last round the closed check has nothing at 210 instances of containers, 112 of `Statistics`, and the 119 of TOML's trait layer (16 of TOML's 53 plain-layer instances, at `Dict{String,Any}`, leave a call to dispatch).
   Read at members in place of stand-ins, *all* the engine's rules still say "not yet" at 115 instances of containers, none of them a raise: of the engine, a check at members should take the rules about raises only.
 - **The library's own check at a module's end** (the one an author meets) refuses 5 of `TraitHeaps`' 18 methods that `check_bounds` passes: the forwarders its boxes generate (`said-containers-end.log`, finding 603). Counted by it, containers' P is 22 of 25.
