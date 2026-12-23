@@ -1,0 +1,724 @@
+node csp14c03, load 54.44 51.88 48.40, 2026-12-23T10:39:20+01:00, julia m391r-julia 377500eb5a, TraitWorld TraitWorld e5e2a9a, setting on
+call/own-bad                  refuse  refused  -                          ok             0.15 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+call/own                      pass    pass     returns                    ok             0.05 s  
+call/dep-unread               refuse  refused  -                          ok             0.17 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+call/dep                      pass    pass     returns                    ok             0.05 s  
+call/plain                    refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+call/julia                    pass    pass     returns                    ok             0.05 s  
+splat/own-bad                 refuse  refused  -                          ok             0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+splat/own                     pass    pass     returns                    ok             0.05 s  
+splat/dep-unread              refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+splat/dep                     pass    pass     returns                    ok             0.05 s  
+splat/plain                   refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+splat/julia                   pass    pass     returns                    ok             0.05 s  
+splat-vec/own-bad             refuse  refused  -                          ok             0.05 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / e: dispatch: left to dispatch at the module's own function: Tuple{Main.X_splat_vec_own_bad.var"#bad", Vararg{Int64}} (one 
+splat-vec/own                 gap     refused  -                          gap            0.01 s   e: dispatch: left to dispatch at the module's own function: Tuple{Main.X_splat_vec_own.var"#good", Vararg{Int64}} (one method that covers each split of its unions settles it) (string:9)
+splat-vec/dep-unread          refuse  refused  -                          ok             0.03 s   e: dispatch: left to dispatch: Tuple{typeof(Main.DepC.h), Vararg{Int64}} (string:7) / e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Vararg{Int64}} (string:7) / e: nometho
+splat-vec/dep                 gap     refused  -                          gap            0.01 s   e: dispatch: left to dispatch: Tuple{typeof(Main.DepC.d), Vararg{Int64}} (string:7)
+splat-vec/plain               refuse  not yet  -                          ok             0.01 s   e: dispatch: left to dispatch: Tuple{typeof(Main.PlainO.some), Vararg{Int64}} (string:7) / e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Vararg{Int64}} (string:7)
+splat-vec/julia               gap     refused  -                          gap            0.01 s   e: dispatch: left to dispatch: Tuple{typeof(abs), Vararg{Int64}} (string:7)
+invoke/own-bad                refuse  refused  -                          ok             0.06 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+invoke/own                    pass    pass     returns                    ok             0.05 s  
+invoke/dep-unread             refuse  refused  -                          ok             0.13 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h), Int64} (string:7)
+invoke/dep                    pass    pass     returns                    ok             0.05 s  
+invoke/plain                  refuse  pass     raises NotFullyTypedError  HOLE           0.15 s  
+invoke/julia                  pass    pass     returns                    ok             0.05 s  
+invoke-method/own-bad         refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(which), Main.X_invoke_method_own_bad.var"#bad", Type{Tuple{Int64}}} (string:9) / e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), Main.
+invoke-method/own             gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(which), Main.X_invoke_method_own.var"#good", Type{Tuple{Int64}}} (string:9) / e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), Main.X_i
+invoke-method/dep-unread      refuse  not yet  -                          ok             0.18 s   e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), typeof(Main.DepC.h), Any, Int64} (string:7)
+invoke-method/dep             gap     not yet  -                          gap            0.02 s   e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), typeof(Main.DepC.d), Any, Int64} (string:7)
+invoke-method/plain           refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), typeof(Main.PlainO.some), Any, Int64} (string:7)
+invoke-method/julia           gap     not yet  -                          gap            0.02 s   e: notyet: not yet: an invoke whose method is not known: Tuple{typeof(invoke), typeof(abs), Any, Int64} (string:7)
+atinvoke/own-bad              refuse  refused  -                          ok             0.07 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+atinvoke/own                  pass    pass     returns                    ok             0.05 s  
+atinvoke/dep-unread           refuse  refused  -                          ok             0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h), Int64} (string:7)
+atinvoke/dep                  pass    pass     returns                    ok             0.05 s  
+atinvoke/plain                refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+atinvoke/julia                pass    pass     returns                    ok             0.05 s  
+latest/own-bad                refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+latest/own                    pass    pass     returns                    ok             0.05 s  
+latest/dep-unread             refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+latest/dep                    pass    pass     returns                    ok             0.05 s  
+latest/plain                  refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+latest/julia                  pass    pass     returns                    ok             0.05 s  
+atlatest/own-bad              refuse  pass     raises NotFullyTypedError  HOLE           0.15 s  
+atlatest/own                  gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+atlatest/dep-unread           refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+atlatest/dep                  gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+atlatest/plain                refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+atlatest/julia                gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+callatest/own-bad             refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+callatest/own                 pass    pass     returns                    ok             0.05 s  
+callatest/dep-unread          refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+callatest/dep                 pass    pass     returns                    ok             0.05 s  
+callatest/plain               refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+callatest/julia               pass    pass     returns                    ok             0.05 s  
+world/own-bad                 refuse  pass     raises NotFullyTypedError  HOLE           0.08 s  
+world/own                     gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+world/dep-unread              refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+world/dep                     gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+world/plain                   refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+world/julia                   gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+worldtotal/own-bad            refuse  pass     raises MethodError         HOLE           0.08 s  
+worldtotal/own                gap     pass     returns                    passes (gap)   0.05 s  
+worldtotal/dep-unread         refuse  pass     raises MethodError         HOLE           0.05 s  
+worldtotal/dep                gap     pass     returns                    passes (gap)   0.05 s  
+worldtotal/plain              refuse  pass     returns                    HOLE           0.05 s  
+worldtotal/julia              gap     pass     returns                    passes (gap)   0.05 s  
+unused/own-bad                refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+unused/own                    pass    pass     returns                    ok             0.05 s  
+unused/dep-unread             refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+unused/dep                    pass    pass     returns                    ok             0.05 s  
+unused/plain                  refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+unused/julia                  pass    pass     returns                    ok             0.05 s  
+const/own-bad                 refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+const/own                     pass    pass     returns                    ok             0.05 s  
+const/dep-unread              refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it) at 7: Tuple{typeof(Main.D
+const/dep                     pass    pass     returns                    ok             0.05 s  
+const/plain                   refuse  not yet  -                          ok             0.04 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+const/julia                   pass    pass     returns                    ok             0.05 s  
+apply-const/own-bad           refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+apply-const/own               pass    pass     returns                    ok             0.05 s  
+apply-const/dep-unread        refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it) at 7: Tuple{typeof(Main.D
+apply-const/dep               pass    pass     returns                    ok             0.05 s  
+apply-const/plain             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+apply-const/julia             pass    pass     returns                    ok             0.05 s  
+tuple-of-fns/own-bad          refuse  not yet  -                          ok             0.21 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(iterate), Tuple{Main.X_tuple_of_fns_own_bad.var"#bad", Main.X_tuple_of_fns_own_bad.var"#bad"}} (string:9) / e: notyet: not yet: another owner's undeclared function g
+tuple-of-fns/own              pass    not yet  -                          false refusal  0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(iterate), Tuple{Main.X_tuple_of_fns_own.var"#good", Main.X_tuple_of_fns_own.var"#good"}} (string:9) / e: notyet: not yet: another owner's undeclared function given t
+tuple-of-fns/dep-unread       refuse  refused  -                          ok             0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+tuple-of-fns/dep              pass    pass     returns                    ok             0.06 s  
+tuple-of-fns/plain            refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+tuple-of-fns/julia            pass    pass     returns                    ok             0.05 s  
+union-of-fns/own-bad          refuse  refused  -                          ok             0.03 s   e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.X_union_of_fns_own_bad.var"#bad", Int64}: Tuple{Union{typeof(abs2), Main.X_union_of_fns_own_bad.var"#bad"}, Int64} (string:9)
+union-of-fns/own              pass    pass     returns                    ok             0.05 s  
+union-of-fns/dep-unread       refuse  refused  -                          ok             0.01 s   e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(Main.DepC.h), Int64}: Tuple{Union{typeof(abs2), typeof(Main.DepC.h)}, Int64} (string:7)
+union-of-fns/dep              pass    pass     returns                    ok             0.05 s  
+union-of-fns/plain            refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+union-of-fns/julia            pass    pass     returns                    ok             0.05 s  
+anyref/own-bad                refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Ref{Any}}, Main.X_anyref_own_bad.var"#bad"} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(getindex), Any} (string:9)
+anyref/own                    gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Ref{Any}}, Main.X_anyref_own.var"#good"} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(getindex), Any} (string:9)
+anyref/dep-unread             refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+anyref/dep                    gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+anyref/plain                  refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+anyref/julia                  gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+fnfield/own-bad               refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+fnfield/own                   pass    pass     returns                    ok             0.05 s  
+fnfield/dep-unread            refuse  refused  -                          ok             0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+fnfield/dep                   pass    pass     returns                    ok             0.05 s  
+fnfield/plain                 refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+fnfield/julia                 pass    pass     returns                    ok             0.05 s  
+fnfield-arg/own-bad           refuse  pass     raises NotFullyTypedError  HOLE           0.08 s  
+opaque-arg/own-bad            refuse  pass     raises NotFullyTypedError  HOLE           0.27 s  
+union-arg/plain               refuse  pass     raises UndefVarError       HOLE           0.1 s  
+fnarg-splat/own-bad           refuse  ERROR    -                          ERROR          0.03 s  DeclarationError: e(::Function, ::Tuple{Int64})::Int64 at string:8 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 1::Function
+fnfield-splat/own-bad         refuse  refused  -                          ok             0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+fnfield-splat/own             pass    pass     returns                    ok             0.05 s  
+fnfield-splat/dep-unread      refuse  refused  -                          ok             0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+fnfield-splat/dep             pass    pass     returns                    ok             0.05 s  
+fnfield-splat/plain           refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+fnfield-splat/julia           pass    pass     returns                    ok             0.05 s  
+tfield/own-bad                refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getproperty), Main.X_tfield_own_bad.Bt{Main.X_tfield_own_bad.var"#bad"}, Symbol} (string:10)
+tfield/own                    pass    not yet  -                          false refusal  0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getproperty), Main.X_tfield_own.Bt{Main.X_tfield_own.var"#good"}, Symbol} (string:10)
+tfield/dep-unread             refuse  refused  -                          ok             0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+tfield/dep                    pass    pass     returns                    ok             0.05 s  
+tfield/plain                  refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+tfield/julia                  pass    pass     returns                    ok             0.05 s  
+closure/own-bad               refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+closure/own                   pass    pass     returns                    ok             0.05 s  
+closure/dep-unread            refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+closure/dep                   pass    pass     returns                    ok             0.05 s  
+closure/plain                 refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+closure/julia                 pass    pass     returns                    ok             0.05 s  
+callable-own/own-bad          refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+callable-own/own              pass    pass     returns                    ok             0.05 s  
+callable/plain                refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{Type{Main.PlainO.Q}} (string:7) / e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{Main.PlainO.Q, Int64} (string:7)
+finalizer/own-bad             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_own_bad.var"#e##0#e##1", Base.RefValue{Int64}} (string:9)
+finalizer/own                 pass    not yet  -                          false refusal  0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_own.var"#e##0#e##1", Base.RefValue{Int64}} (string:9)
+finalizer/dep-unread          refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_dep_unread.var"#e##0#e##1", Base.RefValue{Int64}} (string:7)
+finalizer/dep                 pass    not yet  -                          false refusal  0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_dep.var"#e##0#e##1", Base.RefValue{Int64}} (string:7)
+finalizer/plain               refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_plain.var"#e##0#e##1", Base.RefValue{Int64}} (string:7)
+finalizer/julia               pass    not yet  -                          false refusal  0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_julia.var"#e##0#e##1", Base.RefValue{Int64}} (string:7)
+finalizer-dyn/own-bad         refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_dyn_own_bad.var"#bad", Base.RefValue{Int64}} (string:10)
+finalizer-dyn/own             gap     not yet  -                          gap            0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(finalizer), Main.X_finalizer_dyn_own.var"#good", Base.RefValue{Int64}} (string:10)
+finalizer-dyn/dep-unread      refuse  pass     returns                    HOLE           0.06 s  
+finalizer-dyn/dep             gap     pass     returns                    passes (gap)   0.06 s  
+finalizer-dyn/plain           refuse  pass     returns                    HOLE           0.05 s  
+finalizer-dyn/julia           gap     pass     returns                    passes (gap)   0.06 s  
+opaque/own-bad                refuse  refused  -                          ok             0.04 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+opaque/own                    any     pass     returns                    ok             0.05 s  
+error in running finalizer: MethodError(f=Base.abs, args=(Base.RefValue{Int64}(x=1),), world=0x000000000000a69e)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7270
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7288
+jl_lookup_generic_ at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10936 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10965
+run_finalizer at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:180
+jl_gc_run_finalizers_in_list at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:270
+run_finalizers at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:318
+ijl_gc_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:3629
+maybe_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:355 [inlined]
+jl_gc_small_alloc_inner at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:734 [inlined]
+ijl_gc_small_alloc at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:783
+visit at ./runtime_internals.jl:1854
+jfptr_visit_27542 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1846
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1840
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+visit at ./runtime_internals.jl:1818
+_package_methods at /p/projects/coen/julia-trait-bound/TraitWorld/src/surface.jl:138
+#package_entries#396 at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:414
+package_entries at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:412 [inlined]
+check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:3309
+jfptr_check_at_end_24404 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_package_check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1006
+jfptr__package_check_at_end_23611 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_runtime_site at /p/projects/coen/julia-trait-bound/TraitWorld/src/runtime.jl:16 [inlined]
+#_module_end_hook##0 at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:0
+_outside_the_image at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1104
+_module_end_hook at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:732
+jfptr__module_end_hook_22401 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+call_library_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:8929
+jl_call_module_end_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:9052
+jl_eval_module_expr at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:266 [inlined]
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:668
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+include_string at ./loading.jl:3081 [inlined]
+include_string at ./loading.jl:3081
+unknown function (ip: 0x7f47c0281c16) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:695
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:566
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:907
+top-level scope at /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/ways.jl:160
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_56120 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/m391r-julia/julia (unknown line)
+error in running finalizer: MethodError(f=Base.isless, args=(5, Base.RefValue{Int64}(x=1)), world=0x000000000000a69e)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7270
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7288
+jl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/builtins.c:616 [inlined]
+jl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/builtins.c:612
+< at ./operators.jl:399
+> at ./operators.jl:425
+some at /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/ways.jl:10
+unknown function (ip: 0x7f47aba33a02) at (unknown file)
+run_finalizer at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:180
+jl_gc_run_finalizers_in_list at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:270
+run_finalizers at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:318
+ijl_gc_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:3629
+maybe_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:355 [inlined]
+jl_gc_small_alloc_inner at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:734 [inlined]
+ijl_gc_small_alloc at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:783
+visit at ./runtime_internals.jl:1854
+jfptr_visit_27542 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1846
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1840
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+visit at ./runtime_internals.jl:1818
+_package_methods at /p/projects/coen/julia-trait-bound/TraitWorld/src/surface.jl:138
+#package_entries#396 at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:414
+package_entries at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:412 [inlined]
+check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:3309
+jfptr_check_at_end_24404 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_package_check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1006
+jfptr__package_check_at_end_23611 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_runtime_site at /p/projects/coen/julia-trait-bound/TraitWorld/src/runtime.jl:16 [inlined]
+#_module_end_hook##0 at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:0
+_outside_the_image at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1104
+_module_end_hook at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:732
+jfptr__module_end_hook_22401 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+call_library_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:8929
+jl_call_module_end_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:9052
+jl_eval_module_expr at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:266 [inlined]
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:668
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+include_string at ./loading.jl:3081 [inlined]
+include_string at ./loading.jl:3081
+unknown function (ip: 0x7f47c0281c16) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:695
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:566
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:907
+top-level scope at /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/ways.jl:160
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_56120 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/m391r-julia/julia (unknown line)
+error in running finalizer: MethodError(f=DepC.d, args=(Base.RefValue{Int64}(x=1),), world=0x000000000000a69e)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7270
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7288
+jl_lookup_generic_ at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10936 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10965
+run_finalizer at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:180
+jl_gc_run_finalizers_in_list at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:270
+run_finalizers at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:318
+ijl_gc_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:3629
+maybe_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:355 [inlined]
+jl_gc_small_alloc_inner at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:734 [inlined]
+ijl_gc_small_alloc at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:783
+visit at ./runtime_internals.jl:1854
+jfptr_visit_27542 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1846
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1840
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+visit at ./runtime_internals.jl:1818
+_package_methods at /p/projects/coen/julia-trait-bound/TraitWorld/src/surface.jl:138
+#package_entries#396 at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:414
+package_entries at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:412 [inlined]
+check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:3309
+jfptr_check_at_end_24404 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_package_check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1006
+jfptr__package_check_at_end_23611 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_runtime_site at /p/projects/coen/julia-trait-bound/TraitWorld/src/runtime.jl:16 [inlined]
+#_module_end_hook##0 at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:0
+_outside_the_image at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1104
+_module_end_hook at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:732
+jfptr__module_end_hook_22401 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+call_library_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:8929
+jl_call_module_end_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:9052
+jl_eval_module_expr at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:266 [inlined]
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:668
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+include_string at ./loading.jl:3081 [inlined]
+include_string at ./loading.jl:3081
+unknown function (ip: 0x7f47c0281c16) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:695
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:566
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:907
+top-level scope at /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/ways.jl:160
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_56120 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/m391r-julia/julia (unknown line)
+error in running finalizer: MethodError(f=DepC.h, args=(Base.RefValue{Int64}(x=1),), world=0x000000000000a69e)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7270
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:7288
+jl_lookup_generic_ at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10936 [inlined]
+apply_generic_reach at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:10965
+run_finalizer at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:180
+jl_gc_run_finalizers_in_list at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:272
+run_finalizers at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-common.c:318
+ijl_gc_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:3629
+maybe_collect at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:355 [inlined]
+jl_gc_small_alloc_inner at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:734 [inlined]
+ijl_gc_small_alloc at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gc-stock.c:783
+visit at ./runtime_internals.jl:1854
+jfptr_visit_27542 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1846
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+avisit at ./runtime_internals.jl:1832
+visit at ./runtime_internals.jl:1840
+jfptr_visit_32201 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+visit at ./runtime_internals.jl:1818
+_package_methods at /p/projects/coen/julia-trait-bound/TraitWorld/src/surface.jl:138
+#package_entries#396 at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:414
+package_entries at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:412 [inlined]
+check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:3309
+jfptr_check_at_end_24404 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_package_check_at_end at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1006
+jfptr__package_check_at_end_23611 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+_runtime_site at /p/projects/coen/julia-trait-bound/TraitWorld/src/runtime.jl:16 [inlined]
+#_module_end_hook##0 at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:0
+_outside_the_image at /p/projects/coen/julia-trait-bound/TraitWorld/src/package.jl:1104
+_module_end_hook at /p/projects/coen/julia-trait-bound/TraitWorld/src/implement.jl:732
+jfptr__module_end_hook_22401 at /p/projects/coen/julia-trait-bound/wt/ne10-depot/lib-m391r-julia-TraitWorld-on/compiled/v1.13/TraitWorld/dBtoR_vsAoy.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+call_library_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:8929
+jl_call_module_end_hook at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/gf.c:9052
+jl_eval_module_expr at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:266 [inlined]
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:668
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+include_string at ./loading.jl:3081 [inlined]
+include_string at ./loading.jl:3081
+unknown function (ip: 0x7f47c0281c16) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:695
+eval_body at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:566
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/interpreter.c:907
+top-level scope at /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/ways.jl:160
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/toplevel.c:834
+eval at ./boot.jl:569
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:322
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_56120 at /p/projects/coen/julia-trait-bound/wt/m391r-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/julia.h:2400 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/m391r-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/m391r-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/m391r-julia/julia (unknown line)
+opaque/dep-unread             refuse  refused  -                          ok             0.11 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+opaque/dep                    any     pass     returns                    ok             0.05 s  
+opaque/plain                  refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+opaque/julia                  any     pass     returns                    ok             0.05 s  
+opaque-field/own-bad          refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+opaque-field/own              gap     pass     returns                    passes (gap)   0.05 s  
+opaque-field/dep-unread       refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+opaque-field/dep              gap     pass     returns                    passes (gap)   0.05 s  
+opaque-field/plain            refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+opaque-field/julia            gap     pass     returns                    passes (gap)   0.05 s  
+generated-body/own-bad        refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+generator/own-bad             refuse  pass     raises MethodError         HOLE           0.06 s  
+default-arg/own-bad           refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+generated-body/own            pass    pass     returns                    ok             0.05 s  
+generator/own                 pass    pass     returns                    ok             0.05 s  
+default-arg/own               pass    pass     returns                    ok             0.05 s  
+generated-body/dep-unread     refuse  refused  -                          ok             0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+generator/dep-unread          refuse  pass     raises MethodError         HOLE           0.05 s  
+default-arg/dep-unread        refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+generated-body/dep            pass    pass     returns                    ok             0.06 s  
+generator/dep                 pass    pass     returns                    ok             0.05 s  
+default-arg/dep               pass    pass     returns                    ok             0.05 s  
+generated-body/plain          refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+generator/plain               pass    pass     returns                    ok             0.06 s  
+default-arg/plain             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+generated-body/julia          pass    pass     returns                    ok             0.05 s  
+generator/julia               pass    pass     returns                    ok             0.06 s  
+default-arg/julia             pass    pass     returns                    ok             0.05 s  
+generator-raises/own          refuse  pass     raises MethodError         HOLE           0.05 s  
+generated-entry/own-bad       refuse  pass     raises MethodError         HOLE           0.07 s  
+cfunction/own-bad             refuse  refused  -                          ok             0.09 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+cfunction/own                 any     pass     returns                    ok             0.05 s  
+cfunction/dep-unread          refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+cfunction/dep                 any     pass     returns                    ok             0.05 s  
+cfunction/plain               refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:7)
+cfunction/julia               any     pass     returns                    ok             0.05 s  
+jlcall/own-bad                refuse  pass     returns                    HOLE           0.05 s  
+jlcall/own                    gap     pass     returns                    passes (gap)   0.05 s  
+jlcall/dep-unread             refuse  pass     returns                    HOLE           0.05 s  
+jlcall/dep                    gap     pass     returns                    passes (gap)   0.05 s  
+jlcall/plain                  refuse  pass     returns                    HOLE           0.05 s  
+jlcall/julia                  gap     pass     returns                    passes (gap)   0.05 s  
+modify/own-bad                refuse  refused  -                          ok             0.1 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6)
+modify/own                    pass    pass     returns                    ok             0.05 s  
+modify/dep-unread             refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Main.DepC.h), Int64} (string:8) / e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(Main.DepC.h
+modify/dep                    pass    pass     returns                    ok             0.05 s  
+modify/plain                  refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.PlainO.some), Int64} (string:8)
+modify/julia                  pass    pass     returns                    ok             0.05 s  
+eval/own-bad                  refuse  pass     raises MethodError         HOLE           0.05 s  
+eval-own/own-bad              refuse  pass     raises MethodError         HOLE           0.05 s  
+include-string/own-bad        refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+init/own-bad                  refuse  pass     returns                    HOLE           1.88 s  
+init/own                      pass    pass     returns                    ok             0.05 s  
+ccallable/own-bad             refuse  pass     returns                    HOLE           0.09 s  
+ccallable/own                 pass    pass     returns                    ok             0.05 s  
+grow-unused/own-bad           refuse  pass     raises MethodError         HOLE           0.08 s  
+grow-used/own-bad             refuse  not yet  -                          ok             0.14 s   e: dispatch: left to dispatch at the module's own function: Tuple{Main.X_grow_used_own_bad.var"#w", Tuple{Int64, Vararg{Int64}}} (one method that covers each split of its unions settles it) (string:10) / e: notyet: not yet: an own call at an abstract argument
+grow-unused2/own-bad          refuse  pass     raises MethodError         HOLE           0.05 s  
+grow-splat/own-bad            refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+grow-invoke/own-bad           refuse  pass     raises MethodError         HOLE           0.06 s  
+grow-kw/own-bad               refuse  not yet  -                          ok             0.1 s   e: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:10) / e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), @NamedTuple{t::Tuple{Int64}}, Main.X_grow_kw_own_bad.var"#p",
+grow-val/own-bad              refuse  pass     raises MethodError         HOLE           0.07 s  
+grow-unused/own               gap     pass     returns                    passes (gap)   0.07 s  
+grow-used/own                 gap     pass     raises NotFullyTypedError  passes (gap)   0.12 s  
+rec-unused/own                pass    pass     returns                    ok             0.05 s  
+unused-const/own-bad          refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_unused_const_own_bad.R, Symbol, String} (string:7)
+unused-const2/own-bad         refuse  refused  -                          ok             0.1 s   e: dispatch: left to dispatch: Tuple{typeof(+), Union{Int64, String}, Int64} (string:6) / e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), String, Int64}: Tuple{typeof(+), Union{Int64, Str
+unused-const2/own             pass    refused  -                          false refusal  0.01 s   e: dispatch: left to dispatch: Tuple{typeof(+), Union{Int64, String}, Int64} (string:6) / e: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), String, Int64}: Tuple{typeof(+), Union{Int64, Str
+given-map/own-bad             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_own_bad.var"#bad", Vector{Int64}} (string:9)
+given-map/own                 gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_own.var"#good", Vector{Int64}} (string:9)
+given-map/dep-unread          refuse  pass     raises MethodError         HOLE           0.05 s  
+given-map/dep                 pass    pass     returns                    ok             0.06 s  
+given-map/plain               refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-map/julia               pass    pass     returns                    ok             0.05 s  
+given-map-tuple/own-bad       refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_tuple_own_bad.var"#bad", Tuple{Int64}} (string:9)
+given-map-tuple/own           gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_tuple_own.var"#good", Tuple{Int64}} (string:9)
+given-map-tuple/dep-unread    refuse  refused  -                          ok             0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(map), typeof(Main.DepC.h), Tuple{Int64}} (string:7)
+given-map-tuple/dep           pass    pass     returns                    ok             0.05 s  
+given-map-tuple/plain         refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-map-tuple/julia         pass    pass     returns                    ok             0.05 s  
+given-foreach/own-bad         refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(foreach), Main.X_given_foreach_own_bad.var"#bad", Tuple{Int64}} (string:9)
+given-foreach/own             gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(foreach), Main.X_given_foreach_own.var"#good", Tuple{Int64}} (string:9)
+given-foreach/dep-unread      refuse  refused  -                          ok             0.02 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(foreach), typeof(Main.DepC.h), Tuple{Int64}} (string:7)
+given-foreach/dep             pass    pass     returns                    ok             0.06 s  
+given-foreach/plain           refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-foreach/julia           pass    pass     returns                    ok             0.06 s  
+given-dot/own-bad             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.Broadcast.broadcasted), Main.X_given_dot_own_bad.var"#bad", Vector{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize),
+given-dot/own                 gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.Broadcast.broadcasted), Main.X_given_dot_own.var"#good", Vector{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), An
+given-dot/dep-unread          refuse  pass     raises MethodError         HOLE           0.06 s  
+given-dot/dep                 pass    pass     returns                    ok             0.06 s  
+given-dot/plain               refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-dot/julia               pass    pass     returns                    ok             0.06 s  
+given-any/own-bad             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(sum), Main.X_given_any_own_bad.var"#bad", Vector{Int64}} (string:9)
+given-any/own                 gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(sum), Main.X_given_any_own.var"#good", Vector{Int64}} (string:9)
+given-any/dep-unread          refuse  refused  -                          ok             0.05 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(sum), typeof(Main.DepC.h), Vector{Int64}} (string:7)
+given-any/dep                 pass    pass     returns                    ok             0.09 s  
+given-any/plain               refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-any/julia               pass    pass     returns                    ok             0.06 s  
+given-sort-by/own-bad         refuse  not yet  -                          ok             0.04 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{NamedTuple{(:by,)}}, Tuple{Main.X_given_sort_by_own_bad.var"#bad"}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(Core.kwcall), Any, typeof(sort), Vector{In
+given-sort-by/own             gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{NamedTuple{(:by,)}}, Tuple{Main.X_given_sort_by_own.var"#good"}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(Core.kwcall), Any, typeof(sort), Vector{Int64
+given-sort-by/dep-unread      refuse  pass     raises MethodError         HOLE           0.07 s  
+given-sort-by/dep             pass    pass     returns                    ok             0.08 s  
+given-sort-by/plain           refuse  pass     raises NotFullyTypedError  HOLE           0.07 s  
+given-sort-by/julia           pass    pass     returns                    ok             0.07 s  
+given-compose/own-bad         refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(∘), Main.X_given_compose_own_bad.var"#bad", typeof(abs)} (string:9)
+given-compose/own             gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(∘), Main.X_given_compose_own.var"#good", typeof(abs)} (string:9)
+given-compose/dep-unread      refuse  refused  -                          ok             0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{ComposedFunction{typeof(Main.DepC.h), typeof(abs)}, Int64} (string:7)
+given-compose/dep             pass    pass     returns                    ok             0.05 s  
+given-compose/plain           refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-compose/julia           pass    pass     returns                    ok             0.05 s  
+given-fix/own-bad             refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Fix1}, typeof(map), Main.X_given_fix_own_bad.var"#bad"} (string:9)
+given-fix/own                 gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Fix1}, typeof(map), Main.X_given_fix_own.var"#good"} (string:9)
+given-fix/dep-unread          refuse  pass     raises MethodError         HOLE           0.06 s  
+given-fix/dep                 pass    pass     returns                    ok             0.06 s  
+given-fix/plain               refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-fix/julia               pass    pass     returns                    ok             0.05 s  
+given-generator/own-bad       refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_own_bad.var"#e##0#e##1", UnitRange{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:9)
+given-generator/own           gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_own.var"#e##0#e##1", UnitRange{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:9)
+given-generator/dep-unread    refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_dep_unread.var"#e##0#e##1", UnitRange{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:7
+given-generator/dep           gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_dep.var"#e##0#e##1", UnitRange{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:7)
+given-generator/plain         refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_plain.var"#e##0#e##1", UnitRange{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:7)
+given-generator/julia         any     not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Base.Generator}, Main.X_given_generator_julia.var"#e##0#e##1", UnitRange{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(collect), Any} (string:7)
+given-do/own-bad              refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_own_bad.var"#e##0#e##1", Vector{Int64}} (string:9)
+given-do/own                  gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_own.var"#e##0#e##1", Vector{Int64}} (string:9)
+given-do/dep-unread           refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_dep_unread.var"#e##0#e##1", Vector{Int64}} (string:7)
+given-do/dep                  gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_dep.var"#e##0#e##1", Vector{Int64}} (string:7)
+given-do/plain                refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_plain.var"#e##0#e##1", Vector{Int64}} (string:7)
+given-do/julia                any     not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_do_julia.var"#e##0#e##1", Vector{Int64}} (string:7)
+given-ntuple/own-bad          refuse  not yet  -                          ok             0.03 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(ntuple), Main.X_given_ntuple_own_bad.var"#bad", Val{2}} (string:9)
+given-ntuple/own              gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(ntuple), Main.X_given_ntuple_own.var"#good", Val{2}} (string:9)
+given-ntuple/dep-unread       refuse  refused  -                          ok             0.01 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(ntuple), typeof(Main.DepC.h), Val{2}} (string:7)
+given-ntuple/dep              pass    pass     returns                    ok             0.06 s  
+given-ntuple/plain            refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-ntuple/julia            pass    pass     returns                    ok             0.05 s  
+given-invoke-map/own-bad      refuse  pass     raises MethodError         HOLE           0.05 s  
+given-invoke-map/own          gap     pass     returns                    passes (gap)   0.05 s  
+given-invoke-map/dep-unread   refuse  pass     raises MethodError         HOLE           0.05 s  
+given-invoke-map/dep          pass    pass     returns                    ok             0.05 s  
+given-invoke-map/plain        refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-invoke-map/julia        pass    pass     returns                    ok             0.05 s  
+given-map-any/own-bad         refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_any_own_bad.var"#bad", Vector{Any}} (string:9)
+given-map-any/own             gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(map), Main.X_given_map_any_own.var"#good", Vector{Any}} (string:9)
+given-map-any/dep-unread      refuse  pass     raises MethodError         HOLE           0.05 s  
+given-map-any/dep             gap     pass     returns                    passes (gap)   0.06 s  
+given-map-any/plain           refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-map-any/julia           any     pass     raises NotFullyTypedError  ok             0.06 s  
+given-ntuple-n/own-bad        refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(ntuple), Main.X_given_ntuple_n_own_bad.var"#bad", Int64} (string:9)
+given-ntuple-n/own            gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(ntuple), Main.X_given_ntuple_n_own.var"#good", Int64} (string:9)
+given-ntuple-n/dep-unread     refuse  pass     raises MethodError         HOLE           0.05 s  
+given-ntuple-n/dep            gap     pass     returns                    passes (gap)   0.06 s  
+given-ntuple-n/plain          refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+given-ntuple-n/julia          any     pass     returns                    ok             0.06 s  
+given-do-block-get/own-bad    refuse  not yet  -                          ok             0.06 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_own_bad.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:9)
+given-do-block-get/own        gap     not yet  -                          gap            0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_own.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:9)
+given-do-block-get/dep-unread refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_dep_unread.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:7)
+given-do-block-get/dep        gap     not yet  -                          gap            0.03 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_dep.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:7)
+given-do-block-get/plain      refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_plain.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:7)
+given-do-block-get/julia      any     not yet  -                          ok             0.02 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(get!), Main.X_given_do_block_get_julia.var"#e##0#e##1"{Int64}, Dict{Int64, Any}, Int64} (string:7)
+given-mapfn-any/own-bad       refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Ref{Any}}, Main.X_given_mapfn_any_own_bad.var"#bad"} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(getindex), Any} (string:9)
+given-mapfn-any/own           gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Ref{Any}}, Main.X_given_mapfn_any_own.var"#good"} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(getindex), Any} (string:9)
+given-mapfn-any/dep-unread    refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-mapfn-any/dep           gap     pass     raises NotFullyTypedError  passes (gap)   0.05 s  
+given-mapfn-any/plain         refuse  pass     raises NotFullyTypedError  HOLE           0.05 s  
+given-mapfn-any/julia         any     pass     raises NotFullyTypedError  ok             0.05 s  
+task/own-bad                  refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_own_bad.var"#e##0#e##1"{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:9) / e: dispatch: left to dispatch:
+task/own                      gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_own.var"#e##0#e##1"{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:9) / e: dispatch: left to dispatch: Tup
+task/dep-unread               refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_dep_unread.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:7) / e: dispatch: left to dispat
+task/dep                      gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_dep.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:7) / e: dispatch: left to dispatch: Tup
+task/plain                    refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_plain.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:7) / e: dispatch: left to dispatch: T
+task/julia                    gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_task_julia.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:7) / e: dispatch: left to dispatch: T
+task-fn/plain                 refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{Type{Main.PlainO.Q}} (string:8)
+task-dep/dep                  gap     pass     returns                    passes (gap)   0.05 s  
+spawn/own-bad                 refuse  not yet  -                          ok             0.04 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_own_bad.var"#e##0#e##1"{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:9) / e: dispatch
+spawn/own                     gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_own.var"#e##0#e##1"{Int64}} (string:9) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:9) / e: dispatch: le
+spawn/dep-unread              refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_dep_unread.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:7) / e: dispa
+spawn/dep                     gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_dep.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:7) / e: dispatch: le
+spawn/plain                   refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_plain.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:7) / e: dispatch: 
+spawn/julia                   gap     not yet  -                          gap            0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{Type{Task}, Main.X_spawn_julia.var"#e##0#e##1"{Int64}} (string:7) / e: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:7) / e: dispatch: 
+timer/plain                   refuse  pass     returns                    HOLE           0.11 s  
+atexit/plain                  refuse  Error in Timer:
+pass     MethodError: returns                    no method matching HOLE           isless(::Int64, ::Timer)0.08
+The  s  function `isless` exists, but no method is defined for this combination of argument types.
+
+Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` by Comparablehide/plain                    
+
+Closest candidates are:
+  isless(!Matched::Missing, ::Any)
+   @ Base missing.jl:87
+  isless(::Real, !Matched::AbstractFloat)
+   @ Base operators.jl:223
+  isless(::Real, !Matched::Real)
+   @ Base operators.jl:487
+  ...
+refuse  
+pass     Stacktrace:raises NotFullyTypedError  
+HOLE            0.05 s  [1]
+ <(x::Int64, y::Timer)hide-fn/plain                 
+refuse   pass     raises NotFullyTypedError    @HOLE            0.06Base s   ./
+operators.jl:399hook/own-bad                  
+refuse   not yet  -                          ok             [2]0.01  s  >(x::Timer, y::Int64) e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(push!), Vector{Any}, Main.X_hook_own_bad.var"#bad"} (string:9)
+
+ type-eq/dep                     @pass     pass     Basereturns                     ok             ./0.06operators.jl:425 s  
+
+ type-eq/plain                 refuse  [3]pass      raises NotFullyTypedError  some(x::Timer)HOLE           
+0.07  s    @
+ Main.PlainOtype-eq/own-bad                refuse  /p/projects/coen/julia-trait-bound/wt/ne10-exp/implementation/ne10/refused  ways.jl:10-                          ok             
+0.04  s   ==: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / isless: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, 
+[4] type-eq/own                   (::Base.var"#648#649"{typeof(Main.PlainO.some), Timer})()pass    
+pass      returns                    ok               @0.07  s  Base 
+./asyncevent.jl:370type-eqvec/dep                pass    pass     returns                    ok             0.06 s  
+type-eqvec/plain              refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+type-eqvec/own-bad            refuse  refused  -                          ok             0.05 s   ==: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / isless: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, 
+type-eqvec/own                pass    pass     returns                    ok             0.08 s  
+type-show/dep                 pass    pass     returns                    ok             0.05 s  
+type-show/plain               refuse  pass     raises MethodError         HOLE           0.05 s  
+type-show/own-bad             refuse  not yet  -                          ok             0.06 s   ==: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / isless: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, 
+type-show/own                 pass    pass     returns                    ok             0.07 s  
+type-sort/dep                 pass    pass     returns                    ok             0.07 s  
+type-sort/own-bad             refuse  refused  -                          ok             0.06 s   ==: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / isless: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, 
+type-sort/own                 pass    pass     returns                    ok             0.1 s  
+type-dict/dep                 pass    pass     returns                    ok             0.11 s  
+type-dict/plain               refuse  pass     raises NotFullyTypedError  HOLE           0.09 s  
+type-dict/own-bad             refuse  refused  -                          ok             0.08 s   ==: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:6) / isless: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, 
+type-dict/own                 pass    pass     returns                    ok             0.12 s  
+type-convert/plain            refuse  pass     raises NotFullyTypedError  HOLE           0.07 s  
+type-iterate/plain            refuse  refused  -                          ok             0.03 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(collect), Main.PlainO.PIt} (string:6)
+splat-iterate/plain           refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+splat-iterate/dep             pass    pass     returns                    ok             0.07 s  
+for-iterate/plain             refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+for-iterate/dep               pass    pass     returns                    ok             0.06 s  
+given-type/dep                pass    pass     returns                    ok             0.06 s  
+given-type/plain              refuse  pass     returns                    HOLE           0.06 s  
+type-sizeof/dep               pass    pass     returns                    ok             0.05 s  
+type-vec/dep                  pass    pass     returns                    ok             0.05 s  
+given-callable/plain          refuse  not yet  -                          ok             0.02 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{Type{Main.PlainO.Q}} (string:7)
+given-callable/own-bad        refuse  pass     raises MethodError         HOLE           0.05 s  
+given-callable/own            gap     pass     returns                    passes (gap)   0.06 s  
+push-callable/own             any     not yet  -                          ok             0.01 s   e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(getindex), Type{Main.X_push_callable_own.Cl}} (string:11) / e: dispatch: left to dispatch: Tuple{typeof(push!), Any, Main.X_push_callable_own.Cl} (string:11)
+kw-call/dep                   pass    refused  -                          false refusal  0.02 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(Main.DepC.dk), Int64} (string:7)
+kw-call2/dep                  pass    refused  -                          false refusal  0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(Main.DepC.dk2), Int64} (string:7)
+kw-call3/dep                  pass    refused  -                          false refusal  0.03 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{j::Int64, k::Int64}, typeof(Main.DepC.dk2), Int64, Int64} (string:7)
+kw-default/dep                pass    pass     returns                    ok             0.05 s  
+kw-call/dep-unread            refuse  refused  -                          ok             0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(Main.DepC.hk), Int64} (string:7) / e: nomethod: every run raises a MethodError (no method take
+kw-call/plain                 refuse  not yet  -                          ok             0.01 s   e: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(Main.PlainO.kwp), Int64} (string:7)
+kw-splat/dep                  pass    refused  -                          false refusal  0.01 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, typeof(Main.DepC.dk), Int64} (string:7)
+kw-wrongname/dep              refuse  refused  -                          ok             0.09 s   e: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{typeof(Core.kwcall), @NamedTuple{q::Int64}, typeof(Main.DepC.dk), Int64} (string:7)
+kw-invoke/julia               refuse  pass     raises NotFullyTypedError  HOLE           0.06 s  
+kw-invoke/dep                 gap     pass     returns                    passes (gap)   0.05 s  
+kw-latest/julia               pass    pass     returns                    ok             0.06 s  
+kw-atlatest/dep               gap     pass     raises NotFullyTypedError  passes (gap)   0.06 s  
+kw-call/own-bad               refuse  not yet  -                          ok             0.03 s   e: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:8) / e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), @NamedTuple{k::Int64}, Main.X_kw_call_own_bad.var"#f", Int64} 
+kw-call/own                   pass    not yet  -                          false refusal  0.04 s   e: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:8) / e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), @NamedTuple{k::Int64}, Main.X_kw_call_own.var"#f", Int64} (str
+kw-entry-required/own-bad     refuse  pass     raises MethodError         HOLE           0.05 s  
+kw-entry-required/own         pass    pass     returns                    ok             0.05 s  
+kw-entry-union/own-bad        refuse  pass     raises MethodError         HOLE           0.05 s  
+kw-entry-union/own            pass    pass     returns                    ok             0.05 s  
+kw-entry-untyped/own-bad      refuse  pass     raises MethodError         HOLE           0.05 s  
+kw-entry-untyped/own          pass    pass     returns                    ok             0.06 s  
+kw-entry-var/own-bad          refuse  pass     raises MethodError         HOLE           0.1 s  
+kw-entry-var/own              pass    pass     returns                    ok             0.06 s  
+kw-entry-trait/own            pass    pass     returns                    ok             0.06 s  
+kw-entry-typevar/own          pass    pass     returns                    ok             0.07 s  
+kw-entry-typevar/own-bad      refuse  pass     raises MethodError         HOLE           0.06 s  
+kw-entry-default-uses/own-bad refuse  pass     raises MethodError         HOLE           0.06 s  
+kw-entry-default-uses/own     pass    pass     returns                    ok             0.05 s  
+kw-entry-two/own-bad          refuse  refused  -                          ok             0.03 s   e: nomethod: no method takes the call: Tuple{Main.X_kw_entry_two_own_bad.var"#o", Int64} (string:7)
+kw-entry-two/own              pass    pass     returns                    ok             0.05 s  
+kw-entry-defaults-pos/own-bad refuse  refused  -                          ok             0.01 s   e: nomethod: no method takes the call: Tuple{Main.X_kw_entry_defaults_pos_own_bad.var"#o", Int64} (string:7) / e: nomethod: no method takes the call: Tuple{Main.X_kw_entry_defaults_pos_own_bad.var"#o", Int64} (string:7)
+kw-entry-defaults-pos/own     pass    pass     returns                    ok             0.06 s  
+kw-entry-slurp/own-bad        refuse  pass     raises MethodError         HOLE           0.08 s  
+kw-entry-slurp/own            gap     pass     returns                    passes (gap)   0.06 s  
+kw-entry-foreign/own-bad      refuse  refused  -                          ok             0.03 s   sort: nomethod: no method takes the call: Tuple{Main.X_kw_entry_foreign_own_bad.var"#o", Int64} (string:8)
+kw-entry-foreign/own          pass    pass     raises UndefVarError       WRONG          0.06 s  
+kw-entry-ctor/own-bad         refuse  refused  -                          ok             0.02 s   F: nomethod: no method takes the call: Tuple{Main.X_kw_entry_ctor_own_bad.var"#o", Int64} (string:9)
+kw-entry-kwdef/own            pass    not yet  -                          false refusal  0.11 s   e: dispatch: left to dispatch: Tuple{typeof(isempty), Tuple{Vararg{Symbol}}} (string:7) / e: notyet: not yet: another owner's undeclared function given the module's code: Tuple{typeof(Base.kwerr), @NamedTuple{a::Int64}, Type{Main.X_kw_entry_kwdef_own.F}} (str
+kw-entry-vararg/own-bad       refuse  refused  -                          ok             0.02 s   e: nomethod: no method takes the call: Tuple{Main.X_kw_entry_vararg_own_bad.var"#o", Int64} (string:7)
+kw-entry-vararg/own           pass    pass     returns                    ok             0.06 s  
+kw-entry-internal/own         pass    pass     returns                    ok             0.05 s  
+total 403: ERROR 1, HOLE 79, WRONG 1, false refusal 12, gap 32, ok 248, passes (gap) 30
+exit 0
