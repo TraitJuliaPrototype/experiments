@@ -1,4 +1,4 @@
-# julia e3ca681860, library fix ee1e1be, 2026-12-23T06:09:22+01:00 csp14c01
+# julia e3ca681860, library fix eae563b, 2026-12-23T06:22:44+01:00 csp14c01
 PASS defined in a plain module: r1(x::S) where {T,S<:T} = 1
 PASS defined in a plain module: r2(x::S, y::T) where {T,S<:T} = 1
 PASS defined in a plain module: r3(x::S) where {T,S>:T} = 1
@@ -16,6 +16,7 @@ PASS defined in a plain module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:V
 PASS defined in a plain module: function r15(x::S)::T where {T,S<:T}; return x; end
 PASS defined in a plain module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a plain module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a plain module: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 PASS defined in a trait module: r1(x::S) where {T,S<:T} = 1
 PASS defined in a trait module: r2(x::S, y::T) where {T,S<:T} = 1
 PASS defined in a trait module: r3(x::S) where {T,S>:T} = 1
@@ -33,6 +34,7 @@ PASS defined in a trait module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:V
 PASS defined in a trait module: function r15(x::S)::T where {T,S<:T}; return x; end
 PASS defined in a trait module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a trait module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a trait module: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 PASS defined in a module that warns: r1(x::S) where {T,S<:T} = 1
 PASS defined in a module that warns: r2(x::S, y::T) where {T,S<:T} = 1
 PASS defined in a module that warns: r3(x::S) where {T,S>:T} = 1
@@ -50,6 +52,7 @@ PASS defined in a module that warns: r14(x::S, y::Vector{R}) where {T<:Real,R<:T
 PASS defined in a module that warns: function r15(x::S)::T where {T,S<:T}; return x; end
 PASS defined in a module that warns: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a module that warns: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a module that warns: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 PASS a package precompiles, and runs from its image
 PASS bounded: a call the contract has, written plainly
 PASS bounded: a call the contract has, with chains
@@ -65,6 +68,8 @@ PASS bounded: `Union{S,Nothing}`, written plainly
 PASS bounded: `Union{S,Nothing}`, with chains
 PASS bounded: an untyped argument above another is untyped, written plainly
 PASS bounded: an untyped argument above another is untyped, with chains
+PASS bounded: a family written bare beside it is not of the trait, written plainly
+PASS bounded: a family written bare beside it is not of the trait, with chains
 PASS bounded: two traits, one chain each, written plainly
 PASS bounded: two traits, one chain each, with chains
 PASS no_pirates: a method of another module's function at its trait, written plainly
@@ -100,6 +105,7 @@ PASS in a fully typed module, a tuple of a number of elements
 PASS in a fully typed module, a union with an arm the check cannot form
 PASS in a fully typed module, a constructor at a union
 PASS in a fully typed module, a method at `Type{Union{}}`
+PASS in a fully typed module, a struct's parameter bounded by a family written bare
 PASS in a fully typed module, a bare vararg
 PASS the ambiguity of two traits, written plainly
 PASS the ambiguity of two traits, with chains

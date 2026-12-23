@@ -1,4 +1,4 @@
-# julia e3ca681860, library base 4cdd2d5, 2026-12-23T06:09:03+01:00 csp14c01
+# julia e3ca681860, library base 4cdd2d5, 2026-12-23T06:23:10+01:00 csp14c01
 FAIL defined in a plain module: r1(x::S) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 FAIL defined in a plain module: r2(x::S, y::T) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 PASS defined in a plain module: r3(x::S) where {T,S>:T} = 1
@@ -16,6 +16,7 @@ PASS defined in a plain module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:V
 FAIL defined in a plain module: function r15(x::S)::T where {T,S<:T}; return x; end   got: ("unhandled TypeVar", "", 1)
 PASS defined in a plain module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a plain module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a plain module: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 FAIL defined in a trait module: r1(x::S) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 FAIL defined in a trait module: r2(x::S, y::T) where {T,S<:T} = 1   got: ("unhandled TypeVar", "", 1)
 PASS defined in a trait module: r3(x::S) where {T,S>:T} = 1
@@ -33,6 +34,7 @@ PASS defined in a trait module: r14(x::S, y::Vector{R}) where {T<:Real,R<:T,S<:V
 FAIL defined in a trait module: function r15(x::S)::T where {T,S<:T}; return x; end   got: ("unhandled TypeVar", "", 1)
 PASS defined in a trait module: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a trait module: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a trait module: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 PASS defined in a module that warns: r1(x::S) where {T,S<:T} = 1
 PASS defined in a module that warns: r2(x::S, y::T) where {T,S<:T} = 1
 PASS defined in a module that warns: r3(x::S) where {T,S>:T} = 1
@@ -50,6 +52,7 @@ PASS defined in a module that warns: r14(x::S, y::Vector{R}) where {T<:Real,R<:T
 PASS defined in a module that warns: function r15(x::S)::T where {T,S<:T}; return x; end
 PASS defined in a module that warns: struct W16{T,S<:T}; x::T; y::Vector{S}; end; r16(w::W16{T,S}) where {T,S<:T} = S
 PASS defined in a module that warns: r17(x::NTuple{N,S}) where {N,T,S<:T} = N
+PASS defined in a module that warns: r18(xs::Vector{<:S}...) where {S<:Real} = length(xs)
 FAIL a package precompiles, and runs from its image   got: ERROR: LoadError: unhandled TypeVar Stacktrace:   [1] error(s::String)     @ Base ./error.jl:44   [2] widenconst(::TypeVar)     @ Compiler ./../usr/share/julia/Compiler/src/typelattice.jl:718   [3] _trait_of(T::Any)     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/t498-tw-base/src/classify.jl:
 PASS bounded: a call the contract has, written plainly
 FAIL bounded: a call the contract has, with chains   got: (:ErrorException, true, 1.0, "unhandled TypeVar")
@@ -65,6 +68,8 @@ PASS bounded: `Union{S,Nothing}`, written plainly
 PASS bounded: `Union{S,Nothing}`, with chains
 PASS bounded: an untyped argument above another is untyped, written plainly
 FAIL bounded: an untyped argument above another is untyped, with chains   got: (:ErrorException, true, (1.0, 0.0), "unhandled TypeVar")
+FAIL bounded: a family written bare beside it is not of the trait, written plainly   got: (:TraitUseError, true, :MethodError, "TraitUseError: `f(x::S, v::Vector) where S<:Sh` is declared bounded, and is not bounded: read with `x` in a box, `Dynamic{Sh}`:\n  sin(::Dynamic{Sh}) has no method, at line 4")
+FAIL bounded: a family written bare beside it is not of the trait, with chains   got: (:ErrorException, true, (1.0, 0.0), "unhandled TypeVar")
 PASS bounded: two traits, one chain each, written plainly
 FAIL bounded: two traits, one chain each, with chains   got: (:ErrorException, true, nothing, "unhandled TypeVar")
 PASS no_pirates: a method of another module's function at its trait, written plainly
@@ -98,10 +103,11 @@ FAIL fully typed: `w[1]` put into a vector of the type above it is accepted   go
 PASS fully typed: `v[1]` put into a vector of the type below it is refused
 PASS in a fully typed module, a tuple of a number of elements
 FAIL in a fully typed module, a union with an arm the check cannot form   got: TypeError: in Union, expected Type, got a value of type Nothing
-FAIL in a fully typed module, a constructor at a union   got: MethodError: no method matching parentmodule(::Type{Union{Main.M99.W{Float64}, Main.M99.W{Int64}}}) The function `parentmodule` exists, but no method is defined for this combination of argument types.  Closest candidates are:   parentmodule(::Any, !Matched::Any)    @ Base reflection.jl:1030   parent
+FAIL in a fully typed module, a constructor at a union   got: MethodError: no method matching parentmodule(::Type{Union{Main.M104.W{Float64}, Main.M104.W{Int64}}}) The function `parentmodule` exists, but no method is defined for this combination of argument types.  Closest candidates are:   parentmodule(::Any, !Matched::Any)    @ Base reflection.jl:1030   pare
 PASS in a fully typed module, a method at `Type{Union{}}`
+PASS in a fully typed module, a struct's parameter bounded by a family written bare
 PASS in a fully typed module, a bare vararg
 PASS the ambiguity of two traits, written plainly
 FAIL the ambiguity of two traits, with chains   got: (:ErrorException, :ErrorException, 1)
-n213_chained_variables: FAILED: 37 cases
+n213_chained_variables: FAILED: 39 cases
 exit 1

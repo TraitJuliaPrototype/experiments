@@ -1,12 +1,16 @@
 # summary.py <base files dir> <fix files dir>: raises per reading on each, and the answers that differ
-import sys, glob, collections, os
+import sys, glob, collections, os, re
+# the numbers of the stand-ins differ with the number of variables read; `machinery` asks for the library's path, which differs
+num = re.compile(r"Opaque_\d+_under_|Opaque\d+")
+SKIP = {"machinery", "sig_alternatives"}
 def load(d):
     r = {}
     for f in sorted(glob.glob(d + "/*.tsv")):
         for l in open(f, errors="replace"):
             p = l.rstrip("\n").split("\t")
             if len(p) != 5: continue
-            r[(p[0], p[1], p[3])] = (p[2], p[4])
+            if p[3] in SKIP: continue
+            r[(p[0], p[1], p[3])] = (p[2], num.sub("Opaque", p[4]))
     return r
 a, b = load(sys.argv[1]), load(sys.argv[2])
 def meths(r): return len({k[:2] for k in r})

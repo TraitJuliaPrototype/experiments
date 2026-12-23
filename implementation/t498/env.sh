@@ -3,7 +3,7 @@ H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=$H; while [ ! -f "$R/env.sh" 
 source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_NUM_THREADS=1 JULIA_PKG_OFFLINE=true TW_ROOT=$R JULIA_NUM_PRECOMPILE_TASKS=${SLURM_CPUS_PER_TASK:-2}
 JT=$R/wt/m424-julia; J=$JT/julia
-lib() { case $1 in base) echo $R/wt/t498-tw-base ;; fix) echo $R/wt/t498-tw ;; esac; }
+lib() { case $1 in base) echo $R/wt/t498-tw-base ;; fix) echo ${FIX:-$R/wt/t498-tw} ;; esac; }
 use() { LIB=$(lib $1); DEP=$R/wt/t498-depot-$1; mkdir -p $DEP/pkgs $DEP/env; ln -sfn $LIB $DEP/pkgs/TraitWorld
   export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot: ; unset JULIA_LOAD_PATH; }
 # an installed environment of the workspace with this library in its place (made in the depot, outside the repositories):

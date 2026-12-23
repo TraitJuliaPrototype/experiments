@@ -48,7 +48,6 @@ const ANALYSES = Pair{String,Any}[
     # ownership: the scope's pirates, strict mode
     "owned_method" => TW.owned_method,
     "sig_owners" => m -> sort!([string(o) for o in TW.sig_owners(m.sig)]),
-    "sig_alternatives" => m -> length(TW._sig_alternatives(m.sig)),
     "owner_only" => m -> TW._owner_only_ftype(m.sig),
     "pirate_text" => m -> TW._owner_only_owner(m.sig) === nothing ? TW._classic_pirate_text(m.sig, TW.owner(m.module)) :
                           TW._owner_only_what(m.sig) * TW._owner_only_fix(m.sig, TW.owner(m.module)),
