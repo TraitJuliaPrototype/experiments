@@ -147,6 +147,9 @@ record 299 ^a \S+ below \S+ pc [0-9]+: an invoke of an instance with no code
 # the code invokes another instance than the row's target, the compileable signature of a method with a @nospecialize
 # argument, whose code dispatches: the record and the bits read the instance inference specialized
 record 308 ^a \S+ below \S+ pc [0-9]+: .*\| the invoked code is a row's target: false; its method has @nospecialize: true;
+# the same class at `Type`: Julia's print(::IOContext{IOBuffer}, ::Type), the compileable signature of `Type{Union{}}`. It varies
+# between runs with either library (implementation/chk2/logs/record-ctl/: absent in one of three runs on 5e32228's)
+record 308 ^a corpus below Base\.#with_output_color#[0-9]+ pc [0-9]+: a generic call of show \| .*print\(::IOContext\{IOBuffer\}, ::Type\).*\| the invoked code is a row's target: false; its method has @nospecialize: false;
 # the record reads settled what the inliner does not make: Core.typename at a kind (a union of Type{…} constants, Type)
 record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(Core\.typename\), ::(Type|Union\{Type\{[^|]*\})\) \|
 # ... a constant the inliner does not put in place (firstindex at AbstractString, read as a constant)
