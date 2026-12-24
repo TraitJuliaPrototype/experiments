@@ -171,7 +171,7 @@ Wrong acceptances of the engine before this stage, found by its twins and closed
 
 Open, each so before this stage too, but for 638:
 - **635** the engine compiles its own closures and signatures for each type it reads; repaired where the profile showed it, not swept.
-- **636** a declared function of a package whose own check failed is accepted at open values by its declaration (`np-t2`). Family of 640.
+- **636** a declared function of a package whose own check failed is accepted at open values by its declaration (`np-t2`). Family of 640. Closed after the review (below).
 - **637** a recursion of the module's own whose constants change is read at the caller's constants only: `lit-bad` and `lit-bad-mutual` of `../ne9/second.jl` pass and must not. CB64 to CB66 are the part this stage had widened.
 - **638** `nlargest` passes and does not build ahead: `sort!` by a key at a vector of pairs with a box.
 - **639** the time of a check goes to the entries that do not pass (above).
@@ -196,3 +196,144 @@ Open, each so before this stage too, but for 638:
 - The 2 rows whose verdict leaves frames unread past the edges (both refused for another fault), and ODECore's 204 such frames: which entries they belong to was not looked at.
 - `n253` failed once, with six gates side by side on one depot, and not again; why was not shown. The gate no longer compares a session's stderr.
 - No package outside the three ports and the two cores.
+
+# After the review: the second round
+
+The review is `../chk1-review/REVIEW.md`: `read_call` is right and stays; what follows is what it asked for. **Heads:** TraitWorld 71dd6f4 ("now"), a431829 ("reviewed"), 5987069 ("before the stage"). Julia is 989ee30f56 for the twins, the
+mutants and the pairs of timings, and **1304891346** (`next` after stage `ord`) for the corpus, the standing test, the ports, the probes and the oracles; no change to Julia. Everything above this line is the first round's, and its numbers are a431829's.
+
+## What each repair is
+
+| Finding | The rule now |
+|---|---|
+| **655** | What code given to Julia's function answers counts as the module's: an answer of several types, or one that Julia's code asserts otherwise, is no clean reading; at open and at concrete types, for an entry too |
+| **657** | `===` on a constant whose type holds a stand-in has no answer. `typeof(a) === typeof(b)`, `isequal`, `objectid`, `hash`, `Val` and an `IdDict` key were tried in twins (`E:*`); no other wrong one was found |
+| **658** | Code handed on at an open type stays checked under `@assume`. A `Callable` as the assumed type is boxed, so that each call is held. `@assume` in a generated function is refused with a message. A call that always raises is refused at open types too |
+| **656** | The residual names the call and the operation: "`sort` calls `isless(::_S1, ::_S1)`, which the bound does not state". The report's line counts them, also at a passing module's end; they travel to a calling package; `@assume` of such a call draws no "not needed" |
+| 656, at the module's own types | A missing method is a **fault where every run of the frame that makes the call ends there**; elsewhere the residual names it |
+| **636** | A declaration settles a call only if its owner's check passed. Failed: a fault. Never checked: a residual that says so. The mark is in the package's image |
+| **659** | A result declared by a trait or by `Self` is held to it. No module is blamed for what an earlier module's check refused itself |
+
+- **"Every run ends there", and why it is needed.** The first form of the rule (911b222) refused every missing method at the module's own types. It refused right programs: `Dict`, `Set`, `unique`, `copy(::Dict)`, `merge` and `get` at the module's own type,
+  and `sortperm` at its own parametric type. Julia's code there holds calls on branches that no run takes (`sortperm`'s for integers), or that belong to other constants (a field's name). Gate `n232` found it; rows CB95 and CB96 and 58 twins (`O:own-*`, `O:par-*`) guard it.
+- **Lines:** 477 added, 74 removed in `src` since a431829.
+
+## 659: why a verdict depended on the session
+
+- **The cause** (control `c659.jl`, and c4 below): the library opened a trait's set by a call that itself built `Type{Va}` *before* the set was open. Julia had then cached that type as one that names no open set. This happened at a session's first trait only.
+- **Did it change counts already reported? No.** Control c4 is a431829 with that one change (4195a41). ODECore 100/13/50, TableCore 13/4/4, the ports, the probes of ne9 and ne10 and rows CB1 to CB66 are all as reported (`logs/*-c4-*`).
+- **A second dependence:** a module checked after a refused one was blamed for the refused one's faults. Three wrong acceptances of `hand` had been hidden by it as errors. Repaired in 9aa0dc3.
+- **Now:** the twins give the same verdict for every program in a session of its own (`tw-*-f-*`) and in shared sessions (`tw-*-l-*`).
+- **What it costs (670):** gate `n130` fails, and is entered as known. The box of a session's first trait used to compile to 1 statement and every later trait's to 7 (`c130.jl`). Julia does not fold `X isa UnionAll` where `Type{X}` names an open set. The first now has 7 too. The repair would be in Julia.
+
+## The twins
+
+Wrong ones accepted that raise + wrong ones that pass without a raise at the members run / right ones refused.
+
+| File | before the stage | reviewed | **now** |
+|---|---|---|---|
+| `gen_handed` (296 wrong, 74 right) | 0+0 / 74 | 11+9 / 16 | **0+2 / 17** |
+| `gen_needs` (78, 78) | 4+3 / 65 | 22+5 / 34 | **22+5 / 34**, 21 of the 22 named |
+| `hand` | 40+7 / 8 | 51+5 / 0 | **32+4 / 0** |
+| `hand2` | 17+2 / 11 | 38+7 / 0 | **7+0 / 1** |
+| `hand3` | 23 / 0 | 39 / 0 | **27 / 0** |
+| `hand4` (right only) | 0 / 12 | 0 / 0 | **0 / 1** |
+| `assume` | absent | 15+3 / 0 | **11+1 / 0** |
+| `repairs.jl`, this round's 214 | 6+1 / 72 | 22+2 / 11 | **4 / 14** |
+
+`before` and `reviewed` are the reviewer's logs, but for `repairs.jl` (`tw-repairs-m-*`: 15 and 14 programs there gave no verdict, by the blame above among others). `hand3` was last run at 911b222.
+
+**Each wrong acceptance left that raises:**
+
+| Programs | Why |
+|---|---|
+| `gen_needs`: 21; `hand`: `R:av-badget`, `R:el-noless`, `R:twovars-*` (3); `repairs`: `L:sort`, `L:sort-own-param` | **rule 14**; the residual names the operation that the bound does not state |
+| `gen_needs`: `partialsort!`; `hand`: `R:conv-none-append` | rule 14, but the residual says only "rests on Base's undeclared …": **673** |
+| `hand`: `R:av-noget`, `R:av-noset`, `-noset2`, `-noset3` | rule 14, "rests on": Base has a method there, and it raises `CanonicalIndexError` on purpose |
+| `hand`: `K:637`, `K:cycle3`, `K:field-entry`, `K:kw`, `K:default`, `K:loop`, `K:loop-syms`, `K:ifsym`, `K:noflow`, `K:open-field` | **637**, left out (below). `K:open-field` is the reviewer's widening of it to a struct with a variable |
+| `hand`: `K:getprop-nofield` | older: `getproperty` at a missing field |
+| `hand`: `R:later-eq`, `R:later-own`, `R:later-copy`, `C:late`; `assume`: `A:later-res`, `A:later-method` | a method added later. The verdict stands for the methods there at the check |
+| `hand`: `R:fix2-missing-filter`; `hand2`: `AC:missing-filter-fix` | **673**: `filter(==(k), v)` where `==` answers `missing`. The function given is Julia's own `Fix2`. At concrete types the verdict lists nothing |
+| `repairs`: `R:map` | **673**: `map(x -> "a", v)::Vector{Int}` raises in Julia's `convert`; so before the stage too |
+| `hand`: `R:keep-iter`; all 27 of `hand3` | code kept in a lazy value and run by the caller, who is checked: there it raises `NotFullyTypedError` |
+| `hand`: `V:assert`; `hand2`: `DP:residual-open` | rests on what another package's check rests on; the residual says so |
+| `hand`: `T:argunion` | **674**, older: a trait's operation called with a union, of which it takes one member |
+| `hand`: `C:to-base-other` | a callee hands its `Callable` to Base, which calls it at another type; the box raises (the first round's `n250` case) |
+| `hand`: `U:arm-abs` | refused before the stage. It raises at `Vector{Any}` only, a `NotFullyTypedError` |
+| `hand`: `T:bywiden` | no fault of the check: the program is right, `nn` returns an `Int` at every run. The witness calls another function |
+| `hand2`: `DR:vec` | **672**: a contract's result `Vector{Self}` |
+| `hand2`: `CR:assume*` (3), `AS:given-box`; `repairs`: `A:callable`; `assume`: `A:callable-T*` (3) | an assumption listed in the report; each call of the box is held, and raises at the assumption |
+| `assume`: `A:nomethod`, `A:own-noless`, `A:blow`, `A:overwide`, `A:var-T`, `A:fn-anyfield` | an assumption that is false, listed in the report |
+
+Against the time before the stage: `hand` closes 25 older wrong ones and has 17 new ones, `hand2` 15 and 5, `hand3` 6 and 10, `gen_needs` 0 and 18. The new ones are all in the rows above.
+
+**Right ones refused:**
+
+| Programs | Since |
+|---|---|
+| `accumulate!`; `map` with a closure that answers `Union{Nothing, Int}` (`R:union-map`, `hand4`) | **this round** (655); refused before the stage too. Keeping them would take a special case for what the callee does with each part: **673** |
+| a closure handed on under `@assume` (`A:given-right`, `AS:given-closure-right`) | **this round** (658) |
+| dispatch on two variables, `same(x::Tag{T}, y::Tag{T})` (3) | the stage: two of them passed before it, by the wrong rule |
+| `findall`, broadcast, `ntuple` with a closure, `nameof(T)`, `string(x)` at an open type, `unique` of a `Vector{El{T}}`, `any(isequal(…), v) ? 1 : 2` | older |
+| 34 of `gen_needs`, 17 of `gen_handed` | older, but for one of `gen_handed` |
+| ODECore's 12 constructors (below) | **this round**, and the port is what should change |
+
+## The corpus, the mutants, the gates
+
+- **30 new rows,** CB67 to CB96, 21 must refuse, 9 must pass (`mkrows.py`). **Engine on, on 1304891346** (`rows-z1`): **398 of 413 pass**, 13 expected failures, P1 and YK fail (false refusals, as before). No must-refuse row is accepted. The tripwire: 0.
+- **Against stage `ord`'s run** (299 of 317): on its rows only F6A, F6B and P2 differ, which now pass. They passed at a431829 on the old Julia too. **No verdict moves by the new Julia:** the 411 rows run at 9aa0dc3 on the old Julia and again now are equal, row by row.
+- **The standing test** (`table-z1`): PASS, 419 of 432, as `ord`'s.
+- **Mutants** (`mutants-r5`): all caught but `own-linked` and `reading-one-arm`, as in the first round.
+- **Gate `n257`** (16 checks), and `n130`'s known line (670).
+- **Probes of ne9 and ne10** (`*-z1-*`): the counts of a431829. **Random programs:** (`fuzz-z1-*`) 5 wrong acceptances, the same five calls.
+- **Ports** (`check-*-z1-*`): 20 of 24, 7 of 9, 23 of 24, 17 of 51, 45 of 51, as before. **Builds ahead** (`cores_ahead-z1-*`): no entry says `builds` and does not.
+
+## The cores
+
+| | reviewed | now |
+|---|---|---|
+| ODECore: pass / refused / not yet | 100 / 13 / 50 | **88 / 25 / 50** |
+| ODECore: residuals | 3250 | 1353 |
+| TableCore | 13 / 4 / 4 | 13 / 4 / 4 |
+| ODECore warm, julia 1304891346, three pairs in turn (`cores-y*`) | 4.29, 4.45, 4.43 s | **4.45, 4.58, 4.44 s** |
+| ODECore first, the same | 14.29, 14.52, 14.26 s | 14.50, 15.01, 14.84 s |
+| ODECore warm, julia 989ee30f56 (`cores-z0/z1-*`, a noisier node) | 4.70, 5.03, 4.67 s | 5.18, 5.24, 4.84 s |
+| TableCore, first; warm (`cores-y*`) | 1.51, 1.51, 1.59 s; 82, 90, 78 ms | 2.38, 2.46, 2.40 s; 200, 208, 199 ms |
+
+- **The 12 entries ODECore loses were wrongly accepted (671).** Its callback constructors take an untyped argument and store it as a `Callable`. `convert(Callable, x)` of a value that is no function raises. The old rule took `Type{Callable}` itself for a member of the set.
+  Control `cores-ctl-ts`: with that one condition undone, 100/13/50 again. The port's repair is `c::Callable` in the signature.
+- **ODECore stays under 4.7 s warm on the current Julia,** 2 to 3 % slower than at the review. On the old Julia, in the noisier run, it is 4 to 10 % slower and over 4.7 s; an earlier quiet run there, at 9aa0dc3, gave 4.68 to 4.78 against 4.53 to 4.61 (`cores-w*`).
+- **639 is not improved.** Two tries (a memo asked before the test for a stand-in; the stand-in's name kept) measured slower, 8 to 9 s, and were dropped; why was not shown.
+- **TableCore's warm check takes 0.21 s where it took 0.085.** By the profile it is the reading of Julia's settled code for the operations it lacks (656).
+
+## 637 is left out
+
+The patch is `names.patch`: `setproperty!` at a name that no constant decides is refused. It does not combine without loss:
+- **Gate `n185` fails:** a verdict then depends on the order in which the entries are checked, against 659's rule.
+- ne9's `attack`: 36 programs not as wanted, 8 without it (`attack-v2-chk1-run4` against `-run3`). An exported helper `put(r, s::Symbol, v)` is refused as an entry.
+- Frames read past the edges with faults: 22, 2 without.
+- **Right programs it refuses:** `rec-down`, `rec-open`, `mutual`, `note-good`, `inv-own-const-ok`.
+- **What it closes:** `lit-bad`, `lit-bad-mutual`, and 10 of `hand`'s `K` programs (all but `getprop-nofield`). ODECore 91/25/47, the ports unchanged.
+- It wants a stage of its own: the names a recursion can reach, not the names one reading saw.
+
+## Findings of this round
+
+- **670** `jl_set_open_set` leaves the bit of a `Type{X}` made before; and with the right bit `X isa UnionAll` is not folded (gate `n130`).
+- **671** ODECore's callback constructors take an untyped argument for a `Callable`.
+- **672** a contract's result that names `Self` inside a type, `Vector{Self}`, is neither held at the member nor believed at the call.
+- **673** the limits of reading Julia's code. A raise there at types that are all Julia's, or by a function Julia made (`Fix2`), is not reported. `partialsort!` and `append!` with a conversion do not name what they lack. `accumulate!` and `map` with an answer of several types are refused though right.
+- **674 (older; a plain wrong acceptance)** a trait's operation called with a union that it takes in part passes, with nothing in the report: `op(x::Tr, n::Int)`, `g(x::T, r::Union{Int, String})::Int where {T <: Tr} = op(x, r)`. With `r::String` alone it is refused. The cause was not looked for.
+
+## The oracles
+
+`../oracle-runs/chk1`, engine off, julia 1304891346, TraitWorld 71dd6f4.
+
+@ORACLES@
+
+## Not checked in this round
+
+- The twins and the mutants on julia 1304891346; there only the corpus, the standing test, the ports, the probes and the oracles ran.
+- `hand3` after 911b222.
+- The marks of 636 and the residuals of 656 across more than two packages.
+- Whether a rule that keeps `accumulate!` exists without a special case.
+- Why the two tries for 639 were slower.
