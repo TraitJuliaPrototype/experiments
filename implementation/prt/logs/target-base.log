@@ -1,0 +1,61 @@
+csp14c02
+2026-12-24T19:16:27+01:00
+54.22 46.67 43.29 50/3613 434425
+julia version 1.13.2
+prt-tw d6c1e96
+chk4-julia 308e704cce
+[ Info: target runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+built in 35.8 s
+ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 9 calls it cannot resolve, for 8 causes
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:49  `println(Dict(zip(unique(d.group), fits)))` reaches code whose types are not known: `Pair{typeof(a), typeof(b)}` is a `Type{Pair{Symbol, _A}} where _A` in `Pair` (boot.jl:1176)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      2 calls are refused because of it, as `print(::IO, ::Dict{String, @NamedTuple{c0::Float64, k::Float64}}, ::String)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:53  `readlines(file)` reaches code whose types are not known: `itr.ondone` is a `Function` in `iterate` (io.jl:1259)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `(:(Base.getfield(_2, :ondone))::Function)()::Any`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:52  `println(fig.axes)` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `println(::Any)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:51  `show(stdout, MIME{:text/plain}(), sol.u)` reaches code whose types are not known: `haskey(io, :compact)` is `Any` in `show` (arrayshow.jl:381)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `show(::IO, ::MIME{Symbol("text/plain")}, ::Any)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:51  `println(sol.t)` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `println(::Any)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:49  `println(fits)` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `print(::IO, ::Vector{@NamedTuple{c0::Float64, k::Float64}}, ::String)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:46  `show(stdout, MIME{:text/plain}(), describe(t))` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `show(::IO, ::MIME{Symbol("text/plain")}, ::Vector{ColSummary})`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/size-base/printing.jl:46  `show(stdout, MIME{:text/plain}(), t)` reaches code whose types are not known: `….cols[….k]` is a `Column` in `#_show##2` (none:0)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `show(::IO, ::MIME{Symbol("text/plain")}, ::Table{Main.Visit})`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 109 dispatched in a session only (`session_sites`)
+Stacktrace:
+ [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:348
+ [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool, quick::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:393
+ [3] make_executable
+   @ /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:378 [inlined]
+ [4] top-level scope
+   @ ./timing.jl:463
+ [5] eval(m::Module, e::Any)
+   @ Core ./boot.jl:570
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:310
+ [7] _start()
+   @ Base ./client.jl:577
+target: 10102392 bytes, stripped 7240256; text the session's
+printing: NOT BUILT
+exit 0
