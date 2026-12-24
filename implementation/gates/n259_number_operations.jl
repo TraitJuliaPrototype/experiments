@@ -1,6 +1,7 @@
 # Gate (finding 666; stage ops): what the number sets state. Every operation holds at Base's members as the operation that determines it says (the laws);
 # no operation of a set is a method at the set (finding 678: such a method makes plain code at an abstract number rest on the set's members), so a trait declared
-# under one ends no plain code; a member gets what it lacks at its own type and nothing it has; an operation at the type in `@trait`; `Comparable`'s members; and the
+# under one ends no plain code; a member gets what it lacks at its own type and nothing it has, by the method table (findings 690, 691): the same for one type
+# and for a family, never in place of the owner's method, an error where the owner's promotion leads elsewhere, at a foreign type (694), and at a later method; an operation at the type in `@trait`; `Comparable`'s members; and the
 # engine: the plain idioms pass at `T <: FloatLike`, a `Float64` factor and `exp` are refused there.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n259_number_operations.jl
@@ -79,23 +80,98 @@ Base.typemin(::I8) = I8(typemin(Int8)); Base.typemax(::I8) = I8(typemax(Int8))
 struct Half <: AbstractFloat; v::Float64; end
 Base.:+(a::Half, b::Half) = Half(a.v + b.v)
 end
-idioms(x) = (x / 2, 2 / x, 2x, x * 2, x + 1, 1 + x, 1 - x, x - 1, -x, inv(x), sign(x), hypot(x, x), float(x), abs2(x), x^3, x^-2, max(x, 0), min(x, 0), max(x, x), one(typeof(x)), eps(typeof(x)), typemax(typeof(x)))
-tests(x) = (x < 0, 0 < x, x <= 1, 1 <= x, iszero(x), isfinite(x), isinf(x), isnan(x))
+idioms(x) = (max(0, x), min(0, x), x / 2, 2 / x, 2x, x * 2, x + 1, 1 + x, 1 - x, x - 1, -x, inv(x), sign(x), hypot(x, x), float(x), abs2(x), x^3, x^-2, max(x, 0), min(x, 0), max(x, x), one(typeof(x)), eps(typeof(x)), typemax(typeof(x)))
+tests(x) = (x == 0, 0 == x, x != 1, x < 0, 0 < x, x <= 1, 1 <= x, iszero(x), isfinite(x), isinf(x), isnan(x))
 @testset "a member gets what it lacks, at its own type" begin
     for X in (M.Q, M.P, M.W), v in (2.0, -0.5, 0.0, Inf, NaN)
         r = idioms(X(v)); @test all(y -> y isa X, r)
-        # (`max` and `min` of a type under `Real` are Base's, by its order: a `NaN` is lost, as in plain code)
-        @test all(((i, y, z),) -> isequal(y.v, z) || y.v ≈ z || y.v == z || isnan(v) && X !== M.W && i in (17, 18), zip(eachindex(r), r, idioms(v)))
+        @test all(((y, z),) -> isequal(y.v, z) || y.v ≈ z, zip(r, idioms(v)))
         @test tests(X(v)) === tests(v)
         fs = check_laws(FloatLike, Any[X(v)]); foreach(println, fs); @test isempty(fs)
     end
-    x = M.Pair2(1.5f0, 2f0); @test all(y -> y isa M.Pair2{Float32}, idioms(x)) && tests(x) === tests(1.5f0) && idioms(x)[1] == x / M.Pair2(2f0, 0f0) && idioms(x)[5] == M.Pair2(2.5f0, 2f0)
+    x = M.Pair2(1.5f0, 2f0); @test all(y -> y isa M.Pair2{Float32}, idioms(x)) && tests(x) === tests(1.5f0) && idioms(x)[3] == x / M.Pair2(2f0, 0f0) && idioms(x)[7] == M.Pair2(2.5f0, 2f0)
     @test isempty(check_laws(IntegerLike, Any[M.I8(3), M.I8(-4), M.I8(127)])) && M.I8(3) < 4 && 2 * M.I8(3) == M.I8(6) && abs(M.I8(-4)) == M.I8(4) && iszero(M.I8(0)) && typemax(M.I8) == M.I8(127)
     # what Base's methods give stays Base's; what the member defines stays its own; no method at a type that is not the member's
     wrote(f, ts...) = which(f, Tuple{ts...}).module === M
     @test !wrote(/, M.Q, Int) && wrote(/, M.P, Int) && wrote(/, M.W, Int) && wrote(-, M.Q) && !wrote(iszero, M.W) && !wrote(inv, M.P) && wrote(inv, M.W)
+    @test !wrote(==, M.Q, Int) && wrote(==, M.P, Int) && wrote(==, Int, M.W) && wrote(max, M.Q, M.Q) && !wrote(max, M.Q, Int)
+    # the edges, where Base's floats are the measure
+    for X in (M.Q, M.P, M.W)
+        for (a, b) in ((-0.0, 0.0), (0.0, -0.0), (NaN, -Inf), (-Inf, NaN), (Inf, -Inf), (NaN, NaN), (1.0, 2.0)), f in (max, min, hypot)
+            @test f(X(a), X(b)).v === f(a, b) || isnan(f(a, b)) && isnan(f(X(a), X(b)).v)
+        end
+        for a in (-0.0, 0.0, 2.0, -2.0, 0.5, 1.0, -1.0, Inf, -Inf, NaN)
+            @test all(n -> isequal((X(a)^n).v, a^n), (0, 1, 2, 3, -1, -2, -3, typemin(Int)))
+            @test all(f -> isequal(f(X(a)).v, f(a)), (-, inv, sign, float, abs2)) && all(f -> f(X(a)) === f(a), (iszero, isfinite, isinf))
+        end
+    end
     @test sign(M.Q(-3.0)) === M.Q(-1.0) && length([m for m in methods(sign) if m.module === M && m.sig <: Tuple{Any, M.Q}]) == 1
     @test hypot(M.W(3e200), M.W(4e200)).v ≈ 5e200
+end
+# finding 691: what is written goes by the method table. Each of Base's methods that serves a call of the table at a number of a package's, whatever
+# it is under, is named in the call's row (`src/derive.jl`): one that Base gains later fails here
+@testset "the table names each of Base's methods" begin
+    for sup in (Any, Number, Real, AbstractFloat, Integer, Signed, Unsigned)
+        S, F = gensym(:Under), gensym(:Family); @eval struct $S <: $sup; v::Int; end; @eval struct $F{V} <: $sup; v::V; end
+        for n in (S, F), (Y, f, args, _, base) in TW._DERIVED
+            T = Base.invokelatest(getglobal, @__MODULE__, n)
+            for match in Base._methods_by_ftype(TW._member_call(f, args, T), -1, Base.get_world_counter())
+                TW._is_trait_method(match.method) && continue
+                ok = TW._listed(match.method, base) !== nothing; ok || println("not in the row of ", f, " ", args, ": ", match.method); @test ok
+            end
+        end
+    end
+end
+# one number in two spellings, `S` and `S{V}`, under each supertype, with no promotion, one to itself and one to `Float64`: the same methods, or the same error
+number(M, sup, prom, fam; own = nothing) = begin
+    T = fam ? :(S{V}) : :S; F = fam ? :V : :Float64; wh(ex) = fam ? Expr(:where, ex, :(V <: AbstractFloat)) : ex
+    def(call, body) = Expr(:(=), wh(call), body); mk(v) = fam ? :(S{V}($v)) : :(S($v))
+    p = prom === :none ? [] : [def(:(Base.promote_rule(::Type{$T}, ::Type{Int})), prom === :self ? T : F), def(:(Base.convert(::Type{$T}, x::Int)), mk(:($F(x))))]
+    prom === :float && push!(p, def(:(Base.convert(::Type{$F}, x::$T)), :(x.v)))
+    Core.eval(Main, Expr(:toplevel, Expr(:module, true, M, Expr(:block, :(using TraitWorld),
+        fam ? :(struct S{V <: AbstractFloat} <: $sup; v::V; S{V}(v::AbstractFloat) where {V <: AbstractFloat} = new{V}(V(v)); end) : :(struct S <: $sup; v::Float64; end),
+        [def(:(Base.$g(a::$T, b::$T)), mk(:($g(a.v, b.v)))) for g in (:+, :-, :*, :/)]..., [def(:(Base.$g(a::$T, b::$T)), :($g(a.v, b.v)::Bool)) for g in (:(==), :isequal, :<, :<=, :isless)]...,
+        def(:(Base.hash(a::$T, h::UInt)), :(hash(a.v, h)::UInt)), def(:(Base.zero(::Type{$T})), mk(:(zero($F)))), def(:(Base.zero(::$T)), mk(:(zero($F)))), def(:(Base.one(::$T)), mk(:(one($F)))),
+        [def(:(Base.$g(a::$T)), mk(:($g(a.v)))) for g in (:abs, :sqrt, :eps, :typemax)]..., def(:(Base.isnan(a::$T)), :(isnan(a.v))),
+        def(:(Base.oftype(::$T, x::Int)), mk(:($F(x)))), def(:(Base.oftype(::$T, x::Float64)), mk(:($F(x)))), p..., own === nothing ? nothing : own))))
+    getglobal(Main, M)
+end
+member!(M, fam, block...) = try Core.eval(M, Expr(:macrocall, Symbol("@implement"), LineNumberNode(1), :FloatLike, fam ? :(S{V} where {V <: AbstractFloat}) : :S, block...)); "" catch e; e isa ImplementError || rethrow(); sprint(showerror, e) end
+written(M) = Base.invokelatest(() -> sort([string(m.name, " ", replace(string(Base.unwrap_unionall(m.sig).parameters[2:end]), r"[\w.]*S\{V[^}]*\}" => "S", r"[\w.]*\bS\b" => "S")) for f in unique(r[2] for r in TW._DERIVED) for m in methods(f) if m.module === M && TW._is_written(m)]))
+@testset "one type and a family, by the table" begin
+    k = 0
+    for sup in (:Any, :Number, :Real, :AbstractFloat), prom in (sup === :Any ? (:none,) : (:none, :self, :float))
+        k += 1; A = number(Symbol(:One, k), sup, prom, false); B = number(Symbol(:Fam, k), sup, prom, true)
+        a, b = member!(A, false), member!(B, true)
+        if prom === :float
+            @test occursin("promote", a) && occursin("Float64", a) && occursin("fix", a) && occursin("promote", b) && isempty(written(A)) && isempty(written(B))
+        else
+            wa, wb = written(A), written(B); a == b == "" && wa == wb || println(sup, " ", prom, ": ", a, b, "\n one type: ", setdiff(wa, wb), "\n family: ", setdiff(wb, wa))
+            @test a == b == "" && wa == wb && !isempty(wa)
+        end
+    end
+end
+@testset "the owner's own method" begin       # finding 690
+    own = :(Base.max(a::S{V}, b::S{V}) where {V <: AbstractFloat} = S{V}(V(42)))
+    M1 = number(:OwnBefore, :Number, :none, true; own); @test member!(M1, true) == "" && Base.invokelatest(() -> max(M1.S{Float32}(1f0), M1.S{Float32}(2f0)).v === 42f0)
+    M2 = number(:OwnInBlock, :Number, :none, true); @test member!(M2, true, :(begin Base.max(a, b) = S{V}(V(42)) end)) == "" && Base.invokelatest(() -> max(M2.S{Float32}(1f0), M2.S{Float32}(2f0)).v === 42f0)
+    # one that serves a part and would tie with the one to write
+    M3 = number(:OwnPart, :Any, :none, true; own = :(Base.:+(a::S{Float64}, n::Integer) = a)); e = member!(M3, true); @test occursin("ambiguous", e) && occursin("fix", e)
+    # one for a part, more specific: both
+    M4 = number(:OwnNarrow, :Any, :none, true; own = :(Base.:+(a::S{Float64}, n::Int) = S{Float64}(42.0))); @test member!(M4, true) == ""
+    @test Base.invokelatest(() -> (M4.S{Float64}(1.0) + 1).v == 42 && (M4.S{Float32}(1f0) + 1).v == 2)
+    # after the membership: refused, with the membership and the fix; a redeclaration's block may define it
+    M5 = number(:OwnAfter, :Number, :none, false); @test member!(M5, false) == ""
+    e = try Core.eval(M5, :(Base.hypot(a::S, b::S) = a)); "" catch e; e isa ImplementError || rethrow(); sprint(showerror, e) end
+    @test occursin("@implement FloatLike", e) && occursin("hypot", e) && occursin("before `@implement`, or in its block", e)
+    @test Base.invokelatest(() -> hypot(M5.S(3.0), M5.S(4.0)).v == 5)
+    @test (Core.eval(M5, :(Base.max(a::S, b::Real) = a)); true)           # less specific: none of the written ones' calls
+    @test member!(M5, false, :(begin Base.hypot(a, b) = S(42.0) end)) == "" && Base.invokelatest(() -> hypot(M5.S(3.0), M5.S(4.0)).v == 42 && (M5.S(3.0) + 1).v == 4)
+    e = try Core.eval(M5, :(Base.:+(a::S, n::Int) = a)); "" catch e; sprint(showerror, e) end; @test occursin("has written", e)
+end
+@testset "a foreign type" begin               # finding 694
+    M6 = number(:Foreign, :Number, :none, false); Core.eval(Main, :(module Pirate; using TraitWorld; import ..Foreign: S; end))
+    e = member!(Main.Pirate, false); @test occursin("does not own the type", e) && occursin("max(::", e) && occursin("fix", e) && isempty(written(Main.Pirate)) && Base.invokelatest(() -> !(M6.S <: FloatLike))
 end
 @testset "plain types stay as they are" begin
     # a program that loads no library infers over Base's own methods (Julia's test, `Compiler/test/inference.jl`)
@@ -139,8 +215,8 @@ end
 @testset "boxes" begin
     for (X, x) in ((FloatLike, 2.5f0), (IntegerLike, Int8(5)), (FloatLike, M.W(2.5)))
         b = Dynamic{X}(x)
-        @test isequal(b + 1, x + 1) && isequal(1 - b, 1 - x) && isequal(2 * b, 2 * x) && (b < 3) === (x < 3) && (3 <= b) === (3 <= x) && isequal(abs(b), abs(x)) && iszero(b) === false && isequal(-b, -x)
-        X === FloatLike && @test isequal(min(b, 1), min(x, 1)) && isequal(float(b), x) && isequal(2 / b, 2 / x)
+        @test isequal(b + 1, x + 1) && isequal(1 - b, 1 - x) && isequal(2 * b, 2 * x) && (b < 3) === (x < 3) && (3 <= b) === (3 <= x) && isequal(abs(b), abs(x)) && iszero(b) === false && isequal(-b, -x) && b != 1 && (b == 0) === (x == 0) && 3 != b
+        X === FloatLike && @test isequal(min(b, 1), min(x, 1)) && isequal(min(1, b), min(1, x)) && isequal(max(3, b), max(3, x)) && isequal(float(b), x) && isequal(2 / b, 2 / x)
         X === FloatLike && @test isequal(b / 2, x / 2) && isequal(1 / b, 1 / x) && isfinite(b) && !isinf(b) && isequal(inv(b), inv(x)) && isequal(sign(b), sign(x)) && isequal(b^2, x^2) && isequal(max(b, 0), max(x, 0)) && isequal(abs2(b), abs2(x))
     end
     @test isequal(exp(Dynamic{Elementary}(1.0)), exp(1.0))
