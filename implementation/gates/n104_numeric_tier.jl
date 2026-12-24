@@ -3,8 +3,8 @@
 # - Base declares `Additive`, `Arithmetic <: Additive`, `Base.Comparable`, `Bounded`, and `IntegerLike` and `FloatLike`
 #   each `<: All{Arithmetic, Equatable, Comparable}`; its members are concrete types and closed families: the fixed-width
 #   integers and `BigInt`, the IEEE floats and `BigFloat`, `Rational` (`Arithmetic`, `Comparable`) and `Complex`
-#   (`Arithmetic`) of them, the fixed-width integers (`Bounded`); `Bool`, `Number`, `Real` and `Signed` are none, a
-#   `Complex` is no `Comparable`, `BigInt` and the floats no `Bounded`; BaseTraits and `TraitBase` export them;
+#   (`Arithmetic`) of them, the fixed-width integers (`Bounded`), and `String`, `SubString{String}`, `Char`, `Symbol` and `Bool`
+#   (`Comparable`); `Bool` is no `Additive`, `Number`, `Real` and `Signed` are none, a `Complex` is no `Comparable`, `BigInt` and the floats no `Bounded`; BaseTraits and `TraitBase` export them;
 # - the laws' test (`check_laws`) over Base's members: same-type results, `zero` and `one` the identities, `+` and `*`
 #   commutative, and associative and distributive where exact (the integers modulo 2^n where `+` wraps); the order total
 #   and transitive (`NaN` last, `-0.0` before `0.0`); the bound; `isnan`, `eps`, `typemax` as the infinity; `Int(oftype)`,
@@ -38,7 +38,8 @@ const Comparable_ = Base.Comparable
     end
     @test !(Bool <: Additive) && !(Complex{Bool} <: Arithmetic) && !(Rational{Bool} <: Arithmetic)
     @test !(Signed <: IntegerLike) && !(Number <: Arithmetic) && !(Real <: Comparable_)
-    @test !(Char <: Additive) && !(String <: Comparable_)
+    @test !(Char <: Additive) && !(String <: Additive) && !(Bool <: Bounded)
+    @test all(T -> T <: Comparable_, (String, SubString{String}, Char, Symbol, Bool))   # the keys of an ordered table
 end
 
 ints = Any[Int8(0), Int8(1), Int8(-3), typemax(Int8), typemin(Int8), 0, 1, -7, typemax(Int), UInt8(0), UInt8(200),

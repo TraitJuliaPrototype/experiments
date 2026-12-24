@@ -8,13 +8,11 @@ Uncertain	D	result	2	parse (2)
 Uncertain	D	membership	1	@implement FloatLike Measurement{T}
 Uncertain	D	keyword type	2	compatible's sigmas (2)
 Uncertain	F	promotion	2	Measurement(::Real, ::Real) by promote(float, float): three methods for Int; Measurement{T}(::Real): two, for Int and Float64 (no promote_type or convert at open types)
-Uncertain	F	vocabulary	11	comparison with a literal: err < 0 (2); one(T), eps(T), typemax(T) (3); iszero (3); inv(v) (1); 2r, n * x (2)
-Uncertain	F	vocabulary	2	1 - tanh(v)^2 and -sin(v) in the derivatives; sigmas * d.err
+Uncertain	F	vocabulary	1	sigmas * d.err at a Float64 sigmas
 Uncertain	F	container behind a trait	1	weightedmean: two sums with a closure, one loop
 Uncertain	F	engine: union, splat, narrowing	3	Measurement(val) after a union (tryparse); kws... forwarded (compatible); split(s, …) at an AbstractString
 Uncertain	F	ambiguity with Base	1	Measurement(x::Measurement) = x, one method more
 Uncertain	S	promotion	3	other Reals than Int and Float64 as arguments; Measurement{T}(::Measurement{S}); promote_rule at Real (Float32 with Float64)
-Uncertain	A	Base's function at a bounded type	14	hypot; -a.val; exp (2) cos (2) sin (2) log tanh (2); isfinite (2); log10
 Uncertain	A	Base's function at a bounded type	6	floor(Int, x); round(x; digits) (2); tryparse(T, s) (2); any(closure, xs)
 RingBuffers	D	bound	9	RingBuffer{T}(capacity), RingBuffer(items), position, append!, foreach, rolling (f, items, n), capacity's keyword
 RingBuffers	D	keyword type	1	partial
@@ -35,7 +33,7 @@ Numerics	D	bound	20	mean (2) var std quantile median standardize! rollingmean Li
 Numerics	D	result	7	quantile var fitted Interpolant's call trapezoid bisect mean
 Numerics	D	keyword type	9	corrected (2) extrapolate n tol maxsteps steps saveat stop
 Numerics	D	membership	1	@implement Reiterable{Tuple{T,U}} Trajectory
-Numerics	F	vocabulary	17	x / n with an Int (6), Float64 * T (6), 1 - t, zero(x) / 1, v[end] / 1, iszero (2)
+Numerics	F	vocabulary	6	Float64 * T (6)
 Numerics	F	one method for every number	8	a second method for Int, where / made the float: mean var std quantile median rollingmean; linefit (2 more)
 Numerics	F	one method for every number	2	average, variance: names of their own, because the methods for Int make the package's own calls a union
 Numerics	F	one method for scalar and vector	3	rk4step's broadcast split in rk4number and rk4vector; integrate twice; march
@@ -43,7 +41,6 @@ Numerics	F	container behind a trait	4	vector(items) for collect; mean(f, items) 
 Numerics	F	nested broadcast at an open type	3	standardize!, linefit's residual, rk4vector
 Numerics	F	engine: union, splat, narrowing	1	std(items; kws...)
 Numerics	S	promotion	4	positions other than Float64 (Interpolant, trapezoid); a generator as items; linefit's xs of another number than the values; a tspan of integers
-Numerics	A	Base's function at a bounded type	2	sign (2)
 Numerics	A	result type of a function	1	rolling(mean, items, n)::Vector{T}
 TextTables	D	bound	9	Column, padded, Table, addcolumn!, table (3), sort!, quoted
 TextTables	D	bound	7	cell (4), rowtext, bar, section! (2)
@@ -54,7 +51,6 @@ TextTables	F	engine: union, splat, narrowing	4	kws... forwarded (3 tables); Tabl
 TextTables	F	container behind a trait	2	cell of a vector, addcolumn!: a loop for a comprehension
 TextTables	F	generator into join	8	join((… for c in t.columns), sep): the generator collected
 TextTables	F	varargs	1	addrow!'s zip over the arguments as a recursion (and still refused)
-TextTables	F	vocabulary	1	width * x / top
 TextTables	F	one method for every number	2	bar at (Float64, Int), (Int, Int)
 TextTables	F	field of type Any	1	Report.parts: text when added, not the value
 TextTables	F	engine: union, splat, narrowing	1	Column[… for name in names]
