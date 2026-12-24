@@ -1,0 +1,60 @@
+== typed -
+[ Info: Main.P: fully typed; 4 calls rest on undeclared code
+┌ Warning: `f6(::Int64)` is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. This is a fault of the check, not of the call (please report it):
+│ NotFullyTypedError: not fully typed: f6(::Int64)
+│   4 calls are left to run time, which a closed build refuses:
+│   experimental.jl:349  Core.typename(:(φ (%1 => DomainError, %149 => %148))::Union{Type{DomainError}, Type{Exception}})::Core.TypeName
+│       unresolved call
+│       ← reached from showerror at errorshow.jl:198
+│       ← reached from #(overlay (globalref #<julia: TraitWorld> _BUILD_BASE) sprint)#988 at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-trim-base.jl:80
+│       ← reached from sprint at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-trim-base.jl:73
+│       ← reached from f6 at /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:13
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   errorshow.jl:196  print(::IOBuffer, ::String, ::AbstractString)
+│       argument 3 is AbstractString
+│       ← field `msg` of `DomainError` is declared AbstractString
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   errorshow.jl:193  print(::IOBuffer, ::String, ::Any)
+│       argument 3 is Any
+│       ← field `val` of `DomainError` is declared Any
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   errorshow.jl:190  print(::IOContext{IOBuffer}, ::String, ::Any)
+│       argument 3 is Any
+│       ← field `val` of `DomainError` is declared Any
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   7 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+│   experimental.jl:354  Core._apply_iterate(::typeof(iterate), ::typeof(invokelatest), ::Tuple{Callable{Tuple{IO, Any, Vararg{Any}}, Any}, IOBuffer, DomainError}, ::Tuple{})
+│   experimental.jl:356  getproperty(::Type{<:Callable{Tuple{IO, Any, Vararg{Any}}, Any}}, ::Symbol)
+│   logging/logging.jl:413  invokelatest(::typeof(Base.CoreLogging.shouldlog), ::Base.CoreLogging.AbstractLogger, ::Base.CoreLogging.LogLevel, ::Module, ::Symbol, ::Symbol)
+│   logging/logging.jl:391  getproperty(::Any, ::Symbol)
+│   logging/logging.jl:391  string(::String, ::Callable{Tuple{IO, Any, Vararg{Any}}, Any}, ::String, ::Union{Type{DomainError}, Type{Exception}}, ::String, ::Any, ::String)
+│   logging/logging.jl:395  invokelatest(::typeof(Base.CoreLogging.logging_error), ::Base.CoreLogging.AbstractLogger, ::Base.CoreLogging.LogLevel, ::Module, ::Symbol, ::Symbol, ::String, ::Int64, ::Any, ::Bool)
+│   … 1 more
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk3-tw/src/fullytyped.jl:1211
+CASE	f1	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f2	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f3	pass	builds_ahead: fails
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{All{Callable{Tuple{}, Any}, Function}}}, f3(f::Union{Compiled{<:All{Callable{Tuple{}, Any}, Function}}, Dynamic{<:All{Callable{Tuple{}, Any}, Function}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:10)
+   session	"1.0"
+CASE	f4	pass	builds_ahead: fails
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f4(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:11)
+   session	"1.0"
+CASE	f5	pass	builds_ahead: builds
+   session	"1.0"
+CASE	f6	pass	builds_ahead: fails
+   obligation	TraitWorld.Bounds.Obligation(Tuple{typeof(>), Int64, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:13)
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Type{DomainError}, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:13)
+   session	"DomainError with 0:\n"
+CASE	f7	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f8	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f9	pass	builds_ahead: fails
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f9(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/ops/e2e/pass-not-build.jl:17)
+   session	"1.0"

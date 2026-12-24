@@ -1,0 +1,94 @@
+node csp14c02, load 71.78 72.77 69.06, 2026-12-24T12:07:45+01:00, julia ops-julia2 62d9fc68ef, TraitWorld chk3-tw 80ceca5, setting on
+┌ Warning: `e(::Int64)` is an entry that the check of X_t_dates passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. This is a fault of the check, not of the call (please report it):
+│ NotFullyTypedError: not fully typed: e(::Int64)
+│   2 calls are left to run time, which a closed build refuses:
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:719  Dates.format(::DateTime, ::DateFormat{_A, <:Tuple{Vararg{AbstractDateToken}}} where _A)
+│       argument 2 is DateFormat{_A, <:Tuple{Vararg{AbstractDateToken}}} where _A
+│       ← `Dates.DateFormat` returns DateFormat{_A, <:Tuple{Vararg{AbstractDateToken}}} where _A at DateFormat(::String, ::DateLocale)
+│       ← the result of a call dispatched when it runs: `?(…)` is Any
+│       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:461  (::Type{Dates.DateFormat{_A, var"#s190"}} where {_A, var"#s190"<:Tuple{Vararg{Dates.AbstractDateToken}}})(::Tuple{Vararg{Dates.AbstractDateToken}}, ::DateLocale)
+│       the function called is a value of type Type{Dates.DateFormat{_A, var"#s190"}} where {_A, var"#s190"<:Tuple{Vararg{Dates.AbstractDateToken}}}, not known when compiled
+│       ← the result of a call dispatched when it runs: `apply_type(…)` is Type{Dates.DateFormat{_A, var"#s190"}} where {_A, var"#s190"<:Tuple{Vararg{Dates.AbstractDateToken}}}
+│       (pass the function as a `Callable{A, S}`, or store it with a concrete type)
+│   7 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:435  (::Type{Dates.DatePart{_A}} where _A)(::Int64, ::Bool)
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:435  push!(::Vector{Dates.AbstractDateToken}, ::Any)
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:439  push!(::Vector{Dates.AbstractDateToken}, ::Union{Dates.Delim{Char, 1}, Dates.Delim{String}})
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:453  (::Type{Dates.DatePart{_A}} where _A)(::Int64, ::Bool)
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:453  push!(::Vector{Dates.AbstractDateToken}, ::Any)
+│   /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Dates/src/io.jl:457  push!(::Vector{Dates.AbstractDateToken}, ::Union{Dates.Delim{Char, 1}, Dates.Delim{String}})
+│   … 1 more
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk3-tw/src/fullytyped.jl:1211
+plain                 refuse  refused  -                   ok    1.29 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_plainA.var"#put", Main.X_plainA.Rec, Symbol, String} (string:34)
+plain-ok              pass    pass     returns             ok    0.26 s  
+vararg                refuse  refused  -                   ok    0.17 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n, :one: Tuple{Main.X_varargA.var"#vput", Main.X_varargA.Rec, Symbol, Symbol} (string:34)
+vararg-ok             pass    pass     returns             ok    0.17 s  
+splat                 refuse  refused  -                   ok    0.24 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n, :one: Tuple{Main.X_splatA.var"#vput", Main.X_splatA.Rec, Symbol, Symbol} (string:34)
+splat-ok              pass    pass     returns             ok    0.21 s  
+nospecialize          refuse  refused  -                   ok    0.22 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_nospecializeA.var"#nput", Main.X_nospecializeA.Rec, Symbol, String} (string:34)
+nospecialize-ok       pass    pass     returns             ok    0.27 s  
+nospecializeinfer     refuse  refused  -                   ok    0.26 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_nospecializeinferA.var"#ninf", Main.X_nospecializeinferA.Rec, Symbol, String} (string:34)
+nospecializeinfer-ok  pass    pass     returns             ok    0.18 s  
+constprop-none        refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_constprop_noneA.var"#noc", Main.X_constprop_noneA.Rec, Symbol, String} (string:34)
+constprop-none-ok     pass    pass     returns             ok    0.17 s  
+deep-decoys           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.2 s  
+deep-ok               pass    pass     returns             ok    0.17 s  
+deep-purpose          pass    pass     returns             ok    0.19 s  
+two-second            refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :s, :n: Tuple{Main.X_two_secondA.var"#two", Main.X_two_secondA.Rec, Symbol, Symbol, String} (string:34)
+two-ok                pass    pass     returns             ok    0.2 s  
+evaluated-ok          pass    pass     returns             ok    0.33 s  
+cond-true             refuse  refused  -                   ok    0.21 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at false: Tuple{Main.X_cond_trueA.var"#sel", Bool, Main.X_cond_trueA.Rec, String} (string:34)
+cond-ok               pass    pass     returns             ok    0.18 s  
+cond-slot             pass    pass     returns             ok    0.17 s  
+loop                  refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.26 s  
+branch-join           refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.29 s  
+corr-ok               pass    pass     returns             ok    0.18 s  
+loop-ok               pass    pass     returns             ok    0.21 s  
+while-ok              pass    pass     returns             ok    0.17 s  
+own-loop-ok           pass    pass     returns             ok    0.18 s  
+try-ok                pass    pass     returns             ok    0.19 s  
+try                   refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_tryA.var"#put", Main.X_tryA.Rec, Symbol, String} (string:34)
+goto                  refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.18 s  
+closure               refuse  refused  -                   ok    0.15 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_closureA.var"#put", Main.X_closureA.Rec, Symbol, String} (string:34)
+closure-ok            pass    pass     returns             ok    0.17 s  
+box                   refuse  refused  -                   ok    0.2 s   e: dispatch: left to dispatch: Tuple{Main.X_boxA.var"#put", Main.X_boxA.Rec, Any, String} (string:34)
+box-ok                pass    refused  -                   not as wanted  0.12 s   e: dispatch: left to dispatch: Tuple{Main.X_box_okA.var"#put", Main.X_box_okA.Rec, Any, String} (string:34)
+mutfield-ok           pass    pass     returns             ok    0.18 s  
+mutglobal-ok          pass    pass     returns             ok    0.18 s  
+ref-ok                pass    pass     returns             ok    0.17 s  
+constfield            refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_constfieldA.var"#put", Main.X_constfieldA.Rec, Symbol, String} (string:35)
+constfield-ok         pass    pass     returns             ok    0.17 s  
+undef-ok              pass    pass     returns             ok    0.17 s  
+own                   refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_ownA.var"#put", Main.X_ownA.Rec, Symbol, String} (string:32)
+own-ok                pass    pass     returns             ok    0.18 s  
+own-two               refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_own_twoA.var"#put", Main.X_own_twoA.Rec, Symbol, String} (string:32)
+own-both              refuse  refused  -                   ok    0.13 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_own_bothA.var"#put", Main.X_own_bothA.Rec, Symbol, String} (string:32)
+own-recursive         refuse  refused  -                   ok    0.13 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_own_recursiveA.var"#put", Main.X_own_recursiveA.Rec, Symbol, String} (string:32)
+own-open              refuse  refused  -                   ok    0.16 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.X_own_openA.var"#put", Main.X_own_openA.Rec, Symbol, String} (string:32)
+invoke                refuse  refused  -                   ok    0.45 s   e: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.X_invokeA.Rec, Symbol, String} (string:34)
+setindex              refuse  refused  -                   ok    0.25 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:34)
+setindex-ok           pass    pass     returns             ok    0.2 s  
+namedtuple            refuse  refused  -                   ok    0.13 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:34)
+namedtuple-ok         pass    pass     returns             ok    0.19 s  
+tuple-end             refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:34)
+tuple-end-ok          pass    pass     returns             ok    0.17 s  
+n-prefix              refuse  refused  -                   ok    0.14 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:33)
+n-own                 refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:33)
+n-own-shared          refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:33)
+n-get                 refuse  refused  -                   ok    0.12 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:33)
+n-ntuple              refuse  refused  -                   ok    0.19 s   e: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Int64}, String} (string:33)
+n-param               refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.16 s  
+n-nfields             refuse  pass     raises MethodError  WRONG ACCEPTANCE  0.16 s  
+n-second-ok           pass    pass     returns             ok    0.16 s  
+bounds-error          pass    refused  -                   not as wanted  0.13 s   e: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at 3: Tuple{typeof(getindex), Tuple{Int64, String}, Int64} (string:34)
+t-loop                pass    pass     returns             ok    0.47 s  
+t-recursion           pass    pass     returns             ok    0.16 s  
+t-tree                pass    pass     returns             ok    1.63 s  
+t-long-tuple          pass    pass     returns             ok    0.44 s  
+t-sprintf             pass    pass     returns             ok    0.43 s  
+t-dates               any     pass     returns             ok    0.19 s  
+t-regex               any     pass     returns             ok    0.17 s  
+t-parse               pass    pass     returns             ok    0.18 s  
+attack: 8 not as wanted
+exit 0
