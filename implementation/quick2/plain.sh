@@ -15,7 +15,7 @@ app) rm -rf App out; mkdir -p App/src; { echo 'name = "App"'; echo 'uuid = "9d0c
   { echo "module App"; cat $P; echo "julia_main()::Cint = main(ARGS)"; echo end; } > App/src/App.jl; echo "using App; App.main([\"$W/visit1.csv\"])" > App/run.jl
   W2="create_app" t $J --startup-file=no --project=env -e 'using PackageCompiler; create_app("App", "out"; precompile_execution_file="App/run.jl", force=true)' 2>&1 | tail -4
   du -sm out; for i in 1 2; do W2=run t out/bin/App visit2.csv; done;;
-juliac) { cat $P; } > jc.jl; V=$R/julia-vanilla; W2="object" t $J -t 1 --startup-file=no --history-file=no --project=. --output-o jc-o.a --output-incremental=no --experimental --trim=no $V/test/trimming/juliac-buildscript.jl jc.jl --output-exe true 2>&1 | tail -5
+juliac) { cat $P; } > jc.jl; V=$R/julia-vanilla; W2="object" t $J -t 1 -J $V/usr/lib/julia/sys.so --startup-file=no --history-file=no --project=. --output-o jc-o.a --output-incremental=no --experimental --trim=no $V/test/trimming/juliac-buildscript.jl $W/jc.jl --output-exe true 2>&1 | tail -40
   F=$($J --startup-file=no $V/usr/share/julia/julia-config.jl --ldflags --ldlibs | tr '\n' ' '); L=$V/usr/lib; W2=link t eval "cc -o jc -Wl,--whole-archive jc-o.a -Wl,--no-whole-archive -lm -L$L -L$L/julia -Wl,-rpath,$L -Wl,-rpath,$L/julia $F -ljulia-internal"
   ls -la jc; for i in 1 2; do W2=run t ./jc visit2.csv; done;;
 esac 2>&1
