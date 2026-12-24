@@ -4,7 +4,7 @@
 # load) has its instance in the class, and no instance of the library outside the class is on a hook's path, a
 # macro's or a tool's: the code that handles values of any type by its purpose is reached through a run-time site by
 # intent (`_runtime_site`), and `@trait`'s expansion is the named exception. The code that makes a report of fully typed
-# mode, which the hook asks for through a run-time site, is in the image and outside the class: counted, not refused. The lists and their reasons:
+# mode, which the hook asks for through a run-time site, is in the image and outside the class: counted, not refused; so is the code of a build (`make_executable`). The lists and their reasons:
 # `../w167/lib_static.jl` (QUIET here); the flags are read by `../w167/flags.jl`, which checks itself.
 ENV["QUIET"] = "1"
 include(joinpath(@__DIR__, "..", "w167", "lib_static.jl"))

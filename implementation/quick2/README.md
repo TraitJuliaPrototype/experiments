@@ -2,7 +2,7 @@
 
 The user, 2026-12-24: "As part of the session work, Try to figure out the quickest way to create a binary at the price of binary size and runtime speed if need be." The measurement this stage turns into a feature: [E-977](../quick/README.md). The bundle it uses: [E-975](../bin/README.md). The plan: `writeup/plans/2026-12-24-first-user-repairs.md` §5a. The change is in the library only (TraitWorld, branch `quick`, `src/quick.jl`); Julia is not changed.
 
-**Build:** julia `next` 62d9fc68ef (`wt/ops-julia2`), TraitWorld from `unified` 509b97d, experiments from `main` e4a0f6f8, the ports as merged with stage `sch`.
+**Build:** julia `next` 38e69505a4 (`wt/err-julia`), TraitWorld `quick` over `unified` cb300b1, experiments `quick` over `main` dc66e06f, the ports as merged with stage `sch`. The nodes were shared; each log starts with the load.
 
 ## 1. What decides, written before the first run
 
@@ -26,9 +26,45 @@ The program is the target session's (`../sch/sessions/target.jl`), typed at a re
 
 A missed point is written down as missed.
 
+**What came out**
+
+| # | Result | Number, log |
+|---|---|---|
+| 1 | **missed** | 8.1 s at the prompt (`session.log`, load 82 of 128); 6.5 s in a script (`times.log`, load 49). The check of `main` alone is 5 s (section 5) |
+| 2 | at the limit | 2.3 and 1.8 s at the prompt (`session.log`, load 82); 1.55 s in a script (`times.log`, load 49) |
+| 3 | met | 13.7 s, said in one line; the image is written in 170 to 225 s beside it |
+| 4 | met | `session.log`, `misc.log`. One difference: section 10, 6 |
+| 5 | met | 0, 0, 0; the control sees 6 (`session.log`) |
+| 6 | met | gate n272 |
+| 7 | met | `writer.log` |
+| 8 | met | `misc.log` (`loose`), gate n271 |
+| 9 | met | `bundle.log`: needs `/bin/sh`, `dirname`, `readlink` of the system |
+| 10 | met | `path.quick/` is 0.66 MB |
+| 11 | done | section 7 |
+| 12 | done | section 8 |
+| 13 | met | section 12 |
+
 ## 2. What a user types and sees
 
-TODO-PASTE
+```
+julia> make_executable(main, "decay"; quick = true)
+[ Info: decay is written in 2.3 s, for the work: it runs only with this Julia, <julia>/usr, and the depot <depot>. Without `quick` a build takes longer and the program is small and starts faster
+"<directory>/decay"
+
+julia> run(`./decay visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.38
+high: c0 = 10.9, k = 0.1392, after a day 0.545
+medium: c0 = 4.639, k = 0.1492, after a day 0.15
+```
+
+The first quick build of all adds: "An image of its packages is being written in the background, some minutes and 300 MB, to `<depot>/quick/v1.13` (delete it at any time): the next quick build that finds it is faster".
+
+| | quick | trimmed | Log |
+|---|---|---|---|
+| the build, first of a session | 8.1 s | | `session.log` |
+| the build, after an edit | 1.8 to 2.3 s | 32 s | the same |
+| a whole run | 0.35 s | 0.10 s | the same |
+| on disk | 0.66 MB, over an image of 347 MB | 10.1 MB | the same |
 
 ## 3. How it works
 
@@ -58,19 +94,51 @@ The quick build says, in one line, what the trimmed build refuses; it does not r
 
 ## 5. Where the time goes
 
-TODO-TIMES
+After an edit, in a script (`times.log`, load 49 of 128):
 
-**The first build of a session is missed, by the check of `main`.** The parts and what could be done are findings 797 and 798.
+| Part | ms |
+|---|---|
+| the prepared image found and shown fresh, 63 packages | 23 |
+| the check of `main` | 914 |
+| its instances as statements: 6,247, of them 112 not in the prepared image | 92 |
+| the image's process; it runs beside the check, and ends after the statements arrive | 750 without them, 900 with |
+| of that, Julia's start on the prepared image | 260 |
+| linked, written | 40 |
+
+The first build of a session (`first.log`, load 47):
+
+| Part | ms |
+|---|---|
+| the build's Base, read | 270 |
+| the check | 4,950 to 5,230 |
+| the check, where another program was checked before | 4,240 |
+| the statements | 350 |
+
+At a prompt the check sees more than in a script. It takes `stdout` as the session has it, here a terminal. So it reaches how Julia reads what the terminal can do: 1,550 instances more (`terminfo`). They cost 1.0 s in each build where the prepared image did not hold them (`session-2.log`: edits of 3.4 and 3.9 s), and now it does (`prompt.log`: 1,661 statements to send became 112).
+
+**The first build of a session is missed, by the check of `main`.** The parts and what could be done are findings 796 to 798.
 
 ## 6. With `bundle = true`
 
-TODO-BUNDLE
+`bundle.log`: a directory of 531 MB in 6.7 s, over the prepared image; 497 MB in 14.9 s over the packages' own images. In E-975's namespace, with no Julia and no depot, it runs with equal text and pictures; a missing file ends with exit 1. The system must have `/bin/sh`, `dirname`, `readlink` and `libtinfo`. Where it has no locale files, Julia prints "WARNING: failed to select UTF-8 encoding".
 
 The compiler stays in the bundle. The check that nothing is compiled is of the trimmed build's Base, which replaces some of Base's methods. The quick program has Base's own, for which nothing proves it.
 
 ## 7. Plain Julia
 
-TODO-PLAIN
+The same way works on plain Julia v1.13.2, for the plain program of the same work (`../ux1/plain-program.jl`: CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5).
+
+| Way | The build | On disk | A run | Log |
+|---|---|---|---|---|
+| this way, the packages' image without a trace | 440 s once, then 1.4 s | 1,076 MB, 0.4 MB | 9.0 s; 494 instances compiled | `plain-quick.log` |
+| this way, with a trace of a run compiled in | 455 s once, then 1.4 s | 1,088 MB, 0.4 MB | 2.0 s; 26 compiled | `plain-quick.log` |
+| PackageCompiler, a system image | 877 s | 1,129 MB | 3.5, then 2.3 s | `plain-sysimage.log` |
+| PackageCompiler, an app | 2,156 s | 1,922 MB | 4.1, then 1.5 s | `plain-app.log` |
+| `juliac`'s script, `--trim=no` | TODO-JULIAC | | | `plain-juliac.log` |
+
+- The one second for the user's code is not ours alone.
+- What plain Julia lacks is the list. Without a check, the instances come from running the program once and tracing it. A run on other data compiles what the trace did not see, and nothing says so.
+- (`plain-quick.log` ends with some lines of an older run that wrote to the same file.)
 
 ## 8. Rust, Swift, Mojo
 
@@ -86,7 +154,7 @@ All three have two builds: one for the work, one to give away. In all three the 
 What we take from them, and where we differ:
 - The split is theirs: dependencies once, the user's code each time. Ours holds the dependencies' machine code, where Mojo's holds code before it is specialized.
 - We do not lower the optimization: the user's code is a small part of the 1.5 s.
-- Their fast build refuses what the slow one refuses. Ours says it (section 4): Rust, Swift and Mojo have no program that runs and is not typed.
+- Their fast build and their slow one accept the same programs. Ours says what the trimmed build refuses, in a line (section 4).
 
 ## 9. Limits
 
@@ -94,7 +162,7 @@ What we take from them, and where we differ:
 - **A system with `/bin/sh`, `dirname` and `readlink`,** for the script.
 - **One prepared image for one set of packages.** A program that names one package more gets an image of its own.
 - **One definition for each method.** Julia refuses to overwrite a method while it writes an image. The build takes the last definition of a signature. A constant computed between two definitions of a function is computed with the last one here, with the first one in the trimmed program. A definition that replaces only some of an earlier one's methods is refused by name.
-- **A second program of the same packages** TODO-OTHER
+- **A second program of the same packages** uses the same prepared image. What it reaches and the first one did not is compiled into its own image, in each build: 3.1 s for the first build of a session, 0.85 s after (`other.log`); its run compiles nothing.
 
 ## 10. Rule choices
 
@@ -108,7 +176,22 @@ What we take from them, and where we differ:
 
 ## 11. Findings
 
-TODO-FINDINGS
+Numbers from 796. Each row: what, its case, the proposal.
+
+| ID | Finding |
+|---|---|
+| 796 | The check of a program of 5,000 instances takes 4.2 s in each new session, and nothing of it is kept: closed inference starts from nothing (`first.log`). Proposal: keep a closed check's results of the packages beside their images, as §5b's order allows. |
+| 797 | 0.7 to 1.0 s of a session's first check is Julia compiling the check's own code in the compiler (`first.log`, cold against warm). Only Julia's own image can hold it. Proposal: name it in Julia's precompile list. |
+| 798 | A part of 797: the closures `handle1` in the closed inference are compiled for each type they capture, 85 ms each. Proposal: no specialization on what they capture. |
+| 799 | The check reads `stdout` as the session has it: a file or pipe in a script, a terminal at a prompt. So what is checked depends on where the session prints. A method for a terminal that is not fully typed is seen at a prompt only. The build itself reads the program's start, which may set each of them. Proposal: a check takes for `stdin`, `stdout`, `stderr` the types that the program's start can assign (`closed_tables().globals_at_startup`). |
+| 800 | Loading TraitWorld ends code of Julia's own image: `register_error_hint`, `_atexit`, `_run_atexit_hook`, `setindex!(::IdDict, …)`. Each process that loads it compiles them again, 60 ms. The prepared image repairs it for quick programs only. The rule: memberships at `Callable`. |
+| 801 | An instance can be in an image without machine code (`_methods_by_ftype`, `length(::Vector{Pair{Symbol,Any}})`). Then each process compiles it, and no package's image can hold its code; a system image can. Plain v1.13.2 has it too (`plain-show.log`: 46,873 of the 64,260 instances in its image). |
+| 802 | Julia refuses to overwrite a method while it writes an image. So the quick program takes the last definition of each method; a constant computed between two definitions of a function can differ from the trimmed program's. |
+| 803 | `show` of a type looks for an alias of every type inside it: 0.5 ms for an instance's signature. The build writes types itself. Plain v1.13.2 has it too (`plain-show.log`). |
+| 804 | `make_executable`'s own code ended when packages were loaded, by one `sum` over values of an unknown type in `bundle.jl`. Repaired. |
+| 805 | Cairo.jl holds paths of its libraries in deprecated constants. So a path found in an untrimmed image does not prove that the library is used; a quick bundle does not refuse them. |
+| 806 | The background writer dies with its Slurm job, or with the login session where the system ends all of a user's processes. The next first build starts it again. |
+| 807 | Stage err's error text and the quick program's differ where the trimmed one cannot print a value: a user's type in an `Any` field (`Empty(Dose(…))` against `Empty(Dose(1.0, "x"))`; `misc.log`). |
 
 ## 12. To run it
 

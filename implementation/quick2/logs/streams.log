@@ -1,0 +1,25 @@
+IOStream IOStream
+--- alone
+fully typed: loose(::Vector{String})
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/quick2-tmp/io.jl:2  readline(::IO)
+  /p/projects/coen/julia-trait-bound/wt/quick2-tmp/io.jl:2  println(::Any)
+--- init
+fully typed: reinit_stdio()
+  374 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  libuv.jl:155  IOContext(::IO, ::Pair{Symbol, Bool})
+  libuv.jl:155  convert(::Type{IO}, ::Any)
+  libuv.jl:158  IOContext(::IO, ::Pair{Symbol, Bool})
+  libuv.jl:158  convert(::Type{IO}, ::Any)
+  stream.jl:316  (::Any)(::Ptr{Nothing}, ::Int64)
+  loading.jl:1514  invokelatest(::Any, ::Base.PkgId)
+  … 368 more
+--- beside
+not fully typed: loose(::Vector{String})
+  a build refuses 4 calls it cannot resolve, for 1 cause:
+
+  libuv.jl:38  `unsafe_pointer_to_objref(data)` is `Any`: its type is not known when compiled
+      → write `unsafe_pointer_to_objref(data)::T`, with `T` the type it must have
+      4 calls are refused because of it, as `lock( getfield( stream::Base.LibuvStream, :cond::Symbol )::Base.GenericCondition )::Any`
+
+  each refused call: `fully_typed(loose, (Vector{String},)).sites`; not refused: 2 dispatched in a session only (`session_sites`)
