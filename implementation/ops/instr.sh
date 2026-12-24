@@ -4,7 +4,7 @@ which perf; T=$(mktemp -d);
 run() { export JT=$R/wt/$1 LIB=$R/wt/$2; source $R/wt/ops-exp/implementation/ops/common.sh; E=$R/wt/ops-work/env-load-$1-$2
   for w in start lib; do c=''; [ $w = lib ] && c='import TraitWorld'; s=$(date +%s%N); if command -v perf >/dev/null; then perf stat -x, -e instructions:u,page-faults,task-clock -o $T/p $J --project=$E -e "$c" ; else $J --project=$E -e "$c"; : > $T/p; fi; t=$((($(date +%s%N)-s)/1000))
   echo "P $1 $w $t $(grep -v '^#' $T/p | cut -d, -f1 | tr '\n' ' ')"; done; }
-{ header; for i in $(seq 20); do if ((i%2)); then run ftb-julia2 chk1-snap; run ops-julia2 ops-tw; else run ops-julia2 ops-tw; run ftb-julia2 chk1-snap; fi; done; } > $o 2>&1
+{ header; for i in $(seq 20); do if ((i%2)); then run ord-julia ops-unified; run ops-julia2 ops-tw; else run ops-julia2 ops-tw; run ord-julia ops-unified; fi; done; } > $o 2>&1
 python3 -I - $o <<'P' | tee -a $o
 import sys,collections,statistics as s
 d=collections.defaultdict(list)

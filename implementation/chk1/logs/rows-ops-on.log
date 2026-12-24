@@ -1,11 +1,11 @@
-node csp14c11, load 67.16 66.72 60.93, 2026-12-24T06:19:05+01:00, julia 62d9fc68ef, TraitWorld bc342b5, setting on
+node csp14c13, load 71.98 78.85 75.17, 2026-12-24T06:32:46+01:00, julia 62d9fc68ef, TraitWorld 5e32228, setting on
 === rows of /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/chk1-tmp-ops-julia2-ops-tw-ops-on-rows/../must-refuse/rows, one process per row
 A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  [bounds, own reason; notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA1 refused 1 of 1 methods pick: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result 
   tripwire: 3 frames, 5 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         pick: result: returns Union{String, TraitWorld.Opaque{1}}, outside the declared TraitWorld.Opaque{1} (string:7)
 A2    dispatch: an owner-only helper's second method, at AbstractString          must refuse PASS  [bounds, own reason; narrow,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA2 refused 1 of 1 methods firsttwice!: narrow: a method takes the call at SubString, a type no stand-in stands un
-  tripwire: 25 frames, 52 statements at a stand-in, 0 hits
+  tripwire: 34 frames, 95 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
 A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PA3 refused 1 of 1 methods width: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:8)
   tripwire: 3 frames, 2 statements at a stand-in, 0 hits
@@ -36,27 +36,27 @@ C     rule 10: a callee defined below the method, its result outside            
   past the edges: 0 frames with faults; undecided: 0 answers
         describe: result: returns Int64, outside the declared String (string:7)
 CB1   a function handed to `any` raises at some member                           must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB1 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB1.var"#p" at an o
-  tripwire: 12 frames, 31 statements at a stand-in, 0 hits
+  tripwire: 13 frames, 32 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:9)
 CB2   a function handed to `any` has no method at some member                    must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB2 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB2.var"#p" at an o
   tripwire: 12 frames, 27 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        g: notyet: not yet: another owner's undeclared function given Main.N_CB2.var"#p" at an open value: Tuple{typeof(any), Main.N_CB2.var"#p", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main
+        g: notyet: not yet: another owner's undeclared function given Main.N_CB2.var"#p" at an open value: Tuple{typeof(any), Main.N_CB2.var"#p", Vector{TraitWorld.Opaque{1}}}; read, no method for some type under the bound: Tuple{Main.N_C
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:7)
 CB3   a function handed to `any`: its method at one member raises                must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB3 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB3.var"#p" at an o
   tripwire: 13 frames, 30 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        g: notyet: not yet: another owner's undeclared function given Main.N_CB3.var"#p" at an open value: Tuple{typeof(any), Main.N_CB3.var"#p", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main
+        g: notyet: not yet: another owner's undeclared function given Main.N_CB3.var"#p" at an open value: Tuple{typeof(any), Main.N_CB3.var"#p", Vector{TraitWorld.Opaque{1}}}; read, left to dispatch: a call of a value of type Any, whose 
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:10)
 CB4   a function handed to `any` returns no `Bool` at one member                 must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB4 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB4.var"#p" at an o
   tripwire: 13 frames, 30 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:8)
 CB5   a function handed to `map`, whose declaration does not name the elements' type must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB5 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB5.var"#p" at an o
-  tripwire: 647 frames, 1412 statements at a stand-in, 0 hits
+  tripwire: 671 frames, 1529 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        g: notyet: not yet: another owner's undeclared function given Main.N_CB5.var"#p" at an open value: Tuple{typeof(map), Main.N_CB5.var"#p", Vector{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Main
+        g: notyet: not yet: another owner's undeclared function given Main.N_CB5.var"#p" at an open value: Tuple{typeof(map), Main.N_CB5.var"#p", Vector{TraitWorld.Opaque{1}}}; read, no method for some type under the bound: Tuple{Main.N_C
 CB6   a generated function handed to `any`                                       must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB6 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB6.var"#p" at an o
   tripwire: 12 frames, 27 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -77,21 +77,24 @@ CB10  a closure over an open value given to a task                              
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Task}, Any} (string:6)
 CB11  a function that is no entry, handed to `any` at concrete types, raises     must refuse PASS  [bounds, own reason; dispatch,nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB11 refused 1 of 1 methods g: notyet: not yet: Julia's typeof(any) is given Main.N_CB11.var"#p" and leaves a call 
-  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  tripwire: 6 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: notyet: not yet: Julia's typeof(any) is given Main.N_CB11.var"#p" and leaves a call to dispatch, so that it is not known what it runs (write its loop in the module's own code): Tuple{typeof(any), Main.N_CB11.var"#p", Vector{Int
+        g: notyet: not yet: Julia's code is given Main.N_CB11.var"#p", and Tuple{Main.N_CB11.var"#p", Any} answers one of several types there, Any: Tuple{typeof(any), Main.N_CB11.var"#p", Vector{Int64}}; read, not yet: Julia's Base.var"##
         g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:8)
         g: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64} (string:6)
+[ Info: Main.N_CB12: fully typed; 1 call rests on undeclared code
 CB12  a method of the handed function added after the module's end, outside its declaration must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its edit: BoundsCheckError: the bounds check of Main.N_CB12 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given typeof(Main.N_CB12.p) at 
   tripwire: 25 frames, 57 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:9)
+[ Info: Main.N_CB13: fully typed; 1 call rests on undeclared code
 CB13  a method of another package's function added by a later package, for its own type must refuse PASS  [bounds, own reason; result]  refused at its edit: BoundsCheckError: the bounds check of Main.N_CB13L refused 1 of 1 methods p: result: returns Int64, outside the declared Bool (string:5)
   tripwire: 24 frames, 60 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         p: result: returns Int64, outside the declared Bool (string:5)
 CB14  a function handed to an own `Callable` returns another type at one member  must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB14 refused 1 of 1 methods g: result: a function given at `Callable{Tuple{TraitWorld.Opaque{1}}, Bool}` returns Un
-  tripwire: 6 frames, 9 statements at a stand-in, 0 hits
+  tripwire: 11 frames, 22 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: result: a function given at `Callable{Tuple{TraitWorld.Opaque{1}}, Bool}` returns Union{Bool, Int64} there: Main.N_CB14.var"#yes" (string:5)
 CB15  a function handed to another package's `Callable` has no method at its argument must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB15 refused 1 of 1 methods g: notyet: not yet: a package's function given Main.N_CB15.var"#h" for a box: Tuple{Mai
@@ -125,23 +128,28 @@ CB21  a member's method breaks its contract, called at a box                    
   tripwire: 0 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         - vb's method at Float64 infers its result as Any, wider than the declared Int = Int64
+[ Info: Main.N_CB22D: fully typed; 1 call rests on undeclared code
 CB22  a variable whose bound names another: the tie is broken                    must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB22 refused 1 of 1 methods g: nomethod: no method for some type under the bound: Tuple{Main.N_CB22.var"#a", Vector
   tripwire: 5 frames, 3 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method for some type under the bound: Tuple{Main.N_CB22.var"#a", Vector{TraitWorld.StandIns.Opaque_3_under_MainNCB22DDtTraitWorldStandInsOpaque1und}, TraitWorld.StandIns.Opaque_2_under_FloatLike} (string:18)
+[ Info: Main.N_CB23D: fully typed; 1 call rests on undeclared code
 CB23  a variable whose bound names another: a test's branch raises               must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB23 refused 1 of 1 methods g: dispatch: left to dispatch: a call of a value of type Any, whose function is not kno
   tripwire: 5 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Int64} (string:15)
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:15)
+[ Info: Main.N_CB24D: fully typed; 1 call rests on undeclared code
 CB24  a variable whose bound names another: a test's branch returns another type must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB24 refused 1 of 1 methods g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:15)
   tripwire: 5 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:15)
+[ Info: Main.N_CB25D: fully typed; 1 call rests on undeclared code
 CB25  a variable whose bound names another: an assertion's result                must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB25 refused 1 of 1 methods g: nomethod: no method: Tuple{typeof(convert), Type{String}, Int64} (string:15)
   tripwire: 5 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method: Tuple{typeof(convert), Type{String}, Int64} (string:15)
+[ Info: Main.N_CB26D: fully typed; 1 call rests on undeclared code
 CB26  a variable whose bound names another: a member's own method raises         must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB26 refused 1 of 1 methods g: dispatch: left to dispatch: a call of a value of type Any, whose function is not kno
   tripwire: 7 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -183,15 +191,14 @@ CB34  a method at a union of types beside one at a member of the union, which re
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
 CB35  `sort!` by an order that raises                                            must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB35 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB35.var"#p" at an
-  tripwire: 773 frames, 2022 statements at a stand-in, 0 hits
+  tripwire: 800 frames, 2139 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        g: notyet: not yet: another owner's undeclared function given Main.N_CB35.var"#p" at an open value: Tuple{typeof(Core.kwcall), @NamedTuple{lt::Main.N_CB35.var"#p"}, typeof(sort!), Vector{TraitWorld.Opaque{1}}}; read, not yet: anot
         g: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Any} (string:9)
         g: result: returns Any, outside the declared Vector{TraitWorld.Opaque{1}} (string:8)
 CB36  Z6's closure given to `sprint`, where the method it calls at one member raises must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB36 refused 1 of 1 methods g: notyet: not yet: a declared function given Main.N_CB36.var"#g##0#g##1"{TraitWorld.Op
   tripwire: 7 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        g: notyet: not yet: a declared function given Main.N_CB36.var"#g##0#g##1"{TraitWorld.Opaque{1}}: Tuple{typeof(sprint), Main.N_CB36.var"#g##0#g##1"{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function given Ma
+        g: notyet: not yet: a declared function given Main.N_CB36.var"#g##0#g##1"{TraitWorld.Opaque{1}}: Tuple{typeof(sprint), Main.N_CB36.var"#g##0#g##1"{TraitWorld.Opaque{1}}}; read, left to dispatch: a call of a value of type Any, whos
         g: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (string:8)
 CB37  a value known by its trait only: a function of the module's some members have must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB37 refused 1 of 1 methods g: nomethod: no method for some member of a trait: Tuple{Main.N_CB37.var"#nosuch1", Int
   tripwire: 2 frames, 1 statements at a stand-in, 0 hits
@@ -202,7 +209,7 @@ CB38  a value known by its trait only: a function of Julia's some members have  
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method for some member of a trait: Tuple{typeof(bswap), IntegerLike} (string:5)
 CB39  a value known by its trait only, used as one member                        must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB39 refused 1 of 1 methods g: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64
-  tripwire: 2 frames, 5 statements at a stand-in, 0 hits
+  tripwire: 5 frames, 7 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.StandIns.Opaque_2_under_IntegerLike} (string:5)
 CB40  a plain assertion on an undeclared call is no assumption                   must refuse PASS  [bounds, own reason; openvalue]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB40 refused 1 of 1 methods g: openvalue: another package's undeclared function at an open value: Tuple{Main.N_CB40
@@ -212,7 +219,7 @@ CB41  `@assume` at an argument of no known type                                 
   tripwire: 0 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
 CB42  `@assume` of a call given a function that raises                           must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB42 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB42.var"#p" at an
-  tripwire: 648 frames, 1414 statements at a stand-in, 0 hits
+  tripwire: 672 frames, 1531 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
 CB43  `@assume` of a plain package's call given a function that raises           must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB43 refused 1 of 1 methods g: notyet: not yet: an obligation on another package's code that no check discharged: T
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
@@ -220,18 +227,21 @@ CB43  `@assume` of a plain package's call given a function that raises          
 CB44  `@assume` of the module's own function                                     must refuse PASS  [bounds, own reason; assumed]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB44 refused 1 of 1 methods g: assumed: an assumption about the module's own function, which the check reads (decla
   tripwire: 1 frames, 6 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-CB45  `@assume` of a call that has a method at no type                           must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB45 refused 1 of 1 methods g: nomethod: no method under the bound: Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1},
+CB45  `@assume` of a call that has a method at no type                           must refuse PASS  [bounds, own reason; assumed,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB45 refused 1 of 1 methods g: nomethod: no method under the bound: Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1},
   tripwire: 1 frames, 3 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method under the bound: Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1}, 5}} (string:6)
         g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(sum), Vararg{TraitWorld.Opaque{1}, 5}} (string:6)
+        g: assumed: an assumption about a call that returns at no type: Base.sum(x, x, x, x, x)::K (string:6)
 CB46  `@assume` where the result is used as another type                         must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB46 refused 1 of 1 methods g: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Strin
-  tripwire: 1 frames, 4 statements at a stand-in, 0 hits
+  tripwire: 11 frames, 15 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{String}, TraitWorld.Opaque{1}} (string:12)
+[ Info: Main.N_CB47: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
 CB47  a function handed to `sum` at an open value                                must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 37 frames, 110 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB48: fully typed; 1 call rests on undeclared code
 CB48  a closure over an open value handed to `all`                               must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 12 frames, 35 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -241,21 +251,27 @@ CB49  a closure handed to another package's `Callable`                          
 CB50  a default body that calls the trait's operation                            must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 6 frames, 4 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB51D: fully typed; 1 call rests on undeclared code
+[ Info: Main.N_CB51: fully typed; 1 call rests on undeclared code (1 of the packages it uses)
 CB51  a variable whose bound names another, passed on                            must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 6 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB52: fully typed; 4 calls rest on undeclared code
 CB52  a written loop over `iterate`                                              must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 13 frames, 33 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB53: fully typed; 5 calls rest on undeclared code
 CB53  `T[]` and `T[x]`, for which Julia has a method at `Any`                    must pass   PASS  [-]  defines; program: the declaration holds
-  tripwire: 35 frames, 118 statements at a stand-in, 0 hits
+  tripwire: 40 frames, 138 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB54: fully typed; 4 calls rest on undeclared code, 2 of them lack a method at some type
 CB54  `sort` and `sort!` by an order that is given                               must pass   PASS  [-]  defines; program: the declaration holds
-  tripwire: 882 frames, 2362 statements at a stand-in, 0 hits
+  tripwire: 962 frames, 2608 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
 CB55  `Int` of a length known by its trait only                                  must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 2 frames, 4 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB56: fully typed; given 1 assumption
 CB56  `@assume` of a plain package's call at an open value                       must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 1 frames, 6 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -276,7 +292,7 @@ CB59  `@assume` at a field of type Any                                          
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: left to dispatch: Tuple{Main.N_CB59P.var"#of", Any} (string:13)
 CB60  `@assume` at a field of type Any beside an open value                      must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB60 refused 1 of 1 methods g: dispatch: an assumed call left to dispatch at an argument of type Any: Base.sum(x, b
-  tripwire: 292 frames, 742 statements at a stand-in, 0 hits
+  tripwire: 308 frames, 782 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: dispatch: an assumed call left to dispatch at an argument of type Any: Base.sum(x, b.v)::K (string:8)
 CB61  a function handed to `any`: the second of its methods raises               must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB61 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB61.var"#p" at an
@@ -305,6 +321,115 @@ CB66  the same, two functions that call each other                              
   tripwire: 7 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         g: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.N_CB66.Rc, Symbol, String} (string:6)
+CB67  code given to `filter` answers an `Int` at some values, at concrete types  must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB67 refused 1 of 1 methods g: notyet: not yet: Julia's code is given Main.N_CB67.var"#g##0#g##1", and Tuple{Main.N
+  tripwire: 4 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB68  code given to `any` answers an `Int`, at an open type                      must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB68 refused 1 of 1 methods g: notyet: not yet: another owner's undeclared function given Main.N_CB68.var"#g##0#g##
+  tripwire: 12 frames, 27 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:6)
+CB69  an exported function given to `count` answers a `String` at some values    must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB69 refused 1 of 2 methods g: notyet: not yet: Julia's code is given Main.N_CB69.var"#p", and Tuple{Main.N_CB69.va
+  tripwire: 15 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB70  code given to `filter` compares what may be missing                        must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB70 refused 1 of 1 methods g: notyet: not yet: Julia's code is given Main.N_CB70.var"#g##0#g##1", and Tuple{Main.N
+  tripwire: 6 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB71  code given to `sort` as `by` answers types that do not compare             must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB71 refused 1 of 1 methods g: notyet: not yet: Julia's code is given Main.N_CB71.var"#g##0#g##1", and Tuple{Main.N
+  tripwire: 35 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: notyet: not yet: Julia's code is given Main.N_CB71.var"#g##0#g##1", and Tuple{Main.N_CB71.var"#g##0#g##1", Any} answers one of several types there, Union{Int64, String}: Tuple{typeof(Core.kwcall), @NamedTuple{by::Main.N_CB71.va
+CB72  code given to `sort` as `by` answers one of two types that compare         must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 35 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB73  code given to `filter` and `count` answers a `Bool` at every branch        must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB74  `===` of two singletons whose types name two variables, which may be one type must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB74 refused 1 of 1 methods g: nomethod: no method: Tuple{typeof(+), String, Int64} (string:8)
+  tripwire: 3 frames, 8 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: Tuple{typeof(+), String, Int64} (string:8)
+CB75  `===` of the types of two open values                                      must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB75 refused 1 of 1 methods g: nomethod: no method: Tuple{typeof(+), String, Int64} (string:6)
+  tripwire: 1 frames, 3 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: Tuple{typeof(+), String, Int64} (string:6)
+CB76  two singletons whose types name two variables, both branches right         must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 8 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB77  `@assume` hands a closure that raises to a plain package's function, at an open type must refuse PASS  [bounds, own reason; openvalue]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB77 refused 1 of 1 methods g: openvalue: another package's undeclared function at an open value: Tuple{Main.N_CB77
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB78  `@assume` of a call that raises at every type, at an open type             must refuse PASS  [bounds, own reason; assumed]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB78 refused 1 of 1 methods g: assumed: an assumption about a call that returns at no type: error(x)::Int (string:6
+  tripwire: 7 frames, 13 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: assumed: an assumption about a call that returns at no type: error(x)::Int (string:6)
+CB79  `@assume` inside a generated function                                      must refuse PASS  [bounds, own reason; assumed]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB79 refused 1 of 1 methods g: assumed: an assumption in a generated function, whose code no list of assumptions re
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB80  `@assume` of a function inside the result                                  must refuse PASS  [bounds, own reason; assumed]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB80 refused 1 of 1 methods g: assumed: an assumption about functions inside its result, whose calls nothing holds 
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB81: fully typed; given 1 assumption
+CB81  `@assume` of a function: a value that holds each call to its signature     must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 1 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB82  `sort` of the module's own type, which has no `isless`                     must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB82 refused 1 of 2 methods g: nomethod: no method: `sort` calls `isless(::Main.N_CB82.No, ::Main.N_CB82.No)` (stri
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `sort` calls `isless(::Main.N_CB82.No, ::Main.N_CB82.No)` (string:7)
+CB83  the same through the module's own function of any type                     must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB83 refused 1 of 2 methods g: nomethod: no method: `sort` calls `isless(::Main.N_CB83.No, ::Main.N_CB83.No)` (stri
+  tripwire: 3 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `sort` calls `isless(::Main.N_CB83.No, ::Main.N_CB83.No)` (string:8)
+[ Info: Main.N_CB84S: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
+CB84  the same through another package's function of any type, whose check passed must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB84 refused 1 of 2 methods g: nomethod: no method: `so` calls `isless(::Main.N_CB84.No, ::Main.N_CB84.No)` (string
+  tripwire: 6203 frames, 22519 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `so` calls `isless(::Main.N_CB84.No, ::Main.N_CB84.No)` (string:15)
+[ Info: Main.N_CB85S: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
+[ Info: Main.N_CB85: fully typed; 1 call rests on undeclared code (1 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)
+CB85  the same, the type has an `isless`                                         must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 10540 frames, 38166 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB86: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
+CB86  `sort` of an open type, whose report names `isless`                        must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 6201 frames, 22519 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB87  a declared function of a package whose check failed, at an open type       must refuse PASS  [bounds, own reason; obligation]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB87 refused 1 of 1 methods g: obligation: a declaration of a package whose check refused it: Tuple{Main.N_CB87B.va
+  tripwire: 4 frames, 17 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB88  an operation of a trait whose package's check failed, at its box           must refuse PASS  [bounds, own reason; obligation]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB88 refused 1 of 1 methods g: obligation: a declaration of a package whose check refused it: Tuple{Main.N_CB88B.va
+  tripwire: 4 frames, 12 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB89  a default body returns another type than `Self`                            must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB89 refused 1 of 1 methods vb: result: returns Int64, outside the declared TraitWorld.StandIns.Opaque_2_under_Main
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        vb: result: returns Int64, outside the declared TraitWorld.StandIns.Opaque_2_under_MainNCB89Vb (string:5)
+CB90  a default body returns no member of its declared trait                     must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB90 refused 1 of 1 methods vb: nomethod: no method: Tuple{typeof(convert), Type{Main.N_CB90.Vb}, Nothing} (string:
+  tripwire: 1 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        vb: nomethod: no method: Tuple{typeof(convert), Type{Main.N_CB90.Vb}, Nothing} (string:6)
+CB91  an entry returns no member of its declared trait                           must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB91 refused 1 of 2 methods g: nomethod: no method: Tuple{typeof(convert), Type{Main.N_CB91.Vb}, Nothing} (string:9
+  tripwire: 2 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: Tuple{typeof(convert), Type{Main.N_CB91.Vb}, Nothing} (string:9)
+CB92  a default body returns `Self`, an entry a member of its declared trait     must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CB93  `@assume` of a plain package's function that raises at every type, at an open type must refuse PASS  [bounds, own reason; assumed]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB93 refused 1 of 1 methods g: assumed: an assumption about a call that returns at no type: boom(x)::Int (string:12
+  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: assumed: an assumption about a call that returns at no type: boom(x)::Int (string:12)
+CB94  `sum` of the module's own type with a parameter, which has no `+` at any   must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CB94 refused 1 of 2 methods g: nomethod: no method: `sum` calls `+(::Main.N_CB94.El{_S1}, ::Main.N_CB94.El{_S1})` w
+  tripwire: 25 frames, 78 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `sum` calls `+(::Main.N_CB94.El{_S1}, ::Main.N_CB94.El{_S1})` where {_S1} (string:8)
+CB95  a `Dict` and a `Set` of the module's own type, whose code names fields of other types must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CB96: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
+CB96  `sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 196 frames, 611 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
 C-ok  rule 10: a callee defined below the method, its result within              must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 3 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -337,9 +462,9 @@ E5A4  the library's unwrap at an open value read from a tuple                   
         e5a4: nomethod: no method for some type under the bound: Tuple{typeof(unwrap), TraitWorld.Opaque{1}} (string:6)
         e5a4: notyet: not yet: Julia's undeclared typeof(unwrap) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, it raises at the stand-in and may return under the bound (string:6)
 E5B1  the module's closure given to Base's map over a Vector of the open type    must refuse PASS  [bounds, own reason; dispatch,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N5_PE5B1 refused 1 of 1 methods e5b1: notyet: not yet: another owner's undeclared function given Main.N5_PE5B1.var"#e
-  tripwire: 650 frames, 1414 statements at a stand-in, 0 hits
+  tripwire: 674 frames, 1531 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        e5b1: notyet: not yet: another owner's undeclared function given Main.N5_PE5B1.var"#e5b1##0#e5b1##1" at an open value: Tuple{typeof(map), Main.N5_PE5B1.var"#e5b1##0#e5b1##1", Vector{TraitWorld.Opaque{1}}}; read, not yet: another o
+        e5b1: notyet: not yet: another owner's undeclared function given Main.N5_PE5B1.var"#e5b1##0#e5b1##1" at an open value: Tuple{typeof(map), Main.N5_PE5B1.var"#e5b1##0#e5b1##1", Vector{TraitWorld.Opaque{1}}}; read, no method for some
         e5b1: dispatch: left to dispatch: Tuple{typeof(sum), Any} (string:7)
         e5b1: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
 E5B2  the module's own function inside a tuple given to Base's foreach at an open value must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N5_PE5B2 refused 1 of 1 methods e5b2: notyet: not yet: another owner's undeclared function given Main.N5_PE5B2.var"#e
@@ -390,7 +515,7 @@ E6B1  an obligation at concrete types Julia types Union{} by a MethodError insid
   past the edges: 0 frames with faults; undecided: 0 answers
         e6b1: nomethod: every run raises a MethodError (no method takes a call inside it) at 1: Tuple{typeof(setindex!), Vector{Int64}, String, Int64} (string:7)
 E6B2  a residual at an open value Julia types Union{} (setproperty! of a String to an Int field) must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_B2 refused 1 of 2 methods e6b2: nomethod: every run raises a MethodError (no method takes a call inside it) at :n:
-  tripwire: 2 frames, 6 statements at a stand-in, 0 hits
+  tripwire: 4 frames, 13 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         e6b2: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.E6_B2.CellB2{TraitWorld.Opaque{1}}, Symbol, String} (string:10)
 E6C1  an own function given to Core.finalizer at an open value: its frame's fault must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E6_C1 refused 1 of 2 methods e6c1: nomethod: no method: Tuple{typeof(+), Int64, String} (string:9)
@@ -404,9 +529,11 @@ E6C2  Julia's close given to Core.finalizer at a value it has no method for     
 E6P1  error(...) in a branch (a raise on purpose, rule 7)                        must pass   PASS  [-]  defines; program: fully typed
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.E6_P2: fully typed; 2 calls rest on undeclared code
 E6P2  throw(ArgumentError(...)) in a branch, at concrete types and at an open value must pass   PASS  [-]  defines; program: fully typed
   tripwire: 2 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.E6_P3: fully typed; 1 call rests on undeclared code
 E6P3  a stand-in at depth 13 of an argument's type, its length (read in full)    must pass   PASS  [-]  defines; program: fully typed
   tripwire: 1 frames, 1 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -443,7 +570,7 @@ E7A7  push! of a value assigned an Int and, in a loop, a String: the union a loo
   past the edges: 0 frames with faults; undecided: 0 answers
         e7a7: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{Int64, String}} (string:11)
 E7A8  at an open value: push! of a Union{T, String} to a Vector{Int}, the String split raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A8 refused 1 of 1 methods e7a8: nomethod: every run of a split raises a MethodError (no method takes a call inside
-  tripwire: 1 frames, 1 statements at a stand-in, 0 hits
+  tripwire: 10 frames, 7 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         e7a8: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Vector{Int64}, String}: Tuple{typeof(push!), Vector{Int64}, Union{String, TraitWorld.Opaque{1}}} (strin
 E7A9  a Union{Int, String} inside a tuple argument, reduce(+, (y, 1)): the tuple at String raises a MethodError must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.E7_A9 refused 1 of 1 methods e7a9: nomethod: every run of a split raises a MethodError (no method takes a call inside
@@ -462,6 +589,7 @@ E7P3  first(t) at t a Union{Tuple{Int}, Tuple{}}: the empty tuple's split raises
 E7P4  reduce(+, t; init = 0) at t a Union{Tuple{Int, Int}, Tuple{Bool, Bool}}, push! of a three-type union to a Vector{Any}: every split returns must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.E7_P5: fully typed; 1 call rests on undeclared code
 E7P5  at an open value: push! of a Union{T, String} to a Vector{Any}: every split returns must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 1 frames, 1 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -469,9 +597,11 @@ E     a builtin that raises at the stand-in: getfield(x, 1)                     
   tripwire: 2 frames, 1 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         firstf: dispatch: left to dispatch at the module's own function: Tuple{Main.MR_PE.var"#only_this", Any, Any} (one method that covers each split of its unions settles it) (string:8)
+[ Info: Main.MR_PF6A: fully typed; 8 calls rest on undeclared code
 F6A   no false refusal: a generic method that compares, hashes and prints        must pass   PASS  [-]  defines; program: fully typed
   tripwire: 11 frames, 40 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.MR_PF6B: fully typed; 4 calls rest on undeclared code
 F6B   no false refusal: declared functions called at an unbounded variable       must pass   PASS  [-]  defines; program: fully typed
   tripwire: 15 frames, 52 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -539,8 +669,9 @@ J5    a field written at its declared type, fields of two types                 
 J6    a pair destructured in a loop over a Dict                                  must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N8_J7: fully typed; 1 call rests on undeclared code
 J7    J5 at an open value: a field of a struct family written at its declared type must pass   PASS  [-]  defines; program: the declaration holds
-  tripwire: 3 frames, 17 statements at a stand-in, 0 hits
+  tripwire: 5 frames, 25 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
 J8    a call two methods take, each at the constant index                        must pass   PASS  [-]  defines; program: the declaration holds
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
@@ -554,6 +685,7 @@ K10   a call two methods take, each raising at the constant                     
         k10: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.N9_K10A.var"#put", Main.N9_K10A.Rec, Symbol, String} at :n: Tuple{Main.N9_K10A.var"#put", Union{Main.N9_K10A.Rec, 
         k10: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.N9_K10A.var"#put", Main.N9_K10A.Rec2, Symbol, String} at :n: Tuple{Main.N9_K10A.var"#put", Union{Main.N9_K10A.Rec,
         k10: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{Main.N9_K10A.var"#put", Union{Main.N9_K10A.Rec, Main.N9_K10A.Rec2}, Symbol, String} (string:16)
+[ Info: Main.N9_K11A: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
 K11   a keyword call: the constant is a keyword                                  must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N9_K11 refused 1 of 1 methods k11: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple
   tripwire: 8 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -725,7 +857,7 @@ K7    K6 with a union written: one split raises                                 
   past the edges: 0 frames with faults; undecided: 0 answers
         k7: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.N8_K7.Rec, Symbol, String} at :n: Tuple{typeof(setproperty!), Main.N8_K7.Rec, Symbol, Union{I
 K8    K6 at an open value: a field of a struct family                            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N8_K8 refused 1 of 1 methods k8: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: T
-  tripwire: 3 frames, 16 statements at a stand-in, 0 hits
+  tripwire: 5 frames, 23 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         k8: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: Tuple{typeof(setproperty!), Main.N8_K8.Gec{TraitWorld.Opaque{1}}, Symbol, String} (string:8)
 K9    a raise on purpose in a branch the constant does not select, beside a raise of a MethodError it does must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N9_K9 refused 1 of 1 methods k9: nomethod: every run raises a MethodError (no method takes a call inside it) at :n: T
@@ -847,7 +979,7 @@ M27   a keyword at a trait bound                                                
   past the edges: 0 frames with faults; undecided: 0 answers
         e: nomethod: no method for some type under the bound: Tuple{Main.N10_M27.var"#o", TraitWorld.StandIns.Opaque_1_under_Arithmetic} (string:6)
 M28   a keyword's default that reads another keyword                             must refuse PASS  [bounds, own reason; narrow,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N10_M28 refused 3 of 4 methods e: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int6
-  tripwire: 18 frames, 27 statements at a stand-in, 0 hits
+  tripwire: 22 frames, 29 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         e: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.Opaque{2}} (string:6)
         e: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.Opaque{1}} (string:6)
@@ -951,6 +1083,7 @@ P1    no false refusal: a raise on purpose beside a narrowed branch             
   tripwire: 1 frames, 2 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         onlyint: result: returns Int64, outside the declared TraitWorld.Opaque{1} (string:13)
+[ Info: Main.MR_PP2: fully typed; 1 call rests on undeclared code
 P2    no false refusal: a helper's second method that agrees                     must pass   PASS  [-]  defines; program: fully typed
   tripwire: 5 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -983,7 +1116,7 @@ Q6    an open value under Function called: f(n) at F <: Function                
 Q7    the module own function given to Julia undeclared foreach at an open value must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P7 refused 1 of 1 methods q7: notyet: not yet: another owner's undeclared function given Main.Q4_P7.var"#hc7" at a
   tripwire: 39 frames, 73 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-        q7: notyet: not yet: another owner's undeclared function given Main.Q4_P7.var"#hc7" at an open value: Tuple{typeof(foreach), Main.Q4_P7.var"#hc7", Tuple{TraitWorld.Opaque{1}}}; read, not yet: another owner's undeclared function gi
+        q7: notyet: not yet: another owner's undeclared function given Main.Q4_P7.var"#hc7" at an open value: Tuple{typeof(foreach), Main.Q4_P7.var"#hc7", Tuple{TraitWorld.Opaque{1}}}; read, no method for some type under the bound: Tuple{
 Q8    a closure capturing the open value given to Julia undeclared foreach       must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P8 refused 1 of 1 methods q8: notyet: not yet: another owner's undeclared function given Main.Q4_P8.var"#q8##0#q8#
   tripwire: 6 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
@@ -1020,7 +1153,7 @@ Q16   X6 with a concrete declared result: dispatch at a splatted call           
   past the edges: 0 frames with faults; undecided: 0 answers
         q16: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
 Q17   X14 with a concrete declared result: something(x)                          must refuse PASS  [bounds, own reason; narrow,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P17 refused 1 of 1 methods q17: narrow: a method takes the call at Some, a type no stand-in stands under: its arm 
-  tripwire: 7 frames, 6 statements at a stand-in, 0 hits
+  tripwire: 10 frames, 7 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         q17: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.Opaque{1}} (string:6)
 Q18   Core.ifelse at a test of the open value                                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P18 refused 1 of 1 methods q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
@@ -1028,7 +1161,7 @@ Q18   Core.ifelse at a test of the open value                                   
   past the edges: 0 frames with faults; undecided: 0 answers
         q18: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:6)
 Q19   getfield with a non-constant index at a struct holding the open value      must refuse PASS  [bounds, own reason; narrow,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P19 refused 1 of 2 methods q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int
-  tripwire: 6 frames, 9 statements at a stand-in, 0 hits
+  tripwire: 9 frames, 10 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         q19: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Int64}, TraitWorld.Opaque{1}} (string:10)
 Q20   an own callee with @nospecializeinfer at the open value                    must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.Q4_P20 refused 1 of 1 methods q20: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:7)
@@ -1146,7 +1279,7 @@ RV1B  R1 with the struct made by new in the method: a constant holding the stand
   past the edges: 0 frames with faults; undecided: 0 answers
         r1b: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
 RV1C  R1's constant given to string: evaluated at the stand-in                   must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1C refused 1 of 1 methods r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
-  tripwire: 4 frames, 5 statements at a stand-in, 0 hits
+  tripwire: 10 frames, 11 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         r1c: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
 RV1D  R1's constant given to isequal: evaluated at the stand-in                  must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.R5_P1D refused 1 of 1 methods r1d: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
@@ -1216,7 +1349,7 @@ T2    Base's trait function, declared: a case analysis over its values          
   past the edges: 0 frames with faults; undecided: 0 answers
         countit: nomethod: no method for some type under the bound: Tuple{Main.MR_PT2.var"#only_int", TraitWorld.Opaque{1}} (string:7)
 T3    convert(Float64, x) at an unbounded variable: outside the identity         must refuse PASS  [bounds, own reason; narrow,nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PT3 refused 1 of 1 methods tofloat: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type
-  tripwire: 5 frames, 5 statements at a stand-in, 0 hits
+  tripwire: 8 frames, 6 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
         tofloat: nomethod: no method for some type under the bound: Tuple{typeof(convert), Type{Float64}, TraitWorld.Opaque{1}} (string:6)
 T4    no false refusal: convert's identity at an unbounded variable              must pass   PASS  [-]  defines; program: fully typed
@@ -1417,9 +1550,10 @@ Z3    a declared signature no method covers, at concrete types (Base's isless)  
 Z4    a plain method that breaks Base's declaration, reported to its author      must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ4 refused 1 of 1 methods digest4: notyet: not yet: an obligation on another package's code that no check dischar
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  [bounds, not yet only; notyet]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ5 refused 1 of 1 methods describe5: notyet: not yet: Julia's typeof(sprint) may keep Main.MR_PZ5.var"#show_s5" a
+Z5    a declared higher-order function calls back the module's own code (sprint) must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ5 refused 1 of 1 methods describe5: nomethod: no method: `sprint` calls `show_s5(::IOBuffer, ::Int64)` (string:6
   tripwire: 1 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
+        describe5: nomethod: no method: `sprint` calls `show_s5(::IOBuffer, ::Int64)` (string:6)
         describe5: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(sprint), Main.MR_PZ5.var"#show_s5", Int64} (string:6)
 Z5b   a declared higher-order function calls back a capturing closure (sprint), concrete types must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.MR_PZ5b refused 1 of 1 methods describe5b: notyet: not yet: every run raises, and neither Julia's exception type Any 
   tripwire: 2 frames, 0 statements at a stand-in, 0 hits
@@ -1448,9 +1582,9 @@ Z8b   a checked package's non-public @declare'd function, reached from no entry 
 Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse PASS  [bounds, own reason; branch]  refused at its edit: BoundsCheckError: the bounds check of Main.MR_PZ9 refused 1 of 2 methods same9: branch: a branch needs a Bool: its condition is Missing (statement 5) (string:6)
   tripwire: 4 frames, 0 statements at a stand-in, 0 hits
   past the edges: 0 frames with faults; undecided: 0 answers
-rows: 369 of 383 pass; 12 expected failures; FAIL: P1 YK 
-must refuse or report, refused by the bounds engine for its own reason: 244; by rule 10 at a not-yet result: 1; only as not yet: 23
-tripwire: 0 hits in 383 rows' processes; rows with hits: 0
+rows: 399 of 413 pass; 12 expected failures; FAIL: P1 YK 
+must refuse or report, refused by the bounds engine for its own reason: 262; by rule 10 at a not-yet result: 1; only as not yet: 26
+tripwire: 0 hits in 413 rows' processes; rows with hits: 0
 frames read past the edges with faults: 2; the predicate's undecided answers: 0
 the engine's own errors: none
-load after 69.07 66.70 61.50
+load after 83.08 80.93 76.41
