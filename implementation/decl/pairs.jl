@@ -4,7 +4,7 @@ if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no en
     env = ("JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib"), "PAIRS_ENGINE" => "1")
     exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
 end
-const OPEN = ["L:warn", "V:eachindex", "Y:any/wrong"]      # (README, "What is refused still"; finding 881)
+const OPEN = ["V:eachindex", "Y:any/wrong"]      # (README, "What is refused still"; finding 881)
 const CASES = Any[]
 long(l) = (m = match(r"^((?:@inline )?[\w.!]+\(.*?\)::.*? where \{.*?\}+) = (.*)$", l); m === nothing ? l : "function $(m[1])\nreturn $(m[2])\nend")
 c(n, want, body, calls...; dep = "", plain = "", k...) = push!(CASES, (; n, want, body, calls, dep, plain))

@@ -119,4 +119,18 @@ end
         @test convert(typeof(x), x) === x
     end
 end
+# `copy`'s declared result at the families its listed methods name: an array of the same item type and dimensions
+@testset "copy keeps the item type and the dimensions" begin
+    LA, SA, SH = getglobal(Main, :LinearAlgebra), getglobal(Main, :SparseArrays), getglobal(Main, :SharedArrays)
+    A = [1.0 2.0 0.0; 3.0 4.0 5.0; 0.0 6.0 7.0]
+    T3, S3, H = LA.Tridiagonal(A), LA.SymTridiagonal(A + A'), LA.UpperHessenberg(A)
+    samples = Any[A, [1, 2], view(A, :, 1), view(A, 1:2, 1:2), 1:3, 1.0:0.5:3.0, trues(3), reinterpret(Int, [1.0]), LA.LowerTriangular(A),
+                  LA.UnitLowerTriangular(A), LA.UpperTriangular(A), LA.UnitUpperTriangular(A), A', transpose(A), H', transpose(H),
+                  LA.Symmetric(A)', transpose(LA.Hermitian(A)), T3, T3', transpose(T3), S3, S3', LA.Diagonal(A), LA.Bidiagonal(A, :U),
+                  SA.sparse(A), SA.sparse(A)', SA.sparsevec([1, 3], [1.0, 2.0], 4), view(SA.sparse(A), :, 1), view(SA.sparse(A), :, 1:2),
+                  SA.CHOLMOD.Dense(A), SA.CHOLMOD.Sparse(SA.sparse(A)), SH.SharedArray{Float64}(3)]
+    for x in samples
+        @test copy(x) isa AbstractArray{eltype(x), ndims(x)}
+    end
+end
 println("n86_base_declared: OK")
