@@ -85,7 +85,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | Y6 | a plain pirate's `==(::Int, ::String) = missing` breaks a package bounded by `Equatable` (file `yz_…`, last: the pirate stays in the process) | refuse; compiler C-184's expected failure (the pirate is reported where it is defined; the build reads no declaration at a call it resolves by concrete types) | the review of FT-S2 (U4) |
 | Z5 | a declared higher-order function (`sprint`) calls back the module's named function | refuse | the review of FT-S3, V1 |
 | Z5b | the same with a capturing closure, at concrete types | refuse | the review of FT-S3, V1 |
-| Z6 | X3's closure passed to `sprint` at an open value (the walk's stop) | refuse | the review of FT-S3, V1 |
+| Z6 | X3's closure passed to `sprint` at an open value: the code is right at every type; its twin that raises is CB36 | pass; T-247's expected failure (the present check) | the review of FT-S3, V1; stage chk1 (`../chk1`) |
 | Z7 | the stop narrows by `findsup`'s one method at an abstract argument (Julia's cache primed) | refuse | the review of FT-S3, V2 |
 | Z7n | Z7 without the cache primed (run alone) | refuse | the review of FT-S3, V2 |
 | Z8 | a checked package's non-public function with a written result, called qualified | refuse | the review of FT-S3, V3 |
@@ -221,6 +221,72 @@ names `report` (a pirate's method reported to it, the package not refused).
 | M42 | a keyword's default that reads another keyword, both typed | pass; T-247's expected failure (the present check) | finding 483 (`../ne10`) |
 | M43 | an `__init__` and a `@ccallable` method that are right | pass | stage ne10 (`../ne10`) |
 | M44 | a call whose every returning run gives one constant, at constants where every run raises | refuse; T-215's expected failure (the present check) | stage ne10 (`../ne10`) |
+| CB1 | a function handed to `any` raises at some member | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB2 | a function handed to `any` has no method at some member | refuse | stage chk1 (`../chk1`) |
+| CB3 | a function handed to `any`: its method at one member raises | refuse | stage chk1 (`../chk1`) |
+| CB4 | a function handed to `any` returns no `Bool` at one member | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB5 | a function handed to `map`, whose declaration does not name the elements' type | refuse | stage chk1 (`../chk1`) |
+| CB6 | a generated function handed to `any` | refuse | stage chk1 (`../chk1`) |
+| CB7 | a function handed to `any` that asks its type's size | refuse | stage chk1 (`../chk1`) |
+| CB8 | a closure handed to `map` whose result is not the declared one | refuse | stage chk1 (`../chk1`) |
+| CB9 | a closure over an open value kept in a global | refuse | stage chk1 (`../chk1`) |
+| CB10 | a closure over an open value given to a task | refuse | stage chk1 (`../chk1`) |
+| CB11 | a function that is no entry, handed to `any` at concrete types, raises | refuse | stage chk1 (`../chk1`) |
+| CB12 | a method of the handed function added after the module's end, outside its declaration | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB13 | a method of another package's function added by a later package, for its own type | refuse | stage chk1 (`../chk1`) |
+| CB14 | a function handed to an own `Callable` returns another type at one member | refuse | stage chk1 (`../chk1`) |
+| CB15 | a function handed to another package's `Callable` has no method at its argument | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB16 | a closure handed to another package's `Callable` returns another type | refuse | stage chk1 (`../chk1`) |
+| CB17 | a closure handed to another package's `Callable` raises | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB18 | a callee calls its `Callable` at another type | refuse | stage chk1 (`../chk1`) |
+| CB19 | a callee calls its `Callable` at a wider type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB20 | a default body raises at one member | refuse | stage chk1 (`../chk1`) |
+| CB21 | a member's method breaks its contract, called at a box | refuse | stage chk1 (`../chk1`) |
+| CB22 | a variable whose bound names another: the tie is broken | refuse | stage chk1 (`../chk1`) |
+| CB23 | a variable whose bound names another: a test's branch raises | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB24 | a variable whose bound names another: a test's branch returns another type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB25 | a variable whose bound names another: an assertion's result | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB26 | a variable whose bound names another: a member's own method raises | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB27 | a method at a union of a variable's types: one member raises | refuse | stage chk1 (`../chk1`) |
+| CB28 | `iterate(v) === nothing`, the test turned | refuse | stage chk1 (`../chk1`) |
+| CB29 | `iterate(v) === nothing`, and then an element that may be nothing | refuse | stage chk1 (`../chk1`) |
+| CB30 | an own method of `copy`: at one instance another returns another type | refuse | stage chk1 (`../chk1`) |
+| CB31 | a pair taken apart, the wrong place returned | refuse | stage chk1 (`../chk1`) |
+| CB32 | a method at one member, undeclared, that returns another type there | refuse | stage chk1 (`../chk1`) |
+| CB33 | a method at one type of two variables returns the other's | refuse | stage chk1 (`../chk1`) |
+| CB34 | a method at a union of types beside one at a member of the union, which returns another type | refuse | stage chk1 (`../chk1`) |
+| CB35 | `sort!` by an order that raises | refuse | stage chk1 (`../chk1`) |
+| CB36 | Z6's closure given to `sprint`, where the method it calls at one member raises | refuse | stage chk1 (`../chk1`) |
+| CB37 | a value known by its trait only: a function of the module's some members have | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB38 | a value known by its trait only: a function of Julia's some members have | refuse | stage chk1 (`../chk1`) |
+| CB39 | a value known by its trait only, used as one member | refuse | stage chk1 (`../chk1`) |
+| CB40 | a plain assertion on an undeclared call is no assumption | refuse | stage chk1 (`../chk1`) |
+| CB41 | `@assume` at an argument of no known type | refuse | stage chk1 (`../chk1`) |
+| CB42 | `@assume` of a call given a function that raises | refuse | stage chk1 (`../chk1`) |
+| CB43 | `@assume` of a plain package's call given a function that raises | refuse | stage chk1 (`../chk1`) |
+| CB44 | `@assume` of the module's own function | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB45 | `@assume` of a call that has a method at no type | refuse | stage chk1 (`../chk1`) |
+| CB46 | `@assume` where the result is used as another type | refuse | stage chk1 (`../chk1`) |
+| CB47 | a function handed to `sum` at an open value | pass | stage chk1 (`../chk1`) |
+| CB48 | a closure over an open value handed to `all` | pass | stage chk1 (`../chk1`) |
+| CB49 | a closure handed to another package's `Callable` | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB50 | a default body that calls the trait's operation | pass | stage chk1 (`../chk1`) |
+| CB51 | a variable whose bound names another, passed on | pass | stage chk1 (`../chk1`) |
+| CB52 | a written loop over `iterate` | pass | stage chk1 (`../chk1`) |
+| CB53 | `T[]` and `T[x]`, for which Julia has a method at `Any` | pass | stage chk1 (`../chk1`) |
+| CB54 | `sort` and `sort!` by an order that is given | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB55 | `Int` of a length known by its trait only | pass | stage chk1 (`../chk1`) |
+| CB56 | `@assume` of a plain package's call at an open value | pass | stage chk1 (`../chk1`) |
+| CB57 | a default body raises at one member, called at a box | refuse | stage chk1 (`../chk1`) |
+| CB58 | a value known unequal to 1 may be 2 | refuse | stage chk1 (`../chk1`) |
+| CB59 | `@assume` at a field of type Any | refuse | stage chk1 (`../chk1`) |
+| CB60 | `@assume` at a field of type Any beside an open value | refuse | stage chk1 (`../chk1`) |
+| CB61 | a function handed to `any`: the second of its methods raises | refuse | stage chk1 (`../chk1`) |
+| CB62 | an own method of `isless` that states no type of its second argument raises, run by `minimum` | refuse | stage chk1 (`../chk1`) |
+| CB63 | a default body raises at one member, called by nobody in its package | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB64 | a recursion of the module's own that ends, at its last constant, in a field's setting that raises | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB65 | the same, the function's result undeclared | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB66 | the same, two functions that call each other | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

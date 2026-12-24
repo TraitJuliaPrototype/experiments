@@ -386,3 +386,11 @@ gates in its header comment.
 - `n181_applied_bound_variants.jl` also has, since stage t561, an application at one of two types (finding 627; plain v1.13.2 fails too). Fails on `next` 09a15b530a
 - `n224_absence_images.jl` also runs, since stage t561, `../t561/absence.jl` (findings 579, 580), `../t561/review/held.jl` (621) and
   `../t561/review/vcall.jl` (625). Fails on `next` 09a15b530a and, by 621, on 4f9b7114ca
+- `n250_functions_handed_on.jl` — findings 545, 630, 631 (stage chk1; TraitWorld; the engine on): a function given to Julia's code at open and at concrete types, to an own and to
+  another package's `Callable` (`../chk1/handed.jl`): the right ones pass but for three it names, no wrong one but one it names. Fails on TraitWorld 5987069
+- `n251_local_causes.jl` — findings 585, 632 to 634 (stage chk1; TraitWorld; the engine on): the other causes of false refusals and their twins (`../chk1/causes.jl`). Fails on TraitWorld 5987069
+- `n252_read_code_images.jl` — finding 545 (stage chk1; TraitWorld; the engine on): Julia's code read at an open value, in packages with images: kept with nothing changed, ended by a later
+  method of what was read and by nothing else (packages: `../chk1/pkgs`). Fails on TraitWorld 5987069
+- `n253_assumptions.jl` — findings 641, 642 (stage chk1; TraitWorld): `@assume` in packages with images: listed, asserted, asked at the session's members; a later method of an assumed
+  function ends nothing; one trimmed program. Fails on TraitWorld 5987069, which has no `@assume`
+- `n255_check_ends_its_own_code.jl` also runs, since stage chk1, the bounds engine's check. Fails on a431829 with `drop_code!`'s condition undone
