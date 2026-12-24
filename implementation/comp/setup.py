@@ -9,7 +9,7 @@ U = {'Uncertain': '11111111-c0c0-4000-8000-000000000001', 'RingBuffers': '111111
 TW = '7a3c1e52-9b4d-4f6e-8a21-5d0c3b9e7f14'
 deps = {'Numerics': ['RingBuffers'], 'Lab': ['Uncertain', 'RingBuffers', 'SortedMaps', 'Numerics', 'TextTables'], 'LateMember': ['Uncertain', 'RingBuffers', 'SortedMaps', 'Numerics', 'TextTables']}
 twm = open(os.path.join(LIB, 'Manifest.toml')).read(); jv = re.search(r'julia_version = "(.*)"', twm)[1]
-std = re.sub(r'(?s)^.*?(?=\[\[deps)', '', twm)
+std = ''.join(x for x in re.split(r'(?=\[\[deps)', twm)[1:] if not x.startswith('[[deps.TraitWorld]]'))
 for s in ('plain', 'typed'):
     typed = s == 'typed'; d = os.path.join(W, 'env-' + s + ('-' + os.path.basename(LIB) if typed else '')); os.makedirs(d, exist_ok=True)
     have = [p for p in U if os.path.isdir(os.path.join(H, s, p))]
