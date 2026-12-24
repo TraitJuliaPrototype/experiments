@@ -199,8 +199,8 @@ Open, each so before this stage too, but for 638:
 
 # After the review: the second round
 
-The review is `../chk1-review/REVIEW.md`: `read_call` is right and stays; what follows is what it asked for. **Heads:** TraitWorld 71dd6f4 ("now"), a431829 ("reviewed"), 5987069 ("before the stage"). Julia is 989ee30f56 for the twins, the
-mutants and the pairs of timings, and **1304891346** (`next` after stage `ord`) for the corpus, the standing test, the ports, the probes and the oracles; no change to Julia. Everything above this line is the first round's, and its numbers are a431829's.
+The review is `../chk1-review/REVIEW.md`: `read_call` is right and stays; what follows is what it asked for. **Heads:** TraitWorld 71dd6f4 ("now"), a431829 ("reviewed"), 5987069 ("before the stage"). Julia is **1304891346** (`next` after stage `ord`) for the corpus, the standing test,
+the twins, the ports, the probes and the oracles, and 989ee30f56 for the mutants and the controls; no change to Julia. Everything above this line is the first round's, and its numbers are a431829's.
 
 ## What each repair is
 
@@ -223,7 +223,7 @@ mutants and the pairs of timings, and **1304891346** (`next` after stage `ord`) 
 - **The cause** (control `c659.jl`, and c4 below): the library opened a trait's set by a call that itself built `Type{Va}` *before* the set was open. Julia had then cached that type as one that names no open set. This happened at a session's first trait only.
 - **Did it change counts already reported? No.** Control c4 is a431829 with that one change (4195a41). ODECore 100/13/50, TableCore 13/4/4, the ports, the probes of ne9 and ne10 and rows CB1 to CB66 are all as reported (`logs/*-c4-*`).
 - **A second dependence:** a module checked after a refused one was blamed for the refused one's faults. Three wrong acceptances of `hand` had been hidden by it as errors. Repaired in 9aa0dc3.
-- **Now:** the twins give the same verdict for every program in a session of its own (`tw-*-f-*`) and in shared sessions (`tw-*-l-*`).
+- **Now:** the twins give the same verdict for every program in a session of its own (`tw-*-f-*`, at 911b222), in shared sessions (`tw-*-l-*`), and there on julia 1304891346 (`tw-*-y-*`).
 - **What it costs (670):** gate `n130` fails, and is entered as known. The box of a session's first trait used to compile to 1 statement and every later trait's to 7 (`c130.jl`). Julia does not fold `X isa UnionAll` where `Type{X}` names an open set. The first now has 7 too. The repair would be in Julia.
 
 ## The twins
@@ -241,7 +241,7 @@ Wrong ones accepted that raise + wrong ones that pass without a raise at the mem
 | `assume` | absent | 15+3 / 0 | **11+1 / 0** |
 | `repairs.jl`, this round's 214 | 6+1 / 72 | 22+2 / 11 | **4 / 14** |
 
-`before` and `reviewed` are the reviewer's logs, but for `repairs.jl` (`tw-repairs-m-*`: 15 and 14 programs there gave no verdict, by the blame above among others). `hand3` was last run at 911b222.
+`before` and `reviewed` are the reviewer's logs, but for `repairs.jl` (`tw-repairs-m-*`: 15 and 14 programs there gave no verdict, by the blame above among others).
 
 **Each wrong acceptance left that raises:**
 
@@ -328,12 +328,26 @@ The patch is `names.patch`: `setproperty!` at a name that no constant decides is
 
 `../oracle-runs/chk1`, engine off, julia 1304891346, TraitWorld 71dd6f4.
 
-@ORACLES@
+| Oracle | Verdict |
+|---|---|
+| `corpus` | 319 of 413 pass, 94 expected failures |
+| `gates` | 249 of 251 pass; `n75` (289) and `n130` (670), known; `n257` and stage `ord`'s `n258` pass |
+| `lib` | 27 of 28 files; 1 known (309) |
+| `suites` | 2 known (E-373); TraitDifferentialEquations' tests pass |
+| `mbuilds` | PASS: the four programs build with 0 errors, output equal |
+| `sagc` | PASS |
+| `base` | the 2 known failures (304) |
+| `scan` | 2 known (E-615) |
+| `record` | 824 known lines (299, 308, T-207, T-208, T-248) |
+
+- The known lines for `n130` and the new rows were entered before the run. **The `record` oracle first said FAIL** for 12 lines (2 calls of `Base.argtail` in the sorting code, in 6 rows' processes). Two controls gave the same 12: the library before the stage on the new Julia
+  (`../oracle-runs/chk1-recbase`) and this library on the old one (`chk1-recjulia`). They were entered under T-248, and the oracle was run again.
+- So `record` ran at experiments fe5b72dc, the others at a30517b6; between them lie only the known line, this README and logs.
 
 ## Not checked in this round
 
-- The twins and the mutants on julia 1304891346; there only the corpus, the standing test, the ports, the probes and the oracles ran.
-- `hand3` after 911b222.
+- The mutants on julia 1304891346.
+- Why `op(x, r)` at a union passes (674).
 - The marks of 636 and the residuals of 656 across more than two packages.
 - Whether a rule that keeps `accumulate!` exists without a special case.
 - Why the two tries for 639 were slower.
