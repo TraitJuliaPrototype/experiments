@@ -1,4 +1,4 @@
-node csp14c04, load 40.18 41.76 40.77, 2026-12-24T21:45:06+01:00, julia decl-julia 50efc20728, TraitWorld decl-tw 841fdf7+dirty, setting on
+node csp14c04, load 39.02 38.78 40.12, 2026-12-24T22:18:03+01:00, julia decl-julia 50efc20728, TraitWorld decl-tw 5757180, setting on
 C:store-int	pass	pass	ok	1.2		g([1.0f0]) → returns	rests on Base's undeclared typeof(setindex!) at Tuple{typeof(setindex!), Vector{S1_FloatLike}, Int64, Int64} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1_FloatLike}, Int64}
 C:store-any/wrong	refuse	refused	ok	0.3	 g: nomethod: no method: `setindex!` calls `convert(::Type{_S1}, ::Int64)` where {_S1}; `T <: Arithmetic` states that a `T` takes an `Int` (string:8)		
 F:column	pass	pass	ok	1.0		g([1, 2]) → returns	
@@ -36,7 +36,7 @@ A:compare	pass	pass	ok	0.1		g(1.0f0) → returns
 V:eachindex	pass	refused	false refusal	0.2	 g: dispatch: left to dispatch: Tuple{typeof(iterate), Any} (string:11) / g: notyet: not yet: Julia's undeclared typeof(getindex) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:12) / g: nomethod: no method for some type of the call: Tuple{typeof(+), S1_FloatLike, Any} (string:12) / g: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result a		
 S:string	pass	pass	ok	0.1		g(1); g("a") → returns	
 L:info	pass	pass	ok	0.6		g(1) → returns	
-N:sum	pass	pass	ok	0.2		g(1.0f0, 2.0f0) → returns	rests on typeof(+) of several values being that of two, at Tuple{typeof(+), S1_FloatLike, S1_FloatLike, S1_FloatLike}
+N:sum	pass	pass	ok	0.1		g(1.0f0, 2.0f0) → returns	rests on typeof(+) of several values being that of two, at Tuple{typeof(+), S1_FloatLike, S1_FloatLike, S1_FloatLike}
 H:string	pass	pass	ok	0.8		g(No(1)) → returns	
 I:tuple/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Tuple{Int64, Int64}}, Tuple{S1, Int64}} converts each item, Tuple{typeof(convert), Type{Int64}, S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:8) / g: result: returns Union{Tuple{Int64, Int64}, Tuple{S1, Int64}}, outside the declared Tuple{Int64, Int64} (string:7)		
 C:result	pass	pass	ok	1.1		g(1.0f0) → returns	
@@ -50,13 +50,13 @@ N:product	pass	pass	ok	0.2		g(1.0f0, 2.0f0) → returns	rests on typeof(*) of se
 H:isempty	pass	pass	ok	0.8		g(No(1)) → returns	
 I:named/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{@NamedTuple{a::Int64}}, @NamedTuple{a::S1}} converts each item, Tuple{typeof(convert), Type{Int64}, S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:8)		
 C:result-float	pass	pass	ok	1.1		g(1.0f0) → returns	
-C:push-any/wrong	refuse	refused	ok	0.5	 g: nomethod: no method: `push!` calls `convert(::Type{_S1}, ::Float64)` where {_S1}; `T <: FloatLike` states that a `T` takes a `Float64` (string:8)		
+C:push-any/wrong	refuse	refused	ok	0.4	 g: nomethod: no method: `push!` calls `convert(::Type{_S1}, ::Float64)` where {_S1}; `T <: FloatLike` states that a `T` takes a `Float64` (string:8)		
 F:any/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{Type{Float64}, S1}; `T <: Floatable` states `Float64(x)` (string:8) / g: notyet: not yet: Julia's undeclared Type{Float64} at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Float64}, Any} (string:8)		
 A:div	pass	pass	ok	0.1		g(1.0f0) → returns	
 V:deepcopy	pass	pass	ok	0.3		g([1]) → returns	rests on Base's undeclared typeof(deepcopy) at Tuple{typeof(deepcopy), S1}
 S:abstract	pass	pass	ok	0.2		g("a"); g(SubString("ab", 1, 1)) → returns	
 L:debug	pass	pass	ok	0.5		g(1) → returns	
-N:mixed	pass	pass	ok	0.2		g(1.0f0, 2.0f0, 0.5) → returns	rests on typeof(+) of several values being that of two, at Tuple{typeof(+), S1_FloatLike, Union{Float64, S1_FloatLike}, Union{Float64, S1_FloatLike}}
+N:mixed	pass	pass	ok	0.1		g(1.0f0, 2.0f0, 0.5) → returns	rests on typeof(+) of several values being that of two, at Tuple{typeof(+), S1_FloatLike, Union{Float64, S1_FloatLike}, Union{Float64, S1_FloatLike}}
 H:length	pass	pass	ok	0.1		g(No(1)) → returns	
 I:dict/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Dict{Int64, Int64}}, Dict{S1, Int64}} converts each item, Tuple{typeof(convert), Type{Int64}, S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:8)		
 C:local	pass	pass	ok	1.1		g(1.0f0) → returns	
@@ -74,10 +74,10 @@ C:field/wrong	refuse	refused	ok	0.3	 g: nomethod: no method: `setproperty!` call
 F:floatlike/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{Type{Float64}, S1_FloatLike}; `T <: Floatable` states `Float64(x)` (string:8) / g: notyet: not yet: Julia's undeclared Type{Float64} at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Float64}, Any} (string:8)		
 A:integer/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(*), Float64, S1_IntegerLik}; `T <: FloatLike` states it beside a `Float64` (string:8) / g: notyet: not yet: Julia's undeclared typeof(*) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{S1_IntegerLik}, Any}; no declar		
 V:dict	pass	pass	ok	0.1		g(D(Dict(1 => 2)), 1) → returns	rests on AbstractDict{S1, S2} being a member of Keyed{S1, S2} as every such type is, at Tuple{typeof(haskey), AbstractDict{S1, S2}, S1} | rests on AbstractDict{S1, S2} being a member of HasTLength{Int64} as every such type is, at Tuple{typeof(length), AbstractDict{S1, S2}} | rests on AbstractDict{S1, S2} being a member of Keyed{S1, S2} as every such type is, at Tuple{typeof(length), AbstractDict{S1, S2}}
-S:join	pass	pass	ok	0.5		g(1, 2) → returns	rests on Base's undeclared typeof(string) at Tuple{typeof(string), S1, String, S1}
+S:join	pass	pass	ok	0.4		g(1, 2) → returns	rests on Base's undeclared typeof(string) at Tuple{typeof(string), S1, String, S1}
 L:readlines	pass	pass	ok	0.1		p = tempname(); write(p, "a\nb\n"); g(p) → returns	
 N:max	pass	pass	ok	0.1		g(1.0f0, 2.0f0) → returns	rests on Base's undeclared typeof(max) at Tuple{typeof(max), S1_FloatLike, S1_FloatLike, Float64}
-H:write	pass	pass	ok	0.4		g(No(1)) → returns	
+H:write	pass	pass	ok	0.3		g(No(1)) → returns	
 I:missing/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{S1}}, Vector{Union{Missing, S1}}} converts each item, Tuple{typeof(convert), Type{S1}, Missing}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:8)		
 C:field	pass	pass	ok	1.2		g(M(1.0f0)) → returns	rests on Base's undeclared typeof(setproperty!) at Tuple{typeof(setproperty!), Main.X9.M{S1_FloatLike}, Symbol, Int64}
 C:dict/wrong	refuse	refused	ok	1.3	 g: nomethod: no method: `setindex!` calls `convert(::Type{_S1}, ::Int64)` where {_S1}; `T <: Arithmetic` states that a `T` takes an `Int` (string:8)		
@@ -87,7 +87,7 @@ V:size	pass	pass	ok	0.1		g(W([1 2])) → returns	rests on Base's undeclared type
 S:string-is-string/wrong	refuse	refused	ok	0.0	 g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)		
 L:eachline	pass	pass	ok	0.1		p = tempname(); write(p, "a\nb\n"); g(p) → returns	
 N:integer	pass	pass	ok	0.1		g(Int8(1)) → returns	
-H:isempty/wrong	refuse	refused	ok	0.1	 g: nomethod: no method: `isempty` calls `iterate(::Main.X105.No)` (string:8) / g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isempty), Main.X105.No} (string:8)		
+H:isempty/wrong	refuse	refused	ok	0.0	 g: nomethod: no method: `isempty` calls `iterate(::Main.X105.No)` (string:8) / g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(isempty), Main.X105.No} (string:8)		
 I:unknown/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{Int64}}, Vector{Any}} converts each item, Tuple{typeof(convert), Type{Int64}, Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:8)		
 C:fill	pass	pass	ok	1.2		g([1.0f0]) → returns	rests on Base's undeclared typeof(fill!) at Tuple{typeof(fill!), Vector{S1_FloatLike}, Int64} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1_FloatLike}, Int64}
 C:float-to-int-type/wrong	refuse	refused	ok	0.8	 g: nomethod: no method: `setindex!` calls `convert(::Type{_S1<:IntegerLike}, ::_S2<:FloatLike)` where {_S1<:IntegerLike, _S2<:FloatLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:8)		
@@ -101,8 +101,8 @@ I:same	pass	pass	ok	0.1		g([1]) → returns	rests on Base's undeclared convert a
 C:dict	pass	pass	ok	2.1		g(Dict("a" => 1.0f0)) → returns	rests on Base's undeclared typeof(setindex!) at Tuple{typeof(setindex!), Dict{String, S1_FloatLike}, Int64, String} | rests on Base's undeclared typeof(length) at Tuple{typeof(length), Dict{String, S1_FloatLike}}
 F:float64	pass	pass	ok	0.7		g(1) → returns	
 A:half	pass	pass	ok	0.1		g(1.0f0) → returns	
-A:two/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(*), S1_FloatLike, S2_FloatLike} (string:8) / g: notyet: not yet: Julia's undeclared typeof(*) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{S1_FloatLike}, Any}; no declaration states this conversion: convert the va		
-V:getindex/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:10) / g: narrow: a method takes the call at Ptr, a type no stand-in stands under: its arm cannot be read (convert) (string:10) / g: narrow: a method takes the call at Base.TwicePrecision, a type no stand-in stands under: its arm cannot be read (convert) (stri		
+A:two/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type of the call: Tuple{typeof(*), S1_FloatLike, S2_FloatLike} (string:8) / g: notyet: not yet: Julia's undeclared typeof(*) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:8) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{S1_FloatLike}, Any}; no declaration states this conversion: convert the va		
+V:getindex/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:10) / g: narrow: a method takes the call at Ptr, a type no stand-in stands under: its arm cannot be read (convert) (string:10) / g: narrow: a method takes the call at Base.TwicePrecision, a type no stand-in stands under: its arm cannot be read (convert) (stri		
 Y:any	pass	pass	ok	0.6		h() → returns	
 O:haskey	pass	pass	ok	0.1		g(stdout); g(IOContext(stdout, :k => 1)) → returns	
 N:string/wrong	refuse	refused	ok	0.0	 g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(+), S1_FloatLike, String, S1_FloatLike} (string:8)		
@@ -112,7 +112,7 @@ F:integerlike	pass	pass	ok	0.1		g(1) → returns
 A:result	pass	pass	ok	0.1		g(1.0f0) → returns	
 V:length	pass	pass	ok	0.1		g(W([1])); g(W(1:2)) → returns	rests on AbstractVector{S1} being a member of HasTLength{Int64} as every such type is, at Tuple{typeof(length), AbstractVector{S1}} | rests on AbstractVector{S1} being a member of Indexable{S1} as every such type is, at Tuple{typeof(length), AbstractVector{S1}}
 V:getindex-arith/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some type of the call: Tuple{typeof(+), S1, S1} (string:10) / g: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:10) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{S1}, Any}; no declaration states this conversion: convert the value where both types are kno		
-Y:all	pass	pass	ok	0.7		h() → returns	
+Y:all	pass	pass	ok	0.6		h() → returns	
 O:typeinfo	pass	pass	ok	0.1		g(stdout) → returns	
 H:copy	pass	pass	ok	0.1		g(No(1)) → returns	
 I:known	pass	pass	ok	0.1		g([1]) → returns	

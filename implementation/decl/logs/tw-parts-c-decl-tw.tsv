@@ -1,5 +1,5 @@
-node csp14c04, load 49.41 45.15 42.35, 2026-12-24T21:49:10+01:00, julia decl-julia 50efc20728, TraitWorld decl-tw eb81639, setting on
-openT/own-op/string/wrong	refuse	refused	ok	1.6	 g: nomethod: no method for a part of the call's type, Tuple{Main.X1.var"#op", Dynamic{Main.X1.Tr}, String}: Tuple{Main.X1.var"#op", Dynamic{Main.X1.Tr}, Union{Int64, String}} (string:27)		
+node csp14c04, load 43.26 40.54 40.53, 2026-12-24T22:21:29+01:00, julia decl-julia 50efc20728, TraitWorld decl-tw 5757180, setting on
+openT/own-op/string/wrong	refuse	refused	ok	1.7	 g: nomethod: no method for a part of the call's type, Tuple{Main.X1.var"#op", Dynamic{Main.X1.Tr}, String}: Tuple{Main.X1.var"#op", Dynamic{Main.X1.Tr}, Union{Int64, String}} (string:27)		
 openT/dep-op/string/wrong	refuse	refused	ok	0.4	 g: nomethod: no method for a part of the call's type, Tuple{Main.D13.var"#op", Dynamic{Main.D13.Tr}, String}: Tuple{Main.D13.var"#op", Dynamic{Main.D13.Tr}, Union{Int64, String}} (string:8)		
 openT/own-fn/nothing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
 openT/own-op/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X37.var"#op", Dynamic{Main.X37.Tr}, Missing}: Tuple{Main.X37.var"#op", Dynamic{Main.X37.Tr}, Union{Missing, Int64}} (string:27)		
@@ -52,7 +52,7 @@ self/own-two-splits	pass	pass	ok	0.2		g(1, 1, 1) → returns ; g("a", 1, "b") �
 self/dep-first-nothing	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D601.var"#sp", Union{Nothing, S1_MainD}, Int64} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 callee/own-Int-kw	refuse	refused	ok	0.4	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X613.var"##kf#1", Union{Nothing, Int64}, Main.X613.var"#kf", Int64} (one method that covers each split of its unions settles it) (string:21) / g: nomethod: no method takes the call: Tuple{Main.X613.var"##kf#1", Nothing, Main.X613.var"#kf", Int64} (string:21) / g: nomethod: a keyword outside its declared type: Tuple{typeof(Core.kwcall), NamedTuple		
 callee/dep-Int-kw	refuse	refused	ok	0.4	 g: nomethod: no method: `kf` calls `#kf#1(::Nothing, ::Main.D625.var"#kf", ::Int64)` (string:8) / g: nomethod: a keyword outside its declared type: Tuple{typeof(Core.kwcall), NamedTuple{(:n,), <:Tuple{Union{Nothing, Int64}}}, Main.D625.var"#kf", Int64} (string:8)		
-openT/own-op/string/narrowed	pass	pass	ok	1.5		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/string/narrowed	pass	pass	ok	1.6		g(1, 1) → returns ; g(1, "a") → returns	
 openT/dep-op/string/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
 openT/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
 openT/own-op/missing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
@@ -68,7 +68,7 @@ box/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1)) → retu
 box/own-op/nothing/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
 box/dep-fn/nothing/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D170.var"#f2", Dynamic{Main.D170.Tr}, Nothing}: Tuple{Main.D170.var"#f2", Dynamic{Main.D170.Tr}, Union{Nothing, Int64}} (string:8)		
 box/dep-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D182.var"#f2", Dynamic{Main.D182.Tr}, Missing}: Tuple{Main.D182.var"#f2", Dynamic{Main.D182.Tr}, Union{Missing, Int64}} (string:8)		
-box/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D194.var"#f2", Dynamic{Main.D194.Tr}, S1} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D194.var"#f2", Dynamic{Main.D194.Tr}, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+box/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D194.var"#f2", Dynamic{Main.D194.Tr}, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 elem/own-op/string/narrowed	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
 elem/dep-op/string/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
 elem/own-fn/nothing/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
@@ -96,7 +96,7 @@ first-Tr/own-op/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → ret
 first-Tr/dep-op/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
 base/index-vec/narrowed	pass	pass	ok	0.1		g([1], 1) → returns ; g([1], nothing) → returns	
 base/add-int/narrowed	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, nothing) → returns	
-find/index/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Nothing}: Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Union{Nothing, Int64}} (string:8)		
+find/index/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for a part of the call's type, Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Nothing}: Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Union{Nothing, Int64}} (string:8)		
 all/missing/bound	pass	pass	ok	0.8		g(x -> 1, 1) → returns ; g(x -> x + 1, missing) → returns	
 ctorT/string/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, "a") → returns	
 ctorT/any/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, "a") → returns	
@@ -105,7 +105,7 @@ self/dep-sp-string	refuse	refused	ok	0.2	 g: openvalue: another package's undecl
 self/dep-vec	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D602.var"#sm", S1_MainD, Union{Nothing, S1_MainD}} (string:8) / g: branch: a branch needs a Bool: its condition is Any (statement 6) (string:7)		
 callee/own-Int-kw-narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
 callee/dep-Int-kw-narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
-openT/own-op/string/bound	pass	pass	ok	1.5		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/string/bound	pass	pass	ok	1.6		g(1, 1) → returns ; g(1, "a") → returns	
 openT/dep-op/string/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
 openT/own-op/nothing/optional-wrong	refuse	refused	ok	0.4	 g: nomethod: no method for a part of the call's type, Tuple{Main.X27.var"#op", Dynamic{Main.X27.Tr}, Nothing}: Tuple{Main.X27.var"#op", Dynamic{Main.X27.Tr}, Union{Nothing, Int64}} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X27.var"#op", Dynamic{Main.X27.Tr}, Nothing} (string:27)		
 openT/own-op/missing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
@@ -147,7 +147,7 @@ field/own-op/any/bound	pass	pass	ok	0.2		g(Hold(1), 1) → returns ; g(Hold(1), 
 field/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X471.var"#f2", Main.X471.Tr, Nothing}: Tuple{Main.X471.var"#f2", Main.X471.Tr, Union{Nothing, Int64}} (string:29)		
 first-Tr/own-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X483.var"#f2", Nothing, Int64}: Tuple{Main.X483.var"#f2", Union{Nothing, Dynamic{Main.X483.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X483.var"#f2", Nothing, Int64} (string:27)		
 first-Tr/dep-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D495.var"#f2", Nothing, Int64}: Tuple{Main.D495.var"#f2", Union{Nothing, Dynamic{Main.D495.Tr}}, Int64} (string:8)		
-base/index-vecT/wrong	any	pass	ok	0.4		g([1], 1) → returns ; g([1], nothing) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Union{Nothing, Int64}}
+base/index-vecT/wrong	any	pass	ok	0.3		g([1], 1) → returns ; g([1], nothing) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Union{Nothing, Int64}}
 base/length/wrong	refuse	refused	ok	0.1	 g: dispatch: left to dispatch: Tuple{typeof(length), Union{Nothing, String}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(length), Nothing}: Tuple{typeof(length), Union{Nothing, String}} (string:8)		
 callable/string/wrong	refuse	refused	ok	0.6	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, Union{Int64, String}} (string:8)		
 callable/any/wrong	refuse	refused	ok	0.0	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, S2} (string:8)		
@@ -274,7 +274,7 @@ trait/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(1) → returns ; g(1, 
 trait/own-op/nothing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
 trait/dep-fn/nothing/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D102.var"#f2", Dynamic{Main.D102.Tr}, Nothing}: Tuple{Main.D102.var"#f2", Dynamic{Main.D102.Tr}, Union{Nothing, Int64}} (string:8)		
 trait/dep-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D114.var"#f2", Dynamic{Main.D114.Tr}, Missing}: Tuple{Main.D114.var"#f2", Dynamic{Main.D114.Tr}, Union{Missing, Int64}} (string:8)		
-trait/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D126.var"#f2", Dynamic{Main.D126.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D126.var"#f2", Dynamic{Main.D126.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+trait/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D126.var"#f2", Dynamic{Main.D126.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 box/own-op/string/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
 box/dep-op/string/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
 box/own-fn/nothing/bound	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
@@ -291,7 +291,7 @@ elemT/own-op/string/optional-narrowed	pass	pass	ok	0.2		g([1]) → returns ; g([
 elemT/own-op/nothing/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], nothing) → returns	
 elemT/dep-fn/nothing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D306.var"#f2", Dynamic{Main.D306.Tr}, Nothing}: Tuple{Main.D306.var"#f2", Dynamic{Main.D306.Tr}, Union{Nothing, Int64}} (string:8)		
 elemT/dep-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D318.var"#f2", Dynamic{Main.D318.Tr}, Missing}: Tuple{Main.D318.var"#f2", Dynamic{Main.D318.Tr}, Union{Missing, Int64}} (string:8)		
-elemT/dep-fn/any/wrong	refuse	refused	ok	0.2	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D330.var"#f2", Dynamic{Main.D330.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D330.var"#f2", Dynamic{Main.D330.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elemT/dep-fn/any/wrong	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D330.var"#f2", Dynamic{Main.D330.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 conc/own-op/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
 conc/dep-op/string/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
 conc/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
@@ -317,7 +317,7 @@ self/dep-st-nothing	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → re
 callee/own-T-kw-narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
 callee/dep-T-kw-narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
 conv/after	refuse	refused	ok	0.0	 g: nomethod: no method: Tuple{typeof(*), Float64, String} (string:8)		
-openT/own-op/string/both	pass	pass	ok	1.5		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/string/both	pass	pass	ok	1.6		g(1, 1) → returns ; g(1, "a") → returns	
 openT/dep-op/string/both	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
 openT/dep-op/nothing/wrong	refuse	refused	ok	0.4	 g: nomethod: no method for a part of the call's type, Tuple{Main.D31.var"#op", Dynamic{Main.D31.Tr}, Nothing}: Tuple{Main.D31.var"#op", Dynamic{Main.D31.Tr}, Union{Nothing, Int64}} (string:8)		
 openT/dep-op/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D43.var"#op", Dynamic{Main.D43.Tr}, Missing}: Tuple{Main.D43.var"#op", Dynamic{Main.D43.Tr}, Union{Missing, Int64}} (string:8)		
@@ -413,11 +413,11 @@ field/dep-fn/elem/bound	pass	pass	ok	0.3		g(Hold(1), Union{Int, Nothing}[1]) →
 first-Int/own-f2/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
 first-Int/dep-f2/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
 base/mul-field/narrowed	pass	pass	ok	0.1		g(P(1.0, 1.0), 1.0) → returns ; g(P(nothing, 1.0), 1.0) → returns	rests on Base's undeclared convert at Tuple{typeof(convert), Type{Union{Nothing, S1_FloatLike}}, Union{Nothing, S1_FloatLike}}
-base/iterate/narrowed	pass	pass	ok	0.1		g([1]) → returns ; g(nothing) → returns	rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{S1}}
+base/iterate/narrowed	pass	pass	ok	0.2		g([1]) → returns ; g(nothing) → returns	rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{S1}}
 callable/nothing/bound	pass	pass	ok	0.6		g(x -> 1, 1) → returns ; g(x -> x + 1, nothing) → returns	
 callable/elem/bound	pass	pass	ok	0.1		g(x -> 1, Union{Int, Nothing}[1]) → returns ; g(x -> x + 1, Union{Int, Nothing}[nothing]) → returns	
 ctor/missing/bound	pass	pass	ok	0.1		g(1) → returns ; g(missing) → returns	
-vararg-Tr/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X572.var"#va", Dynamic{Main.X572.Tr}, Nothing, Int64}: Tuple{Main.X572.var"#va", Dynamic{Main.X572.Tr}, Union{Nothing, Int64}, Int64} (string:28)		
+vararg-Tr/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.X572.var"#va", Dynamic{Main.X572.Tr}, Nothing, Int64}: Tuple{Main.X572.var"#va", Dynamic{Main.X572.Tr}, Union{Nothing, Int64}, Int64} (string:28)		
 self/own-f4-nothing	refuse	refused	ok	0.3	 g: nomethod: no method for some type under the bound: Tuple{Main.X584.var"#f4", S1_MainX, Nothing} (string:36) / g: notyet: not yet: the variables of a method at Tuple{Main.X584.var"#f4", S1_MainX, Nothing} (f4) (string:36)		
 self/dep-f2-string	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D596.var"#f2", S1_MainD, Union{Int64, String}} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 callee/own-T-default-narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
@@ -466,7 +466,7 @@ first-T/own-op/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of
 first-T/dep-op/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D489.var"#op", Nothing, Int64}: Tuple{Main.D489.var"#op", Union{Nothing, Dynamic{Main.D489.Tr}}, Int64} (string:8)		
 base/index-T/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for a part of the call's type, Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Nothing}: Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Union{Nothing, Int64}} (string:8)		
 base/add-tr/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{typeof(+), Dynamic{FloatLike}, Nothing}: Tuple{typeof(+), Dynamic{FloatLike}, Union{Nothing, Float64}} (string:8)		
-base/unary/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for a part of the call's type, Tuple{typeof(-), Nothing}: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:8) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(-), Nothing}: Tuple{typeof(-), Union{Nothing,		
+base/unary/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{typeof(-), Nothing}: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:8) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(-), Nothing}: Tuple{typeof(-), Union{Nothing,		
 all/nothing/wrong	refuse	refused	ok	0.9	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Nothing, Int64}} (string:8)		
 all/elem/wrong	refuse	refused	ok	0.0	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Nothing, Int64}} (string:8)		
 ctorT/missing/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X561.Cv}, S1, Missing} (string:10)		
@@ -477,10 +477,10 @@ callee/own-Tr-kw	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the
 callee/dep-Tr-kw	refuse	refused	ok	0.4	 g: nomethod: no method: `kf` calls `#kf#1(::Nothing, ::Main.D621.var"#kf", ::Dynamic{Main.D621.Tr})` (string:8) / g: nomethod: a keyword outside its declared type: Tuple{typeof(Core.kwcall), NamedTuple{(:n,), <:Tuple{Union{Nothing, Int64}}}, Main.D621.var"#kf", Dynamic{Main.D621.Tr}} (string:8)		
 conv/box	refuse	refused	ok	0.1	 g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Float64}, Dynamic{ConvertsTo{Float64}}}; write `Float64(x)`, which `x::T where {T <: Floatable}` states (string:7) / g: nomethod: no method takes the call at the box: Tuple{typeof(convert), Type{Float64}, Dynamic{ConvertsTo{Float64}}} (string:7)		
 openT/own-op/string/optional-narrowed	pass	pass	ok	1.6		g(1) → returns ; g(1, 1) → returns	
-openT/own-op/nothing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/own-op/nothing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
 openT/dep-fn/nothing/wrong	refuse	refused	ok	0.4	 g: nomethod: no method for a part of the call's type, Tuple{Main.D34.var"#f2", Dynamic{Main.D34.Tr}, Nothing}: Tuple{Main.D34.var"#f2", Dynamic{Main.D34.Tr}, Union{Nothing, Int64}} (string:8)		
 openT/dep-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D46.var"#f2", Dynamic{Main.D46.Tr}, Missing}: Tuple{Main.D46.var"#f2", Dynamic{Main.D46.Tr}, Union{Missing, Int64}} (string:8)		
-openT/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D58.var"#f2", Dynamic{Main.D58.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D58.var"#f2", Dynamic{Main.D58.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+openT/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D58.var"#f2", Dynamic{Main.D58.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 trait/own-op/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
 trait/dep-op/string/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
 trait/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
@@ -529,11 +529,11 @@ self/dep-f3-missing	refuse	refused	ok	0.2	 g: openvalue: another package's undec
 callee/own-Tr-kw-narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
 callee/dep-Tr-kw-narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
 same/two-traits	refuse	refused	ok	0.2	 g: nomethod: no method for some type of the call: Tuple{typeof(-), Bounded, Dynamic{All{Bounded, IntegerLike}}} (string:7)		
-openT/own-op/string/keyword-wrong	refuse	refused	ok	1.7	 g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27)		
+openT/own-op/string/keyword-wrong	refuse	refused	ok	1.8	 g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27)		
 openT/own-op/nothing/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
-openT/dep-fn/nothing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/nothing/narrowed	pass	pass	ok	0.6		g(1, 1) → returns ; g(1, nothing) → returns	
 openT/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
-openT/dep-fn/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+openT/dep-fn/any/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
 trait/own-op/string/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
 trait/dep-op/string/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
 trait/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X95.var"#op", Dynamic{Main.X95.Tr}, Nothing}: Tuple{Main.X95.var"#op", Dynamic{Main.X95.Tr}, Union{Nothing, Int64}} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X95.var"#op", Dynamic{Main.X95.Tr}, Nothing} (string:27)		
@@ -542,34 +542,34 @@ trait/own-op/any/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → ret
 trait/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X131.var"#f2", Dynamic{Main.X131.Tr}, Nothing}: Tuple{Main.X131.var"#f2", Dynamic{Main.X131.Tr}, Union{Nothing, Int64}} (string:27)		
 box/own-op/string/both	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
 box/dep-op/string/both	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
-box/dep-op/nothing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D167.var"#op", Dynamic{Main.D167.Tr}, Nothing}: Tuple{Main.D167.var"#op", Dynamic{Main.D167.Tr}, Union{Nothing, Int64}} (string:8)		
-box/dep-op/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D179.var"#op", Dynamic{Main.D179.Tr}, Missing}: Tuple{Main.D179.var"#op", Dynamic{Main.D179.Tr}, Union{Missing, Int64}} (string:8)		
+box/dep-op/nothing/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D167.var"#op", Dynamic{Main.D167.Tr}, Nothing}: Tuple{Main.D167.var"#op", Dynamic{Main.D167.Tr}, Union{Nothing, Int64}} (string:8)		
+box/dep-op/missing/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D179.var"#op", Dynamic{Main.D179.Tr}, Missing}: Tuple{Main.D179.var"#op", Dynamic{Main.D179.Tr}, Union{Missing, Int64}} (string:8)		
 box/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D191.var"#op", Dynamic{Main.D191.Tr}, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
-box/dep-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D203.var"#f2", Dynamic{Main.D203.Tr}, Nothing}: Tuple{Main.D203.var"#f2", Dynamic{Main.D203.Tr}, Union{Nothing, Int64}} (string:8)		
+box/dep-fn/elem/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D203.var"#f2", Dynamic{Main.D203.Tr}, Nothing}: Tuple{Main.D203.var"#f2", Dynamic{Main.D203.Tr}, Union{Nothing, Int64}} (string:8)		
 elem/own-op/string/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type of the call: Tuple{Main.X215.var"#op", Main.X215.Tr, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X215.var"#op", Main.X215.Tr, String} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X215.var"#op", Main.X215.Tr, String} (string:27)		
-elem/own-op/nothing/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/own-op/nothing/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
 elem/dep-fn/nothing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
 elem/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
 elem/dep-fn/any/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
-elemT/own-op/string/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/string/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
 elemT/dep-op/string/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
 elemT/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X299.var"#op", Dynamic{Main.X299.Tr}, Nothing}: Tuple{Main.X299.var"#op", Dynamic{Main.X299.Tr}, Union{Nothing, Int64}} (string:27) / g: nomethod: no method for some type of the call: Tuple{Main.X299.var"#op", Dynamic{Main.X299.Tr}, Nothing} (string:27)		
 elemT/own-op/missing/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], missing) → returns	
-elemT/own-op/any/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/any/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
 elemT/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X335.var"#f2", Dynamic{Main.X335.Tr}, Nothing}: Tuple{Main.X335.var"#f2", Dynamic{Main.X335.Tr}, Union{Nothing, Int64}} (string:27)		
-conc/own-op/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
-conc/dep-op/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
-conc/dep-op/nothing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D371.var"#op", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D371.var"#op", Int64, Nothing}: Tuple{Main.D371.var"#op", Int64, Union{Nothing, Int64}} (string:8)		
-conc/dep-op/missing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D383.var"#op", Int64, Union{Missing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D383.var"#op", Int64, Missing}: Tuple{Main.D383.var"#op", Int64, Union{Missing, Int64}} (string:8)		
-conc/dep-op/any/wrong	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D395.var"#op", Int64, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
-conc/dep-fn/elem/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D407.var"#f2", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D407.var"#f2", Int64, Nothing}: Tuple{Main.D407.var"#f2", Int64, Union{Nothing, Int64}} (string:8)		
+conc/own-op/string/both	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/string/both	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/nothing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D371.var"#op", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D371.var"#op", Int64, Nothing}: Tuple{Main.D371.var"#op", Int64, Union{Nothing, Int64}} (string:8)		
+conc/dep-op/missing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D383.var"#op", Int64, Union{Missing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D383.var"#op", Int64, Missing}: Tuple{Main.D383.var"#op", Int64, Union{Missing, Int64}} (string:8)		
+conc/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D395.var"#op", Int64, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+conc/dep-fn/elem/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D407.var"#f2", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D407.var"#f2", Int64, Nothing}: Tuple{Main.D407.var"#f2", Int64, Union{Nothing, Int64}} (string:8)		
 field/own-op/string/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type of the call: Tuple{Main.X419.var"#op", Main.X419.Tr, String} (string:29) / g: nomethod: no method for some type of the call: Tuple{Main.X419.var"#op", Main.X419.Tr, String} (string:29) / g: nomethod: no method for some type of the call: Tuple{Main.X419.var"#op", Main.X419.Tr, String} (string:29)		
-field/own-op/nothing/bound	pass	pass	ok	0.2		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/own-op/nothing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
 field/dep-fn/nothing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
 field/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
-field/dep-fn/any/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/dep-fn/any/narrowed	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
 first-T/own-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X479.var"#f2", Nothing, Int64}: Tuple{Main.X479.var"#f2", Union{Nothing, Dynamic{Main.X479.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X479.var"#f2", Nothing, Int64} (string:27)		
-first-T/dep-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D491.var"#f2", Nothing, Int64}: Tuple{Main.D491.var"#f2", Union{Nothing, Dynamic{Main.D491.Tr}}, Int64} (string:8)		
+first-T/dep-f2/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D491.var"#f2", Nothing, Int64}: Tuple{Main.D491.var"#f2", Union{Nothing, Dynamic{Main.D491.Tr}}, Int64} (string:8)		
 base/index-tr/wrong	refuse	refused	ok	0.1	 g: nomethod: no method for a part of the call's type, Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Nothing}: Tuple{typeof(getindex), Dynamic{Indexable{S2}}, Union{Nothing, Int64}} (string:8)		
 base/less-T/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for a part of the call's type, Tuple{typeof(isless), S1_Comparable, Nothing}: Tuple{typeof(isless), S1_Comparable, Union{Nothing, S1_Comparable}} (string:8)		
 find/vec/wrong	any	pass	ok	0.2		g([2]) → returns ; g([1]) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	
@@ -578,17 +578,17 @@ ctor/string/wrong	refuse	refused	ok	0.0	 g: dispatch: left to dispatch at the mo
 ctor/any/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X563.Ct}, S1} (string:10)		
 self/own-sp-string	refuse	refused	ok	0.3	 g: nomethod: no method for some type under the bound: Tuple{Main.X575.var"#sp", S1_MainX, Int64} (string:36) / g: narrow: a method takes the call at Compiled{<:Main.X575.Ts}, a type no stand-in stands under: its arm cannot be read (sp) (string:36) / g: narrow: a method takes the call at Dynamic{<:Main.X575.Ts}, a type no stand-in stands under: its arm cannot be read (sp) (string:36) / g: nomethod: no method for some		
 self/own-vec	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X587.var"#sm", S1_MainX, Nothing} (string:36) / g: narrow: a method takes the call at Compiled{<:Main.X587.Ts}, a type no stand-in stands under: its arm cannot be read (sm) (string:36) / g: narrow: a method takes the call at Dynamic{<:Main.X587.Ts}, a type no stand-in stands under: its arm cannot be read (sm) (string:36) / g: nomethod: no method for so		
-self/dep-f4-nothing	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D599.var"#f4", S1_MainD, Union{Nothing, S1_MainD}} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+self/dep-f4-nothing	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D599.var"#f4", S1_MainD, Union{Nothing, S1_MainD}} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
 callee/own-Tr-default	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X611.var"#df", Dynamic{Main.X611.Tr}, Nothing}: Tuple{Main.X611.var"#df", Dynamic{Main.X611.Tr}, Union{Nothing, Int64}} (string:26)		
-callee/dep-Tr-default	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D623.var"#df", Dynamic{Main.D623.Tr}, Nothing}: Tuple{Main.D623.var"#df", Dynamic{Main.D623.Tr}, Union{Nothing, Int64}} (string:8)		
-openT/own-op/string/keyword-narrowed	pass	pass	ok	1.8		g(1) → returns ; g(1; r = 1) → returns	
+callee/dep-Tr-default	refuse	refused	ok	0.3	 g: nomethod: no method for a part of the call's type, Tuple{Main.D623.var"#df", Dynamic{Main.D623.Tr}, Nothing}: Tuple{Main.D623.var"#df", Dynamic{Main.D623.Tr}, Union{Nothing, Int64}} (string:8)		
+openT/own-op/string/keyword-narrowed	pass	pass	ok	1.7		g(1) → returns ; g(1; r = 1) → returns	
 openT/own-fn/nothing/wrong	refuse	refused	ok	0.4	 g: nomethod: no method for a part of the call's type, Tuple{Main.X24.var"#f2", Dynamic{Main.X24.Tr}, Nothing}: Tuple{Main.X24.var"#f2", Dynamic{Main.X24.Tr}, Union{Nothing, Int64}} (string:27)		
 openT/dep-fn/nothing/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
 openT/dep-fn/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
 openT/dep-fn/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
 trait/own-fn/string/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X72.var"#f2", Dynamic{Main.X72.Tr}, String}: Tuple{Main.X72.var"#f2", Dynamic{Main.X72.Tr}, Union{Int64, String}} (string:27)		
 trait/dep-fn/string/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.D84.var"#f2", Dynamic{Main.D84.Tr}, String}: Tuple{Main.D84.var"#f2", Dynamic{Main.D84.Tr}, Union{Int64, String}} (string:8)		
-trait/own-op/nothing/optional-narrowed	pass	pass	ok	0.3		g(1) → returns ; g(1, 1) → returns	
+trait/own-op/nothing/optional-narrowed	pass	pass	ok	0.2		g(1) → returns ; g(1, 1) → returns	
 trait/own-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for a part of the call's type, Tuple{Main.X108.var"#f2", Dynamic{Main.X108.Tr}, Missing}: Tuple{Main.X108.var"#f2", Dynamic{Main.X108.Tr}, Union{Missing, Int64}} (string:27)		
 trait/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X120.var"#f2", Dynamic{Main.X120.Tr}, S2} (string:27)		
 trait/own-fn/elem/bound	pass	pass	ok	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
@@ -624,7 +624,7 @@ first-T/own-f2/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → retu
 first-T/dep-f2/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
 base/index-tr/narrowed	pass	pass	ok	0.1		g([1], 1) → returns ; g([1], nothing) → returns	
 base/less-T/narrowed	pass	pass	ok	0.1		g(1.0, 1.0) → returns ; g(1.0, nothing) → returns	
-find/vecT/wrong	any	pass	ok	0.5		g([2], 2) → returns ; g([1], 2) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	rests on Base's undeclared typeof(findfirst) at Tuple{typeof(findfirst), Main.X528.var"#g##0#g##1"{S1}, Vector{S1}} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Union{Nothing, Int64}}
+find/vecT/wrong	any	pass	ok	0.4		g([2], 2) → returns ; g([1], 2) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	rests on Base's undeclared typeof(findfirst) at Tuple{typeof(findfirst), Main.X528.var"#g##0#g##1"{S1}, Vector{S1}} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Union{Nothing, Int64}}
 callable/missing/bound	pass	pass	ok	0.6		g(x -> 1, 1) → returns ; g(x -> x + 1, missing) → returns	
 ctor/string/bound	pass	pass	ok	0.1		g(1) → returns ; g("a") → returns	
 ctor/any/bound	pass	pass	ok	0.1		g(1) → returns ; g("a") → returns	
