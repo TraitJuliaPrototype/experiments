@@ -1,0 +1,13 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index ed39c09..9ef5c57 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -622,7 +622,7 @@ function not_members(st::State, @nospecialize(sig), @nospecialize(G))
+     ps = (Base.unwrap_unionall(sig)::DataType).parameters
+     kft = ps[1] === typeof(Core.kwcall) && length(ps) >= 3 ? ps[3] : ps[1]
+     within(fn_module(kft), st.root) && return G
+-    return Any[x for x in G if !(x isa Core.MethodMatch && a_members(st, sig, x.method, x.method.sig))]
++    return Any[x for x in G if !(x isa Core.MethodMatch && !is_julias(x.method.module) && !of_library(x.method) && a_members(st, sig, x.method, x.method.sig))]
+ end
+ covers_bound(ms) = ms isa Vector && any(mm -> mm isa Core.MethodMatch && mm.fully_covers, ms)
+ ambiguous(ms) = ms isa Vector && !isempty(ms) && ms[1] === AMBIGUOUS

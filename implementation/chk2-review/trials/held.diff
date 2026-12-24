@@ -1,0 +1,57 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index ed39c09..95d20a2 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -622,7 +622,8 @@ function not_members(st::State, @nospecialize(sig), @nospecialize(G))
+     ps = (Base.unwrap_unionall(sig)::DataType).parameters
+     kft = ps[1] === typeof(Core.kwcall) && length(ps) >= 3 ? ps[3] : ps[1]
+     within(fn_module(kft), st.root) && return G
+-    return Any[x for x in G if !(x isa Core.MethodMatch && a_members(st, sig, x.method, x.method.sig))]
++    return Any[x for x in G if !(x isa Core.MethodMatch && !is_julias(x.method.module) && !of_library(x.method) &&
++        !(fn_module(kft) isa Module && within(x.method.module, TW._package_root(fn_module(kft)))) && a_members(st, sig, x.method, x.method.sig))]
+ end
+ covers_bound(ms) = ms isa Vector && any(mm -> mm isa Core.MethodMatch && mm.fully_covers, ms)
+ ambiguous(ms) = ms isa Vector && !isempty(ms) && ms[1] === AMBIGUOUS
+@@ -2731,7 +2732,7 @@ function other_owner_open_call(interp::BoundsInterp, st::State, sv, @nospecializ
+     given = first_given(st, kft, argtypes)
+     if given === nothing && !isconcretetype(widenconst(rt)) && rt !== Union{}
+         d = member_result(st, sv, kft, atype)
+-        d === nothing || return done(d)
++        d === nothing || return done(ask_meet(st, d, open_vars(widenconst(rt))))
+     end
+     q = OpenCall(interp, st, sv, kft, fm, atype, gen, argtypes, max_methods, ms, known, rt, exct, by, given, quiet)
+     given === nothing && (isconcretetype(widenconst(rt)) || rt === Union{}) && !tests_union(argtypes, rt) &&
+@@ -2762,6 +2763,24 @@ function member_result(st::State, sv, @nospecialize(kft), @nospecialize(atype))
+     d === nothing || row!(st, sv, :declared, atype)
+     return d
+ end
++# trial (finding 704, its first half): a method of an operation at a type that is no type of this package's and is a member of the operation's
++# trait already, by Julia's membership or its own package's: held to the contract's result there
++function held_results(st::State, ps::Vector{Any}, @nospecialize(sig))
++    out = Any[]
++    kft = ps[1]
++    for p in ps[2:end]
++        (p isa DataType && isconcretetype(p) && !within(p.name.module, st.root)) || continue
++        for (X, _) in memberships(st, p)
++            es = Any[]
++            CC.operation_entries!(es, kft, X, 0)
++            for e in es
++                r = CC.operation_entry_result(e::Core.SimpleVector, sig)
++                r === nothing || push!(out, r)
++            end
++        end
++    end
++    return unique!(out)
++end
+ # (each trait the type is a member of, at its parameters, by a membership of its own package's or of Julia's)
+ function memberships(st::State, p::DataType)
+     ms = matches(lookup(Tuple{typeof(Core.implements), Any, Type{p}}, LACKS_LIMIT, st.world))
+@@ -4498,7 +4517,7 @@ function check_bounds(M::Module; ms::Vector{Method} = bounds_entries(M), root::M
+                 drts = try
+                     ps = Any[Base.unwrap_unionall(sig).parameters...]
+                     ask_declared!(st, ps[1], sig)
+-                    Any[CC.declared_function_result(ps[1], sig), is_default(m) ? CC.declared_operation_result(interp, ps, sig) : nothing]
++                    Any[CC.declared_function_result(ps[1], sig), is_default(m) ? CC.declared_operation_result(interp, ps, sig) : nothing, held_results(st, ps, sig)...]
+                 catch e
+                     push!(n.faults, BoundsFault(:notyet, Msg("not yet: the pass raised ", first(sprint(showerror, e), 200), " at the entry's declared result"),
+                                                 m.module, m.file, Int(m.line)))
