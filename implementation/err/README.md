@@ -2,7 +2,7 @@
 
 The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/plans/2026-12-24-first-user-repairs.md) §2 and §3. The evidence it starts from: [`../ux1`](../ux1/README.md), groups C and G (findings 737, 738, 742).
 
-**Builds:** the base is julia `next` 62d9fc68ef (`wt/ops-julia2`) with TraitWorld `unified` 2c0ffdd. The stage is julia `err` 38e69505a4 (`wt/err-julia`) with TraitWorld `err` (`wt/err-tw`), which holds `unified` 509b97d (stages chk3 and bin). ux1's session runs on ux1's ports; the session of stage sch (`target`) on the ports' heads of that stage (TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd).
+**Builds:** the base is julia `next` 62d9fc68ef (`wt/ops-julia2`) with TraitWorld `unified` 2c0ffdd. The stage is julia `err` 38e69505a4 (`wt/err-julia`) with TraitWorld `err` (`wt/err-tw`), which holds `unified` 509b97d (stages chk3 and bin). ux1's session runs on ux1's ports; the session of stage sch (`target`) on the ports' heads of that stage (TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd). The refusals' table, the gates and the library's files ran at TraitWorld cb300b1; the sessions, binaries and costs at 0412da2, one commit before, which differs only in which cause a report names.
 
 # What decides, written before the first run of a change
 
@@ -164,7 +164,7 @@ ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 5 
 | 7 | **Met for the report** (no call lost, each under one entry). **The set of refused programs did change:** two pass by Part 1, and three are refused that the build refused already | `refusals-*.txt`, gate n267 |
 | 8 | **Missed for the smallest case:** `../rep/small.jl` 0.45 s to 0.51 s, +13 %, once in a session. Met for comp's first result: 5.1 s to 4.5 s | `cost.log` |
 | 9 | **Met.** Julia's own `--trim`: the same output and exit codes, the same two refused calls of a handler, sizes within 0.3 %. A crash trace has one frame more (`__program`). A plain session prints the same but for the order of equally near candidates of a `MethodError`, which varies between builds | `plain.log` |
-| 10 | **Met.** Known failures only. Gates 259 of 261 (known: n75, n130), the library's files 27 of 28 (known: declsigs), `mbuilds` 4 of 4: at TraitWorld cb300b1. The corpus (347 of 457, 110 known), suites, base, scan, record and `sagc`: at 0412da2, one commit before it, which changes only which cause a report names | `../oracle-runs/err/verdicts.txt` |
+| 10 | **Met.** Known failures only. Gates 259 of 261 (known: n75, n130), the library's files 27 of 28 (known: declsigs), `mbuilds` 4 of 4: at TraitWorld cb300b1. The corpus (347 of 457, 110 known), suites, base, scan, record and `sagc`: at 0412da2, one commit before it, which changes only which cause a report names | `oracles.log` |
 
 **Where the binary's text differs from the session's** (`compare.log`): type names without their module; `Name(…)` for a user's value in an `Any` field; no frames in a `TaskFailedException`; an error whose `showerror` cannot be compiled prints by its name; `FieldError` without its last sentence; the format of log messages.
 
