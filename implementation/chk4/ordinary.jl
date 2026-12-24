@@ -115,3 +115,24 @@ P("T:tryparse-vector", TC * f("v::Vector{T}, s::String", "x = tryparse(T, s)\nx 
 R("T:tryparse", TC * f("::Type{T}, s::String", "return tryparse(T, s)", "T", "T <: Cell"), "g(Int, \"1\")", "g(Int, \"x\")")
 R("T:other", TC * f("::Type{T}, s::Int", "return tryparse(T, s) === nothing", "Bool", "T <: Cell"), "g(Int, 1)")
 P("T:family", TC * "@trait Column{T} begin\nT = eltype(Self)\nadd!(c::Column{T}, s::String)::Bool\nend\nfunction add!(c::Vector{T}, s::String)::Bool where {T <: Cell}\nx = tryparse(T, s)\nx === nothing && return false\npush!(c, x)\nreturn true\nend\n@implement Column{T} Vector{T} where {T <: Cell}\n" * f("c::Column, s::String", "return add!(c, s)", "Bool"), "g(Int[], \"1\")")
+# --- W: the wrapper of a value known only by its trait, as a table's code per column is called
+CO = "@trait Column{T} begin\nT = eltype(Self)\nnrows(c::Column{T})::Int\ncell(c::Column{T}, i::Int)::T\nend\n@implement Column{T} Vector{T} where {T} begin\nnrows(c) = length(c)\ncell(c, i) = c[i]\nend\n"
+MI = "function present(c::Column)::Int\nk = 0\nfor i in 1:nrows(c)\ncell(c, i) === missing || (k += 1)\nend\nreturn k\nend\n"
+TK = "function take(c::Column, idx::Vector{Int})\nv = Vector{eltype(c)}(undef, length(idx))\nfor k in eachindex(idx)\nv[k] = cell(c, idx[k])\nend\nreturn v\nend\n"
+AB = "Column[[1, 2], [1.0, missing]]"
+P("W:count", CO * MI * f("cols::Vector{Column}", "n = 0\nfor c in cols\nn += present(compiled_for(c))\nend\nreturn n"), "g($AB)")
+P("W:local", CO * MI * f("cols::Vector{Column}, k::Int", "c = compiled_for(cols[k])\nreturn present(c) + nrows(c)"), "g($AB, 1)", "g($AB, 2)")
+P("W:argument", CO * MI * f("c::Column", "return present(compiled_for(c))"), "g([1, 2])", "g([1, missing])")
+P("W:take", CO * TK * f("cols::Vector{Column}, idx::Vector{Int}", "out = Column[]\nfor c in cols\npush!(out, take(compiled_for(c), idx))\nend\nreturn out", "Vector{Column}"), "g($AB, [2, 1])")
+P("W:asserted", CO * "order(c::Column) = sortperm([string(i) for i in 1:nrows(c)])\n" * f("c::Column", "return order(compiled_for(c))::Vector{Int}", "Vector{Int}"), "g([1, 2])")
+P("W:compiled", CO * MI * f("c::Column", "return present(Compiled(c))"), "g([1, 2])")
+SM = "function total(c::Column)::Float64\ns = 0.0\nfor i in 1:nrows(c)\ns += cell(c, i)\nend\nreturn s\nend\n"
+R("W:total", CO * SM * f("cols::Vector{Column}", "s = 0.0\nfor c in cols\ns += total(compiled_for(c))\nend\nreturn s", "Float64"), "g(Column[[\"a\"]])")
+R("W:one-type", CO * "same(a::T, b::T) where {T} = 1\n" * f("cols::Vector{Column}", "return same(compiled_for(cols[1]), compiled_for(cols[2]))"), "g($AB)")
+R("W:one-type-loop", CO * TK * f("cols::Vector{Column}, idx::Vector{Int}", "a = take(compiled_for(cols[1]), idx)\nb = take(compiled_for(cols[2]), idx)\na[1] = b[1]\nreturn 1"), "g(Column[[1], [\"a\"]], [1])")
+R("W:result", CO * TK * f("c::Column, idx::Vector{Int}", "return take(compiled_for(c), idx)", "Vector{Int}"), "g([\"a\"], [1])")
+R("W:method", CO * "only(c::Compiled{Vector{Int}}) = 1\n" * f("c::Column", "return only(compiled_for(c))"), "g([1.0])")
+R("W:one-type-value", CO * "id(a) = a\nsame(a::T, b::T) where {T} = 1\n" * "struct Any2; v::Vector{Any}; end\n" * f("h::Any2", "return same(id(h.v[1]), id(h.v[2]))"), "g(Any2(Any[1, 2.0]))")
+R("W:one-type-elements", CO * "first_(c::Column) = Ref(cell(c, 1))\nsame(a::Ref{T}, b::Ref{T}) where {T} = 1\n" * f("cols::Vector{Column}", "return same(first_(compiled_for(cols[1])), first_(compiled_for(cols[2])))"), "g($AB)")
+R("W:result-box", CO * TK * f("c::Column, idx::Vector{Int}", "return take(c, idx)", "Vector{Int}"), "g([\"a\"], [1])")
+R("W:result-variable", f("v::Vector{T}", "return v", "Vector{Int}", "T"), "g([\"a\"])")
