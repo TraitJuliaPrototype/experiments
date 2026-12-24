@@ -11,7 +11,7 @@ function walk(m::Module, root)
             T = Base.unwrap_unionall(x)
             (T isa DataType && isstructtype(T) && !isabstracttype(T) && parentmodule(T) === m && !(T.name in seen)) || continue
             push!(seen, T.name)
-            isdefined(T, :types) || continue
+            (T isa DataType && isdefined(T, :types) && Base.datatype_fieldcount(T) !== nothing) || continue
             for (k, F) in enumerate(fieldtypes(T))
                 F === Function && push!(rows, (string(root), string(m, ".", T.name.name, ".", fieldname(T, k)), "Function"))
                 F === Any && push!(rows, (string(root), string(m, ".", T.name.name, ".", fieldname(T, k)), "Any"))
