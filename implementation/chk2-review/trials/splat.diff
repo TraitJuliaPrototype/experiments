@@ -1,0 +1,12 @@
+diff -ru -x .git --label a/src --label b/src a/src b/src
+--- a/src
++++ b/src
+@@ -53,7 +53,7 @@
+ @inline function _call_at_signatures(d::Dynamic, args::Tuple, sigs::Tuple)
+     A2, S2 = sigs[1]
+     args isa A2 || return _call_at_signatures(d, args, Base.tail(sigs))
+-    r = _call_object(getfield(d, :object), args)
++    r = getfield(d, :object)(args...)
+     r isa S2 || throw(TypeError(:Callable, S2 === Nothing ? "end the function with `nothing`" : "", S2, r))
+     return r::S2
+ end

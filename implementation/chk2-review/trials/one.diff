@@ -1,0 +1,19 @@
+diff -ru -x .git --label a/src --label b/src a/src b/src
+--- a/src
++++ b/src
+@@ -615,7 +615,14 @@
+ end
+ function under_bound(st::State, @nospecialize(sig))
+     gen, vars, cm = generalized(st, sig)
+-    return (gen, vars, ask_lookup(st, gen, 60; couldmode = cm))
++    return (gen, vars, not_members(st, sig, ask_lookup(st, gen, 60; couldmode = cm)))
++end
++function not_members(st::State, @nospecialize(sig), @nospecialize(G))
++    G isa Vector || return G
++    ps = (Base.unwrap_unionall(sig)::DataType).parameters
++    kft = ps[1] === typeof(Core.kwcall) && length(ps) >= 3 ? ps[3] : ps[1]
++    within(fn_module(kft), st.root) && return G
++    return Any[x for x in G if !(x isa Core.MethodMatch && !is_julias(x.method.module) && !of_library(x.method) && a_members(st, sig, x.method, x.method.sig))]
+ end
+ covers_bound(ms) = ms isa Vector && any(mm -> mm isa Core.MethodMatch && mm.fully_covers, ms)
+ ambiguous(ms) = ms isa Vector && !isempty(ms) && ms[1] === AMBIGUOUS
