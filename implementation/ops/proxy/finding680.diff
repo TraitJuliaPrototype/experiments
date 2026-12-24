@@ -1,0 +1,24 @@
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -1947,7 +1947,9 @@
+     # (a method already at fault says why; what else the call may run is not asked beside it)
+     ok || return nothing
+     given = Any[]
+-    for a in argtypes
++    for (i, a) in enumerate(argtypes)
++        # (a method declared at this very type, `zero(::Type{Dual})`, was read at it: whatever it calls the type at is read)
++        !julias && !(a isa Core.TypeofVararg) && all(m -> declared_at(m, i + 1, widenconst(a)), ms) && continue
+         a isa Core.TypeofVararg || append!(given, given_code(st, widenconst(a)))
+     end
+     if kft isa DataType && is_julias(kft.name.module)
+@@ -1977,6 +1979,10 @@
+     end
+     return nothing
+ end
++function declared_at(m::Method, i::Int, @nospecialize(t))
++    ps = (Base.unwrap_unionall(m.sig)::DataType).parameters
++    return i <= length(ps) && ps[i] === t
++end
+ # whether the code reached calls the function (or the type) given; how many of the arguments' types name it
+ function reached(rs::Vector{Reach}, @nospecialize(g))
+     for r in rs, c in r.called
