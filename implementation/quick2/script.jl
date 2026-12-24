@@ -13,7 +13,7 @@ for a in split(get(ENV, "ARMS", "build again edit build"))
     if a == "edit"
         global k += 1; e = replace(edit, "21" => string(21 + k)); include_string(Main, e, "REPL[1]"); push!(inputs, e)
     elseif a == "wait"
-        while !any(d -> isfile(joinpath(d, "record")), readdir(TraitWorld._quick_dir(); join = true)); sleep(1); end
+        while TraitWorld._find_prepared(TraitWorld._roots((:session, inputs))) === nothing; sleep(1); end
     else
         t = @elapsed Base.invokelatest(make_executable, Base.invokelatest(getglobal, Main, :main), joinpath(ARGS[1], "decay"); quick = true, session = inputs)
         println(a, ": ", round(t; digits = 2), " s"); 
