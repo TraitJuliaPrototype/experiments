@@ -1,12 +1,12 @@
 # chk2: does a pass mean that the code runs and builds, and does it stay a pass? (E-968)
 
-**Builds.** julia 62d9fc68ef (`next` after stage `ops`, `wt/ops-julia2`), read only; no change to Julia. TraitWorld: branch `chk2` (`wt/chk2-tw`) c3fc087, off `unified` 71dd6f4, with stage `ops` (5e32228) merged.
+**Builds.** julia 62d9fc68ef (`next` after stage `ops`, `wt/ops-julia2`), read only; no change to Julia. TraitWorld: branch `chk2` (`wt/chk2-tw`) 68f0c7b, off `unified` 71dd6f4, with stage `ops` (5e32228) merged.
 "Before" is 5e32228 (`wt/ops-tw`): the engine of 71dd6f4 with ops' number traits. The bounds check's engine is on, unless said.
 
 **The rules this stage adds.** All are in the check (`src/bounds.jl`) but the sixth.
 1. **Every part of a call's type is settled** (674): each split of its unions is stated by a contract, or a method takes it at every type it stands for. A part that neither settles is a fault.
 2. **Code given to a checked package's parameter that is stated as `Callable{A, S}` is read there:** at `A`, against `S`, in the caller's terms (700). Where a parameter states nothing, given code stays "not yet".
-3. **An operation at another package's member type has the contract's result** (662): `iterate(r)` at `r::RingBuffer{T}`. Only the memberships of the type's own package and of Julia count.
+3. **An operation at another package's member type has the contract's result, met with Julia's own** (662, 710): `iterate(r)` at `r::RingBuffer{T}`. The contract says nothing of the state; the method's `Int` is Julia's. Only the memberships of the type's own package and of Julia count.
 4. **No verdict asks which members a trait has** (663, 664). A method of another package, at a type of that package which the call does not name, is that package's matter.
 5. **No verdict rests on the order of Julia's inference** (703): a raise on purpose in Julia's code is known by the exceptions of the code read, not by what Julia had inferred before.
 6. **A session warns once and runs** at an entry whose package's check passed, called at declared types, where the compiler still leaves a call. A method's own mode and an undeclared type raise; a build refuses in any case.
@@ -47,7 +47,7 @@ Also: a lookup at `Iterable{Int}` for a `Vector{T}` of another element no longer
 | Criterion | Result |
 |---|---|
 | No wrong acceptance added | **Met on every twin, the corpus and the probes; not met at one place, finding 704.** Where another package later adds a wrong `iterate(::Vector{My})`, `any(f, v)` in a checked package keeps its pass and raises. That follows from rule 4; gate n252's expectation was changed for it |
-| Every right program still passes | **Met.** One fixture of the standing test, `VOpT`, was wrong and passed by 674: an operation at a type that is no member. It now asks first (`h isa Base.Equatable`). Against 5e32228 one right row is refused again, N13, which passed there only by 674 (Known limits) |
+| Every right program still passes | **Met, after a repair the review asked for (710).** The stage's first form took the contract's result alone, lost the state's type and refused `any(x -> x === x, b)` at another package's `Ring{T}`. `calls.jl` (`m:`) and gate n260 hold the case now. One fixture of the standing test, `VOpT`, was wrong and passed by 674: an operation at a type that is no member. It now asks first (`h isa Base.Equatable`). Against 5e32228 one right row is refused again, N13, which passed there only by 674 (Known limits) |
 | Kept verdicts ended by a fully typed later package | **0** (before: 16 of Numerics, by each of Uncertain, Lab and LateMember) |
 | `quantile` | **passes** alone and after Uncertain, Lab and LateMember |
 | ODECore, warm (three pairs in turn, one node) | 4.79, 4.90, 4.89 s against 4.79, 4.71, 4.72 s: **2.5 % slower** |
@@ -61,6 +61,7 @@ ODECore's first check: 16.6, 16.4, 16.6 s against 15.8, 15.6, 15.5 s.
 | `parts.jl` (674, 701, 702), 634 | **89** / 4 / 5 | **0 / 0 / 0** |
 | `given.jl` (700), 68 | **3** / 20 / 0 | **0 / 0 / 0** |
 | `calls.jl` (662), 22 | 0 / 0 / 10 | **0 / 0 / 0** |
+| `calls.jl`, `m:` (710), 40 | 0 / 7 / 0 | 0 / **1** / 0 (`any/mixed`, a call at concrete types) |
 | chk1's and its review's eight files, 1,186 | as chk1's last round | the same row by row, but `T:argunion`: accepted and raised, now refused |
 
 - The last line's files still hold wrong acceptances that chk1 lists by cause (`../chk1/README.md`). None is this stage's.
@@ -150,10 +151,13 @@ One run on the merged heads. "comp" is `../comp`'s packages as they stand, "e2e"
 - **Where the check still asks which methods there are now:** the module's own call of an undeclared function of Julia's at an open type. It is needed there: the call's result is Julia's over all methods under the bound.
   - Loaded later, a fully typed package that adds one is refused itself, **right or wrong** ("L1 answers for it, not W1").
   - Loaded before, the calling package is refused, right or wrong. So this one verdict still depends on the load order.
-- **In Julia's code the check no longer asks** (rule 4): `any(f, v)` stays a pass. Before, the pass ended when the method came later and stood when it came first.
+- **In Julia's code the check asks less, not nothing** (rule 4; the review's 712). A later method is no longer an obligation of the caller, nor read: `any(f, v)` stays a pass. Before, the pass ended when the method came later and stood when it came first.
+  - The lookup under the bound and Julia's result at it still see the method. So a **right** `Base.sort!(::Vector{My})` refuses whichever package loads second, under a checked `sort(v)::Vector{T}`; the same for `copy`, `sum`, `maximum`, `similar`. That is as before the stage, and against the user's rule.
+  - The part of a member's result that is Julia's (rule 3) rests on the methods there are in the same way.
   - So the refusal of a wrong `iterate(::Vector{My})::String` is lost where the other package reaches it only through Julia's code, and `any` raises there. Before, a right one was refused as well.
   - Gate n252 showed this with a plain package. Its expectation is changed: of the two entries that iterate, only the one that calls `iterate` itself is refused.
-- **Proposal:** a package's method for a function of Julia's, at a type that is already a member of an operation's trait (`Vector{My}` is an `Iterable{My}`), is held to the contract where it is defined, as a member's methods are at `@implement`. For undeclared functions: to what Julia's own methods give there. Then both questions go, and the later package is refused only when it is wrong. That is a rule of the design, so it is not built here.
+- **It is wider than this case (the review's 711):** a later method at a member of a family (`Vector{My}`, `Ring{My}`) is held to no contract, also where the caller's own `for x in v::Iterable{T}` rests on it.
+- **Proposal:** a package's method for a function of Julia's, at a type that is already a member of an operation's trait (`Vector{My}` is an `Iterable{My}`), is held to the contract where it is defined, as a member's methods are at `@implement`. For undeclared functions, to what Julia's own methods give there: the review counted that and advises against it. The next stage builds the first half.
 
 # Known limits
 
@@ -171,6 +175,12 @@ One run on the merged heads. "comp" is `../comp`'s packages as they stand, "e2e"
 
 **Not checked:** packages of the ecosystem; threads; two packages precompiled apart whose methods meet as in 704 (tried in one session, in both orders); the warning in a trimmed build (a build refuses such an entry).
 
+# After the review (`writeup/reviews/2026-12-24-chk2.md`)
+
+- **710 is repaired** (68f0c7b, `both_results`): a member's result is the contract's met with Julia's. Where the meet loses what the two share at the bound, or is empty, the contract's stands.
+- **Run again on it** (label `s3`): the corpus with the engine on, 422 of 437, row by row as before; the ports and every twin file, row by row as before; comp's packages, the same counts; the library's own tests, 27 of 28 (309, known; `../oracle-runs/chk2-710/`); gates n260 (196 programs), n261, n252, n170 pass. The full oracles were not run again: they are of c3fc087.
+- **711, 712, 716** and `sum-addsum` are stage `chk3`. 713, 714, 715, 717 and 718 are not taken up here.
+
 # The files
 
 | File | What it is |
@@ -187,5 +197,5 @@ One run on the merged heads. "comp" is `../comp`'s packages as they stand, "e2e"
 | `stage.sh`, `table.sh`, `probes.sh`, `ports.sh`, `portsr.sh`, `ahead.sh`, `one.sh`, `gates.sh` | the earlier stages' scripts on this stage's trees |
 | `../gates/n260_every_part_settled.jl`, `../gates/n261_stable_verdict.jl` | the gates. Both fail on 5e32228 (`logs/gates-n26*-ops-tw.log`) |
 
-Labels in `logs/`: `s2` this library, `mb` 5e32228, `base` and `b` 71dd6f4 on julia 1304891346. The twins, the cores, the probes, comp's first column and the later module ran on 759708c.
+Labels in `logs/`: `s2` this library before 710, `s3` after it, `m2` 5e32228 on `m:`, `mb` 5e32228, `base` and `b` 71dd6f4 on julia 1304891346. The twins, the cores, the probes, comp's first column and the later module ran on 759708c.
 After it only the session's hook was rewritten (c3fc087, `src/fullytyped.jl`), with the same behaviour; the oracles, the gates, the corpus and the e2e column ran on c3fc087.
