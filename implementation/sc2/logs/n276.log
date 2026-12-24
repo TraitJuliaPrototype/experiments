@@ -1,12 +1,40 @@
-csp14c03
-2026-12-24T17:49:50+01:00
-97.36 98.55 98.23 97/3648 215248
+csp14c02
+2026-12-24T18:19:31+01:00
+35.05 38.40 41.48 35/3461 385046
 julia version 1.13.2
 err-julia 38e69505a4
-sc2-tw a36cf95+edits
-sc2-root/TraitTables 698cdcd
-sc2-root/TraitCSV 46fa247
-Test Summary:             | Pass  Total     Time
-n276: two prompts at once |    8      8  1m09.7s
-n276_two_prompts_at_once: OK
-n276: exit 0, 71 s
+sc2-tw da38a9e+edits
+sc2-root/TraitTables 1dd9f22
+sc2-root/TraitCSV 266e15d
+
+n276: two prompts at once: Error During Test at /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/n276_two_prompts_at_once.jl:18
+  Got exception outside of a @test
+  no prompt after 120 s: shell> false
+  shell> 
+  Stacktrace:
+    [1] error(::String, ::Int64, ::String, ::String)
+      @ Base ./error.jl:54
+    [2] next_prompt(a::AtPrompt, from::Int64, limit::Int64)
+      @ Main /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/util.jl:121
+    [3] next_prompt
+      @ /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/util.jl:117 [inlined]
+    [4] enter(a::AtPrompt, text::String)
+      @ Main /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/util.jl:131
+    [5] top-level scope
+      @ /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/n276_two_prompts_at_once.jl:19
+    [6] macro expansion
+      @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+    [7] macro expansion
+      @ /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/n276_two_prompts_at_once.jl:40 [inlined]
+    [8] include(mod::Module, _path::String)
+      @ Base ./Base.jl:322
+    [9] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:344
+   [10] _start()
+      @ Base ./client.jl:577
+Test Summary:             | Pass  Error  Total     Time
+n276: two prompts at once |    4      1      5  2m42.6s
+RNG of the outermost testset: Random.Xoshiro(0x01eb1888fa4d67a3, 0x289d9f9e2c2ee55a, 0x38fc5641d06aeb57, 0xb02c601fe80578fc, 0x69e8478be916ff48)
+ERROR: LoadError: Some tests did not pass: 4 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sc2-exp/implementation/gates/n276_two_prompts_at_once.jl:18
+n276: exit 1, 165 s

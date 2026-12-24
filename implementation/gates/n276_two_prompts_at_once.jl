@@ -1,6 +1,7 @@
 # Gate (stage sc2, E-980, finding 761; traits §16): a build takes the definitions of its own session. Two real prompts are open
 # at once; both write to one history file, and each finds the other's inputs in it.
 # - each builds a function `main` that calls `greeting`, which both define: each program is its own session's;
+# - a line of the history that was edited and not entered is not built;
 # - so with what was defined before the library was loaded: a function, a constant and a type of one name in both;
 # - an input that ended with an error, then its correction: the program holds the correction;
 # - where the history cannot say whose of two definitions it is, the build refuses and shows them.
@@ -11,7 +12,7 @@ include("util.jl")
 const dir = mktempdir()
 const julia = `$(Base.julia_cmd()) --startup-file=no --banner=no --history-file=yes --project=$(Base.active_project())`
 session() = at_prompt(addenv(Cmd(julia; dir), "JULIA_HISTORY" => joinpath(dir, "history.jl")))
-build(p, name) = enter(p, "make_executable(main, \"$name\"; quick = true)")
+build(p, name; quick = true) = enter(p, "make_executable(main, \"$name\"; quick = $quick)")
 says(name) = read(`$(joinpath(dir, name))`, String)
 
 @testset "n276: two prompts at once" begin
@@ -23,14 +24,21 @@ says(name) = read(`$(joinpath(dir, name))`, String)
     for p in (a, b)
         enter(p, "main(args::Vector{String}) = (print(greeting()); 0)")
     end
-    out = build(a, "one"); @test says("one") == "this is a"
-    out = build(b, "two"); @test says("two") == "this is b"
+    build(a, "one"); @test says("one") == "this is a"
+    build(b, "two"; quick = false); @test says("two") == "this is b"
+
+    # an old line edited in the prompt and not entered
+    enter(b, "level() = 1")
+    write(b.terminal, "\e[A"); sleep(0.5); write(b.terminal, "0"); sleep(0.5); write(b.terminal, "\e[B"); sleep(0.5)
+    enter(b, "main(args::Vector{String}) = (print(level()); 0)")
+    build(b, "level"); @test says("level") == "1"
 
     # an input that ended with an error, and its correction
     @test contains(enter(a, "const LIMIT = undefinedthing()"), "UndefVarError")
     enter(a, "const LIMIT = 3")
     enter(a, "main(args::Vector{String}) = (print(LIMIT); 0)")
-    build(a, "three"); @test says("three") == "3"
+    write(a.terminal, ";"); sleep(0.3); enter(a, "false")                                  # (that a command failed says nothing of the input before it)
+    out = build(a, "three"); @test says("three") == "3" && !contains(out, "another session")
     foreach(leave, (a, b))
 
     # before the library
