@@ -1,0 +1,22 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index ecaed4e..6923410 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -5226,6 +5226,17 @@ function check_bounds(M::Module; ms::Vector{Method} = bounds_entries(M), root::M
+                     (drt === nothing || ask_below(st, rt, drt)) && continue
+                     push!(n.faults, BoundsFault(:result, Msg("returns ", rt, ", outside the declared ", drt), m.module, m.file, Int(m.line)))
+                 end
++                # (review of decl, a trial: a method that lies partly over a declared signature is judged where the two meet, traits §6.8)
++                if !isempty(drts) && drts[1] === nothing
++                    try
++                        for dv in Base.invokelatest(TW._declared_verdicts, m, TW._entries_at(Base.unwrap_unionall(m.sig).parameters[1]))
++                            dv.kind === :within || dv.kind === :owner || dv.kind === :outside ||
++                                push!(n.faults, BoundsFault(:result, Msg("returns ", dv.rt, " at ", dv.sig, ", outside the declared ", dv.declared), m.module, m.file, Int(m.line)))
++                        end
++                    catch e
++                        push!(n.faults, BoundsFault(:notyet, Msg("not yet: the pass raised ", first(sprint(showerror, e), 200), " at a meeting"), m.module, m.file, Int(m.line)))
++                    end
++                end
+                 v = BoundsVerdict(m, sig, verdict_of(n.faults), unique(n.faults), unique(n.residuals), n.obligations, n.record, rt, read,
+                                   append!(rests, st.loose), cs.sampled)
+                 C.verdicts[(m, sig)] = v
