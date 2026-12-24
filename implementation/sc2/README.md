@@ -58,3 +58,105 @@ The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/pl
 
 **All:** gates n275 to n278, about a minute each, each failing on the base; the library's and the two ports' tests; the oracles gates, lib, mbuilds, suites and corpus with known failures only.
 
+*Nothing above this line is changed after the first run, but for the build's heads below.*
+
+# What was found
+
+**Heads.** Parts 1 and 2 were built and measured on julia 38e69505a4 with TraitWorld `unified` a36cf95; part 3 and part 4 on julia 308e704cce (`wt/chk4-julia`) with stage chk4 merged (22cef41). The oracles and the last sessions ran with stage prt (d6c1e96) and experiments `main` 4930c7ca merged too. Each log begins with its heads. Every run is on a compute node of the partition `priority`, shared.
+
+## 2. The criteria, met or missed
+
+OUTCOME
+
+## 3. `@schema` (758)
+
+**What it is.** `@schema Visit t` (TraitTables, `src/schema.jl`) reads the columns of a table, or of several, defines the struct in the session and prints it. `@schema Visit t hour::Union{Missing, Int}` states a field; the others come from the table.
+- **Several tables:** the columns that all have. Missing in one: `Union{Missing, …}`. `Int` in one and `Float64` in another: `Float64`. A text in one and numbers in another: `String`. Any other pair has to be stated. A column that not all have is left out, and a comment under the struct names it.
+- **A column without a value** in any table has to be stated: `State it: `@schema S … b::T``.
+- **At the prompt only.** In a file or a package it is refused, with the struct to write in its place: a program's types must not depend on a file that lies beside it when it is compiled. In a function, Julia's own error comes ("World age increment not at top level").
+
+**How the others do it** (read at the source, 2026-12-24)
+- F#'s `CsvProvider` (https://fsprojects.github.io/FSharp.Data/library/CsvProvider.html): the sample is a path, a URL or a text in the source. "By default, the CSV type provider checks the first 1000 rows to infer the types"; "If a value is missing in any row, by default the CSV type provider will infer a nullable"; what the parameter `Schema` states "will always take precedence". For a library "the sample file must be embedded in the compiled assembly".
+- So the same inference and the same precedence. The difference: F# reads the sample at each compilation. Here the session reads it once, the struct is shown, and a build holds the struct, not the file.
+
+**The mechanism in the build knows no `@schema`** (TraitWorld, `src/session.jl`).
+- **A struct is replayed as the session holds it:** where no input writes it out, from its type, at the input that made it. That holds for any macro and for `eval`. The world ages of the name's bindings say which input that was, so a struct made again, in either way, is the one the session holds.
+- **What cannot be replayed is refused by name before the build:** a struct with a constructor of its own that a macro made, a variable that is no constant, a function that `eval` made. On the base a quick build of each was written, and the program failed when it ran (`logs/base.log`, `logs/base2.log`).
+- **Methods of others' functions for the session's types** (`Base.show(io::IO, v::Visit)`) are replayed. On the base they were left out of both builds without a word.
+- **A file `include`d at the prompt** is replayed.
+
+`logs/session.log`: the target session. `logs/session-opened.log`: the sample file is opened three times, each by the session's own process, and by none of the 16 others. `logs/odd.log`: names that are no identifiers, three tables, a struct made again by hand and by the macro, the refusals. `logs/after1.log` to `after3.log`: the cases of `probes/replay.jl`, each right in both builds or refused by name.
+
+## 4. A build takes the definitions of its own session (761)
+
+**The cause.** `_prompt_inputs` read Julia's history, which two prompts share by its file, and which also holds inputs that were edited and never run.
+
+**The rule.** The library notes each input that its own prompt evaluates (the REPL's `ast_transforms`). An input is certain if it ran to its end after the library was loaded.
+- **Inputs before the library's load, and one that ended with an error,** are uncertain. Such a definition is replayed only where the session holds it: the method, the type or the constant is compared with the text.
+- **Where that cannot be decided,** the build prints the definition's text; where two candidates fit, it refuses.
+- **A name that the program needs and no input defines** is refused by name before the build's process starts.
+- **A method defined again** is replayed once, the last one. So an earlier `main` no longer brings what only it needed.
+
+`gates/n276`: two real prompts at once on one history file. On the base (`logs/n276.base.log`) one of them built the other's `main` ("this is b"), and an edited line that was never run was built.
+
+## 5. One verdict wherever it is asked (799)
+
+**The cause.** The check takes a global at the value the session holds, except those that code of an `__init__` stores: those at the stored types. So it read `stdout` as a file where the session prints to a file. A build added Julia's own start (`reinit_stdio`) beside the program; `fully_typed` and `make_library` did not.
+
+**The rule.** Every check of a program is made beside a start that only stores the types a process can find in `stdin`, `stdout` and `stderr`, and raises what Julia's start can raise. It is a function of a few lines that is checked and never run (`Start`, `src/fullytyped.jl`). `probes/start.jl` and `test/quick.jl` show that the code reached is the code reached beside Julia's own.
+
+**What it costs** (`first.sh`, the base and the stage by turns, seven rounds, `logs/first.*.log`; TraitWorld 22cef41 against part 3):
+
+| Program | Asked by | Streams | Base | Stage | |
+|---|---|---|---|---|---|
+| no printing | `fully_typed` | files / terminal | 0.47 / 0.35 s | 0.47 / 0.36 s | +0.2 / +0.8 % |
+| no printing | a build | files / terminal | 2.36 / 1.85 s | 1.20 / 0.92 s | −49 / −50 % |
+| `println("hello")` | `fully_typed` | files / terminal | 1.07 / 0.81 s | 1.09 / 0.85 s | +1.7 / +5.2 % |
+| `println("hello")` | a build | files / terminal | 2.42 / 1.88 s | 1.24 / 0.93 s | −49 / −51 % |
+| the target program | `fully_typed` | files / terminal | 4.92 / 5.57 s | 5.67 / 5.66 s | **+15** / +1.7 % |
+| the target program | a build | files / terminal | 5.72 / 5.76 s | 5.69 / 5.71 s | −0.4 / −0.8 % |
+
+- **The 15 %** is `fully_typed` in a session whose streams are files. The base checks 11,443 code instances there and 13,297 at a terminal: at files it does not check the terminal's code, which is why its verdict differed. The stage checks 13,391 in both.
+- **The build's check of a small program is halved,** for Julia's start is no longer compiled for it.
+- `cost.sh` (err's; five rounds, `logs/cost.log`): a warning's small case 0.49 s against 0.47 s, comp's first result 4.13 s against 4.18 s, within the scatter (4.12 to 4.49 s).
+
+**Not covered: finding 784** (and 819, `readlines`). There the session's check of a *package* reads the build's replacements of Base, and precompilation reads Base's own. This rule is about the values of three globals in a program's check, and does not touch that.
+
+## 6. A call that can only raise (752, 589)
+
+**The rule** (`src/raises.jl`). In the program's own code (the module of the function asked about, and those inside it), a call is refused that raises at the types and constants it is given, where its method can return at others it takes.
+- **That it does not return** is read from the check's record of the call.
+- **That it raises, and what,** is read from the code it reaches, typed at the call's constants: down the call that does not return, to the `throw` or to the builtin that raises (a field that is not there, a place outside a tuple, a failed `::`). Code that the compiler may run (`:foldable`) is run, so the text is the call's own.
+- **Nothing is said** where that code holds a loop, a `try`, or a call of the runtime that does not return: it may wait or end the program, which a right program may want.
+- **No raise on purpose is refused:** `error("…")`, `throw(e)`, `exit()`, `@assert`, a helper that raises at every type its method takes, a function not yet written (`error("todo")`), and a raise that the function itself catches.
+
+**How the others do it** (read at the source, 2026-12-24)
+- Rust refuses a field that a struct lacks: `E0609`, "Attempted to access a nonexistent field in a struct" (https://doc.rust-lang.org/error_codes/E0609.html).
+- Its lint `unconditional_panic` is an error by default, not a warning as the plan's §5c has it: "This lint detects code that is very likely incorrect because it will always panic, such as division by zero and out-of-bounds array accesses." The way out is to write the panic: "Consider … using the `panic!` or `unreachable!` macro instead in case the panic is intended." (https://doc.rust-lang.org/rustc/lints/listing/deny-by-default.html)
+- So a refusal has a precedent, and so has the last line of the message: "if it is meant to, write the raise".
+
+**The report over right programs, before it became a refusal** (`reports.sh`, `probes/report.jl`: every instance of concrete types that a run compiled of the own code, each asked as a program; `logs/report.*.log`)
+
+| Programs | Instances asked | Places hit |
+|---|---|---|
+| The demonstrators' programs (w135: hello, table, ode, plot, report) | 45 | 0 |
+| The target session, its own functions | 21 | 0 |
+| The four ports' own code, under the target session and under their tests | 1,738 | 0 |
+| comp's six typed packages and pnb1 to pnb5 | 629 | 0 |
+| `intro.jl`, `tutorial.jl`, `strict.jl` | 305 | 5 |
+
+- **The five hits, read:** each is an example that shows an error on purpose, and the script checks that it is raised: `colmap(uppercase, …)` (intro), `transform(uppercase, …)`, `fits(Circle(1.0); margin = 1)`, `fits(Circle(1.0); within = 42)`, `firstsample(Real[…])` (tutorial). No right program is hit.
+- **What the report does not show:** the tests of TraitCSV and TraitMakie stopped at a package that the project lacks (InlineStrings, PlainPlots), so their instances are those up to there. `csvdf.jl` is upstream's CSV and was not run.
+- **What the first runs of the rule taught** (`probes/raises.jl`, 28 small programs): a raise under the function's own `try` has to stay; and Base's parent module is `Main`, so "inside the program's module" must stop at a package's own root.
+
+**The library's part.** A message is known when it is asked for only if the text depends on types and names alone. TraitTables now makes it so (`Schemas.nocolumn`), for `t.dose`, `t[:dose]`, `select`, `dropmissing` and `sortby`. Where the text is known only when the program runs, the entry names the exception and the place of the raise: "`positive(-1)` raises ErrorException, at …:32".
+
+**Its limits**
+- A call at a value that may be of several types is refused only if it raises at all of them. A column that may be `missing` used as a condition (the rest of 589) is not found.
+- A raise that a caller catches is refused, if not caught in the function that makes the call.
+- A call behind a loop in the callee is not found: it stays as it was, a raise when the program runs.
+- `@enforce_fully_typed` and `@warn_not_fully_typed` do not count such a call: there the call itself raises, with its own message.
+
+## 7. How to run
+
+`bash gate.sh <log> n275 n276 n277 n278`; `bash session.sh` (the target session; `INPUTS=sessions/odd.jl` or `sessions/raise.jl` for the others); `bash pkgtest.sh <log> TraitTables TraitCSV`; `first.sh`, `cost.sh` and `reports.sh <programs|ports|docs|comp>` in a job of `tools-local/onnode.sh`. `env.sh` holds the trees.

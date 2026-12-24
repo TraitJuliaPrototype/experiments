@@ -1,0 +1,60 @@
+Test Summary:          | Pass  Total  Time
+r -> r.q ? 1 : 2, Bool |    2      2  0.6s
+Test Summary:                                                 | Pass  Total  Time
+r -> (n = 0; while r.q; n += 1; n > 2 && break; end; n), Bool |    2      2  0.1s
+Test Summary:                     | Pass  Total  Time
+r -> Core.ifelse(r.q, 1, 2), Bool |    2      2  0.1s
+Test Summary:          | Pass  Total  Time
+r -> any(Q[r.q]), Bool |    2      2  0.1s
+Test Summary:                     | Pass  Total  Time
+r -> isdefined(Main, r.q), Symbol |    2      2  0.1s
+Test Summary:                     | Pass  Total  Time
+r -> getglobal(Main, r.q), Symbol |    2      2  0.1s
+Test Summary:                     | Pass  Total  Time
+r -> getfield((1, 2), r.q), Int64 |    2      2  0.1s
+Test Summary:                       | Pass  Total  Time
+r -> getfield(S2(1, 2), r.q), Int64 |    2      2  0.1s
+Test Summary:                        | Pass  Total  Time
+r -> getfield(S2(1, 2), r.q), Symbol |    2      2  0.1s
+Test Summary:                              | Pass  Total  Time
+r -> getfield((a = 1, b = 2), r.q), Symbol |    2      2  0.1s
+Test Summary:                                       | Pass  Total  Time
+r -> (m = M2(3); setfield!(m, r.q, 4); m.a), Symbol |    2      2  0.1s
+Test Summary:                         | Pass  Total  Time
+r -> getfield(M2(3), :a, r.q), Symbol |    2      2  0.1s
+Test Summary:                   | Pass  Total  Time
+r -> fieldtype(S2, r.q), Symbol |    2      2  0.1s
+Test Summary:                    | Pass  Total  Time
+r -> fieldtype(r.q, 1), Type{S2} |    2      2  0.1s
+Test Summary:                 | Pass  Total  Time
+r -> isa(1, r.q), Type{Int64} |    2      2  0.1s
+Test Summary:                | Pass  Total  Time
+r -> Int <: r.q, Type{Int64} |    2      2  0.1s
+Test Summary:                       | Pass  Total  Time
+r -> Union{r.q,String}, Type{Int64} |    2      2  0.1s
+Test Summary:                               | Pass  Total  Time
+r -> (r.q, 1) isa Tuple{Q,Int}, Type{Int64} |    2      2  0.1s
+Test Summary:                                        | Pass  Total  Time
+r -> length(Core.memorynew(Memory{Int}, r.q)), Int64 |    2      2  0.1s
+Test Summary:                                  | Pass  Total  Time
+r -> Core.memoryrefget(MEM, r.q, true), Symbol |    2      2  0.1s
+Test Summary:                   | Pass  Total  Time
+r -> invoke(g1, r.q, 1), Method |    2      2  0.1s
+Test Summary:                                             | Pass  Total  Time
+r -> ccall(r.q, Csize_t, (Cstring,), "abc"), Ptr{Nothing} |    2      2  0.1s
+Test Summary:                   | Pass  Total  Time
+r -> tuple(It(r.q)...), Nothing |    2      2  0.1s
+Test Summary:                               | Pass  Total  Time
+r -> tuple(It(r.q)...), Tuple{Int64, Int64} |    2      2  0.1s
+Test Summary:                                  | Pass  Total  Time
+r -> tuple(0, It(r.q)...), Tuple{Int64, Int64} |    2      2  0.1s
+Test Summary:  | Pass  Total  Time
+precision at Q |    4      4  0.0s
+Test Summary:          | Pass  Total  Time
+precision at All{Q, R} |    4      4  0.0s
+Test Summary:                  | Pass  Total  Time
+precision at Union{Nothing, Q} |    3      3  0.0s
+Test Summary:            | Pass  Total  Time
+precision at Union{Q, R} |    3      3  0.0s
+n242: OK
+LIMIT: peak 282 MB, 4 s
