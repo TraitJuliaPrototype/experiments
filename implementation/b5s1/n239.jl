@@ -15,8 +15,8 @@ for e in r.entries
     whole = B.ask_build(e.verdict.sig, world, TW._build_base()).state
     check(e.state === :builds ? whole !== :fails : e.state === :fails ? whole === :fails : true, "$(e.verdict.method.name): $(e.state), whole $whole")
 end
-check(count(e -> e.state === :fails, r.entries) == 7, "7 entries pass and do not build")     # (11 before stage prt: what prints an unknown value builds)
-check(count(e -> e.state === :builds, r.entries) == 19, "19 entries pass and build")
+check(count(e -> e.state === :fails, r.entries) == 7, "7 entries pass and do not build")     # (what prints an unknown value builds)
+check(count(e -> e.state === :builds, r.entries) == 19, "19 entries pass and build")      # (`logs`, `@info`, passes: unbacked, it splits over `IO`)
 # (2) asked once in a world
 check(r.asked > 40 && again.asked == 0, "asked once: $(r.asked), then $(again.asked)")
 

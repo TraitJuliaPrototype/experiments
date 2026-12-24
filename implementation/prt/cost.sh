@@ -1,7 +1,7 @@
 #!/bin/bash
 # cost.sh : what a warning of @warn_not_fully_typed costs, the base and the stage by turns: rep's small.jl and comp's ttfx.jl.   tools-local/onnode.sh -c 2 -m 20G -t 1:00:00 -- bash <this>
 R=/p/projects/coen/julia-trait-bound; EH=$R/wt/prt-exp/implementation/prt; C=$EH/../comp
-one() { ( [ $1 = base ] && export JT=$R/wt/err-julia LIB=$R/wt/prt-base-tw || export JT=$R/wt/err-julia LIB=$R/wt/prt-tw
+one() { ( [ $1 = base ] && export JT=$R/wt/chk4-julia LIB=$R/wt/prt-base-tw || export JT=$R/wt/chk4-julia LIB=$R/wt/prt-tw
   export WORK=$R/wt/prt-tmp/comp-cost-$1 DB=$R/wt/prt-depot-cost-$1 LOGS=$EH/logs TMPDIR=$R/wt/prt-tmp; source $C/common.sh; mkdir -p $WORK; [ -d $WORK/env-typed-$LN ] || python3 $H/setup.py $WORK $LIB; arm typed; shift; "$@" ); }
 small() { $J --project=$LIB $EH/../rep/small.jl 2>/dev/null | grep -a SMALL; }
 ttfx() { $J --project=$PROJ $C/ttfx.jl 2>/dev/null | grep -a TTFX; }
