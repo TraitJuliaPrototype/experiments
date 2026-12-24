@@ -1,30 +1,18 @@
 # Oracles: err
 
-Heads: julia 223f58fe67 (wt/err-julia) TraitWorld b627ed9 experiments 2770bf5c vanilla 45b6d15e34
+Heads: julia 38e69505a4 (wt/err-julia) TraitWorld cb300b1 experiments 3b862eba+dirty vanilla 45b6d15e34
 
-Run: bf5c vanilla 45b6d15e34 | gates | # oracles err 2026-12-24T14:28:21+01:00 csp14c10 job 4155562 load 55.35 62.77 66.98 | julia 223f58fe67 (wt/err-julia) TraitWorld b627ed9 experiments 2770bf5c vanilla 45b6d15e34 | lib | # oracles err 2026-12-24T14:28:21+01:00 csp14c10 job 4155561 load 55.35 62.77 66.98 | julia 223f58fe67 (wt/err-julia) TraitWorld b627ed9 experiments 2770bf5c vanilla 45b6d15e34 | mbuilds | 14:29:52 all done (91 s) | 14:31:12 all done (171 s) | 14:35:40 all done (439 s) | 14:35:46 all done (445 s) | 14:39:52 all done (692 s) | 14:42:06 all done (826 s) | 14:43:54 all done (933 s)
+Run: sagc mbuilds | 15:20:03 all done (92 s) | 15:25:07 all done (394 s) | 15:25:35 all done (422 s) | 15:30:44 all done (733 s) | 15:48:52 all done (1819 s) | # oracles err 2026-12-24T15:55:32+01:00 csp14c04 job 4156487 load 16.41 20.78 24.85 | julia 38e69505a4 (wt/err-julia) TraitWorld cb300b1 experiments 3b862eba+dirty vanilla 45b6d15e34 | lib mbuilds | # oracles err 2026-12-24T15:55:32+01:00 csp14c04 job 4156485 load 16.41 20.78 24.85 | julia 38e69505a4 (wt/err-julia) TraitWorld cb300b1 experiments 3b862eba+dirty vanilla 45b6d15e34 | gates | 15:58:27 all done (175 s) | 16:01:27 all done (355 s)
 
 ```
-KNOWN(304)                   base     2 known; subtype : exit 0 317568 43 317611; core : exit 0 7354041 7 7354048; ambiguous : exit 1 153 6 3 162; worlds : exit 0 161 161; Compiler/inline : exit 0 358 4 362; Compiler/inference : exit 0 1846 10 1856; detect_ambiguities(Base) : 4 ; (265 s)
-KNOWN(E-615)                 scan     2 known; corpus: phiscan: 13709 codes, 0 sites (0 disjoint, 0 wider), 92 tested, 35 optional (exit 0) (933 s)
+KNOWN(289, 670)              gates    2 known; gates in force and stage gates: 259 passed, 2 failed, 0 skipped (long) (355 s)
 ```
 
-## base: KNOWN(304)
+## gates: KNOWN(289, 670)
 
-- 2 known; 265 s; logs `/p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/oracle-runs/err/base*`
-- heads of this verdict: julia 223f58fe67 TraitWorld b627ed9 experiments 2770bf5c
-- subtype : exit 0 317568 43 317611; core : exit 0 7354041 7 7354048; ambiguous : exit 1 153 6 3 162; worlds : exit 0 161 161; Compiler/inline : exit 0 358 4 362; Compiler/inference : exit 0 1846 10 1856; detect_ambiguities(Base) : 4 ;
-- Known, 304 (2): `base ambiguous: exit 1 | 153 6 3 162 against vanilla's exit 0 | 155 3 158 `; `base detect_ambiguities(Base): 4 against vanilla's 0 `
-
-## scan: KNOWN(E-615)
-
-- 2 known; 933 s; logs `/p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/oracle-runs/err/scan*`
-- heads of this verdict: julia 223f58fe67 TraitWorld b627ed9 experiments 2770bf5c
-- corpus: phiscan: 13709 codes, 0 sites (0 disjoint, 0 wider), 92 tested, 35 optional (exit 0)
-- table: phiscan: 5540 codes, 0 sites (0 disjoint, 0 wider), 45 tested, 27 optional (exit 0)
-- report: phiscan: 9606 codes, 0 sites (0 disjoint, 0 wider), 51 tested, 28 optional (exit 0)
-- plot: phiscan: 6501 codes, 0 sites (0 disjoint, 0 wider), 36 tested, 25 optional (exit 0)
-- ode: phiscan: 11749 codes, 2 sites (0 disjoint, 2 wider), 70 tested, 27 optional (exit 0)
-- lib: phiscan: 2950 codes, 0 sites (0 disjoint, 0 wider), 76 tested, 37 optional (exit 0)
-- Known, E-615 (2): `scan ode: check | wider | MethodInstance for promote_type(::Type{Bool}, ::Type{<:Integer}) | stmt 10 promotion.jl:333 | φ :: Type{<:Integer} | value :(%8) :: An`; `scan ode: check | wider | MethodInstance for promote_type(::Type{<:Integer}, ::Type{Bool}) | stmt 12 promotion.jl:333 | φ :: Type{<:Integer} | value :(%10) :: A`
+- 2 known; 355 s; logs `/p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/oracle-runs/err/gates*`
+- heads of this verdict: julia 38e69505a4 TraitWorld cb300b1 experiments 3b862eba+dirty
+- gates in force and stage gates: 259 passed, 2 failed, 0 skipped (long)
+- Known, 289 (1): `FAIL n75_load_compiles.jl (exit 1)`
+- Known, 670 (1): `FAIL n130_box_member_session.jl (exit 1)`
 

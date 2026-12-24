@@ -10,8 +10,8 @@ TEXT
 not fully typed: main(::Vector{String})
   a build refuses 3 calls it cannot resolve, for 1 cause:
 
-  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/columns-converted.jl:3  `convert(T, t[name])` reaches a call that cannot be resolved, `convert(::Type{Vector{Union{Missing, Float64}}}, ::Column)`: its argument types are not known when compiled
-      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/columns-converted.jl:3  `t[name]` is a `Column`, known only by its trait
+      → write `t[name]::T`, with `T` the type it must have
       3 calls are refused because of it, as `convert(::Type{Vector{Union{Missing, Float64}}}, ::Column)`
 
   each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 8 without a method in other code (`nomethods_elsewhere`), 36 dispatched in a session only (`session_sites`)

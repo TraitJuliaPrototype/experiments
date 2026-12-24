@@ -8,6 +8,23 @@
 |__/                   |
 
 julia> julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+[ Info: Precompiling Statistics [10745b16-79ce-11e8-11f9-7d13ad32a3b2] (caches not reused: 11 for different Julia build configuration, 1 for different Julia version)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◐ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◓ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◑ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◒ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◐ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◓ Statistics (serial)
+Precompiling packages  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1
+Precompiling Statistics finished.
+  1 dependency successfully precompiled in 1 seconds
+[ Info: Waiting for another process (pid: 151113) to finish precompiling FixedPointNumbersStatisticsExt [19f43f86-0a47-5ef9-80cd-104f7bba2747]. Pidfile: /p/projects/coen/julia-trait-bound/wt/err-depot-off/compiled/v1.13/FixedPointNumbersStatisticsExt/Uc4Yh_pLCek.ji.pidfile
 
 julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
 1000×3 Table
@@ -192,7 +209,7 @@ julia> julia> julia> using TraitWorldjulia> using TraitWorld
 julia> julia> help?> help?> make_executablehelp?> make_executable
 search: make_executable isexecutable
 
-  make_executable(main, path; project = Base.active_project(), trim = :safe, keep = false) -> path
+  make_executable(main, path; project = Base.active_project(), trim = :safe, keep = false, bundle = false) -> path
 
   Write an executable of main(args::Vector{String}) at path (traits §16), by juliac --trim. The build is closed: generic code at traits is
   compiled for the members the program declares. A program whose calls are all resolved when compiled gives a binary without a compiler in
@@ -203,6 +220,11 @@ search: make_executable isexecutable
   replays the definitions main depends on, from the prompt's inputs, in their order: main's own, and those of every function, type,
   constant and trait it mentions, and so on; the memberships of the types reached; the imports. Nothing else of the session is replayed.
   session gives the inputs in place of the prompt's history.
+
+  With bundle = true, path is a directory to give away: path/bin/<name> is the program, and beside it is every library and artifact it
+  uses, found by relative paths. It runs where there is no Julia: on Linux of the same architecture, with the glibc the build names or a
+  later one. The system's fonts are not in it. What the program uses and the bundle cannot hold (a library of the system, an artifact
+  chosen only when the program runs) is refused with its name. Without bundle the program runs only with this Julia and this depot.
 
 julia> julia> julia> make_executable(main, "decay")julia> make_executable(main, "decay")
 ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 9 calls it cannot resolve, for 2 causes
@@ -218,11 +240,11 @@ ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 9 
   each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 28 without a method in other code (`nomethods_elsewhere`), 4 results asserted (`asserted`), 50 dispatched in a session only (`session_sites`)
 Stacktrace:
  [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:334
- [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:362
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:339
+ [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:374
  [3] make_executable(main::Any, path::String)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:352
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-root/TraitWorld/src/build.jl:363
  [4] top-level scope
    @ REPL[21]:1
 

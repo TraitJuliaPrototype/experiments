@@ -22,7 +22,7 @@ refusals      |    6      6  0.1s
 Test Summary: | Pass  Total  Time
 fields        |    3      3  0.0s
 Test Summary:        | Pass  Total  Time
-block and forwarding |   15     15  1.2s
+block and forwarding |   15     15  1.0s
 Test Summary:            | Pass  Total  Time
 forwarding at the member |    4      4  0.0s
 Test Summary: | Pass  Total  Time
@@ -62,7 +62,7 @@ classification: further rules |    6      6  0.1s
 Test Summary:                     | Pass  Total  Time
 a family's variables in its block |    2      2  0.0s
 Test Summary:                               | Pass  Total  Time
-Dynamic{All{Callable…}} at either signature |    5      5  0.2s
+Dynamic{All{Callable…}} at either signature |    5      5  0.3s
 Test Summary:                 | Pass  Total  Time
 a docstring in a trait's body |    6      6  0.1s
 Test Summary:                             | Pass  Total  Time
@@ -99,48 +99,30 @@ Test Summary: | Pass  Total  Time
 Callable      |   17     17  0.2s
 Test Summary:                                     | Pass  Total  Time
 a Callable's S that no argument binds (traits §9) |   15     15  1.1s
-
-fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:99
-  Expression: occursin("field `data` of `Holder` is declared AbstractVector", s)
-   Evaluated: occursin("field `data` of `Holder` is declared AbstractVector", "not fully typed: total(::Holder)\n  a build refuses 1 call it cannot resolve:\n\n  /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:10  `h.data` is a `AbstractVector`, as the field is declared\n      → write `h.data::Vector{Core.Dynamic{Main.core.ColTable}}`, the type it had in this session\n      1 call is refused because of it: `sum(::typeof(sink), ::AbstractVector)`\n\n  each refused call: `fully_typed(total, (Holder,)).sites`")
-  Stacktrace:
-   [1] top-level scope
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
-   [2] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
-   [3] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:99 [inlined]
-   [4] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
-
-fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:118
-  Expression: occursin("`ddata` returns AbstractVector at ddata(::Dynamic{", m) && !(occursin("Tuple{", m))
-  Stacktrace:
-   [1] top-level scope
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
-   [2] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
-   [3] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:118 [inlined]
-   [4] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
-
-fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:127
-  Expression: occursin("field `data` of `Holder`", sprint(showerror, e))
-   Evaluated: occursin("field `data` of `Holder`", "NotFullyTypedError: not fully typed: etotal(::Holder)\n  a build refuses 1 call it cannot resolve:\n\n  /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:37  `h.data` is a `AbstractVector`, as the field is declared\n      → write `h.data::Vector{Core.Dynamic{Main.core.ColTable}}`, the type it had in this session\n      1 call is refused because of it: `sum(::typeof(sink), ::AbstractVector)`\n\n  each refused call: `fully_typed(etotal, (Holder,)).sites`")
-  Stacktrace:
-   [1] top-level scope
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
-   [2] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
-   [3] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:127 [inlined]
-   [4] macro expansion
-     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
-Test Summary:    | Pass  Fail  Total  Time
-fully typed mode |   24     3     27  2.0s
-RNG of the outermost testset: Random.Xoshiro(0x3066405eb51c6284, 0x558032c5a30c0616, 0x0dc33e2be6e128eb, 0x9c2f980e32ff12cb, 0xbb0437ee859fc4ea)
-ERROR in fullytyped.jl: LoadError: Test.TestSetException(24, 3, 0, 0, Union{Test.Error, Test.Fail}[Test.Fail(:test, "occursin(\"field `data` of `Holder` is declared AbstractVector\", s)", "occursin(\"field `data` of `Holder` is declared AbstractVector\", \"not fully typed: total(::Holder)\\n  a build refuses 1 call it cann
+Test Summary:    | Pass  Total  Time
+fully typed mode |   27     27  1.1s
+Test Summary:  | Pass  Total  Time
+concrete parts |   15     15  0.3s
+Test Summary:                                      | Pass  Total  Time
+a record built from a value the code does not know |    4      4  0.0s
+Test Summary:             | Pass  Total  Time
+concreteness for a module |    3      3  0.2s
+Test Summary:                           | Pass  Total  Time
+the report: session-only calls, pirates |    7      7  0.5s
+Test Summary:              | Pass  Total  Time
+a call in the latest world |    1      1  0.0s
+Test Summary:                       | Pass  Total  Time
+the build's settings, for the check |    2      2  0.0s
+Test Summary:                        | Pass  Total  Time
+a recursion cycle through plain code |    5      5  0.1s
+Test Summary:                       | Pass  Total  Time
+the record's query cut at its bound |    3      3  0.1s
+Test Summary:                       | Pass  Total  Time
+the closed check kept between calls |    5      5  0.0s
+Test Summary:          | Pass  Total  Time
+a call no method takes |    5      5  0.2s
+Test Summary:                               | Pass  Total  Time
+a package's check at a trait with no member |    4      4  0.1s
 Test Summary: | Pass  Total  Time
 ownership     |    8      8  0.1s
 Test Summary: | Pass  Total  Time
@@ -154,7 +136,7 @@ the pairs at the instance, a trait's members, holding by dependencies |   16    
 Test Summary: | Pass  Total  Time
 hints         |    8      8  1.2s
 Test Summary: | Pass  Total  Time
-verify_main   |    7      7  0.7s
+verify_main   |    7      7  0.4s
 Test Summary:                      | Pass  Total  Time
 verify_main: the wrapper's members |    7      7  0.2s
 Test Summary:                             | Pass  Total  Time
@@ -172,9 +154,9 @@ closed check: the members by the types that flow to a set instance |   13     13
 Test Summary:                                 | Pass  Total  Time
 closed check: the kept form by use; no member |    7      7  0.3s
 Test Summary:                                                    | Pass  Total  Time
-closed check: the call of a function known only by its signature |    7      7  0.4s
+closed check: the call of a function known only by its signature |    7      7  0.3s
 Test Summary:                                  | Pass  Total  Time
-closed check: a constant's fields hold members |    5      5  0.1s
+closed check: a constant's fields hold members |    5      5  0.2s
 Test Summary:                                                          | Pass  Total  Time
 closed check: two arguments where the member's type chooses the method |    3      3  0.0s
 Test Summary:                                | Pass  Total  Time
@@ -190,7 +172,7 @@ closed check: an operation's results are forgotten at its declared result |    3
 Test Summary:                                   | Pass  Total  Time
 closed check: a declared field written at a box |    2      2  0.3s
 Test Summary:                                                                   | Pass  Total  Time
-closed check: past the product's bound, the forwarder boxes each argument apart |    5      5  0.9s
+closed check: past the product's bound, the forwarder boxes each argument apart |    5      5  0.8s
 Test Summary:              | Pass  Total  Time
 BaseTraits: Base's members |   17     17  0.2s
 Test Summary:                                             | Pass  Total  Time
@@ -294,9 +276,13 @@ an operation called outside its declared signature |    5      5  0.2s
 Test Summary:                | Pass  Total  Time
 storage keeps the form given |    8      8  0.2s
 Test Summary:                                            | Pass  Total  Time
-make_executable, make_library: the checks before a build |    7      7  0.6s
+make_executable, make_library: the checks before a build |    7      7  2.2s
 Test Summary:                                               | Pass  Total  Time
 a function written at the prompt: the session's definitions |    5      5  0.5s
+Test Summary:    | Pass  Total  Time
+a bundle's place |    7      7  0.0s
+Test Summary:                                                 | Pass  Total  Time
+a bundle: what the program names is in it, or refused by name |   25     25  3.3s
 Test Summary: | Pass  Total  Time
 the wrapper   |   11     11  0.1s
 Test Summary:                            | Pass  Total  Time
@@ -342,7 +328,7 @@ declared signatures |   11     11  0.9s
 Test Summary:                                       | Pass  Total  Time
 Base's declared signatures: ==, Equatable, BoolLike |    7      7  0.1s
 Test Summary:                  | Pass  Total  Time
-rule 10 at the check signature |    7      7  2.0s
+rule 10 at the check signature |    7      7  2.1s
 Test Summary:            | Pass  Total  Time
 rule 6: is_declared_type |    8      8  0.0s
 check_fully_typed(Main.surface.S1), mode warn: 5 surface faults; 8 entries checked at their check signatures, 0 not fully typed there
@@ -361,7 +347,7 @@ check_fully_typed(Main.surface.S1), mode warn: 5 surface faults; 8 entries check
 Test Summary:                                 | Pass  Total  Time
 check_fully_typed: one violation of each rule |   15     15  0.3s
 Test Summary: | Pass  Total  Time
-rule 12       |    3      3  0.4s
+rule 12       |    3      3  0.5s
 Test Summary:                                 | Pass  Total  Time
 the fix-it at a trait argument and a stand-in |    2      2  0.3s
 Test Summary:   | Pass  Total  Time
@@ -379,7 +365,7 @@ the tie itself |    6      6  0.2s
 Test Summary:                      | Pass  Total  Time
 any other call is judged as before |    6      6  0.2s
 Test Summary:       | Pass  Total  Time
-a tie of two traits |    3      3  0.3s
+a tie of two traits |    3      3  0.2s
 Test Summary: | Pass  Total  Time
 strict mode   |    3      3  0.2s
 PASS overview.jl
@@ -387,7 +373,7 @@ PASS core.jl
 PASS acceptance.jl
 PASS trait_modules.jl
 PASS callable.jl
-FAIL fullytyped.jl
+PASS fullytyped.jl
 PASS ownership.jl
 PASS hints.jl
 PASS verify.jl
@@ -410,31 +396,58 @@ PASS declsigs.jl
 PASS surface.jl
 PASS named_parts.jl
 PASS ties.jl
-files: 27 passed, 1 failed
-session scanned (1.9 s)
-phiscan session: 2950 codes, 12614 φs, 0 sites, 113 tested
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 716  | φ :: Vector{Int64} | value :(%704) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1049  | φ :: Vector{Int64} | value :(%1043) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1516  | φ :: Vector{Any} | value :(%1504) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1622  | φ :: Vector{Any} | value :(%1616) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 585  | φ :: Vector{Int64} | value :(%573) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 918  | φ :: Vector{Int64} | value :(%912) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1385  | φ :: Vector{Any} | value :(%1373) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1491  | φ :: Vector{Any} | value :(%1485) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1134  | φ :: Vector{Any} | value :(%1122) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1240  | φ :: Vector{Any} | value :(%1234) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 582  | φ :: Vector{Int64} | value :(%570) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 876  | φ :: Vector{Int64} | value :(%870) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1343  | φ :: Vector{Any} | value :(%1331) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1449  | φ :: Vector{Any} | value :(%1443) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 716  | φ :: Vector{Int64} | value :(%704) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1010  | φ :: Vector{Int64} | value :(%1004) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1477  | φ :: Vector{Any} | value :(%1465) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1583  | φ :: Vector{Any} | value :(%1577) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1134  | φ :: Vector{Any} | value :(%1122) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1240  | φ :: Vector{Any} | value :(%1234) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1003  | φ :: Vector{Any} | value :(%991) :: Any
-  tested session | tested | MethodInstance for ┌ Warning: @implement Main.OwnValueTrait.Kind Type{Int8} in Main.OwnThird: Main.OwnThird owns neither the trait (owned by Main.OwnValueTrait) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+files: 28 passed, 0 failed
+session scanned (2.1 s)
+phiscan session: 3087 codes, 13570 φs, 0 sites, 121 tested
+  tested session | optional | MethodInstance for TraitWorld._report_load_memberships!() | stmt 290  | φ :: Type | value :(%164) :: Union{Nothing, Type}
+  tested session | optional | MethodInstance for TraitWorld._named_standin(::String) | stmt 7  | φ :: RegexMatch{String} | value :(%1) :: Union{Nothing, RegexMatch{String}}
+  tested session | optional | MethodInstance for TraitWorld._warn_report(::NotFullyTypedError) | stmt 58  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for TraitWorld._row_place(::Compiler.CallRecord, ::Compiler.CallRow) | stmt 53  | φ :: Method | value :(%2) :: Union{Method, Module}
+  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 57  | φ :: Vector{Method} | value :(%45) :: Any
+  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 116  | φ :: Vector{Method} | value :(%110) :: Any
+  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 164  | φ :: Vector{Method} | value :(%153) :: Any
+  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 219  | φ :: Vector{Method} | value :(%213) :: Any
+  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 102  | φ :: Method | value :(%57) :: Union{Method, Module}
+  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 111  | φ :: Method | value :(%57) :: Union{Method, Module}
+  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 118  | φ :: Method | value :(%57) :: Union{Method, Module}
+  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 181  | φ :: Vector | value :(%125) :: Any
+  tested session | optional | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 182  | φ :: Core.CodeInfo | value :(%120) :: Union{Nothing, Core.CodeInfo}
+  tested session | optional | MethodInstance for (::Main.basetraits.var"#items#items##0")(::Dynamic{Iterable{Char}}) | stmt 8  | φ :: Tuple{Char, Any} | value :(%4) :: Union{Nothing, Tuple{Char, Any}}
+  tested session | optional | MethodInstance for (::Main.basetraits.var"#items#items##0")(::Dynamic{Iterable{Char}}) | stmt 8  | φ :: Tuple{Char, Any} | value :(%35) :: Union{Nothing, Tuple{Char, Any}}
+  tested session | tested | MethodInstance for TraitWorld._read_refusals(::Vector{Pair{Bool, Any}}, ::IdDict{Core.CodeInstance, Tuple{Core.CodeInstance, Int64}}, ::Compiler.NativeInterpreter, ::@NamedTuple{sites::Vector{TraitWorld.RuntimeSite}, at::Dict{Any, Int64}, result::DataType, result_cause::Vector{String}, complete::Bool, unread::Int64, read::Int64}, ::Module, ::Module, ::Bool, ::Compiler.ClosedCheck, ::UInt64) | stmt 671  | φ :: Nothing | value :(%666) :: Any
+  tested session | tested | MethodInstance for TraitWorld._read_refusals(::Vector{Pair{Bool, Any}}, ::IdDict{Core.CodeInstance, Tuple{Core.CodeInstance, Int64}}, ::Compiler.NativeInterpreter, ::@NamedTuple{sites::Vector{TraitWorld.RuntimeSite}, at::Dict{Any, Int64}, result::UnionAll, result_cause::Vector{String}, complete::Bool, unread::Int64, read::Int64}, ::Module, ::Module, ::Bool, ::Compiler.ClosedCheck, ::UInt64) | stmt 671  | φ :: Nothing | value :(%666) :: Any
+  tested session | tested | MethodInstance for TraitWorld._read_refusals(::Vector{Pair{Bool, Any}}, ::IdDict{Core.CodeInstance, Tuple{Core.CodeInstance, Int64}}, ::Compiler.NativeInterpreter, ::@NamedTuple{sites::Vector{TraitWorld.RuntimeSite}, at::Dict{Any, Int64}, result::Core.TypeofBottom, result_cause::Vector{String}, complete::Bool, unread::Int64, read::Int64}, ::Module, ::Module, ::Bool, ::Compiler.ClosedCheck, ::UInt64) | stmt 671  | φ :: Nothing | value :(%666) :: Any
+  tested session | optional | MethodInstance for Main.PhiScan.var"#scan_code#1"(::Bool, ::typeof(Main.PhiScan.scan_code), ::Core.CodeInfo) | stmt 186  | φ :: Set{Any} | value :(%83) :: Union{Nothing, Set{Any}}
+  tested session | optional | MethodInstance for TraitWorld._named_parts_at_load!() | stmt 678  | φ :: Base.CoreLogging.AbstractLogger | value :(%631) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for TraitWorld._warn_named_parts(::Vector{TraitWorld._NamedPart}) | stmt 59  | φ :: Base.CoreLogging.AbstractLogger | value :(%12) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for TraitWorld._strict_image_refusals(::Vector{Any}) | stmt 85  | φ :: Vector{Any} | value :(%45) :: Union{Nothing, Vector{Any}}
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 474  | φ :: Module | value :(%449) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 475  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%463) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1168  | φ :: Module | value :(%1144) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1170  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1163) :: Any
+  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1352  | φ :: NTuple{5, Any} | value :(%1315) :: Union{Nothing, NTuple{5, Any}}
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 669  | φ :: Module | value :(%644) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 670  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%658) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1363  | φ :: Module | value :(%1339) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1365  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1358) :: Any
+  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1547  | φ :: NTuple{5, Any} | value :(%1510) :: Union{Nothing, NTuple{5, Any}}
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 473  | φ :: Module | value :(%448) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 474  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%462) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1066  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1060) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1067  | φ :: Module | value :(%1041) :: Any
+  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#226"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1249  | φ :: NTuple{5, Any} | value :(%1212) :: Union{Nothing, NTuple{5, Any}}
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 166  | φ :: Bool | value :(%46) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 173  | φ :: DataType | value :(%142) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 349  | φ :: Bool | value :(%46) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 166  | φ :: Bool | value :(%46) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 173  | φ :: DataType | value :(%142) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#620"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 349  | φ :: Bool | value :(%46) :: Any
+  tested session | tested | MethodInstance for TraitWorld._pirate_sites(::Vector{Any}, ::UInt64) | stmt 280  | φ :: Compiler.AnalysisResults | value :(%276) :: Any
+  tested session | optional | MethodInstance for TraitWorld._ambiguities_at_definition!(::Method) | stmt 168  | φ :: Base.CoreLogging.AbstractLogger | value :(%119) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for TraitWorld._merge_reach_unlocked!(::IdDict{Any, Vector{Method}}, ::IdDict{Any, Vector{Method}}) | stmt 44  | φ :: Vector{Method} | value :(%32) :: Any
+  tested session | tested | MethodInstance for TraitWorld._merge_reach_unlocked!(::IdDict{Any, Vector{Method}}, ::IdDict{Any, Vector{Method}}) | stmt 178  | φ :: Vector{Method} | value :(%171) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 716  | φ :: Vector{Int64} | value :(%704) :: Any
+  tested┌ Warning: @implement Main.OwnValueTrait.Kind Type{Int8} in Main.OwnThird: Main.OwnThird owns neither the trait (owned by Main.OwnValueTrait) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/ownership.jl:737
 ┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `abs2(::Float64)`, defined by Main.PirateF in Main.PirateF, which owns neither the function nor a type in it. It ended 6 instances: Main.StrictLib.sq; 4 of the library's own. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/report.jl:138
@@ -444,6 +457,9 @@ phiscan session: 2950 codes, 12614 φs, 0 sites, 113 tested
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/report.jl:138
 ┌ Warning: TraitWorld: a deletion (msz(::Main.recheck.MC) @ Main.recheck /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/recheck.jl:79) changed the member Main.recheck.MC's call of Main.recheck.Meas's msz(x::Meas)::Int: it is served by no single method (none, or an ambiguity). Each call through the trait asserts the declared result.
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/checkinstance.jl:213
+[ Info: out/ holds bin/prog and all it uses, 9 MB; it runs on x86_64 Linux with glibc 2.34 or later, on processors with the instructions of znver4, for which this Julia is built
+[ Info: out/ holds bin/prog and all it uses, 8 MB; it runs on x86_64 Linux with glibc 2.34 or later, on processors with the instructions of znver4, for which this Julia is built
+[ Info: out/ holds bin/prog and all it uses, 9 MB; it runs on x86_64 Linux with glibc 2.34 or later, on processors with the instructions of znver4, for which this Julia is built
 ┌ Warning: `deq(a, b)` at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/declsigs.jl:25 (Main.declsigs.DQ) returns Missing, outside Bool, the declared result of `deq(::A, ::B)::Bool where {A <: Main.declsigs.DQ.DEq, B <: Main.declsigs.DQ.DEq}` (Main.declsigs.DQ, declsigs.jl:23). Return within Bool (traits §6.8)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/declared.jl:576
 ┌ Warning: `vconv(::Type{T}, ::Main.declsigs.DW.Mine) where T` at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/declsigs.jl:122 (Main.declsigs.DW) returns Int64, outside T, the declared result of `vconv(::Type{T}, ::Any)::T where {T}` (Main.declsigs.DV, declsigs.jl:113). Return within T (traits §6.8)
@@ -477,90 +493,43 @@ phiscan session: 2950 codes, 12614 φs, 0 sites, 113 tested
 ┌ Warning: an ambiguity between two packages (rule 17): method mul(::DiagC, ::Mat) of Main.TieD2 (ties.jl:83) is ambiguous with mul(::Mat, ::SparseB) of Main.TieSparse (none:0) at mul(::DiagC, ::SparseB); a method at mul(::DiagC, ::SparseB) would resolve it
 │   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/src/composing.jl:520
-TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1109  | φ :: Vector{Any} | value :(%1103) :: Any
-  tested session | optional | MethodInstance for TraitWorld._report_workload() | stmt 190  | φ :: Base.CoreLogging.AbstractLogger | value :(%105) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 102  | φ :: Method | value :(%57) :: Union{Method, Module}
-  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 111  | φ :: Method | value :(%57) :: Union{Method, Module}
-  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 118  | φ :: Method | value :(%57) :: Union{Method, Module}
-  tested session | tested | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 181  | φ :: Vector | value :(%125) :: Any
-  tested session | optional | MethodInstance for TraitWorld._raises_in(::Vector{Any}, ::Module, ::Set{Int64}, ::UInt64) | stmt 182  | φ :: Core.CodeInfo | value :(%120) :: Union{Nothing, Core.CodeInfo}
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 474  | φ :: Module | value :(%449) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 475  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%463) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1168  | φ :: Module | value :(%1144) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1170  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1163) :: Any
-  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1352  | φ :: NTuple{5, Any} | value :(%1315) :: Union{Nothing, NTuple{5, Any}}
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 669  | φ :: Module | value :(%644) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 670  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%658) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1363  | φ :: Module | value :(%1339) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1365  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1358) :: Any
-  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Tuple{IdDict{Method, Any}, Vector{Any}}, ::IdDict{Any, Vector{Method}}, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1547  | φ :: NTuple{5, Any} | value :(%1510) :: Union{Nothing, NTuple{5, Any}}
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 473  | φ :: Module | value :(%448) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 474  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%462) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1066  | φ :: Vector{Tuple{Int64, TraitWorld.CheckSignature}} | value :(%1060) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1067  | φ :: Module | value :(%1041) :: Any
-  tested session | optional | MethodInstance for TraitWorld.var"#_judge_results#225"(::UInt64, ::Nothing, ::Nothing, ::typeof(TraitWorld._judge_results), ::Vector{Tuple{Method, Core.SimpleVector, Any}}) | stmt 1249  | φ :: NTuple{5, Any} | value :(%1212) :: Union{Nothing, NTuple{5, Any}}
+ session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1049  | φ :: Vector{Int64} | value :(%1043) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1516  | φ :: Vector{Any} | value :(%1504) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1622  | φ :: Vector{Any} | value :(%1616) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 585  | φ :: Vector{Int64} | value :(%573) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 918  | φ :: Vector{Int64} | value :(%912) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1385  | φ :: Vector{Any} | value :(%1373) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Vector{Any}, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1491  | φ :: Vector{Any} | value :(%1485) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1134  | φ :: Vector{Any} | value :(%1122) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1240  | φ :: Vector{Any} | value :(%1234) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 582  | φ :: Vector{Int64} | value :(%570) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 876  | φ :: Vector{Int64} | value :(%870) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1343  | φ :: Vector{Any} | value :(%1331) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Nothing, ::Nothing, ::Nothing, ::IdDict{Any, Vector{Method}}, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1449  | φ :: Vector{Any} | value :(%1443) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 716  | φ :: Vector{Int64} | value :(%704) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1010  | φ :: Vector{Int64} | value :(%1004) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1477  | φ :: Vector{Any} | value :(%1465) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::IdDict{Any, Vector{Method}}, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1583  | φ :: Vector{Any} | value :(%1577) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1134  | φ :: Vector{Any} | value :(%1122) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Vector{TraitWorld.CheckSignature}, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::String, ::TraitWorld._WalkReadings, ::Nothing, ::Vector{Any}, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1240  | φ :: Vector{Any} | value :(%1234) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1003  | φ :: Vector{Any} | value :(%991) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#_check_methods#501"(::Module, ::Dict{Int64, Any}, ::Int64, ::String, ::Int64, ::Bool, ::Nothing, ::Nothing, ::Bool, ::Bool, ::Tuple{Int64}, ::Vector{Any}, ::Vector{Any}, ::Nothing, ::Nothing, ::String, ::Nothing, ::Nothing, ::Nothing, ::typeof(TraitWorld._check_methods), ::Vector{Method}) | stmt 1109  | φ :: Vector{Any} | value :(%1103) :: Any
+  tested session | tested | MethodInstance for TraitWorld._shadow_check_records(::Compiler.ClosedCheck) | stmt 54  | φ :: Compiler.AnalysisResults | value :(%50) :: Any
+  tested session | optional | MethodInstance for TraitWorld._surface_calls_report(::Module) | stmt 229  | φ :: Base.CoreLogging.AbstractLogger | value :(%166) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for TraitWorld._ctext(::Vector{UInt8}, ::UInt64) | stmt 46  | φ :: Int64 | value :(%43) :: Union{Nothing, Int64}
+  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#465"(::Bool, ::Bool, ::Bool, ::Vector{Any}, ::Vector{Method}, ::IdDict{Any, Vector{Method}}, ::typeof(check_fully_typed), ::Module) | stmt 355  | φ :: Union{Nothing, Symbol} | value :(%333) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#465"(::Bool, ::Bool, ::Bool, ::Vector{Any}, ::Vector{Method}, ::IdDict{Any, Vector{Method}}, ::typeof(check_fully_typed), ::Module) | stmt 356  | φ :: Union{Nothing, Symbol} | value :(%333) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#465"(::Bool, ::Bool, ::Bool, ::Nothing, ::Nothing, ::Nothing, ::typeof(check_fully_typed), ::Module) | stmt 312  | φ :: Union{Nothing, Symbol} | value :(%290) :: Any
+  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#465"(::Bool, ::Bool, ::Bool, ::Nothing, ::Nothing, ::Nothing, ::typeof(check_fully_typed), ::Module) | stmt 313  | φ :: Union{Nothing, Symbol} | value :(%290) :: Any
   tested session | optional | MethodInstance for TraitWorld.BaseTraits._one_pass(::String) | stmt 49  | φ :: Tuple{Char, Int64} | value :(%44) :: Union{Nothing, Tuple{Char, Int64}}
   tested session | optional | MethodInstance for TraitWorld.BaseTraits._one_pass(::String) | stmt 49  | φ :: Tuple{Char, Int64} | value :(%149) :: Union{Nothing, Tuple{Char, Int64}}
-  tested session | optional | MethodInstance for TraitWorld._strict_image_refusals(::Vector{Any}) | stmt 85  | φ :: Vector{Any} | value :(%45) :: Union{Nothing, Vector{Any}}
-  tested session | tested | MethodInstance for TraitWorld._row_place(::Compiler.CallRecord, ::Compiler.CallRow) | stmt 53  | φ :: Method | value :(%2) :: Union{Method, Module}
   tested session | optional | MethodInstance for TraitWorld._rule10_pend!(::Method) | stmt 72  | φ :: Vector{Method} | value :(%27) :: Union{Nothing, Vector{Method}}
-  tested session | optional | MethodInstance for TraitWorld._warn_report(::NotFullyTypedError) | stmt 58  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for TraitWorld._edge_place(::Core.CodeInstance, ::Core.MethodInstance, ::Core.MethodInstance) | stmt 5  | φ :: Compiler.AnalysisResults | value :(%1) :: Any
-  tested session | tested | MethodInstance for TraitWorld._pirate_sites(::Vector{Any}, ::UInt64) | stmt 280  | φ :: Compiler.AnalysisResults | value :(%276) :: Any
   tested session | optional | MethodInstance for TraitWorld._note_extension!(::Module, ::String) | stmt 290  | φ :: Module | value :(%177) :: Union{Nothing, Module}
-  tested session | tested | MethodInstance for TraitWorld._read_refusals(::Vector{Pair{Bool, Any}}, ::IdDict{Core.CodeInstance, Tuple{Core.CodeInstance, Int64}}, ::Compiler.NativeInterpreter, ::@NamedTuple{sites::Vector{TraitWorld.RuntimeSite}, at::Dict{Any, Int64}, result::DataType, result_cause::Vector{String}, complete::Bool, unread::Int64, read::Int64}, ::Module, ::Module, ::Bool, ::Compiler.ClosedCheck, ::UInt64) | stmt 671  | φ :: Nothing | value :(%666) :: Any
-  tested session | tested | MethodInstance for TraitWorld._read_refusals(::Vector{Pair{Bool, Any}}, ::IdDict{Core.CodeInstance, Tuple{Core.CodeInstance, Int64}}, ::Compiler.NativeInterpreter, ::@NamedTuple{sites::Vector{TraitWorld.RuntimeSite}, at::Dict{Any, Int64}, result::UnionAll, result_cause::Vector{String}, complete::Bool, unread::Int64, read::Int64}, ::Module, ::Module, ::Bool, ::Compiler.ClosedCheck, ::UInt64) | stmt 671  | φ :: Nothing | value :(%666) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 166  | φ :: Bool | value :(%46) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 173  | φ :: DataType | value :(%142) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Vector{Any}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 349  | φ :: Bool | value :(%46) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 166  | φ :: Bool | value :(%46) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 173  | φ :: DataType | value :(%142) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#method_ambiguities#580"(::Tuple{}, ::UInt64, ::typeof(method_ambiguities), ::Method) | stmt 349  | φ :: Bool | value :(%46) :: Any
-  tested session | optional | MethodInstance for TraitWorld._report_load_memberships!() | stmt 290  | φ :: Type | value :(%164) :: Union{Nothing, Type}
-  tested session | optional | MethodInstance for TraitWorld._named_parts_at_load!() | stmt 678  | φ :: Base.CoreLogging.AbstractLogger | value :(%631) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for TraitWorld._shadow_check_records(::Compiler.ClosedCheck) | stmt 54  | φ :: Compiler.AnalysisResults | value :(%50) :: Any
-  tested session | optional | MethodInstance for TraitWorld._named_standin(::String) | stmt 7  | φ :: RegexMatch{String} | value :(%1) :: Union{Nothing, RegexMatch{String}}
-  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 57  | φ :: Vector{Method} | value :(%45) :: Any
-  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 116  | φ :: Vector{Method} | value :(%110) :: Any
-  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 164  | φ :: Vector{Method} | value :(%153) :: Any
-  tested session | tested | MethodInstance for TraitWorld._scan_methods(::Nothing, ::Vector{Any}, ::Nothing) | stmt 219  | φ :: Vector{Method} | value :(%213) :: Any
-  tested session | optional | MethodInstance for TraitWorld._ambiguities_at_definition!(::Method) | stmt 168  | φ :: Base.CoreLogging.AbstractLogger | value :(%119) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#425"(::Bool, ::Bool, ::Bool, ::Vector{Any}, ::Vector{Method}, ::IdDict{Any, Vector{Method}}, ::typeof(check_fully_typed), ::Module) | stmt 355  | φ :: Union{Nothing, Symbol} | value :(%333) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#425"(::Bool, ::Bool, ::Bool, ::Vector{Any}, ::Vector{Method}, ::IdDict{Any, Vector{Method}}, ::typeof(check_fully_typed), ::Module) | stmt 356  | φ :: Union{Nothing, Symbol} | value :(%333) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#425"(::Bool, ::Bool, ::Bool, ::Nothing, ::Nothing, ::Nothing, ::typeof(check_fully_typed), ::Module) | stmt 312  | φ :: Union{Nothing, Symbol} | value :(%290) :: Any
-  tested session | tested | MethodInstance for TraitWorld.var"#check_fully_typed#425"(::Bool, ::Bool, ::Bool, ::Nothing, ::Nothing, ::Nothing, ::typeof(check_fully_typed), ::Module) | stmt 313  | φ :: Union{Nothing, Symbol} | value :(%290) :: Any
-  tested session | optional | MethodInstance for Main.PhiScan.var"#scan_code#1"(::Bool, ::typeof(Main.PhiScan.scan_code), ::Core.CodeInfo) | stmt 186  | φ :: Set{Any} | value :(%83) :: Union{Nothing, Set{Any}}
-  tested session | optional | MethodInstance for TraitWorld._surface_calls_report(::Module) | stmt 229  | φ :: Base.CoreLogging.AbstractLogger | value :(%166) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for TraitWorld._warn_named_parts(::Vector{TraitWorld._NamedPart}) | stmt 59  | φ :: Base.CoreLogging.AbstractLogger | value :(%12) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
   tested session | tested | MethodInstance for TraitWorld._reachable(::Core.CodeInfo, ::Vector{Compiler.VarState}) | stmt 334  | φ :: Core.GotoIfNot | value :(%294) :: Any
-  tested session | tested | MethodInstance for TraitWorld._merge_reach_unlocked!(::IdDict{Any, Vector{Method}}, ::IdDict{Any, Vector{Method}}) | stmt 44  | φ :: Vector{Method} | value :(%32) :: Any
-  tested session | tested | MethodInstance for TraitWorld._merge_reach_unlocked!(::IdDict{Any, Vector{Method}}, ::IdDict{Any, Vector{Method}}) | stmt 178  | φ :: Vector{Method} | value :(%171) :: Any
-  tested session | optional | MethodInstance for (::Main.basetraits.var"#items#items##0")(::Dynamic{Iterable{Char}}) | stmt 8  | φ :: Tuple{Char, Any} | value :(%4) :: Union{Nothing, Tuple{Char, Any}}
-  tested session | optional | MethodInstance for (::Main.basetraits.var"#items#items##0")(::Dynamic{Iterable{Char}}) | stmt 8  | φ :: Tuple{Char, Any} | value :(%35) :: Union{Nothing, Tuple{Char, Any}}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_package_check_at_end##0#_package_check_at_end##1"{Module})() | stmt 294  | φ :: Base.CoreLogging.AbstractLogger | value :(%247) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_endings!##0#_report_endings!##1"{TraitWorld.PirateReport})() | stmt 58  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_load_ambiguities!##0#_report_load_ambiguities!##1"{Int64})() | stmt 182  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 23  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
-  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 26  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
-  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 27  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
-  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 28  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 70  | φ :: Int64 | value :(%65) :: Union{Nothing, Int64}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 70  | φ :: Int64 | value :(%252) :: Union{Nothing, Int64}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 97  | φ :: Core.CodeInstance | value :(%132) :: Union{Nothing, Core.CodeInstance}
-  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 29  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
-  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 32  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
-  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 33  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
-  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 34  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
-  tested session | optional | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 76  | φ :: Int64 | value :(%71) :: Union{Nothing, Int64}
-  tested session | optional | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 76  | φ :: Int64 | value :(%170) :: Union{Nothing, Int64}
-  tested session | tested | MethodInstance for (::TraitWorld.var"#168#169"{TraitWorld._SessionRecords, Core.MethodInstance})() | stmt 66  | φ :: Compiler.AnalysisResults | value :(%62) :: Any
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_image_refusals##2#_strict_image_refusals##3"{Method})() | stmt 73  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | tested | MethodInstance for (::TraitWorld.var"#value!#386"{TraitWorld.var"#implied#383"{TraitWorld.var"#substituted#381"{IdDict{TypeVar, Any}, Vector{TypeVar}}, Vector{Any}, Vector{TypeVar}}, TraitWorld.var"#limit#382"{Vector{Any}}, TraitWorld.var"#substituted#381"{IdDict{TypeVar, Any}, Vector{TypeVar}}, IdDict{TypeVar, Any}, Set{TypeVar}, Vector{Any}, Vector{TypeVar}, TraitWorld._SigBuild})(::TypeVar) | stmt 424  | φ :: Type | value :(%375) :: Any
-  tested session | tested | MethodInstance for (::TraitWorld.var"#value!#386"{TraitWorld.var"#implied#383"{TraitWorld.var"#substituted#381"{IdDict{TypeVar, Any}, Vector{TypeVar}}, Vector{Any}, Vector{TypeVar}}, TraitWorld.var"#limit#382"{Vector{Any}}, TraitWorld.var"#substituted#381"{IdDict{TypeVar, Any}, Vector{TypeVar}}, IdDict{TypeVar, Any}, Set{TypeVar}, Vector{Any}, Vector{TypeVar}, TraitWorld._SigBuild})(::TypeVar) | stmt 489  | φ :: Type | value :(%375) :: Any
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_load_memberships!##0#_report_load_memberships!##1"{Vector{String}})() | stmt 53  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_warn_ambiguities##0#_warn_ambiguities##1"{Vector{Tuple{Method, Method, Any}}, UInt64})() | stmt 141  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_at_load!##2#_strict_at_load!##3"{Vector{TraitWorld.PirateAtLoadError}})() | stmt 215  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
-  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_image_refusals##0#_strict_image_refusals##1"{Method})() | stmt 79  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for TraitWorld._add_artifact!(::TraitWorld._Bundle, ::String, ::Bool) | stmt 45  | φ :: Tuple{Tuple{String, Vector{String}, Vector{String}}, Nothing} | value :(%41) :: Union{Nothing, Tuple{Tuple{String, Vector{String}, Vector{String}}, Nothing}}
+  tested session | optional | MethodInstance for TraitWorld._add_artifact!(::TraitWorld._Bundle, ::String, ::Bool) | stmt 45  | φ :: Tuple{Tuple{String, Vector{String}, Vector{String}}, Nothing} | value :(%403) :: Union{Nothing, Tuple{Tuple{String, Vector{String}, Vector{String}}, Nothing}}
+  tested session | optional | MethodInstance for TraitWorld._report_workload() | stmt 190  | φ :: Base.CoreLogging.AbstractLogger | value :(%105) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for TraitWorld._edge_place(::Core.CodeInstance, ::Core.MethodInstance, ::Core.MethodInstance) | stmt 5  | φ :: Compiler.AnalysisResults | value :(%1) :: Any
   tested session | tested | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 23  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
   tested session | tested | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 26  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
   tested session | tested | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 27  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
@@ -569,5 +538,33 @@ TraitWorld.var"#_check_methods#461"(::Module, ::Dict{Int64, Any}, ::Int64, ::Str
   tested session | optional | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 70  | φ :: Int64 | value :(%156) :: Union{Nothing, Int64}
   tested session | optional | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 91  | φ :: Core.CodeInstance | value :(%89) :: Union{Nothing, Core.CodeInstance}
   tested session | optional | MethodInstance for (::var"#2#3"{Vector{Any}})(::Method) | stmt 91  | φ :: Core.CodeInstance | value :(%122) :: Union{Nothing, Core.CodeInstance}
-phiscan: 2950 codes, 0 sites (0 disjoint, 0 wider), 76 tested, 37 optional
-LIMIT: peak 648 MB, 72 s
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_at_load!##2#_strict_at_load!##3"{Vector{TraitWorld.PirateAtLoadError}})() | stmt 215  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_load_memberships!##0#_report_load_memberships!##1"{Vector{String}})() | stmt 53  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_check_concrete!##0#_check_concrete!##1"{TraitWorld.Contract, String})() | stmt 56  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 29  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
+  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 32  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
+  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 33  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
+  tested session | tested | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 34  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%9) :: Any
+  tested session | optional | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 76  | φ :: Int64 | value :(%71) :: Union{Nothing, Int64}
+  tested session | optional | MethodInstance for (::Main.PhiScan.var"#15#16"{Main.PhiScan.var"#workspace_code##0#workspace_code##1"{String, IdDict{Module, Bool}}, Vector{Tuple{Core.MethodInstance, Bool}}, Set{Tuple{Any, Bool}}})(::Method) | stmt 76  | φ :: Int64 | value :(%170) :: Union{Nothing, Int64}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_image_refusals##0#_strict_image_refusals##1"{Method})() | stmt 79  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_strict_image_refusals##2#_strict_image_refusals##3"{Method})() | stmt 73  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_package_check_at_end##0#_package_check_at_end##1"{Module})() | stmt 294  | φ :: Base.CoreLogging.AbstractLogger | value :(%247) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for (::TraitWorld.var"#value!#426"{TraitWorld.var"#implied#423"{TraitWorld.var"#substituted#421"{IdDict{TypeVar, Any}, Vector{TypeVar}}, Vector{Any}, Vector{TypeVar}}, TraitWorld.var"#limit#422"{Vector{Any}}, TraitWorld.var"#substituted#421"{IdDict{TypeVar, Any}, Vector{TypeVar}}, IdDict{TypeVar, Any}, Set{TypeVar}, Vector{Any}, Vector{TypeVar}, TraitWorld._SigBuild})(::TypeVar) | stmt 424  | φ :: Type | value :(%375) :: Any
+  tested session | tested | MethodInstance for (::TraitWorld.var"#value!#426"{TraitWorld.var"#implied#423"{TraitWorld.var"#substituted#421"{IdDict{TypeVar, Any}, Vector{TypeVar}}, Vector{Any}, Vector{TypeVar}}, TraitWorld.var"#limit#422"{Vector{Any}}, TraitWorld.var"#substituted#421"{IdDict{TypeVar, Any}, Vector{TypeVar}}, IdDict{TypeVar, Any}, Set{TypeVar}, Vector{Any}, Vector{TypeVar}, TraitWorld._SigBuild})(::TypeVar) | stmt 489  | φ :: Type | value :(%375) :: Any
+  tested session | tested | MethodInstance for (::TraitWorld.var"#168#169"{TraitWorld._SessionRecords, Core.MethodInstance})() | stmt 66  | φ :: Compiler.AnalysisResults | value :(%62) :: Any
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_load_ambiguities!##0#_report_load_ambiguities!##1"{Int64})() | stmt 182  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_report_endings!##0#_report_endings!##1"{TraitWorld.PirateReport})() | stmt 58  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_make_bundle##2#_make_bundle##3"{String, Int64, String, String})() | stmt 101  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_warn_ambiguities##0#_warn_ambiguities##1"{Vector{Tuple{Method, Method, Any}}, UInt64})() | stmt 141  | φ :: Base.CoreLogging.AbstractLogger | value :(%5) :: Union{Nothing, Base.CoreLogging.AbstractLogger}
+  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 23  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
+  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 26  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
+  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 27  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
+  tested session | tested | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 28  | φ :: Union{Nothing, Core.MethodInstance, Core.SimpleVector} | value :(%3) :: Any
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 70  | φ :: Int64 | value :(%65) :: Union{Nothing, Int64}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 70  | φ :: Int64 | value :(%252) :: Union{Nothing, Int64}
+  tested session | optional | MethodInstance for (::TraitWorld.var"#_drop_standin_code!##0#_drop_standin_code!##1"{UInt64})(::Method) | stmt 97  | φ :: Core.CodeInstance | value :(%132) :: Union{Nothing, Core.CodeInstance}
+  tested session | tested | MethodInstance for (::Main.build.var"#bundled#7#13"{String, String})(::Tuple{}, ::Vector{String}, ::Main.build.var"#bundled#bundled##0"{Main.build.var"#bundled#7#13"{String, String}}, ::String) | stmt 371  | φ :: BuildError | value :(%334) :: Any
+  tested session | tested | MethodInstance for (::Main.build.var"#bundled#7#13"{String, String})(::Tuple{}, ::Tuple{}, ::Main.build.var"#bundled#bundled##0"{Main.build.var"#bundled#7#13"{String, String}}, ::String) | stmt 371  | φ :: BuildError | value :(%334) :: Any
+phiscan: 3087 codes, 0 sites (0 disjoint, 0 wider), 79 tested, 42 optional
+LIMIT: peak 786 MB, 78 s

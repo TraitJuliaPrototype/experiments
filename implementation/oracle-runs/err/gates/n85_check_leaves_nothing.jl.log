@@ -1,39 +1,8 @@
-ERROR: LoadError: failed process: Process(setenv(`/p/projects/coen/julia-trait-bound/wt/err-julia/usr/bin/julia -C native -J/p/projects/coen/julia-trait-bound/wt/err-julia/usr/lib/julia/sys.so -g1 --startup-file=no --startup-file=no --project=/p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/Project.toml -e 'ji, so = ARGS
-io = open(ji); Base.isvalid_cache_header(io); _, _, deps, _ = Base.parse_cache_header(io, ji); close(io)
-depmods = Any[Base.require(k) for (k, _) in deps]
-sv = ccall(:jl_restore_package_image_from_file, Any, (Cstring, Any, Cint, Cstring, Cint), so, depmods, 1, "LeavesP", 0)
-sv isa Exception && (println("RESTORE FAILED ", sv); exit(1))
-cis = sv[5]
-st = 0; mach = String[]
-MACH = (:check_signature, :MethodCheck, :SurfaceFault, :_build_base, :_check_methods, :_walk_tests, :_walk_instance,
-        :_package_check_at_end, :check_fully_typed, :_walk_and_narrow!, :_boundary!, :_module_end_hook)
-for ci in cis
-    ci isa Core.CodeInstance || continue
-    mi = Base.Compiler.get_ci_mi(ci)
-    ccall(:jl_has_standin_type, Cint, (Any, Cint), mi.specTypes, 0) != 0 && (st += 1)
-    m = mi.def
-    m isa Method && nameof(Base.moduleroot(m.module)) === :TraitWorld && m.name in MACH && push!(mach, string(m.name))
-end
-println("IMAGE ", length(cis), " ", st, " ", join(unique(mach), ","))
-' /tmp/jl_dAF1Yh/compiled/v1.13/LeavesP.ji /tmp/jl_dAF1Yh/compiled/v1.13/LeavesP.so`,["TERM=screen", "SLURM_CPU_BIND=quiet,mask_cpu:0x000000000000FFFF0000000000000000", "_ModuleTable005_=ZmlsZXNfcmhlbDkvcGFyYWxsZWw6L3Avc3lzdGVtL21vZHVsZWZpbGVzX3JoZWw5L3Rvb2xzIiwKfQo=", "SLURM_TRES_PER_TASK=cpu=16", "OPENBLAS_NUM_THREADS=1", "__LMOD_REF_COUNT_PATH=/p/system/packages_rhel9/tools/git/2.52.0/bin:1;/p/system/packages_rhel9/libraries/mpc/1.3.1/bin:1;/p/system/packages_rhel9/libraries/mpfr/4.2.1/bin:1;/p/system/packages_rhel9/libraries/gmp/6.3.0/bin:1;/p/system/packages_rhel9/compiler/gcc/13.2.0/libexec:1;/p/system/packages_rhel9/compiler/gcc/13.2.0/bin:1;/home/hellmann/.claude/rm-guard/41ad2c928ba66b856c9dcd62bbd1938a:1;.:2;/p/system/packages/bin:2;/home/hellmann/.juliaup/bin:1;/home/hellmann/.local/bin:1;/usr/local/bin:3;/usr/bin:1;/usr/local/sbin:1;/usr/sbin:3;/opt/mellanox/doca/tools:2;/usr/lpp/X11/bin:2;/usr/lpp/bin:4;/usr/local/frame/bin:2;/home/hellmann/bin:2;/usr/lpp/xgmon/bin:2;/home/hellmann/gurobi/bin:2", "DEPOT=wt/err-orc-depot-gates", "CLAUDE_CODE_SESSION_ID=0b837361-098d-569c-bc22-5154fbe751e7", "OPENBLAS_MAIN_FREE=1", "MANPATH=/p/system/packages_rhel9/tools/git/2.52.0/share/man:/p/system/packages_rhel9/libraries/mpc/1.3.1/share/man:/p/system/packages_rhel9/libraries/mpfr/4.2.1/share/man:/p/system/packages_rhel9/libraries/gmp/6.3.0/share/man:/p/system/packages_rhel9/compiler/gcc/13.2.0/share/man:/usr/local/share/man:/usr/share/man"  …  "CLAUDECODE=1", "SLURMD_NODENAME=csp14c10", "SLURM_STEPID=0", "GIT_ROOT=/p/system/packages_rhel9/tools/git/2.52.0", "JULIA_NUM_THREADS=4", "SLURM_CPUS_ON_NODE=16", "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/3147/bus", "_ModuleTable003_=bW9kdWxlZmlsZXNfcmhlbDkvbGlicmFyaWVzL21wYy8xLjMuMSIsCmZ1bGxOYW1lID0gIm1wYy8xLjMuMSIsCmxvYWRPcmRlciA9IDMsCnByb3BUID0ge30sCnN0YWNrRGVwdGggPSAxLApzdGF0dXMgPSAiYWN0aXZlIiwKdXNlck5hbWUgPSAibXBjIiwKd1YgPSAiMDAwMDAwMDAxLjAwMDAwMDAwMy4wMDAwMDAwMDEuKnpmaW5hbCIsCn0sCm1wZnIgPSB7CmZuID0gIi9wL3N5c3RlbS9tb2R1bGVmaWxlc19yaGVsOS9saWJyYXJpZXMvbXBmci80LjIuMSIsCmZ1bGxOYW1lID0gIm1wZnIvNC4yLjEiLApsb2FkT3JkZXIgPSAyLApwcm9wVCA9IHt9LApzdGFja0RlcHRoID0gMSwKc3RhdHVzID0gImFjdGl2ZSIsCnVzZXJOYW1lID0gIm1wZnIiLAp3ViA9ICIwMDAwMDAwMDQuMDAw", "_ModuleTable002_=LApmdWxsTmFtZSA9ICJnaXQvMi41Mi4wIiwKbG9hZE9yZGVyID0gNSwKcHJvcFQgPSB7fSwKc3RhY2tEZXB0aCA9IDAsCnN0YXR1cyA9ICJhY3RpdmUiLAp1c2VyTmFtZSA9ICJnaXQvMi41Mi4wIiwKd1YgPSAiMDAwMDAwMDAyLjAwMDAwMDA1Mi4qemZpbmFsIiwKfSwKZ21wID0gewpmbiA9ICIvcC9zeXN0ZW0vbW9kdWxlZmlsZXNfcmhlbDkvbGlicmFyaWVzL2dtcC82LjMuMCIsCmZ1bGxOYW1lID0gImdtcC82LjMuMCIsCmxvYWRPcmRlciA9IDEsCnByb3BUID0ge30sCnN0YWNrRGVwdGggPSAxLApzdGF0dXMgPSAiYWN0aXZlIiwKdXNlck5hbWUgPSAiZ21wIiwKd1YgPSAiMDAwMDAwMDA2LjAwMDAwMDAwMy4qemZpbmFsIiwKfSwKbXBjID0gewpmbiA9ICIvcC9zeXN0ZW0v", "XDG_SESSION_CLASS=user"]), ProcessExited(1)) [1]
-
-Stacktrace:
- [1] pipeline_error
-   @ ./process.jl:610 [inlined]
- [2] read(cmd::Cmd)
-   @ Base ./process.jl:490
- [3] read(cmd::Cmd, ::Type{String})
-   @ Base ./process.jl:499
- [4] top-level scope
-   @ /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/gates/n85_check_leaves_nothing.jl:162
- [5] include(mod::Module, _path::String)
-   @ Base ./Base.jl:322
- [6] exec_options(opts::Base.JLOptions)
-   @ Base ./client.jl:344
- [7] _start()
-   @ Base ./client.jl:577
-in expression starting at /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/gates/n85_check_leaves_nothing.jl:142
-LeavesP precompiled and loaded in 5.0 s; from its image: true
-LeavesP: 20 methods, 17 specializations, 1 code instances; 30166 methods in the session; findings: none
+┌ Warning: Assignment to `st` in soft scope is ambiguous because a global variable by the same name exists: `st` will be treated as a new local. Disambiguate by using `local st` to suppress this warning or `global st` to assign to the existing global variable.
+└ @ none:13
+LeavesP precompiled and loaded in 4.8 s; from its image: true
+LeavesP: 20 methods, 17 specializations, 1 code instances; 30237 methods in the session; findings: none
 after a check by hand: code instances of the check left in the caches: 0
-LIMIT: peak 1274 MB, 31 s
+LeavesP's image: 23 external code instances; at a stand-in: 0; of the check's machinery: none
+n85_check_leaves_nothing: OK
+LIMIT: peak 569 MB, 14 s
