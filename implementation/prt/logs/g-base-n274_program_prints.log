@@ -1,0 +1,54 @@
+ERROR: LoadError: BuildError: main(::Vector{String}) is not fully typed: a build refuses 97 calls it cannot resolve, for 18 causes
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:9  `show(IOContext(stdout, =>(:limit, true), =>(:compact, true), =>(:displaysize, (10, 40))), MIME{:text/plain}(), x)` reaches code whose types are not known: `p[i]` is `Any` in `show` (show.jl:1356)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      27 calls are refused because of it, as `show( (…)::IOContext{Base.TTY}, getfield(p::Pair{String, Any}, :(φ (%69 => 1, %230 => %225))::Int…`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:9  `show(IOContext(stdout, =>(:limit, true), =>(:compact, true), =>(:displaysize, (10, 40))), MIME{:text/plain}(), x)` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      19 calls are refused because of it, as `==( Main.M.Fruit::Type{Main.M.Fruit}, typeinfo_eltype( :(φ (%23 => Base.Any, %22 => %19))::Type )…`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:9  `show(IOContext(stdout, =>(:limit, true), =>(:compact, true), =>(:displaysize, (10, 40))), MIME{:text/plain}(), x)` reaches code whose types are not known: `inferencebarrier(X)` is `Any` in `print_matrix` (arrayshow.jl:171)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      16 calls are refused because of it, as `isassigned( X::AbstractVecOrMat, i::Int64, :(φ (%41 => %36, %196 => %191))::Int64 )::Any`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:9  `show(IOContext(stdout, =>(:limit, true), =>(:compact, true), =>(:displaysize, (10, 40))), MIME{:text/plain}(), x)` reaches code whose types are not known: `Pair{typeof(a), typeof(b)}` is a `Type{Pair{Symbol, _A}} where _A` in `Pair` (boot.jl:1175)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      5 calls are refused because of it, as `convert( fieldtype( apply_type( Pair::Type{Pair}, Symbol::Type{Symbol}, typeof( b::Any )::DataTyp…`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:4  `get(io, :unit, "-")` is `Any`: its type is not known when compiled
+      → write `get(io, :unit, "-")::T`, with `T` the type it must have
+      4 calls are refused because of it, as `print( io::IOContext{Base.TTY}, getfield( xs::Tuple{String, Int64, String, Any}, :(φ (%30 => 1, %…`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:8  `show(stdout, MIME{:text/plain}(), x)` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      4 calls are refused because of it, as `show(::IO, ::MIME{Symbol("text/plain")}, ::Vector{Main.M.Fruit})`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:8  `repr(x)` reaches code whose types are not known: `p[i]` is `Any` in `show` (show.jl:1356)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      4 calls are refused because of it, as `show(::Any, ::Any)`
+
+  /p/projects/coen/julia-trait-bound/wt/prt-tmp/jl_yZdhHg/prog.jl:23  `show(IOContext(stdout, =>(:unit, "mg")), [M.Own(3)])` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      3 calls are refused because of it, as `typeinfo_eltype( :(φ (%23 => Base.Any, %22 => %19))::Type )::Any`
+
+  … 10 more causes (`report.causes`)
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 without a method in other code (`nomethods_elsewhere`), 189 dispatched in a session only (`session_sites`)
+Stacktrace:
+ [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:348
+ [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool, quick::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:393
+ [3] make_executable(main::Any, path::String)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-base/TraitWorld/src/build.jl:378
+ [4] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/prt-exp/implementation/gates/n274_program_prints.jl:36
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [7] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/prt-exp/implementation/gates/n274_program_prints.jl:36
+exit 1 17 s
