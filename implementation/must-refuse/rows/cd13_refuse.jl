@@ -4,12 +4,12 @@
 module N_CD13C
 using TraitWorld
 @enforce_fully_typed @trait_module
-export ap, each
+export ap, roll
 function ap(f::Callable{Tuple{T}, T}, x::T)::T where {T}
     return f(x)
 end
-function each(f, x::Int)::Int
-    return x
+function roll(f::Callable{Tuple{Vector{T}}, R}, v::Vector{T}) where {T, R}
+    return f(v)
 end
 end
 module N_CD13

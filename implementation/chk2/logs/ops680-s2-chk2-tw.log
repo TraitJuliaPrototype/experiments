@@ -1,0 +1,23 @@
+julia 62d9fc68ef, TraitWorld chk2-tw 759708c
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== the operations above alone: passes, 21 entries
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== the owner's own `zero(B)`: passes, 22 entries
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== the membership: passes, 53 entries
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+=== the membership, the three at the type by the owner: passes, 53 entries
+== ok1  own zero(T), read: accepted
+== ok2  another checked package's number and its method: accepted
+== bad1 own zero(T) that leaves its value to dispatch: REFUSED: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:7)   use: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.B1.D}, Any} (one method that covers each s
+== bad2 a plain package's method at the type: REFUSED: BoundsCheckError: the bounds check of Main.B2 refused 1 of 3 methods   use: nomethod: no method: Tuple{Main.P2.var"#make", Type{Main.B2.D}} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:8)
+== bad3 a plain package's number, its own zero(T): REFUSED: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(zero), Type{Main.P3.D}} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:9)
+== bad4 a plain package's method that calls the constructor at a value it does not know: REFUSED: not yet: an obligation on another package's code that no check discharged: Tuple{Main.P4.var"#make", Type{Main.Q4.D}} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:10)
+== bad5 a plain number (its constructor unread), a checked package's method at it: REFUSED: not yet: an obligation on another package's code that no check discharged: Tuple{Type{Main.Q5.D}, Float64} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:11)
+== bad6 a checked package's method at the type, and beside it one a plain package adds later: REFUSED: not yet: an obligation on another package's code that no check discharged: Tuple{Main.P7.var"#make", Type{Main.P7.D}, Int64} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:13)
+== bad7 the method stores the type, another runs it: REFUSED: not yet: Julia's typeof(setindex!) may keep Type{Main.B8.D} and run it later, where no check asks for it (call it from the module's own code): Tuple{typeof(setindex!), Base.RefValue{Any}, Type{Main.B8.D}} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/impleme
+== bad8 Vararg of types: REFUSED: not yet: an obligation on another package's code that no check discharged: Tuple{Main.P9.var"#make9", Type{Main.B9.D}} (/p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2/bad680.jl:15)

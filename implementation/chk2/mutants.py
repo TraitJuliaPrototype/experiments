@@ -7,7 +7,7 @@ M = [
  ("given-unread", "        asked = call -> given_calls(call, interp, st, sv, stated[1], atype, max_methods)\n", "", "13"),
  ("given-refused", "    stated = other_package(st, fm) && !isop ? stated_code(st, kft, ft, atype, argtypes, open) : nothing\n", "    stated = nothing\n", "11 12"),
  ("field-unsaid", "            frt === Union{} && fault!(st, sv, :nomethod, fm, Msg(\"a field no type", "            false && fault!(st, sv, :nomethod, fm, Msg(\"a field no type", "18"),
- ("declared-at-any", "    return i <= length(ps) && ps[i] === t\nend\n", "    return i <= length(ps)\nend\n", "14"),
+ ("declared-at-any", "    return i <= length(ps) && ps[i] === t\nend\n", "    return i <= length(ps)\nend\n", "13 14 20"),
  ("declared-at-none", "    return i <= length(ps) && ps[i] === t\nend\n", "    return false\nend\n", "19"),
 ]
 if sys.argv[1] == 'list': print('\n'.join(m[0] for m in M)); sys.exit()

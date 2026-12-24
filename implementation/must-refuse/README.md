@@ -327,10 +327,10 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CD8 | an operation at a box, the argument narrowed by `isa` | pass | stage chk2 (`../chk2`) |
 | CD9 | an operation at an open type, the argument narrowed by `=== nothing` | pass | stage chk2 (`../chk2`) |
 | CD10 | another package's function with a method for each part of the argument | pass | stage chk2 (`../chk2`) |
-| CD11 | a closure given to another package's `Callable{Tuple{T}, T}` answers what it declares | pass | stage chk2 (`../chk2`) |
-| CD12 | the same at an open type, the module's own function | pass; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD11 | the module's own function given to another package's undeclared function, under an assumption | pass; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD12 | the same at concrete types, nothing assumed | pass; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
 | CD13 | a function given to another package's `Callable` has no method at the stated argument | refuse | stage chk2 (`../chk2`) |
-| CD14 | code given to a parameter of another package's function that states nothing, which raises | refuse | stage chk2 (`../chk2`) |
+| CD14 | the same under an assumption: it says nothing of the code given | refuse | stage chk2 (`../chk2`) |
 | CD15 | a function known by `All{Function, Callable}` is called | pass | stage chk2 (`../chk2`) |
 | CD16 | the same, called at an argument it does not take | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
 | CD17 | a type test at a variable's own type | pass | stage chk2 (`../chk2`) |

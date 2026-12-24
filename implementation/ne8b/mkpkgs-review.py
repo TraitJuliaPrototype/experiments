@@ -16,8 +16,9 @@ pk('VDcM', 'export dec\n@declare dec(x::Base.Equatable)::Int\ndec(x::HT) = "s"',
 pk('VDd', 'export dq2, dq3\n@declare dq2(x::Base.Equatable)::Union{Int,String}\ndq2(x) = 1\n@declare dq3(x::Base.Equatable, y::Base.Equatable)::Union{Int,String}\ndq3(x, y) = 1', ['RPl'])
 hx('VDdu', 'dq2(x)', deps=('RPl', 'VDd'))
 hx('VDdv', 'dq3(1, x)', deps=('RPl', 'VDd'))
-# an operation of two receivers, at an open value and a value no member yet
-pk('VOpT', 'export e\nfunction e(x::T, h::HT)::Int where {T <: Shp}\n    return x === x ? 1 : sop(x, h)\nend', ['ROpD', 'RPl'])
+# an operation of two receivers, at an open value and a value no member yet (asked first whether it is one: since stage chk2 the call
+# at a type that is none is refused, finding 674)
+pk('VOpT', 'export e\nfunction e(x::T, h::HT)::Int where {T <: Shp}\n    return h isa Base.Equatable ? sop(x, h) : 1\nend', ['ROpD', 'RPl'])
 # 3. Base's own foldable functions and builtins, evaluated at constants
 hx('VTi', 'typeintersect(HT, Base.Equatable) === Union{} ? 1 : "s"')
 hx('VTj', 'typejoin(HT, Base.Equatable) === Base.Equatable ? "s" : 1')

@@ -118,6 +118,6 @@ CV(body, res = "Float64") = "export g\nfunction g(x::X)::$res where {X <: Conver
 c("conv/right", :pass, CV("convert(Float64, x) * 2"), "g(Int32(1)) == 2.0 || nosuch()")
 c("conv/after", :refuse, CV("convert(Float64, x) * \"a\""), "g(Int32(1))")
 c("conv/other", :refuse, CV("convert(Int, x)", "Int"), "g(1.5)")
-c("conv/result", :refuse, CV("convert(Float64, x)", "Int"), "g(Int32(1))")
+c("conv/result", :pass, CV("convert(Float64, x)", "Int"), "g(Int32(1)) == 1 || nosuch()")      # (the result is converted as any)
 c("conv/box", :refuse, "export g\ng(x::Dynamic{ConvertsTo{Float64}})::Float64 = convert(Float64, x)", "g(Dynamic{ConvertsTo{Float64}}(1))")
 c("same/two-traits", :refuse, "export g\ng(x::Bounded, a::Dynamic{All{IntegerLike, Bounded}}) = typemax(x) - a", "g(Int8(1), Dynamic{All{IntegerLike, Bounded}}(2))")
