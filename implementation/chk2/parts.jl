@@ -62,12 +62,14 @@ for (n, as, w, e, rt, cl, v) in BC
     alt = rt == "T" ? (occursin("Vector{T}", as) ? "v[1]" : occursin("x::T,", as) || occursin("x::T", as) ? "x" : "one(T)") : rt == "Bool" ? "false" : rt == "Nothing" ? "nothing" : "0"
     n == "unary" && (alt = "zero(T)")
     b = (n == "mul-field" ? PS : "") * "export g\n"
-    c("base/$n/wrong", :refuse, b * "function g($as)::$rt$w\nreturn $e\nend", ("g($x)" for x in cl)...)
-    c("base/$n/narrowed", :pass, b * "function g($as)::$rt$w\ny = $v\nreturn y === nothing ? $alt : $(v == "p.a" ? "x * y" : replace(e, Regex("\\b$v\\b") => "y"))\nend", ("g($x)" for x in cl)...)
+    # (Base's own `v[nothing]` at an array takes every index and raises an ArgumentError on purpose: no part is without a method)
+    c("base/$n/wrong", n in ("index-vec", "index-vecT") ? :any : :refuse, b * "function g($as)::$rt$w\nreturn $e\nend", ("g($x)" for x in cl)...)
+    # (a box and a `Float64` have no `+`; `T` of `x::Union{T, Nothing}` has no value at `nothing`)
+    c("base/$n/narrowed", n in ("add-tr", "unary") ? :any : :pass, b * "function g($as)::$rt$w\ny = $v\nreturn y === nothing ? $alt : $(v == "p.a" ? "x * y" : replace(e, Regex("\\b$v\\b") => "y"))\nend", ("g($x)" for x in cl)...)
 end
 # --- what `findfirst` gives
-c("find/vec/wrong", :refuse, "export g\nfunction g(v::Vector{Int})::Int\nreturn v[findfirst(x -> x > 1, v)]\nend", "g([2])", "g([1])")
-c("find/vecT/wrong", :refuse, "export g\nfunction g(v::Vector{T}, k::T)::T where {T}\nreturn v[findfirst(x -> isequal(x, k), v)]\nend", "g([2], 2)", "g([1], 2)")
+c("find/vec/wrong", :any, "export g\nfunction g(v::Vector{Int})::Int\nreturn v[findfirst(x -> x > 1, v)]\nend", "g([2])", "g([1])")
+c("find/vecT/wrong", :any, "export g\nfunction g(v::Vector{T}, k::T)::T where {T}\nreturn v[findfirst(x -> isequal(x, k), v)]\nend", "g([2], 2)", "g([1], 2)")
 c("find/vecT/narrowed", :pass, "export g\nfunction g(v::Vector{T}, k::T)::T where {T}\ni = findfirst(x -> isequal(x, k), v)\nreturn i === nothing ? k : v[i]\nend", "g([2], 2)", "g([1], 2)")
 c("find/index/wrong", :refuse, "export g\nfunction g(v::V, w::Vector{Int})::Nothing where {V <: Indexable}\nv[findfirst(x -> x > 1, w)]\nreturn nothing\nend", "g([1], [2])", "g([1], [1])")
 # --- a `Callable`, a constructor, a vararg
@@ -85,4 +87,29 @@ end
 VA = OWN * "va(x::Tr, ns::Int...)::Int = length(ns)\nexport g, va\n"
 for (n, a, cs, want) in (("wrong", "va(x, r, 1)", ("g(1, 1)", "g(1, nothing)"), :refuse), ("narrowed", "r === nothing ? 0 : va(x, r, 1)", ("g(1, 1)", "g(1, nothing)"), :pass)), (tn, T, w) in (("T", "T", " where {T <: Tr}"), ("Tr", "Tr", ""))
     c("vararg-$tn/$n", want, VA * "function g(x::$T, r::Union{Int, Nothing})::Int$w\nreturn $a\nend", cs...)
+end
+# --- a trait with an operation of two of its members (its variable is read at a stand-in, no box)
+TS(T) = "@implement Ts $T begin\nsm(x, y) = true\nsp(x, n) = n\nst(x, y) = 1\nend\n"
+TSS = "@trait Ts begin\nsm(x::Ts, y::Self)::Bool\nsp(x::Ts, n::Int)::Int\nst(x::Ts, y::Union{Self, Nothing})::Int\nend\n" * TS("Int64") * TS("String") *
+      "f2(x::T, n::Int)::Int where {T <: Ts} = n\nf3(x::T, n::Int)::Int where {T <: Ts} = n\nf3(x::T, n::String)::Int where {T <: Ts} = 2\nf4(x::T, y::T)::Int where {T <: Ts} = 4\n"
+for (dn, dep) in ("own" => "", "dep" => "export Ts, sm, sp, st, f2, f3, f4\n" * TSS)
+    b = (dep == "" ? TSS * "export Ts, sm, sp, st\n" : "") * "export g\n"
+    for (n, want, a, e, cs) in (("sp-string", :refuse, "x::T, r::Union{Int, String}", "sp(x, r)", ("g(1, 1)", "g(1, \"a\")")), ("sp-nothing", :refuse, "x::T, r::Union{Int, Nothing}", "sp(x, r)", ("g(1, 1)", "g(1, nothing)")),
+            ("sm-nothing", :refuse, "x::T, r::Union{T, Nothing}", "sm(x, r) ? 1 : 0", ("g(1, 1)", "g(1, nothing)")), ("sm-narrowed", :pass, "x::T, r::Union{T, Nothing}", "r === nothing ? 0 : sm(x, r) ? 1 : 0", ("g(1, 1)", "g(1, nothing)")),
+            ("st-nothing", :pass, "x::T, r::Union{T, Nothing}", "st(x, r)", ("g(1, 1)", "g(1, nothing)")), ("sm-other", :refuse, "x::T, r::Int", "sm(x, r) ? 1 : 0", ("g(1, 1)", "g(\"a\", 1)")),
+            ("f2-string", :refuse, "x::T, r::Union{Int, String}", "f2(x, r)", ("g(1, 1)", "g(1, \"a\")")), ("f3-both", :pass, "x::T, r::Union{Int, String}", "f3(x, r)", ("g(1, 1)", "g(1, \"a\")")),
+            ("f3-missing", :refuse, "x::T, r::Union{Int, String, Missing}", "f3(x, r)", ("g(1, 1)", "g(1, missing)")), ("f4-nothing", :refuse, "x::T, r::Union{T, Nothing}", "f4(x, r)", ("g(1, 1)", "g(1, nothing)")),
+            ("f4-narrowed", :pass, "x::T, r::Union{T, Nothing}", "r === nothing ? 0 : f4(x, r)", ("g(1, 1)", "g(1, nothing)")), ("first-nothing", :refuse, "x::Union{T, Nothing}, r::T", "sp(x, 1)", ("g(1, 1)", "g(nothing, 1)")),
+            ("vec", :refuse, "v::Vector{Union{T, Nothing}}, r::T", "sm(r, v[1]) ? 1 : 0", ("g(Union{Int, Nothing}[1], 1)", "g(Union{Int, Nothing}[nothing], 1)")),
+            ("find", :refuse, "v::Vector{T}, r::T", "sp(r, findfirst(x -> sm(x, r), v))", ("g([1], 1)", "g(Int[], 1)")), ("two-splits", :pass, "r::Union{Int, String}, x::T, y::Union{Int, String}", "f3(x, r) + f3(x, y)", ("g(1, 1, 1)", "g(\"a\", 1, \"b\")")))
+        c("self/$dn-$n", want, b * "function g($a)::Int where {T <: Ts}\nreturn $e\nend", cs...; dep)
+    end
+end
+# --- one concrete argument beside one known by its trait; a keyword of the callee's; a callee with a default
+KWD = TR * "kf(x::Tr; n::Int = 1)::Int = n\ndf(x::Tr, n::Int = 1)::Int = n\n"
+for (dn, dep) in ("own" => "", "dep" => "export Tr, op, ob, op1, kf, df\n" * KWD), (tn, T, w) in (("T", "T", " where {T <: Tr}"), ("Tr", "Tr", ""), ("Int", "Int", ""))
+    b = (dep == "" ? KWD * "export Tr, op, ob, op1\n" : "") * "export g\n"
+    for (n, want, e) in (("kw", :refuse, "kf(x; n = r)"), ("kw-narrowed", :pass, "r === nothing ? kf(x) : kf(x; n = r)"), ("default", :refuse, "df(x, r)"), ("default-narrowed", :pass, "r === nothing ? df(x) : df(x, r)"))
+        c("callee/$dn-$tn-$n", want, b * "function g(x::$T, r::Union{Int, Nothing})::Int$w\nreturn $e\nend", "g(1, 1)", "g(1, nothing)"; dep)
+    end
 end
