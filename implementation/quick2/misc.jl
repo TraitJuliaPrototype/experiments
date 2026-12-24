@@ -7,6 +7,9 @@ end
 @trait Drug begin
     dose(d::Drug)::Dose
 end
+struct Empty <: Exception
+    where::Any
+end
 struct Aspirin end
 @implement Drug Aspirin begin
     dose(::Aspirin) = Dose(500.0, "aspirin")
@@ -27,6 +30,16 @@ function main(args::Vector{String})
         error("this went wrong")
     elseif k == "bounds"
         println([1.0, 2.0][length(args) + 5])
+    elseif k == "key"
+        println(Dict("a" => 1)[args[end]])
+    elseif k == "domain"
+        println(sqrt(-Float64(length(args))))
+    elseif k == "parse"
+        println(parse(Int, "12x"))
+    elseif k == "own"
+        throw(Empty(Dose(1.0, "x")))
+    elseif k == "text"
+        throw("a text")
     elseif k == "show"
         d = dose(Aspirin()); println(d); println(Dose); println(total([d, d]))
     elseif k == "atexit"

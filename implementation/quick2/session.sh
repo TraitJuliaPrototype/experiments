@@ -31,7 +31,7 @@ J
 } >> $W/target.jl
 export JULIA_DEPOT_PATH=$R/wt/quick2-depot:$R/.julia-depot JULIA_PKG_OFFLINE=true TMPDIR=$R/wt/quick2-tmp; cd $W/p
 strip() { sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\r//g'; }
-{ hostname; date -Is; cat /proc/loadavg; [ -n "$KEEP" ] || python3 $H/../sch/prompt.py --log $W/out.txt --tsv $W/out.tsv ${TRACE:+--trace $W/trace.txt} $W/target.jl -- $R/wt/ops-julia2/julia ${TRACE:+--trace-compile=$W/trace.txt} --startup-file=no --banner=no --history-file=no --project=$R/wt/quick-root/work > /dev/null; echo "session exit $?"; cat $W/out.tsv
+{ hostname; date -Is; cat /proc/loadavg; [ -n "$KEEP" ] || python3 $H/../sch/prompt.py --log $W/out.txt --tsv $W/out.tsv ${TRACE:+--trace $W/trace.txt} $W/target.jl -- $R/wt/err-julia/julia ${TRACE:+--trace-compile=$W/trace.txt} --startup-file=no --banner=no --history-file=no --project=$R/wt/quick-root/work > /dev/null; echo "session exit $?"; cat $W/out.tsv
 sed -n '/a quick binary/,$p;/make_executable(main/,$p' $W/out.txt | strip | cut -c1-400
 echo "=== quick against trimmed, each in a directory of its own"
 for p in decay small; do mkdir -p $p.d; (cd $p.d; for f in visit2 visit1 full wrong wrongtype none; do ../$p ../$f.csv; echo "exit $?"; [ $f = visit2 ] && cp hist.png h2.png && cp fit.png f2.png; done > out.txt 2>&1); done

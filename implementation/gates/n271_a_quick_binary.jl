@@ -50,7 +50,8 @@ quick(f, name; kw...) = Base.invokelatest(make_executable, f, joinpath(dir, name
     @test ran(`$exe code`) == ("", "", 7)
     @test ran(`$exe exit`) == ("", "", 3)
     out, err, code = ran(`$exe error`)
-    @test out == "" && code == 1 && startswith(err, "ERROR: this went wrong")
+    @test (out, err, code) == ("", "ERROR: this went wrong\n", 1)
+    @test contains(ran(addenv(`$exe error`, "JULIA_BACKTRACE" => "1"))[2], r"^ERROR: this went wrong\n.*error at"s)
     @test ran(`$exe dose`) == ("Dose(500.0, \"aspirin\") 1000.0\n", "", 0)
 
     # nothing that `main` calls is compiled
@@ -70,7 +71,7 @@ quick(f, name; kw...) = Base.invokelatest(make_executable, f, joinpath(dir, name
     @test ran(`$(@test_logs (:info,) quick(main, "pills")) dose`)[1] == "Dose(500.0, \"aspirin\") 1500.0\n"
 
     # not fully typed
-    exe = @test_logs (:info,) (:warn, r"^loose is not fully typed: it runs, and a build without `quick` would refuse it") quick(loose, "loose")
+    exe = @test_logs (:info,) (:warn, r"^loose runs, but is not fully typed: without `quick`, a build refuses") quick(loose, "loose")
     @test ran(`$exe`; input = IOBuffer("abc\n"))[1] == "ABC\n"
     @test_throws TraitWorld.BuildError Base.invokelatest(make_executable, loose, joinpath(dir, "loose2"); session = inputs)
 
