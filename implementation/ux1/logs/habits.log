@@ -1,0 +1,448 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv");julia> t = TraitCSV.read("visit1.csv");
+
+julia> julia> julia> t.concjulia> t.conc
+ERROR: FieldError: type Table has no field `conc`, available fields: `names`, `cols`
+Stacktrace:
+ [1] getproperty(x::Table, f::Symbol)
+   @ Base ./Base_compiler.jl:62
+ [2] top-level scope
+   @ REPL[3]:1
+
+julia> julia> julia> t[:conc]julia> t[:conc]
+1000-element Vector{Union{Missing, Float64}}:
+  0.4672
+  0.1943
+   missing
+  0.9111
+  0.242
+   missing
+  0.2638
+  0.6059
+  3.0551
+  1.5774
+  1.8042
+  5.5673
+  2.2948
+  0.6954
+  0.7081
+  0.6543
+  1.2404
+  0.9434
+  0.6652
+  0.5181
+  0.2727
+ 11.9311
+  0.3278
+  ⋮
+  0.4791
+  0.9521
+  1.5515
+  2.464
+  4.4429
+  0.4877
+  0.8667
+  0.2421
+  1.0784
+  0.3055
+  0.4504
+  4.8027
+  2.0329
+  0.3165
+  5.6688
+  0.6458
+  0.5172
+  0.2402
+  0.6402
+  1.9376
+  0.2834
+  1.9052
+
+julia> julia> julia> t["concentration"]julia> t["concentration"]
+ERROR: ArgumentError: no column "concentration"; the columns are group, hour, conc
+Stacktrace:
+ [1] colindex
+   @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TableCore.jl:43 [inlined]
+ [2] column
+   @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TableCore.jl:46 [inlined]
+ [3] getindex(t::Table, name::String)
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TraitTables.jl:27
+ [4] top-level scope
+   @ REPL[5]:1
+
+julia> julia> julia> summary_text(t)julia> summary_text(t)
+"group  String, 3 distinct of 1000\nhour   mean 11.835  std 7.1944  min 0.0  max 24.0  sum 11835.0\nconc   mean 1.7439  std 1.9588  min 0.1342  max 11.9311  sum 1661.9518  missing 47\n"
+
+julia> julia> julia> hist(t["conc"])julia> hist(t["conc"])
+ERROR: MethodError: no method matching add_hist!(::Axis, ::Vector{Union{Missing, Float64}}, ::Int64, ::TraitMakie.PlotCore.ColorName)
+The function `add_hist!` exists, but no method is defined for this combination of argument types.
+Hint: `Vector{Union{Missing, Float64}}` is not a member of `Sample` (its declared members: Live{Vector{Float64}}, Live{Vector{Int64}}, Vector{Float64}, Vector{Int64}); `@implement Sample Vector{Union{Missing, Float64}}` declares it
+
+Closest candidates are:
+  add_hist!(::Axis, ::Sample, ::Int64, ::ColorSpec)
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/PlotCore.jl:707
+
+Stacktrace:
+ [1] hist!(fig::Figure, x::Vector{Union{Missing, Float64}}; bins::Int64, color::Symbol)
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:115
+ [2] hist(args::Vector{Union{Missing, Float64}}; title::String, size::Tuple{Int64, Int64}, xlabel::String, ylabel::String, kw::@Kwargs{})
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:142
+ [3] hist(args::Vector{Union{Missing, Float64}})
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:141
+ [4] top-level scope
+   @ REPL[7]:1
+
+julia> julia> julia> floats(t, "conc")julia> floats(t, "conc")
+ERROR: ArgumentError: cell 3 is missing: pass skipmissing = true to leave missing cells out
+Stacktrace:
+ [1] floats(c::Compiled{Vector{Union{Missing, Float64}}}, skip::Bool)
+   @ TraitTables.TableCore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TableCore.jl:107
+ [2] floats(t::Table, name::String; skipmissing::Bool)
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TraitTables.jl:51
+ [3] top-level scope
+   @ REPL[8]:1
+
+julia> julia> julia> t[t["group"] .== "low", :]julia> t[t["group"] .== "low", :]
+ERROR: MethodError: no method matching getindex(::Table, ::BitVector, ::Colon)
+The function `getindex` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  getindex(::Table, ::Symbol)
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TraitTables.jl:28
+  getindex(::Table, ::AbstractString)
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TraitTables.jl:27
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[9]:1
+
+julia> julia> julia> dropmissing(t)julia> dropmissing(t)
+ERROR: UndefVarError: `dropmissing` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[10]:1
+
+julia> julia> julia> scatter(t["hour"], t["conc"])julia> scatter(t["hour"], t["conc"])
+ERROR: MethodError: Cannot `convert` an object of type Missing to an object of type Float64
+The function `convert` exists, but no method is defined for this combination of argument types.
+Hint: `Missing` is not a member of `MarkerShape` (its declared members: MarkerName, Vector{TraitMakie.PlotCore.MarkerName}); `@implement MarkerShape Missing` declares it
+Hint: `Missing` is not a member of `ColorSpec` (its declared members: ColorName, NTuple{4, Float64}, Vector{NTuple{4, Float64}}, Vector{TraitMakie.PlotCore.ColorName}, MappedColors); `@implement ColorSpec Missing` declares it
+
+Closest candidates are:
+  convert(::Type{T}, ::ColorTypes.Colorant{T, 1} where T) where T<:Real
+   @ ColorTypes /p/projects/coen/julia-trait-bound/.julia-depot/packages/ColorTypes/vO5YW/src/conversions.jl:180
+  convert(::Type{T}, ::T) where T<:Number
+   @ Base number.jl:6
+  convert(::Type{T}, ::Number) where T<:Number
+   @ Base number.jl:7
+  ...
+
+Stacktrace:
+  [1] setindex!
+    @ ./genericmemory.jl:266 [inlined]
+  [2] unsafe_copyto!(dest::Memory{Float64}, doffs::Int64, src::Memory{Union{Missing, Float64}}, soffs::Int64, n::Int64)
+    @ Base ./genericmemory.jl:172
+  [3] unsafe_copyto!
+    @ ./genericmemory.jl:151 [inlined]
+  [4] _copyto_impl!
+    @ ./array.jl:300 [inlined]
+  [5] copyto!
+    @ ./array.jl:286 [inlined]
+  [6] _copyto2arg!
+    @ ./array.jl:311 [inlined]
+  [7] copyto!
+    @ ./array.jl:313 [inlined]
+  [8] copyto_axcheck!
+    @ ./abstractarray.jl:1186 [inlined]
+  [9] Array
+    @ ./array.jl:652 [inlined]
+ [10] _xy(x::Vector{Int64}, y::Vector{Union{Missing, Float64}})
+    @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:74
+ [11] scatter!(fig::Figure, x::Vector{Int64}, y::Vector{Union{Missing, Float64}}; kw::@Kwargs{})
+    @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:107
+ [12] scatter(::Vector{Int64}, ::Vararg{Any}; title::String, size::Tuple{Int64, Int64}, xlabel::String, ylabel::String, kw::@Kwargs{})
+    @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:142
+ [13] scatter(::Vector{Int64}, ::Vararg{Any})
+    @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:141
+ [14] top-level scope
+    @ REPL[11]:1
+
+julia> julia> julia> names(TraitTables)julia> names(TraitTables)
+19-element Vector{Symbol}:
+ :ColSummary
+ :Column
+ :Table
+ :TraitTables
+ :addcolumn!
+ :cell
+ :colnames
+ :column
+ :describe
+ :floats
+ :head
+ :ncol
+ :nrow
+ :nrows
+ :numericnames
+ :rows
+ :select
+ :sortby
+ :summary_text
+
+julia> julia> help?> help?> histhelp?> hist
+search: hist hist! Hist first last hash isa Cint Dict hcat cis
+
+  No documentation found for public binding TraitMakie.hist.
+
+  TraitMakie.hist is a Function.
+
+  # 1 method for generic function "hist" from TraitMakie:
+   [1] hist(args...; title, size, xlabel, ylabel, kw...)
+       @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:141
+
+julia> julia> help?> help?> TraitCSV.readhelp?> TraitCSV.read
+  │ Warning
+  │
+  │  The following bindings may be internal; they may change or be removed in future versions:
+  │
+  │    •  TraitCSV.read
+
+  TraitCSV.read(path; delim = ',', types = nothing) -> TraitTables.Table
+
+  Read a CSV file. Each column gets the first column type in types whose cells all parse: by default Int, Float64, Union{Missing, Int},
+  Union{Missing, Float64} (an empty cell is missing), String. types lists empty columns of the candidate types, in order, for instance
+  [Int[], Float64[], String15[], String[]].
+
+julia> julia> julia> operations(t["conc"])julia> operations(t["conc"])
+A Vector{Union{Missing, Float64}}, a member of CSVColumn{Union{Missing, Float64}}, Column{Union{Missing, Float64}}, HasTLength{Int64}, Indexable{Union{Missing, Float64}}, Iterable{Union{Missing, Float64}}, MutableIndexable{Union{Missing, Float64}}, Reiterable{Union{Missing, Float64}}, Resizable{Union{Missing, Float64}}
+
+CSVColumn{T}, T = Union{Missing, Float64} <: Column{T}
+  # A column the reader parses cells into: `parsecell!` appends the…
+  operations:
+    parsecell!(c::CSVColumn, s::String, a::Int, b::Int)::Bool
+    emptylike(c::CSVColumn)::Self
+  methods at CSVColumn:
+    addtype!(types::Vector{CSVColumn}, c::CSVColumn)
+    fillcolumn(c::CSVColumn, s::String, spans::Vector{UnitRange{Int64}})
+
+Column{T}, T = Union{Missing, Float64}
+  # A column: its number of rows and its cells by index; `T` is the…
+  operations:
+    nrows(c::Column)::Int
+    cell(c::Column{T}, i::Int)::T
+  methods at Column:
+    addcolumn!(t::Table, name::String, c::Column)
+    take(c::Column, idx::Vector{Int64})
+    sortperm_col(c::Column)
+    floats(c::Column, skip::Bool)
+    floats(c::Column)
+    numsummary(c::Column, name::String, n::Int64, nmiss::Int64, T::String)
+    othersummary(c::Column{E}, name::String, n::Int64, nmiss::Int64, T::String) where E
+    summarize(c::Column, name::String)
+    cellstring(c::Column, i::Int64)
+
+HasTLength{L}, L = Int64, through Indexable
+  # A finite number of items, of the length type `L = lengthtype(Se…
+  operations:
+    length(c::HasTLength)::L # Return the number of elements in the collection.
+
+Indexable{T}, T = Union{Missing, Float64} <: HasTLength{Int}, Reiterable{T}, through MutableIndexable
+  # Reading by position: `c[i]` is a `T` for `i` in `firstindex(c):…
+  operations:
+    getindex(c::Indexable, i::Int)::T # Retrieve the value(s) stored at the given key or index within a…
+    firstindex(c::Indexable)::Int     # Return the first index of `collection`. If `d` is given, return…
+  methods at Indexable:
+    asvector(x::Indexable{T}) where T
+
+Iterable{T}, T = Union{Missing, Float64}, through Reiterable
+  # Base's iteration protocol, with the item type `T = eltype(Self)…
+  operations:
+    iterate(c::Iterable)::Union{Nothing, Tuple{T, Any}} # Advance the iterator to obtain the next element. If no elements
+    iterate(c::Iterable, state)::Union{Nothing, Tuple{T, Any}} # Advance the iterator to obtain the next element. If no elements
+
+MutableIndexable{T}, T = Union{Missing, Float64} <: Indexable{T}
+  # Writing by position: `c[i] = x` for an `x` of the item type kee…
+  operations:
+    setindex!(c::MutableIndexable, x::T, i::Int)::Any # Store the given value at the given key or index within a collec…
+
+Reiterable{T}, T = Union{Missing, Float64} <: Iterable{T}, through Indexable
+  # An `Iterable` whose iteration repeats and leaves the collection…
+
+Resizable{T}, T = Union{Missing, Float64} <: HasTLength{Int}
+  # Changing the number of items: `push!(c, x)` adds an item of the…
+  operations:
+    resize!(c::Resizable, n::Int)::Any # Resize `a` to contain `n` elements. If `n` is smaller than the …
+    push!(c::Resizable, x::T)::Any     # Insert one or more `items` in `collection`. If `collection` is …
+
+methods at All{MutableIndexable{T}, Resizable{T}}
+    retain!(f::Callable{Tuple{T}, Bool}, xs::All{MutableIndexable{T}, Resizable{T}}) where T
+
+other: methods at Vector{Union{Missing, Float64}}
+    +(A::Array, Bs::Array...)
+    append!(a::Vector{T}, items::Union{Tuple, AbstractVector{<:T}}) where T
+    cconvert(::Type{<:Ptr}, a::Array)
+    cconvert(::Type{Ptr{P}}, a::Array) where P<:Union{Cstring, Cwstring, Ptr}
+    cconvert(::Type{Ref{P}}, a::Array) where P<:Union{Cstring, Cwstring, Ptr}
+    copy(a::Array)
+    copyto!(dest::Array, doffs::Integer, src::Array, soffs::Integer, n::Integer)
+    copyto!(dest::Array, doffs::Integer, src::Memory, soffs::Integer, n::Integer)
+    copyto!(dest::Memory, doffs::Integer, src::Array, soffs::Integer, n::Integer)
+    copyto!(dest::Array{T}, doffs::Integer, src::Array{T}, soffs::Integer, n::Integer) where T
+    copyto!(dest::Array, src::Array)
+    copyto!(dest::Array, src::Memory)
+    … and 72 more (operations(x; limit = 84))
+
+julia> julia> julia> f(u, p, t) = -p * ujulia> f(u, p, t) = -p * u
+f (generic function with 1 method)
+
+julia> julia> julia> prob = ODEProblem(f, 2.0, (0.0, 24.0), 0.1)julia> prob = ODEProblem(f, 2.0, (0.0, 24.0), 0.1)
+ERROR: MethodError: no method matching ODEProblem(::typeof(f), ::Float64, ::Tuple{Float64, Float64}, ::Float64)
+The type `ODEProblem` exists, but no method is defined for this combination of argument types when trying to construct it.
+
+Closest candidates are:
+  ODEProblem(::F, ::Vector{T}, ::Tuple{Float64, Float64}, ::P, ::J, ::Bool, ::Any, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}, ::Any, ::Bool, ::Any, ::ODECore.EnteredCallbacks{Vector{T}, Float64, P}) where {T, P, F<:Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}, J<:Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}}
+   @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:489
+  ODEProblem(::Callable{Tuple{Vector{T}, Vector{T}, P, Float64}, Nothing}, ::AbstractVector{T}, ::Any, ::P; ...) where {T, P}
+   @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/frontend.jl:69
+  ODEProblem(::F, ::Vector{T}, ::Tuple{Float64, Float64}, ::P, ::J, ::Bool, ::Any, ::Union{Nothing, Dynamic{IndexProvider{Symbol}}}, ::Any, ::Bool, ::Any, ::ODECore.EnteredCallbacks{Vector{T}, Float64, P}) where {T, P, F<:Union{Compiled{<:Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}}}, J<:Union{Compiled{<:Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}}, Dynamic{<:Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}}}}
+   @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:489
+  ...
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[17]:1
+
+julia> julia> julia> sol = solve(prob, Tsit5());julia> sol = solve(prob, Tsit5());
+ERROR: UndefVarError: `prob` not defined in `Main`
+Suggestion: add an appropriate import or assignment. This global was declared but not assigned.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[18]:1
+
+julia> julia> julia> sol(12.0)julia> sol(12.0)
+ERROR: UndefVarError: `sol` not defined in `Main`
+Suggestion: add an appropriate import or assignment. This global was declared but not assigned.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[19]:1
+
+julia> julia> julia> solve(prob);julia> solve(prob);
+ERROR: UndefVarError: `prob` not defined in `Main`
+Suggestion: add an appropriate import or assignment. This global was declared but not assigned.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[20]:1
+
+julia> julia> julia> lines(sol)julia> lines(sol)
+ERROR: UndefVarError: `sol` not defined in `Main`
+Suggestion: add an appropriate import or assignment. This global was declared but not assigned.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[21]:1
+
+julia> julia> julia> g!(du, u, p, t) = (du[1] = -p.k * u[1]; nothing)julia> g!(du, u, p, t) = (du[1] = -p.k * u[1]; nothing)
+g! (generic function with 1 method)
+
+julia> julia> julia> sol = solve(ODEProblem(g!, [2.0], (0.0, 24.0), (; k = 0.1)), Tsit5(); saveat = 1.0);julia> sol = solve(ODEProblem(g!, [2.0], (0.0, 24.0), (; k = 0.1)), Tsit5(); saveat = 1.0);
+ERROR: MethodError: no method matching Vector{Float64}(::Array{Float64, 0})
+The type `Vector{Float64}` exists, but no method is defined for this combination of argument types when trying to construct it.
+
+Closest candidates are:
+  Array{T, N}(::AbstractArray{S, N}) where {T, N, S}
+   @ Base array.jl:652
+  Array{T, N}(::Missing, Any...) where {T, N}
+   @ Base baseext.jl:43
+  Vector{T}(::UndefInitializer, ::Tuple{Int64}) where T
+   @ Core boot.jl:743
+  ...
+
+Stacktrace:
+ [1] _options(; abstol::Float64, reltol::Float64, dtmax::Float64, maxiters::Int64, saveat::Float64, tstops::Vector{Float64}, dense::Bool)
+   @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:37
+ [2] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{…})
+   @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+ [3] solve(prob::ODEProblem{…}, alg::Tsit5; callback::Nothing, kw::@Kwargs{…})
+   @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [4] top-level scope
+   @ REPL[23]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> sol.u[end]julia> sol.u[end]
+ERROR: UndefVarError: `sol` not defined in `Main`
+Suggestion: add an appropriate import or assignment. This global was declared but not assigned.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[24]:1
+
+julia> julia> julia> h!(du, u, p, t) = (du[1] = -p.kk * u[1]; nothing)julia> h!(du, u, p, t) = (du[1] = -p.kk * u[1]; nothing)
+h! (generic function with 1 method)
+
+julia> julia> julia> solve(ODEProblem(h!, [2.0], (0.0, 24.0), (; k = 0.1)), Tsit5());julia> solve(ODEProblem(h!, [2.0], (0.0, 24.0), (; k = 0.1)), Tsit5());
+ERROR: FieldError: type NamedTuple has no field `kk`, available fields: `k`
+Stacktrace:
+  [1] getproperty
+    @ ./Base_compiler.jl:62 [inlined]
+  [2] h!(du::Vector{Float64}, u::Vector{Float64}, p::@NamedTuple{k::Float64}, t::Float64)
+    @ Main ./REPL[25]:1
+  [3] (::ODECore.PartialFn{typeof(h!), @NamedTuple{k::Float64}})(a::Vector{Float64}, u::Vector{Float64}, t::Float64)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:445
+  [4] _call_object(f::Any, args::Tuple{Vector{Float64}, Vector{Float64}, Float64})
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:68
+  [5] _call_at_signatures
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:56 [inlined]
+  [6] (::Dynamic{All{Callable{Tuple{…}, Nothing}, Callable{Tuple{…}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:44
+  [7] core_rhs!
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:572 [inlined]
+  [8] tsit5_init(m::ODECore.CoreProblem{…}, u0::Vector{…}, tspan::Tuple{…}, callbacks::ODECore.StepCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1510
+  [9] solve_core
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1479 [inlined]
+ [10] solve_ode(prob::ODEProblem{…}, alg::Tsit5, callbacks::ODECore.EnteredCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1399
+ [11] solve_ode
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1391 [inlined]
+ [12] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{})
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+ [13] solve(prob::ODEProblem{Float64, @NamedTuple{k::Float64}, Dynamic{All{…}}, typeof(ODECore.core_no_jacobian)}, alg::Tsit5)
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [14] top-level scope
+    @ REPL[26]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> solve(ODEProblem(g!, [2], (0, 24), (; k = 0.1)), Tsit5());julia> solve(ODEProblem(g!, [2], (0, 24), (; k = 0.1)), Tsit5());
+
+julia> julia> julia> TraitCSV.read("none.csv")julia> TraitCSV.read("none.csv")
+ERROR: SystemError: opening file "none.csv": No such file or directory
+Stacktrace:
+ [1] systemerror(p::String, errno::Int32; extrainfo::Nothing)
+   @ Base ./error.jl:186
+ [2] open(fname::String; lock::Bool, read::Nothing, write::Nothing, create::Nothing, truncate::Nothing, append::Nothing)
+   @ Base ./iostream.jl:327
+ [3] open
+   @ ./iostream.jl:306 [inlined]
+ [4] #open#326
+   @ ./io.jl:427 [inlined]
+ [5] open
+   @ ./io.jl:426 [inlined]
+ [6] read(filename::String, ::Type{String})
+   @ Base ./io.jl:526
+ [7] #read#1
+   @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitCSV/src/TraitCSV.jl:24 [inlined]
+ [8] read(path::String)
+   @ TraitCSV /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitCSV/src/TraitCSV.jl:23
+ [9] top-level scope
+   @ REPL[28]:1
+
+julia> julia> 

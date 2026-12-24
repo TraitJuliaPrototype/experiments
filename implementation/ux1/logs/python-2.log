@@ -1,0 +1,67 @@
+>>> import numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from scipy.integrate import solve_ ivp
+>>> t = pd.read_csv("visit1.csv"); print(t)
+      group  hour    conc
+0       low    18  0.4672
+1    medium    24  0.1943
+2      high    12     NaN
+3    medium    13  0.9111
+4       low    22  0.2420
+..      ...   ...     ...
+995     low    24  0.2402
+996  medium    17  0.6402
+997     low     1  1.9376
+998    high    21  0.2834
+999  medium     8  1.9052
+
+[1000 rows x 3 columns]
+>>> t.describe()
+             hour        conc
+count  1000.00000  953.000000
+mean     11.83500    1.743916
+std       7.19441    1.958808
+min       0.00000    0.134200
+25%       6.00000    0.463100
+50%      12.00000    1.018700
+75%      18.00000    2.116300
+max      24.00000   11.931100
+>>> def histogram(t, bins, path): fig, ax = plt.subplots(); ax.hist(t.conc.dropna(), bins=bins); ax.set_xlabel("concentration (mg/L)"); fig. savefig(path); plt.close(fig)
+... 
+>>> histogram(t, 30, "hist.png")
+>>> def fitdecay(d): k, c = np.polyfit(d.hour, np.log(d.conc), 1); return pd.Series({"c0": np.exp(c), "k": -k})
+... 
+>>> fits = t.dropna().groupby("group", sort=False)[["hour", "conc"]].apply(fitdecay); print(fits)
+              c0         k
+group                     
+low     2.162916  0.091903
+medium  5.208861  0.130333
+high    9.812687  0.170549
+>>> def decay(t, u, k): return -k * u
+... 
+>>> def simulate(fits): return solve_ivp(decay, (0, 24), fits.c0.to_numpy(), args=(fits.k.to_numpy(),), dense_output=True)
+... 
+>>> sol = simulate(fits); print(sol.y[:, -1])
+[0.23831266 0.22830282 0.16435523]
+>>> def fitplot(t, sol, path): fig, ax = plt.subplots(); [(ax.plot(d.hour, d.conc, ".", label=g), ax.plot(np.linspace(0, 24), sol.sol(np.lin space(0, 24))[i])) for i, (g, d) in enumerate(t.dropna().groupby("group", sort=False))]; ax.set_xlabel("hours"); ax.legend(); fig.savefig(pa th); plt.close(fig)
+... 
+>>> fitplot(t, sol, "fit.png")
+>>> def decay(t, u, k): return -k * u / (1 + u / 20)
+... 
+>>> sol = simulate(fits); print(sol.y[:, -1])
+[0.26206828 0.2917481  0.26367304]
+>>> fitplot(t, sol, "fit.png")
+>>> histogram(t, 60, "hist.png")
+>>> def analyze(path): t = pd.read_csv(path); fits = t.dropna().groupby("group", sort=False)[["hour", "conc"]].apply(fitdecay); sol = simula te(fits); histogram(t, 60, "hist.png"); fitplot(t, sol, "fit.png"); print(fits.assign(after=sol.y[:, -1]))
+... 
+>>> analyze("visit1.csv")
+              c0         k     after
+group                               
+low     2.162916  0.091903  0.262068
+medium  5.208861  0.130333  0.291748
+high    9.812687  0.170549  0.263673
+>>> analyze("visit2.csv")
+               c0         k     after
+group                                
+low      2.313813  0.077953  0.392239
+high    10.899764  0.139209  0.644047
+medium   4.638804  0.149175  0.161713
+>>> ^D

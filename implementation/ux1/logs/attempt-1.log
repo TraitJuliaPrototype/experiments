@@ -1,0 +1,311 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc   
+low     18    0.4672 
+medium  24    0.1943 
+high    12    missing
+medium  13    0.9111 
+low     22    0.242  
+low     10    missing
+low     20    0.2638 
+low     13    0.6059 
+⋮ (992 more rows)
+
+julia> julia> julia> describe(t)julia> describe(t)
+3-element Vector{ColSummary}:
+ ColSummary("group", "String", 1000, false, NaN, NaN, NaN, NaN, NaN, 3, 0)
+ ColSummary("hour", "Int64", 1000, true, 11.835, 7.194409950408337, 0.0, 24.0, 11835.0, 0, 0)
+ ColSummary("conc", "Union{Missing, Float64}", 1000, true, 1.743915844700944, 1.9588081568459974, 0.1342, 11.9311, 1661.9517999999996, 0, 47)
+
+julia> julia> julia> f = hist(floats(t, "conc"; skipmissing = true); bins = 30, xlabel = "concentration (mg/L)", title = "all samples")julia> f = hist(floats(t, "conc"; skipmissing = true); bins = 30, xlabel = "concentration (mg/L)", title = "all samples")
+Figure(600, 400, Axis[Axis(Plot[Dynamic{Plot}(Hist([0.4672, 0.1943, 0.9111, 0.242, 0.2638, 0.6059, 3.0551, 1.5774, 1.8042, 5.5673  …  2.0329, 0.3165, 5.6688, 0.6458, 0.5172, 0.2402, 0.6402, 1.9376, 0.2834, 1.9052], 30, TraitMakie.PlotCore.ColorName(:blue), Bars(Dynamic{Positions}(Matrix{Float64}(undef, 0, 2)), TraitMakie.PlotCore.ColorName(:blue), 1.0)))], "all samples", "concentration (mg/L)", "", identity, identity, 1, 1, 0, true, (NaN, NaN, NaN, NaN))])
+
+julia> julia> julia> save("hist.png", f)julia> save("hist.png", f)
+"hist.png"
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> groups = unique(t["group"])julia> groups = unique(t["group"])
+3-element Vector{String}:
+ "low"
+ "medium"
+ "high"
+
+julia> julia> julia> fits = map(groups) do g
+    rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+    fitdecay(t["hour"][rows], t["conc"][rows])
+endjulia> fits = map(groups) do g
+    rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+    fitdecay(t["hour"][rows], t["conc"][rows])
+end
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])julia> prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}, typeof(ODECore.core_no_jacobian)}(Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}(ODECore.PartialFn{typeof(decay!), Vector{Float64}}(decay!, [0.09190327011982005, 0.13033300013303672, 0.17054899266293005])), [2.1629163496223156, 5.2088614660508785, 9.812687375907682], (0.0, 24.0), [0.09190327011982005, 0.13033300013303672, 0.17054899266293005], ODECore.core_no_jacobian, true, nothing, nothing, LinearAlgebra.UniformScaling{Bool}(true), true, nothing, ODECore.EnteredCallbacks{Vector{Float64}, Float64, Vector{Float64}}(Callback{Vector{Float64}, Float64, Vector{Float64}}[], EventCallback{Vector{Float64}, Float64, Vector{Float64}}[], VectorEventCallback{Vector{Float64}, Float64, Vector{Float64}}[]))
+
+julia> julia> julia> sol = solve(prob, Tsit5())julia> sol = solve(prob, Tsit5())
+ERROR: TypeError: in Callable, in end the function with `nothing`, expected Nothing, got a value of type Vector{Float64}
+  The function was given where `Callable{A, Nothing}` is declared: its result must be a Nothing, the bound's `S`; it returned Vector{Float64}. A function given for its effect ends with `nothing`.
+Stacktrace:
+  [1] _call_at_signatures
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:57 [inlined]
+  [2] (::Core.Dynamic{All{Core.Callable{Tuple{…}, Nothing}, Core.Callable{Tuple{…}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:44
+  [3] core_rhs!
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:572 [inlined]
+  [4] tsit5_init(m::ODECore.CoreProblem{…}, u0::Vector{…}, tspan::Tuple{…}, callbacks::ODECore.StepCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1510
+  [5] solve_core
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1479 [inlined]
+  [6] solve_ode(prob::ODEProblem{…}, alg::Tsit5, callbacks::ODECore.EnteredCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1399
+  [7] solve_ode
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1391 [inlined]
+  [8] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{})
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+  [9] solve(prob::ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{…}}, typeof(ODECore.core_no_jacobian)}, alg::Tsit5)
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [10] top-level scope
+    @ REPL[11]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> begin
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows]; label = g)
+        lines!(ax, sol.t, sol[i, :])
+    end
+    save("fit.png", fig)
+endjulia> begin
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows]; label = g)
+        lines!(ax, sol.t, sol[i, :])
+    end
+    save("fit.png", fig)
+end
+ERROR: MethodError: no method matching scatter!(::Axis, ::Matrix{Float64}; label::String)
+This method does not support all of the given keyword arguments (and may not support any).
+
+Closest candidates are:
+  scatter!(::Axis, ::Any; color, markersize, marker, colormap, colorrange) got unsupported keyword argument "label"
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:179
+  scatter!(::Figure, ::Any; color, markersize, marker) got unsupported keyword argument "label"
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:108
+  scatter!(::Axis, ::AbstractVector, ::AbstractVector; kw...)
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:178
+  ...
+
+Stacktrace:
+ [1] kwerr(::@NamedTuple{label::String}, ::Function, ::Axis, ::Matrix{Float64})
+   @ Base ./error.jl:175
+ [2] scatter!(ax::Axis, x::Vector{Int64}, y::Vector{Union{Missing, Float64}}; kw::@Kwargs{label::String})
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:178
+ [3] top-level scope
+   @ ./REPL[12]:6
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> sol = solve(prob, Tsit5())julia> sol = solve(prob, Tsit5())
+ERROR: TypeError: in Callable, in end the function with `nothing`, expected Nothing, got a value of type Vector{Float64}
+  The function was given where `Callable{A, Nothing}` is declared: its result must be a Nothing, the bound's `S`; it returned Vector{Float64}. A function given for its effect ends with `nothing`.
+Stacktrace:
+  [1] _call_at_signatures
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:57 [inlined]
+  [2] (::Core.Dynamic{All{Core.Callable{Tuple{…}, Nothing}, Core.Callable{Tuple{…}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:44
+  [3] core_rhs!
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:572 [inlined]
+  [4] tsit5_init(m::ODECore.CoreProblem{…}, u0::Vector{…}, tspan::Tuple{…}, callbacks::ODECore.StepCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1510
+  [5] solve_core
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1479 [inlined]
+  [6] solve_ode(prob::ODEProblem{…}, alg::Tsit5, callbacks::ODECore.EnteredCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1399
+  [7] solve_ode
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1391 [inlined]
+  [8] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{})
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+  [9] solve(prob::ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{…}}, typeof(ODECore.core_no_jacobian)}, alg::Tsit5)
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [10] top-level scope
+    @ REPL[14]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = "all samples"))julia> save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = "all samples"))
+"hist.png"
+
+julia> julia> julia> function analyze(path)
+    t = TraitCSV.read(path)
+    save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = path))
+    groups = unique(t["group"])
+    fits = map(groups) do g
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        fitdecay(t["hour"][rows], t["conc"][rows])
+    end
+    prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+    sol = solve(prob, Tsit5())
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = path)
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows])
+        lines!(ax, sol.t, sol[i, :])
+    end
+    save("fit.png", fig)
+    for (g, f, c) in zip(groups, fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+endjulia> function analyze(path)
+    t = TraitCSV.read(path)
+    save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = path))
+    groups = unique(t["group"])
+    fits = map(groups) do g
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        fitdecay(t["hour"][rows], t["conc"][rows])
+    end
+    prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+    sol = solve(prob, Tsit5())
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = path)
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows])
+        lines!(ax, sol.t, sol[i, :])
+    end
+    save("fit.png", fig)
+    for (g, f, c) in zip(groups, fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+end
+analyze (generic function with 1 method)
+
+julia> julia> julia> analyze("visit1.csv")julia> analyze("visit1.csv")
+ERROR: TypeError: in Callable, in end the function with `nothing`, expected Nothing, got a value of type Vector{Float64}
+  The function was given where `Callable{A, Nothing}` is declared: its result must be a Nothing, the bound's `S`; it returned Vector{Float64}. A function given for its effect ends with `nothing`.
+Stacktrace:
+  [1] _call_at_signatures
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:57 [inlined]
+  [2] (::Core.Dynamic{All{Core.Callable{Tuple{…}, Nothing}, Core.Callable{Tuple{…}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:44
+  [3] core_rhs!
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:572 [inlined]
+  [4] tsit5_init(m::ODECore.CoreProblem{…}, u0::Vector{…}, tspan::Tuple{…}, callbacks::ODECore.StepCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1510
+  [5] solve_core
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1479 [inlined]
+  [6] solve_ode(prob::ODEProblem{…}, alg::Tsit5, callbacks::ODECore.EnteredCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1399
+  [7] solve_ode
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1391 [inlined]
+  [8] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{})
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+  [9] solve(prob::ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{…}}, typeof(ODECore.core_no_jacobian)}, alg::Tsit5)
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [10] analyze(path::String)
+    @ Main ./REPL[16]:10
+ [11] top-level scope
+    @ REPL[17]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> main(args::Vector{String}) = (analyze(args[1]); 0)julia> main(args::Vector{String}) = (analyze(args[1]); 0)
+main (generic function with 1 method)
+
+julia> julia> julia> make_executable(main, "decay")julia> make_executable(main, "decay")
+ERROR: UndefVarError: `make_executable` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+Hint: a global variable of this name also exists in TraitWorld.
+Stacktrace:
+ [1] top-level scope
+   @ REPL[19]:1
+
+julia> julia> julia> run(`./decay visit2.csv`)julia> run(`./decay visit2.csv`)
+ERROR: IOError: could not spawn `./decay visit2.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[20]:1
+
+julia> julia> julia> analyze("visit2.csv")julia> analyze("visit2.csv")
+ERROR: TypeError: in Callable, in end the function with `nothing`, expected Nothing, got a value of type Vector{Float64}
+  The function was given where `Callable{A, Nothing}` is declared: its result must be a Nothing, the bound's `S`; it returned Vector{Float64}. A function given for its effect ends with `nothing`.
+Stacktrace:
+  [1] _call_at_signatures
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:57 [inlined]
+  [2] (::Core.Dynamic{All{Core.Callable{Tuple{…}, Nothing}, Core.Callable{Tuple{…}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitWorld/src/callable.jl:44
+  [3] core_rhs!
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:572 [inlined]
+  [4] tsit5_init(m::ODECore.CoreProblem{…}, u0::Vector{…}, tspan::Tuple{…}, callbacks::ODECore.StepCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1510
+  [5] solve_core
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1479 [inlined]
+  [6] solve_ode(prob::ODEProblem{…}, alg::Tsit5, callbacks::ODECore.EnteredCallbacks{…}, opts::ODECore.SolverOptions)
+    @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1399
+  [7] solve_ode
+    @ /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1391 [inlined]
+  [8] _solve(prob::ODEProblem{…}, alg::Tsit5, callback::Nothing, kw::@NamedTuple{})
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:60
+  [9] solve(prob::ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{…}}, typeof(ODECore.core_no_jacobian)}, alg::Tsit5)
+    @ TraitDifferentialEquations /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/src/TraitDifferentialEquations.jl:56
+ [10] analyze(path::String)
+    @ Main ./REPL[16]:10
+ [11] top-level scope
+    @ REPL[21]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> 

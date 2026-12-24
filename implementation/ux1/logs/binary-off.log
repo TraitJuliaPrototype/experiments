@@ -1,0 +1,122 @@
+csp14c02
+-rwxrwx--x 1 hellmann users 9466832 Dec 24 11:47 decay
+linux-vdso.so.1 
+libm.so.6 /lib64/libm.so.6
+libjulia.so.1.13 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libjulia.so.1.13
+libjulia-internal.so.1.13 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libjulia-internal.so.1.13
+libc.so.6 /lib64/libc.so.6
+/lib64/ld-linux-x86-64.so.2 
+libunwind.so.8 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libunwind.so.8
+libz.so.1 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libz.so.1
+libzstd.so.1 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libzstd.so.1
+libatomic.so.1 /p/system/packages_rhel9/compiler/gcc/13.2.0/lib64/libatomic.so.1
+libpthread.so.0 /lib64/libpthread.so.0
+--- ./decay visit1.csv
+out: low: c0 = 2.163, k = 0.0919, after a day 0.262
+out: medium: c0 = 5.209, k = 0.1303, after a day 0.292
+out: high: c0 = 9.813, k = 0.1705, after a day 0.264
+exit 0
+--- ./decay visit2.csv
+out: low: c0 = 2.314, k = 0.078, after a day 0.392
+out: high: c0 = 10.9, k = 0.1392, after a day 0.644
+out: medium: c0 = 4.639, k = 0.1492, after a day 0.162
+exit 0
+--- ./decay wrong.csv
+err: fatal: error thrown and no exception handler available.
+err: Core.ArgumentError(msg="no column \"conc\"; the columns are group, hour, concentration")
+err: colindex; at /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TableCore.jl:43 [inlined]
+err: column; at /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TableCore.jl:46 [inlined]
+err: getindex; at /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitTables/src/TraitTables.jl:27 [inlined]
+err: analyze at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_bRhdBp/driver.jl:24
+err: main; at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_bRhdBp/driver.jl:42 [inlined]
+err: _main at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-buildscript.jl:63
+err: julia__main_20459_gfthunk at ./decay (unknown line)
+err: main at ./decay (unknown line)
+err: __libc_start_call_main at /lib64/libc.so.6 (unknown line)
+err: __libc_start_main at /lib64/libc.so.6 (unknown line)
+err: _start at ./decay (unknown line)
+exit 1
+--- ./decay wrongtype.csv
+err: fatal: error thrown and no exception handler available.
+err: Core.TypeError(func=:typeassert, context="", expected=Core.Array{Core.Int64, 1}, got=Array{Core.String, 1}(dims=(300,), mem=Memory{Core.String}(534, 0x15c6f40)[
+err:   "9h",
+err:   "15h",
+err:   "0h",
+err:   "24h",
+err:   "8h",
+err:   "8h",
+err:   "20h",
+err:   "6h",
+err:   "20h",
+err:   "2h",
+err:   "21h",
+err:   "5h",
+err:   "2h",
+err:   "0h",
+err:   "24h",
+err:   "13h",
+err:   "14h",
+err:   "8h",
+err:   "2h",
+err:   "16h",
+err:   "22h",
+err:   "2h",
+err:   "20h",
+err:   "5h",
+err:   "20h",
+err:   "3h",
+err:   "8h",
+err:   "3h",
+err:   "9h",
+err:   "11h",
+err:   "23h",
+err:   "0h",
+err:   "4h",
+err:   "19h",
+err:   "9h",
+err:   "9h",
+err:   "19h",
+err:   "18h",
+exit 1
+--- ./decay none.csv
+err: fatal: error thrown and no exception handler available.
+err: Base.SystemError(prefix="opening file \"none.csv\"", errnum=Int32(2), extrainfo=nothing)
+err: #systemerror#37 at ./error.jl:186
+err: systemerror at ./error.jl:186
+err: systemerror at ./error.jl:186
+err: #open#651 at ./iostream.jl:327
+err: open; at ./iostream.jl:306 [inlined]
+err: #open#326; at ./io.jl:427 [inlined]
+err: open; at ./io.jl:426 [inlined]
+err: read at ./io.jl:526
+err: #read#1; at /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitCSV/src/TraitCSV.jl:24 [inlined]
+err: read; at /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitCSV/src/TraitCSV.jl:23 [inlined]
+err: analyze at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_bRhdBp/driver.jl:21
+err: main; at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_bRhdBp/driver.jl:42 [inlined]
+err: _main at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-buildscript.jl:63
+err: julia__main_20459_gfthunk at ./decay (unknown line)
+err: main at ./decay (unknown line)
+err: __libc_start_call_main at /lib64/libc.so.6 (unknown line)
+err: __libc_start_main at /lib64/libc.so.6 (unknown line)
+err: _start at ./decay (unknown line)
+exit 1
+--- ./decay 
+err: fatal: error thrown and no exception handler available.
+err: Core.BoundsError(a=Array{Core.String, 1}(dims=(0,), mem=Memory{Core.String}(4, 0x7fe9186f4020)[#<null>, #<null>, #<null>, #<null>]), i=(1,))
+err: throw_boundserror at ./essentials.jl:14
+err: checkbounds; at ./essentials.jl:389 [inlined]
+err: getindex; at ./essentials.jl:978 [inlined]
+err: main; at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_bRhdBp/driver.jl:42 [inlined]
+err: _main at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-buildscript.jl:63
+err: julia__main_20459_gfthunk at ./decay (unknown line)
+err: main at ./decay (unknown line)
+err: __libc_start_call_main at /lib64/libc.so.6 (unknown line)
+err: __libc_start_main at /lib64/libc.so.6 (unknown line)
+err: _start at ./decay (unknown line)
+exit 1
+--- times, 10 runs each (s, median): ./decay visit2.csv; ./decay none.csv; /bin/true
+visit2.csv 0.092 min 0.09
+none.csv 0.064 min 0.063
+true 0.002 min 0.002
+bd6beecf7ee991c073148f119bdb0df41920fb614cd821db0e8f4735fabd699a  hist.png
+781edb2a4dca0c2d61f7fd16d30e274ac03db615a72e36ab7b3332ec8bda792c  fit.png
