@@ -1,5 +1,5 @@
-csp14c03
--rwxrwx--x 1 hellmann users 9518200 Dec 24 12:05 decay
+csp14c02
+-rwxrwx--x 1 hellmann users 9528368 Dec 24 12:22 decay
 linux-vdso.so.1 
 libm.so.6 /lib64/libm.so.6
 libjulia.so.1.13 /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/lib/libjulia.so.1.13
@@ -22,8 +22,10 @@ out: high: c0 = 10.9, k = 0.1392, after a day 0.644
 out: medium: c0 = 4.639, k = 0.1492, after a day 0.162
 exit 0
 --- ./decay full.csv
-err: decay: the column conc holds other values than expected
-exit 1
+out: high: c0 = 10.119, k = 0.1519, after a day 0.429
+out: low: c0 = 2.193, k = 0.1003, after a day 0.218
+out: medium: c0 = 5.081, k = 0.1402, after a day 0.224
+exit 0
 --- ./decay wrong.csv
 err: decay: no column "conc"; the columns are group, hour, concentration
 exit 1
@@ -35,21 +37,21 @@ err: decay: opening file "none.csv": No such file or directory
 exit 1
 --- ./decay 
 err: fatal: error thrown and no exception handler available.
-err: Core.BoundsError(a=Array{Core.String, 1}(dims=(0,), mem=Memory{Core.String}(4, 0x7f19143f4020)[#<null>, #<null>, #<null>, #<null>]), i=(1,))
+err: Core.BoundsError(a=Array{Core.String, 1}(dims=(0,), mem=Memory{Core.String}(4, 0x7f0a10c4c020)[#<null>, #<null>, #<null>, #<null>]), i=(1,))
 err: throw_boundserror at ./essentials.jl:14
 err: checkbounds; at ./essentials.jl:389 [inlined]
 err: getindex; at ./essentials.jl:978 [inlined]
-err: main at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_rSx9tH/driver.jl:47
+err: main at /p/projects/coen/julia-trait-bound/wt/ux1-tmp/jl_3feiTC/driver.jl:47
 err: _main at /p/projects/coen/julia-trait-bound/wt/ops-julia2/test/trimming/juliac-buildscript.jl:63
-err: julia__main_20602_gfthunk at ./decay (unknown line)
+err: julia__main_20618_gfthunk at ./decay (unknown line)
 err: main at ./decay (unknown line)
 err: __libc_start_call_main at /lib64/libc.so.6 (unknown line)
 err: __libc_start_main at /lib64/libc.so.6 (unknown line)
 err: _start at ./decay (unknown line)
 exit 1
 --- times, 10 runs each (s, median): ./decay visit2.csv; ./decay none.csv; /bin/true
-visit2.csv 0.093 min 0.09
-none.csv 0.059 min 0.057
+visit2.csv 0.097 min 0.092
+none.csv 0.063 min 0.06
 true 0.002 min 0.002
 9a26320915f153d11deecd77253c2708f4ad35dd0b4f1e32dc36163ec44fd27f  hist.png
 4ec650f25783387b49ce54491156b696709bf1c13ce9a0843cfbaf3628adc1fa  fit.png
