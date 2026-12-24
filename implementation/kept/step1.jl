@@ -9,7 +9,7 @@ function prepared(sig)                                     # the check the next 
     return k
 end
 function all_kept()                                        # every valid code instance under the kept owner
-    out = Any[]; o = TW._kept_owner()
+    out = Any[]; o = base
     Base.visit(Core.methodtable) do m
         m isa Method || return
         for mi in Base.specializations(m)
