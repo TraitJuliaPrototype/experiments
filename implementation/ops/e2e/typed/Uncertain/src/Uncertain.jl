@@ -74,9 +74,9 @@ Base.zero(::Type{Measurement{T}}) where {T<:Elementary} = Measurement(zero(T), z
 Base.one(::Type{Measurement{T}}) where {T<:Elementary} = Measurement(one(T), zero(T))
 (Base.zero(a::Measurement{T})::Measurement{T}) where {T<:Elementary} = zero(typeof(a))
 (Base.one(a::Measurement{T})::Measurement{T}) where {T<:Elementary} = one(typeof(a))
-Base.eps(::Type{Measurement{T}}) where {T<:Elementary} = Measurement(eps(T))
-Base.eps(a::Measurement{T}) where {T<:Elementary} = Measurement(eps(a.val))
-Base.typemax(::Type{Measurement{T}}) where {T<:Elementary} = Measurement(typemax(T))
+Base.eps(::Type{Measurement{T}}) where {T<:Elementary} = Measurement{T}(eps(T), zero(T))        # F: Measurement(eps(T))
+Base.eps(a::Measurement{T}) where {T<:Elementary} = Measurement{T}(eps(a.val), zero(T))
+Base.typemax(::Type{Measurement{T}}) where {T<:Elementary} = Measurement{T}(typemax(T), zero(T))        # F: Measurement(typemax(T))
 
 function Base.sqrt(a::Measurement{T}) where {T<:Elementary}
     r = sqrt(a.val)

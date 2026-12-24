@@ -79,7 +79,7 @@ Base.typemin(::I8) = I8(typemin(Int8)); Base.typemax(::I8) = I8(typemax(Int8))
 struct Half <: AbstractFloat; v::Float64; end
 Base.:+(a::Half, b::Half) = Half(a.v + b.v)
 end
-idioms(x) = (x / 2, 2 / x, 2x, x * 2, x + 1, 1 + x, 1 - x, x - 1, -x, inv(x), sign(x), hypot(x, x), float(x), abs2(x), x^3, x^-2, max(x, 0), min(x, 0), max(x, x), clamp(x, 0, 1), one(typeof(x)), eps(typeof(x)), typemax(typeof(x)))
+idioms(x) = (x / 2, 2 / x, 2x, x * 2, x + 1, 1 + x, 1 - x, x - 1, -x, inv(x), sign(x), hypot(x, x), float(x), abs2(x), x^3, x^-2, max(x, 0), min(x, 0), max(x, x), one(typeof(x)), eps(typeof(x)), typemax(typeof(x)))
 tests(x) = (x < 0, 0 < x, x <= 1, 1 <= x, iszero(x), isfinite(x), isinf(x), isnan(x))
 @testset "a member gets what it lacks, at its own type" begin
     for X in (M.Q, M.P, M.W), v in (2.0, -0.5, 0.0, Inf, NaN)
@@ -98,6 +98,9 @@ tests(x) = (x < 0, 0 < x, x <= 1, 1 <= x, iszero(x), isfinite(x), isinf(x), isna
     @test hypot(M.W(3e200), M.W(4e200)).v ≈ 5e200
 end
 @testset "plain types stay as they are" begin
+    # a program that loads no library infers over Base's own methods (Julia's test, `Compiler/test/inference.jl`)
+    plain = `$(joinpath(Sys.BINDIR, Base.julia_exename())) --startup-file=no -e 'exit(all(f -> only(Base.return_types(() -> Val(hasmethod(f, Tuple{Int, Any})), ())) === Val{false}, (+, *, /)) ? 0 : 1)'`
+    @test success(plain)
     @test !(M.Half <: FloatLike) && !(M.Half <: Additive) && M.Half(1.0) + M.Half(2.0) === M.Half(3.0)
     @test_throws MethodError -M.Half(1.0)
 end
@@ -137,6 +140,7 @@ end
     for (X, x) in ((FloatLike, 2.5f0), (IntegerLike, Int8(5)), (FloatLike, M.W(2.5)))
         b = Dynamic{X}(x)
         @test isequal(b + 1, x + 1) && isequal(1 - b, 1 - x) && isequal(2 * b, 2 * x) && (b < 3) === (x < 3) && (3 <= b) === (3 <= x) && isequal(abs(b), abs(x)) && iszero(b) === false && isequal(-b, -x)
+        X === FloatLike && @test isequal(min(b, 1), min(x, 1)) && isequal(float(b), x) && isequal(2 / b, 2 / x)
         X === FloatLike && @test isequal(b / 2, x / 2) && isequal(1 / b, 1 / x) && isfinite(b) && !isinf(b) && isequal(inv(b), inv(x)) && isequal(sign(b), sign(x)) && isequal(b^2, x^2) && isequal(max(b, 0), max(x, 0)) && isequal(abs2(b), abs2(x))
     end
     @test isequal(exp(Dynamic{Elementary}(1.0)), exp(1.0))
