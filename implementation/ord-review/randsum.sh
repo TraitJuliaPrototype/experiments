@@ -1,0 +1,1 @@
+for a in base.mixed stage.mixed base.twin stage.twin vanilla.twin; do ls $a-* >/dev/null 2>&1 || continue; echo "$a $(cat $a-* | grep '^STAT' | tr ' ' '\n' | grep = | awk -F= '{s[$1]+=$2} END{for(k in s) printf "%s=%d\n", k, s[k]}' | sort | tr '\n' ' ')  exits: $(cat $a-* | grep -c ^EXIT)"; done

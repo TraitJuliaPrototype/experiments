@@ -1,0 +1,40 @@
+node csp14c10, load 57.86 52.57 47.69, 2026-12-24T05:03:30+01:00, base 989ee30f56, stage 1304891346, vanilla 1.13.2
+== base
+seed 70 f3 calls f1 at 21 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (f3(n - 1, v); n <= 0 && return 0; nothing; f3(n - 1, v))
+    f2(n::Int, v::Vector{Any}) = (f3(n - 1, v); nothing; n <= 0 && return 0; 0)
+    f3(n::Int, v::Vector{Any}) = (n > 0 || return 0; f1(n - 1, v); SINK[] = v[1](1); n > 1 ? f1(n - 1, v) : 0)
+seed 98 f3 calls f1 at 21 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (n <= 0 && return 0; f3(n - 1, v); SINK[] = v[1](1); f3(n - 1, v))
+    f2(n::Int, v::Vector{Any}) = (SINK[] = v[1](1); f3(n - 1, v); n > 0 || return 0; 0)
+    f3(n::Int, v::Vector{Any}) = (f1(n - 1, v); SINK[] = v[1](1); n > 0 || return 0; n > 1 ? f1(n - 1, v) : 0)
+seed 110 f1 calls f3 at 18 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (SINK[] = v[1](1); f2(n - 1, v); n > 0 || return 0; f3(n - 1, v))
+    f2(n::Int, v::Vector{Any}) = (nothing; n > 0 || return 0; f1(n - 1, v); n > 1 ? f1(n - 1, v) : 0)
+    f3(n::Int, v::Vector{Any}) = (nothing; f2(n - 1, v); n > 0 || return 0; f2(n - 1, v))
+seed 130 f2 calls f3 at 15 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (n <= 0 && return 0; f3(n - 1, v); nothing; 0)
+    f2(n::Int, v::Vector{Any}) = (SINK[] = v[1](1); f3(n - 1, v); SINK[] = 1; f3(n - 1, v))
+    f3(n::Int, v::Vector{Any}) = (n > 0 || return 0; f2(n - 1, v); SINK[] = v[1](1); n <= 0 ? 0 : f1(n - 1, v))
+seed 130 f3 calls f1 at 22 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (n <= 0 && return 0; f3(n - 1, v); nothing; 0)
+    f2(n::Int, v::Vector{Any}) = (SINK[] = v[1](1); f3(n - 1, v); SINK[] = 1; f3(n - 1, v))
+    f3(n::Int, v::Vector{Any}) = (n > 0 || return 0; f2(n - 1, v); SINK[] = v[1](1); n <= 0 ? 0 : f1(n - 1, v))
+seed 142 f2 calls f3 at 18 callee effects (!c,!e,!n,!t,!s,!m,!u,!o,!r) raises 257 modes Bool[1, 1, 1]
+    f1(n::Int, v::Vector{Any}) = (f1(n - 1, v); n <= 0 && return 0; nothing; f1(n - 1, v))
+    f2(n::Int, v::Vector{Any}) = (f3(n - 1, v); n > 0 || return 0; SINK[] = v[1](1); f3(n - 1, v))
+    f3(n::Int, v::Vector{Any}) = (n <= 0 && return 0; nothing; f2(n - 1, v); f2(n - 1, v))
+constant row WRONG                          116
+constant row right                          106
+fault and a constant row cross              52
+fault and a constant row same               170
+records cross                               3732
+records same                                7500
+with a fault                                3876
+== stage
+constant row right                          107
+fault and a constant row cross              29
+fault and a constant row same               78
+records cross                               3732
+records same                                7500
+with a fault                                3371
