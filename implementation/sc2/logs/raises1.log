@@ -1,0 +1,36 @@
+csp14c02
+2026-12-24T19:16:22+01:00
+54.76 46.65 43.27 49/3618 434317
+julia version 1.13.2
+chk4-julia 308e704cce
+sc2-tw 55215c4+edits
+sc2-root/TraitTables 1dd9f22+edits
+sc2-root/TraitCSV 266e15d
+ok      refused a column the schema lacks       L18 t.dose: ArgumentError: no column "dose"; the columns are group, hour, conc
+ok      refused the same by index               L19 t[:dose]: ArgumentError: no column "dose"; the columns are group, hour, conc
+ok      refused a selection                     L20 select(t, :group, :dose): ArgumentError: no column "dose"; the columns are group, hour, conc
+ok      refused rows without missing            L21 dropmissing(t, :dose): ArgumentError: no column "dose"; the columns are group, hour, conc
+ok      refused a column, two helpers down      L16 column(t, :dose): ArgumentError: no column "dose"; the columns are group, hour, conc
+ok      refused a field a struct lacks          L23 P(1, 2).z: FieldError: type P has no field `z`, available fields: `x`, `y`
+ok      refused a field set that a struct lacks L24 q.z = 2: FieldError: type Q has no field `z`, available fields: `x`
+ok      refused a square root                   L25 sqrt(-1.0): DomainError with -1.0:
+ok      refused a division                      L26 div(1, 0): DivideError: integer division error
+ok      refused a tuple's place                 L27 (1, 2)[3]: BoundsError: attempt to access Tuple{Int64, Int64} at index [3]
+ok      refused a conversion                    L28 convert(Int, 1.5): InexactError: Int64(1.5)
+ok      refused an argument out of range        L29 need(-1): a positive number
+ok      refused an argument of a wrong type     L30 kind("a"): ArgumentError: only integers
+ok      refused on one path only                L31 P(x, 2).z: FieldError: type P has no field `z`, available fields: `x`, `y`
+ok      stays   error                           
+ok      stays   throw                           
+ok      stays   a helper that only raises       
+ok      stays   a function not yet written      
+ok      stays   an end                          
+ok      stays   a usage line                    
+ok      stays   an end by its code              
+ok      stays   a loop for ever                 
+ok      stays   an assertion                    
+ok      stays   a raise caught here             
+ok      stays   a raise read here               
+ok      stays   a column there is               
+ok      stays   a number read                   
+ok      stays   a place that may be there       
