@@ -13,4 +13,5 @@ one() { set -e; arm $1; T=$JT; [ $1 = vanilla ] && T=$JV; L=$T/usr/lib; [ -e $L/
   $w/exe > $w/out 2> $w/err; x=$?; $T/julia --startup-file=no --project=$PROJ -e 'include(ARGS[1]); exit(main(String[]))' $PROG > $w/session 2> $w/session.err
   echo "RUN	$1	$n	exit $x	output $(cmp -s $w/out $w/session && echo equal || echo differs)	size $(stat -c %s $w/exe)	run $(s=$(date +%s%N); for i in 1 2 3 4 5; do $w/exe > /dev/null 2>&1; done; e=$(date +%s%N); echo $(( (e - s) / 5000000 ))) ms"; }
 for a in $ARMS; do one $a > $WORK/trim-$n-$a.res 2>&1 & done; wait
+p=$WORK/trim-$n-plain/session; t=$WORK/trim-$n-typed/out; [ -s $p ] && [ -s $t ] && echo "RUN	typed	$n	the typed binary's output against the plain session's: $(cmp -s $t $p && echo equal || echo differs)" >> $WORK/trim-$n-typed.res
 { header; cat $(for a in $ARMS; do echo $WORK/trim-$n-$a.res; done); for a in $ARMS; do echo "=== $a"; head -c 200000 $WORK/trim-$n-$a/build; done; } > $LOGS/trim-$n.log; grep "^BUILD\|^RUN\|^LINK" $LOGS/trim-$n.log
