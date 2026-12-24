@@ -19,7 +19,7 @@ The session `sessions/target.jl` is ux1's final session as I want it to read. It
 
 ## 2. The result
 
-**Every point of the criterion is met.** All runs at the ports' heads TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd (branches `sch`), in session settings as a user has them, on shared compute nodes under load.
+**Every point of the criterion is met.** The runs of this table and of the seconds are at the ports' heads TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd (branches `sch`), in session settings as a user has them, on shared compute nodes under load.
 
 | # | Point | Outcome | Log |
 |---|---|---|---|
@@ -47,7 +47,7 @@ The session `sessions/target.jl` is ux1's final session as I want it to read. It
 | the binary | 35.1 | |
 | the binary on the second file | 0.27 | |
 
-**What a plain `show` does to the solve** (one timed and one traced session each, `logs/solve-*.tsv`):
+**What a plain `show` does to the solve** (one timed and one traced session each, some commits before those heads, with the same `show`, `logs/solve-*.tsv`):
 
 | The first solve | Seconds | Compiled |
 |---|---|---|
