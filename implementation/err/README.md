@@ -170,6 +170,8 @@ ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 5 
 
 **Why the smallest warning costs 0.06 s more:** the session reads one more file of the build's replacements (`src/build_errors.jl`, 51 definitions) at its first report. The report itself costs the same (a second one: 21 ms on both). The repair is the overlay table written into the library's image, which would also take away the 0.2 s the base spends on Julia's two files; that needs the functions those files add to Base to live in a module of the library.
 
+**The five packages of `comp`** (`logs/comp/`, run by the main session at TraitWorld cb300b1 and julia 38e69505a4, against [`../chk3/logs/comp`](../chk3/logs/comp)): the same texts for every pair, the same verdicts, `pass-not-build` equal in each program; the one entry that passed and did not build (`section!`, whose handler prints a caught error) builds.
+
 # Findings
 
 | ID | Finding |
