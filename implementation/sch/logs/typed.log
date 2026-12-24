@@ -1,0 +1,143 @@
+1000×3 Table
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+1000×3 Table{Visit}
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+3-element Vector{ColSummary}:
+ group: 1000 of String, 3 distinct
+ hour: 1000 of Int64, mean 11.84, std 7.194, min 0.0, max 24.0
+ conc: 953 of Union{Missing, Float64}, 47 missing, mean 1.744, std 1.959, min 0.1342, max 11.9311
+
+953×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+medium  24    0.1943 
+medium  13    0.9111 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+high    7     3.0551 
+medium  7     1.5774 
+⋮ (945 more rows)
+
+Table{@NamedTuple{group::String, hour::Int64, conc::Float64}}
+Visit("high", 12, missing)
+
+(group = "medium", hour = 13, conc = 0.9111)
+
+(group = "high", hour = 12, conc = missing)
+
+285×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+low     14    0.5181 
+low     24    0.2727 
+low     0     2.1408 
+low     12    0.6149 
+⋮ (277 more rows)
+
+953×2 Table
+conc     group 
+Float64  String
+0.4672   low   
+0.1943   medium
+0.9111   medium
+0.242    low   
+0.2638   low   
+0.6059   low   
+3.0551   high  
+1.5774   medium
+⋮ (945 more rows)
+
+true Table{Visit}
+Vector{Union{Missing, Float64}} Vector{Union{Missing, Float64}} Visit 11835 1000
+conc          Vector{Union{Missing, Float64}}
+conc          Vector{Float64}
+conc          Column
+concs         Column
+concy         Vector{Union{Missing, Float64}}
+dm            Table{@NamedTuple{group::String, hour::Int64, conc::Float64}}
+dma           Table{@NamedTuple{group::String, hour::Int64, conc::Float64}}
+dmc           Vector{Float64}
+sel           Vector{Union{Missing, Float64}}
+mask          Table{Visit}
+mask          Table{@NamedTuple{group::String, hour::Int64, conc::Float64}}
+row           Visit
+row           @NamedTuple{group::String, hour::Int64, conc::Float64}
+it            Vector{Int64}
+it            Vector{Int64}
+rd            Table{Visit}
+CSVError: wrong.csv: no column conc; the columns are group, hour, concentration
+CSVError: wrongtype.csv, line 2, column hour: "9h" is no Int
+SystemError: SystemError: opening file "none.csv": No such file or directory
+(400, 3)
+CSVError: CSV text, line 3, column hour: the cell is empty, and Visit allows no missing cell here (hour::Union{Missing, Int} does)
+CSVError: CSV text, line 6, column hour: "x" is no Int
+CSVError: CSV text, line 2: 2 cells, the header has 3
+CSVError: CSV text: no header line
+ArgumentError: ArgumentError: no column "foo"; the columns are group, hour, conc
+ArgumentError: ArgumentError: no column "foo"; the columns are group, hour, conc
+DimensionMismatch: DimensionMismatch: a mask of 1 values for a table of 1000 rows
+ArgumentError: ArgumentError: the mask has missing values: drop the rows first (dropmissing), or say what a missing value means (coalesce.(mask, false))
+BoundsError: BoundsError: attempt to access 1000-element Vector{String} at index [2000]
+BoundsError: BoundsError: attempt to access 1000-element Vector{String} at index [2000]
+ArgumentError: ArgumentError: no column "foo"; the columns are group, hour, conc
+ArgumentError: ArgumentError: no column "foo"; the columns are group, hour, conc
+ArgumentError: ArgumentError: a schema is a struct with a field for each column, not Int64
+ArgumentError: ArgumentError: field d: no cell is read as Other. Declare how: define tryparse(::Type{Other}, cell::AbstractString), then @implement CSVCell Other
+3×2 Table{V3}
+d                     group                 
+Union{Missing, Dose}  Union{Missing, String}
+Dose(1.0)             low                   
+missing               high                  
+Dose(2.0)             missing               
+
+1×2 Table{V2}
+group   d        
+String  Dose     
+low     Dose(1.0)
+
+CSVError: CSV text, line 3, column d: "1 g" is no Dose
+1×1 Table{V4}
+conc (μ)
+String  
+5µ      
+
+struct Row
+    var"conc (µ)"::String
+    var"end"::Int
+    var"2x"::String
+end
+exit 0

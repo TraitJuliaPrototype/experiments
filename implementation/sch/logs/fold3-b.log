@@ -1,0 +1,91 @@
+nonmissingtype              Any[Val{Int64}]
+nonmissingtype(fieldtype)   Any[Val{Int64}]
+in a loop                   Any[Val{String}]
+isempty || in               Any[Val{true}]
+isempty                     Any[Val{false}]
+in                          Any[Val{true}]
+in, in a loop               Any[Val{true}]
+|= !==                      Any[Val{true}]
+push! nonmissingtype        Any[Val]
+g1 Any[Val{2}] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g2 Any[Val{2}] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g3 Any[Val{A}] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g4 Any[Val{NamedTuple{(:a, :b), T}} where T] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g5 Any[Val{@NamedTuple{a::Union{Missing, Int64}, b::String}}] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g6 Any[Val] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+g7 Any[Val] (+c,+e,!n,+t,+s,+m,+u,+o,+r)
+g8 Any[Val{Tuple{Int64, String}}] (+c,+e,+n,+t,+s,+m,+u,+o,+r)
+f9 Any[Val] (+c,+e,!n,+t,+s,!m,+u,+o,+r)
+Any[CodeInfo(
+1 ── %1  =   builtin Core.memorynew(Memory{Any}, 0)::Memory{Any}
+│    %2  =   builtin Core.memoryrefnew(%1)::MemoryRef{Any}
+└─── %3  = %new(Vector{Any}, %2, (0,))::Vector{Any}
+2 ┄─ %4  = φ (#1 => :a, #22 => %62)::Symbol
+│    %5  = φ (#1 => 2, #22 => %63)::Int64
+│    %6  =   builtin Main.TM.fieldtype(A, %4)::Union{Type{Union{Missing, Int64}}, Type{String}}
+│    %7  =   builtin (isa)(%6, Type{Union{Missing, Int64}})::Bool
+└───       goto #10 if not %7
+3 ── %9  = π (%6, Type{Union{Missing, Int64}})
+│    %10 =   builtin (%9 <: Base.Missing)::Bool
+└───       goto #5 if not %10
+4 ──       goto #8
+5 ── %13 =   builtin (%9 isa Base.Union)::Bool
+└───       goto #7 if not %13
+6 ── %15 = π (%9, Union)
+│    %16 =   builtin Base.getfield(%15, :a)::Any
+│    %17 =    invoke Base.typesplit(%16::Any, Base.Missing::Any)::Any
+│    %18 =   builtin Base.getfield(%15, :b)::Any
+│    %19 =    invoke Base.typesplit(%18::Any, Base.Missing::Any)::Any
+│    %20 =   builtin Core.apply_type(Base.Union, %17, %19)::Type
+└───       goto #8
+7 ──       goto #8
+8 ┄─ %23 = φ (#4 => Base.Bottom, #6 => %20, #7 => %9)::Any
+└───       goto #9
+9 ──       goto #11
+10 ─       nothing::Nothing
+└───       goto #11
+11 ┄ %28 = φ (#9 => %23, #10 => String)::Any
+│    %29 =   builtin Base.getfield(%3, :ref)::MemoryRef{Any}
+│    %30 =   builtin Base.getfield(%29, :mem)::Memory{Any}
+│    %31 =   builtin Base.getfield(%30, :length)::Int64
+│    %32 =   builtin Base.getfield(%3, :size)::Tuple{Int64}
+│    %33 =   builtin Core.getfield(%32, 1)::Int64
+│    %34 = intrinsic Base.add_int(%33, 1)::Int64
+│    %35 =   builtin Base.memoryrefoffset(%29)::Int64
+│    %36 = intrinsic Base.add_int(%35, %34)::Int64
+│    %37 = intrinsic Base.sub_int(%36, 1)::Int64
+│    %38 = intrinsic Base.slt_int(%31, %37)::Bool
+└───       goto #13 if not %38
+12 ─          invoke Base._growend_internal!(%3::Vector{Any}, 1::Int64, %33::Int64)::Nothing
+13 ┄ %41 =   builtin Core.tuple(%34)::Tuple{Int64}
+│            builtin Base.setfield!(%3, :size, %41)::Tuple{Int64}
+└───       goto #14
+14 ─ %44 =   builtin Base.getfield(%3, :size)::Tuple{Int64}
+│    %45 =   builtin Core.getfield(%44, 1)::Int64
+│    %46 =   builtin Base.getfield(%3, :ref)::MemoryRef{Any}
+│    %47 =   builtin Base.memoryrefnew(%46, %45, false)::MemoryRef{Any}
+│            builtin Base.memoryrefset!(%47, %28, :not_atomic, false)::Any
+└───       goto #15
+15 ─ %50 = intrinsic Base.sle_int(1, %5)::Bool
+└───       goto #17 if not %50
+16 ─ %52 = intrinsic Base.sle_int(%5, 2)::Bool
+└───       goto #18
+17 ─       nothing::Nothing
+18 ┄ %55 = φ (#16 => %52, #17 => false)::Bool
+└───       goto #20 if not %55
+19 ─ %57 = $(Expr(:boundscheck, true))::Bool
+│    %58 =   builtin Base.getfield((:a, :b), %5, %57)::Symbol
+│    %59 = intrinsic Base.add_int(%5, 1)::Int64
+└───       goto #21
+20 ─       goto #21
+21 ┄ %62 = φ (#19 => %58)::Symbol
+│    %63 = φ (#19 => %59)::Int64
+│    %64 = φ (#19 => false, #20 => true)::Bool
+│    %65 = intrinsic Base.not_int(%64)::Bool
+└───       goto #23 if not %65
+22 ─       goto #2
+23 ─ %68 =   builtin Base.getfield(%3, :size)::Tuple{Int64}
+│    %69 =   builtin Core.getfield(%68, 1)::Int64
+└───       return %69
+) => Int64]
+exit 0
