@@ -8,13 +8,13 @@
 using TraitWorld
 bad = String[]; must(what, ok) = ok || push!(bad, what)
 module P
-const BOX = Ref{Any}(Dict{String,Any}("xs" => [1.0, 2.0], "n" => 3))
+const BOX = Ref{Any}([1.0, 2.0])
 struct Table; cols::Vector{Any}; end
 column(t::Table, i::Int) = t.cols[i]
 mean1(xs) = sum(xs) / length(xs)
 counter = 0
 function one(n::Int)                     # one value, four calls on it and on what comes of it
-    v = BOX[]["xs"]
+    v = BOX[]
     m = mean1(v)
     s = m + 1.0
     println(s)
@@ -56,9 +56,9 @@ for (name, n) in ((:one, 1), (:two, 2), (:undefined_name, 1), (:a_global, 1), (:
 end
 r = report(P.one); c = r.causes[1]
 must("one: names the value: $(c.what)", contains(c.what, "BOX[]")); must("one: more than one call under it", length(c.calls) > 1)
-must("one: the seen type: $(c.repair)", any(contains("Vector{Float64}"), c.repair) || any(contains("Dict{String"), c.repair))
+must("one: the seen type: $(c.repair)", any(contains("::Vector{Float64}`, the type it had in this session"), c.repair))
 r = report(P.undefined_name); c = r.causes[1]
-must("undefined: $(c.kind) $(c.what)", c.kind === :undefined && c.what == "colums"); must("undefined: the near name: $(c.repair)", any(contains("columns"), c.repair))
+must("undefined: $(c.kind) $(c.what)", c.kind === :undefined && c.what == "colums"); must("undefined: the near name: $(c.repair)", any(contains("did you mean `column"), c.repair))
 r = report(P.a_global); c = r.causes[1]
 must("a global: $(c.kind) $(c.what)", c.kind === :global && c.what == "counter"); must("a global: const: $(c.repair)", any(contains("const counter"), c.repair))
 r = report(P.through_a_callee); c = r.causes[1]

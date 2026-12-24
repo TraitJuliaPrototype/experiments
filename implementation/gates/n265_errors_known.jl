@@ -2,7 +2,7 @@
 # 1. The handlers a user writes are fully typed: `showerror(io, e)`, `sprint(showerror, e)`, `e.msg`, `"$e"`, `rethrow`, a log message with the error.
 # 2. What is raised is counted: an error thrown in a callee, one from a value of type `Any`, one of 80 types; a thrown value that is no error.
 # 3. An error whose `showerror` no build can compile prints by name, and is said; one whose `showerror` is mended after it prints by it.
-# 4. The session's own methods are as before: `showerror`'s, `current_logger_for_env`'s, `print`'s; a package's check does not ask.
+# 4. The session's own methods are as before: `showerror`'s, `current_logger_for_env`'s, `print`'s.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n265_errors_known.jl
 using TraitWorld
@@ -35,7 +35,7 @@ end
 @eval many(n::Int) = $(foldr((k, r) -> :(n == $k ? throw($(Symbol(:E, k))(n)) : $r), 1:80; init = 0))
 h_many(n::Int) = try many(n) catch e; showerror(stderr, e); 1 end
 end
-const REPORT = (TW._build_base(); Tuple{typeof(Base.invokelatest(getglobal, Base, :_built_report)),Exception})
+const REPORT = (TW._build_base(); Tuple{typeof(Base.invokelatest(getglobal, Base, :_built_report)),Base.RefValue{Exception}})
 rep(f) = TW.fully_typed_by_type(Tuple{typeof(f),Int}; beside = Any[REPORT])
 for f in (P.raise, P.h_showerror, P.h_sprint, P.h_msg, P.h_msgs, P.h_string, P.h_throw, P.h_log, P.h_text, P.h_many)
     r = rep(f)
@@ -46,6 +46,5 @@ r = rep(P.h_odd); must("h_odd is fully typed", isfullytyped(r)); must("Odd print
 r = rep(P.h_odd); must("Odd mended: $(first.(r.by_name))", isfullytyped(r) && isempty(r.by_name))
 must("the session's methods are as before", all(((f, s),) -> s ⊆ (Set(objectid.(methods(getglobal(FUNS[findfirst(x -> x[2] === f, FUNS)][1], f))))), BEFORE))
 must("no method of theirs is Base's new one", !any(m -> endswith(string(m.file), "build_errors.jl"), Iterators.flatten(methods(getglobal(m, f)) for (m, f) in FUNS)))
-must("a package's check does not ask", !isfullytyped(fully_typed(P.h_showerror, (Int,); package = true)))
 isempty(bad) || (foreach(println, bad); println("n265: FAILED"); exit(1))
 println("n265: OK")

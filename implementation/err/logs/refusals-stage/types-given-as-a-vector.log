@@ -1,0 +1,15 @@
+VERDICT refused 1 + 0
+LINES 8
+ENTRIES 1
+WHOLE true
+BYNAME 
+SITE TraitCSV.jl:32 TraitCSV.CSVCore.addtype!(::Vector{CSVColumn}, ::Vector)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/types-given-as-a-vector.jl:31  `TraitCSV.read(path; types = …)` reaches code whose types are not known: `iterate(types)` is a `Vector` in `#parse#2` (TraitCSV/src/TraitCSV.jl:31)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `TraitCSV.CSVCore.addtype!(::Vector{CSVColumn}, ::Vector)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 2 without a method in other code (`nomethods_elsewhere`), 36 dispatched in a session only (`session_sites`)

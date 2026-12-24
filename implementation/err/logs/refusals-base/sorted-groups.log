@@ -1,0 +1,20 @@
+VERDICT ok
+LINES 17
+TEXT
+fully typed: main(::Vector{String})
+  2 calls have no method at the types known in code of no mode that is not the program's, and raise `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): Base 1, TraitTables 1
+  36 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:47  println(::IO, ::String, ::String)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:49  println(::IO, ::String, ::String, ::String, ::String)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:36  Main.fitplot(::@NamedTuple{group::Vector{String}, hour::Vector{Int64}, conc::Vector{Union{Missing, Float64}}}, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:36  TraitMakie.save(::String, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:37  getproperty(::Any, ::Symbol)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/sorted-groups.jl:37  lastindex(::Any)
+  … 30 more
+  settled at a pirate's method (a later change by the pirate ends the code; strict mode refuses a pirate defined after the code):
+  some.jl:35  convert(::Type{Dynamic{IndexProvider{Symbol}}}, ::Dynamic{StepView{Vector{Float64}, Float64}})
+      selects a pirate's method, defined by TraitWorld: convert at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/compiled.jl:57
+  /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitDifferentialEquations/lib/ODECore/src/core.jl:835  getproperty(::Dynamic{StepView{Vector{Float64}, Float64}}, ::Symbol)
+      selects a pirate's method, defined by TraitWorld: getproperty at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:42
+  /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitDifferentialEquations/lib/ODECore/src/core.jl:572  (::Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{Dual{ODETag, Float64, 8}}, Vector{Dual{ODETag, Float64, 8}}, Float64}, Nothing}}})(::Vector{Float64}, ::Vector{Float64}, ::Float64)
+      selects a pirate's method, defined by TraitWorld: Dynamic at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/callable.jl:42

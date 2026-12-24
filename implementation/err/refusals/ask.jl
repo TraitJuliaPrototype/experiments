@@ -13,3 +13,4 @@ let r = fully_typed(main, (Vector{String},)), text = sprint(show, MIME"text/plai
     for l in sort!([string(basename(String(s.file)), ":", s.line, " ", replace(replace(s.call, r"\s+" => " "), r"%\d+|φ|#=.*?=#" => "%")) for s in r.sites]); println("SITE ", l); end
     println("TEXT"); println(text)
 end
+exit(0)      # (a program with `@main` would run here)
