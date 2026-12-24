@@ -151,6 +151,8 @@ CSV text, line 3, column hour: the cell is empty, and Visit allows no missing ce
 - Code outside the ports that read `t.cols` or `t.names` uses `TableCore.columnsof(t)` and `namesof(t)`: a table's properties are its columns. None was found in the gates, the tools or TraitReport.
 - A caller of `CSVCore.readtable` passes a file name as a fourth argument.
 
+**Run by the main session on the merged heads** (julia 62d9fc68ef, TraitWorld 76fc0f6, experiments 1403a43b): the gates 255 of 257, the two known ones failing (n75, n130); `mbuilds` 4 of 4 with 0 errors and equal output; the four ports' suites; TraitReport's check 3 of 3 (`../oracle-runs/schm/`, `logs/suite-*.log`, `logs/report.log`). The exception 301 is taken out of `known.txt`.
+
 ## 8. How to run
 
 From the workspace root; each script says at its top what it writes.
