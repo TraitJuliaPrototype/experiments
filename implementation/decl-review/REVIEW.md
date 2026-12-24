@@ -35,8 +35,8 @@
 **886. A method that lies partly over a declared signature is not judged when the engine is on.**
 - A: `isempty(h.v) ? 1 : 2` at a field `v::AbstractVector{T}`. B: `Base.isempty(v::Union{Vec{Int}, Own}) = v isa Own ? true : missing`.
 - Check: A, B and U pass, in both orders. Run: `TypeError: non-boolean (Missing) used in boolean context`. The build refuses the call.
-- `Base.copy(v::Union{Vec{T}, Tuple{Vec{T}}}) = Any[1]` passes in the same way, and there too the build refuses.
-- `Base.get(io::MyIO, k::Symbol, d::D) where {D} = nothing` passes too. There only U is refused, and `ask_build` says "builds".
+- `Base.copy(v::Union{Vec{T}, Tuple{Vec{T}}}) = Any[1]` passes in the same way. The run happens to return 1, from a `Vector{Any}` where the check has a `Vector{Int}`. The build refuses.
+- `Base.get(io::MyIO, k::Symbol, d::D) where {D} = nothing` passes too. There only U is refused, and `ask_build` says "builds". (With both as modules of one session and A first, B is refused; as packages it is not.)
 - The same with real packages, precompiled apart, in both load orders (`pkgs.sh`: `partly`, `iopart`).
 - The ordinary mistake of an untyped argument is no longer caught at B: `Base.hash(x::Own, h) = 1`, `Base.write(io::MyIO, x) = nothing`, `Base.show(io, x::Own) = 1`. B passes, and every such call raises an ambiguity error.
 - **The base:** refuses A or B in every one of these cases.
