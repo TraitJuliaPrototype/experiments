@@ -11,7 +11,8 @@ H=$(cd "$(dirname "$0")" && pwd); EXP=$(cd "$H/../.." && pwd)
 R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 T=$(cd "$R" && cd "$1" && pwd); OUT=$2; shift 2
 J=$T/julia; LIB=${LIB:-$R/TraitWorld}   # (env.sh exports a J of its own)
-mkdir -p $OUT/record
+mkdir -p $OUT/record; source "$H/envs.sh"
+for e in odecore tables; do x=$(lib_is "$(env_for $e)") || { echo "$x" | tee $OUT/record.fails > $OUT/record.counts; exit 1; }; done
 rec_one() {   # one line of the fixed set
   local case=$1 proj=$2 mode=$3 file=$4; shift 4
   local W=$OUT/record/tmp-$case; mkdir -p $W
@@ -19,7 +20,7 @@ rec_one() {   # one line of the fixed set
   local p
   case $proj in
     none) p="" ;; TraitWorld) p="--project=$LIB" ;; demo) p="--project=$R/experiments/implementation/w156/env_demo" ;;
-    *) p="--project=$H/env/$proj" ;;
+    *) p="--project=$OUT/env/$proj" ;;
   esac
   local args=() a
   for a in "$file" "$@"; do a=${a//@EXP/$EXP}; a=${a//@ROOT/$R}; a=${a//@TMP/$W}; args+=("$a"); done
