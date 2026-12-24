@@ -8,6 +8,7 @@ strip() { sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\r//g'; }
 { head_of; python3 $I/sch/prompt.py --log $W/out.txt --tsv $W/out.tsv $W/inputs.jl -- ${2:+strace -f -qq -e trace=open,openat -o $W/strace} $J --startup-file=no --banner=no --history-file=no --project=$WORK > /dev/null; echo "session exit $?"; cat $W/out.tsv
 cat $W/out.txt | strip | cut -c1-300
 [ -z "$2" ] || { echo "=== opened: visit1.csv, by process"; grep 'visit1.csv' $W/strace | sort | uniq -c; echo "processes: $(cut -d' ' -f1 $W/strace | sort -u | wc -l)"; }
+[ -e small ] || exit 0
 echo "=== quick against trimmed, each in a directory of its own"
 for p in quick small; do mkdir -p $p.d; (cd $p.d; for f in visit2 sample/visit1 full wrong wrongtype none; do ../$p ../$f.csv; echo "exit $?"; [ $f = visit2 ] && cp hist.png h2.png && cp fit.png f2.png; done > out.txt 2>&1); done
 cat quick.d/out.txt; cmp quick.d/out.txt small.d/out.txt && echo "text equal"
