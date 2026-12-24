@@ -1,0 +1,198 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc   
+low     18    0.4672 
+medium  24    0.1943 
+high    12    missing
+medium  13    0.9111 
+low     22    0.242  
+low     10    missing
+low     20    0.2638 
+low     13    0.6059 
+⋮ (992 more rows)
+
+julia> julia> julia> describe(t)julia> describe(t)
+3-element Vector{ColSummary}:
+ ColSummary("group", "String", 1000, false, NaN, NaN, NaN, NaN, NaN, 3, 0)
+ ColSummary("hour", "Int64", 1000, true, 11.835, 7.194409950408337, 0.0, 24.0, 11835.0, 0, 0)
+ ColSummary("conc", "Union{Missing, Float64}", 1000, true, 1.743915844700944, 1.9588081568459974, 0.1342, 11.9311, 1661.9517999999996, 0, 47)
+
+julia> julia> julia> f = hist(floats(t, "conc"; skipmissing = true); bins = 30, xlabel = "concentration (mg/L)", title = "all samples")julia> f = hist(floats(t, "conc"; skipmissing = true); bins = 30, xlabel = "concentration (mg/L)", title = "all samples")
+Figure(600, 400, Axis[Axis(Plot[Dynamic{Plot}(Hist([0.4672, 0.1943, 0.9111, 0.242, 0.2638, 0.6059, 3.0551, 1.5774, 1.8042, 5.5673  …  2.0329, 0.3165, 5.6688, 0.6458, 0.5172, 0.2402, 0.6402, 1.9376, 0.2834, 1.9052], 30, TraitMakie.PlotCore.ColorName(:blue), Bars(Dynamic{Positions}(Matrix{Float64}(undef, 0, 2)), TraitMakie.PlotCore.ColorName(:blue), 1.0)))], "all samples", "concentration (mg/L)", "", identity, identity, 1, 1, 0, true, (NaN, NaN, NaN, NaN))])
+
+julia> julia> julia> save("hist.png", f)julia> save("hist.png", f)
+"hist.png"
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> groups = unique(t["group"])julia> groups = unique(t["group"])
+3-element Vector{String}:
+ "low"
+ "medium"
+ "high"
+
+julia> julia> julia> fits = map(groups) do g
+    rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+    fitdecay(t["hour"][rows], t["conc"][rows])
+endjulia> fits = map(groups) do g
+    rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+    fitdecay(t["hour"][rows], t["conc"][rows])
+end
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])julia> prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}, typeof(ODECore.core_no_jacobian)}(Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}(ODECore.PartialFn{typeof(decay!), Vector{Float64}}(decay!, [0.09190327011982005, 0.13033300013303672, 0.17054899266293005])), [2.1629163496223156, 5.2088614660508785, 9.812687375907682], (0.0, 24.0), [0.09190327011982005, 0.13033300013303672, 0.17054899266293005], ODECore.core_no_jacobian, true, nothing, nothing, LinearAlgebra.UniformScaling{Bool}(true), true, nothing, ODECore.EnteredCallbacks{Vector{Float64}, Float64, Vector{Float64}}(Callback{Vector{Float64}, Float64, Vector{Float64}}[], EventCallback{Vector{Float64}, Float64, Vector{Float64}}[], VectorEventCallback{Vector{Float64}, Float64, Vector{Float64}}[]))
+
+julia> julia> julia> sol = solve(prob, Tsit5())julia> sol = solve(prob, Tsit5())
+ODESolution{Float64, Vector{Float64}}([0.0, 0.1493044621352641, 1.16503025530824, 2.9572115811912, 5.068405338270708, 7.66892547694688, 10.617290167493488, 13.9432684760995, 17.564106320191158, 21.459548774314378, 24.0], [[2.1629163496223156, 5.2088614660508785, 9.812687375907682], [2.1334404355376613, 5.1084805150057315, 9.56597424534718], [1.9432996576181893, 4.4750584598727805, 8.044442212218321], [1.6481938631576436, 3.5428768423461574, 5.925866004146171], [1.3575131437351886, 2.6906448958983127, 4.134081673499141], [1.0689300249498244, 1.917165016513744, 2.653158003300113], [0.8152127673187054, 1.3054905546533226, 1.6046628427800855], [0.6005110082134736, 0.8462803604051073, 0.9099916394793096], [0.430528850004468, 0.5279166296603797, 0.4907433636660305], [0.3009700541200226, 0.317741321706717, 0.2525438977178901], [0.2383011034676118, 0.22817962854738333, 0.16374575693369542]], :Success, 10, 0, 62, ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}, typeof(ODECore.core_no_jacobian)}(Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}(ODECore.PartialFn{typeof(decay!), Vector{Float64}}(decay!, [0.09190327011982005, 0.13033300013303672, 0.17054899266293005])), [2.1629163496223156, 5.2088614660508785, 9.812687375907682], (0.0, 24.0), [0.09190327011982005, 0.13033300013303672, 0.17054899266293005], ODECore.core_no_jacobian, true, nothing, nothing, LinearAlgebra.UniformScaling{Bool}(true), true, nothing, ODECore.EnteredCallbacks{Vector{Float64}, Float64, Vector{Float64}}(Callback{Vector{Float64}, Float64, Vector{Float64}}[], EventCallback{Vector{Float64}, Float64, Vector{Float64}}[], VectorEventCallback{Vector{Float64}, Float64, Vector{Float64}}[])), nothing, nothing, Float64[], Vector{Float64}[], ODECore.Tsit5Steps{Float64}([0.0, 0.1493044621352641, 1.16503025530824, 2.9572115811912, 5.068405338270708, 7.66892547694688, 10.617290167493488, 13.9432684760995, 17.564106320191158, 21.459548774314378], [0.1493044621352641, 1.16503025530824, 2.9572115811912, 5.068405338270708, 7.66892547694688, 10.617290167493488, 13.9432684760995, 17.564106320191158, 21.459548774314378, 24.0], [0.1493044621352641, 1.0157257931729757, 1.7921813258829602, 2.111193757079508, 2.600520138676172, 2.948364690546608, 3.3259783086060115, 3.6208378440916595, 3.8954424541232195, 2.540451225685622], [[2.1629163496223156, 5.2088614660508785, 9.812687375907682], [2.1334404355376613, 5.1084805150057315, 9.56597424534718], [1.9432996576181893, 4.4750584598727805, 8.044442212218321], [1.6481938631576436, 3.5428768423461574, 5.925866004146171], [1.3575131437351886, 2.6906448958983127, 4.134081673499141], [1.0689300249498244, 1.917165016513744, 2.653158003300113], [0.8152127673187054, 1.3054905546533226, 1.6046628427800855], [0.6005110082134736, 0.8462803604051073, 0.9099916394793096], [0.430528850004468, 0.5279166296603797, 0.4907433636660305], [0.3009700541200226, 0.317741321706717, 0.2525438977178901]], [([-0.1987790855259148, -0.678886542147779, -1.6735439472773057], [-0.1983399482368925, -0.676759626554323, -1.6666829863923234], [-0.19788919463365012, -0.6745805426506768, -1.6596675625456743], [-0.19633922765422546, -0.6670992694836635, -1.6356211112528296], [-0.19612364074868266, -0.6660603442683446, -1.6322870809767165], [-0.19606987243287077, -0.6658013218386691, -1.63145616010039], [-0.19607015263176422, -0.6658035916418575, -1.631467271383494]), ([-0.19607015263176422, -0.6658035916418575, -1.631467271383494], [-0.1931233923417378, -0.6516129222218894, -1.5859653347251121], [-0.1901774003390333, -0.6376117819271094, -1.5416946692086824], [-0.18024785996089207, -0.5908105673503904, -1.394821037997851], [-0.17888758090644863, -0.5844077969804753, -1.3746573061895233], [-0.17855027879909927, -0.5828258130569383, -1.3696963666957016], [-0.17859559335783828, -0.5832477948459462, -1.3719715158289874]), ([-0.17859559335783828, -0.5832477948459462, -1.3719715158289874], [-0.17385961697968114, -0.5613139219900732, -1.304456235180954], [-0.16923825227446745, -0.5404176484199702, -1.2417673076716798], [-0.15388377183238247, -0.47169621122763955, -1.0369295951108881], [-0.1517782627991432, -0.4621178792294313, -1.007375789318006], [-0.15125976009286993, -0.4597778153675213, -1.0002216858971376], [-0.15147440581560664, -0.46175376796483447, -1.010650477662632]), ([-0.15147440581560664, -0.46175376796483447, -1.010650477662632], [-0.14674262966035426, -0.4412978577213658, -0.9520630927757293], [-0.14217190394612692, -0.42209496112964684, -0.8987332182173758], [-0.12705857411816177, -0.35921240823513806, -0.7247782923905854], [-0.12497575609422096, -0.3502912973211007, -0.6987067621482036], [-0.1244645073979182, -0.3481231873064252, -0.6924404230585087], [-0.12475989713990114, -0.3506798215750694, -0.7050634650015586]), ([-0.12475989713990114, -0.3506798215750694, -0.7050634650015586], [-0.11995933528177914, -0.33154381697627416, -0.6547176394126882], [-0.11539459015818843, -0.3139893986194762, -0.610299288057147], [-0.10039216912028875, -0.2567098696775924, -0.4649707013250913], [-0.09829703233020848, -0.24826116716623056, -0.44144361008091315], [-0.09778551522700848, -0.24622489302031988, -0.4358474835042142], [-0.0982381648221497, -0.24986986835233915, -0.45249342483842514]), ([-0.0982381648221497, -0.24986986835233915, -0.45249342483842514], [-0.09395249920161057, -0.23441108332360147, -0.41586076029642566], [-0.08992331952288038, -0.2204650793490901, -0.3842701205618414], [-0.07672440606285258, -0.17496816977543547, -0.280221524582112], [-0.07485573911595234, -0.16801068699541055, -0.2622125658542911], [-0.07440134967856568, -0.16634365858941141, -0.25795692715431784], [-0.074920719160017, -0.1701485006333097, -0.2736736313997773]), ([-0.074920719160017, -0.1701485006333097, -0.2736736313997773], [-0.07123367625965134, -0.15827365952268943, -0.24868011271611976], [-0.06781021967017083, -0.14775694210409585, -0.22766663446091046], [-0.05662399431427306, -0.11337392277098865, -0.1576413076718713], [-0.05501004225699459, -0.10786517066002935, -0.144490873233348], [-0.05461935283026894, -0.10655330312155831, -0.14140172933047043], [-0.05518892539776834, -0.11029825832526523, -0.15519815744488447]), ([-0.05518892539776834, -0.11029825832526523, -0.15519815744488447], [-0.052232153278054236, -0.10191798856193107, -0.13976798885059966], [-0.049513640624665456, -0.09460421152668567, -0.12705528204611102], [-0.04064162240252444, -0.07061011386711964, -0.08415860962096611], [-0.03933872133975882, -0.06660389886077721, -0.07553046277425506], [-0.03902444699506145, -0.06565407542988752, -0.07351106338946145], [-0.039567009196336114, -0.06880495816375856, -0.08369578632925945]), ([-0.039567009196336114, -0.06880495816375856, -0.08369578632925945], [-0.037286421075531505, -0.06318080943927551, -0.07474346995620583], [-0.035208913585395435, -0.058339931439636165, -0.0675084343389205], [-0.02843226793897805, -0.04238430594854709, -0.04274175113222967], [-0.027418263055248467, -0.039606431596623075, -0.037416973318449315], [-0.027174479877324506, -0.03895032523382402, -0.036173988893254155], [-0.027660132181769295, -0.04141217972427281, -0.043071107358956195]), ([-0.027660132181769295, -0.04141217972427281, -0.043071107358956195], [-0.026620398882351425, -0.039204585649043555, -0.04006660926005971], [-0.025629814509519955, -0.037173650531622325, -0.03740552010149797], [-0.022372045067636178, -0.03054521782278261, -0.028705568659151717], [-0.021917996874027682, -0.029572925235246062, -0.027311989864765684], [-0.021807067808259077, -0.02933834620028116, -0.02698011115789764], [-0.021900650681835113, -0.02973933555782238, -0.02792667389787075])]))
+
+julia> julia> julia> begin
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows])
+        lines!(ax, sol.t, [u[i] for u in sol.u])
+    end
+    save("fit.png", fig)
+endjulia> begin
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groups)
+        rows = (t["group"] .== g) .& .!ismissing.(t["conc"])
+        scatter!(ax, t["hour"][rows], t["conc"][rows])
+        lines!(ax, sol.t, [u[i] for u in sol.u])
+    end
+    save("fit.png", fig)
+end
+"fit.png"
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> sol = solve(prob, Tsit5())julia> sol = solve(prob, Tsit5())
+ODESolution{Float64, Vector{Float64}}([0.0, 0.15815122412550348, 1.6756428035760993, 4.594002768315297, 7.899761986112807, 11.646716208016224, 15.60515221594832, 19.78196820287278, 24.0], [[2.1629163496223156, 5.2088614660508785, 9.812687375907682], [2.1347145706619632, 5.124231155403491, 9.636207643327614], [1.8805748387084256, 4.366951785629841, 8.052062276320614], [1.4681347050650255, 3.169514725008886, 5.547872114444287], [1.1034241008553192, 2.166044243634025, 3.4977706454868396], [0.7941557562372039, 1.3822866204451993, 1.9906187381886615], [0.5585080121836565, 0.8475238337632998, 1.0616184665514572], [0.38380755465177063, 0.5003480011358943, 0.5346261158205056], [0.2620612043215229, 0.2917765196806539, 0.26394819594574964]], :Success, 8, 0, 50, ODEProblem{Float64, Vector{Float64}, Core.Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}, typeof(ODECore.core_no_jacobian)}(Dynamic{All{Core.Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Core.Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Float64}, Nothing}}}(ODECore.PartialFn{typeof(decay!), Vector{Float64}}(decay!, [0.09190327011982005, 0.13033300013303672, 0.17054899266293005])), [2.1629163496223156, 5.2088614660508785, 9.812687375907682], (0.0, 24.0), [0.09190327011982005, 0.13033300013303672, 0.17054899266293005], ODECore.core_no_jacobian, true, nothing, nothing, LinearAlgebra.UniformScaling{Bool}(true), true, nothing, ODECore.EnteredCallbacks{Vector{Float64}, Float64, Vector{Float64}}(Callback{Vector{Float64}, Float64, Vector{Float64}}[], EventCallback{Vector{Float64}, Float64, Vector{Float64}}[], VectorEventCallback{Vector{Float64}, Float64, Vector{Float64}}[])), nothing, nothing, Float64[], Vector{Float64}[], ODECore.Tsit5Steps{Float64}([0.0, 0.15815122412550348, 1.6756428035760993, 4.594002768315297, 7.899761986112807, 11.646716208016224, 15.60515221594832, 19.78196820287278], [0.15815122412550348, 1.6756428035760993, 4.594002768315297, 7.899761986112807, 11.646716208016224, 15.60515221594832, 19.78196820287278, 24.0], [0.15815122412550348, 1.5174915794505959, 2.9183599647391985, 3.30575921779751, 3.7469542219034166, 3.9584360079320953, 4.176815986924461, 4.218031797127221], [[2.1629163496223156, 5.2088614660508785, 9.812687375907682], [2.1347145706619632, 5.124231155403491, 9.636207643327614], [1.8805748387084256, 4.366951785629841, 8.052062276320614], [1.4681347050650255, 3.169514725008886, 5.547872114444287], [1.1034241008553192, 2.166044243634025, 3.4977706454868396], [0.7941557562372039, 1.3822866204451993, 1.9906187381886615], [0.5585080121836565, 0.8475238337632998, 1.0616184665514572], [0.38380755465177063, 0.5003480011358943, 0.5346261158205056]], [([-0.17937989963969903, -0.5386094433991355, -1.122705864235329], [-0.17903799982715773, -0.5374837589943933, -1.1205095829644525], [-0.17868669314244656, -0.5363267420585969, -1.1182496543934115], [-0.17747692848650679, -0.5323375734343101, -1.1104413299215237], [-0.17730843289888512, -0.5317814030024041, -1.1093506315672594], [-0.17726639934301744, -0.5316426391274172, -1.10907842023193], [-0.17726657300229637, -0.5316432695814277, -1.109079492517567]), ([-0.17726657300229637, -0.5316432695814277, -1.109079492517567], [-0.1740106607081992, -0.5208599524135109, -1.0878388434686883], [-0.17076559233838434, -0.5100867308897729, -1.0663958178392439], [-0.159790871797502, -0.47326916131823205, -0.9917649836413166], [-0.15828027641284734, -0.46815397296401556, -0.9812600633068669], [-0.15790597558867928, -0.46688560479118574, -0.978647311450694], [-0.15797663329813996, -0.4671556234564506, -0.9790874528642907]), ([-0.15797663329813996, -0.4671556234564506, -0.9790874528642907], [-0.15225780749927353, -0.44770792940951243, -0.9385415582501708], [-0.14675626289948193, -0.4290158980117188, -0.8989733019667845], [-0.1284241903998493, -0.36577618562752673, -0.761457077007081], [-0.12585849032732452, -0.3567241389662632, -0.7414923166433401], [-0.1252298642409592, -0.3545089984893641, -0.7365862555492653], [-0.12569921162274048, -0.3565826630200056, -0.7407145270672294]), ([-0.12569921162274048, -0.3565826630200056, -0.7407145270672294], [-0.12034633204778489, -0.3379999204986576, -0.6988639483466835], [-0.11527148644556597, -0.32058372699081433, -0.6594779379326209], [-0.09846149780071485, -0.26223394332203775, -0.5246951549721506], [-0.09607573640970254, -0.2536219752818447, -0.5042567948913155], [-0.09549417998773473, -0.2515333489676804, -0.49929923135152965], [-0.09610599939894672, -0.25472027538228337, -0.5077428571023381]), ([-0.09610599939894672, -0.25472027538228337, -0.5077428571023381], [-0.09130717749380456, -0.2383020228971489, -0.469398425885885], [-0.08683494638964603, -0.22338283467851316, -0.43505840630356996], [-0.07209733393146973, -0.17371912391026376, -0.3185074001705621], [-0.06995670357345417, -0.16596290074788558, -0.29892167098258055], [-0.06943808671434495, -0.16410154951607656, -0.2942436191058748], [-0.07019809973365784, -0.16851103484331462, -0.308766228559509]), ([-0.07019809973365784, -0.16851103484331462, -0.308766228559509], [-0.06638640066829675, -0.1562035106138033, -0.2807559614354485], [-0.06287310307896023, -0.1452837919533804, -0.2567752960055056], [-0.051332993439946094, -0.10904731173037811, -0.1752576244552734], [-0.049628232851897366, -0.10309390214004895, -0.1599261804446178], [-0.04921681054319992, -0.10167565399659532, -0.156303335198536], [-0.04993427799077562, -0.10596973033289406, -0.17193166835707208]), ([-0.04993427799077562, -0.10596973033289406, -0.17193166835707208], [-0.04700886156358708, -0.09739253055824217, -0.1540526609266866], [-0.044341399810280555, -0.08994817474094385, -0.13934604147176247], [-0.035598521370987964, -0.06522101526225188, -0.08872484188894326], [-0.0342817690171124, -0.06093107071479588, -0.07807154072355822], [-0.03396517454054087, -0.05991533416039201, -0.07557216218458901], [-0.034609009405742366, -0.06362024302708996, -0.08880604398658554]), ([-0.034609009405742366, -0.06362024302708996, -0.08880604398658554], [-0.0325271745683193, -0.058249440159682184, -0.0790203605458368], [-0.030637476765267842, -0.053638581877605854, -0.07113594778012614], [-0.024452700609595857, -0.038323213210009685, -0.043796698856086745], [-0.023514307912628356, -0.0355975275823502, -0.03772576805166642], [-0.023289024501472237, -0.034954000382937445, -0.036306492450496004], [-0.023772785409955765, -0.03748130100040559, -0.0444297414289203])]))
+
+julia> julia> julia> save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = "all samples"))julia> save("hist.png", hist(floats(t, "conc"; skipmissing = true); bins = 60, xlabel = "concentration (mg/L)", title = "all samples"))
+"hist.png"
+
+julia> julia> julia> function fitgroup(group, hour, conc, g)
+    rows = (group .== g) .& .!ismissing.(conc)
+    return fitdecay(hour[rows], Float64.(conc[rows]))
+endjulia> function fitgroup(group, hour, conc, g)
+    rows = (group .== g) .& .!ismissing.(conc)
+    return fitdecay(hour[rows], Float64.(conc[rows]))
+end
+fitgroup (generic function with 1 method)
+
+julia> julia> julia> function analyze(path)
+    t = TraitCSV.read(path)
+    group = t["group"]::Vector{String}
+    hour = t["hour"]::Vector{Int}
+    conc = t["conc"]::Vector{Union{Missing, Float64}}
+    save("hist.png", hist(collect(skipmissing(conc)); bins = 60, xlabel = "concentration (mg/L)", title = path))
+    groups = unique(group)
+    fits = [fitgroup(group, hour, conc, g) for g in groups]
+    prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+    sol = solve(prob, Tsit5())
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = path)
+    for (i, g) in enumerate(groups)
+        rows = (group .== g) .& .!ismissing.(conc)
+        scatter!(ax, hour[rows], conc[rows])
+        lines!(ax, sol.t, [u[i] for u in sol.u])
+    end
+    save("fit.png", fig)
+    for (g, f, c) in zip(groups, fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+endjulia> function analyze(path)
+    t = TraitCSV.read(path)
+    group = t["group"]::Vector{String}
+    hour = t["hour"]::Vector{Int}
+    conc = t["conc"]::Vector{Union{Missing, Float64}}
+    save("hist.png", hist(collect(skipmissing(conc)); bins = 60, xlabel = "concentration (mg/L)", title = path))
+    groups = unique(group)
+    fits = [fitgroup(group, hour, conc, g) for g in groups]
+    prob = ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits])
+    sol = solve(prob, Tsit5())
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = path)
+    for (i, g) in enumerate(groups)
+        rows = (group .== g) .& .!ismissing.(conc)
+        scatter!(ax, hour[rows], conc[rows])
+        lines!(ax, sol.t, [u[i] for u in sol.u])
+    end
+    save("fit.png", fig)
+    for (g, f, c) in zip(groups, fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+end
+analyze (generic function with 1 method)
+
+julia> julia> julia> analyze("visit1.csv")julia> analyze("visit1.csv")
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+
+julia> julia> julia> main(args::Vector{String}) = (analyze(args[1]); 0)julia> main(args::Vector{String}) = (analyze(args[1]); 0)
+main (generic function with 1 method)
+
+julia> julia> julia> using TraitWorldjulia> using TraitWorld
+
+julia> julia> julia> make_executable(main, "decay")julia> make_executable(main, "decay")
+[ Info: make_executable: the build replays the 8 definitions of the session that main depends on; 13 other statements are not replayed
+"/p/projects/coen/julia-trait-bound/wt/ux1-root/work/decay"
+
+julia> julia> julia> run(`./decay visit2.csv`)julia> run(`./decay visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+Process(`./decay visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> analyze("visit2.csv")julia> analyze("visit2.csv")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> 

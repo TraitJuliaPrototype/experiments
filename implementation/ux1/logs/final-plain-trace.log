@@ -1,0 +1,224 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-10-14)
+ _/ |\__'_|_|_|\__'_|  |  HEAD/45b6d15e34* (fork: 615 commits, 421 days)
+|__/                   |
+
+julia> julia> using CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5, Statisticsjulia> using CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5, Statistics
+
+julia> julia> julia> t = CSV.read("visit1.csv", DataFrame)julia> t = CSV.read("visit1.csv", DataFrame)
+1000×3 DataFrame
+  Row │ group      hour   conc         
+      │ DataStri…  Int64  Float64?     
+──────┼────────────────────────────────
+    1 │ low           18        0.4672
+    2 │ medium        24        0.1943
+    3 │ high          12  missing      
+    4 │ medium        13        0.9111
+    5 │ low           22        0.242
+    6 │ low           10  missing      
+    7 │ low           20        0.2638
+    8 │ low           13        0.6059
+    9 │ high           7        3.0551
+   10 │ medium         7        1.5774
+   11 │ medium         9        1.8042
+   12 │ high           3        5.5673
+   13 │ high           9        2.2948
+   14 │ high          16        0.6954
+   15 │ medium        16        0.7081
+   16 │ high          15        0.6543
+   17 │ high          12        1.2404
+   18 │ medium        13        0.9434
+   19 │ medium        17        0.6652
+   20 │ low           14        0.5181
+   21 │ low           24        0.2727
+  ⋮   │     ⋮        ⋮         ⋮
+  981 │ high          11        1.5515
+  982 │ medium         6        2.464
+  983 │ medium         1        4.4429
+  984 │ high          19        0.4877
+  985 │ medium        13        0.8667
+  986 │ medium        24        0.2421
+  987 │ medium        12        1.0784
+  988 │ low           22        0.3055
+  989 │ medium        18        0.4504
+  990 │ medium         1        4.8027
+  991 │ low            3        2.0329
+  992 │ low           21        0.3165
+  993 │ high           3        5.6688
+  994 │ low           12        0.6458
+  995 │ medium        18        0.5172
+  996 │ low           24        0.2402
+  997 │ medium        17        0.6402
+  998 │ low            1        1.9376
+  999 │ high          21        0.2834
+ 1000 │ medium         8        1.9052
+                       959 rows omitted
+
+julia> julia> julia> describe(t)julia> describe(t)
+3×7 DataFrame
+ Row │ variable  mean     min     median  max      nmissing  eltype                  
+     │ Symbol    Union…   Any     Union…  Any      Int64     Type                    
+─────┼───────────────────────────────────────────────────────────────────────────────
+   1 │ group              high            medium          0  DataString
+   2 │ hour      11.835   0       12.0    24              0  Int64
+   3 │ conc      1.74392  0.1342  1.0187  11.9311        47  Union{Missing, Float64}
+
+julia> julia> julia> histogram(t; bins) = hist(collect(skipmissing(t.conc)); bins, axis = (; xlabel = "concentration (mg/L)"))julia> histogram(t; bins) = hist(collect(skipmissing(t.conc)); bins, axis = (; xlabel = "concentration (mg/L)"))
+histogram (generic function with 1 method)
+
+julia> julia> julia> save("hist.png", histogram(t; bins = 30))julia> save("hist.png", histogram(t; bins = 30))
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(hour, conc)
+    k = -cov(hour, log.(conc)) / var(hour)
+    c0 = exp(mean(log.(conc)) + k * mean(hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> fits = combine(groupby(dropmissing(t), :group), [:hour, :conc] => fitdecay => AsTable)julia> fits = combine(groupby(dropmissing(t), :group), [:hour, :conc] => fitdecay => AsTable)
+3×3 DataFrame
+ Row │ group      c0       k         
+     │ DataStri…  Float64  Float64   
+─────┼───────────────────────────────
+   1 │ low        2.16292  0.0919033
+   2 │ medium     5.20886  0.130333
+   3 │ high       9.81269  0.170549
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> simulate(fits) = solve(ODEProblem(decay!, fits.c0, (0.0, 24.0), fits.k), Tsit5())julia> simulate(fits) = solve(ODEProblem(decay!, fits.c0, (0.0, 24.0), fits.k), Tsit5())
+simulate (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits)julia> sol = simulate(fits)
+retcode: Success
+Interpolation: specialized 4th order "free" interpolation
+t: 11-element Vector{Float64}:
+  0.0
+  0.14930446213526413
+  1.1650214736323625
+  2.957208939544913
+  5.068392785755593
+  7.668929782932338
+ 10.617318650063376
+ 13.943322973620674
+ 17.564177686099566
+ 21.459644165991403
+ 24.0
+u: 11-element Vector{Vector{Float64}}:
+ [2.162916349622315, 5.208861466050877, 9.812687375907664]
+ [2.133440435537661, 5.10848051500573, 9.565974245347162]
+ [1.9433012259874312, 4.475063581768695, 8.04445426043536]
+ [1.6481942632995554, 3.5428780621378904, 5.925868673942691]
+ [1.357514709786415, 2.690649297812014, 4.134090523791756]
+ [1.068929601938652, 1.917163940595128, 2.6531560550297946]
+ [0.8152106333897778, 1.3054857084484173, 1.6046550483115956]
+ [0.6005080005671392, 0.8462743495385971, 0.9099831823021559]
+ [0.4305260262851042, 0.5279117194541456, 0.4907373913222411]
+ [0.30096741559435747, 0.3177373714687936, 0.2525397897737195]
+ [0.23830110347378045, 0.2281796286182809, 0.16374575729834906]
+
+julia> julia> julia> function fitplot(t, sol)
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groupby(dropmissing(t), :group))
+        scatter!(ax, g.hour, g.conc; label = g.group[1])
+        lines!(ax, sol.t, sol[i, :])
+    end
+    axislegend(ax)
+    return fig
+endjulia> function fitplot(t, sol)
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(groupby(dropmissing(t), :group))
+        scatter!(ax, g.hour, g.conc; label = g.group[1])
+        lines!(ax, sol.t, sol[i, :])
+    end
+    axislegend(ax)
+    return fig
+end
+fitplot (generic function with 1 method)
+
+julia> julia> julia> save("fit.png", fitplot(t, sol))julia> save("fit.png", fitplot(t, sol))
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits)julia> sol = simulate(fits)
+retcode: Success
+Interpolation: specialized 4th order "free" interpolation
+t: 9-element Vector{Float64}:
+  0.0
+  0.15815122412550348
+  1.6756387259003684
+  4.593956190210816
+  7.899694092296144
+ 11.64663099697319
+ 15.605070948620137
+ 19.78189184155103
+ 24.0
+u: 9-element Vector{Vector{Float64}}:
+ [2.162916349622315, 5.208861466050877, 9.812687375907664]
+ [2.134714570661963, 5.124231155403489, 9.636207643327596]
+ [1.8805754828860062, 4.366953690539316, 8.052066268722381]
+ [1.4681405599057367, 3.169531333986983, 5.5479066155828844]
+ [1.1034306258743338, 2.166061537616605, 3.497805118180991]
+ [0.7941617379077289, 1.3823009794811274, 1.9906450484511906]
+ [0.5585120702203429, 0.8475324456545874, 1.0616324388885834]
+ [0.38381019744886824, 0.5003528592697993, 0.5346328971030564]
+ [0.26206120433367835, 0.29177651983628305, 0.2639481970177063]
+
+julia> julia> julia> save("fit.png", fitplot(t, sol))julia> save("fit.png", fitplot(t, sol))
+
+julia> julia> julia> save("hist.png", histogram(t; bins = 60))julia> save("hist.png", histogram(t; bins = 60))
+
+julia> julia> julia> function analyze(path)
+    t = CSV.read(path, DataFrame)
+    fits = combine(groupby(dropmissing(t), :group), [:hour, :conc] => fitdecay => AsTable)
+    sol = simulate(fits)
+    save("hist.png", histogram(t; bins = 60))
+    save("fit.png", fitplot(t, sol))
+    for (f, c) in zip(eachrow(fits), sol.u[end])
+        println(f.group, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+endjulia> function analyze(path)
+    t = CSV.read(path, DataFrame)
+    fits = combine(groupby(dropmissing(t), :group), [:hour, :conc] => fitdecay => AsTable)
+    sol = simulate(fits)
+    save("hist.png", histogram(t; bins = 60))
+    save("fit.png", fitplot(t, sol))
+    for (f, c) in zip(eachrow(fits), sol.u[end])
+        println(f.group, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+end
+analyze (generic function with 1 method)
+
+julia> julia> julia> analyze("visit1.csv")julia> analyze("visit1.csv")
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+
+julia> julia> julia> analyze("visit2.csv")julia> analyze("visit2.csv")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> 

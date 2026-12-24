@@ -44,6 +44,11 @@ V = {
  "bins-from-the-command-line": ch(("analyze(args[1])", "(length(args) > 1 && println(parse(Int, args[2])); analyze(args[1]))")),
  "write-the-results": ch(("    for (g, f, c)", "    open(\"fits.csv\", \"w\") do io\n        println(io, \"group,k\")\n        for (g, f) in zip(unique(d.group), fits); println(io, g, \",\", f.k); end\n    end\n    for (g, f, c)")),
  "error-of-ones-own": ch(("    d = columns(t)\n", "    isempty(t[\"hour\"]) && error(\"$path has no rows\")\n    d = columns(t)\n")),
+ "types-given": ch(("TraitCSV.read(path)", "TraitCSV.read(path; types = [Int[], Union{Missing, Float64}[], String[]])")),
+ "types-given-as-a-tuple": ch(("TraitCSV.read(path)", "TraitCSV.read(path; types = (Int[], Union{Missing, Float64}[], String[]))")),
+ "a-function-never-written": ch(("    d = columns(t)\n", "    d = columns(t)\n    d2 = colums(t)\n")),
+ "a-field-that-does-not-exist": ch(("    d = columns(t)\n", "    d = columns(t)\n    println(d.concentration)\n")),
+ "rhs-returns-wrong-length": ch(("@. du = -p * u /", "@. du = -p[1:2] * u /")),
  "a-callback-by-interpolation": ch((", sol.u[end])", ", sol(24.0))")),
 }
 tail = '''

@@ -63,7 +63,7 @@ save("fit.png", fitplot(d, sol))
 save("hist.png", histogram(t; bins = 60))
 #-- 7 one function of a path
 function analyze(path)
-    t = TraitCSV.read(path)
+    t = TraitCSV.read(path; types = (Int[], Union{Missing, Float64}[], String[]))
     d = columns(t)
     fits = [fitdecay(samples(d, g)...) for g in unique(d.group)]
     sol = simulate(fits)
@@ -97,6 +97,8 @@ make_executable(main, "decay")
 run(`./decay visit2.csv`)
 #-- 8 the second file, the session
 analyze("visit2.csv")
+#-- 8 a file with no missing cell
+run(ignorestatus(`./decay full.csv`))
 #-- 8 the wrong schema
 run(ignorestatus(`./decay wrong.csv`))
 #-- 8 the wrong type
