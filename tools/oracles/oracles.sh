@@ -16,6 +16,9 @@ set -u
 H=$(cd "$(dirname "$0")" && pwd); EXP=$(cd "$H/../.." && pwd)
 R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 [ $# -ge 2 ] || { sed -n 2,14p "$0"; exit 2; }
+# (a stage's oracles are called through its root: by the path of its own tree, R would be the workspace, with the merged library)
+[ "$(realpath "$EXP")" = "$(realpath "$R/experiments")" ] || {
+  echo "oracles.sh: called from $EXP, but the root found is $R, whose experiments are $(realpath "$R/experiments"): its library and ports are not this stage's. Call it through the stage's root (cd wt/<stage>-root; bash experiments/tools/oracles/oracles.sh ...)"; exit 2; }
 if [ -z "${SLURM_JOB_ID:-}" ] && [ "${ORACLES_LOCAL:-0}" != 1 ]; then
   exec "$R/tools-local/onnode.sh" -c "${CORES:-16}" -m "${MEM:-$(( ${CORES:-16} * 54 / 10 ))G}" -t "${TIME:-6:00:00}" -- bash "$H/oracles.sh" "$@"
 fi

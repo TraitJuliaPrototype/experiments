@@ -40,6 +40,8 @@ const CASES = [      # the inner call; the outer one, whose function calls `inne
   "ntuple"       => (:(ntuple(i -> v[i] - w[1], 3)),                 :(ntuple(i -> use(inner(vs[i], vs[i])), 2))),
   "get!"         => (:(get!(() -> w[1], Dict(1 => 1.0), 2)),         :(get!(() -> use(inner(vs[1], vs[1])), Dict(1 => 1.0), 2))),
   "three deep"   => (:(map(x -> sum(map(y -> y * x - w[1], v)), v)), :(map(v -> use(inner(v, v)), vs))),
+  "four deep"    => (:(sum(j -> sum(k -> sum(l -> v[j] * w[k] - v[l], 1:2), 1:2), 1:2)), :(sum(i -> inner(vs[i], vs[i]), 1:2))),
+  "four deep, map" => (:(map(x -> sum(map(y -> sum(map(z -> x * y - z, v)), w)), v)), :(map(v -> use(inner(v, v)), vs))),
   "mean, cov"    => (:((m = sum(v) / length(v); sum(map((a, b) -> (a - m) * (b - w[1]), v, v)))), :(map(v -> inner(v, v), vs))),
   "map, constructors" => (:(map(Pt{Tuple{Float64,Int}}, map(x -> (x, 1), v))), :(map(Bx{K}, vs)), :(Bx{K}(v::Vector{Float64}) = Bx{K}(first(inner(v, v)).x[1]))),
   "map, in a constructor" => (:(map(x -> x - w[1], v)),              :(map(Bx{K}, vs)), :(Bx{K}(v::Vector{Float64}) = Bx{K}(first(inner(v, v))))),

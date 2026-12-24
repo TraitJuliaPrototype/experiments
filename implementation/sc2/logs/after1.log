@@ -1,0 +1,33 @@
+csp14c02
+2026-12-24T17:39:01+01:00
+44.92 46.91 48.52 41/3745 318448
+julia version 1.13.2
+err-julia 38e69505a4
+sc2-tw a36cf95+edits
+sc2-root/TraitTables 698cdcd
+sc2-root/TraitCSV 46fa247
+== madebymacro: check true
+  replayed: (["struct Made1\n    a::getglobal(Core, :Int64)\nend", "main(args::Vector{String}) = (x = Made1(3); print(x.a); 0)"], 1)
+[ Info: madebymacrotrue is written in 4.2 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 3 | 
+[ Info: make_executable: the build replays the 2 definitions of the session that main depends on; 1 other statements are not replayed
+[ Info: madebymacrofalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 3 | 
+== typedglobal: check true
+  replayed: (["main(args::Vector{String}) = (print(scale); 0)"], 1)
+  quick=true REFUSED: BuildError: the program needs what this session holds and none of its definitions gives
+  `scale`, a variable of this session (`scale::Int = 5`): a program takes a constant, `const scale = …`, or an argument
+  quick=false REFUSED: BuildError: the program needs what this session holds and none of its definitions gives
+  `scale`, a variable of this session (`scale::Int = 5`): a program takes a constant, `const scale = …`, or an argument
+== included: check true
+  replayed: (["include(\"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_ESr1ic/help.jl\")", "main(args::Vector{String}) = (print(helper(length(args))); 0)"], 0)
+[ Info: includedtrue is written in 3.2 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 4 | 
+[ Info: includedfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 4 | 
+== redefined: check true
+  replayed: (["struct Red\n a::Int\nend", "f(r::Red) = r.a", "struct Red\n a::Int\n b::Int\nend", "f(r::Red) = r.b", "main(args::Vector{String}) = (print(f(Red(1, 2))); 0)"], 0)
+[ Info: redefinedtrue is written in 3.1 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 2 | 
+[ Info: redefinedfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 2 | 

@@ -1,0 +1,27 @@
+node csp14c05, load 30.42 29.15 39.69, 2026-12-24T20:33:50+01:00, sources c9c28bd9, julia 308e704cce, vanilla 1.13.2, TraitWorld sc2-tw 8a2a157
+== each case alone in its session, the lines that differ from plain
+30,31c30,31
+< UT bar: raises MethodError: no method matching round(::Measurement{Float64}, ::RoundingMode{:Nearest})
+< This error has been manually thrown, explicitly, so the method may exist
+---
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+40,41c40,41
+< RN state: raises MethodError: Cannot `convert` an object of type Vector{Float64} to an object of type RingBuffer{Float64}
+< The function `convert` exists, but no method is defined
+---
+> RN state: raises MethodError: no method matching integrate(::var"#15#16", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but no
+== all cases in one session
+30,31c30,31
+< UT bar: raises MethodError: no method matching round(::Measurement{Float64}, ::RoundingMode{:Nearest})
+< This error has been manually thrown, explicitly, so the method may exist
+---
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+40,41c40,41
+< RN state: raises MethodError: Cannot `convert` an object of type Vector{Float64} to an object of type RingBuffer{Float64}
+< The function `convert` exists, but no method is defined
+---
+> RN state: raises MethodError: no method matching integrate(::var"#153#154", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but 
