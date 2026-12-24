@@ -39,6 +39,6 @@ binary(as) = read(ignorestatus(`$exe $as`), String)
 same(what, as) = (s = split(session(as), "\n"); b = split(binary(as), "\n"); must("$what: $(length(s)) and $(length(b)) lines; $([x => y for (x, y) in zip(s, b) if x != y])", s == b))
 same("the values", ["values"])
 for (k, t) in enumerate(("a\nb\n", "a\nb", "", "\n\n", "a\r\nü\r\n")); f = joinpath(dir, "f$k.txt"); write(f, t); same("the lines of $(repr(t))", ["lines", f]); end
-w = binary(["wrong"]); must("a property of another type is an error that names it: $w", w == "ArgumentError: the property :unit of an IOContext is read as a String in this program, and holds a Int64")
+w = binary(["wrong"]); must("a property of another type is an error that names it: $w", w == "TypeError: in get, in property :unit, expected String, got a value of type Int64")
 isempty(bad) || (foreach(println, bad); println("n274: FAILED"); exit(1))
 println("n274: OK")

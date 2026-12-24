@@ -1,19 +1,21 @@
 # Oracles: prt
 
-Heads: julia 38e69505a4 (wt/err-julia) TraitWorld 5ed9deb experiments 70d655b6+dirty vanilla 45b6d15e34
+Heads: julia 308e704cce (wt/chk4-julia) TraitWorld abfb221 experiments 3fb4d2cc+dirty vanilla 45b6d15e34
 
-Run:  julia 38e69505a4 (wt/err-julia) TraitWorld 5ed9deb experiments 70d655b6 vanilla 45b6d15e34 | gates | 18:10:44 all done (101 s) | # oracles prt 2026-12-24T18:16:15+01:00 csp14c07 job 4157686 load 72.79 70.68 70.49 | julia 38e69505a4 (wt/err-julia) TraitWorld 5ed9deb experiments 70d655b6+dirty vanilla 45b6d15e34 | suites | # oracles prt 2026-12-24T18:16:15+01:00 csp14c04 job 4157685 load 45.40 42.53 42.79 | julia 38e69505a4 (wt/err-julia) TraitWorld 5ed9deb experiments 70d655b6+dirty vanilla 45b6d15e34 | mbuilds | 18:16:22 all done (438 s) | 18:19:16 all done (181 s) | 18:23:00 all done (405 s)
+Run: 308e704cce (wt/chk4-julia) TraitWorld abfb221 experiments 3fb4d2cc+dirty vanilla 45b6d15e34 | lib | 18:47:14 all done (100 s) | 18:52:54 all done (441 s) | # oracles prt 2026-12-24T18:55:28+01:00 csp14c02 job 4158334 load 42.36 42.59 40.82 | julia 308e704cce (wt/chk4-julia) TraitWorld abfb221 experiments 3fb4d2cc+dirty vanilla 45b6d15e34 | mbuilds | # oracles prt 2026-12-24T18:55:28+01:00 csp14c03 job 4158335 load 89.88 93.35 93.37 | julia 308e704cce (wt/chk4-julia) TraitWorld abfb221 experiments 3fb4d2cc+dirty vanilla 45b6d15e34 | suites | 18:58:25 all done (177 s) | 19:02:18 all done (410 s)
 
 ```
-KNOWN(E-373)                 suites   2 known; tde (TDE 21797a5): exit 0 | Testing TraitDifferentialEquations tests passed  (405 s)
+FAIL                         suites   1 unexpected; tde (TDE 21797a5): exit 1 |ERROR: LoadError: Some tests did not pass: 7 passed, 3 failed, 0 errored, 0 broken. (410 s)
 ```
 
-## suites: KNOWN(E-373)
+## suites: FAIL
 
-- 2 known; 405 s; logs `/p/projects/coen/julia-trait-bound/wt/prt-root/experiments/implementation/oracle-runs/prt/suites*`
-- heads of this verdict: julia 38e69505a4 TraitWorld 5ed9deb experiments 70d655b6+dirty
-- tde (TDE 21797a5): exit 0 | Testing TraitDifferentialEquations tests passed
+- 1 unexpected; 410 s; logs `/p/projects/coen/julia-trait-bound/wt/prt-root/experiments/implementation/oracle-runs/prt/suites*`
+- heads of this verdict: julia 308e704cce TraitWorld abfb221 experiments 3fb4d2cc+dirty
+- tde (TDE 21797a5): exit 1 |ERROR: LoadError: Some tests did not pass: 7 passed, 3 failed, 0 errored, 0 broken.
 - forks (forks c85c758): exit 0 | check_session: pass
 - nd (ndport e8e1e00): exit 0 | massmatrix_test.jl pass=6 fail=0 error=0;doctor_test.jl pass=26 fail=0 error=0;diffusion_test.jl pass=108 fail=1 error=1;inhomogeneous_test.jl pass=39 fail=0 error=1;ports_callbacks_test.jl pass=14 fail=0 error=0;ports_fixpoint_test.jl pass=3 fail=0 error=0;
+- **Unexpected (1):**
+  - `tde exit 1: ERROR: LoadError: Some tests did not pass: 7 passed, 3 failed, 0 errored, 0 broken. `
 - Known, E-373 (2): `nd diffusion_test.jl fail=1 error=1`; `nd inhomogeneous_test.jl fail=0 error=1`
 

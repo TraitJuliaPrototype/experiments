@@ -2,7 +2,7 @@
 │   rule 5: w1(::Int64) (n83_package_check.jl:310): no declared signature contains it: its result is not written
 │       no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/prt-root/TraitWorld/src/package.jl:1026
-Good: ended (9.1 s)
+Good: ended (8.9 s)
 check_fully_typed(Main.Good), mode enforce: 0 surface faults; 10 entries checked at their check signatures, 0 not fully typed there
   rule 7: clen(::Array{T, 1}) where {T}
       T (open): parametric
@@ -23,6 +23,7 @@ check_fully_typed(Main.Good), mode enforce: 0 surface faults; 10 entries checked
       rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in mymap (n83_package_check.jl:66)
       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in mymap (n83_package_check.jl:67)
       rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{2}}, ::Opaque{2}, ::Int64) in mymap (n83_package_check.jl:67)
+      rests on: a type test, typeof(x) === Nothing, in TraitWorld.Dynamic (callable.jl:37)
   rule 7: swap!(::Array{T, 1}, ::Int64, ::Int64) where {T}
       T (open): parametric
       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in swap! (n83_package_check.jl:72)
@@ -46,10 +47,10 @@ rule15 PackageCheckError in 0.1 s: PackageCheckError: the module Main.R15 is in 
 rule15s PackageCheckError in 1.0 s: PackageCheckError: the module Main.R15s is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.R15s), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: s15(::Array{T, 1}) where {T} |       T (open): fault |       nomethod: +(::Opaque{1}, ::Opaque{1}) has no method (reduce.jl:16) |       refusal: unresolved call: reduce_empty( |   op::typeof(Base.add_sum), |   T::Type | )::Any at reduce.jl:370 below s15 (n83_package_check.jl:199) |       existential: rule 16: convert(::Type{Opaque{1}}
 rule16 PackageCheckError in 0.8 s: PackageCheckError: the module Main.R16 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.R16), mode enforce: 0 surface faults; 6 entries checked at their check signatures, 1 not fully typed there |   rule 7: n16(::Array{T, 1}) where {T} |       T (open): parametric |       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in n16 (n83_package_check.jl:214) |   rule 7: get16(::Array{T, 1}, ::Int64) where {T} |       T (open): parametric |       rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in
 P1     PackageCheckError in 0.1 s: PackageCheckError: the module Main.P1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.P1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there |   rule 7: use1(::X1) |       arg 1 (trait): bounded |       refusal: unresolved call: convert( |   Float64::Type{Float64}, |   hole((…)::Float64)::Any | )::Any at n83_package_check.jl:234 below use1 (n83_package_check.jl:234) |       refusal: unresolved call: +( |   compilerbarrier(:type::Symbol, v::Float64)::Any, |   1::Int64 | )::Any at n83_packa
-P2     PackageCheckError in 0.4 s: PackageCheckError: the module Main.P2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.P2), mode enforce: 1 surface fault; 4 entries checked at their check signatures, 1 not fully typed there |   rule 5: total2(::Col2{T}) where {T} (n83_package_check.jl:250): no declared signature contains it: its result is not written |       write `total2(c::Col2{T})::T where {T}` (proposed, not applied) |   rule 7: clen2(::Array{T, 1}) where {T} |       T (open): parametric |       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in c
+P2     PackageCheckError in 0.3 s: PackageCheckError: the module Main.P2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.P2), mode enforce: 1 surface fault; 4 entries checked at their check signatures, 1 not fully typed there |   rule 5: total2(::Col2{T}) where {T} (n83_package_check.jl:250): no declared signature contains it: its result is not written |       write `total2(c::Col2{T})::T where {T}` (proposed, not applied) |   rule 7: clen2(::Array{T, 1}) where {T} |       T (open): parametric |       rests on: rests on Base's `length` at length(::Vector{Opaque{1}}) in c
 P3     PackageCheckError in 0.1 s: PackageCheckError: the module Main.P3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.P3), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there |   rule 5: describe3(::X3) (n83_package_check.jl:261): no declared signature contains it: its result is not written |       write `describe3(x::X3)::Float64` (proposed, not applied)
 P4     ended
 P5A    ended
 P6     PackageCheckError in 0.3 s: PackageCheckError: the module Main.P6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): | check_fully_typed(Main.P6), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there |   rule 7: area6(::Fam6) |       T of arg 1 (open): fault |       nomethod: Float64(::Opaque{1}) has no method (n83_package_check.jl:301) |       rests on: rests on Base's `getproperty` at getproperty(::Fam6{Opaque{1}}, ::Symbol) in area6 (n83_package_check.jl:301) |       rests on: rests on Base's `Float64` at Float64(::Opaque{1}) in area6 (n83_p
 n83_package_check: OK
-LIMIT: peak 365 MB, 18 s
+LIMIT: peak 366 MB, 18 s
