@@ -38,7 +38,7 @@ for i in 1:3
     end
 end
 write(joinpath(W, "load.jl"), "let m = @lock Base.require_lock Base._tryrequire_from_serialized($id, $(repr("$new.ji")), $(repr("$new.so"))); m isa Module || throw(m); exit(Base.invokelatest(getglobal(m, :main), ARGS)); end\n")
-for t in ("", "--trace-compile=$W/trace", ""), i in 1:2
-    timed(() -> run(`$julia -J$image.so --startup-file=no $(isempty(t) ? `` : t) $(joinpath(W, "load.jl")) $(joinpath(W, "visit2.csv"))`), "a run $t")
+for t in (String[], ["--trace-compile=$W/trace"], String[])
+    timed(() -> run(`$julia -J$image.so --startup-file=no $t $(joinpath(W, "load.jl")) $(joinpath(W, "visit2.csv"))`), "a run $(join(t))")
 end
 println("compiled in a run: ", countlines("$W/trace"))

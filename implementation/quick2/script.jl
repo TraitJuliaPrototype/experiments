@@ -15,7 +15,7 @@ for a in split(get(ENV, "ARMS", "build again edit build"))
     elseif a == "wait"
         while TraitWorld._find_prepared(TraitWorld._roots((:session, inputs))) === nothing; sleep(1); end
     else
-        t = @elapsed Base.invokelatest(make_executable, Base.invokelatest(getglobal, Main, :main), joinpath(ARGS[1], "decay"); quick = true, session = inputs)
+        t = @elapsed Base.invokelatest(make_executable, Base.invokelatest(getglobal, Main, :main), joinpath(ARGS[1], a == "bundle" ? "given" : "decay"); quick = true, session = inputs, bundle = a == "bundle")
         println(a, ": ", round(t; digits = 2), " s"); 
     end
 end
