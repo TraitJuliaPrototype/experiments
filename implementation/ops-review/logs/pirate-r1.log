@@ -1,0 +1,52 @@
+node csp14c10, 2026-12-24T06:52:37+01:00, julia ops-julia2 62d9fc68ef, TraitWorld ops-tw 5e32228, engine off, flags none
+NumBare before
+   lowest([1, NaN, 2]) = W(1.0); highest([-0.0, 0.0]) = W(0.0); sign(Inf) = W(NaN); W(1) < 2: MethodError; W == 1: ErrorException
+┌ Warning: @implement FloatLike NumBare.W in Main: Main owns neither the trait (owned by Julia) nor the type (owned by NumBare): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/ownership.jl:737
+ERROR: LoadError: ImplementError: NumBare.W cannot be a member of FloatLike
+  - Main does not own the type (owned by NumBare), so `@implement` writes nothing at it, and it lacks
+      -(::W)
+      one(::Type{W})
+      eps(::Type{W})
+      typemax(::Type{W})
+      +(::W, ::Int64)
+      +(::Int64, ::W)
+      -(::W, ::Int64)
+      -(::Int64, ::W)
+      *(::W, ::Int64)
+      *(::Int64, ::W)
+      /(::W, ::Int64)
+      /(::Int64, ::W)
+      ==(::W, ::Int64)
+      ==(::Int64, ::W)
+      <(::W, ::Int64)
+      <(::Int64, ::W)
+      <=(::W, ::Int64)
+      <=(::Int64, ::W)
+      max(::W, ::Int64)
+      max(::Int64, ::W)
+      min(::W, ::Int64)
+      min(::Int64, ::W)
+      max(::W, ::W)
+      min(::W, ::W)
+      isinf(::W)
+      float(::W)
+      sign(::W)
+      hypot(::W, ::W)
+      ^(::W, ::Int64)
+    fix: the type's owner declares the membership, in its package or an extension of it; or a type of your own that holds one
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops-review/pirate.jl:7
+ [2] eval(m::Module, e::Any)
+   @ Core ./boot.jl:569
+ [3] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops-review/pirate.jl:7
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [6] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops-review/pirate.jl:5
+exit 1
