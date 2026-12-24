@@ -1,5 +1,6 @@
 # decl: ordinary code that needs a declaration of Base's, each right program beside a wrong twin (../chk1-review/harness.jl).
-# C: conversion to a number; F: to a Float64; A: arithmetic at two types; V: containers; S: text; Y: any, all; L: logging; O: IO's properties
+# C: conversion to a number; F: to a Float64; A: arithmetic at two types; V: containers; S: text; Y: any, all; L: logging; O: IO's properties;
+# N: numbers in a loop; H: a package's own method of such a function; I: the conversion of a container
 f(sig, body, r = "Int", w = "") = "export g\nfunction g($sig)::$r$(isempty(w) ? "" : " where {$w}")\n$body\nend\n"
 P(n, b, cl...; k...) = c(n, :pass, b, cl...; k...)
 R(n, b, cl...; k...) = c(n * "/wrong", :refuse, b, cl...; k...)
@@ -101,3 +102,36 @@ P("O:typeinfo", f("io::IO", "return get(io, :typeinfo, Any)", "Type"), "g(stdout
 P("O:show", "export S1\nstruct S1; x::Float64; end\nfunction Base.show(io::IO, s::S1)::Nothing\nget(io, :compact, false) ? print(io, \"S\") : print(io, \"S1(\", s.x, \")\")\nreturn nothing\nend", "string(S1(1.0))")
 R("O:nothing", f("io::IO", "return get(io, :k, nothing)", "Int"), "g(stdout)")
 R("O:other", f("io::IO", "return get(io, :compact, false) + \"a\"", "Int"), "g(stdout)")
+# --- N: a chain of three
+P("N:sum", f("x::T, y::T", "return x + y + x", "T", FL), "g(1.0f0, 2.0f0)")
+P("N:product", f("x::T, y::T", "return x * y * x", "T", FL), "g(1.0f0, 2.0f0)")
+P("N:mixed", f("x::T, y::T, h::Float64", "return x + h * y + h * x", "T", FL), "g(1.0f0, 2.0f0, 0.5)")
+P("N:literal", f("x::T, y::T", "return 0.5 * x * y", "T", FL), "g(1.0f0, 2.0f0)")
+P("N:max", f("x::T, y::T", "return max(x, y, 0.0)", "T", FL), "g(1.0f0, 2.0f0)")
+P("N:integer", f("x::T", "return Int(x + 1) + 1 + 2", "Int", IL), "g(Int8(1))")
+R("N:any", f("x::T, y::T", "return x + y + x", "T", "T"), "g(\"a\", \"b\")")
+R("N:string", f("x::T, s::String", "return x + s + x", "T", FL), "g(1.0, \"b\")")
+# --- H: a package's own method of a function that Base declares in part
+OWN = "export No, g\nstruct No; a::Int; end\n"
+for (n, m, b, r) in (("copy", "Base.copy(x::No)::No = No(x.a)", "copy(x).a", "Int"), ("haskey", "Base.haskey(x::No, i::Int)::Bool = i == x.a", "haskey(x, 1)", "Bool"),
+                     ("get", "Base.get(x::No, i::Int, d::Int)::Int = d", "get(x, 1, 2)", "Int"), ("String", "Base.String(x::No)::String = \"no\"", "String(x)", "String"),
+                     ("string", "Base.string(x::No)::String = \"no\"", "String(string(x))", "String"), ("isempty", "Base.isempty(x::No)::Bool = false", "isempty(x)", "Bool"),
+                     ("length", "Base.length(x::No)::Int = x.a", "length(x)", "Int"), ("convert", "Base.convert(::Type{Int}, x::No)::Int = x.a", "convert(Int, x)", "Int"),
+                     ("write", "Base.write(io::IO, x::No)::Int = write(io, UInt8(x.a))", "write(IOBuffer(), x)", "Int"))
+    P("H:$n", OWN * "$m\ng(x::No)::$r = $b", "g(No(1))")
+end
+R("H:isempty", OWN * "g(x::No)::Bool = isempty(x)", "g(No(1))")
+# --- I: the conversion of a container is one of each item
+VX(X) = "v::Vector{$X}"
+P("I:same", f(VX("T"), "return convert(Vector{T}, v)", "Vector{T}", "T"), "g([1])")
+P("I:up", f(VX("T"), "return convert(Vector{Union{T, Missing}}, v)", "Vector{Union{T, Missing}}", "T"), "g([1])")
+P("I:known", f(VX("Int"), "return convert(Vector{Float64}, v)", "Vector{Float64}"), "g([1])")
+P("I:stated", f(VX("Int") * ", ::Type{T}", "return convert(Vector{T}, v)", "Vector{T}", AR), "g([1], Float64)")
+P("I:tuple", f("x::T", "return (x, 1)", "Tuple{T, Float64}", "T"), "g(\"a\")")
+R("I:open", f(VX("T"), "return convert(Vector{Int}, v)", "Vector{Int}", "T"), "g([\"a\"])")
+R("I:tuple", f("x::T", "return (x, 1)", "Tuple{Int, Int}", "T"), "g(\"a\")")
+R("I:named", f("x::T", "return (; a = x)", "@NamedTuple{a::Int}", "T"), "g(\"a\")")
+R("I:dict", f("d::Dict{T, Int}", "return d", "Dict{Int, Int}", "T"), "g(Dict(\"a\" => 1))")
+R("I:set", f("d::Set{T}", "return d", "Set{Int}", "T"), "g(Set([\"a\"]))")
+R("I:missing", f("v::Vector{Union{T, Missing}}", "return v", "Vector{T}", "T"), "g(Union{Int, Missing}[missing])")
+R("I:unknown", "export g, W\nstruct W; v::Vector{Any}; end\ng(w::W)::Vector{Int} = w.v\n", "g(W(Any[\"a\"]))")

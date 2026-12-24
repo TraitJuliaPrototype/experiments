@@ -68,6 +68,8 @@ for (A, what) in ((AbstractArray, "array"), (AbstractDict, "dict"), (AbstractSet
     empty!(seen); ts = Any[]; for U in under(A); append!(ts, insts(U; most = 4)); end; unique!(ts)
     for T in ts
         E = try; eltype(T); catch; continue; end; E === Union{} && continue
+        row("isempty(::$what)::Bool", T, judge(inf(isempty, T), ==(Bool), R -> Bool <: R))
+        A === AbstractString && for f in (length, ncodeunits); row("$f(::string)::Int", T, judge(inf(f, T), ==(Int), R -> Int <: R)); end
         if A !== AbstractString
             r = judge(inf(length, T), ==(Int), R -> typeintersect(R, Int) !== Union{}); row("length(::$what)::Int", T, r == "not inferred" || startswith(r, "no m") ? r : r)
         end
