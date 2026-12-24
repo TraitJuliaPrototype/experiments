@@ -16,6 +16,9 @@ set -u
 H=$(cd "$(dirname "$0")" && pwd); EXP=$(cd "$H/../.." && pwd)
 R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 [ $# -ge 2 ] || { sed -n 2,14p "$0"; exit 2; }
+# (a stage's oracles are called through its root: by the path of its own tree, R would be the workspace, with the merged library)
+[ "$(realpath "$EXP")" = "$(realpath "$R/experiments")" ] || {
+  echo "oracles.sh: called from $EXP, but the root found is $R, whose experiments are $(realpath "$R/experiments"): its library and ports are not this stage's. Call it through the stage's root (cd wt/<stage>-root; bash experiments/tools/oracles/oracles.sh ...)"; exit 2; }
 if [ -z "${SLURM_JOB_ID:-}" ] && [ "${ORACLES_LOCAL:-0}" != 1 ]; then
   exec "$R/tools-local/onnode.sh" -c "${CORES:-16}" -m "${MEM:-$(( ${CORES:-16} * 54 / 10 ))G}" -t "${TIME:-6:00:00}" -- bash "$H/oracles.sh" "$@"
 fi
@@ -118,12 +121,13 @@ o_lib() {
 
 # --- the ODE port's suite, the forks' session check, NetworkDynamics' subset ---------------------------------------
 o_suites() {
-  # (the port of the root the oracles run in; its manifest names `../TraitWorld`, read from where the tree really is)
+  # (the port of the root the oracles run in; its manifest names `../TraitWorld`, read from where the tree really is.
+  # Not by `Pkg.test()`, which refuses a source behind a link, as a stage's root has it; `--check-bounds=yes` is Pkg's)
   local t0=$(date +%s) TDE=$(cd "$R" && cd "${TDE:-TraitDifferentialEquations}" && pwd -P) rc e x
   : > $OUT/suites.fails; : > $OUT/suites.counts
   [ -f "$TDE/Manifest.toml" ] || cp $H/env/tde/Manifest.toml "$TDE/"      # (not kept in the port's repository)
   for e in "$TDE" "$(env_for forks)" "$(env_for nd)"; do x=$(lib_is "$e") || echo "$x" >> $OUT/suites.fails; done
-  lim ${TL_TDE:-2400} ${ML_TDE:-32} $OUT/tde.log -- bash -c "cd $TDE && nice -n 10 $J --startup-file=no --project=. -e 'using Pkg; Pkg.test()'"; rc=$?
+  lim ${TL_TDE:-2400} ${ML_TDE:-32} $OUT/tde.log -- bash -c "cd $TDE/test && nice -n 10 $J --startup-file=no --check-bounds=yes --project=$TDE -e 'include(\"runtests.jl\"); println(\"TraitDifferentialEquations tests passed\")'"; rc=$?
   local l=$(grep -E 'tests passed|Some tests did not pass' $OUT/tde.log | tail -1 | tr -s ' ')
   echo "tde (TDE $(rev $TDE)): exit $rc |$l" >> $OUT/suites.counts
   [ $rc = 0 ] && grep -q 'tests passed' $OUT/tde.log || echo "tde exit $rc: $l $(grep '^LIMIT: killed' $OUT/tde.log)" >> $OUT/suites.fails

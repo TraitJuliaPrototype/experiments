@@ -1,0 +1,76 @@
+== madebymacro: check true
+  replayed: (["main(args::Vector{String}) = (x = Made1(3); print(x.a); 0)"], 1)
+[ Info: madebymacrotrue is written in 4.3 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN:  | ERROR: UndefVarError: `Made1` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+
+[ Info: make_executable: the build replays the 1 definitions of the session that main depends on; 1 other statements are not replayed
+  quick=false REFUSED: BuildError: the build refuses 22 calls it cannot resolve; the program is not fully typed there
+WARNING: Detected access to binding `Base._built_main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+Error #1: unresolved call from statement (Made1::Any)(3::Int64)::Any
+
+Stacktrace:
+ [1] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_HtROWv/driver.jl:1
+ [2] _built_main(main::typeof(main), args::Vector{String})
+   @ Base /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitWorld/src/build_errors.jl:427
+ [3] __program(
+== typedglobal: check true
+  replayed: (["main(args::Vector{String}) = (print(scale); 0)"], 1)
+[ Info: typedglobaltrue is written in 3.1 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN:  | ERROR: UndefVarError: `scale` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+
+[ Info: make_executable: the build replays the 1 definitions of the session that main depends on; 1 other statements are not replayed
+  quick=false REFUSED: BuildError: the build refuses 18 calls it cannot resolve; the program is not fully typed there
+WARNING: Detected access to binding `Base._built_main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+Error #1: unresolved call from statement print(
+  stdout::IO,
+  x::Any
+)::Any
+
+Stacktrace:
+ [1] print(x::Any)
+   @ Base coreio.jl:3
+ [2] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_Tjyvrf/driver.jl:1 [inlined]
+ [3] _built_main(main::typeof(main), args::Vector{String})
+   @ Base /p/projects/coen/julia-trait-bound/wt
+== included: check true
+  replayed: (["main(args::Vector{String}) = (print(helper(length(args))); 0)"], 1)
+[ Info: includedtrue is written in 3.2 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN:  | ERROR: UndefVarError: `helper` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+
+[ Info: make_executable: the build replays the 1 definitions of the session that main depends on; 1 other statements are not replayed
+  quick=false REFUSED: BuildError: the build refuses 20 calls it cannot resolve; the program is not fully typed there
+WARNING: Detected access to binding `Base._built_main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+Error #1: unresolved call from statement (helper::Any)((…)::Int64)::Any
+
+Stacktrace:
+ [1] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_eiJLma/driver.jl:1
+ [2] _built_main(main::typeof(main), args::Vector{String})
+   @ Base /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitWorld/src/build_errors.jl:427
+ [3] __progr
+== redefined: check true
+  replayed: (["struct Red\n a::Int\nend", "f(r::Red) = r.a", "struct Red\n a::Int\n b::Int\nend", "f(r::Red) = r.b", "main(args::Vector{String}) = (print(f(Red(1, 2))); 0)"], 0)
+[ Info: redefinedtrue is written in 3.2 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 2 | 
+[ Info: redefinedfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 2 | 

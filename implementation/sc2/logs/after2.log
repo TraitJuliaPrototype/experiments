@@ -1,0 +1,65 @@
+csp14c02
+2026-12-24T17:42:32+01:00
+43.33 45.80 47.78 36/3674 320979
+julia version 1.13.2
+err-julia 38e69505a4
+sc2-tw a36cf95+edits
+sc2-root/TraitTables 698cdcd
+sc2-root/TraitCSV 46fa247
+== extended: check true
+  replayed: (["struct Own\n a::Int\nend", "Base.show(io::IO, o::Own) = print(io, \"<own \", o.a, \">\")", "main(args::Vector{String}) = (println(Own(3)); 0)"], 0)
+[ Info: extendedtrue is written in 5.2 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: <own 3>
+ | 
+[ Info: extendedfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: <own 3>
+ | 
+  input 1: LoadError: UndefVarError: `undefinedthing` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+in expression starting at REPL[1]:1
+== failed: check true
+  replayed: (["const LIMIT = undefinedthing()", "const LIMIT = 3", "main(args::Vector{String}) = (print(LIMIT); 0)"], 0)
+  quick=true REFUSED: BuildError: the process that writes the program's image failed
+ERROR: LoadError: UndefVarError: `undefinedthing` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_OzISqo/src/Main.jl:2
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing, preresolved::Vector{Pair{Base.PkgId, String}})
+   @ Base ./loading.jl:3236
+ [4] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing)
+   @ Base ./loading.jl:3204
+  quick=false REFUSED: BuildError: the build's process failed
+ERROR: LoadError: UndefVarError: `undefinedthing` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_Kd0dgl/driver.jl:1
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [3] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/err-julia/test/trimming/juliac-buildscript.jl:79
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [6] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sc2-tmp/jl_Kd0dgl/driver.jl:1
+in expression starting at /p/projects/coen/julia-trait-bound/wt/err-julia/test/trimming/juliac-buildscript.jl:79
+
+== fallback: check true
+WARNING: Detected access to binding `Main.helper` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  replayed: BuildError: the program needs what this session holds and none of its definitions gives
+  `helper`, a variable of this session: a program takes a constant, `const helper = …`, or an argument
+  quick=true REFUSED: BuildError: the program needs what this session holds and none of its definitions gives
+  `helper`, a function that no statement of this session writes out: write it out
+  quick=false REFUSED: BuildError: the program needs what this session holds and none of its definitions gives
+  `helper`, a function that no statement of this session writes out: write it out

@@ -1,0 +1,213 @@
+csp14c04
+2026-12-24T20:15:57+01:00
+22.63 40.49 47.66 21/3402 456643
+julia version 1.13.2
+chk4-julia 308e704cce
+sc2-tw 8a2a157
+sc2-root/TraitTables 54ed2bf
+sc2-root/TraitCSV 266e15d
+user 50.01 s, system 2.38 s, major faults 0, minor 1034297
+session exit 0
+input	seconds	compiled	status
+start	0.535	0	ok
+using	0.473	0	ok
+the files	0.054	0	ok
+three tables	0.044	0	ok
+the schema of one	0.418	0	ok
+a function of it	0.069	0	ok
+the schema of all	0.008	0	ok
+every file reads with it	0.250	0	ok
+a program	0.047	0	ok
+the session	0.068	0	ok
+the samples change	0.004	0	ok
+quick	6.480	0	warning
+trimmed	25.810	0	warning
+they run	0.561	0	ok
+the struct typed out	0.002	0	ok
+a main	0.002	0	ok
+quick	3.487	0	warning
+it runs	0.665	0	ok
+and made again	0.011	0	ok
+a main	0.002	0	ok
+quick	2.635	0	warning
+it runs	0.498	0	ok
+refused: a name	0.083	0	ERROR
+refused: no value	0.005	0	ERROR
+refused: no column	0.006	0	ERROR
+refused: in a file	0.007	0	ERROR
+refused: in a function	0.016	0	ERROR
+exit	0.046	0	code 0
+julia> julia> using TraitWorld, TraitCSV, TraitTablesjulia> using TraitWorld, TraitCSV, TraitTables
+
+julia> julia> julia> write("a.csv", "end,conc (µg/L),n\n1,2.5,3\n2,,4\n"); write("b.csv", "n,conc (µg/L),end\n1.5,1,x\n,2,y\n"); write("c.csv", "n,end,conc (µg/L)\n");julia> write("a.csv", "end,conc (µg/L),n\n1,2.5,3\n2,,4\n"); write("b.csv", "n,conc (µg/L),end\n1.5,1,x\n,2,y\n"); write("c.csv"
+
+julia> julia> julia> a, b, c = TraitCSV.read.(("a.csv", "b.csv", "c.csv"));julia> a, b, c = TraitCSV.read.(("a.csv", "b.csv", "c.csv"));
+
+julia> julia> julia> @schema Cells ajulia> @schema Cells a
+struct Cells
+    var"end"::Int
+    var"conc (μg/L)"::Union{Missing, Float64}
+    n::Int
+end
+
+julia> julia> julia> units(t::Table{Cells}) = sum(skipmissing(t[Symbol("conc (µg/L)")]))julia> units(t::Table{Cells}) = sum(skipmissing(t[Symbol("conc (µg/L)")]))
+units (generic function with 1 method)
+
+julia> julia> julia> @schema Cells a b cjulia> @schema Cells a b c
+struct Cells
+    var"end"::String
+    var"conc (μg/L)"::Union{Missing, Float64}
+    n::Union{Missing, Float64}
+end
+
+julia> julia> julia> [size(TraitCSV.read(f, Cells)) for f in ("a.csv", "b.csv", "c.csv")]julia> [size(TraitCSV.read(f, Cells)) for f in ("a.csv", "b.csv", "c.csv")]
+3-element Vector{Tuple{Int64, Int64}}:
+ (2, 3)
+ (2, 3)
+ (0, 3)
+
+julia> julia> julia> function main(args::Vector{String})
+    for f in args
+        t = TraitCSV.read(f, Cells)
+        println(f, ": ", sum(skipmissing(t.var"conc (µg/L)"); init = 0.0), " ", join(t.end, ","))
+    end
+    return 0
+endjulia> function main(args::Vector{String})
+    for f in args
+        t = TraitCSV.read(f, Cells)
+        println(f, ": ", sum(skipmissing(t.var"conc (µg/L)"); init = 0.0), " ", join(t.end, ","))
+    end
+    return 0
+end
+main (generic function with 1 method)
+
+julia> julia> julia> main(["a.csv", "b.csv", "c.csv"])julia> main(["a.csv", "b.csv", "c.csv"])
+a.csv: 2.5 1,2
+b.csv: 3.0 x,y
+c.csv: 0.0 
+0
+
+julia> julia> julia> write("a.csv", "end,conc (µg/L),n\nz,7.5,3\n"); rm("b.csv")julia> write("a.csv", "end,conc (µg/L),n\nz,7.5,3\n"); rm("b.csv")
+
+julia> julia> julia> make_executable(main, "quick"; quick = true)julia> make_executable(main, "quick"; quick = true)
+[ Info: quick is written in 6.0 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/quick"
+
+julia> julia> julia> make_executable(main, "small")julia> make_executable(main, "small")
+[ Info: make_executable: the build replays the 4 definitions of the session that main depends on; 13 other statements are not replayed
+[ Info: small runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/small"
+
+julia> julia> julia> foreach(p -> run(`$p a.csv c.csv`), ("./quick", "./small"))julia> foreach(p -> run(`$p a.csv c.csv`), ("./quick", "./small"))
+a.csv: 7.5 z
+c.csv: 0.0 
+a.csv: 7.5 z
+c.csv: 0.0 
+
+julia> julia> julia> struct Cells
+    n::Float64
+endjulia> struct Cells
+    n::Float64
+end
+
+julia> julia> julia> main(args::Vector{String}) = (println(sum(TraitCSV.read(args[1], Cells).n)); 0)julia> main(args::Vector{String}) = (println(sum(TraitCSV.read(args[1], Cells).n)); 0)
+main (generic function with 1 method)
+
+julia> julia> julia> make_executable(main, "quick"; quick = true)julia> make_executable(main, "quick"; quick = true)
+[ Info: quick is written in 3.4 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/quick"
+
+julia> julia> julia> run(`./quick a.csv`)julia> run(`./quick a.csv`)
+3.0
+Process(`./quick a.csv`, ProcessExited(0))
+
+julia> julia> julia> @schema Cells a n::Intjulia> @schema Cells a n::Int
+struct Cells
+    var"end"::Int
+    var"conc (μg/L)"::Union{Missing, Float64}
+    n::Int
+end
+
+julia> julia> julia> main(args::Vector{String}) = (println(sum(TraitCSV.read(args[1], Cells).n)); 0)julia> main(args::Vector{String}) = (println(sum(TraitCSV.read(args[1], Cells).n)); 0)
+main (generic function with 1 method)
+
+julia> julia> julia> make_executable(main, "quick"; quick = true)julia> make_executable(main, "quick"; quick = true)
+[ Info: quick is written in 2.6 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/quick"
+
+julia> julia> julia> run(`./quick a.csv`)julia> run(`./quick a.csv`)
+3.0
+Process(`./quick a.csv`, ProcessExited(0))
+
+julia> julia> julia> @schema main ajulia> @schema main a
+ERROR: ArgumentError: `main` is taken: it is a function of Main. Give the schema another name
+Stacktrace:
+ [1] _check_free(mod::Module, name::Symbol)
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:126
+ [2] _define_schema(mod::Module, name::Symbol, source::LineNumberNode, tables::Vector{Any}, stated::Vector{Pair{Symbol, Any}})
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:107
+ [3] top-level scope
+   @ REPL[22]:1
+
+julia> julia> julia> @schema Empty cjulia> @schema Empty c
+ERROR: ArgumentError: `@schema Empty`: no table here has a value in column n, end, conc (μg/L), so the file does not say its type. State it: `@schema Empty … n::T var"end"::T var"conc (μg/L)"::T`
+Stacktrace:
+ [1] _define_schema(mod::Module, name::Symbol, source::LineNumberNode, tables::Vector{Any}, stated::Vector{Pair{Symbol, Any}})
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:101
+ [2] top-level scope
+   @ REPL[23]:1
+
+julia> julia> julia> @schema Cells a dose::Intjulia> @schema Cells a dose::Int
+ERROR: ArgumentError: no column "dose"; the columns are end, conc (μg/L), n
+Stacktrace:
+ [1] _fitting(name::Symbol, tables::Vector{Any}, stated::Vector{Pair{Symbol, Any}})
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:155
+ [2] _define_schema(mod::Module, name::Symbol, source::LineNumberNode, tables::Vector{Any}, stated::Vector{Pair{Symbol, Any}})
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:96
+ [3] top-level scope
+   @ REPL[24]:1
+
+julia> julia> julia> write("defs.jl", "@schema Filed a"); include("defs.jl")julia> write("defs.jl", "@schema Filed a"); include("defs.jl")
+ERROR: LoadError: ArgumentError: `@schema` is for the prompt: in a file, the program's schema would follow from what file it finds when it is loaded. Write the struct in its place:
+struct Filed
+    var"end"::Int
+    var"conc (μg/L)"::Union{Missing, Float64}
+    n::Int
+end
+Stacktrace:
+ [1] _define_schema(mod::Module, name::Symbol, source::LineNumberNode, tables::Vector{Any}, stated::Vector{Pair{Symbol, Any}})
+   @ TraitTables /p/projects/coen/julia-trait-bound/wt/sc2-root/TraitTables/src/schema.jl:105
+ [2] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/defs.jl:1
+ [3] include(mapexpr::Function, mod::Module, _path::String)
+   @ Base ./Base.jl:323
+ [4] top-level scope
+   @ REPL[25]:1
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sc2-tmp/odd/p/defs.jl:1
+
+julia> julia> julia> f(t) = @schema Inside tjulia> f(t) = @schema Inside t
+ERROR: syntax: World age increment not at top level
+Stacktrace:
+ [1] top-level scope
+   @ REPL[26]:1
+
+julia> julia> 
+=== quick against trimmed, each in a directory of its own
+ERROR: ../visit2.csv: no column n; the columns are group, hour, conc
+exit 1
+cp: cannot stat 'hist.png': No such file or directory
+ERROR: SystemError: opening file "../sample/visit1.csv": No such file or directory
+exit 1
+ERROR: ../full.csv: no column n; the columns are group, hour, conc
+exit 1
+ERROR: ../wrong.csv: no column n; the columns are group, hour, concentration
+exit 1
+ERROR: ../wrongtype.csv: no column n; the columns are group, hour, conc
+exit 1
+ERROR: SystemError: opening file "../none.csv": No such file or directory
+exit 1
+quick.d/out.txt small.d/out.txt differ: char 33, line 1
+cmp: quick.d/hist.png: No such file or directory
+cmp: quick.d/fit.png: No such file or directory
+cmp: s/hist.png: No such file or directory
+cmp: s/hist.png: No such file or directory

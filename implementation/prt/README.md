@@ -110,3 +110,9 @@ All replacements are in `src/build_errors.jl` and `src/build_io.jl`, loaded by t
 ## How to run
 
 Each script's first lines say its command. `check.sh`, `build.sh` (`cases.jl`); `ports.sh <out> ports.jl` and `open.jl`; `lines.jl`, `target.jl`, `refused.jl`, `module.jl`, `structs.jl` by `j.sh`; `plain.sh`; `cost.sh`.
+
+## At the merge (added by the main session)
+
+- **822 is repaired:** TraitDifferentialEquations 7096a3a. Its two tests that expected a refusal now check the rule of 740.
+- **The suites ran again, now on this stage's own library** (finding 880: before, they ran on the merged one): the ODE port's tests, the forks' and NetworkDynamics' subset, known failures only. The corpus: 365 of 484, 119 known. The record: known lines only (`../oracle-runs/prtm`).
+- **`comp`'s five packages:** the same verdicts, pairs, orders and builds as before the stage (`logs/comp`).

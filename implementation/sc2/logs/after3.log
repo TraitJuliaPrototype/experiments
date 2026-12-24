@@ -1,0 +1,45 @@
+csp14c02
+2026-12-24T17:46:33+01:00
+40.75 43.01 46.17 44/3681 322321
+julia version 1.13.2
+err-julia 38e69505a4
+sc2-tw a36cf95+edits
+sc2-root/TraitTables 698cdcd
+sc2-root/TraitCSV 46fa247
+== params: check true
+  replayed: (["using TraitWorld", "mutable struct Pair2{A <: getglobal(Core, :Real)} <: getglobal(Core, :AbstractString)\n    const a::getglobal(Core, :Array){A, 1}\n    b::Union{getglobal(Base, :Missing), getglobal(Core, :Int64)}\nend", "size2(p::Pair2) = length(p.a)", "main(args::Vector{String}) = (print(size2(Pair2{Int}([1, 2], 3))); 0)"], 1)
+[ Info: paramstrue is written in 4.3 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 2 | 
+[ Info: make_executable: the build replays the 4 definitions of the session that main depends on; 1 other statements are not replayed
+[ Info: paramsfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 2 | 
+== ownconstructor: check true
+  replayed: BuildError: `Cons` was defined by `@withcons Cons` with a constructor of its own, whose text this session does not have: write the struct and the constructor out
+  quick=true REFUSED: BuildError: `Cons` was defined by `@withcons Cons` with a constructor of its own, whose text this session does not have: write the struct and the constructor out
+  quick=false REFUSED: BuildError: `Cons` was defined by `@withcons Cons` with a constructor of its own, whose text this session does not have: write the struct and the constructor out
+== again: check true
+  replayed: (["@eval struct Twice; a::Int; end", "@eval struct Twice; a::Int; b::Int; end", "h(t::Twice) = t.a + t.b", "main(args::Vector{String}) = (print(h(Twice(1, 2))); 0)"], 1)
+[ Info: againtrue is written in 2.8 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 3 | 
+[ Info: make_executable: the build replays the 4 definitions of the session that main depends on; 1 other statements are not replayed
+[ Info: againfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 3 | 
+== member: check true
+  replayed: (["using TraitWorld", "@trait Area1 begin\n area1(s::Area1)::Float64\nend", "struct Sq1\n a::Float64\nend", "@implement Area1 Sq1 begin\n area1(s) = s.a^2\nend", "main(args::Vector{String}) = (print(area1(Sq1(2.0))); 0)"], 2)
+[ Info: membertrue is written in 3.5 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 4.0 | 
+[ Info: make_executable: the build replays the 5 definitions of the session that main depends on; 2 other statements are not replayed
+[ Info: memberfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 4.0 | 
+== functor: check true
+  replayed: (["struct Poly1\n a::Float64\nend", "(p::Poly1)(x::Float64) = p.a * x", "main(args::Vector{String}) = (print(Poly1(2.0)(3.0)); 0)"], 0)
+[ Info: functortrue is written in 2.7 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 6.0 | 
+[ Info: functorfalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 6.0 | 
+== kwdef: check true
+  replayed: (["Base.@kwdef struct Opt1\n a::Int = 3\n b::Float64 = 2.0\nend", "main(args::Vector{String}) = (print(Opt1(; b = 1.0).a); 0)"], 0)
+[ Info: kwdeftrue is written in 2.7 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster
+  quick=true RUN: 3 | 
+[ Info: kwdeffalse runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+  quick=false RUN: 3 | 
