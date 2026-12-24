@@ -46,7 +46,7 @@ experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some orac
 | `corpus` | `implementation/must-refuse/run.jl -v` | a row `FAIL` or `XFAIL (<deviation>)` |
 | `gates` | every gate in force (`implementation/gates/*.jl` but `util.jl`, its project by its header) and every stage gate (`stage_gates.txt`; `long` only with `ALL=1`), each a process, `PAR` at a time | a gate's exit not 0, or no `: OK` where the stage gate asks a verdict |
 | `lib` | the library's 26 test files (its `runtests.jl`'s list), each in a process of its own | a file's exit not 0 |
-| `suites` | the ODE port's `Pkg.test()`; the forks' `check_session.sh` (`env/forks`, by `envs.sh`); NetworkDynamics' subset (`ndport/scripts/r3_nd_tests.jl`, `env/nd`) | no "tests passed"; no "check_session: pass"; a file with a failure or an error |
+| `suites` | the ODE port's `test/runtests.jl`; the forks' `check_session.sh` (`env/forks`, by `envs.sh`); NetworkDynamics' subset (`ndport/scripts/r3_nd_tests.jl`, `env/nd`) | no "tests passed"; no "check_session: pass"; a file with a failure or an error |
 | `mbuilds` | the four trimmed builds (`mbuilds.sh`: table, report, plot, ode), each binary's output and PNG against a session's | errors, a binary that fails, an output or a PNG that differs |
 | `base` | Base's `subtype`, `core`, `ambiguous`, `worlds`, `Compiler/inline`, `Compiler/inference` (`Base.runtests`, one core) and `detect_ambiguities(Base)`, against vanilla's, kept in `vanilla/base-<vanilla commit>.txt` | an exit status or counts other than vanilla's |
 | `scan` | the φ-type scan (`implementation/c192/scan/run_scan.jl`): the corpus, the four programs' sessions and checks, the library's files | a `site` line |

@@ -118,12 +118,13 @@ o_lib() {
 
 # --- the ODE port's suite, the forks' session check, NetworkDynamics' subset ---------------------------------------
 o_suites() {
-  # (the port of the root the oracles run in; its manifest names `../TraitWorld`, read from where the tree really is)
+  # (the port of the root the oracles run in; its manifest names `../TraitWorld`, read from where the tree really is.
+  # Not by `Pkg.test()`, which refuses a source behind a link, as a stage's root has it; `--check-bounds=yes` is Pkg's)
   local t0=$(date +%s) TDE=$(cd "$R" && cd "${TDE:-TraitDifferentialEquations}" && pwd -P) rc e x
   : > $OUT/suites.fails; : > $OUT/suites.counts
   [ -f "$TDE/Manifest.toml" ] || cp $H/env/tde/Manifest.toml "$TDE/"      # (not kept in the port's repository)
   for e in "$TDE" "$(env_for forks)" "$(env_for nd)"; do x=$(lib_is "$e") || echo "$x" >> $OUT/suites.fails; done
-  lim ${TL_TDE:-2400} ${ML_TDE:-32} $OUT/tde.log -- bash -c "cd $TDE && nice -n 10 $J --startup-file=no --project=. -e 'using Pkg; Pkg.test()'"; rc=$?
+  lim ${TL_TDE:-2400} ${ML_TDE:-32} $OUT/tde.log -- bash -c "cd $TDE/test && nice -n 10 $J --startup-file=no --check-bounds=yes --project=$TDE -e 'include(\"runtests.jl\"); println(\"TraitDifferentialEquations tests passed\")'"; rc=$?
   local l=$(grep -E 'tests passed|Some tests did not pass' $OUT/tde.log | tail -1 | tr -s ' ')
   echo "tde (TDE $(rev $TDE)): exit $rc |$l" >> $OUT/suites.counts
   [ $rc = 0 ] && grep -q 'tests passed' $OUT/tde.log || echo "tde exit $rc: $l $(grep '^LIMIT: killed' $OUT/tde.log)" >> $OUT/suites.fails
