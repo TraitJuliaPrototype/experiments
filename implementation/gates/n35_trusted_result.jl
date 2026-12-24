@@ -8,8 +8,8 @@
 # does not infer at, an operation's own `where` variable, a member of a pattern before its first use, a forwarding
 # member's abstract field, a method at a member's wrapper; a method below a serving method's body defined later is refused) and
 # a declared field's type; and a constant read at the signature is not taken through `Core.invoke`. The check of
-# a `Callable`'s result raises the box's `TypeError` ("in Callable", with its addition for `Nothing`): one check, one
-# message. Controls: a box checks its result where it is called; a wrapper is the function (GT-24): passed on as an
+# a `Callable`'s result raises the box's `TypeError` ("in Callable"): one check, one message; at `Callable{A, Nothing}`
+# the result is dropped. Controls: a box checks its result where it is called; a wrapper is the function (GT-24): passed on as an
 # element known by the signature, it is checked as the function is; passed as itself, its result is its own.
 # Each verdict is "checked" (the check raised) or "own" (the function's own result reached the caller, typed as it
 # is); a value read as a type it excludes, a wrong answer or a stop at `unreachable` fails the gate.
@@ -180,10 +180,12 @@ for M in (Plain, Traits)
         # where the check is made it is the box's: "in Callable"
         expect("plain function", M, f, mk, :Callable, (:checked, :own))
     end
-    # the direct call and a call that passes the function on: the box's message, its addition for `Nothing`
+    # at `Nothing`, the direct call and a call that passes the function on: called for its effect, its result dropped
+    # (traits §9; n268 holds the cases)
     for f in (:index_call, :helper_n)
-        r = expect("Nothing", M, f, :vn, :Callable, (:checked,))
-        (r isa TypeError && occursin("end the function with `nothing`", sprint(showerror, r))) || (global nfail += 1)
+        r = run1(M, f, :vn)
+        println(rpad("$(nameof(M)) Nothing $f", 44), r === nothing ? :dropped : :hole, " ", r isa Exception ? sprint(showerror, r) : repr(r))
+        r === nothing || (global nfail += 1)
     end
 end
 for f in fforms
