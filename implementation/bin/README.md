@@ -132,7 +132,7 @@ ERROR: BuildError: the program cannot be bundled: it uses what would be missing 
 - **Everything else is in the bundle or refused.** A library that is not Julia's, not an artifact's and not glibc's is refused; there is no list of exceptions. Any text of the program with the form of a library's file name (`lib….so…`) counts as a library it opens.
 - **A lazy artifact** that is installed here and fixed when compiled is bundled. One not installed, or chosen when the program runs, is refused.
 - **The bundle's own libraries and artifacts come first:** `LD_LIBRARY_PATH` and `JULIA_DEPOT_PATH` do not reach them.
-- **Only an earlier bundle is replaced.** A directory with other files is refused before the build.
+- **Only an earlier bundle is replaced.** The bundle lists its own files in `share/julia/bundle.txt`. A directory that holds any other file is refused before the build, with that file's name: a program may have written its results beside itself.
 - **The program keeps its symbols;** its libraries are stripped.
 - **The processor** is that of this Julia's own system image, and the build says so where it is one type.
 
