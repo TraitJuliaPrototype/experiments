@@ -102,3 +102,21 @@ c("L:sort-through-own", :refuse, NO * "so(v::Vector{T})::Vector{T} where {T} = s
 c("L:sort-through-own-exported", :refuse, NO * "export so\nso(v::Vector{T})::Vector{T} where {T} = sort(v)\n" * G * "g(v::Vector{No})::Vector{No} = so(v)", "g([No(2), No(1)])")
 c("T:failed-op", :refuse, G * "g(x::T)::Int where {T <: Vb} = vb(x)", "g(1)"; dep = "export Vb, vb\n@trait Vb begin\nvb(x::Vb)::Int = nosuch(x)\nend\n@implement Vb Int64 begin end", mode = "@warn_not_fully_typed")
 c("T:failed-op2", :refuse, G * "g(x::T)::Int where {T <: Vb} = vb(x)", "g(1)"; dep = "export Vb, vb, bad\n@trait Vb begin\nvb(x::Vb)::Int = 1\nend\n@implement Vb Int64 begin end\nbad(x::T)::T where {T} = nosuch(x)", mode = "@warn_not_fully_typed")
+# (`sum` and `foldl` of no element raise)
+# --- O: right programs at the module's own types: a missing method on a path that a run need not take is no fault (656, at concrete types; n232's `type-dict`)
+OP = "struct El{T}\nx::T\nend\nexport El\nBase.isless(a::El, b::El)::Bool = true\nfunction Base.:(+)(a::El{T}, b::El{T})::El{T} where {T}\nreturn a\nend\n" * G
+OC = "struct No\nx::Int\nend\nexport No\nBase.isless(a::No, b::No)::Bool = a.x < b.x\nBase.:(+)(a::No, b::No)::No = No(a.x + b.x)\nBase.zero(::Type{No})::No = No(0)\n" * G
+for (n, b, r) in [("sort", "sort(v)", "V"), ("sort!", "sort!(v)", "V"), ("sortrev", "sort(v; rev = true)", "V"), ("sortperm", "sortperm(v)", "Vector{Int}"), ("issorted", "issorted(v)", "Bool"),
+                  ("maximum", "maximum(v)", "E"), ("findmax", "findmax(v)[2]", "Int"), ("argmin", "argmin(v)", "Int"), ("sum", "sum(v)", "E"), ("foldl", "foldl(+, v)", "E"), ("unique", "unique(v)", "V"),
+                  ("reverse", "reverse(v)", "V"), ("copy", "copy(v)", "V"), ("vcat", "vcat(v, v)", "V"), ("push!", "push!(v, v[1])", "V"), ("append!", "append!(v, v)", "V"), ("collect", "collect(v)", "V"),
+                  ("filter", "filter(x -> x < v[1], v)", "V"), ("set", "length(Set(v))", "Int"), ("dict", "length(Dict(1 => v[1]))", "Int"), ("dictkey", "Dict(v[1] => 1)[v[1]]", "Int"),
+                  ("dictcopy", "length(copy(Dict(1 => v[1])))", "Int"), ("dictmerge", "length(merge(Dict(1 => v[1]), Dict(2 => v[1])))", "Int"), ("getd", "get(Dict(1 => v[1]), 1, v[1])", "E"),
+                  ("in", "v[1] in v", "Bool"), ("eq", "isequal(v, v)", "Bool"), ("clamp", "clamp(v[1], v[1], v[1])", "E"), ("string", "string(v[1])", "String"), ("zip", "length(collect(zip(v, v)))", "Int")]
+    f(E) = replace(r, r"\bV\b" => "Vector{$E}", r"\bE\b" => E)
+    c("O:par-$n", n in ("sum", "foldl") ? :any : :pass, OP * "function g(v::Vector{El{T}})::$(f("El{T}")) where {T}\nreturn $b\nend", "g([El(1), El(1)])")
+    c("O:own-$n", :pass, OC * "g(v::Vector{No})::$(f("No")) = $b", "g([No(1), No(2)])")
+end
+# (and through another package's function of any type)
+for (n, b) in [("dict", "length(Dict(1 => v[1]))"), ("set", "length(Set(v))"), ("copy", "length(copy(v))"), ("sortperm", "length(sortperm(v))"), ("issorted", "issorted(v) ? 1 : 2"), ("string", "length(string(v[1]))"), ("in", "any(y -> isequal(y, v[1]), v) ? 1 : 2"), ("vcat", "length(vcat(v, v))")]
+    c("O:dep-$n", :pass, OC * "g(v::Vector{No})::Int = du(v)", "g([No(1), No(2)])"; dep = "export du\nfunction du(v::Vector{T})::Int where {T}\nreturn $b\nend")
+end

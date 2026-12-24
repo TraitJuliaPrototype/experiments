@@ -103,10 +103,14 @@ corpus T-247 ^CB87 XFAIL \(T-247\)$
 corpus T-247 ^CB89 XFAIL \(T-247\)$
 corpus T-247 ^CB90 XFAIL \(T-247\)$
 corpus T-247 ^CB93 XFAIL \(T-247\)$
+corpus T-247 ^CB96 XFAIL \(T-247\)$
 corpus T-247 ^Z6 XFAIL \(T-247\)$
 corpus T-215 ^M44 XFAIL \(T-215\)$
 # the gates: a load of the trait forks compiles 8 instances, Base's own
 gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
+# the box of a session's first trait folds `X isa UnionAll` as every other's does (the library builds no `Type{X}` before the set is open), and
+# Julia then does not fold it to a constant (experiments implementation/chk1/c130.jl, README)
+gates 670 ^FAIL n130_box_member_session\.jl \(exit 1\)$
 # NetworkDynamics' subset: its two known failures, E-373 (E-523 again). Each is no defect of the design:
 #   - the error (diffusion_test.jl and inhomogeneous_test.jl each): TDE refuses a DAE network (an algebraic edge, a constraint
 #     vertex) at an algorithm without a mass matrix, the port's rule (closed issue 119, attic/writeup/record/issues-closed.md);

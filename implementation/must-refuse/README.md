@@ -315,6 +315,8 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CB92 | a default body returns `Self`, an entry a member of its declared trait | pass | stage chk1 (`../chk1`) |
 | CB93 | `@assume` of a plain package's function that raises at every type, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB94 | `sum` of the module's own type with a parameter, which has no `+` at any | refuse | stage chk1 (`../chk1`) |
+| CB95 | a `Dict` and a `Set` of the module's own type, whose code names fields of other types | pass | stage chk1 (`../chk1`) |
+| CB96 | `sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

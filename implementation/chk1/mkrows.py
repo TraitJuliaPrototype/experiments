@@ -134,6 +134,8 @@ r("an entry returns no member of its declared trait", no, '@trait Vb begin\n    
 r("a default body returns `Self`, an entry a member of its declared trait", ok, '@trait Vb begin\n    vb(x::Self)::Self = x\nend\n@implement Vb Int64 begin end\ng(x::Int)::Vb = vb(x)', 'g(1)', export='Vb, vb, g')
 r("`@assume` of a plain package's function that raises at every type, at an open type", no, 'g(x::K)::Int where {K} = @assume boom(x)::Int', 'g(1)', 'F')
 r("`sum` of the module's own type with a parameter, which has no `+` at any", no, 'struct El{A}; x::A; end\nexport El\ng(v::Vector{El{K}})::El{K} where {K} = sum(v)', 'g([N_{i}.El(1), N_{i}.El(2)])')
+r("a `Dict` and a `Set` of the module's own type, whose code names fields of other types", ok, NO + 'g(x::No)::Int = length(Dict(1 => x)) + length(Set([x]))', 'g(N_{i}.No(2)) == 2 || error()')
+r("`sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken", ok, 'struct El{A}; x::A; end\nexport El\nBase.isless(a::El, b::El)::Bool = false\ng(v::Vector{El{K}})::Vector{Int} where {K} = sortperm(v)', 'g([N_{i}.El(1), N_{i}.El(2)]) == [1, 2] || error()')
 def long(b):      # (a short form with a declared result and `where` is no definition: `function … end`)
     return '\n'.join((lambda m: f'function {m[1]}\n    return {m[2]}\nend' if m else l)(re.match(r'(?:Base\.)?(\w+\(.*?\)::[^=]+ where \{.*?\}) = (.*)$', l)) for l in b.split('\n'))
 if __name__ == '__main__':
