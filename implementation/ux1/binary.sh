@@ -2,7 +2,7 @@
 # binary.sh <label>: the binary the session built, on every file, with its exit codes and times
 R=/p/projects/coen/julia-trait-bound; H=$R/wt/ux1-exp/implementation/ux1; W=${WORK:-$R/wt/ux1-root/work}; B=${BIN:-decay}; cd $W
 { hostname; ls -l $B; ldd $B | awk '{print $1, $3}'
-for a in visit1.csv visit2.csv wrong.csv wrongtype.csv none.csv "" ; do
+for a in visit1.csv visit2.csv full.csv wrong.csv wrongtype.csv none.csv "" ; do
   echo "--- ./$B $a"; ./$B $a > out.txt 2> err.txt; c=$?; sed 's/^/out: /' out.txt; sed 's/^/err: /' err.txt | cut -c1-300 | head -40; echo "exit $c"; done
 echo "--- times, 10 runs each (s, median): ./$B visit2.csv; ./$B none.csv; /bin/true"
 python3 -I - "$PWD/$B" <<'P'

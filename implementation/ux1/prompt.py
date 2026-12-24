@@ -13,6 +13,7 @@ ap = argparse.ArgumentParser()
 for a in ("log", "tsv", "trace"): ap.add_argument("--" + a)
 ap.add_argument("--timeout", type=float, default=600)
 ap.add_argument("--prompt", default="julia> "); ap.add_argument("--cols", type=int, default=140)
+ap.add_argument("--typed", action="store_true", help="no bracketed paste; a second Enter after a `def`")
 ap.add_argument("inputs"); o = ap.parse_args(sys.argv[1:i]); cmd = sys.argv[i + 1:]
 steps, name, buf = [], None, []
 for l in open(o.inputs):
@@ -60,9 +61,9 @@ for name, text in steps:
     n0 = ntrace()
     # a mode key (`?`, `]`, `;`) is typed, not pasted
     if text[0] in "?;]": os.write(fd, text[0].encode()); read(0.3); text = text[1:]
-    os.write(fd, b"\x1b[200~" + text.encode() + b"\x1b[201~")
+    os.write(fd, text.encode() if o.typed else b"\x1b[200~" + text.encode() + b"\x1b[201~")
     while read(0.15): pass
-    a = time.perf_counter(); os.write(fd, b"\r")
+    a = time.perf_counter(); os.write(fd, b"\r\r" if o.typed and text.startswith("def ") else b"\r")
     t, s = until_prompt(o.timeout)
     out = ansi.sub(b"", bytes(raw[s:])).decode(errors="replace")
     st = "NO PROMPT" if t is None else ("ERROR" if re.search(r"^ERROR", out, re.M) else ("warning" if re.search(r"^[┌\[] ?(Warning|Info)", out, re.M) else "ok"))
