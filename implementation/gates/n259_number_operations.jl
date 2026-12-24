@@ -172,6 +172,11 @@ end
 @testset "a foreign type" begin               # finding 694
     M6 = number(:Foreign, :Number, :none, false); Core.eval(Main, :(module Pirate; using TraitWorld; import ..Foreign: S; end))
     e = member!(Main.Pirate, false); @test occursin("does not own the type", e) && occursin("max(::", e) && occursin("fix", e) && isempty(written(Main.Pirate)) && Base.invokelatest(() -> !(M6.S <: FloatLike))
+    # a package's own trait below the set takes what is in the set already, Base's floats and another package's number: nothing is missing, nothing written
+    M7 = number(:Held, :Number, :none, false); @test member!(M7, false) == ""
+    k = length(written(M7))
+    Core.eval(Main, :(module Below; using TraitWorld; import ..Held: S; @trait Small <: FloatLike; @implement Small Float16; @implement Small Float64; @implement Small BigFloat; @implement Small S; end))
+    @test Base.invokelatest(() -> Float16 <: Main.Below.Small && M7.S <: Main.Below.Small) && isempty(written(Main.Below)) && length(written(M7)) == k > 0
 end
 @testset "plain types stay as they are" begin
     # a program that loads no library infers over Base's own methods (Julia's test, `Compiler/test/inference.jl`)

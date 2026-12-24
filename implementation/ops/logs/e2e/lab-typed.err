@@ -12,14 +12,13 @@
 │       argument 2 is Any
 │       ← a value of type Any
 │       (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
-│   54 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:106  iterate(::Any)
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:106  Base.indexed_iterate(::Any, ::Int64)
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:106  Base.indexed_iterate(::Any, ::Int64, ::Any)
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:107  Core._apply_iterate(::typeof(iterate), ::typeof(addrow!), ::Tuple{TextTables.Table, Any}, ::Any)
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:108  iterate(::Any, ::Any)
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:109  SortedMaps.mapvalues(::var"#report##2#report##3", ::Any)
-│   … 48 more
+│   6 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:107  Core._apply_iterate(::typeof(iterate), ::typeof(addrow!), ::Tuple{TextTables.Table, Station}, ::@NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64})
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:112  RingBuffers.rolling(::typeof(weightedmean), ::Vector{Uncertain.Measurement{Float64}}, ::Int64)
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/Lab/src/Lab.jl:78  setindex!(::SortedMap{Int64, String}, ::Any, ::Int64)
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:169  sprint(::typeof(showerror), ::Any)
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:169  *(::String, ::Any)
+│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:171  TextTables.section!(::Report, ::String, ::Any)
 │   settled at a pirate's method (a later change by the pirate ends the code; strict mode refuses a pirate defined after the code):
 │   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/SortedMaps/src/SortedMaps.jl:58  (::Dynamic{All{Callable{Tuple{}, Vector{Reading}}, Function}})()
 │       selects a pirate's method, defined by TraitWorld: Dynamic at /p/projects/coen/julia-trait-bound/wt/ops-tw/src/callable.jl:42
@@ -68,27 +67,6 @@
 │   settled at a pirate's method (a later change by the pirate ends the code; strict mode refuses a pirate defined after the code):
 │   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/SortedMaps/src/SortedMaps.jl:58  (::Dynamic{All{Callable{Tuple{}, Vector{Reading}}, Function}})()
 │       selects a pirate's method, defined by TraitWorld: Dynamic at /p/projects/coen/julia-trait-bound/wt/ops-tw/src/callable.jl:42
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/fullytyped.jl:1115
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addrow!(::Table, ::Station, ::Vararg{Any})
-│   1 call is left to run time, which a closed build refuses:
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:58  Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{TextTables.Table, Int64}, ::Tuple{Station, Vararg{Any}})
-│       a splat of a collection whose length is not known when compiled
-│       (pass a tuple, or the elements)
-│   2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:54  length(::Tuple{Station, Vararg{Any}})
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:54  !=(::Any, ::Int64)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/fullytyped.jl:1115
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addcells!(::Table, ::Int64, ::Station, ::Measurement{Float64}, ::Vararg{Any})
-│   1 call is left to run time, which a closed build refuses:
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:64  Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{TextTables.Table, Int64}, ::Tuple{Uncertain.Measurement{Float64}, Vararg{Any}})
-│       a splat of a collection whose length is not known when compiled
-│       (pass a tuple, or the elements)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/fullytyped.jl:1115
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addcells!(::Table, ::Int64, ::Measurement{Float64}, ::Measurement{Float64}, ::Vararg{Any})
-│   1 call is left to run time, which a closed build refuses:
-│   /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:64  Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{TextTables.Table, Int64}, ::Tuple{Uncertain.Measurement{Float64}, Vararg{Any}})
-│       a splat of a collection whose length is not known when compiled
-│       (pass a tuple, or the elements)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/fullytyped.jl:1115
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::var"#report##12#report##13", ::Report, ::String)
 │   3 calls are left to run time, which a closed build refuses:

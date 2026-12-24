@@ -1,4 +1,4 @@
-node csp14c11, load 75.31 67.44 59.01, 2026-12-24T06:13:57+01:00, sources 289c0f21+dirty, julia ops-julia2 62d9fc68ef, TraitWorld ops-tw 6771fe5+dirty, engine off
+node csp14c12, load 54.67 53.23 55.35, 2026-12-24T06:25:39+01:00, sources 090dc0d4, julia ops-julia2 62d9fc68ef, TraitWorld ops-tw de74014+dirty, engine off
 WARNING: Detected access to binding `Main.One1` in a world prior to its definition world.
   Julia 1.12 has introduced more strict world age semantics for global bindings.
   !!! This code may malfunction under Revise.
@@ -155,29 +155,47 @@ WARNING: Detected access to binding `Main.Foreign` in a world prior to its defin
   !!! This code will error in future versions of Julia.
 Hint: Add an appropriate `invokelatest` around the access to this binding.
 To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Held` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
 ┌ Warning: @implement FloatLike Main.Foreign.S in Main.Pirate: Main.Pirate owns neither the trait (owned by Julia) nor the type (owned by Main.Foreign): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ops-tw/src/ownership.jl:737
+ERROR: LoadError: Some tests did not pass: 2 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/gates/n259_number_operations.jl:172
 Test Summary:                | Pass  Total  Time
-the laws over Base's members |    6      6  6.0s
+the laws over Base's members |    6      6  5.8s
 Test Summary:      | Pass  Total  Time
 no method at a set |    3      3  2.9s
 Test Summary:                                | Pass  Total  Time
-a member gets what it lacks, at its own type |  189    189  2.2s
+a member gets what it lacks, at its own type |  189    189  2.1s
 Test Summary:                          | Pass  Total  Time
 the table names each of Base's methods |  614    614  0.2s
 Test Summary:                       | Pass  Total   Time
-one type and a family, by the table |   10     10  29.9s
+one type and a family, by the table |   10     10  29.5s
 Test Summary:          | Pass  Total  Time
-the owner's own method |   11     11  6.0s
-Test Summary:  | Pass  Total  Time
-a foreign type |    1      1  0.9s
-Test Summary:                | Pass  Total  Time
-plain types stay as they are |    3      3  0.4s
-Test Summary:            | Pass  Total  Time
-an operation at the type |    5      5  0.9s
-Test Summary: | Pass  Total  Time
-boxes         |    9      9  0.9s
-Test Summary:         | Pass  Total   Time
-the engine at a bound |    1      1  47.9s
-n259: OK
-exit 0
+the owner's own method |   11     11  5.8s
+
+a foreign type: Error During Test at /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/gates/n259_number_operations.jl:172
+  Got exception outside of a @test
+  UndefVarError: `T` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/gates/n259_number_operations.jl:173
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ops-julia2/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/ops-exp/implementation/gates/n259_number_operations.jl:178 [inlined]
+   [4] include(mod::Module, _path::String)
+     @ Base ./Base.jl:322
+   [5] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:344
+   [6] _start()
+     @ Base ./client.jl:577
+Test Summary:  | Pass  Error  Total  Time
+a foreign type |    2      1      3  3.0s
+RNG of the outermost testset: Random.Xoshiro(0xb4fee024dadee921, 0x5cb92547e6437d87, 0x639351728da13202, 0x82bd40b132eea32e, 0x5037ac11b655d202)
+exit 1
