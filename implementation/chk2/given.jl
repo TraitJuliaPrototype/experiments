@@ -90,3 +90,16 @@ c("A:index", :pass, "mi(x::Indexable{Int})::String = \"i\"\nmi(x::Indexable{T}):
 RBF = "struct Rb{T} <: AbstractVector{T}; d::Vector{T}; end\nBase.size(r::Rb) = (length(r.d),)\nBase.getindex(r::Rb, i::Int) = r.d[i]\n@implement MutableIndexable{T} Rb{T} where {T}\nBase.setindex!(r::Rb{T}, x::T, i::Int) where {T} = (r.d[i] = x; r)\n"
 c("A:own-vector", :pass, RBF * AR("FloatLike") * "export Rb\nfunction g(v::Rb{T})::Int where {T <: FloatLike}\nreturn mi(v)\nend", "g(Rb([1.0]))")
 c("A:own-vector-any", :refuse, RBF * AR("Comparable") * "export Rb\nfunction g(v::Rb{T})::Int where {T <: Comparable}\nreturn mi(v)\nend", "g(Rb([1.0]))", "g(Rb([1]))")
+# an operation at a value of another package's type, a member of its trait at the caller's variable: the contract's result
+RBD = "export Rb\n" * RBF
+c("M:index", :pass, g("v[1]", "T", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = RBD)
+c("M:iterate", :pass, g("(s = zero(T); for x in v; s += x; end; s)", "T", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = RBD)
+c("M:index-result", :refuse, g("v[1]", "String", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = RBD)
+# (raised by Base on purpose)
+c("M:index-string", :any, g("v[\"a\"]", "T", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = RBD)
+c("M:unchecked", :refuse, g("v[1]", "T", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = replace(RBD, "= r.d[i]" => "= \"a\""), mode = "")
+c("M:lies", :any, g("v[1]", "T", "T <: FloatLike", "v::Rb{T}"), "g(Rb([1.0]))"; dep = replace(RBD, "= r.d[i]" => "= \"a\""))
+# (a type that only Julia says is a member of `Indexable{T}`, whose own `getindex` gives something else)
+RBJ = "export Rj\nstruct Rj{T} <: AbstractVector{T}; d::Vector{T}; end\nBase.size(r::Rj)::Tuple{Int} = (length(r.d),)\nBase.getindex(r::Rj, i::Int)::String = \"a\"\n"
+c("M:julias-lies", :refuse, g("v[1]", "T", "T <: FloatLike", "v::Rj{T}"), "g(Rj([1.0]))"; dep = RBJ)
+c("M:julias-right", :pass, g("v[1]", "T", "T <: FloatLike", "v::Rj{T}"), "g(Rj([1.0]))"; dep = replace(RBJ, "::String = \"a\"" => " = r.d[i]"))
