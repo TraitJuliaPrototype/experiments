@@ -1,0 +1,17 @@
+VERDICT refused 3 + 0
+LINES 8
+ENTRIES 1
+WHOLE true
+BYNAME 
+SITE array.jl:833 Base._array_for_inner(::DataType, ::Base.HasShape{1}, ::Tuple{Base.OneTo{Int64}})
+SITE array.jl:838 Base.collect_to_with_first!(::Any, ::Any, ::Base.Generator{Vector{String}, var"#analyze##0#analyze##1"{@NamedTuple{group::Vector{String}, hour::Vector{Int64}, conc::Vector{Union{Missing, Float64}}}}}, ::Any)
+SITE missing-not-converted.jl:34 Main.simulate(::Vector)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 1 cause:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/missing-not-converted.jl:9  `log.(conc)` is one of `Union{Vector{Missing}, Vector{Union{Missing, Float64}}, Vector{Float64}}`, not a concrete type; `conc` may hold `missing`
+      → pass values that hold none: `collect(skipmissing(conc))`, or `Float64.(conc)` where the missing ones are left out already
+      3 calls are refused because of it, as `Main.simulate(::Vector)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 without a method in other code (`nomethods_elsewhere`), 40 dispatched in a session only (`session_sites`)

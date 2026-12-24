@@ -1,0 +1,114 @@
+csp14c05
+hello: differs
+4c4
+< size 3748776
+---
+> size 3739328
+--- hello, the stage
+build exit 0, refused calls: 0
+Hello, world!
+exit 0
+size 3739328
+trimmability: differs
+7c7
+< 9.588509318453466
+---
+> -0.3035503608343817
+16c16
+< size 6317736
+---
+> size 6318392
+--- trimmability, the stage
+build exit 0, refused calls: 0
+Hello, world!
+./trimmability
+arg1
+arg2
+7.141592653589793
+-0.3035503608343817
+Version: 1.1.0
+# preferences: 0
+finalizers: 27 32
+collected: 0 kept, 10 dropped
+got 1:3 vs 1 with 2.5 and sym and c
+initialized: true
+threads: 4160 204
+exit 0
+size 6318392
+error: differs
+5,6c5,7
+< _main at <julia>/test/trimming/juliac-buildscript.jl:63
+< julia__main_6181_gfthunk at ./error (unknown line)
+---
+> __program; at <julia>/test/trimming/juliac-buildscript.jl:53 [inlined]
+> _main at <julia>/test/trimming/juliac-buildscript.jl:66
+> julia__main_6186_gfthunk at ./error (unknown line)
+12c13
+< size 3745960
+---
+> size 3738696
+--- error, the stage
+build exit 0, refused calls: 0
+fatal: error thrown and no exception handler available.
+Core.ArgumentError(msg="no such column")
+main; at /p/projects/coen/julia-trait-bound/wt/err-exp/implementation/err/plain/error.jl:5 [inlined]
+__program; at <julia>/test/trimming/juliac-buildscript.jl:53 [inlined]
+_main at <julia>/test/trimming/juliac-buildscript.jl:66
+julia__main_6186_gfthunk at ./error (unknown line)
+main at ./error (unknown line)
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at ./error (unknown line)
+exit 1
+size 3738696
+handler: the same
+--- handler, the stage
+build exit 1, refused calls: 2
+Error #1: unresolved call from statement (f::typeof(showerror))(
+Error #2: unresolved call from statement (f::typeof(showerror))(
+session: differs
+29,32c29,32
+<   +(!Matched::BigFloat, ::Union{Int16, Int32, Int64, Int8})
+<    @ Base mpfr.jl:593
+<   +(!Matched::LogLevel, ::Integer)
+<    @ Base logging/logging.jl:138
+---
+>   +(!Matched::BigInt, ::Union{Int16, Int32, Int64, Int8})
+>    @ Base gmp.jl:559
+>   +(!Matched::Complex{Bool}, ::Real)
+>    @ Base complex.jl:316
+35c35
+< MethodError MethodError(+, ("a", 1), 0x000000000000a0c1)
+---
+> MethodError MethodError(+, ("a", 1), 0x000000000000a0f9)
+--- session, the stage
+┌ Info: a
+└   x = 1
+┌ Error: b
+│   exception = c
+└ @ Main /p/projects/coen/julia-trait-bound/wt/err-exp/implementation/err/plain/session.jl:8
+showerror 47 17891488243380268191
+show 240 6839914224719263277
+print 31 8154858176393054747
+write 45 15127481662626161552
+handle_message_nothrow 1 8028170092412466851
+current_logger_for_env 1 18419190456863703326
+one
+ErrorException ErrorException("one")
+BoundsError: attempt to access 1-element Vector{Int64} at index [3]
+BoundsError BoundsError([1], (3,))
+KeyError: key 7 not found
+KeyError KeyError(7)
+DomainError with -1.0:
+sqrt was called with a negative real argument but will only return a complex result if called with a complex argument. Try sqrt(Complex(x)).
+DomainError DomainError(-1.0, "sqrt was called with a negative real argument but will only return a complex result if called with a complex argument. Try sqrt(Complex(x)).")
+SystemError: opening file "none": No such file or directory
+SystemError SystemError("opening file \"none\"", 2, nothing)
+MethodError: no method matching +(::String, ::Int64)
+The function `+` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  +(::Any, ::Any, !Matched::Any, !Matched::Any...)
+   @ Base operators.jl:653
+  +(!Matched::BigInt, ::Union{Int16, Int32, Int64, Int8})
+   @ Base gmp.jl:559

@@ -1,0 +1,53 @@
+VERDICT refused 4 + 0
+LINES 46
+SITE columns-as-read.jl:33 Base.Generator(::var"#analyze##0#analyze##1", ::Any)
+SITE columns-as-read.jl:33 collect(::Any)
+SITE columns-as-read.jl:33 unique(::Any)
+SITE columns-as-read.jl:34 Main.simulate(::Any)
+TEXT
+not fully typed: main(::Vector{String})
+  4 calls are left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:33  Base.Generator(::var"#analyze##0#analyze##1", ::Any)
+      argument 1 is var"#analyze##0#analyze##1"
+      ← a new var"#analyze##0#analyze##1"
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:34  Main.simulate(::Any)
+      argument 1 is Any
+      ← the result of a call dispatched when it runs: `collect(…)` is Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:33  collect(::Any)
+      argument 1 is Any
+      ← the result of a call dispatched when it runs: `Base.Generator(…)` is Any
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:33  unique(::Any)
+      argument 1 is Any
+      ← field `group` of a value of type NamedTuple{(:group, :hour, :conc), <:Tuple{Column, Column, Column}}
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  9 calls have no method at the types known in code of no mode that is not the program's, and raise `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): LinearAlgebra 6, Base 2, FixedPointNumbers 1
+  4 results of members by use are asserted within an operation's declared result, which the build cannot show (where one returns outside it, the binary raises `TypeError` and a session returns the value; compiler §7.6):
+  a member's result asserted: `isequal(::Vector{Column}, ::All{AbstractArray{T1, N}, Column{T}} where {T, T1, N})` returns Any, which the build cannot show within Bool, the declared result of `isequal(::Any, ::Any)::Bool` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+  a member's result asserted: `isequal(::Vector{CSVColumn}, ::All{AbstractArray{T1, N}, Column{T}} where {T, T1, N})` returns Any, which the build cannot show within Bool, the declared result of `isequal(::Any, ::Any)::Bool` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+  a member's result asserted: `==(::Vector{Column}, ::AbstractArray)` returns Any, which the build cannot show within Union{Missing, Bool}, the declared result of `==(::Any, ::Any)::Base.BoolLike` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+  a member's result asserted: `==(::Vector{CSVColumn}, ::AbstractArray)` returns Any, which the build cannot show within Union{Missing, Bool}, the declared result of `==(::Any, ::Any)::Base.BoolLike` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+  38 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:47  println(::IO, ::String, ::String)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:49  println(::IO, ::String, ::String, ::String, ::String)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:33  Core._typeof_captured_variable(::NamedTuple{(:group, :hour, :conc), <:Tuple{Column, Column, Column}})
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:33  getproperty(::NamedTuple{(:group, :hour, :conc), <:Tuple{Column, Column, Column}}, ::Symbol)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:36  Main.fitplot(::NamedTuple{(:group, :hour, :conc), <:Tuple{Column, Column, Column}}, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/base/columns-as-read.jl:36  TraitMakie.save(::String, ::Any)
+  … 32 more
+  settled at a pirate's method (a later change by the pirate ends the code; strict mode refuses a pirate defined after the code):
+  hashing.jl:40  hash(::Dynamic{Plot}, ::UInt64)
+      selects a pirate's method, defined by TraitWorld: hash at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:24
+  operators.jl:178  ==(::Dynamic, ::Dynamic)
+      selects a pirate's method, defined by TraitWorld: == at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:22
+  dict.jl:293  isequal(::Dynamic, ::Dynamic)
+      selects a pirate's method, defined by TraitWorld: isequal at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:23
+  multidimensional.jl:2075  hash(::Dynamic, ::UInt64)
+      selects a pirate's method, defined by TraitWorld: hash at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:24
+  multidimensional.jl:2024  hash(::Dynamic, ::UInt64)
+      selects a pirate's method, defined by TraitWorld: hash at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:24
+  abstractarray.jl:3019  isequal(::Dynamic, ::Dynamic)
+      selects a pirate's method, defined by TraitWorld: isequal at /p/projects/coen/julia-trait-bound/wt/err-root-base/TraitWorld/src/dynamic.jl:23
+  … 2 more

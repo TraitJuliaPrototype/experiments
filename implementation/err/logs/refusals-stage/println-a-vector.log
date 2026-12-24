@@ -1,0 +1,15 @@
+VERDICT refused 1 + 0
+LINES 8
+ENTRIES 1
+WHOLE true
+BYNAME 
+SITE println-a-vector.jl:38 println(::Any)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/println-a-vector.jl:38  `println(sol.u[lastindex(sol.u)])` reaches code whose types are not known: `get(io, :typeinfo, Any)` is `Any` in `typeinfo_prefix` (arrayshow.jl:579)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `println(::Any)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 2 without a method in other code (`nomethods_elsewhere`), 33 dispatched in a session only (`session_sites`)

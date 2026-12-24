@@ -34,7 +34,7 @@ const EXCEPTIONS = Dict{String,String}(
                          "method's policy, inference) at any call signature; every caller reaches it through `_runtime_site`, " *
                          "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
-const REPORTS = ("fullytyped.jl", "buildbase.jl")       # (buildbase.jl reads the build's replacements of Base for the check)
+const REPORTS = ("fullytyped.jl", "causes.jl", "buildbase.jl")       # (buildbase.jl reads the build's replacements of Base for the check)
 for p in ARGS
     @eval using $(Symbol(p))
 end
