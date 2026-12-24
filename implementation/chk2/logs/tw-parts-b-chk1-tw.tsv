@@ -1,0 +1,667 @@
+node csp14c19, load 80.79 78.66 79.69, 2026-12-24T06:30:09+01:00, julia ord-julia 1304891346, TraitWorld chk1-tw 71dd6f4, setting on
+openT/own-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	1.7		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+openT/own-fn/nothing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/own-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X49.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+trait/dep-fn/string/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-fn/missing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+trait/own-fn/any/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+box/own-op/string/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X169.var"#op", Dynamic{Main.X169.Tr}, String} (string:27)		
+box/dep-op/nothing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-op/string/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some member of a trait: Tuple{Main.X241.var"#op", Main.X241.Tr, Union{Int64, String}} (string:27)		
+elem/own-fn/nothing/narrowed	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/own-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-op/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X313.var"#op", Main.X313.Tr, Union{Nothing, Int64}} (string:27)		
+elemT/dep-fn/string/narrowed	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-fn/missing/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/own-fn/any/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+conc/own-op/string/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X409.var"#op", Int64, String} (string:27) / g: dispatch: left to dispatch at the module's own function: Tuple{Main.X409.var"#op", Int64, Union{Int64, String}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X409.var"#op", Int64, String} (string:27)		
+conc/dep-op/nothing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-op/string/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X481.var"#op", Main.X481.Tr, Union{Int64, String}} (string:29)		
+field/own-fn/nothing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/own-op/abstract/wrong	refuse	ERROR	ERROR	0.1	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-op/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X553.var"#op", Main.X553.Tr, Union{Nothing, Int64}} (string:29)		
+first-Tr/dep-op/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1) → returns ; g(nothing) → raises MethodError MethodError: no method matching op(::Nothing, ::Int64) The function `op` exists, but no method is defined for t	
+base/add-int/wrong	refuse	refused	ok	0.1	 P: builtin: a new of Type{Main.X601.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: dispatch: left to dispatch: Tuple{typeof(+), Int64, Union{Nothing, Int64}} (string:10) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), Int64, Nothing}: Tuple{typeof(+), Int64, Union{Nothing, Int64}} (		
+all/missing/wrong	refuse	refused	ok	1.0	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Missing, Int64}} (string:8)		
+ctorT/missing/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X649.Cv}, S1, Missing} (string:10)		
+openT/own-op/string/narrowed	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/own-op/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X50.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-op/elem/bound	pass	pass	ok	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+trait/dep-fn/string/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-fn/missing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+trait/own-fn/any/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+box/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1)) → returns ; g(Dynamic{Tr}(1), 1) → returns	
+box/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.D194.Tr}, ::Nothing) The function `f2` exists, but no method 	
+box/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-op/string/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-fn/nothing/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/own-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-op/elem/bound	pass	pass	ok	0.2		g(Tr[1], Union{Int, Nothing}[1]) → returns ; g(Tr[1], Union{Int, Nothing}[nothing]) → returns	
+elemT/dep-fn/string/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-fn/missing/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/own-fn/any/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+conc/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(1) → returns ; g(1, 1) → returns	
+conc/dep-fn/nothing/wrong	refuse	refused	ok	0.4	 g: dispatch: left to dispatch: Tuple{Main.D434.var"#f2", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D434.var"#f2", Int64, Nothing}: Tuple{Main.D434.var"#f2", Int64, Union{Nothing, Int64}} (string:8)		
+conc/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-op/string/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-fn/nothing/bound	pass	pass	ok	0.2		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/own-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-op/elem/bound	pass	pass	ok	0.2		g(Hold(1), Union{Int, Nothing}[1]) → returns ; g(Hold(1), Union{Int, Nothing}[nothing]) → returns	
+first-Tr/dep-op/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/add-int/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X602.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+all/missing/bound	pass	pass	RIGHT RAISES	0.8		g(x -> 1, 1) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#2#3", ::Int64) 1 call is left to run time, which a closed  ; g(x -> x + 1, missing) → returns	
+ctorT/missing/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, missing) → returns	
+openT/own-op/string/bound	pass	pass	ok	2.3		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/nothing/optional-wrong	refuse	refused	ok	0.3	 g: nomethod: no method takes the call: Tuple{Main.X27.var"#op", Dynamic{Main.X27.Tr}, Nothing} (string:27)		
+openT/own-op/abstract/bound	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X51.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+trait/dep-op/string/both	pass	pass	ok	0.6		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.5		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+trait/dep-op/any/wrong	refuse	refused	ok	0.4	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D147.var"#op", Dynamic{Main.D147.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+box/own-op/string/keyword-wrong	refuse	refused	ok	0.6	 g: nomethod: no method takes the call: Tuple{Main.X171.var"#op", Dynamic{Main.X171.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X171.var"#op", Dynamic{Main.X171.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X171.var"#op", Dynamic{Main.X171.Tr}, String} (string:27)		
+box/dep-fn/nothing/narrowed	pass	pass	ok	0.5		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-op/string/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-op/nothing/optional-wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some member of a trait: Tuple{Main.X267.var"#op", Main.X267.Tr, Nothing} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X267.var"#op", Main.X267.Tr, Union{Nothing, Int64}} (string:27)		
+elem/own-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X315.var"#f2", Main.X315.Tr, Union{Nothing, Int64}} (string:27)		
+elemT/dep-op/string/both	pass	pass	ok	0.4		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/dep-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g([1], 1) → returns ; g([1], missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+elemT/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D387.var"#op", Dynamic{Main.D387.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+conc/own-op/string/keyword-wrong	refuse	refused	ok	0.4	 g: nomethod: no method takes the call: Tuple{Main.X411.var"#op", Int64, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X411.var"#op", Int64, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X411.var"#op", Int64, String} (string:27)		
+conc/dep-fn/nothing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-op/string/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X507.var"#op", Main.X507.Tr, Nothing} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X507.var"#op", Main.X507.Tr, Union{Nothing, Int64}} (string:29)		
+field/own-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X555.var"#f2", Main.X555.Tr, Union{Nothing, Int64}} (string:29)		
+first-Tr/dep-f2/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1) → returns ; g(nothing) → raises MethodError MethodError: no method matching f2(::Nothing, ::Int64) The function `f2` exists, but no method is defined for t	
+base/length/wrong	refuse	refused	ok	0.1	 P: builtin: a new of Type{Main.X603.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: dispatch: left to dispatch: Tuple{typeof(length), Union{Nothing, String}} (string:10) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(length), Nothing}: Tuple{typeof(length), Union{Nothing, String}} (stri		
+callable/abstract/wrong	refuse	ERROR	ERROR	0.5	DeclarationError: g(::Union{Compiled{<:Callable{Tuple{Int64}, Int64}}, Dynamic{<:Callable{Tuple{Int64}, Int64}}}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+ctor/abstract/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 1::Integer		
+openT/own-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	1.8		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+openT/own-op/nothing/optional-narrowed	pass	pass	ok	0.4		g(1) → returns ; g(1, 1) → returns	
+openT/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X52.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-fn/elem/bound	pass	pass	ok	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+trait/dep-fn/string/both	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/missing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+trait/dep-op/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+box/own-op/string/keyword-narrowed	pass	pass	ok	0.5		g(Dynamic{Tr}(1)) → returns ; g(Dynamic{Tr}(1); r = 1) → returns	
+box/dep-fn/nothing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-fn/string/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X244.var"#f2", Main.X244.Tr, Union{Int64, String}} (string:27)		
+elem/own-op/nothing/optional-narrowed	pass	pass	ok	0.2		g(Tr[1]) → returns ; g(Tr[1], 1) → returns	
+elem/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/own-fn/elem/bound	pass	pass	ok	0.2		g(Tr[1], Union{Int, Nothing}[1]) → returns ; g(Tr[1], Union{Int, Nothing}[nothing]) → returns	
+elemT/dep-fn/string/both	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/dep-op/missing/narrowed	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/dep-op/any/narrowed	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+conc/own-op/string/keyword-narrowed	pass	pass	ok	0.4		g(1) → returns ; g(1; r = 1) → returns	
+conc/dep-fn/nothing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-fn/string/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X484.var"#f2", Main.X484.Tr, Union{Int64, String}} (string:29)		
+field/own-op/nothing/optional-narrowed	pass	pass	ok	0.3		g(Hold(1)) → returns ; g(Hold(1), 1) → returns	
+field/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/own-fn/elem/bound	pass	pass	ok	0.2		g(Hold(1), Union{Int, Nothing}[1]) → returns ; g(Hold(1), Union{Int, Nothing}[nothing]) → returns	
+first-Tr/dep-f2/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/length/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X604.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/abstract/bound	pass	ERROR	ERROR	0.5	DeclarationError: g(::Union{Compiled{<:Callable{Tuple{Int64}, Int64}}, Dynamic{<:Callable{Tuple{Int64}, Int64}}}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+ctor/abstract/bound	pass	ERROR	ERROR	0.0	DeclarationError: g(::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 1::Integer		
+openT/own-fn/string/narrowed	pass	pass	ok	1.7		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/nothing/keyword-wrong	refuse	refused	ok	0.5	 g: nomethod: no method takes the call: Tuple{Main.X29.var"#op", Dynamic{Main.X29.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X29.var"#op", Dynamic{Main.X29.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X29.var"#op", Dynamic{Main.X29.Tr}, Nothing} (string:27)		
+openT/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X53.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/dep-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+trait/own-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+trait/dep-op/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+trait/dep-op/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+box/dep-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → raises MethodError MethodError: no method matching op(::Dynamic{Main.D173.Tr}, ::String) The function `op` exists, but no method i	
+box/own-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → raises MethodError MethodError: no method matching op(::Dynamic{Main.X197.Tr}, ::Missing) The function `op` exists, but no method 	
+box/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X221.var"#op", Dynamic{Main.X221.Tr}, S1} (string:27)		
+elem/own-fn/string/narrowed	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-op/nothing/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X269.var"#op", Main.X269.Tr, Nothing} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X269.var"#op", Main.X269.Tr, Nothing} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X269.var"#op", Main.X269.Tr, Nothing} (string:27)		
+elem/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/dep-op/elem/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elemT/own-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+elemT/dep-op/missing/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/dep-op/any/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+conc/dep-op/string/wrong	refuse	refused	ok	0.4	 g: dispatch: left to dispatch: Tuple{Main.D413.var"#op", Int64, Union{Int64, String}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D413.var"#op", Int64, String}: Tuple{Main.D413.var"#op", Int64, Union{Int64, String}} (string:8)		
+conc/own-op/missing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X437.var"#op", Int64, Union{Missing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X437.var"#op", Int64, Missing} (string:27)		
+conc/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X461.var"#op", Int64, S1} (string:27)		
+field/own-fn/string/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-op/nothing/keyword-wrong	refuse	refused	ok	0.4	 g: nomethod: no method for some member of a trait: Tuple{Main.X509.var"#op", Main.X509.Tr, Nothing} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X509.var"#op", Main.X509.Tr, Nothing} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X509.var"#op", Main.X509.Tr, Nothing} (string:29)		
+field/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/dep-op/elem/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+first-Int/dep-op/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D581.var"#op", Union{Nothing, Int64}, Int64} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D581.var"#op", Nothing, Int64}: Tuple{Main.D581.var"#op", Union{Nothing, Int64}, Int64} (string:8)		
+base/lengthT/wrong	refuse	refused	ok	0.2	 P: builtin: a new of Type{Main.X605.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some type under the bound: Tuple{typeof(length), Union{Nothing, Vector{S1}}} (string:10) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(length), Nothing}: Tuple{typeof(length), Un		
+all/abstract/wrong	refuse	ERROR	ERROR	0.5	DeclarationError: g(::Union{Compiled{<:All{Callable{Tuple{Int64}, Int64}, Function}}, Dynamic{<:All{Callable{Tuple{Int64}, Int64}, Function}}}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+ctorT/abstract/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::T, ::Integer) where {T}::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-fn/string/bound	pass	pass	ok	1.7		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/nothing/keyword-narrowed	pass	pass	ok	0.5		g(1) → returns ; g(1; r = 1) → returns	
+openT/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.X54.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/dep-op/elem/bound	pass	pass	ok	0.4		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+trait/own-op/nothing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+trait/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D150.var"#f2", Dynamic{Main.D150.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D150.var"#f2", Dynamic{Main.D150.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+box/dep-op/string/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-op/missing/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/own-op/any/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/own-fn/string/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-op/nothing/keyword-narrowed	pass	pass	ok	0.3		g(Tr[1]) → returns ; g(Tr[1]; r = 1) → returns	
+elem/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/dep-op/elem/bound	pass	pass	ok	0.3		g(Tr[1], Union{Int, Nothing}[1]) → returns ; g(Tr[1], Union{Int, Nothing}[nothing]) → returns	
+elemT/own-op/nothing/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+elemT/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D390.var"#f2", Dynamic{Main.D390.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D390.var"#f2", Dynamic{Main.D390.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+conc/dep-op/string/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-op/missing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+conc/own-op/any/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+field/own-fn/string/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-op/nothing/keyword-narrowed	pass	pass	ok	0.5		g(Hold(1)) → returns ; g(Hold(1); r = 1) → returns	
+field/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:28 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/dep-op/elem/bound	pass	pass	ok	0.3		g(Hold(1), Union{Int, Nothing}[1]) → returns ; g(Hold(1), Union{Int, Nothing}[nothing]) → returns	
+first-Int/dep-op/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/lengthT/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X606.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+all/abstract/bound	pass	ERROR	ERROR	0.5	DeclarationError: g(::Union{Compiled{<:All{Callable{Tuple{Int64}, Int64}, Function}}, Dynamic{<:All{Callable{Tuple{Int64}, Int64}, Function}}}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+ctorT/abstract/bound	pass	ERROR	ERROR	0.0	DeclarationError: g(::T, ::Integer) where {T}::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/own-op/string/both	pass	pass	ok	1.8		g(1, 1) → returns ; g(1, "a") → returns	
+openT/dep-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.5		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+openT/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D55.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+trait/own-op/nothing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-fn/missing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, missing) → returns	
+trait/dep-fn/any/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+box/dep-op/string/bound	pass	pass	ok	0.4		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-op/missing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/own-op/any/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/own-op/string/both	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/dep-op/nothing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elem/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(Tr[1], Union{Int, Nothing}[1]) → returns ; g(Tr[1], Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+elemT/own-op/nothing/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-fn/missing/narrowed	pass	pass	ok	0.4		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/dep-fn/any/narrowed	pass	pass	ok	0.4		g([1], 1) → returns ; g([1], "a") → returns	
+conc/dep-op/string/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-op/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+conc/own-op/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+field/own-op/string/both	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/dep-op/nothing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+field/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(Hold(1), Union{Int, Nothing}[1]) → returns ; g(Hold(1), Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+first-Int/dep-f2/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D583.var"#f2", Union{Nothing, Int64}, Int64} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D583.var"#f2", Nothing, Int64}: Tuple{Main.D583.var"#f2", Union{Nothing, Int64}, Int64} (string:8)		
+base/iterate/wrong	refuse	refused	ok	0.2	 P: builtin: a new of Type{Main.X607.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some type under the bound: Tuple{typeof(iterate), Union{Nothing, Vector{S1}}} (string:10) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(iterate), Nothing}: Tuple{typeof(iterate),		
+callable/any/wrong	refuse	refused	ok	0.6	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, S2} (string:8)		
+ctor/any/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X655.Ct}, S1} (string:10)		
+openT/own-fn/string/both	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, "a") → returns	
+openT/dep-op/nothing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D56.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+openT/dep-fn/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+trait/own-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+trait/dep-fn/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+trait/dep-fn/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+box/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → raises MethodError MethodError: no method matching f2(::Dynamic{Main.D176.Tr}, ::String) The function `f2` exists, but no method i	
+box/own-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.X200.Tr}, ::Missing) The function `f2` exists, but no method 	
+box/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X224.var"#f2", Dynamic{Main.X224.Tr}, S1} (string:27)		
+elem/own-fn/string/both	pass	refused	false refusal	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X248.var"#f3", Main.X248.Tr, Union{Int64, String}} (string:27)		
+elem/dep-op/nothing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elem/dep-fn/elem/bound	pass	pass	ok	0.3		g(Tr[1], Union{Int, Nothing}[1]) → returns ; g(Tr[1], Union{Int, Nothing}[nothing]) → returns	
+elemT/own-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], 1) → returns ; g([1], nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+elemT/dep-fn/missing/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/dep-fn/any/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+conc/dep-fn/string/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D416.var"#f2", Int64, Union{Int64, String}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D416.var"#f2", Int64, String}: Tuple{Main.D416.var"#f2", Int64, Union{Int64, String}} (string:8)		
+conc/own-fn/missing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X440.var"#f2", Int64, Union{Missing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X440.var"#f2", Int64, Missing} (string:27)		
+conc/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X464.var"#f2", Int64, S1} (string:27)		
+field/own-fn/string/both	pass	refused	false refusal	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X488.var"#f3", Main.X488.Tr, Union{Int64, String}} (string:29)		
+field/dep-op/nothing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+field/dep-fn/elem/bound	pass	pass	ok	0.3		g(Hold(1), Union{Int, Nothing}[1]) → returns ; g(Hold(1), Union{Int, Nothing}[nothing]) → returns	
+first-Int/dep-f2/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/iterate/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X608.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/any/bound	pass	pass	ok	0.6		g(x -> 1, 1) → returns ; g(x -> x + 1, "a") → returns	
+ctor/any/bound	pass	pass	ok	0.1		g(1) → returns ; g("a") → returns	
+openT/own-op/string/optional-wrong	refuse	refused	ok	1.7	 g: nomethod: no method takes the call: Tuple{Main.X9.var"#op", Dynamic{Main.X9.Tr}, String} (string:27)		
+openT/dep-op/nothing/bound	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-op/abstract/bound	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D57.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+trait/own-fn/nothing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/own-op/abstract/wrong	refuse	ERROR	ERROR	0.1	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+box/dep-fn/string/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-fn/missing/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/own-fn/any/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/own-op/string/optional-wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some member of a trait: Tuple{Main.X249.var"#op", Main.X249.Tr, String} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X249.var"#op", Main.X249.Tr, Union{Int64, String}} (string:27)		
+elem/dep-op/nothing/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+elemT/own-fn/nothing/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/own-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X369.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+conc/dep-fn/string/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-fn/missing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+conc/own-fn/any/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+field/own-op/string/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X489.var"#op", Main.X489.Tr, String} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X489.var"#op", Main.X489.Tr, Union{Int64, String}} (string:29)		
+field/dep-op/nothing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+first-T/own-op/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X561.var"#op", Union{Nothing, Dynamic{Main.X561.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X561.var"#op", Nothing, Int64} (string:27)		
+base/index-T/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::V<:Indexable, ::Union{Nothing, Int64}) where {V<:Indexable}::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+base/unary/wrong	refuse	refused	ok	0.2	 P: builtin: a new of Type{Main.X609.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some type under the bound: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:10) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(-), Union{Nothing, S1_FloatLike}} (string:10) / g: nomethod: every run of a split raises a M		
+all/any/wrong	refuse	refused	ok	0.9	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, S2} (string:8) / g: notyet: not yet: Julia's undeclared Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}} at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, raises at the stand-in and may return under the bound: Tuple{typeof(TraitWorl		
+ctorT/any/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X657.Cv}, S1, S2} (string:10)		
+openT/own-op/string/optional-narrowed	pass	pass	ok	1.7		g(1) → returns ; g(1, 1) → returns	
+openT/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+openT/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D58.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-op/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/own-op/abstract/narrowed	pass	ERROR	ERROR	0.1	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-op/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+box/dep-fn/string/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-fn/missing/bound	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/own-fn/any/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(Tr[1]) → returns ; g(Tr[1], 1) → returns	
+elem/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Vector{Tr}, ::Nothing) 1 call has no method at the types known,	
+elem/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-op/string/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-fn/nothing/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/own-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X370.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-op/elem/bound	pass	pass	ok	0.2		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → returns	
+conc/dep-fn/string/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-fn/missing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+conc/own-fn/any/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+field/own-op/string/optional-narrowed	pass	pass	ok	0.3		g(Hold(1)) → returns ; g(Hold(1), 1) → returns	
+field/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Hold, ::Nothing) 1 call has no method at the types known, and c	
+field/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+first-T/own-op/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/index-T/narrowed	pass	ERROR	ERROR	0.0	DeclarationError: g(::V<:Indexable, ::Union{Nothing, Int64}) where {V<:Indexable}::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+base/unary/narrowed	pass	refused	false refusal	0.2	 P: builtin: a new of Type{Main.X610.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some member of a trait: Tuple{typeof(zero), Type{T} where T<:FloatLike} (string:11) / g: nomethod: no method for some type under the bound: Tuple{typeof(-), S1_FloatLike} (string:11) / g: dispatch: an ambiguity for some type under the bound: Tuple{ty		
+all/any/bound	pass	pass	RIGHT RAISES	0.9		g(x -> 1, 1) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#2#3", ::Int64) 1 call is left to run time, which a closed  ; g(x -> x + 1, "a") → returns	
+ctorT/any/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/string/keyword-wrong	refuse	refused	ok	1.9	 g: nomethod: no method takes the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X11.var"#op", Dynamic{Main.X11.Tr}, String} (string:27)		
+openT/dep-fn/nothing/narrowed	pass	pass	ok	0.7		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D59.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-op/string/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X107.var"#op", Dynamic{Main.X107.Tr}, Nothing} (string:27)		
+trait/own-op/abstract/bound	pass	ERROR	ERROR	0.1	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+box/dep-op/string/both	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/dep-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → raises MethodError MethodError: no method matching op(::Dynamic{Main.D203.Tr}, ::Missing) The function `op` exists, but no method 	
+box/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D227.var"#op", Dynamic{Main.D227.Tr}, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elem/own-op/string/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X251.var"#op", Main.X251.Tr, String} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X251.var"#op", Main.X251.Tr, String} (string:27) / g: nomethod: no method for some member of a trait: Tuple{Main.X251.var"#op", Main.X251.Tr, String} (string:27)		
+elem/dep-fn/nothing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-op/string/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X347.var"#op", Dynamic{Main.X347.Tr}, Nothing} (string:27)		
+elemT/own-op/abstract/bound	pass	ERROR	ERROR	0.1	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X371.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+conc/dep-op/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/missing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D443.var"#op", Int64, Union{Missing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D443.var"#op", Int64, Missing}: Tuple{Main.D443.var"#op", Int64, Union{Missing, Int64}} (string:8)		
+conc/dep-op/any/wrong	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D467.var"#op", Int64, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+field/own-op/string/keyword-wrong	refuse	refused	ok	0.4	 g: nomethod: no method for some member of a trait: Tuple{Main.X491.var"#op", Main.X491.Tr, String} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X491.var"#op", Main.X491.Tr, String} (string:29) / g: nomethod: no method for some member of a trait: Tuple{Main.X491.var"#op", Main.X491.Tr, String} (string:29)		
+field/dep-fn/nothing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+first-T/own-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X563.var"#f2", Union{Nothing, Dynamic{Main.X563.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X563.var"#f2", Nothing, Int64} (string:27)		
+base/index-tr/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::Indexable, ::Union{Nothing, Int64})::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+find/vec/wrong	refuse	pass	passes, no raise	0.2		g([2]) → returns ; g([1]) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	
+callable/elem/wrong	refuse	refused	ok	0.7	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, Union{Nothing, Int64}} (string:8)		
+ctor/elem/wrong	refuse	refused	ok	0.0	 g: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.X659.Ct}, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:10) / g: nomethod: no method takes the call: Tuple{Type{Main.X659.Ct}, Nothing} (string:10)		
+openT/own-op/string/keyword-narrowed	pass	pass	ok	2.1		g(1) → returns ; g(1; r = 1) → returns	
+openT/dep-fn/nothing/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/abstract/bound	pass	ERROR	ERROR	0.3	DeclarationError: g(::T<:Tr, ::Integer) where {T<:Main.D60.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+trait/own-op/nothing/optional-narrowed	pass	pass	ok	0.3		g(1) → returns ; g(1, 1) → returns	
+trait/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.1	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/own-fn/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+box/dep-fn/string/both	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/dep-op/missing/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/dep-op/any/narrowed	pass	pass	ok	0.4		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/own-op/string/keyword-narrowed	pass	pass	ok	0.3		g(Tr[1]) → returns ; g(Tr[1]; r = 1) → returns	
+elem/dep-fn/nothing/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Vector{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], 1) → returns ; g([1], "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+elemT/own-op/nothing/optional-narrowed	pass	pass	ok	0.2		g([1]) → returns ; g([1], 1) → returns	
+elemT/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X372.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/own-fn/elem/bound	pass	pass	ok	0.2		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → returns	
+conc/dep-fn/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/missing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+conc/dep-op/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+field/own-op/string/keyword-narrowed	pass	pass	ok	0.4		g(Hold(1)) → returns ; g(Hold(1); r = 1) → returns	
+field/dep-fn/nothing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Hold, ::Integer)::Int64 at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+first-T/own-f2/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/index-tr/narrowed	pass	ERROR	ERROR	0.0	DeclarationError: g(::Indexable, ::Union{Nothing, Int64})::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+find/vecT/wrong	refuse	pass	passes, no raise	0.5		g([2], 2) → returns ; g([1], 2) → raises ArgumentError ArgumentError: invalid index: nothing of type Nothing	rests on Base's undeclared typeof(findfirst) at Tuple{typeof(findfirst), Main.X612.var"#g##0#g##1"{S1}, Vector{S1}} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Union{Nothing, Int64}}
+callable/elem/bound	pass	pass	ok	0.6		g(x -> 1, Union{Int, Nothing}[1]) → returns ; g(x -> x + 1, Union{Int, Nothing}[nothing]) → returns	
+ctor/elem/bound	pass	pass	ok	0.1		g(Union{Int, Nothing}[1]) → returns ; g(Union{Int, Nothing}[nothing]) → returns	
+openT/dep-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	2.0		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+openT/own-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+openT/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X61.var"#op", Dynamic{Main.X61.Tr}, S2} (string:27)		
+trait/own-fn/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/nothing/keyword-wrong	refuse	refused	ok	0.5	 g: nomethod: no method takes the call: Tuple{Main.X109.var"#op", Dynamic{Main.X109.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X109.var"#op", Dynamic{Main.X109.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X109.var"#op", Dynamic{Main.X109.Tr}, Nothing} (string:27)		
+trait/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/dep-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+box/own-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → raises MethodError MethodError: no method matching op(::Dynamic{Main.X181.Tr}, ::Nothing) The function `op` exists, but no method 	
+box/dep-op/missing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/dep-op/any/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/dep-op/string/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elem/own-op/missing/wrong	refuse	refused	ok	0.4	 g: nomethod: no method for some member of a trait: Tuple{Main.X277.var"#op", Main.X277.Tr, Union{Missing, Int64}} (string:27)		
+elem/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X301.var"#op", Main.X301.Tr, S1} (string:27) / g: dispatch: at Tuple{Main.X301.var"#op", Main.X301.Tr, Int64} dispatch does not choose Tuple{Main.X301.var"#op", String, Int64} (an ambiguity or another method) (string:27) / g: dispatch: at Tuple{Main.X301.var"#op", Main.X301.Tr, Int64} dispatch does not choose Tuple{Main.X301.var"#op", Int64, Int64} (an		
+elemT/own-fn/string/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/nothing/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X349.var"#op", Dynamic{Main.X349.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X349.var"#op", Dynamic{Main.X349.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X349.var"#op", Dynamic{Main.X349.Tr}, Nothing} (string:27)		
+elemT/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X373.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/dep-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+conc/own-op/nothing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X421.var"#op", Int64, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X421.var"#op", Int64, Nothing} (string:27)		
+conc/dep-op/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+conc/dep-op/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+field/dep-op/string/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+field/own-op/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X517.var"#op", Main.X517.Tr, Union{Missing, Int64}} (string:29)		
+field/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X541.var"#op", Main.X541.Tr, S1} (string:29) / g: dispatch: at Tuple{Main.X541.var"#op", Main.X541.Tr, Int64} dispatch does not choose Tuple{Main.X541.var"#op", String, Int64} (an ambiguity or another method) (string:29) / g: dispatch: at Tuple{Main.X541.var"#op", Main.X541.Tr, Int64} dispatch does not choose Tuple{Main.X541.var"#op", Int64, Int64} (an		
+first-Tr/own-op/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X565.var"#op", Union{Nothing, Dynamic{Main.X565.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X565.var"#op", Nothing, Int64} (string:27)		
+base/index-vec/wrong	refuse	refused	ok	0.2	 P: builtin: a new of Type{Main.X589.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+find/vecT/narrowed	pass	pass	ok	0.3		g([2], 2) → returns ; g([1], 2) → returns	rests on Base's undeclared typeof(findfirst) at Tuple{typeof(findfirst), Main.X613.var"#g##0#g##1"{S1}, Vector{S1}} | rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{S1}, Int64}
+all/elem/wrong	refuse	refused	ok	0.9	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Nothing, Int64}} (string:8)		
+ctorT/elem/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X661.Cv}, S1, Nothing} (string:10)		
+openT/dep-op/string/narrowed	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/missing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, missing) → returns	
+openT/own-op/any/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-fn/string/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/nothing/keyword-narrowed	pass	pass	ok	0.5		g(1) → returns ; g(1; r = 1) → returns	
+trait/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Tr, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/dep-op/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+box/own-op/nothing/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.D206.Tr}, ::Missing) The function `f2` exists, but no method 	
+box/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D230.var"#f2", Dynamic{Main.D230.Tr}, S1} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D230.var"#f2", Dynamic{Main.D230.Tr}, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elem/dep-op/string/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-op/missing/narrowed	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/own-op/any/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/own-fn/string/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/nothing/keyword-narrowed	pass	pass	ok	0.3		g([1]) → returns ; g([1]; r = 1) → returns	
+elemT/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.X374.Tr}::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/dep-op/elem/bound	pass	pass	ok	0.3		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → returns	
+conc/own-op/nothing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-fn/missing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D446.var"#f2", Int64, Union{Missing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D446.var"#f2", Int64, Missing}: Tuple{Main.D446.var"#f2", Int64, Union{Missing, Int64}} (string:8)		
+conc/dep-fn/any/wrong	refuse	refused	ok	0.2	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D470.var"#f2", Int64, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+field/dep-op/string/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-op/missing/narrowed	pass	pass	ok	0.2		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/own-op/any/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-Tr/own-op/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/index-vec/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X590.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+find/index/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::V<:Indexable, ::Vector{Int64}) where {V<:Indexable}::Any at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+all/elem/bound	pass	pass	RIGHT RAISES	0.8		g(x -> 1, Union{Int, Nothing}[1]) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#2#3", ::Vector{Union{Nothing, Int64}}) 1 call is left to r ; g(x -> x + 1, Union{Int, Nothing}[nothing]) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#5#6", ::Vector{Union{Nothing, Int64}}) 1 call is left to r	
+ctorT/elem/bound	pass	pass	ok	0.1		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+openT/dep-op/string/bound	pass	pass	ok	2.4		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-op/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+openT/own-op/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+trait/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.4	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+box/own-op/nothing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-fn/missing/narrowed	pass	pass	ok	0.5		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/dep-fn/any/narrowed	pass	pass	ok	0.4		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/dep-op/string/bound	pass	pass	ok	0.4		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-op/missing/bound	pass	pass	ok	0.4		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/own-op/any/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/own-op/string/both	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/dep-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+elemT/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D375.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+conc/own-op/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+conc/dep-fn/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+field/dep-op/string/bound	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-op/missing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/own-op/any/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-Tr/own-f2/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X567.var"#f2", Union{Nothing, Dynamic{Main.X567.Tr}}, Int64} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X567.var"#f2", Nothing, Int64} (string:27)		
+base/index-vecT/wrong	refuse	refused	ok	0.2	 P: builtin: a new of Type{Main.X591.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/string/wrong	refuse	refused	ok	0.6	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, Union{Int64, String}} (string:8)		
+ctor/string/wrong	refuse	refused	ok	0.0	 g: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.X639.Ct}, Union{Int64, String}} (one method that covers each split of its unions settles it) (string:10) / g: nomethod: no method takes the call: Tuple{Type{Main.X639.Ct}, String} (string:10)		
+vararg-T/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching va(::Int64, ::Nothing, ::Int64) The function `va` exists, but no method is defi	
+openT/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	1.9		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+openT/own-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+openT/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X64.var"#f2", Dynamic{Main.X64.Tr}, S2} (string:27)		
+trait/own-fn/string/both	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/nothing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+trait/dep-fn/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+box/own-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.X184.Tr}, ::Nothing) The function `f2` exists, but no method 	
+box/dep-fn/missing/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), missing) → returns	
+box/dep-fn/any/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+elem/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Vector{Tr}, ::String) 1 call has no method at the types known, 	
+elem/own-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X280.var"#f2", Main.X280.Tr, Union{Missing, Int64}} (string:27)		
+elem/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X304.var"#f2", Main.X304.Tr, S1} (string:27)		
+elemT/own-fn/string/both	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/dep-op/nothing/narrowed	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D376.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+elemT/dep-fn/elem/bound	pass	pass	ok	0.3		g([1], Union{Int, Nothing}[1]) → returns ; g([1], Union{Int, Nothing}[nothing]) → returns	
+conc/own-fn/nothing/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X424.var"#f2", Int64, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X424.var"#f2", Int64, Nothing} (string:27)		
+conc/dep-fn/missing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, missing) → returns	
+conc/dep-fn/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+field/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Hold, ::String) 1 call has no method at the types known, and ca	
+field/own-fn/missing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X520.var"#f2", Main.X520.Tr, Union{Missing, Int64}} (string:29)		
+field/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X544.var"#f2", Main.X544.Tr, S1} (string:29)		
+first-Tr/own-f2/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/index-vecT/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X592.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/string/bound	pass	pass	ok	0.6		g(x -> 1, 1) → returns ; g(x -> x + 1, "a") → returns	
+ctor/string/bound	pass	pass	ok	0.1		g(1) → returns ; g("a") → returns	
+vararg-Tr/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching va(::Int64, ::Nothing, ::Int64) The function `va` exists, but no method is defi	
+openT/dep-fn/string/narrowed	pass	pass	ok	2.3		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-fn/missing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, missing) → returns	
+openT/own-fn/any/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/string/optional-wrong	refuse	refused	ok	0.3	 g: nomethod: no method takes the call: Tuple{Main.X89.var"#op", Dynamic{Main.X89.Tr}, String} (string:27)		
+trait/dep-op/nothing/bound	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-op/abstract/bound	pass	ERROR	ERROR	0.4	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → raises MethodError MethodError: no method matching op(::Dynamic{Main.X161.Tr}, ::String) The function `op` exists, but no method i	
+box/own-fn/nothing/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/own-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Dynamic{Main.X233.Tr}, ::Nothing) The function `op` exists, but no method 	
+elem/dep-fn/string/narrowed	pass	pass	ok	0.4		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-fn/missing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/own-fn/any/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/own-op/string/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X329.var"#op", Dynamic{Main.X329.Tr}, String} (string:27)		
+elemT/dep-op/nothing/bound	pass	pass	ok	0.4		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-op/abstract/bound	pass	ERROR	ERROR	0.3	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D377.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-op/string/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X401.var"#op", Int64, Union{Int64, String}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X401.var"#op", Int64, String} (string:27)		
+conc/own-fn/nothing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/own-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-op/elem/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X473.var"#op", Int64, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X473.var"#op", Int64, Nothing} (string:27)		
+field/dep-fn/string/narrowed	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-fn/missing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/own-fn/any/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-Int/own-op/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X569.var"#op", Union{Nothing, Int64}, Int64} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X569.var"#op", Nothing, Int64} (string:27)		
+base/add-T/wrong	refuse	refused	ok	0.3	 P: builtin: a new of Type{Main.X593.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some type under the bound: Tuple{typeof(+), S1_FloatLike, Union{Nothing, S1_FloatLike}} (string:10) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), _S1, Nothing} where _S1<:Flo		
+all/string/wrong	refuse	refused	ok	1.0	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Int64, String}} (string:8)		
+ctorT/string/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X641.Cv}, S1, String} (string:10)		
+vararg-T/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/string/bound	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, "a") → returns	
+openT/own-fn/missing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+openT/own-fn/any/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/string/optional-narrowed	pass	pass	ok	0.2		g(1) → returns ; g(1, 1) → returns	
+trait/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+trait/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-op/string/narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-fn/nothing/bound	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/own-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-op/elem/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → returns	
+elem/dep-fn/string/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/own-fn/missing/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/own-fn/any/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/own-op/string/optional-narrowed	pass	pass	ok	0.2		g([1]) → returns ; g([1], 1) → returns	
+elemT/dep-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+elemT/dep-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D378.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-op/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-fn/nothing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/own-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-op/elem/bound	pass	pass	ok	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+field/dep-fn/string/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/own-fn/missing/bound	pass	pass	ok	0.2		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/own-fn/any/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-Int/own-op/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/add-T/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X594.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+all/string/bound	pass	pass	RIGHT RAISES	0.8		g(x -> 1, 1) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#2#3", ::Int64) 1 call is left to run time, which a closed  ; g(x -> x + 1, "a") → returns	
+ctorT/string/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, "a") → returns	
+vararg-Tr/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-op/string/both	pass	pass	ok	2.0		g(1, 1) → returns ; g(1, "a") → returns	
+openT/dep-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+openT/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D67.var"#op", Dynamic{Main.D67.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+trait/own-op/string/keyword-wrong	refuse	refused	ok	0.5	 g: nomethod: no method takes the call: Tuple{Main.X91.var"#op", Dynamic{Main.X91.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X91.var"#op", Dynamic{Main.X91.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X91.var"#op", Dynamic{Main.X91.Tr}, String} (string:27)		
+trait/dep-fn/nothing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-op/string/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X187.var"#op", Dynamic{Main.X187.Tr}, Nothing} (string:27)		
+box/own-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.X235.Tr}, ::Nothing) The function `f2` exists, but no method 	
+elem/dep-op/string/both	pass	pass	ok	0.4		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/dep-op/missing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elem/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D307.var"#op", Main.D307.Tr, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elemT/own-op/string/keyword-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X331.var"#op", Dynamic{Main.X331.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X331.var"#op", Dynamic{Main.X331.Tr}, String} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X331.var"#op", Dynamic{Main.X331.Tr}, String} (string:27)		
+elemT/dep-fn/nothing/narrowed	pass	pass	ok	0.4		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D379.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-op/string/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-op/nothing/optional-wrong	refuse	refused	ok	0.2	 g: nomethod: no method takes the call: Tuple{Main.X427.var"#op", Int64, Nothing} (string:27) / g: dispatch: left to dispatch at the module's own function: Tuple{Main.X427.var"#op", Int64, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X427.var"#op", Int64, Nothing} (string:27)		
+conc/own-op/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-fn/elem/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X475.var"#f2", Int64, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X475.var"#f2", Int64, Nothing} (string:27)		
+field/dep-op/string/both	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/dep-op/missing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+field/dep-op/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D547.var"#op", Main.D547.Tr, S1} (string:10) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+first-Int/own-f2/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X571.var"#f2", Union{Nothing, Int64}, Int64} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X571.var"#f2", Nothing, Int64} (string:27)		
+base/mul-field/wrong	refuse	refused	ok	0.3	 P: builtin: a new of Type{Main.X595.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: no method for some type under the bound: Tuple{typeof(*), S1_FloatLike, Union{Nothing, S1_FloatLike}} (string:10) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(*), S1_FloatLike, Union{Nothing, S1_FloatLike}} (string:10) / g: nomethod: eve		
+callable/nothing/wrong	refuse	refused	ok	0.7	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, Union{Nothing, Int64}} (string:8)		
+ctor/nothing/wrong	refuse	refused	ok	0.0	 g: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.X643.Ct}, Union{Nothing, Int64}} (one method that covers each split of its unions settles it) (string:10) / g: nomethod: no method takes the call: Tuple{Type{Main.X643.Ct}, Nothing} (string:10)		
+openT/dep-fn/string/both	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, "a") → returns	
+openT/dep-op/missing/narrowed	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, missing) → returns	
+openT/dep-op/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/string/keyword-narrowed	pass	pass	ok	0.5		g(1) → returns ; g(1; r = 1) → returns	
+trait/dep-fn/nothing/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+trait/dep-fn/abstract/bound	pass	ERROR	ERROR	0.3	DeclarationError: g(::Tr, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → raises MethodError MethodError: no method matching f2(::Dynamic{Main.X164.Tr}, ::String) The function `f2` exists, but no method i	
+box/own-op/nothing/optional-narrowed	pass	pass	ok	0.2		g(Dynamic{Tr}(1)) → returns ; g(Dynamic{Tr}(1), 1) → returns	
+box/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/own-fn/elem/bound	pass	pass	ok	0.2		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → returns	
+elem/dep-fn/string/both	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elem/dep-op/missing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/dep-op/any/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/own-op/string/keyword-narrowed	pass	pass	ok	0.3		g([1]) → returns ; g([1]; r = 1) → returns	
+elemT/dep-fn/nothing/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], nothing) → returns	
+elemT/dep-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Array{T<:Tr, 1}, ::Integer) where {T<:Main.D380.Tr}::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-fn/string/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch at the module's own function: Tuple{Main.X404.var"#f2", Int64, Union{Int64, String}} (one method that covers each split of its unions settles it) (string:27) / g: nomethod: no method takes the call: Tuple{Main.X404.var"#f2", Int64, String} (string:27)		
+conc/own-op/nothing/optional-narrowed	pass	pass	ok	0.2		g(1) → returns ; g(1, 1) → returns	
+conc/own-fn/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/own-fn/elem/bound	pass	pass	ok	0.2		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+field/dep-fn/string/both	pass	pass	ok	0.5		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+field/dep-op/missing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/dep-op/any/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-Int/own-f2/narrowed	pass	pass	ok	0.2		g(1) → returns ; g(nothing) → returns	
+base/mul-field/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X596.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/nothing/bound	pass	pass	ok	0.7		g(x -> 1, 1) → returns ; g(x -> x + 1, nothing) → returns	
+ctor/nothing/bound	pass	pass	ok	0.1		g(1) → returns ; g(nothing) → returns	
+openT/own-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	2.2		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching op(::Int64, ::Nothing) The function `op` exists, but no method is defined for t	
+openT/dep-op/missing/bound	pass	pass	ok	0.6		g(1, 1) → returns ; g(1, missing) → returns	
+openT/dep-op/any/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+trait/own-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+trait/own-op/any/wrong	refuse	refused	ok	0.3	 g: nomethod: no method for some type under the bound: Tuple{Main.X141.var"#op", Dynamic{Main.X141.Tr}, S2} (string:27)		
+box/own-fn/string/narrowed	pass	pass	ok	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-op/nothing/keyword-wrong	refuse	refused	ok	0.6	 g: nomethod: no method takes the call: Tuple{Main.X189.var"#op", Dynamic{Main.X189.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X189.var"#op", Dynamic{Main.X189.Tr}, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X189.var"#op", Dynamic{Main.X189.Tr}, Nothing} (string:27)		
+box/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/dep-op/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching op(::Dynamic{Main.D237.Tr}, ::Nothing) The function `op` exists, but no method 	
+elem/own-op/nothing/wrong	refuse	refused	ok	0.5	 g: nomethod: no method for some member of a trait: Tuple{Main.X261.var"#op", Main.X261.Tr, Union{Nothing, Int64}} (string:27)		
+elem/dep-op/missing/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/dep-op/any/bound	pass	pass	ok	0.4		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/dep-op/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], "a") → raises MethodError MethodError: no method matching op(::Int64, ::String) The function `op` exists, but no method is defined for th	
+elemT/own-op/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], 1) → returns ; g([1], missing) → raises MethodError MethodError: no method matching op(::Int64, ::Missing) The function `op` exists, but no method is defined for t	
+elemT/own-op/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X381.var"#op", Dynamic{Main.X381.Tr}, S2} (string:27)		
+conc/own-fn/string/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-op/nothing/keyword-wrong	refuse	refused	ok	0.4	 g: nomethod: no method takes the call: Tuple{Main.X429.var"#op", Int64, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X429.var"#op", Int64, Nothing} (string:27) / g: nomethod: no method takes the call: Tuple{Main.X429.var"#op", Int64, Nothing} (string:27)		
+conc/own-fn/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/dep-op/elem/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D477.var"#op", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D477.var"#op", Int64, Nothing}: Tuple{Main.D477.var"#op", Int64, Union{Nothing, Int64}} (string:8)		
+field/own-op/nothing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X501.var"#op", Main.X501.Tr, Union{Nothing, Int64}} (string:29)		
+field/dep-op/missing/bound	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/dep-op/any/bound	pass	pass	ok	0.4		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-T/dep-op/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1) → returns ; g(nothing) → raises MethodError MethodError: no method matching op(::Nothing, ::Int64) The function `op` exists, but no method is defined for t	
+base/add-tr/wrong	refuse	ERROR	ERROR	0.0	DeclarationError: g(::FloatLike, ::Union{Nothing, Float64})::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+all/nothing/wrong	refuse	refused	ok	1.0	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{All{Callable{Tuple{Int64}, Int64}, Function}}, Union{Nothing, Int64}} (string:8)		
+ctorT/nothing/wrong	refuse	refused	ok	0.0	 g: nomethod: no method for some type under the bound: Tuple{Type{Main.X645.Cv}, S1, Nothing} (string:10)		
+openT/own-op/nothing/narrowed	pass	pass	ok	1.9		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.4		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+openT/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another owner's function looked up at a stand-in outside the engine's rules: Tuple{Main.D70.var"#f2", Dynamic{Main.D70.Tr}, S2} (string:8) / g: openvalue: another package's undeclared function at an open value: Tuple{Main.D70.var"#f2", Dynamic{Main.D70.Tr}, S2} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+trait/dep-op/string/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/missing/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+trait/own-op/any/narrowed	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+box/own-fn/string/bound	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/own-op/nothing/keyword-narrowed	pass	pass	ok	0.5		g(Dynamic{Tr}(1)) → returns ; g(Dynamic{Tr}(1); r = 1) → returns	
+box/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/dep-op/elem/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → returns	
+elem/own-op/nothing/narrowed	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Vector{Tr}, ::Missing) 1 call has no method at the types known,	
+elem/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D310.var"#f2", Main.D310.Tr, S1} (string:8) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:8)		
+elemT/dep-op/string/narrowed	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/missing/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/own-op/any/narrowed	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+conc/own-fn/string/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+conc/own-op/nothing/keyword-narrowed	pass	pass	ok	0.4		g(1) → returns ; g(1; r = 1) → returns	
+conc/own-fn/abstract/bound	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:26 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/dep-op/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+field/own-op/nothing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::Hold, ::Missing) 1 call has no method at the types known, and c	
+field/dep-fn/any/wrong	refuse	refused	ok	0.3	 g: openvalue: another package's undeclared function at an open value: Tuple{Main.D550.var"#f2", Main.D550.Tr, S1} (string:10) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:10)		
+first-T/dep-op/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/add-tr/narrowed	pass	ERROR	ERROR	0.0	DeclarationError: g(::FloatLike, ::Union{Nothing, Float64})::Any at string:9 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any		
+all/nothing/bound	pass	pass	RIGHT RAISES	0.8		g(x -> 1, 1) → raises NotFullyTypedError NotFullyTypedError: not fully typed: g(::var"#2#3", ::Int64) 1 call is left to run time, which a closed  ; g(x -> x + 1, nothing) → returns	
+ctorT/nothing/bound	pass	pass	ok	0.1		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/own-op/nothing/bound	pass	pass	ok	1.8		g(1, 1) → returns ; g(1, nothing) → returns	
+openT/dep-fn/missing/narrowed	pass	pass	ok	0.5		g(1, 1) → returns ; g(1, missing) → returns	
+openT/dep-fn/any/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-op/string/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/own-op/missing/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, missing) → returns	
+trait/own-op/any/bound	pass	pass	ok	0.2		g(1, 1) → returns ; g(1, "a") → returns	
+box/own-op/string/both	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/dep-op/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → raises MethodError MethodError: no method matching op(::Dynamic{Main.D191.Tr}, ::Nothing) The function `op` exists, but no method 	
+box/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.3	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/dep-fn/elem/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → raises MethodError MethodError: no method matching f2(::Dynamic{Main.D239.Tr}, ::Nothing) The function `f2` exists, but no method 	
+elem/own-op/nothing/bound	pass	pass	ok	0.2		g(Tr[1], 1) → returns ; g(Tr[1], nothing) → returns	
+elem/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/dep-fn/any/narrowed	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/dep-op/string/bound	pass	pass	ok	0.3		g([1], 1) → returns ; g([1], "a") → returns	
+elemT/own-op/missing/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], missing) → returns	
+elemT/own-op/any/bound	pass	pass	ok	0.2		g([1], 1) → returns ; g([1], "a") → returns	
+conc/own-op/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/nothing/wrong	refuse	refused	ok	0.3	 g: dispatch: left to dispatch: Tuple{Main.D431.var"#op", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D431.var"#op", Int64, Nothing}: Tuple{Main.D431.var"#op", Int64, Union{Nothing, Int64}} (string:8)		
+conc/dep-op/abstract/wrong	refuse	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/dep-fn/elem/wrong	refuse	refused	ok	0.2	 g: dispatch: left to dispatch: Tuple{Main.D479.var"#f2", Int64, Union{Nothing, Int64}} (string:8) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{Main.D479.var"#f2", Int64, Nothing}: Tuple{Main.D479.var"#f2", Int64, Union{Nothing, Int64}} (string:8)		
+field/own-op/nothing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), nothing) → returns	
+field/dep-fn/missing/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/dep-fn/any/narrowed	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-T/dep-f2/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1) → returns ; g(nothing) → raises MethodError MethodError: no method matching f2(::Nothing, ::Int64) The function `f2` exists, but no method is defined for t	
+base/less-T/wrong	refuse	refused	ok	0.1	 P: builtin: a new of Type{Main.X599.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6) / g: nomethod: a declared call no method takes for some type under the bound: Tuple{typeof(isless), S1_Comparable, Union{Nothing, S1_Comparable}} (string:10)		
+callable/missing/wrong	refuse	refused	ok	0.8	 g: nomethod: a call outside its Callable's signature Tuple{Int64}: Tuple{Dynamic{Callable{Tuple{Int64}, Int64}}, Union{Missing, Int64}} (string:8)		
+ctor/missing/wrong	refuse	refused	ok	0.1	 g: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.X647.Ct}, Union{Missing, Int64}} (one method that covers each split of its unions settles it) (string:10) / g: nomethod: no method takes the call: Tuple{Type{Main.X647.Ct}, Missing} (string:10)		
+openT/own-fn/nothing/wrong	refuse	pass	WRONG ACCEPTANCE	1.8		g(1, 1) → returns ; g(1, nothing) → raises MethodError MethodError: no method matching f2(::Int64, ::Nothing) The function `f2` exists, but no method is defined for t	
+openT/dep-fn/missing/bound	pass	pass	ok	0.4		g(1, 1) → returns ; g(1, missing) → returns	
+openT/dep-fn/any/bound	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+trait/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g(1, 1) → returns ; g(1, "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+trait/own-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g(1, 1) → returns ; g(1, missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+trait/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X144.var"#f2", Dynamic{Main.X144.Tr}, S2} (string:27)		
+box/own-fn/string/both	pass	pass	ok	0.2		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), "a") → returns	
+box/dep-op/nothing/narrowed	pass	pass	ok	0.4		g(Dynamic{Tr}(1), 1) → returns ; g(Dynamic{Tr}(1), nothing) → returns	
+box/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.3	DeclarationError: g(::Dynamic{Tr}, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+box/dep-fn/elem/bound	pass	pass	ok	0.3		g(Dynamic{Tr}(1), Union{Int, Nothing}[1]) → returns ; g(Dynamic{Tr}(1), Union{Int, Nothing}[nothing]) → returns	
+elem/own-fn/nothing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X264.var"#f2", Main.X264.Tr, Union{Nothing, Int64}} (string:27)		
+elem/dep-fn/missing/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], missing) → returns	
+elem/dep-fn/any/bound	pass	pass	ok	0.3		g(Tr[1], 1) → returns ; g(Tr[1], "a") → returns	
+elemT/dep-fn/string/wrong	refuse	pass	WRONG ACCEPTANCE	0.3		g([1], 1) → returns ; g([1], "a") → raises MethodError MethodError: no method matching f2(::Int64, ::String) The function `f2` exists, but no method is defined for th	
+elemT/own-fn/missing/wrong	refuse	pass	WRONG ACCEPTANCE	0.2		g([1], 1) → returns ; g([1], missing) → raises MethodError MethodError: no method matching f2(::Int64, ::Missing) The function `f2` exists, but no method is defined for t	
+elemT/own-fn/any/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some type under the bound: Tuple{Main.X384.var"#f2", Dynamic{Main.X384.Tr}, S2} (string:27)		
+conc/own-fn/string/both	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, "a") → returns	
+conc/dep-op/nothing/narrowed	pass	pass	ok	0.3		g(1, 1) → returns ; g(1, nothing) → returns	
+conc/dep-op/abstract/narrowed	pass	ERROR	ERROR	0.2	DeclarationError: g(::Int64, ::Integer)::Int64 at string:7 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): argument 2::Integer		
+conc/dep-fn/elem/bound	pass	pass	ok	0.3		g(1, Union{Int, Nothing}[1]) → returns ; g(1, Union{Int, Nothing}[nothing]) → returns	
+field/own-fn/nothing/wrong	refuse	refused	ok	0.2	 g: nomethod: no method for some member of a trait: Tuple{Main.X504.var"#f2", Main.X504.Tr, Union{Nothing, Int64}} (string:29)		
+field/dep-fn/missing/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), missing) → returns	
+field/dep-fn/any/bound	pass	pass	ok	0.3		g(Hold(1), 1) → returns ; g(Hold(1), "a") → returns	
+first-T/dep-f2/narrowed	pass	pass	ok	0.3		g(1) → returns ; g(nothing) → returns	
+base/less-T/narrowed	pass	refused	false refusal	0.1	 P: builtin: a new of Type{Main.X600.P{T}} where T<:FloatLike: a type that holds a stand-in and is no known struct (default deny) (string:6)		
+callable/missing/bound	pass	pass	ok	0.6		g(x -> 1, 1) → returns ; g(x -> x + 1, missing) → returns	
+ctor/missing/bound	pass	pass	ok	0.1		g(1) → returns ; g(missing) → returns	
