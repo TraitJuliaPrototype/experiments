@@ -1,7 +1,9 @@
 # 754: an operation at the type whose result holds `Self` (`tryparse(::Type{Self}, s)::Union{Nothing, Self}`): what the contract
 # states, and what each side is held to.   julia --project=<TraitWorld> attype.jl
 using TraitWorld
-T(n, f) = println(rpad(n, 44), try string(f()) catch e; first(replace(sprint(showerror, e), "\n" => " | "), 230) end)
+# (an error by its type and first line, without the parts that a run makes)
+said(e) = first(replace(join(split(sprint(showerror, e), '\n')[1:min(end, 2)], " | "), r"##arg#\d+" => "_", r" @ .*" => "", r"\s+" => " "), 200)
+T(n, f) = println(rpad(n, 44), try string(f()) catch e; said(e) end)
 module M
 using TraitWorld
 @trait_module
@@ -29,8 +31,6 @@ show_entries(X) = (es = Any[]; TraitWorld.CC.operation_entries!(es, Any, X, 0); 
 for X in (Cell, V2, Tu, Bes, Lt, Nm); println(nameof(X), "  ", show_entries(X), "  at a stand-in: ", TraitWorld._same_type_trait(X)); end
 rt(f, ts...) = Base.return_types(f, ts)
 println("typed: ", rt(M.rd, Type{Int}, String), rt(M.rd, Type{Float64}, String), " at Type{<:Cell} ", rt(M.rd, Type{<:Cell}, String))
-println("bounds: "); 
-show(stdout, "text/plain", TraitWorld.check_bounds(M)); println()
 T("Int", () -> rd(Int, "1")); T("Int, no", () -> rd(Int, "x"))
 T("Cell", () -> rd(Cell, "1")); T("the box", () -> rd(Dynamic{Cell}, "1")); T("Union{Int,Float64}", () -> rd(Union{Int,Float64}, "1"))
 T("Cell[]", () -> rdv(Cell[], "1")); T("Union vector", () -> rdv(Union{Int,Float64}[], "1"))

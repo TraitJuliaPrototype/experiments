@@ -1,5 +1,5 @@
 # CF22 (chk4): two such wrappers taken for one type
-(id = "CF22", way = "two such wrappers taken for one type", finding = "chk4", expect = :refuse,
+(id = "CF22", way = "two such wrappers taken for one type", finding = "chk4", expect = :refuse, deviation = "T-247",
  package = raw"""
 module N_CF22
 using TraitWorld

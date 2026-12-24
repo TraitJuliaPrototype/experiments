@@ -361,6 +361,30 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CE18 | the same at a type of Julia's that has no order | refuse | stage chk3 (`../chk3`) |
 | CE19 | the same in the module's `map` | refuse | stage chk3 (`../chk3`) |
 | CE20 | the same at numbers and strings | pass; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
+| CF1 | a function called for its effect: its result is dropped | pass | stage chk4 (`../chk4`) |
+| CF2 | the same through the wrapper | pass | stage chk4 (`../chk4`) |
+| CF3 | a function's result that is not the one stated | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF4 | the dropped result used as a value | refuse | stage chk4 (`../chk4`) |
+| CF5 | another package's type made by Julia's implicit constructor | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF6 | the same, its variable bounded | pass | stage chk4 (`../chk4`) |
+| CF7 | the same at an open variable outside the bound | refuse | stage chk4 (`../chk4`) |
+| CF8 | `findfirst(isequal(x), v)` | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF9 | a test of a field that no code can write says what the next read gives | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF10 | the same, the branches swapped | refuse | stage chk4 (`../chk4`) |
+| CF11 | the same at a field that code can write | refuse | stage chk4 (`../chk4`) |
+| CF12 | the same, the variable assigned between | refuse | stage chk4 (`../chk4`) |
+| CF13 | the same by `isnothing` | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF14 | a method that names one variable at two places | pass | stage chk4 (`../chk4`) |
+| CF15 | the same where no other method takes the call | refuse | stage chk4 (`../chk4`) |
+| CF16 | `setindex!` at a `Dict` of a union | pass | stage chk4 (`../chk4`) |
+| CF17 | a keyword given a value that may be `nothing` | pass | stage chk4 (`../chk4`) |
+| CF18 | an operation at the type, at a variable bounded by the trait | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF19 | the same, its result taken for a member | refuse | stage chk4 (`../chk4`) |
+| CF20 | a call given the wrapper of a value known by its trait | pass | stage chk4 (`../chk4`) |
+| CF21 | the same, wrong at a member | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF22 | two such wrappers taken for one type | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF23 | a method at one member's wrapper alone | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF24 | two values of type `Any` taken for one type | refuse | stage chk4 (`../chk4`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

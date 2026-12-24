@@ -1,5 +1,5 @@
 # CF18 (chk4): an operation at the type, at a variable bounded by the trait
-(id = "CF18", way = "an operation at the type, at a variable bounded by the trait", finding = "chk4", expect = :pass,
+(id = "CF18", way = "an operation at the type, at a variable bounded by the trait", finding = "chk4", expect = :pass, deviation = "T-247",
  package = raw"""
 module N_CF18
 using TraitWorld

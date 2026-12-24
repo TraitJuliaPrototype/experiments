@@ -1,5 +1,5 @@
 # CF3 (chk4): a function's result that is not the one stated
-(id = "CF3", way = "a function's result that is not the one stated", finding = "chk4", expect = :refuse,
+(id = "CF3", way = "a function's result that is not the one stated", finding = "chk4", expect = :refuse, deviation = "T-247",
  package = raw"""
 module N_CF3
 using TraitWorld

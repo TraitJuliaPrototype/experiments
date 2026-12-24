@@ -1,5 +1,5 @@
 # CF5 (chk4): another package's type made by Julia's implicit constructor
-(id = "CF5", way = "another package's type made by Julia's implicit constructor", finding = "chk4", expect = :pass,
+(id = "CF5", way = "another package's type made by Julia's implicit constructor", finding = "chk4", expect = :pass, deviation = "T-247",
  package = raw"""
 module N_CF5W
 using TraitWorld

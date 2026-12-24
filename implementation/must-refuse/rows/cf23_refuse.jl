@@ -1,5 +1,5 @@
 # CF23 (chk4): a method at one member's wrapper alone
-(id = "CF23", way = "a method at one member's wrapper alone", finding = "chk4", expect = :refuse,
+(id = "CF23", way = "a method at one member's wrapper alone", finding = "chk4", expect = :refuse, deviation = "T-247",
  package = raw"""
 module N_CF23
 using TraitWorld

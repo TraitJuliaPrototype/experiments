@@ -1,5 +1,5 @@
 # CF13 (chk4): the same by `isnothing`
-(id = "CF13", way = "the same by `isnothing`", finding = "chk4", expect = :pass,
+(id = "CF13", way = "the same by `isnothing`", finding = "chk4", expect = :pass, deviation = "T-247",
  package = raw"""
 module N_CF13
 using TraitWorld

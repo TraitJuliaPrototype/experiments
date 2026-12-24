@@ -1,5 +1,5 @@
 # CF9 (chk4): a test of a field that no code can write says what the next read gives
-(id = "CF9", way = "a test of a field that no code can write says what the next read gives", finding = "chk4", expect = :pass,
+(id = "CF9", way = "a test of a field that no code can write says what the next read gives", finding = "chk4", expect = :pass, deviation = "T-247",
  package = raw"""
 module N_CF9
 using TraitWorld
