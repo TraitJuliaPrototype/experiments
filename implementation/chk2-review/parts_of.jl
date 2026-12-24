@@ -39,4 +39,5 @@ Base.length(b::Ring{T}) where {T} = length(b.items)
 Base.eltype(::Type{Ring{T}}) where {T} = T
 @implement Reiterable{T} Ring{T} where {T}
 """
+MK = "export ring\nfunction ring(v::Vector{T})::Ring{T} where {T}\nreturn Ring{T}(v)\nend\n"
 RW = RING * "function f(b::Ring{T})::Int where {T}\nn = 0\nfor x in b\nn += 1\nend\nreturn n\nend\n"

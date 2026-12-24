@@ -1,0 +1,32 @@
+node csp14c10, load 55.94 59.11 61.83, 2026-12-24T10:11:33+01:00, julia ops-julia2 62d9fc68ef, TraitWorld chk2-tw c3fc087, setting on
+[ Info: Main.P: fully typed; 6 calls rest on undeclared code
+┌ Warning: BoundsCheckError: the bounds check of Main.W refused 1 of 2 methods
+│   bad: nomethod: no method: Tuple{typeof(+), Int64, String} (/p/projects/coen/julia-trait-bound/wt/chk2r-exp/implementation/chk2-review/warn2.jl:25)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk2-tw/src/bounds.jl:5350
+[ Info: Main.Q: fully typed; given 1 assumption
+[ Info: Main.Late: fully typed; 2 calls rest on undeclared code
+undeclared: Vector{Any}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: Vector{Real}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: Vector{Vector{Any}}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: Vector{Tuple{Any,Int}}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: Vector{Pair{Any,Any}}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: Vector{Ref{Any}}	false / false	warned 0/0
+undeclared: Vector{Dict{String,Any}}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: in a union, Vector{Union{Nothing,Vector{Any}}}	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: a keyword's type	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 1/0	`kwcall(::@NamedTuple{by::Vector{Any}}, ::typeof(kw), ::Int64)` is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. This is a fault of the check, not of the call (please report it): NotFullyTypedError: not fully typed: kwcall(::
+undeclared: a struct's parameter	true / true	warned 0/0
+undeclared: through a helper	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: a helper that is no entry	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: a named tuple	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+undeclared: a tuple of Any inside a struct type	true / true	warned 0/0
+a plain type with an Any field	true / true	warned 1/0	`same(::Vector{Holder})` is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. The fault is not the call's: Plain, whose types it runs at, has no check that passed: NotFullyTypedError: not fully typed: same(::Vector{Holder}) 1 cal
+a plain function in a Callable box, result Any	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+a plain function in a Callable box, result Int	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+a session's function in a Callable box	RAISES NotFullyTypedError / RAISES NotFullyTypedError	warned 0/0
+a package whose check failed, at Any	false / false	warned 1/0	@warn_not_fully_typed: NotFullyTypedError: not fully typed: wsame(::Vector{Any}) 1 call is left to run time, which a closed build refuses: /p/projects/coen/julia-trait-bound/wt/chk2r-exp/implementation/chk2-review/warn2.jl:24 isequal(::Any, ::Any) argument 1 is Any ← an element of Vector{Any}, whose element type is Any (give the
+a package whose check failed, at a plain type	true / true	warned 1/0	@warn_not_fully_typed: NotFullyTypedError: not fully typed: wsame(::Vector{Holder}) 1 call is left to run time, which a closed build refuses: /p/projects/coen/julia-trait-bound/wt/chk2r-exp/implementation/chk2-review/warn2.jl:29 isequal(::Any, ::Any) argument 1 is Any ← field `x` of `Holder` is declared Any (give the values conc
+an assumption on a plain package	2 / 2	warned 1/0	`viaplain(::Int64)` is an entry that the check of Q passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. The fault is not the call's: Plain, whose types it runs at, has no check that passed: NotFullyTypedError: not fully typed: viaplain(::Int64) 1 call is left 
+a plain package's method at its own type	true / true	warned 1/0	`late(::Vector{Vector{Z}})` is an entry that the check of Late passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. The fault is not the call's: Plain, whose types it runs at, has no check that passed: NotFullyTypedError: not fully typed: late(::Vector{Vector{Z
+after a plain package's later method at a type it owns	true / true	warned 1/0	`late(::Vector{Z})` is an entry that the check of Late passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. The fault is not the call's: Plain, whose types it runs at, has no check that passed: NotFullyTypedError: not fully typed: late(::Vector{Z}) 2 calls are 
+the same through same	true / true	warned 1/0	`same(::Vector{Z})` is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. The fault is not the call's: Plain, whose types it runs at, has no check that passed: NotFullyTypedError: not fully typed: same(::Vector{Z}) 2 calls are lef
+exit 0
