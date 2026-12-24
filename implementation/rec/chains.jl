@@ -1,6 +1,6 @@
 # chains.jl facts|plain <case> : criterion (e). Chains of calls whose functions or types grow without end, and trees of them. Prints the time to infer the first call, how many
-# instances of the module it made, and its type. A case in a session of its own, under a time limit (chains.sh).
-include("util.jl")
+# instances of the module it made, and its type. `verdict`: `fully_typed` of the call (with the library). A case in a session of its own, under a time limit (chains.sh).
+include("util.jl"); ARGS[1] == "verdict" && @eval using TraitWorld
 module M end; latest(n) = Base.invokelatest(getglobal, M, n)
 ARGS[1] == "facts" && byfacts!(M)
 Core.eval(M, quote
@@ -28,6 +28,7 @@ end
 c = Symbol(ARGS[2]); f = latest(c); s = string(c); tf = typeof(latest(:a))
 T = s == "gen" || s == "genc" ? (Vector{Int},) : startswith(s, "mut") ? (tf, Int) : s == "tup" ? (Tuple{},) : s in ("va", "kw", "kwf") ? () : s == "typ" ? (Type{Int},) :
     s == "two" ? (tf, typeof(latest(:b))) : s == "nest" ? (tf, Int) : s == "mapmap" ? (tf, Vector{Int}) : startswith(s, "cps") ? (tf, Int) : startswith(s, "held") || startswith(s, "data") || startswith(s, "flat") ? (tf, Int, Int) : (tf,)
-Base.invokelatest(rt, latest(:a), (Int,)); t = @elapsed r = Base.invokelatest(rt, f, T)
+ask(f, T) = ARGS[1] == "verdict" ? (isfullytyped(fully_typed(f, T)) ? "fully typed" : "no") : rt(f, T)
+Base.invokelatest(ask, latest(:a), (Int,)); t = @elapsed r = Base.invokelatest(ask, f, T)
 n = sum(m -> count(!isnothing, Base.specializations(m)), Base.invokelatest(methods, f))
 println("CHAIN ", rpad(ARGS[1], 6), rpad(s, 8), " ", lpad(round(t; digits = 2), 8), " s  ", lpad(n, 6), " instances of it   ", r)

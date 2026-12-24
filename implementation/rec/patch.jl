@@ -3,7 +3,7 @@
 let CC = Base.Compiler, src = get(ENV, "SRC", "/p/projects/coen/julia-trait-bound/wt/rec-julia/Compiler/src")
     s = read(joinpath(src, "abstractinterpretation.jl"), String)
     fun(n) = (i = first(findfirst("\nfunction $n(", s)); s[i:first(findnext("\nend\n", s, i))+3])
-    i = first(findfirst("# In code by facts and in a closed build, a call is taken for", s)); j = first(findfirst("# This function is used for computing alternate limit", s))
+    i = first(something(findfirst("# The signature at which the call `sig` is inferred", s), findfirst("# In code by facts and in a closed build, a call is taken for", s))); j = first(findfirst("# This function is used for computing alternate limit", s))
     r = s[i:prevind(s, j)]
     haskey(ENV, "PASS") && (r = replace(r, "const MAX_FRAMES_PASSED_OVER = 3" => "const MAX_FRAMES_PASSED_OVER = " * ENV["PASS"]))     # another bound
     Core.eval(CC, Meta.parseall(r))
