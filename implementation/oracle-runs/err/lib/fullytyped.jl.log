@@ -1,0 +1,44 @@
+ERROR: LoadError: Some tests did not pass: 24 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:90
+
+fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:99
+  Expression: occursin("field `data` of `Holder` is declared AbstractVector", s)
+   Evaluated: occursin("field `data` of `Holder` is declared AbstractVector", "not fully typed: total(::Holder)\n  a build refuses 1 call it cannot resolve:\n\n  /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:10  `h.data` is a `AbstractVector`, as the field is declared\n      → write `h.data::T`, with `T` the type it must have\n      1 call is refused because of it: `sum(::typeof(sink), ::AbstractVector)`\n\n  each refused call: `fully_typed(total, (Holder,)).sites`")
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:99 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+
+fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:118
+  Expression: occursin("`ddata` returns AbstractVector at ddata(::Dynamic{", m) && !(occursin("Tuple{", m))
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:118 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+
+fully typed mode: Test Failed at /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:127
+  Expression: occursin("field `data` of `Holder`", sprint(showerror, e))
+   Evaluated: occursin("field `data` of `Holder`", "NotFullyTypedError: not fully typed: etotal(::Holder)\n  a build refuses 1 call it cannot resolve:\n\n  /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:37  `h.data` is a `AbstractVector`, as the field is declared\n      → write `h.data::T`, with `T` the type it must have\n      1 call is refused because of it: `sum(::typeof(sink), ::AbstractVector)`\n\n  each refused call: `fully_typed(etotal, (Holder,)).sites`")
+  Stacktrace:
+   [1] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:93
+   [2] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+   [3] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-orc/TraitWorld/test/fullytyped.jl:127 [inlined]
+   [4] macro expansion
+     @ /p/projects/coen/julia-trait-bound/wt/err-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:758 [inlined]
+Test Summary:    | Pass  Fail  Total  Time
+fully typed mode |   24     3     27  2.8s
+RNG of the outermost testset: Random.Xoshiro(0x483ad4eac0a5d3ff, 0xdc30c63702b4472b, 0xa1ddb05150a29ef3, 0x1e546223054068df, 0xda70481b80b2a258)
+LIMIT: peak 377 MB, 7 s
