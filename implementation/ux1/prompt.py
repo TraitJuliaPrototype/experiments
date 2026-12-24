@@ -75,7 +75,8 @@ if not dead:
     e = time.perf_counter() + 60
     while not dead and time.perf_counter() < e: read(1.0)
     if not dead: os.kill(pid, signal.SIGKILL)
-_, status = os.waitpid(pid, 0)
+_, status, ru = os.wait4(pid, 0)
+print(f'user {ru.ru_utime:.2f} s, system {ru.ru_stime:.2f} s, major faults {ru.ru_majflt}, minor {ru.ru_minflt}', file=sys.stderr)
 rows.append(("exit", time.perf_counter() - t1, 0, f"code {os.waitstatus_to_exitcode(status)}"))
 if o.log: os.remove(o.log + ".raw"); open(o.log, "wb").write(re.sub(rb"\x1b\[[0-9;?]*[a-zA-Z]|\x1b[=>]|\x07", b"", bytes(raw)).replace(b"\r\n", b"\n").replace(b"\r", b""))
 tsv = "".join(f"{n}\t{t:.3f}\t{c}\t{s}\n" for n, t, c, s in rows)
