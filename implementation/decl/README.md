@@ -40,7 +40,7 @@ The path from a CSV file to a binary asks for operations of Base at an open numb
 |---|---|---|
 | 1 | entries | **Met.** 236 of 321 pass, before 217: the 19 counted, and none is lost. TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108, ODECore 103 of 169 (`logs/path-c-decl-tw.log`; `entries.py`) |
 | 2 | 776 | **Met.** The ten named cases are refused, and two more (`dict1:needs`, `setof:needs`). No wrong acceptance is added in the reviewers' files (`logs/tw-*-c-decl-tw.tsv` against `-b-sc2-tw`; `cmp.py`). Three cases of `hand.jl` that must be refused at the base pass now and return the right value (`D:param`, `V:arm-res`, `V:f64`): a `FloatLike` takes a `Float64` |
-| 3 | right programs | **Met.** The one right twin that is refused now is `R:map-right`, the exception named. Eight that were refused pass |
+| 3 | right programs | **Met.** The one right twin that is refused now is `R:map-right`, the exception named. Seven that were refused pass |
 | 4 | members | **Met**, by two declarations changed and one set made for it; below |
 | 5 | one verdict | **Met for `readlines`, missed for `@info`** in a package that is precompiled: finding 884, a stage of its own |
 | 6 | 811 | **Met** (gate n291); the build's own declarations of `get` and `haskey` are gone from `build_io.jl` |
