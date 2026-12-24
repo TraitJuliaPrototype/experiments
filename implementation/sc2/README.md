@@ -83,7 +83,7 @@ The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/pl
 | D4 | **Met.** `logs/raise.log` |
 | D5 | **Met.** The oracles below |
 
-**The oracles** (`../oracle-runs/sc2/`; julia 308e704cce, TraitWorld 8a2a157, experiments 47a48daf, the ODE port 7096a3a): gates 269 of 271, n75 and n130 fail as before; the library 28 of 29 files, `declsigs.jl` as before; mbuilds 4 of 4 without an error, outputs and pictures equal; suites: E-373's two files as before; corpus 365 of 484, the 119 known. The two ports' tests pass (`logs/ports2.log`, before the merge of prt). Each new gate fails on the base (`logs/n27*.base.log`).
+**The oracles** (`../oracle-runs/sc2/`; julia 308e704cce, TraitWorld 8a2a157, experiments 47a48daf, the ODE port 7096a3a): gates 269 of 271, n75 and n130 fail as before; the library 28 of 29 files, `declsigs.jl` as before; mbuilds 4 of 4 without an error, outputs and pictures equal; suites: E-373's two files as before; corpus 365 of 484, the 119 known. The two ports' tests pass (`logs/ports2.log`). Each new gate fails on the base (`logs/n27*.base.log`).
 
 ## 3. `@schema` (758)
 
