@@ -73,7 +73,7 @@ Independent review of julia `ops` d571894a89 (on 989ee30f56) and TraitWorld `ops
 - The 36 come from `oftype` at the member, which the contract asked for before.
 
 **d. Shapes, forwarding, boxes, packages.**
-- 20 shapes (four supertypes, with and without promotion, one type and family): all are accepted. Faults: 690 to 692.
+- 20 shapes (four supertypes, with and without promotion, one type and family): all are accepted at the declaration (a family is checked at its first use, which this program does not reach). Faults: 690 to 692.
 - Boxes: of 1,724 calls at `Dynamic` and `Compiled`, the `Int` on either side, the stated ones agree with the object. `max(2, box)` gives an `Int` (the missing mirror). Two boxes together raise, by design (`boxes-b.log`).
 - `one(T)`, `eps(T)`, `typemax(T)` raise at a box (`by-after.log`), before the stage too. The contract states them, so the reference should say it.
 - ForwardDiff, Unitful, FixedPointNumbers, IntervalArithmetic: no ambiguous pair with a method of the library or a member, in both load orders. Memberships of their types write 1 method in all (`sign` at a `Dual` family) and change no result in the battery (`interop-*.log`).
