@@ -87,10 +87,30 @@ corpus T-247 ^CB63 XFAIL \(T-247\)$
 corpus T-247 ^CB64 XFAIL \(T-247\)$
 corpus T-247 ^CB65 XFAIL \(T-247\)$
 corpus T-247 ^CB66 XFAIL \(T-247\)$
+corpus T-247 ^CB67 XFAIL \(T-247\)$
+corpus T-247 ^CB68 XFAIL \(T-247\)$
+corpus T-247 ^CB70 XFAIL \(T-247\)$
+corpus T-247 ^CB71 XFAIL \(T-247\)$
+corpus T-247 ^CB76 XFAIL \(T-247\)$
+corpus T-247 ^CB78 XFAIL \(T-247\)$
+corpus T-247 ^CB79 XFAIL \(T-247\)$
+corpus T-247 ^CB80 XFAIL \(T-247\)$
+corpus T-247 ^CB82 XFAIL \(T-247\)$
+corpus T-247 ^CB83 XFAIL \(T-247\)$
+corpus T-247 ^CB85 XFAIL \(T-247\)$
+corpus T-247 ^CB86 XFAIL \(T-247\)$
+corpus T-247 ^CB87 XFAIL \(T-247\)$
+corpus T-247 ^CB89 XFAIL \(T-247\)$
+corpus T-247 ^CB90 XFAIL \(T-247\)$
+corpus T-247 ^CB93 XFAIL \(T-247\)$
+corpus T-247 ^CB96 XFAIL \(T-247\)$
 corpus T-247 ^Z6 XFAIL \(T-247\)$
 corpus T-215 ^M44 XFAIL \(T-215\)$
 # the gates: a load of the trait forks compiles 8 instances, Base's own
 gates 289 ^FAIL n75_load_compiles\.jl \(exit 1\)$
+# the box of a session's first trait folds `X isa UnionAll` as every other's does (the library builds no `Type{X}` before the set is open), and
+# Julia then does not fold it to a constant (experiments implementation/chk1/c130.jl, README)
+gates 670 ^FAIL n130_box_member_session\.jl \(exit 1\)$
 # NetworkDynamics' subset: its two known failures, E-373 (E-523 again). Each is no defect of the design:
 #   - the error (diffusion_test.jl and inhomogeneous_test.jl each): TDE refuses a DAE network (an algebraic edge, a constraint
 #     vertex) at an algorithm without a mass matrix, the port's rule (closed issue 119, attic/writeup/record/issues-closed.md);
@@ -157,6 +177,9 @@ record T-248 ^b corpus package unresolved g at string:6 in MethodInstance for e\
 # the same. The library before the stage gives the same lines (experiments implementation/chk1/README.md)
 record T-248 ^b corpus package unresolved \S+ at string:[67] in MethodInstance for \(::Main\.N_CB(9|10)\.var"#g##0#g##1"\{TraitWorld\.Opaque\{1\}\}\)\(\) pc 3: the frame is not in the record's reach
 record T-248 ^b corpus package unresolved h at string:15 in MethodInstance for e\(::Int64\) pc 11: keyed apart: the record names a fault at the line
+# the rows of stage chk1 whose code sorts at an open type (`Base.Sort._sort!(::Vector{Opaque{1}}, …)`): in Julia's code below, the record calls `Base.argtail` of a
+# splatted tuple of unknown length settled, the verifier does not. The library before the stage gives the same 12 lines, and so does julia 989ee30f56
+record T-248 ^b corpus package unresolved argtail at (subarray|multidimensional)\.jl:[0-9]+ in MethodInstance for Base\.(rm_singleton_indices|IteratorsMD\._splitrest)\(::Tuple\{Vararg\{Bool\}\}, .* pc [0-9]+: the frame's record calls the call settled
 # the present check's record on row E7A3, which it accepts (T-208): Julia's code below the module's keyword call, at the
 # split the engine refuses (`reduce(+, ::Tuple{String, String}; init = 0)`), makes a generic call (experiments
 # implementation/ne7/README.md, T-208)

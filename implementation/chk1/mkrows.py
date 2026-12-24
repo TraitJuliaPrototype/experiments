@@ -11,7 +11,10 @@ DT = ('using TraitWorld\n@enforce_fully_typed @trait_module\nexport Dt, asf\n@tr
       '@implement Dt{Float64} Int64 begin asf(x) = Float64(x) end\n@implement Dt{Float64} Float64 begin asf(x) = x end\n@implement Dt{Float32} Float32 begin asf(x) = x end\n')
 NN = 'using TraitWorld\n@declare n(x::Any)::IntegerLike\nn(x::Any) = 3\n'
 PL = 'export h, two, of\nh(x) = x isa Int ? "a" : x\ntwo(f, x) = f(x)\nof(x::Int) = 1\n'
-DEPS = {'C': CAL, 'D': DT, 'N': NN, 'P': PL}
+BD = ('using TraitWorld\n@warn_not_fully_typed @trait_module\nexport bad, good, Vb, vb\n@trait Vb begin\n    vb(x::Vb)::Int = nosuch(x)\nend\n@implement Vb Int64 begin end\n'
+      'function bad(x::K)::K where {K}\n    return nosuch(x)\nend\nfunction good(x::K)::K where {K}\n    return x\nend\n')
+SO = 'using TraitWorld\n@enforce_fully_typed @trait_module\nexport so\nfunction so(v::Vector{K})::Vector{K} where {K}\n    return sort(v)\nend\n'
+DEPS = {'C': CAL, 'D': DT, 'N': NN, 'P': PL, 'B': BD, 'S': SO, 'F': 'export mk, mt, boom\nmk(x) = y -> y\nmt(x) = Base.inferencebarrier((y -> "a",))\nboom(x) = error("a")\n'}
 V = 'g(A::Vector{K})::Bool where {K} = any(p, A)\n'
 # --- a function handed to Julia's code at an open value
 r("a function handed to `any` raises at some member", no, 'p(x::K)::Bool where {K} = x < x\n' + V, 'g([nothing])')
@@ -95,6 +98,44 @@ r("a recursion of the module's own that ends, at its last constant, in a field's
 RC = 'mutable struct Rc; n::Int; s::String; end\n'; CALLRC = 'g(x::Int)::Int = (o(Rc(1, "a"), :n, 3); 0)'
 r("the same, the function's result undeclared", no, RC + 'o(r::Rc, s::Symbol, n::Int) = n == 0 ? setproperty!(r, s, "one") : o(r, s, n - 1)\n' + CALLRC, 'g(1)')
 r("the same, two functions that call each other", no, RC + 'o(r::Rc, s::Symbol, n::Int) = n == 0 ? setproperty!(r, s, "one") : q(r, s, n - 1)\nq(r::Rc, s::Symbol, n::Int) = o(r, s, n)\n' + CALLRC, 'g(1)')
+# --- the repairs after the review: what code given to Julia's functions answers (655)
+r("code given to `filter` answers an `Int` at some values, at concrete types", no, 'g(v::Vector{Int})::Vector{Int} = filter(x -> x > 1 ? true : 1, v)', 'g([1])')
+r("code given to `any` answers an `Int`, at an open type", no, 'g(v::Vector{K})::Bool where {K} = any(x -> 1, v)', 'g(["a"])')
+r("an exported function given to `count` answers a `String` at some values", no, 'p(x::Int) = x > 1 ? "a" : true\ng(v::Vector{Int})::Int = count(p, v)', 'g([1, 2])', export='g, p')
+r("code given to `filter` compares what may be missing", no, 'g(v::Vector{Union{Missing, Int}})::Vector{Union{Missing, Int}} = filter(x -> x == 1, v)', 'g(Union{Missing, Int}[missing])')
+r("code given to `sort` as `by` answers types that do not compare", no, 'g(v::Vector{Int})::Vector{Int} = sort(v; by = x -> x > 1 ? "a" : 1)', 'g([1, 2])')
+r("code given to `sort` as `by` answers one of two types that compare", ok, 'g(v::Vector{Int})::Vector{Int} = sort(v; by = x -> x > 1 ? x : 0.5)', 'g([2, 1])')
+r("code given to `filter` and `count` answers a `Bool` at every branch", ok, 'g(v::Vector{Int})::Int = count(x -> x > 1 ? true : x < 0, filter(x -> x > 1 ? isodd(x) : true, v))', 'g([2, 1])')
+# --- the identity of a constant whose type holds an open type (657)
+TG = 'struct Tag{T} end\nexport Tag\n'
+r("`===` of two singletons whose types name two variables, which may be one type", no, TG + 'g(x::T, y::R)::Int where {T, R <: FloatLike} = Tag{R}() === Tag{T}() ? "a" + 1 : 1', 'g(1.0, 2.0)')
+r("`===` of the types of two open values", no, 'g(x::T, y::R)::Int where {T, R <: FloatLike} = typeof(x) === typeof(y) ? "a" + 1 : 1', 'g(1.0, 2.0)')
+r("two singletons whose types name two variables, both branches right", ok, TG + 'g(x::T, y::R)::Int where {T, R <: FloatLike} = Tag{R}() === Tag{T}() ? 2 : 1', 'g(1.0, 2.0) == 2 || error()')
+# --- `@assume` (658)
+r("`@assume` hands a closure that raises to a plain package's function, at an open type", no, 'g(x::K)::Int where {K} = @assume two(y -> nosuch(y), x)::Int', 'g(1)', 'P')
+r("`@assume` of a call that raises at every type, at an open type", no, 'g(x::K)::Int where {K} = @assume error(x)::Int', 'g(1)')
+r("`@assume` inside a generated function", no, '@generated function g(x::Int)::Int\n    return :(@assume mt(x)::Int)\nend', 'g(1)', 'F')
+r("`@assume` of a function inside the result", no, 'g(x::Int)::Int = (@assume mt(x)::Tuple{Callable{Tuple{Int}, Int}})[1](x)', 'g(1)', 'F')
+r("`@assume` of a function: a value that holds each call to its signature", ok, 'g(x::Int)::Int = (@assume mk(x)::Callable{Tuple{Int}, Int})(x)', 'g(1) == 1 || error()', 'F')
+# --- a method that Julia's code calls and that is not there (656)
+NO = 'struct No; x::Int; end\nexport No\n'
+r("`sort` of the module's own type, which has no `isless`", no, NO + 'g(v::Vector{No})::Vector{No} = sort(v)', 'g([N_{i}.No(2), N_{i}.No(1)])')
+r("the same through the module's own function of any type", no, NO + 'so(v::Vector{K})::Vector{K} where {K} = sort(v)\ng(v::Vector{No})::Vector{No} = so(v)', 'g([N_{i}.No(2), N_{i}.No(1)])')
+r("the same through another package's function of any type, whose check passed", no, NO + 'g(v::Vector{No})::Vector{No} = so(v)', 'g([N_{i}.No(2), N_{i}.No(1)])', 'S')
+r("the same, the type has an `isless`", ok, NO + 'Base.isless(a::No, b::No)::Bool = a.x < b.x\ng(v::Vector{No})::Vector{No} = so(v)', 'g([N_{i}.No(2), N_{i}.No(1)])', 'S')
+r("`sort` of an open type, whose report names `isless`", ok, 'g(v::Vector{K})::Vector{K} where {K} = sort(v)', 'g([2, 1])')
+# --- a declaration of a package whose check failed (636)
+r("a declared function of a package whose check failed, at an open type", no, 'g(x::K)::K where {K} = bad(x)', 'g(1)', 'B')
+r("an operation of a trait whose package's check failed, at its box", no, 'g(x::T)::Int where {T <: Vb} = vb(x)', 'g(1)', 'B')
+# --- a result declared by a trait or by `Self` (659)
+r("a default body returns another type than `Self`", no, '@trait Vb begin\n    vb(x::Self)::Self = 1\nend\n@implement Vb String begin end\n@implement Vb Int64 begin end', 'vb("a") isa String || error()', export='Vb, vb')
+r("a default body returns no member of its declared trait", no, '@trait Vb begin\n    vb(x::Vb)::Vb = nothing\nend\n@implement Vb String begin end', 'vb("a")', export='Vb, vb')
+r("an entry returns no member of its declared trait", no, '@trait Vb begin\n    vb(x::Vb)::Int = 1\nend\n@implement Vb Int64 begin end\ng(x::Int)::Vb = nothing', 'g(1)', export='Vb, vb, g')
+r("a default body returns `Self`, an entry a member of its declared trait", ok, '@trait Vb begin\n    vb(x::Self)::Self = x\nend\n@implement Vb Int64 begin end\ng(x::Int)::Vb = vb(x)', 'g(1)', export='Vb, vb, g')
+r("`@assume` of a plain package's function that raises at every type, at an open type", no, 'g(x::K)::Int where {K} = @assume boom(x)::Int', 'g(1)', 'F')
+r("`sum` of the module's own type with a parameter, which has no `+` at any", no, 'struct El{A}; x::A; end\nexport El\ng(v::Vector{El{K}})::El{K} where {K} = sum(v)', 'g([N_{i}.El(1), N_{i}.El(2)])')
+r("a `Dict` and a `Set` of the module's own type, whose code names fields of other types", ok, NO + 'g(x::No)::Int = length(Dict(1 => x)) + length(Set([x]))', 'g(N_{i}.No(2)) == 2 || error()')
+r("`sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken", ok, 'struct El{A}; x::A; end\nexport El\nBase.isless(a::El, b::El)::Bool = false\ng(v::Vector{El{K}})::Vector{Int} where {K} = sortperm(v)', 'g([N_{i}.El(1), N_{i}.El(2)]) == [1, 2] || error()')
 def long(b):      # (a short form with a declared result and `where` is no definition: `function … end`)
     return '\n'.join((lambda m: f'function {m[1]}\n    return {m[2]}\nend' if m else l)(re.match(r'(?:Base\.)?(\w+\(.*?\)::[^=]+ where \{.*?\}) = (.*)$', l)) for l in b.split('\n'))
 if __name__ == '__main__':

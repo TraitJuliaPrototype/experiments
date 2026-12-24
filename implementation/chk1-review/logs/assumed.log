@@ -1,0 +1,92 @@
+node csp14c10, load 37.50 37.51 38.02, 2026-12-24T02:05:33+01:00, julia ftb-julia2 989ee30f56, TraitWorld chk1-snap a431829, setting on
+┌ Warning: RShim: assumptions the check does not need (it settles the call): sort(v)::Vector{T} (/p/projects/coen/julia-trait-bound/wt/chk1r-exp/implementation/chk1-review/pkgs/RShim/src/RShim.jl:27)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4558
+
+  1 dependency had output during precompilation:
+┌ RUse
+│  [Output was shown above]
+└  
+passed: RShim false RUse false rechecked 0
+listed: 10
+  RPlain.h(x)::T  in inbody (RShim, RShim.jl:7)  at Tuple{typeof(RPlain.h), Any}
+  RPlain.h(x)::T  in #inclosure##0 (RShim, RShim.jl:9)  at Tuple{typeof(RPlain.h), Any}
+  RPlain.h(x)::T  in #inkw#2 (RShim, RShim.jl:11)  at Tuple{typeof(RPlain.h), Any}
+  RPlain.h(x)::Int  in inner (RShim, RShim.jl:13)  at Tuple{typeof(RPlain.h), Int64} returns Int64
+  RPlain.h(1)::Int  in indefault (RShim, RShim.jl:15)  at Tuple{typeof(RPlain.h), Int64} returns Int64
+  RPlain.h(x)::T  in inmacro (RShim, RShim.jl:21)  at Tuple{typeof(RPlain.h), Any}
+  RPlain.two(x...)::T  in insplat (RShim, RShim.jl:25)  at Tuple{typeof(RPlain.two)}
+  sort(v)::Vector{T}  in inshort (RShim, RShim.jl:27)  at Tuple{typeof(sort), Vector} returns Vector
+  RPlain.two((y->begin
+                "a" + 1
+            end), x)::Int  in handed (RShim, RShim.jl:29)  at Tuple{typeof(RPlain.two), RShim.var"#handed##0#handed##1", Any} returns Int64
+  RPlain.un(x)::Int  in small (RShim, RShim.jl:31)  at Tuple{typeof(RPlain.un), Int64} returns Int64
+not listed: [:ingen]
+a run at Int of the generated one: 1
+listed after its run: false
+--- Only_gen: what its end logs: ""
+Main.Only_gen: fully typed; 1 entries
+--- Down: what its end logs: ""
+Main.Down: fully typed, given 10 assumptions (10 of the packages it uses); 2 entries
+--- the shim's own report
+Method is @generated; try `code_lowered` instead.
+--- the user's own report
+RUse: fully typed, given 10 assumptions (10 of the packages it uses); 4 entries
+--- builds_ahead(RShim)
+builds_ahead: RShim, 14 entries
+  4 passes and builds
+  1 passes, does not build ahead
+    inshort at RShim.jl:27
+      hash(::Any) does not build: hash( data::Any, HASH_SEED::UInt64 )::Any in hash at hashing.jl:40; and 206 more
+  9 passes, rests on what only a program's build answers
+    inbody at RShim.jl:7
+      h(::Opaque{1}): at a type the entry leaves open
+    inclosure at RShim.jl:9
+      h(::Opaque{1}): at a type the entry leaves open
+    inkw at RShim.jl:11
+      h(::Opaque{1}): at a type the entry leaves open
+    inmacro at RShim.jl:23
+      h(::Opaque{1}): at a type the entry leaves open
+    insplat at RShim.jl:25
+      two(::Opaque{1}, ::Opaque{1}): at a type the entry leaves open
+    handed at RShim.jl:29
+      two(::var"#handed##0#handed##1", ::Opaque{1}): at a type the entry leaves open
+    inkw at RShim.jl:11
+      h(::Opaque{1}): at a type the entry leaves open
+    inkw at RShim.jl:11
+      h(::Opaque{1}): at a type the entry leaves open
+    indefault at RShim.jl:14
+      UnionAll(::TypeVar, ::Type{Dynamic{var"#s3"<:Dt}}): at a value known only by its trait
+--- builds_ahead(RUse)
+builds_ahead: RUse, 4 entries
+  3 passes and builds (2 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  1 passes, does not build ahead
+    srt at RUse.jl:12
+      hash(::Any) does not build: hash( data::Any, HASH_SEED::UInt64 )::Any in hash at hashing.jl:40; and 206 more
+small(1) 1  small(3) AssumptionError: the assumption `RPlain.un(x)::Int` (RShim, /p/projects/coen/julia-trait-bound/wt/chk1r-exp/implementation/chk1-review/pkgs/RShim/src/RShim.jl:31) does not hold: the call returned a St
+in a loop, inlined: 3  AssumptionError: the assumption `RPlain.un(x)::Int` (RShim, /p/projects/coen/julia-trait-bound/wt/chk1r-exp/implementation/chk1-review/pkgs/RShim/src/RShim.jl:31) does not hold: the call returned a St
+handed(1): MethodError: no method matching +(::String, ::Int64)
+The function `+` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  +(::Any, ::Any, !Matched::Any,
+u2(1): MethodError: no method matching +(::String, ::Int64)
+The function `+` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  +(::Any, ::Any, !Matched::Any,
+check_assumptions(RUse): 
+RUse: 10 assumptions asked at the types the session knows: 1 hold, 1 have no method, 0 break, 9 could not be told
+  unknown  RPlain.h(x)::T (RShim.jl:7): T stands for any type under Any, not a list of members
+  unknown  RPlain.h(x)::T (RShim.jl:9): T stands for any type under Any, not a list of members
+  unknown  RPlain.h(x)::T (RShim.jl:11): T stands for any type under Any, not a list of members
+  unknown  RPlain.h(1)::Int (RShim.jl:15): the session has no type its method takes
+  unknown  RPlain.h(x)::T (RShim.jl:21): T stands for any type under Any, not a list of members
+  unknown  RPlain.two(x...)::T (RShim.jl:25): T stands for any type under Any, not a list of members
+  unknown  sort(v)::Vector{T} (RShim.jl:27): T stands for any type under Any, not a list of members
+  unknown  RPlain.two((y->begin
+                "a" + 1
+            end), x)::Int (RShim.jl:29): T stands for any type under Any, not a list of members
+  no_method  RPlain.two((y->begin
+                "a" + 1
+            end), x)::Int (RShim.jl:29) at Tuple{typeof(handed), Int64}: a call in it that no method takes: Tuple{typeof(RPlain.two), RShim.var"#handed##0#handed##1", Int64}
+  unknown  RPlain.un(x)::Int (RShim.jl:31) at Tuple{typeof(small), Int64}: inferred to return Union{Int64, String}, which may be no Int64

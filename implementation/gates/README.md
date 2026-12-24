@@ -394,5 +394,8 @@ gates in its header comment.
 - `n253_assumptions.jl` — findings 641, 642 (stage chk1; TraitWorld): `@assume` in packages with images: listed, asserted, asked at the session's members; a later method of an assumed
   function ends nothing; one trimmed program. Fails on TraitWorld 5987069, which has no `@assume`
 - `n255_check_ends_its_own_code.jl` also runs, since stage chk1, the bounds engine's check. Fails on a431829 with `drop_code!`'s condition undone
+- `n257_nothing_unsaid.jl` — findings 636, 656, 658, 659 (stage chk1, after its review; TraitWorld; the engine on): a session's first trait is held to its declarations, and no module is
+  blamed for another's fault; what undeclared code calls that the bound does not state is named, counted, and carried by the images; a declaration settles a call only where its owner's
+  check passed; an assumed function comes in its box (`../chk1/n257.jl`, packages `../chk1/pkgs`). Fails on TraitWorld a431829 (3 of 16 checks right, and it stops at the marks, which that library does not have)
 - `n259_number_operations.jl` — findings 666, 678 (stage ops; TraitWorld; a part with the engine on, `../ops/n259.jl`): what the number sets state holds at Base's members; no operation is a method at a set, and a trait
   under one ends no plain code; a member gets what it lacks at its own type; an operation at the type in `@trait`; `Comparable`'s members; the plain idioms pass at a bound, `0.5 * x` and `exp` do not. Fails on julia 989ee30f56
