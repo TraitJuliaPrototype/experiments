@@ -95,7 +95,7 @@ mutable struct AtPrompt
     terminal::Base.TTY
     printed::Vector{UInt8}
 end
-function at_prompt(cmd::Cmd)
+function at_prompt(cmd::Cmd; prompt::Bool = true)
     flags = Base.Filesystem.JL_O_RDWR | Base.Filesystem.JL_O_NOCTTY
     m = ccall(:posix_openpt, Cint, (Cint,), flags)
     (m >= 0 && ccall(:grantpt, Cint, (Cint,), m) == 0 && ccall(:unlockpt, Cint, (Cint,), m) == 0) || error("no terminal to be had")
@@ -109,7 +109,7 @@ function at_prompt(cmd::Cmd)
         end
     catch                                                  # (the process has ended)
     end
-    next_prompt(a, 0)
+    prompt && next_prompt(a, 0)
     return a
 end
 _plain(b::Vector{UInt8}) = replace(String(copy(b)), r"\e\[[0-9;?]*[a-zA-Z]|\e[=>]|\a|\r" => "")

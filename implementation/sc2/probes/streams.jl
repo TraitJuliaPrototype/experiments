@@ -4,7 +4,9 @@ const program, way = ARGS
 const t0 = time_ns()
 if program == "target"
     using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
-    let text = read(joinpath(@__DIR__, "..", "sessions", "schema.jl"), String), dir = mktempdir()
+    # (the struct in the text, so that a library without `@schema` runs the same program)
+    let text = replace(read(joinpath(@__DIR__, "..", "sessions", "schema.jl"), String), "@schema Visit t\n" =>
+            "struct Visit\n    group::String\n    hour::Int\n    conc::Union{Missing, Float64}\nend\n"; count = 1), dir = mktempdir()
         cp(joinpath(ENV["ROOT"], "work", "visit1.csv"), joinpath(dir, "visit1.csv")); cd(dir)
         stop = findfirst("#-- 7 the sample file goes", text)[1]
         for (i, s) in enumerate(split(text[1:stop-1], r"^#--.*\n"m; keepempty = false))
@@ -28,7 +30,9 @@ const T = TraitWorld
 const base = @elapsed T._build_base()
 const beside = way == "start" ? Any[Tuple{typeof(Base.reinit_stdio)}] : way == "types" ? Any[Tuple{typeof(streams),Base.RefValue{Any}}] : Any[]
 const sig = Base.signature_type(main, (Vector{String},))
-check() = T.fully_typed_by_type(sig; beside)
+# (`public`: what a user asks, `fully_typed`; `build`: what `make_executable` asks first)
+check() = way == "public" ? fully_typed(main, (Vector{String},)) : way == "build" ? T._check_before_build(main, (Vector{String},); beside = T._beside_main()) :
+    T.fully_typed_by_type(sig; beside)
 const first_ = @elapsed r = @invokelatest check()
 const again = @elapsed @invokelatest check()
 const codes = length(T._CHECKS_KEPT[T._build_base()].codes)
