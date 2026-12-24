@@ -1,6 +1,6 @@
 # julia --project check.jl [value …] [-- way …]: the check of each value printed each way; writes the pairs that pass to `passes.txt`
 using TraitWorld
-include(joinpath(@__DIR__, "cases.jl"))
+include(joinpath(@__DIR__, get(ENV, "CASES", "cases.jl")))
 k = something(findfirst(==("--"), ARGS), length(ARGS) + 1)
 vs, ws = ARGS[1:k-1], ARGS[k+1:end]
 isempty(vs) && (vs = Cases.NAMES); isempty(ws) && (ws = Cases.WNAMES)
@@ -11,7 +11,7 @@ end
 pass = open(get(ENV, "PASSES", tempname()), "w"); n = [0, 0]
 seen = Dict{String,Int}()
 for v in vs, w in ws
-    T = Base.promote_op(Cases.VALUES[v])
+    T = typeof(Base.invokelatest(Cases.VALUES[v]))
     Cases.applies(w, T) || continue
     r = try fully_typed(Cases.WAYS[w], (T,)) catch e; println("RAISED ", v, " ", w, ": ", first(sprint(showerror, e), 300)); continue end
     if isfullytyped(r)
