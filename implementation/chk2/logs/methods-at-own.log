@@ -1,0 +1,96 @@
+#### 1 last ops-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- wrong iterate: REFUSED DeclarationError: the method iterate(v::Vector{Main.L1.My}) @ Main.L1 string:6 at string:6 (Main.L1), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L1 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 2 of 3 methods   walk: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(iterate)
+== after L1  walk:notyet/2/Int64  some:notyet/1/Any  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk raises MethodError: no method matching _iterate_abstractarray(::Vector{Main.L1.My}, ::Char) The function `_iterate_abstractarray` exists,
+RUN some raises BoundsError: attempt to access 7-codeunit String at index [1]
+RUN first1 Main.L1.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L1.My}) The function `tot` exists, but no method is defined for this combination
+#### 1 last chk2-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- wrong iterate: REFUSED DeclarationError: the method iterate(v::Vector{Main.L1.My}) @ Main.L1 string:6 at string:6 (Main.L1), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L1 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 1 of 3 methods   walk: notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Noth
+== after L1  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk raises MethodError: no method matching _iterate_abstractarray(::Vector{Main.L1.My}, ::Char) The function `_iterate_abstractarray` exists,
+RUN some raises BoundsError: attempt to access 7-codeunit String at index [1]
+RUN first1 Main.L1.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L1.My}) The function `tot` exists, but no method is defined for this combination
+#### 1 first ops-tw
+-- wrong iterate: accepted
+-- then W1: REFUSED
+== after L1  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk raises MethodError: no method matching _iterate_abstractarray(::Vector{Main.L1.My}, ::Char) The function `_iterate_abstractarray` exists,
+RUN some raises BoundsError: attempt to access 7-codeunit String at index [1]
+RUN first1 Main.L1.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L1.My}) The function `tot` exists, but no method is defined for this combination
+#### 1 first chk2-tw
+-- wrong iterate: accepted
+-- then W1: REFUSED
+== after L1  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk raises MethodError: no method matching _iterate_abstractarray(::Vector{Main.L1.My}, ::Char) The function `_iterate_abstractarray` exists,
+RUN some raises BoundsError: attempt to access 7-codeunit String at index [1]
+RUN first1 Main.L1.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L1.My}) The function `tot` exists, but no method is defined for this combination
+#### 2 last ops-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- right iterate: REFUSED DeclarationError: the method iterate(v::Vector{Main.L2.My}) @ Main.L2 string:6 at string:6 (Main.L2), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L2 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 2 of 3 methods   walk: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(iterate)
+== after L2  walk:notyet/2/Int64  some:notyet/1/Any  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some true
+RUN first1 Main.L2.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L2.My}) The function `tot` exists, but no method is defined for this combination
+#### 2 last chk2-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- right iterate: REFUSED DeclarationError: the method iterate(v::Vector{Main.L2.My}) @ Main.L2 string:6 at string:6 (Main.L2), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L2 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 1 of 3 methods   walk: notyet: not yet: Julia's undeclared typeof(iterate) at an open value, its result at the bound Union{Noth
+== after L2  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some true
+RUN first1 Main.L2.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L2.My}) The function `tot` exists, but no method is defined for this combination
+#### 2 first ops-tw
+-- right iterate: accepted
+-- then W1: REFUSED
+== after L2  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some true
+RUN first1 Main.L2.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L2.My}) The function `tot` exists, but no method is defined for this combination
+#### 2 first chk2-tw
+-- right iterate: accepted
+-- then W1: REFUSED
+== after L2  walk:notyet/2/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some true
+RUN first1 Main.L2.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L2.My}) The function `tot` exists, but no method is defined for this combination
+#### 6 last ops-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- wrong any: REFUSED DeclarationError: the method any(f::Callable{Tuple{Main.L6.My}, Bool}, v::Vector{Main.L6.My}) @ Main.L6 string:6 at string:6 (Main.L6), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L6 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 1 of 1 methods   some: dispatch: an ambiguity for some type under the bound: Tuple{typeof(any
+== after L6  walk:pass/3/Int64  some:notyet/1/Any  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some raises MethodError: any(::Main.W1.var"#some##0#some##1", ::Vector{Main.L6.My}) is ambiguous.  Candidates:   any(f::Function, a::AbstractA
+RUN first1 Main.L6.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L6.My}) The function `tot` exists, but no method is defined for this combination
+#### 6 last chk2-tw
+== alone  walk:pass/3/Int64  some:pass/1/Bool  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+-- wrong any: REFUSED DeclarationError: the method any(f::Callable{Tuple{Main.L6.My}, Bool}, v::Vector{Main.L6.My}) @ Main.L6 string:6 at string:6 (Main.L6), defined after the end of Main.W1, changes what Main.W1's checked entries run (traits §14.3, §12.2): Main.L6 answers for it, not Main.W1: BoundsCheckError: the bounds check of Main.W1 refused 1 of 1 methods   some: dispatch: an ambiguity for some type under the bound: Tuple{typeof(any
+== after L6  walk:pass/3/Int64  some:notyet/1/Any  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some raises MethodError: any(::Main.W1.var"#some##0#some##1", ::Vector{Main.L6.My}) is ambiguous.  Candidates:   any(f::Function, a::AbstractA
+RUN first1 Main.L6.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L6.My}) The function `tot` exists, but no method is defined for this combination
+#### 6 first ops-tw
+-- wrong any: accepted
+-- then W1: REFUSED
+== after L6  walk:pass/3/Int64  some:refused/1/Union{Bool, String}  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some raises MethodError: any(::Main.W1.var"#some##0#some##1", ::Vector{Main.L6.My}) is ambiguous.  Candidates:   any(f::Function, a::AbstractA
+RUN first1 Main.L6.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L6.My}) The function `tot` exists, but no method is defined for this combination
+#### 6 first chk2-tw
+-- wrong any: accepted
+-- then W1: REFUSED
+== after L6  walk:pass/3/Int64  some:refused/1/Union{Bool, String}  first1:pass/1/TraitWorld.Opaque{1}  tot:pass/2/TraitWorld.StandIns.Opaque_1_under_FloatLike
+RUN walk 1
+RUN some raises MethodError: any(::Main.W1.var"#some##0#some##1", ::Vector{Main.L6.My}) is ambiguous.  Candidates:   any(f::Function, a::AbstractA
+RUN first1 Main.L6.My(1.0)
+RUN tot raises MethodError: no method matching tot(::Vector{Main.L6.My}) The function `tot` exists, but no method is defined for this combination

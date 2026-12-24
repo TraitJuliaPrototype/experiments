@@ -17,5 +17,5 @@ elseif c === :BLateOwn   # a plain package's, outside the declaration: reported 
     right(B.passed(BGive), "a later plain method outside the declaration: BGive's verdict stands"); right(at isa Exception, "the call at its type raises, and gives no wrong value: $(typeof(at))")
 else                     # a plain package's method of Base's function, which the reading at the open value takes
     right(!B.passed(BGive), "a later method of Base's `iterate` that breaks it: BGive's kept verdict does not stand"); a = again(BGive)
-    right(!a[1] && sort(a[2]) == ["some", "walk"], "checked again, the two that iterate are refused, the third not: $(a[2])"); right(at isa Exception, "the call at its type raises: $(typeof(at))")
+    right(!a[1] && a[2] == ["walk"], "checked again, the one that calls `iterate` itself is refused; in Julia's `any` the later package's method at its own type is that package's matter (finding 664): $(a[2])"); right(at isa Exception, "the call at its type raises: $(typeof(at))")
 end
