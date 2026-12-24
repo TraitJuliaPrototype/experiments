@@ -367,13 +367,13 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CF4 | the dropped result used as a value | refuse | stage chk4 (`../chk4`) |
 | CF5 | another package's type made by Julia's implicit constructor | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF6 | the same, its variable bounded | pass | stage chk4 (`../chk4`) |
-| CF7 | the same at an open variable outside the bound | refuse | stage chk4 (`../chk4`) |
+| CF7 | the same, an argument that may not convert to its field's type | refuse | stage chk4 (`../chk4`) |
 | CF8 | `findfirst(isequal(x), v)` | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF9 | a test of a field that no code can write says what the next read gives | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF10 | the same, the branches swapped | refuse | stage chk4 (`../chk4`) |
 | CF11 | the same at a field that code can write | refuse | stage chk4 (`../chk4`) |
-| CF12 | the same, the variable assigned between | refuse | stage chk4 (`../chk4`) |
-| CF13 | the same by `isnothing` | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF12 | the same, the variable assigned between the read and the test | refuse | stage chk4 (`../chk4`) |
+| CF13 | the same by `isnothing`, at known types | pass | stage chk4 (`../chk4`) |
 | CF14 | a method that names one variable at two places | pass | stage chk4 (`../chk4`) |
 | CF15 | the same where no other method takes the call | refuse | stage chk4 (`../chk4`) |
 | CF16 | `setindex!` at a `Dict` of a union | pass | stage chk4 (`../chk4`) |
@@ -386,6 +386,8 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CF23 | a method at one member's wrapper alone | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF24 | two values of type `Any` taken for one type | refuse | stage chk4 (`../chk4`) |
 | CF25 | code given to Julia's code, one of its answers no method there takes | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF26 | a method that names one variable at two places, wrong there | refuse | stage chk4 (`../chk4`) |
+| CF27 | `@info` in a checked package | pass | stage chk4 (`../chk4`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |
