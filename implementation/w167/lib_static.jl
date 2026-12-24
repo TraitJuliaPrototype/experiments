@@ -12,7 +12,11 @@
 #   macro   from a macro of the library (a definition's expansion). Must be empty.
 #   site    from the code a run-time site by intent reaches (a function passed to `_runtime_site`: a message, the
 #           logger): off those paths by construction (allowed).
-#   other   the rest (the library's tools a user calls). Must be empty.
+#   report  the rest, in the files that make a report of fully typed mode (REPORTS): the hook asks for a report through
+#           `_runtime_site`, and within it the calls at values of any type leave no edge to walk. Its code is in the
+#           image to make a first report fast; a load that ends it costs that report its compile again, and touches
+#           no hook (allowed, and counted).
+#   other   the rest (the library's other tools a user calls). Must be empty.
 # EXCEPTIONS: by function (a closure by the function it is written in), with the reason; they are not counted.
 # `OUTSIDE <n>` counts the instances on the paths hook, macro and other that are not exceptions; `STATIC OK` when
 # it is 0 (STRICT=1 exits 1 on a FAIL).
@@ -30,6 +34,7 @@ const EXCEPTIONS = Dict{String,String}(
                          "method's policy, inference) at any call signature; every caller reaches it through `_runtime_site`, " *
                          "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
+const REPORTS = ("fullytyped.jl", "buildbase.jl")       # (buildbase.jl reads the build's replacements of Base for the check)
 for p in ARGS
     @eval using $(Symbol(p))
 end
@@ -90,14 +95,15 @@ for m in (isdefined(TraitWorld, :_runtime_site) ? methods(TraitWorld._runtime_si
 end
 siteroots = [ci for ci in lib if (b = Base.unwrap_unionall(Base.Compiler.get_ci_mi(ci).specTypes); !isempty(b.parameters) && b.parameters[1] in sitetypes)]
 onhook, onmacro, onsite = reach(hookroots), reach(macroroots), reach(siteroots)
-path(ci) = ci in onhook ? :hook : ci in onmacro ? :macro : ci in onsite ? :site : :other
+path(ci) = ci in onhook ? :hook : ci in onmacro ? :macro : ci in onsite ? :site :
+    basename(string((Base.Compiler.get_ci_mi(ci).def::Method).file)) in REPORTS ? :report : :other
 excused = [ci for ci in outside if haskey(EXCEPTIONS, key(ci))]
-rest = [ci for ci in outside if !haskey(EXCEPTIONS, key(ci)) && path(ci) !== :site]
+rest = [ci for ci in outside if !haskey(EXCEPTIONS, key(ci)) && !(path(ci) in (:site, :report))]
 println("HOOKS ", length(hookroots), " instances, deep ", count(g2, hookroots), " | MACROS ", length(macroroots), ", deep ",
         count(g2, macroroots), " | functions passed to _runtime_site ", length(sitetypes))
 for ci in sort(hookroots; by = short); println("    ", g2(ci) ? "deep    " : "OUTSIDE ", short(ci, 150)); end
 println("BY PATH (outside the class): hook ", count(ci -> path(ci) === :hook, outside), " | macro ", count(ci -> path(ci) === :macro, outside),
-        " | site ", count(ci -> path(ci) === :site, outside), " | other ", count(ci -> path(ci) === :other, outside))
+        " | site ", count(ci -> path(ci) === :site, outside), " | report ", count(ci -> path(ci) === :report, outside), " | other ", count(ci -> path(ci) === :other, outside))
 cones = IdDict(ci => cone(ci) for ci in outside)
 fmt(f::Fault) = string(f.kind, " ", first(string(f.sig), 150))
 const QUIET = get(ENV, "QUIET", "0") == "1"      # the summary and the instances counted only
@@ -135,7 +141,7 @@ for ci in sort([ci for ci in lib if !fromimage(ci)]; by = short); println("    "
 end # QUIET
 println("\nOUTSIDE ", length(rest), " (hook ", count(ci -> path(ci) === :hook, rest), ", macro ", count(ci -> path(ci) === :macro, rest),
         ", other ", count(ci -> path(ci) === :other, rest), ") | behind a run-time site by intent ", count(ci -> path(ci) === :site, outside),
-        " | named exceptions ", length(excused), " | of ", length(lib))
+        " | the reports' code ", count(ci -> path(ci) === :report, outside), " | named exceptions ", length(excused), " | of ", length(lib))
 foreach(ci -> println("    [", path(ci), "] ", key(ci), ": ", short(ci, 140)), rest)
 ok = isempty(rest)
 println(ok ? "STATIC OK" : "STATIC FAIL")
