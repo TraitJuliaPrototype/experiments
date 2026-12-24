@@ -1,0 +1,140 @@
+csp14c02
+2026-12-24T16:35:58+01:00
+46.49 46.56 47.59 42/3822 290346
+user 57.00 s, system 3.61 s, major faults 0, minor 1126441
+session exit 0
+input	seconds	compiled	status
+start	0.689	0	ok
+1 using	2.942	0	ok
+1 load, to look	0.108	0	ok
+1 the schema, printed	0.086	0	ok
+1 the schema, stated	0.036	0	ok
+1 load	0.085	0	ok
+2 describe	0.172	0	ok
+2 rows without gaps	0.086	0	ok
+2 histogram	0.059	0	ok
+2 save	0.108	0	ok
+3 the fit: a function	0.046	0	ok
+3 the fits	0.465	0	ok
+4 the right-hand side	0.049	0	ok
+4 the simulation: a function	0.061	0	ok
+4 solve	0.157	0	ok
+5 the plot: a function	0.047	0	ok
+5 data and solution	0.134	0	ok
+6 another right-hand side	0.002	0	ok
+6 solve again	0.143	0	ok
+6 plot again	0.036	0	ok
+6 more bins	0.012	0	ok
+7 one function of a path	0.049	0	ok
+7 it runs	0.193	0	ok
+7 a main	0.046	0	ok
+7 a quick binary	8.627	0	warning
+8 its run	1.103	0	ok
+9 the right-hand side edited	0.002	0	ok
+9 a quick binary	3.385	0	warning
+9 its run	0.679	0	ok
+10 edited again	0.002	0	ok
+10 a quick binary	3.918	0	warning
+10 the session	0.225	0	ok
+11 the trimmed binary	31.472	0	warning
+exit	0.094	0	code 0
+julia> julia> julia> make_executable(main, "decay"; quick = true)julia> make_executable(main, "decay"; quick = true)
+[ Info: decay is written in 8.5 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/quick2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/p/decay"
+
+julia> julia> julia> run(`./decay visit2.csv`)julia> run(`./decay visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+Process(`./decay visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 30)
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 30)
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> make_executable(main, "decay"; quick = true)julia> make_executable(main, "decay"; quick = true)
+[ Info: decay is written in 3.4 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/quick2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/p/decay"
+
+julia> julia> julia> run(`./decay visit2.csv`)julia> run(`./decay visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.38
+high: c0 = 10.9, k = 0.1392, after a day 0.545
+medium: c0 = 4.639, k = 0.1492, after a day 0.15
+Process(`./decay visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> make_executable(main, "decay"; quick = true)julia> make_executable(main, "decay"; quick = true)
+[ Info: decay is written in 3.9 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/quick2-depot. Without `quick` a build takes longer and the program is small and starts faster
+"/p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/p/decay"
+
+julia> julia> julia> cd(() -> analyze("../visit2.csv"), "s")julia> cd(() -> analyze("../visit2.csv"), "s")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> julia> make_executable(main, "small")julia> make_executable(main, "small")
+[ Info: make_executable: the build replays the 12 definitions of the session that main depends on; 20 other statements are not replayed
+[ Info: small runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+"/p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/p/small"
+
+julia> julia> 
+=== quick against trimmed, each in a directory of its own
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+exit 0
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+exit 0
+high: c0 = 10.119, k = 0.1519, after a day 0.429
+low: c0 = 2.193, k = 0.1003, after a day 0.218
+medium: c0 = 5.081, k = 0.1402, after a day 0.224
+exit 0
+decay: ../wrong.csv: no column conc; the columns are group, hour, concentration
+exit 1
+decay: ../wrongtype.csv, line 2, column hour: "9h" is no Int
+exit 1
+decay: opening file "../none.csv": No such file or directory
+exit 1
+text equal
+hist.png equal
+fit.png equal
+pictures equal to the session's (visit2)
+=== what a run compiles: --trace-compile, output to a file, a pipe, a terminal
+  3 /p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/of
+  3 /p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/op
+  3 /p/projects/coen/julia-trait-bound/wt/quick2-tmp/session-2/ot
+  9 total
+tf: 0 compiled
+tp: 0 compiled
+tt: 0 compiled
+tc: 6 compiled
+=== start: whole runs, seconds
+348 341 345 355 344 ms decay
+109 95 94 95 98 ms small
+344 341 356 375 351 ms decay
+105 94 94 94 96 ms small
+-rwxr-xr-x 1 hellmann users      812 Dec 24 16:36 decay
+-rwxrwx--x 1 hellmann users 10097368 Dec 24 16:37 small
+
+decay.quick:
+total 1700
+drwxr-xr-x 2 hellmann users    4096 Dec 24 16:36 .
+drwxrwx--x 7 hellmann users    4096 Dec 24 16:37 ..
+-rw-rw---- 1 hellmann users     558 Dec 24 16:36 load.jl
+-rw-rw---- 1 hellmann users    9484 Dec 24 16:36 main.ji
+-rwxrwx--x 1 hellmann users 1715112 Dec 24 16:36 main.so
