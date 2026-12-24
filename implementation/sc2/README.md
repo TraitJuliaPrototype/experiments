@@ -188,3 +188,9 @@ The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/pl
 - **`println(io, v)` of a `Vector{String}`** was refused in a trimmed build before stage prt (`get(io, :typeinfo, Any)` is `Any`); not asked again since.
 - **A `BuildError` at the prompt prints the library's own frames** under its message.
 - **`make_executable` of a `main` that can only raise** said "it infers Union{}"; it now names the call.
+
+## 9. comp at the merge (the main session)
+
+`logs/comp/run.out` (TraitWorld 8a2a157, julia 308e704cce), against stage prt's: every verdict, pair, order and build is the same. Two times differ.
+- **The first result with warnings: 4.67 s against 4.39 s.** The run prints to files, where the check now reads the terminal's code too (§5). At a terminal the target program's check takes 1.6 % more.
+- **The first result with the warnings off: 0.069 s against 0.038 s.** The two builds compile the same functions (`quiet.sh`, `logs/comp-quiet/`). About 35 ms move from the script's own printing of numbers (43 ms before, 8 ms now) into the text of a `DomainError` (23 ms before, 57 ms now); the sum is the same. Which shared code it is was not looked for.
