@@ -17,7 +17,7 @@ H=$(cd "$(dirname "$0")" && pwd); EXP=$(cd "$H/../.." && pwd)
 R=$H; while [ ! -f "$R/env.sh" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 [ $# -ge 2 ] || { sed -n 2,14p "$0"; exit 2; }
 if [ -z "${SLURM_JOB_ID:-}" ] && [ "${ORACLES_LOCAL:-0}" != 1 ]; then
-  exec "$R/tools-local/onnode.sh" -c "${CORES:-16}" -m "${MEM:-120G}" -t "${TIME:-6:00:00}" -- bash "$H/oracles.sh" "$@"
+  exec "$R/tools-local/onnode.sh" -c "${CORES:-16}" -m "${MEM:-$(( ${CORES:-16} * 54 / 10 ))G}" -t "${TIME:-6:00:00}" -- bash "$H/oracles.sh" "$@"
 fi
 cd "$R"; source "$R/env.sh" > /dev/null 2>&1; ulimit -c 0
 export JULIA_PKG_OFFLINE=true TW_ROOT=$R
