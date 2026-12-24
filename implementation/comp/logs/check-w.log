@@ -1,0 +1,32 @@
+node csp14c10, load 37.87 38.14 38.17, 2026-12-24T01:55:28+01:00, sources 2936ba87+dirty, julia 989ee30f56, vanilla 1.13.2, TraitWorld chk1-snap a431829
+=== Uncertain
+┌ Warning: Uncertain: assumptions the check does not need (it settles the call): floor(Int, @assume(log10(err)::T))::Int (/p/projects/coen/julia-trait-bound/wt/comp-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:141)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk1-snap/src/bounds.jl:4558
+
+  1 dependency had output during precompilation:
+┌ Uncertain
+│  [Output was shown above]
+└  
+MODULE	Uncertain	entries 59 pass 59 refused 0 notyet 0	assumptions 20 of 13 functions	mode 1	1.9 s
+A	55	hypot(a, b)::T	in quadsum
+A	59	(-(a.val))::T	in -
+A	90	cos(v)::T	in sin
+A	90	exp(v)::T	in exp
+A	90	sin(v)::T	in cos
+A	91	tanh(v)::T	in tanh
+A	94	sin(v)::T	in sin
+A	94	exp(v)::T	in exp
+A	94	cos(v)::T	in cos
+A	94	log(v)::T	in log
+A	94	tanh(v)::T	in tanh
+A	107	isfinite(a.val)::Bool	in isfinite
+A	107	isfinite(a.err)::Bool	in isfinite
+A	125	any((x->begin
+                uncertainty(x) == zero(T)
+            end), xs)::Bool	in weightedmean
+A	141	log10(err)::T	in shown_digits
+A	141	floor(Int, @assume(log10(err)::T))::Int	in shown_digits
+A	149	round(a.val; digits)::T	in show
+A	149	round(a.err; digits)::T	in show
+A	156	tryparse(T, strip(parts[1]))::Union{Nothing, T}	in tryparse
+A	159	tryparse(T, strip(parts[2]))::Union{Nothing, T}	in tryparse
