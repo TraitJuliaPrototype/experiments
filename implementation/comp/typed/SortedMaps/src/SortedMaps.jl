@@ -13,63 +13,67 @@ struct SortedMap{K,V} <: AbstractDict{K,V}
     vs::Vector{V}
     SortedMap{K,V}() where {K,V} = new{K,V}(K[], V[])
 end
-function SortedMap{K,V}(pairs) where {K,V}
+function SortedMap{K,V}(pairs::Iterable{P}) where {K,V,P}
     m = SortedMap{K,V}()
-    for (k, v) in pairs
-        m[k] = v
+    for p in pairs
+        kv = @assume convert(Pair{K,V}, p)::Pair{K,V}
+        m[kv.first] = kv.second        # F: (k, v) in pairs, m[k] = v
     end
     return m
 end
-SortedMap(pairs::AbstractVector{Pair{K,V}}) where {K,V} = SortedMap{K,V}(pairs)
-SortedMap(pairs::Pair{K,V}...) where {K,V} = SortedMap{K,V}(pairs)
-SortedMap(d::AbstractDict{K,V}) where {K,V} = SortedMap{K,V}(d)
+SortedMap(pairs::Iterable{Pair{K,V}}) where {K,V} = SortedMap{K,V}(pairs)
+SortedMap(pairs::Pair{K,V}...) where {K,V} = SortedMap{K,V}(Pair{K,V}[pairs...])        # F: SortedMap{K,V}(pairs)
 
-"Where `k` is or belongs, and whether it is there."
-function locate(m::SortedMap, k)
-    i = searchsortedfirst(m.ks, k)
-    return i, i <= length(m.ks) && isequal(m.ks[i], k)
-end
+# F: one function, `i, found = locate(m, k)`
+"Where `k` is or belongs."
+place(m::SortedMap, k) = searchsortedfirst(m.ks, k)
+"Whether `k` is at its place `i`."
+holds(m::SortedMap, i::Int, k) = i <= length(m.ks) && isequal(m.ks[i], k)
+
+# a key and a value as they are stored
+keyof(::SortedMap{K}, k) where {K} = @assume convert(K, k)::K
+valof(::SortedMap{K,V}, v) where {K,V} = @assume convert(V, v)::V
 
 Base.length(m::SortedMap) = length(m.ks)
 Base.keys(m::SortedMap) = m.ks
 Base.values(m::SortedMap) = m.vs
-Base.haskey(m::SortedMap, k) = locate(m, k)[2]
-function Base.iterate(m::SortedMap, i = 1)
+Base.haskey(m::SortedMap, k) = holds(m, place(m, k), k)
+function Base.iterate(m::SortedMap, i::Int = 1)
     i > length(m.ks) && return nothing
     return m.ks[i] => m.vs[i], i + 1
 end
 
 function Base.getindex(m::SortedMap, k)
-    i, found = locate(m, k)
-    found || throw(KeyError(k))
+    i = place(m, k)
+    holds(m, i, k) || throw(KeyError(k))
     return m.vs[i]
 end
 function Base.get(m::SortedMap, k, default)
-    i, found = locate(m, k)
-    return found ? m.vs[i] : default
+    i = place(m, k)
+    return holds(m, i, k) ? m.vs[i] : default
 end
-function Base.get!(f::Function, m::SortedMap, k)
-    i, found = locate(m, k)
-    if !found
+function Base.get!(f::All{Function,Callable{Tuple{},V}}, m::SortedMap{K,V}, k) where {K,V}
+    i = place(m, k)
+    if !holds(m, i, k)
         insert!(m.vs, i, f())
-        insert!(m.ks, i, k)
+        insert!(m.ks, i, keyof(m, k))
     end
     return m.vs[i]
 end
-Base.get!(m::SortedMap, k, default) = get!(() -> default, m, k)
+Base.get!(m::SortedMap, k, default) = get!(() -> valof(m, default), m, k)
 function Base.setindex!(m::SortedMap, v, k)
-    i, found = locate(m, k)
-    if found
-        m.vs[i] = v
+    i = place(m, k)
+    if holds(m, i, k)
+        m.vs[i] = valof(m, v)
     else
-        insert!(m.ks, i, k)
-        insert!(m.vs, i, v)
+        insert!(m.ks, i, keyof(m, k))
+        insert!(m.vs, i, valof(m, v))
     end
     return m
 end
 function Base.delete!(m::SortedMap, k)
-    i, found = locate(m, k)
-    if found
+    i = place(m, k)
+    if holds(m, i, k)
         deleteat!(m.ks, i)
         deleteat!(m.vs, i)
     end
@@ -114,20 +118,27 @@ function mapvalues(f, m::SortedMap)
     append!(out.vs, vs)
     return out
 end
-function Base.filter!(pred, m::SortedMap)
-    keep = [pred(kv) for kv in m]
+function Base.filter!(pred::Callable{Tuple{Pair{K,V}},Bool}, m::SortedMap{K,V}) where {K,V}
+    keep = Bool[pred(kv) for kv in m]        # F: [pred(kv) for kv in m]
     deleteat!(m.ks, .!keep)
     deleteat!(m.vs, .!keep)
     return m
 end
 "Every entry of `others` put into `m`; where both have a key, `combine(old, new)`."
-function Base.mergewith!(combine, m::SortedMap, others::AbstractDict...)
-    for other in others, (k, v) in other
+function Base.mergewith!(combine::Callable{Tuple{V,V},V}, m::SortedMap{K,V}, others::All{AbstractDict,Reiterable{Pair{K,V}}}...) where {K,V}
+    for other in others, kv in other        # F: (k, v) in other
+        k, v = kv.first, kv.second
         m[k] = haskey(m, k) ? combine(m[k], v) : v
     end
     return m
 end
-Base.merge!(m::SortedMap, others::AbstractDict...) = mergewith!((old, new) -> new, m, others...)
+function Base.merge!(m::SortedMap{K,V}, others::All{AbstractDict,Reiterable{Pair{K,V}}}...) where {K,V}
+    # F: mergewith!((old, new) -> new, m, others...)
+    for other in others, kv in other
+        m[kv.first] = kv.second
+    end
+    return m
+end
 
 """
     groupby(f, items)
@@ -143,8 +154,8 @@ function groupby(f, items)
     return out
 end
 "How often each item occurs."
-function countmap(items)
-    out = SortedMap{eltype(items),Int}()
+function countmap(items::Iterable{X}) where {X}
+    out = SortedMap{X,Int}()
     for x in items
         out[x] = get(out, x, 0) + 1
     end
@@ -159,7 +170,7 @@ end
 function Base.show(io::IO, ::MIME"text/plain", m::SortedMap)
     print(io, "SortedMap of ", length(m), length(m) == 1 ? " entry" : " entries")
     isempty(m) && return
-    names = string.(m.ks)
+    names = @assume string.(m.ks)::Vector{String}
     width = maximum(textwidth, names)
     for (name, v) in zip(names, m.vs)
         print(io, "\n  ", rpad(name, width), " => ", v)
