@@ -1,0 +1,433 @@
+
+######## (a) the checks
+MODULE	Uncertain	entries 59 pass 59 refused 0 notyet 0	assumptions 20 of 13 functions	mode 2	1.9 s
+MODULE	RingBuffers	entries 23 pass 23 refused 0 notyet 0	assumptions 2 of 2 functions	mode 2	2.3 s
+MODULE	SortedMaps	entries 33 pass 31 refused 0 notyet 2	assumptions 4 of 2 functions	mode 1	3.4 s
+MODULE	Numerics	entries 61 pass 61 refused 0 notyet 0	assumptions 3 of 2 functions	mode 2	15.7 s
+MODULE	TextTables	entries 52 pass 46 refused 0 notyet 6	assumptions 2 of 2 functions	mode 1	2.8 s
+MODULE	Lab	entries 28 pass 27 refused 0 notyet 1	assumptions 0 of 0 functions	mode 1	15.9 s
+
+######## (a) the assumptions
+FUNCTION	typeof(-)	Uncertain 1
+FUNCTION	typeof(Core.kwcall)	Uncertain 2, TextTables 1
+FUNCTION	typeof(any)	Uncertain 1
+FUNCTION	typeof(broadcast)	SortedMaps 1
+FUNCTION	typeof(convert)	SortedMaps 3, RingBuffers 1
+FUNCTION	typeof(cos)	Uncertain 2
+FUNCTION	typeof(exp)	Uncertain 2
+FUNCTION	typeof(floor)	Uncertain 1
+FUNCTION	typeof(hypot)	Uncertain 1
+FUNCTION	typeof(isfinite)	Uncertain 2
+FUNCTION	typeof(join)	RingBuffers 1
+FUNCTION	typeof(log)	Uncertain 1
+FUNCTION	typeof(log10)	Uncertain 1
+FUNCTION	typeof(rolling)	Numerics 1
+FUNCTION	typeof(round)	TextTables 1
+FUNCTION	typeof(sign)	Numerics 2
+FUNCTION	typeof(sin)	Uncertain 2
+FUNCTION	typeof(tanh)	Uncertain 2
+FUNCTION	typeof(tryparse)	Uncertain 2
+CHECK	Uncertain	Dict(:breaks => 2, :unknown => 11, :holds => 83, :no_method => 8)
+CHECK	RingBuffers	Dict(:unknown => 2, :holds => 8)
+CHECK	SortedMaps	Dict(:unknown => 4, :holds => 44)
+CHECK	Numerics	Dict(:holds => 14)
+CHECK	TextTables	Dict(:breaks => 2, :unknown => 2, :holds => 6)
+CHECK	Lab	Dict{Symbol, Int64}()
+TOTAL	questions Dict(:breaks => 4, :unknown => 19, :holds => 155, :no_method => 8)	sites 31: hold at every type asked 5, some question not told 17, none told 0, break or no method somewhere 9
+
+######## (b) tests, pairs, program
+== plain: tests
+Uncertain     |   22     22  0.3s
+RingBuffers   |   18     18  0.6s
+SortedMaps    |   17     17  1.0s
+Numerics      |   23     23  1.3s
+TextTables    |   14     14  1.0s
+== vanilla: tests
+Uncertain     |   22     22  0.3s
+RingBuffers   |   18     18  0.6s
+SortedMaps    |   17     17  1.0s
+Numerics      |   23     23  1.3s
+TextTables    |   14     14  0.9s
+== typed: tests
+Uncertain     |   22     22  0.3s
+RingBuffers   |   18     18  7.0s
+SortedMaps    |   17     17  8.7s
+Numerics      |   23     23  11.6s
+TextTables    |   14     14  13.6s
+== vanilla: pairs, the lines that differ from plain
+== vanilla: lab, the lines that differ from plain
+== typed: pairs, the lines that differ from plain
+30,31c30,31
+< UT bar: raises MethodError: no method matching round(::Measurement{Float64}, ::RoundingMode{:Nearest})
+< This error has been manually thrown, explicitly, so the method may exist
+---
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+40,41c40,41
+< RN state: raises MethodError: Cannot `convert` an object of type Vector{Float64} to an object of type RingBuffer{Float64}
+< The function `convert` exists, but no method is defined
+---
+> RN state: raises MethodError: no method matching integrate(::var"#146#147", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but 
+== typed: lab, the lines that differ from plain
+
+######## (b) the pairs from typed callers
+cases 53
+ones: differ 2
+all: differ 2
+== each case alone in its session, the lines that differ from plain
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+> RN state: raises MethodError: no method matching integrate(::var"#15#16", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but no
+== all cases in one session
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+> RN state: raises MethodError: no method matching integrate(::var"#153#154", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but 
+
+######## (b) one call, in different orders
+CASE	none	0.6 s	right
+AGAIN	none	the same call right	another caller right
+CASE	types	0.2 s	right
+AGAIN	types	the same call right	another caller right
+CASE	fitted	0.1 s	right
+AGAIN	fitted	the same call right	another caller right
+CASE	fitted-types	0.2 s	right
+AGAIN	fitted-types	the same call right	another caller right
+CASE	linefit	0.0 s	right
+AGAIN	linefit	the same call right	another caller right
+CASE	plus	0.6 s	right
+AGAIN	plus	the same call right	another caller right
+CASE	mean	0.5 s	right
+AGAIN	mean	the same call right	another caller right
+CASE	floats	0.0 s	right
+AGAIN	floats	the same call right	another caller right
+CASE	ownvec	0.5 s	right
+AGAIN	ownvec	the same call right	another caller right
+CASE	inferonly	0.0 s	right
+AGAIN	inferonly	the same call right	another caller right
+
+######## (b) kept verdicts by order
+85
+ROW	Uncertain	after RingBuffers	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after SortedMaps	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after Numerics	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after TextTables	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after Lab	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after LateMember	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Uncertain	after LateBase	kept 59 passed true	ended 1	read again: pass 1 not 0	1.6 s
+ROW	Uncertain	after RingBuffers+SortedMaps+Numerics+TextTables+Lab	kept 59 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after Uncertain	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after SortedMaps	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after Numerics	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after TextTables	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after Lab	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after LateMember	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after LateBase	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	RingBuffers	after Uncertain+SortedMaps+Numerics+TextTables+Lab	kept 23 passed true	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after Uncertain	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after RingBuffers	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after Numerics	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after TextTables	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after Lab	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after LateMember	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after LateBase	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	SortedMaps	after Uncertain+RingBuffers+Numerics+TextTables+Lab	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	Numerics	after Uncertain	kept 61 passed true	ended 19	read again: pass 16 not 3	15.7 s
+ROW	Numerics	after RingBuffers	kept 61 passed true	ended 3	read again: pass 3 not 0	14.3 s
+ROW	Numerics	after SortedMaps	kept 61 passed true	ended 3	read again: pass 3 not 0	14.0 s
+ROW	Numerics	after TextTables	kept 61 passed true	ended 3	read again: pass 3 not 0	13.9 s
+ROW	Numerics	after Lab	kept 61 passed true	ended 19	read again: pass 15 not 4	15.8 s
+ROW	Numerics	after LateMember	kept 61 passed true	ended 19	read again: pass 15 not 4	15.8 s
+ROW	Numerics	after LateBase	kept 61 passed true	ended 3	read again: pass 3 not 0	15.0 s
+ROW	Numerics	after Uncertain+RingBuffers+SortedMaps+TextTables+Lab	kept 61 passed true	ended 19	read again: pass 15 not 4	15.6 s
+ROW	TextTables	after Uncertain	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after RingBuffers	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after SortedMaps	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after Numerics	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after Lab	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after LateMember	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after LateBase	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+ROW	TextTables	after Uncertain+RingBuffers+SortedMaps+Numerics+Lab	kept 0 passed false	ended 0	read again: pass 0 not 0	0.0 s
+
+######## (b) the whole check after a load
+RECHECK	Numerics after none	pass 61 of 61	16.0 s
+RECHECK	Numerics after Uncertain	pass 61 of 61	15.9 s
+RECHECK	Numerics after Lab	pass 60 of 61	16.2 s
+   quantile:71	notyet	notyet	77	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(-), FloatLike, FloatLike}
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(*), FloatLike, Any}
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(+), FloatLike, Any}
+RECHECK	Numerics after LateMember	pass 60 of 61	16.0 s
+   quantile:71	notyet	notyet	77	not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(-), FloatLike, FloatLike}
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(*), FloatLike, Any}
+   quantile:71	notyet	nomethod	78	no method for some member of a trait: Tuple{typeof(+), FloatLike, Any}
+
+######## (b) what ends a kept verdict
+ENDS	Numerics after Uncertain	entries whose verdict ended 16 (2 ended before the load)	compiled instances of the package that ended 0 of 50
+ENDS	Numerics after Lab	entries whose verdict ended 16 (2 ended before the load)	compiled instances of the package that ended 0 of 50
+ENDS	Numerics after LateMember	entries whose verdict ended 16 (2 ended before the load)	compiled instances of the package that ended 0 of 50
+
+######## (c) the smallest programs of 662
+BUILD	typed	pnb1	exit 0	verifier errors 0	warnings 0	55.53 s
+RUN	typed	pnb1	exit 0	output equal	size 4247920	run 39 ms
+BUILD	typed	pnb2	exit 0	verifier errors 0	warnings 0	55.21 s
+RUN	typed	pnb2	exit 0	output equal	size 4247984	run 41 ms
+BUILD	typed	pnb3	exit 0	verifier errors 0	warnings 0	55.49 s
+RUN	typed	pnb3	exit 0	output equal	size 4244504	run 41 ms
+BUILD	typed	pnb4	exit 0	verifier errors 0	warnings 0	55.91 s
+RUN	typed	pnb4	exit 0	output equal	size 4244504	run 38 ms
+BUILD	typed	pnb5	exit 0	verifier errors 0	warnings 0	54.95 s
+RUN	typed	pnb5	exit 0	output equal	size 4243704	run 42 ms
+BUILD	typed	pnb6	exit 1	verifier errors 16	warnings 0	54.33 s
+BUILD	typed	pnb7	exit 1	verifier errors 2	warnings 0	53.33 s
+BUILD	typed	pnb8	exit 0	verifier errors 0	warnings 0	55.23 s
+RUN	typed	pnb8	exit 0	output equal	size 4447856	run 39 ms
+BUILD	typed	pnb9	exit 0	verifier errors 0	warnings 0	55.96 s
+RUN	typed	pnb9	exit 0	output equal	size 4445888	run 41 ms
+CASE	f1	pass	builds_ahead: unbacked
+CASE	f2	pass	builds_ahead: unbacked
+CASE	f3	pass	builds_ahead: fails
+CASE	f4	pass	builds_ahead: fails
+CASE	f5	pass	builds_ahead: builds
+CASE	f6	pass	builds_ahead: fails
+CASE	f7	pass	builds_ahead: unbacked
+CASE	f8	pass	builds_ahead: unbacked
+CASE	f9	pass	builds_ahead: fails
+
+######## (a) the traits' list
+      1 notyet
+     19 pass
+
+######## (c) what builds ahead
+AHEAD	Uncertain
+  17 passes and builds (10 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  3 passes, does not build ahead
+  39 passes, rests on what only a program's build answers
+AHEAD	RingBuffers
+  2 passes and builds
+  21 passes, rests on what only a program's build answers
+AHEAD	SortedMaps
+  2 passes and builds
+  29 passes, rests on what only a program's build answers
+  2 not yet
+AHEAD	Numerics
+  27 passes and builds (11 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  33 passes, rests on what only a program's build answers
+  1 not yet
+AHEAD	TextTables
+  21 passes and builds (4 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  1 passes, does not build ahead
+  24 passes, rests on what only a program's build answers
+  6 not yet
+AHEAD	Lab
+  25 passes and builds
+  2 passes, rests on what only a program's build answers
+  1 not yet
+PROGRAM	prog
+  62 entries of checked modules reached:
+  19 passes and builds (6 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  3 passes, does not build ahead
+  35 passes, rests on what only a program's build answers
+  5 not yet
+PROGRAM	closed
+  63 entries of checked modules reached:
+  16 passes and builds (6 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  2 passes, does not build ahead
+  43 passes, rests on what only a program's build answers
+
+######## (c) trimmed builds
+BUILD	typed	prog	exit 1	verifier errors 8	warnings 0	15.01 s
+BUILD	plain	prog	exit 1	verifier errors 14	warnings 0	8.015 s
+BUILD	vanilla	prog	exit 1	verifier errors 356	warnings 0	5.023 s
+BUILD	typed	closed	exit 0	verifier errors 0	warnings 0	16.50 s
+RUN	typed	closed	exit 0	output equal	size 6071152	run 43 ms
+RUN	typed	closed	the typed binary's output against the plain session's: equal
+BUILD	plain	closed	exit 0	verifier errors 0	warnings 0	10.13 s
+RUN	plain	closed	exit 0	output equal	size 4924912	run 39 ms
+BUILD	vanilla	closed	exit 1	verifier errors 328	warnings 0	5.137 s
+
+######## (d) later packages
+== typed 1: Lab | LateMember
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.235 s, compiled 96
+LATE	LateMember	load 0.18 s	ended own 0 of 413, other 3 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 2: Lab | LateBase
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.126 s, compiled 96
+LATE	LateBase	load 0.01 s	ended own 0 of 413, other 62 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 3: Lab | InlineStrings
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.51 s, compiled 96
+LATE	InlineStrings	load 0.01 s	ended own 0 of 413, other 152 of 86970	the program again: compiled 2, 0.021 s, same output
+== typed 4: Lab | OffsetArrays
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 13.923 s, compiled 96
+LATE	OffsetArrays	load 0.02 s	ended own 0 of 413, other 10 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 5: Lab | DataStructures
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.513 s, compiled 96
+LATE	DataStructures	load 0.04 s	ended own 0 of 413, other 2 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 6: Lab | IntervalSets
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.061 s, compiled 96
+LATE	IntervalSets	load 0.01 s	ended own 0 of 413, other 0 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 7: Lab | FillArrays
+LOADED	Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.695 s, compiled 96
+LATE	FillArrays	load 0.07 s	ended own 0 of 413, other 135 of 86970	the program again: compiled 0, 0.0 s, same output
+== typed 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
+LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 13.899 s, compiled 96
+LATE	LateMember	load 0.19 s	ended own 0 of 413, other 3 of 86970	the program again: compiled 0, 0.0 s, same output
+LATE	LateBase	load 0.01 s	ended own 0 of 413, other 62 of 86967	the program again: compiled 0, 0.0 s, same output
+== typed 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
+LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 432, dead after loading 20	all 95546, dead 8732
+FIRST	the program's first run 14.387 s, compiled 96
+LATE	LateBase	load 0.01 s	ended own 0 of 413, other 62 of 86968	the program again: compiled 0, 0.0 s, same output
+LATE	LateMember	load 0.36 s	ended own 0 of 413, other 3 of 86906	the program again: compiled 0, 0.0 s, same output
+== typed 10: LateBase LateMember Lab | InlineStrings
+LOADED	LateBase LateMember Lab	own instances 473, dead after loading 20	all 96485, dead 8773
+FIRST	the program's first run 14.539 s, compiled 89
+LATE	InlineStrings	load 0.01 s	ended own 0 of 454, other 152 of 87814	the program again: compiled 2, 0.02 s, same output
+== typed 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
+LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 432, dead after loading 20	all 95725, dead 9026
+FIRST	the program's first run 14.606 s, compiled 98
+LATE	LateMember	load 0.18 s	ended own 0 of 413, other 3 of 86993	the program again: compiled 0, 0.0 s, same output
+== plain 1: Lab | LateMember
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.107 s, compiled 9
+LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 2: Lab | LateBase
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.107 s, compiled 9
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 32 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 3: Lab | InlineStrings
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.106 s, compiled 9
+LATE	InlineStrings	load 0.01 s	ended own 2 of 292, other 155 of 74958	the program again: compiled 3, 0.17 s, same output
+== plain 4: Lab | OffsetArrays
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.105 s, compiled 9
+LATE	OffsetArrays	load 0.01 s	ended own 0 of 292, other 10 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 5: Lab | DataStructures
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.105 s, compiled 9
+LATE	DataStructures	load 0.02 s	ended own 0 of 292, other 3 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 6: Lab | IntervalSets
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.105 s, compiled 9
+LATE	IntervalSets	load 0.01 s	ended own 0 of 292, other 0 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 7: Lab | FillArrays
+LOADED	Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.108 s, compiled 9
+LATE	FillArrays	load 0.04 s	ended own 0 of 292, other 119 of 74958	the program again: compiled 0, 0.0 s, same output
+== plain 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
+LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.108 s, compiled 9
+LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 74958	the program again: compiled 0, 0.0 s, same output
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 32 of 74955	the program again: compiled 0, 0.0 s, same output
+== plain 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
+LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 287, dead after loading 0	all 82911, dead 7749
+FIRST	the program's first run 0.112 s, compiled 9
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 32 of 74958	the program again: compiled 0, 0.0 s, same output
+LATE	LateMember	load 0.01 s	ended own 0 of 289, other 3 of 74926	the program again: compiled 0, 0.0 s, same output
+== plain 10: LateBase LateMember Lab | InlineStrings
+LOADED	LateBase LateMember Lab	own instances 314, dead after loading 2	all 83606, dead 7785
+FIRST	the program's first run 0.112 s, compiled 9
+LATE	InlineStrings	load 0.01 s	ended own 2 of 317, other 154 of 75592	the program again: compiled 3, 0.182 s, same output
+== plain 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
+LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 286, dead after loading 4	all 83126, dead 8046
+FIRST	the program's first run 0.275 s, compiled 11
+LATE	LateMember	load 0.01 s	ended own 0 of 301, other 2 of 74931	the program again: compiled 0, 0.0 s, same output
+== vanilla 1: Lab | LateMember
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.126 s, compiled 12
+LATE	LateMember	load 0.01 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.0 s, same output
+== vanilla 2: Lab | LateBase
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.13 s, compiled 12
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.196 s, same output
+== vanilla 3: Lab | InlineStrings
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.126 s, compiled 12
+LATE	InlineStrings	load 0.01 s	ended own 2 of 293, other 154 of 70066	the program again: compiled 3, 0.17 s, same output
+== vanilla 4: Lab | OffsetArrays
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.125 s, compiled 12
+LATE	OffsetArrays	load 0.01 s	ended own 0 of 293, other 10 of 70066	the program again: compiled 0, 0.001 s, same output
+== vanilla 5: Lab | DataStructures
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.128 s, compiled 12
+LATE	DataStructures	load 0.02 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.001 s, same output
+== vanilla 6: Lab | IntervalSets
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.125 s, compiled 12
+LATE	IntervalSets	load 0.0 s	ended own 0 of 293, other 0 of 70066	the program again: compiled 0, 0.001 s, same output
+== vanilla 7: Lab | FillArrays
+LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.127 s, compiled 12
+LATE	FillArrays	load 0.04 s	ended own 0 of 293, other 113 of 70066	the program again: compiled 0, 0.001 s, same output
+== vanilla 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
+LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.125 s, compiled 12
+LATE	LateMember	load 0.01 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.0 s, same output
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70063	the program again: compiled 1, 0.175 s, same output
+== vanilla 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
+LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 288, dead after loading 0	all 74223, dead 3965
+FIRST	the program's first run 0.124 s, compiled 12
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.191 s, same output
+LATE	LateMember	load 0.01 s	ended own 0 of 286, other 3 of 70023	the program again: compiled 0, 0.0 s, same output
+== vanilla 10: LateBase LateMember Lab | InlineStrings
+LOADED	LateBase LateMember Lab	own instances 312, dead after loading 5	all 74921, dead 4016
+FIRST	the program's first run 0.296 s, compiled 13
+LATE	InlineStrings	load 0.01 s	ended own 2 of 325, other 150 of 70707	the program again: compiled 3, 0.148 s, same output
+== vanilla 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
+LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 286, dead after loading 6	all 74420, dead 4267
+FIRST	the program's first run 0.337 s, compiled 17
+LATE	LateMember	load 0.01 s	ended own 0 of 299, other 2 of 69985	the program again: compiled 0, 0.0 s, same output
+
+######## (e) first result
+node csp14c17, load 60.59 65.47 69.12, 2026-12-24T06:41:25+01:00, sources d026cec8, julia 1304891346, vanilla 1.13.2, TraitWorld chk1-snap a431829
+typed	TTFX	load 0.377 	first 13.922	(compile 13.273)	second 0.001 	total 14.299	entries read again 0	true
+typed-quiet	TTFX	load 0.384 	first 0.062 	(compile 0.06  )	second 0.001 	total 0.447 	entries read again 0	true
+plain	TTFX	load 0.038 	first 0.119 	(compile 0.116 )	second 0.001 	total 0.157 	entries read again -	true
+vanilla	TTFX	load 0.031 	first 0.135 	(compile 0.132 )	second 0.001 	total 0.166 	entries read again -	true
+typed	TTFX	load 0.382 	first 13.902	(compile 13.284)	second 0.001 	total 14.285	entries read again 0	true
+typed-quiet	TTFX	load 0.381 	first 0.062 	(compile 0.06  )	second 0.001 	total 0.443 	entries read again 0	true
+plain	TTFX	load 0.037 	first 0.119 	(compile 0.116 )	second 0.001 	total 0.156 	entries read again -	true
+vanilla	TTFX	load 0.031 	first 0.136 	(compile 0.132 )	second 0.001 	total 0.167 	entries read again -	true
+typed	TTFX	load 0.378 	first 14.028	(compile 13.405)	second 0.001 	total 14.406	entries read again 0	true
+typed-quiet	TTFX	load 0.385 	first 0.062 	(compile 0.06  )	second 0.001 	total 0.447 	entries read again 0	true
+plain	TTFX	load 0.039 	first 0.119 	(compile 0.116 )	second 0.001 	total 0.158 	entries read again -	true
+vanilla	TTFX	load 0.032 	first 0.135 	(compile 0.132 )	second 0.001 	total 0.167 	entries read again -	true
+typed	TTFX	load 0.379 	first 13.887	(compile 13.25 )	second 0.001 	total 14.266	entries read again 0	true
+typed-quiet	TTFX	load 0.382 	first 0.063 	(compile 0.061 )	second 0.001 	total 0.444 	entries read again 0	true
+plain	TTFX	load 0.037 	first 0.119 	(compile 0.116 )	second 0.001 	total 0.156 	entries read again -	true
+vanilla	TTFX	load 0.031 	first 0.135 	(compile 0.132 )	second 0.001 	total 0.166 	entries read again -	true
+typed	TTFX	load 0.374 	first 13.814	(compile 13.202)	second 0.001 	total 14.188	entries read again 0	true
+typed-quiet	TTFX	load 0.422 	first 0.062 	(compile 0.06  )	second 0.001 	total 0.485 	entries read again 0	true
+plain	TTFX	load 0.057 	first 0.119 	(compile 0.116 )	second 0.001 	total 0.176 	entries read again -	true
+vanilla	TTFX	load 0.039 	first 0.156 	(compile 0.153 )	second 0.001 	total 0.195 	entries read again -	true
+
+######## (e) loops
+== typed -
+LOOP	window 	28.148 ms	3200352 bytes	200003.62871847526
+LOOP	decay  	60.672 ms	99200416 bytes	0.09090909090909126
+LOOP	decayc 	12.053 ms	19200368 bytes	0.09090909090909126
+LOOP	stats  	3.355 ms	19742256 bytes	1.7070935665830544
+LOOP	counts 	6.687 ms	42160 bytes	1306
+== plain -
+LOOP	window 	25.675 ms	352 bytes	200003.62871847526
+LOOP	decay  	6.518 ms	12800336 bytes	0.09090909090909126
+LOOP	decayc 	6.905 ms	12800336 bytes	0.09090909090909126
+LOOP	stats  	2.242 ms	4800184 bytes	1.7070935665830544
+LOOP	counts 	7.118 ms	42128 bytes	1306
+== vanilla -
+LOOP	window 	25.484 ms	352 bytes	200003.62871847526
+LOOP	decay  	5.197 ms	12800336 bytes	0.09090909090909126
+LOOP	decayc 	5.215 ms	12800336 bytes	0.09090909090909126
+LOOP	stats  	2.249 ms	4800184 bytes	1.7070935665830544
+LOOP	counts 	6.572 ms	42192 bytes	1306
