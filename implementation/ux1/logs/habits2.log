@@ -1,0 +1,166 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> g!(du, u, p, t) = (du[1] = -p.k * u[1]; nothing)julia> g!(du, u, p, t) = (du[1] = -p.k * u[1]; nothing)
+g! (generic function with 1 method)
+
+julia> julia> julia> prob = ODEProblem(g!, [2.0], (0.0, 24.0), (; k = 0.1));julia> prob = ODEProblem(g!, [2.0], (0.0, 24.0), (; k = 0.1));
+
+julia> julia> julia> sol = solve(prob, Tsit5());julia> sol = solve(prob, Tsit5());
+
+julia> julia> julia> sol(12.0)julia> sol(12.0)
+1-element Vector{Float64}:
+ 0.60238781733129
+
+julia> julia> julia> solve(prob);julia> solve(prob);
+
+julia> julia> julia> lines(sol)julia> lines(sol)
+ERROR: MethodError: no method matching add_lines!(::Axis, ::ODESolution{Float64, @NamedTuple{k::Float64}}, ::TraitMakie.PlotCore.ColorName, ::Float64)
+The function `add_lines!` exists, but no method is defined for this combination of argument types.
+Hint: `ODESolution{Float64, @NamedTuple{k::Float64}}` is not a member of `Positions` (its declared members: Matrix{Float64}, Vector{Tuple{Float64, Float64}}, Live{Matrix{Float64}}, Live{Vector{Tuple{Float64, Float64}}}); `@implement Positions ODESolution{Float64, @NamedTuple{k::Float64}}` declares it
+
+Closest candidates are:
+  add_lines!(::Axis, ::Positions, ::ColorSpec, ::Float64)
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/PlotCore.jl:670
+
+Stacktrace:
+ [1] lines!(fig::Figure, data::ODESolution{Float64, @NamedTuple{k::Float64}}; color::Symbol, linewidth::Float64)
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:105
+ [2] lines(args::ODESolution{Float64, @NamedTuple{…}}; title::String, size::Tuple{Int64, Int64}, xlabel::String, ylabel::String, kw::@Kwargs{})
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:142
+ [3] lines(args::ODESolution{Float64, @NamedTuple{k::Float64}})
+   @ TraitMakie /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitMakie/src/TraitMakie.jl:141
+ [4] top-level scope
+   @ REPL[7]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+
+julia> julia> julia> sol[1, :]julia> sol[1, :]
+ERROR: MethodError: no method matching getindex(::ODESolution{Float64, @NamedTuple{k::Float64}}, ::Int64, ::Colon)
+The function `getindex` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  getindex(::ODESolution, ::Symbol)
+   @ ODECore /p/projects/coen/julia-trait-bound/wt/ux1-root/TraitDifferentialEquations/lib/ODECore/src/core.jl:1057
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[8]:1
+
+julia> julia> julia> length(sol)julia> length(sol)
+ERROR: MethodError: no method matching length(::ODESolution{Float64, @NamedTuple{k::Float64}})
+The function `length` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  length(::Core.SimpleVector)
+   @ Base essentials.jl:995
+  length(::BitSet)
+   @ Base bitset.jl:355
+  length(::Compiler.InstructionStream)
+   @ Base ../usr/share/julia/Compiler/src/ssair/ir.jl:275
+  ...
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[9]:1
+
+julia> julia> julia> solve(prob, Tsit5(); saveat = 0.0:1.0:24.0);julia> solve(prob, Tsit5(); saveat = 0.0:1.0:24.0);
+
+julia> julia> julia> remake(prob; p = (; k = 0.2));julia> remake(prob; p = (; k = 0.2));
+
+julia> julia> julia> f = lines([0.0, 1.0], [1.0, 2.0])julia> f = lines([0.0, 1.0], [1.0, 2.0])
+Figure(600, 400, Axis[Axis(Plot[Dynamic{Plot}(Lines([0.0 1.0; 1.0 2.0], TraitMakie.PlotCore.ColorName(:blue), 1.5))], "", "", "", identity, identity, 1, 1, 0, true, (NaN, NaN, NaN, NaN))])
+
+julia> julia> help?> help?> ODEProblemhelp?> ODEProblem
+search: ODEProblem ODEProblemTrait
+
+  ODEProblem{T, P, F, D, J}
+
+  TDE's own problem, the canonical implementation of ODEProblemTrait: a plain right-hand side f(du, u, p, t), an initial state, a time
+  span, parameters, and optionally a Jacobian jac(J, u, p, t) (SciML's split: the user's functions come in a plain record, ODEFunction,
+  which has no parameter for u's or p's type; the problem has them). The problem keeps each function partially evaluated on its parameters
+  (PartialFn(f, p), W-63), at a parameter bounded by Callable at a signature without the parameters, in the form the function was given
+  (W-151): the wrapper, Compiled(PartialFn(f, p)), under compiled_for(f), so the solver compiles per function; a box,
+  Dynamic{Callable{…}}, otherwise (Callable's default), so the solver compiles once per state type, whatever the function and the
+  parameters:
+
+    •  f::F at CoreRHSSig{T};
+    •  ad: whether the Jacobian is by dual numbers (a Float64 state, no Jacobian given): then f is seen at the library's duals where
+       the Jacobian needs it (traits reference §5.8, §6.5);
+    •  jac::J at CoreJacSig{T}, the given Jacobian; without one, the library's core_no_jacobian, kept compiled, so jacobian! folds on
+       J.
+
+  A solver that picks its own dual chunk sees the function at its duals by boxing the box's function again at that signature
+  (rhs_function; traits reference §7.7). p is what callbacks see as integ.p, the same object the kept functions hold. The optional
+  properties its function carried (open issue 119), each read at the front end and kept as given: the system object (HasSystem) with its
+  names where it provides them, the mass matrix (HasMassMatrix), the Jacobian prototype (HasJacobianPrototype); and the callbacks it keeps
+  (HasCallbacks), entered at its types. Made by the front end ODEProblem(f, u0, tspan, p; callback).
+
+julia> julia> help?> help?> floatshelp?> floats
+search: floats float Cfloat floatmax floatmin Float64 Float32 Float16 last Base.@locals plot! Plot floor
+
+  A column of numbers as Float64s, for plotting and statistics. A missing cell is an error, or left out when skip is true.
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  floats(t, name; skipmissing = false)
+
+  Column name as Float64s. A missing cell is an error, unless skipmissing leaves such cells out.
+
+julia> julia> julia> names(TraitMakie)julia> names(TraitMakie)
+52-element Vector{Symbol}:
+ :Axis
+ :Band
+ :Bars
+ :ColorSpec
+ :Colormap
+ :Figure
+ :Hist
+ :Labels
+ :Lines
+ :Live
+ :MappedColors
+ :MarkerShape
+ :Plot
+ :Poly
+ :Positions
+ :Sample
+ :Scale
+ :Scatter
+ :Stairs
+ :TraitMakie
+ :VLines
+ :band
+ :band!
+ ⋮
+ :lines
+ :lines!
+ :linesegments!
+ :npoints
+ :nvalues
+ :onchange
+ :outline
+ :plot!
+ :pointx
+ :pointy
+ :poly
+ :poly!
+ :recolor!
+ :rgba
+ :save
+ :scatter
+ :scatter!
+ :stairs
+ :stairs!
+ :text!
+ :value
+ :vlines!
+
+julia> julia> 

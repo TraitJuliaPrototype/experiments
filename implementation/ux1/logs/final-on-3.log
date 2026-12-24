@@ -128,7 +128,7 @@ julia> julia> julia> save("hist.png", histogram(t; bins = 60))julia> save("hist.
 "hist.png"
 
 julia> julia> julia> function analyze(path)
-    t = TraitCSV.read(path)
+    t = TraitCSV.read(path; types = (Int[], Union{Missing, Float64}[], String[]))
     d = columns(t)
     fits = [fitdecay(samples(d, g)...) for g in unique(d.group)]
     sol = simulate(fits)
@@ -138,7 +138,7 @@ julia> julia> julia> function analyze(path)
         println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
     end
 endjulia> function analyze(path)
-    t = TraitCSV.read(path)
+    t = TraitCSV.read(path; types = (Int[], Union{Missing, Float64}[], String[]))
     d = columns(t)
     fits = [fitdecay(samples(d, g)...) for g in unique(d.group)]
     sol = simulate(fits)
@@ -187,7 +187,7 @@ end
 main (generic function with 1 method)
 
 julia> julia> julia> make_executable(main, "decay")julia> make_executable(main, "decay")
-[ Info: make_executable: the build replays the 12 definitions of the session that main depends on; 12 other statements are not replayed
+[ Info: make_executable: the build replays the 13 definitions of the session that main depends on; 16 other statements are not replayed
 "/p/projects/coen/julia-trait-bound/wt/ux1-root/work-on/decay"
 
 julia> julia> julia> run(`./decay visit2.csv`)julia> run(`./decay visit2.csv`)
@@ -200,6 +200,12 @@ julia> julia> julia> analyze("visit2.csv")julia> analyze("visit2.csv")
 low: c0 = 2.314, k = 0.078, after a day 0.392
 high: c0 = 10.9, k = 0.1392, after a day 0.644
 medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> julia> run(ignorestatus(`./decay full.csv`))julia> run(ignorestatus(`./decay full.csv`))
+high: c0 = 10.119, k = 0.1519, after a day 0.429
+low: c0 = 2.193, k = 0.1003, after a day 0.218
+medium: c0 = 5.081, k = 0.1402, after a day 0.224
+Process(`./decay full.csv`, ProcessExited(0))
 
 julia> julia> julia> run(ignorestatus(`./decay wrong.csv`))julia> run(ignorestatus(`./decay wrong.csv`))
 decay: no column "conc"; the columns are group, hour, concentration
