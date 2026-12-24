@@ -1,0 +1,234 @@
+node csp14c04, load 38.63 38.71 40.11, 2026-12-24T22:17:55+01:00, sources 5ae0deb5, julia 50efc20728, vanilla 1.13.2, TraitWorld decl-tw 5757180
+=== Uncertain
+┌ Warning: Uncertain: assumptions the check does not need (it settles the call): hypot(a, b)::T (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:55); (-(a.val))::T (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:59); isfinite(a.val)::Bool (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:107); isfinite(a.err)::Bool (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:107); any((x->begin
+│                 uncertainty(x) == zero(T)
+│             end), xs)::Bool (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:125)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6140
+[ Info: Uncertain: fully typed; given 15 assumptions; 43 calls rest on undeclared code
+
+  1 dependency had output during precompilation:
+┌ Uncertain
+│  [Output was shown above]
+└  
+MODULE	Uncertain	entries 63 pass 63 refused 0 notyet 0	assumptions 20 of 13 functions	mode 2	2.0 s
+A	55	hypot(a, b)::T	in quadsum
+A	59	(-(a.val))::T	in -
+A	90	sin(v)::T	in cos
+A	90	cos(v)::T	in sin
+A	90	exp(v)::T	in exp
+A	91	tanh(v)::T	in tanh
+A	94	cos(v)::T	in cos
+A	94	sin(v)::T	in sin
+A	94	tanh(v)::T	in tanh
+A	94	exp(v)::T	in exp
+A	94	log(v)::T	in log
+A	107	isfinite(a.val)::Bool	in isfinite
+A	107	isfinite(a.err)::Bool	in isfinite
+A	125	any((x->begin
+                uncertainty(x) == zero(T)
+            end), xs)::Bool	in weightedmean
+A	141	log10(err)::T	in shown_digits
+A	141	floor(Int, @assume(log10(err)::T))::Int	in shown_digits
+A	149	round(a.val; digits)::T	in show
+A	149	round(a.err; digits)::T	in show
+A	156	tryparse(T, strip(parts[1]))::Union{Nothing, T}	in tryparse
+A	159	tryparse(T, strip(parts[2]))::Union{Nothing, T}	in tryparse
+=== RingBuffers
+┌ Warning: RingBuffers: assumptions the check does not need (it settles the call): join(io, rb, ", ")::Nothing (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/RingBuffers/src/RingBuffers.jl:121)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6140
+[ Info: RingBuffers: fully typed; given 1 assumption; 42 calls rest on undeclared code, 1 of them lacks a method at some type
+
+  1 dependency had output during precompilation:
+┌ RingBuffers
+│  [Output was shown above]
+└  
+MODULE	RingBuffers	entries 23 pass 23 refused 0 notyet 0	assumptions 2 of 2 functions	mode 2	2.5 s
+A	34	convert(T, x)::T	in item
+A	121	join(io, rb, ", ")::Nothing	in show
+=== SortedMaps
+┌ Warning: BoundsCheckError: the bounds check of SortedMaps refused 2 of 33 methods
+│   mapvalues: notyet: not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Vector (no declaration states it in the variable's terms); read, not yet: narrowing to Type (Generator) (abstractarray.jl:3396) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:115)
+│   mapvalues: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:116)
+│   mapvalues: dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
+│   mapvalues: nomethod: no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
+│   mapvalues: nomethod: no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
+│   mapvalues: dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:118)
+│   mapvalues: dispatch: left to dispatch: Tuple{typeof(append!), Any, Vector} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:118)
+│   groupby: notyet: not yet: another owner's undeclared function given SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}} at an open value: Tuple{typeof(TraitWorld._callable_box_check), Type{Core.Dynamic{All{Core.Callable{Tuple{}, V}, Function}}} where V<:(Vector), SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, typeof(get!), Tuple{SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, SortedMaps.SortedMap{_A, V} where {_A, V<:(Vector)}, Any}}; read, no method for some type of the call: Tuple{typeof(TraitWorld._first_unmet), SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, Any} (/p/projects/coen/julia-trait-bound/wt/decl-tw/src/callable.jl:103) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:55)
+│   groupby: builtin: a new of Type{Core.Dynamic{All{Core.Callable{Tuple{}, V}, Function}}} where V<:(Vector): a type that holds a stand-in and is no known struct (default deny) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:55)
+│   groupby: notyet: not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:149)
+│   groupby: dispatch: left to dispatch: Tuple{typeof(push!), Any, Any} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:152)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6147
+
+  1 dependency had output during precompilation:
+┌ SortedMaps
+│  [Output was shown above]
+└  
+V	SortedMaps.jl:114	notyet	mapvalues	TraitWorld.Opaque{1}, SortedMaps.SortedMap{TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns Any
+   F	notyet	SortedMaps.jl:115	not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Vector (no declaration states it in the variable's terms); read, not yet: narrowing to Type (Generator) (abstractarray.jl:3396)
+   F	openvalue	SortedMaps.jl:116	a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T}
+   F	dispatch	SortedMaps.jl:117	left to dispatch: Tuple{typeof(getproperty), Any, Symbol}
+   F	nomethod	SortedMaps.jl:117	no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}}
+   F	nomethod	SortedMaps.jl:117	no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+   F	dispatch	SortedMaps.jl:118	left to dispatch: Tuple{typeof(getproperty), Any, Symbol}
+   F	dispatch	SortedMaps.jl:118	left to dispatch: Tuple{typeof(append!), Any, Vector}
+V	SortedMaps.jl:148	notyet	groupby	TraitWorld.Opaque{1}, TraitWorld.Opaque{2}	returns SortedMaps.SortedMap{_A, V} where {_A, V<:(Vector)}
+   F	notyet	SortedMaps.jl:55	not yet: another owner's undeclared function given SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}} at an open value: Tuple{typeof(TraitWorld._callable_box_check), Type{Dynamic{All{Callable{Tuple{}, V}, Function}}} where V<:(Vector), SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, typeof(get!), Tuple{SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, SortedMaps.SortedMap{_A, V} wh
+   F	builtin	SortedMaps.jl:55	a new of Type{Dynamic{All{Callable{Tuple{}, V}, Function}}} where V<:(Vector): a type that holds a stand-in and is no known struct (default deny)
+   F	notyet	SortedMaps.jl:149	not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+   F	dispatch	SortedMaps.jl:152	left to dispatch: Tuple{typeof(push!), Any, Any}
+MODULE	SortedMaps	entries 33 pass 31 refused 0 notyet 2	assumptions 4 of 2 functions	mode 1	4.1 s
+A	19	convert(Pair{K, V}, p)::Pair{K, V}	in SortedMap
+A	34	convert(K, k)::K	in keyof
+A	35	convert(V, v)::V	in valof
+A	173	string.(m.ks)::Vector{String}	in show
+=== Numerics
+    RingBuffers Being precompiled by another process (pid: 558706, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/RingBuffers/WEH3e_aoAkl.ji.pidfile)
+┌ Warning: Numerics: assumptions the check does not need (it settles the call): sign(a)::T (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Numerics/src/Numerics.jl:183); sign(b)::T (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Numerics/src/Numerics.jl:183)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6140
+[ Info: Numerics: fully typed; given 1 assumption; 77 calls rest on undeclared code, 5 of them lack a method at some type
+
+  1 dependency had output during precompilation:
+┌ Numerics
+│  [Output was shown above]
+└  
+MODULE	Numerics	entries 61 pass 61 refused 0 notyet 0	assumptions 3 of 2 functions	mode 2	19.3 s
+A	94	rolling(mean, items, n)::Vector{T}	in rollingmean
+A	183	sign(a)::T	in samesign
+A	183	sign(b)::T	in samesign
+=== TextTables
+┌ Warning: TextTables: assumptions the check does not need (it settles the call): sortperm((t.columns[i]).cells; by, rev)::Vector{Int} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:110)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6140
+┌ Warning: BoundsCheckError: the bounds check of TextTables refused 6 of 52 methods
+│   addrow!: notyet: not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Char, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: notyet: not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Int64, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: notyet: not yet: the variables of a method at Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, Int64} (cell) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: nomethod: no method for some type under the bound: Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, Vector{TextTables.Column}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: nomethod: no method for some type under the bound: Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: dispatch: left to dispatch: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), String, String}: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   addrow!: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Symbol, String}: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
+│   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
+│   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
+│   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
+│   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
+│   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6147
+
+  1 dependency had output during precompilation:
+┌ TextTables
+│  [Output was shown above]
+└  
+V	TextTables.jl:53	notyet	addrow!	TextTables.Table, TraitWorld.Opaque{1}	returns TextTables.Table
+   F	notyet	TextTables.jl:63	not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Char, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol}
+   F	notyet	TextTables.jl:63	not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Int64, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol}
+   F	notyet	TextTables.jl:63	not yet: the variables of a method at Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, Int64} (cell)
+   F	nomethod	TextTables.jl:63	no method for some type under the bound: Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, Vector{TextTables.Column}}
+   F	nomethod	TextTables.jl:63	no method for some type under the bound: Tuple{typeof(TextTables.cell), TraitWorld.Opaque{1}, String}
+   F	dispatch	TextTables.jl:63	left to dispatch: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String}
+   F	nomethod	TextTables.jl:63	every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), String, String}: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String}
+   F	nomethod	TextTables.jl:63	every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(push!), Symbol, String}: Tuple{typeof(push!), Union{String, Symbol, Vector{String}}, String}
+V	TextTables.jl:98	notyet	table	TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
+   F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
+V	TextTables.jl:98	notyet	table	@NamedTuple{title::String, align::Symbol, digits::Int64}, typeof(TextTables.table), TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
+   F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
+V	TextTables.jl:98	notyet	table	@NamedTuple{align::Symbol, digits::Int64}, typeof(TextTables.table), TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
+   F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
+V	TextTables.jl:98	notyet	table	@NamedTuple{title::String, digits::Int64}, typeof(TextTables.table), TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
+   F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
+V	TextTables.jl:98	notyet	table	@NamedTuple{title::String, align::Symbol}, typeof(TextTables.table), TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
+   F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
+MODULE	TextTables	entries 52 pass 46 refused 0 notyet 6	assumptions 2 of 2 functions	mode 1	3.2 s
+A	110	sortperm((t.columns[i]).cells; by, rev)::Vector{Int}	in #sort!#7
+A	151	round(Int, (oftype(x, width) * x) / top)::Int	in #bar#13
+=== Lab
+    SortedMaps Being precompiled by another process (pid: 558707, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/SortedMaps/alpxQ_aoAkl.ji.pidfile)
+    TextTables Being precompiled by another process (pid: 558709, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/TextTables/43oww_aoAkl.ji.pidfile)
+    RingBuffers Being precompiled by another process (pid: 558706, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/RingBuffers/WEH3e_aoAkl.ji.pidfile)
+    Uncertain Being precompiled by another process (pid: 558705, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/Uncertain/PPS9J_aoAkl.ji.pidfile)
+    Numerics Being precompiled by another process (pid: 558708, pidfile: /p/projects/coen/julia-trait-bound/wt/comp-depot/typed-decl-tw/compiled/v1.13/Numerics/Ofz9G_aoAkl.ji.pidfile)
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: report(::String)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-tw/src/fullytyped.jl:1375
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: readall(::String)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-tw/src/fullytyped.jl:1375
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::var"#report##12#report##13", ::Report, ::String)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-tw/src/fullytyped.jl:1375
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::Dynamic{All{Callable{Tuple{}, Any}, Function}}, ::Report, ::String)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-tw/src/fullytyped.jl:1375
+┌ Warning: BoundsCheckError: the bounds check of Lab refused 1 of 36 methods
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap}, Vector{Pair{Float64, Lab.Dual}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:97)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap{Int64, String}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:72)
+│   report: nomethod: no method for some type of the call: Tuple{Type{IOBuffer}, TraitWorld.Opaque{1}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:73)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(setindex!), SortedMaps.SortedMap{Int64, String}, String, Int64} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:78)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.groupby), Lab.var"#report##0#report##1", Vector{Lab.Reading}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:102)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.mapvalues), typeof(Lab.summarize), SortedMaps.SortedMap{Lab.Station, Vector{Lab.Reading}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:103)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(Core.kwcall), @NamedTuple{title::String}, Type{TextTables.Table}, Vararg{String, 7}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:105)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(iterate), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:106)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.addrow!), TextTables.Table, Lab.Station, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Int64} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:107)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(iterate), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}, Int64} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:108)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.mapvalues), Lab.var"#report##2#report##3", SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:109)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(iterate), SortedMaps.SortedMap{K, V}, Int64} where {K, V}) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:109)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(iterate), SortedMaps.SortedMap{K, V}} where {K, V}) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:109)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(length), SortedMaps.SortedMap}) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:109)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(getindex), SortedMaps.SortedMap{Lab.Station, Vector{Lab.Reading}}, Lab.Station} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:112)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{TextTables.Table}, String, String, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:113)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.bar), Float64, Int64} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:115)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.addrow!), TextTables.Table, Int64, Uncertain.Measurement{Float64}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:115)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{TextTables.Report}, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:118)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:119)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, Pair{Lab.Station, Uncertain.Measurement{Float64}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:120)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, RingBuffers.RingBuffer{Uncertain.Measurement{Float64}}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:121)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, Uncertain.Measurement{Float64}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:122)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:123)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.countmap), Vector{Float64}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:124)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(Core.kwcall), @NamedTuple{header::Tuple{String, String}, align::Symbol}, typeof(TextTables.table), SortedMaps.SortedMap{Float64, Int64}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:124)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:124)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Float64, Lab.Dual}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:125)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(getindex), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}, Lab.Station} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:126)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:126)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), Lab.var"#report##12#report##13", TextTables.Report, String} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:127)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Int64, String}} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:130)
+│   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(string), TextTables.Report} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Report}) (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:131)
+│   report: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{Numerics.Interpolant{Uncertain.Measurement{Float64}}, Float64} (/p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/comp/typed/Lab/src/Lab.jl:128)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/decl-tw/src/bounds.jl:6147
+
+  1 dependency had output during precompilation:
+┌ Lab
+│  [Output was shown above]
+└  
+V	Lab.jl:100	refused	report	TraitWorld.Opaque{1}	returns String
+   F	obligation	Lab.jl:97	an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap}, Vector{Pair{Float64, Lab.Dual}}}
+   F	obligation	Lab.jl:72	an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap{Int64, String}}}
+   F	nomethod	Lab.jl:73	no method for some type of the call: Tuple{Type{IOBuffer}, TraitWorld.Opaque{1}}
+   F	obligation	Lab.jl:78	an obligation on another package's code whose check refused it: Tuple{typeof(setindex!), SortedMaps.SortedMap{Int64, String}, String, Int64}
+   F	obligation	Lab.jl:102	an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.groupby), Lab.var"#report##0#report##1", Vector{Lab.Reading}}
+   F	obligation	Lab.jl:103	an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.mapvalues), typeof(Lab.summarize), SortedMaps.SortedMap{Lab.Station, Vector{Lab.Reading}}}
+   F	obligation	Lab.jl:105	an obligation on another package's code whose check refused it: Tuple{typeof(Core.kwcall), @NamedTuple{title::String}, Type{TextTables.Table}, Vararg{String, 7}}
+   F	obligation	Lab.jl:106	an obligation on another package's code whose check refused it: Tuple{typeof(iterate), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}}
+   F	obligation	Lab.jl:107	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.addrow!), TextTables.Table, Lab.Station, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Uncertain.Measurement{Float64}, Int64}
+   F	obligation	Lab.jl:108	an obligation on another package's code whose check refused it: Tuple{typeof(iterate), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}, Int64}
+   F	obligation	Lab.jl:109	an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.mapvalues), Lab.var"#report##2#report##3", SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}}
+   F	obligation	Lab.jl:109	an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(iterate), SortedMaps.SortedMap{K, V}, Int64} where {K, V})
+   F	obligation	Lab.jl:109	an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(iterate), SortedMaps.SortedMap{K, V}} where {K, V})
+   F	obligation	Lab.jl:109	an obligation on another package's code whose check refused it: Tuple{typeof(collect), SortedMaps.SortedMap{Lab.Station, Uncertain.Measurement{Float64}}} (typeof(collect) runs Tuple{typeof(length), SortedMaps.SortedMap})
+   F	obligation	Lab.jl:112	an obligation on another package's code whose check refused it: Tuple{typeof(getindex), SortedMaps.SortedMap{Lab.Station, Vector{Lab.Reading}}, Lab.Station}
+   F	obligation	Lab.jl:113	an obligation on another package's code whose check refused it: Tuple{Type{TextTables.Table}, String, String, String}
+   F	obligation	Lab.jl:115	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.bar), Float64, Int64}
+   F	obligation	Lab.jl:115	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.addrow!), TextTables.Table, Int64, Uncertain.Measurement{Float64}, String}
+   F	obligation	Lab.jl:118	an obligation on another package's code whose check refused it: Tuple{Type{TextTables.Report}, String}
+   F	obligation	Lab.jl:119	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table}
+   F	obligation	Lab.jl:120	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, Pair{Lab.Station, Uncertain.Measurement{Float64}}}
+   F	obligation	Lab.jl:121	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, RingBuffers.RingBuffer{Uncertain.Measurement{Float64}}}
+   F	obligation	Lab.jl:122	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, Uncertain.Measurement{Float64}}
+   F	obligation	Lab.jl:123	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table}
+   F	obligation	Lab.jl:124	an obligation on another package's code whose check refused it: Tuple{typeof(SortedMaps.countmap), Vector{Float64}}
+   F	obligation	Lab.jl:124	an obligation on another package's code whose check refused it: Tuple{typeof(Core.kwcall), @NamedTuple{header::Tuple{String, String}, align::Symbol}, typeof(TextTables.table), SortedMaps.SortedMap{Float64, Int64}}
+   F	obligation	Lab.jl:124	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, TextTables.Table}
+   F	obligation	Lab.jl:125	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Float64, Lab.Dual}}
+   F	obligation	Lab.jl:126	an obligation on another package's code whose check refused it: Tuple{typeof(getindex), SortedMaps.SortedMap{Lab.Station, @NamedTuple{best::Uncertain.Measurement{Float64}, spread::Uncertain.Measurement{Float64}, middle::Uncertain.Measurement{Float64}, slope::Uncertain.Measurement{Float64}, noon::Uncertain.Measurement{Float64}, warm::Int64}}, Lab.Station}
+   F	obligation	Lab.jl:126	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, String}
+   F	obligation	Lab.jl:127	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), Lab.var"#report##12#report##13", TextTables.Report, String}
+   F	obligation	Lab.jl:130	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Int64, String}}
+   F	obligation	Lab.jl:131	an obligation on another package's code whose check refused it: Tuple{typeof(string), TextTables.Report} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Report})
+   F	obligation	Lab.jl:128	an obligation on another package's method that its check did not read (no entry reaches it): Tuple{Numerics.Interpolant{Uncertain.Measurement{Float64}}, Float64}
+MODULE	Lab	entries 36 pass 35 refused 1 notyet 0	assumptions 0 of 0 functions	mode 1	22.1 s
