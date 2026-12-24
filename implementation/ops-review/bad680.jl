@@ -1,0 +1,15 @@
+# bad680.jl : programs that must be refused, and two that must pass, for finding 680's proposal (../ops/proxy/finding680.diff). Engine on; run with the library as built and with the diff applied to a copy.
+using TraitWorld
+num(n; at = :(Base.zero(::Type{$n}) = $n(0.0))) = [:(struct $n; v::Float64; end), at]
+t(name, src...) = !startswith(name, ARGS[1]) ? nothing : (r = try for e in src; Core.eval(Main, e); end; "accepted" catch e; m = replace(sprint(showerror, e), "\n" => " "); "REFUSED: " * first(m[max(1, something(findfirst("not yet", m), findfirst("obligation", m), findfirst("dispatch", m), 1:1)[1]):end], 260) end; println("== ", name, ": ", r))
+m(n, body...; typed = true) = Expr(:toplevel, Expr(:module, true, n, Expr(:block, :(using TraitWorld), typed ? :(@enforce_fully_typed @trait_module) : nothing, body...)))
+t("ok1  own zero(T), read", m(:A1, :(export use), num(:D)..., :(use(x::Int)::D = zero(D))))
+t("bad1 own zero(T) that leaves its value to dispatch", m(:B1, :(export use), :(const BOX = Ref{Any}(1.0)), num(:D; at = :(Base.zero(::Type{D}) = D(BOX[] + 1)))..., :(use(x::Int)::D = zero(D))))
+t("bad2 a plain package's method at the type", m(:P2, :(export make), :(function make end); typed = false), m(:B2, :(export D, use), :(using ..P2: make), num(:D)..., :(use(x::Int)::D = make(D)::D)))
+t("bad3 a plain package's number, its own zero(T)", m(:P3, :(export D), num(:D)...; typed = false), m(:B3, :(export use), :(using ..P3), :(use(x::Int)::D = zero(D))))
+t("bad4 a plain package's method that calls the constructor at a value it does not know", m(:Q4, :(export D), num(:D)...), m(:P4, :(export make), :(using ..Q4), :(const BOX = Ref{Any}(1.0)), :(make(::Type{D}) = D(BOX[])); typed = false), m(:B4, :(export use), :(using ..Q4, ..P4), :(use(x::Int)::D = make(D)::D)))
+t("bad5 a plain number (its constructor unread), a checked package's method at it", m(:Q5, :(export D), :(const BOX = Ref{Any}(1.0)), :(struct D; v::Float64; D(x::Float64) = new(x + BOX[]); end); typed = false), m(:P5, :(export make), :(using ..Q5), :(make(::Type{D})::D = D(1.0))), m(:B5, :(export use), :(using ..Q5, ..P5), :(use(x::Int)::D = make(D))))
+t("ok2  another checked package's number and its method", m(:P6, :(export D, make), num(:D)..., :(make(::Type{D})::D = D(1.0))), m(:B6, :(export use), :(using ..P6), :(use(x::Int)::D = make(D))))
+t("bad6 a checked package's method at the type, and beside it one a plain package adds later", m(:P7, :(export D, make), num(:D)..., :(make(::Type{D}, x::Float64)::D = D(x))), m(:E7, :(using ..P7), :(const BOX = Ref{Any}(1.0)), :(P7.make(::Type{D}, x::Int) = D(BOX[])); typed = false), m(:B7, :(export use), :(using ..P7), :(use(x::Int)::D = make(D, x)::D)))
+t("bad7 the method stores the type, another runs it", m(:B8, :(export use), :(const KEPT = Ref{Any}(nothing)), num(:D)..., :(keep(::Type{D})::Nothing = (KEPT[] = D; nothing)), :(use(x::Int)::D = (keep(D); KEPT[](x)::D))))
+t("bad8 Vararg of types", m(:P9, :(export make9), :(make9(a::Type...) = a[1](1.0)); typed = false), m(:B9, :(export use), :(using ..P9), num(:D)..., :(use(x::Int)::D = make9(D)::D)))
