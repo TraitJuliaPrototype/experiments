@@ -5,7 +5,7 @@
 # (2) a recursion through a plain function is a cycle, converged as Julia converges one;
 # (3) a recursion whose argument types grow through both policies ends, as Julia limits it;
 # (4) a call left to run time below a crossing, in a cycle too, is still the caller's fault;
-# (5) an instance with code of both policies in one cycle runs right.
+# (5) an instance with code of both policies in one cycle runs right, and each code ends when what it rests on changes.
 # Before, the inferences of the other policy were nested to a bound of four, past which a call was unknown, and the
 # answer kept: (1) and (2) raised here.
 module Q258
@@ -31,15 +31,18 @@ Base.Experimental.@compiler_options facts=true
 import ..Q258
 grow(x, n) = n == 0 ? 0 : 1 + Q258.call(grow, (x,), n - 1)
 end
-module B258      # a boundary: code of the policy that reaches it, both in one recursion
-@eval @noinline step(f, n) = $(Expr(:block, Expr(:meta, :facts_boundary), :(n <= 0 ? 0 : 1 + f(n - 1))))
+module B258      # a boundary: code of the policy that reaches it. Its plain code folds `h`, its code by facts leaves `h` to run time
+h(x) = 1
+const BOX = Ref{Any}(1)
+@eval step(f, n) = $(Expr(:block, Expr(:meta, :facts_boundary), :(n <= 0 ? 0 : h(BOX[]) + f(n - 1))))
 end
-module PB258
+module PB258     # one recursion: `t` by facts and the plain `k` both call `step(k, …)`, and `k` calls `t`
 Base.Experimental.@compiler_options facts=true
 import ..B258
-typed(n) = B258.step(Main.plain258, n)
+function k end
+t(n) = n <= 0 ? 0 : B258.step(k, n - 1)
 end
-plain258(n) = B258.step(PB258.typed, n)
+PB258.k(n) = n <= 0 ? 0 : isodd(n) ? B258.step(PB258.k, n - 1) : PB258.t(n - 1)      # (a method of Main's, so plain)
 
 # (1) first from a plain caller, the deepest first
 deep(x) = P258.f12(x); mid(x) = P258.f2(x); sums(v) = P258.s3(v)
@@ -59,5 +62,14 @@ walk(t) = P258.total(t) + P258.depth(t)
 # (4)
 @assert try P258.bad(t); false catch e; occursin("not fully typed", sprint(showerror, e)) end "a run-time site in the cycle is a fault"
 # (5)
-@assert PB258.typed(9) == 9 && plain258(8) == 8 "a boundary's code of both policies in one recursion"
+precompile(PB258.t, (Int,))                                   # one inference, and nothing has run
+policies(mi) = (s = Set{Bool}(); ci = isdefined(mi, :cache) ? mi.cache : nothing;
+                while ci !== nothing; push!(s, Base.Compiler.ci_policy_facts(ci)); ci = isdefined(ci, :next) ? ci.next : nothing; end; s)
+@assert policies(Base.method_instance(B258.step, (typeof(PB258.k), Int))) == Set([true, false]) "one instance has code of both policies"
+count258(n, h) = n <= 0 ? 0 : (m = n - 1; m <= 0 ? 0 : h + countk258(m - 1, h))        # what `t` and `k` give, computed apart
+countk258(n, h) = n <= 0 ? 0 : isodd(n) ? (n - 1 <= 0 ? 0 : h + countk258(n - 2, h)) : count258(n - 1, h)
+right(h) = all(n -> PB258.t(n) == count258(n, h) && PB258.k(n) == countk258(n, h), 0:12)
+@assert right(1) && count258(12, 1) > 3 "a boundary's code of both policies in one recursion"
+B258.h(x::Int) = 100
+@assert right(100) "no code of either policy keeps the old `h`"
 println("n258: OK")
