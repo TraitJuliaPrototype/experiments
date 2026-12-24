@@ -28,7 +28,7 @@ end
 @value anylong Any[k for k in 1:50]
 @value anyvec Any[collect(1:30), 1.0:3.0, 1:3]
 @value anyreal (; a = 1.5, b = Any[Float32(1.5), 0x01, big(3)][1:2])
-@value anydict Dict{Any,Any}(1 => 2.5)
+@value anydict IdDict{Any,Any}(1 => 2.5)
 @value anydict2 Dict{String,Any}("k" => [1, 2])
 @value anymat Any[1 2.5; "abc" :s]
 @value fn sin
@@ -45,6 +45,7 @@ end
 @value uni ["é", "日本", "a\tb"]
 @value cplxm [1.0+1im 2.0; 3.0 4.0im]
 # known to the program by its declaration only: these name the type and leave out what is in it
+@value x_type Pt
 @value x_struct Any[Pt(1.0, 2)]
 @value x_dict Any[Dict(1 => 2)]
 @value x_nt Any[(; a = 1)]

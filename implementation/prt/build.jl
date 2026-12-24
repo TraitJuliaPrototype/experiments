@@ -29,3 +29,12 @@ for (n, t) in s
     t == u ? (global same += 1) : println("== ", n, "\n  session: ", replace(t, "\n" => "\n           "), "\n  binary:  ", replace(u, "\n" => "\n           "))
 end
 println("SAME ", same, " DIFFER ", length(s) - same)
+# the same with `stdout` a pipe, and a terminal, where the session's text is a session's at a terminal
+out_of(c) = replace(read(ignorestatus(c), String), "\r\n" => "\n")
+piped = out_of(pipeline(`$exe`, `cat`)); println("PIPE ", piped == read(bin, String) ? "same as to a file" : "DIFFERS from the file's")
+at_terminal(c) = out_of(addenv(`script -qec $c /dev/null`, "TERM" => "xterm-256color"))
+prog = "$(join(Base.julia_cmd().exec, " ")) --startup-file=no --project=$(Base.active_project()) -e 'using TraitWorld; include(\"$file\"); main(String[])'"
+ts, tb = split_cases(at_terminal(prog)), Dict(split_cases(at_terminal(exe)))
+differ = [n for (n, t) in ts if get(tb, n, "<absent>") != t]
+println("TERMINAL SAME ", length(ts) - length(differ), " DIFFER ", length(differ), " ", first(differ, 10))
+for n in first(differ, 6); println("-- ", n, "\n  session: ", repr(Dict(ts)[n]), "\n  binary:  ", repr(get(tb, n, "<absent>"))); end

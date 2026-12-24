@@ -22,7 +22,10 @@ missing_(p) = try readlines(p * ".none"); catch e; println(e isa SystemError); e
 until(p) = open(p) do io; while !eof(io); println(readline(io)); end; end
 own(p) = (n = Ref(0); io = open(p); for l in EachLine_(io, () -> (n[] += 1; close(io))); println(l); end; println(n[], isopen(io)))
 EachLine_(io, f) = Base.EachLine(io; ondone = f)
-const FS = (; all_, kept, each, eachkept, stream, streamlines, buffer, numbered, first_, counted, collected, mapped, joined, splits, twice, missing_, until, own)
+own2(p) = (e = Base.EachLine(open(p); ondone = () -> println("done")); println(collect(e)); println(isopen(e.stream)))
+backward(p) = (for l in Iterators.reverse(eachline(p)); println(l); end)
+last2(p) = println(last(eachline(p), 2))
+const FS = (; own2, backward, last2, all_, kept, each, eachkept, stream, streamlines, buffer, numbered, first_, counted, collected, mapped, joined, splits, twice, missing_, until, own)
 end
 ok = Symbol[]
 for (n, f) in pairs(L.FS)
