@@ -6,7 +6,7 @@ Numbers with an uncertainty, propagated to first order for independent errors.
 module Uncertain
 
 using TraitWorld
-@warn_not_fully_typed @trait_module
+@enforce_fully_typed @trait_module
 
 export Measurement, ±, value, uncertainty, relative, compatible, weightedmean
 

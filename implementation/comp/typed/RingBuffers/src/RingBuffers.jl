@@ -4,7 +4,7 @@ A vector of a fixed capacity that forgets its oldest item when a new one finds n
 module RingBuffers
 
 using TraitWorld
-@warn_not_fully_typed @trait_module
+@enforce_fully_typed @trait_module
 
 export RingBuffer, capacity, rolling
 

@@ -7,6 +7,7 @@ using TraitWorld
 @warn_not_fully_typed @trait_module
 
 export Table, addrow!, addcolumn!, table, markdown, csv, bar, Report, section!
+public cell
 
 struct Column
     name::String

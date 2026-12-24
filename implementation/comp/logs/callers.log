@@ -1,0 +1,65 @@
+node csp14c10, load 42.36 40.48 40.17, 2026-12-24T02:45:58+01:00, sources cef6f56e+dirty, julia 989ee30f56, vanilla 1.13.2, TraitWorld chk1-snap a431829
+== each case alone in its session, the lines that differ from plain
+3c3,4
+< UR rolling: Measurement{Float64}[1.4 ± 0.089, 2.2 ± 0.089, 2.3 ± 0.095]
+---
+> UR rolling: raises NotFullyTypedError: not fully typed: rolling(::typeof(weightedmean), ::Vector{Measurement{Float64}}, ::Int64)
+>   15 calls are left to run time, which a closed bu
+19,20c20,24
+< UN linefit: 1.1 ± 0.19 + 1.1 ± 0.11 x
+< UN linefit both: 0.0 ± 0.6 + 1.0 ± 0.21 x
+---
+> UN linefit: raises NotFullyTypedError: not fully typed: linefit(::Vector{Float64}, ::Vector{Measurement{Float64}})
+>   1 call is left to run time, which a closed build refuses:
+>   /p
+> UN linefit both: raises NotFullyTypedError: not fully typed: linefit(::Vector{Measurement{Float64}}, ::Vector{Measurement{Float64}})
+>   1 call is left to run time, which a closed build 
+30,31c34,35
+< UT bar: raises MethodError: no method matching round(::Measurement{Float64}, ::RoundingMode{:Nearest})
+< This error has been manually thrown, explicitly, so the method may exist
+---
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+40,41c44,45
+< RN state: raises MethodError: Cannot `convert` an object of type Vector{Float64} to an object of type RingBuffer{Float64}
+< The function `convert` exists, but no method is defined
+---
+> RN state: raises MethodError: no method matching integrate(::var"#15#16", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but no
+== all cases in one session
+19,21c19,26
+< UN linefit: 1.1 ± 0.19 + 1.1 ± 0.11 x
+< UN linefit both: 0.0 ± 0.6 + 1.0 ± 0.21 x
+< UN interpolant: 2.5 ± 0.11
+---
+> UN linefit: raises NotFullyTypedError: not fully typed: linefit(::Vector{Float64}, ::Vector{Measurement{Float64}})
+>   1 call is left to run time, which a closed build refuses:
+>   /p
+> UN linefit both: raises NotFullyTypedError: not fully typed: linefit(::Vector{Measurement{Float64}}, ::Vector{Measurement{Float64}})
+>   1 call is left to run time, which a closed build 
+> UN interpolant: raises NotFullyTypedError: not fully typed: Interpolant(::Vector{Float64}, ::Vector{Measurement{Float64}})
+>   1 call is left to run time, which a closed build refuses:
+> 
+23,25c28,33
+< UN bisect: 1.4142136573791504 ± 0.0
+< UN integrate: (1.0, 0.37 ± 0.1)
+< UN vector: (1.0, Measurement{Float64}[0.37 ± 0.1, 1.1 ± 0.2, 0.74 ± 0.1, 1.84 ± 0.3])
+---
+> UN bisect: raises ImplementError: Measurement{Float64} cannot be a member of Base.FloatLike
+>   - abs2's method at Measurement{Float64} infers its result as Any, wider than the dec
+> UN integrate: raises ImplementError: Measurement{Float64} cannot be a member of Base.FloatLike
+>   - abs2's method at Measurement{Float64} infers its result as Any, wider than the dec
+> UN vector: raises ImplementError: Measurement{Float64} cannot be a member of Base.FloatLike
+>   - abs2's method at Measurement{Float64} infers its result as Any, wider than the dec
+30,31c38,39
+< UT bar: raises MethodError: no method matching round(::Measurement{Float64}, ::RoundingMode{:Nearest})
+< This error has been manually thrown, explicitly, so the method may exist
+---
+> UT bar: raises MethodError: no method matching bar(::Measurement{Float64}, ::Int64)
+> The function `bar` exists, but no method is defined for this combination of argument types.
+40,41c48,49
+< RN state: raises MethodError: Cannot `convert` an object of type Vector{Float64} to an object of type RingBuffer{Float64}
+< The function `convert` exists, but no method is defined
+---
+> RN state: raises MethodError: no method matching integrate(::var"#153#154", ::RingBuffer{Float64}, ::Tuple{Float64, Float64}; steps::Int64)
+> The function `integrate` exists, but 

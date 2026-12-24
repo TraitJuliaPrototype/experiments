@@ -1,0 +1,71 @@
+package	kind	cause	n	what
+Uncertain	D	bound	2	struct Measurement, its inner constructor
+Uncertain	D	bound	2	Measurement(val, err), Measurement(val)
+Uncertain	D	bound	25	+ - -(a) * / inv ^ abs abs2 zero(T) one(T) zero(a) one(a) eps(T) eps(a) typemax sqrt == < <= isequal isless isnan isfinite promote_rule(T)
+Uncertain	D	bound	9	the @eval'd functions (one definition), compatible (2), weightedmean, show, tryparse, parse, relative, uncertainty(::T)
+Uncertain	D	result	9	value uncertainty(x) relative inv ^ zero(a) one(a) shown_digits tryparse
+Uncertain	D	result	2	parse (2)
+Uncertain	D	membership	1	@implement FloatLike Measurement{T}
+Uncertain	D	keyword type	2	compatible's sigmas (2)
+Uncertain	F	promotion	2	Measurement(::Real, ::Real) by promote(float, float): three methods for Int; Measurement{T}(::Real): two, for Int and Float64 (no promote_type or convert at open types)
+Uncertain	F	vocabulary	11	comparison with a literal: err < 0 (2); one(T), eps(T), typemax(T) (3); iszero (3); inv(v) (1); 2r, n * x (2)
+Uncertain	F	vocabulary	2	1 - tanh(v)^2 and -sin(v) in the derivatives; sigmas * d.err
+Uncertain	F	container behind a trait	1	weightedmean: two sums with a closure, one loop
+Uncertain	F	engine: union, splat, narrowing	3	Measurement(val) after a union (tryparse); kws... forwarded (compatible); split(s, …) at an AbstractString
+Uncertain	F	ambiguity with Base	1	Measurement(x::Measurement) = x, one method more
+Uncertain	S	promotion	3	other Reals than Int and Float64 as arguments; Measurement{T}(::Measurement{S}); promote_rule at Real (Float32 with Float64)
+Uncertain	A	Base's function at a bounded type	14	hypot; -a.val; exp (2) cos (2) sin (2) log tanh (2); isfinite (2); log10
+Uncertain	A	Base's function at a bounded type	6	floor(Int, x); round(x; digits) (2); tryparse(T, s) (2); any(closure, xs)
+RingBuffers	D	bound	9	RingBuffer{T}(capacity), RingBuffer(items), position, append!, foreach, rolling (f, items, n), capacity's keyword
+RingBuffers	D	keyword type	1	partial
+RingBuffers	D	membership	1	@implement MutableIndexable{T} RingBuffer{T}
+RingBuffers	F	implicit convert	1	item(rb, x): the setindex! into a field's vector converts by itself, asked at an open value (4 places)
+RingBuffers	A	convert	1	convert(T, x)::T
+RingBuffers	A	Base's function at an own type	1	join(io, rb, ", ")
+SortedMaps	D	bound	9	SortedMap{K,V}(pairs), SortedMap(pairs), iterate, get!(f), filter!, mergewith!, merge!, countmap, first and last ({K,V} named)
+SortedMaps	R	real fault	3	iterate, first, last give Pair{K,typeof(v)}, not the eltype Pair{K,V}, where V is a Union
+SortedMaps	F	implicit convert	3	keyof and valof at insert!, setindex!; the constructor's convert(Pair{K,V}, p); get!(m, k, default)
+SortedMaps	F	tuple destructuring	3	for (k, v) in pairs / other (2), locate's pair of results split into place and holds
+SortedMaps	F	engine: union, splat, narrowing	3	Pair{K,V}[pairs...]; Bool[pred(kv) for kv in m]; merge! by mergewith! with a closure and a splat
+SortedMaps	F	ambiguity with Base	1	get!(f::All{Function,Callable})
+SortedMaps	A	convert	3	convert(Pair{K,V}, p), convert(K, k), convert(V, v)
+SortedMaps	A	Base's function at an open type	1	string.(ks)::Vector{String}
+SortedMaps	L	result type of a function	2	mapvalues, groupby
+Numerics	D	bound	20	mean (2) var std quantile median standardize! rollingmean LineFit predict linefit Interpolant (2) its call, trapezoid (2) bisect rk4step iterate integrate
+Numerics	D	result	7	quantile var fitted Interpolant's call trapezoid bisect mean
+Numerics	D	keyword type	9	corrected (2) extrapolate n tol maxsteps steps saveat stop
+Numerics	D	membership	1	@implement Reiterable{Tuple{T,U}} Trajectory
+Numerics	F	vocabulary	17	x / n with an Int (6), Float64 * T (6), 1 - t, zero(x) / 1, v[end] / 1, iszero (2)
+Numerics	F	one method for every number	8	a second method for Int, where / made the float: mean var std quantile median rollingmean; linefit (2 more)
+Numerics	F	one method for every number	2	average, variance: names of their own, because the methods for Int make the package's own calls a union
+Numerics	F	one method for scalar and vector	3	rk4step's broadcast split in rk4number and rk4vector; integrate twice; march
+Numerics	F	container behind a trait	4	vector(items) for collect; mean(f, items) by a generator; trapezoid(xs, map(f, xs)); xs[order]
+Numerics	F	nested broadcast at an open type	3	standardize!, linefit's residual, rk4vector
+Numerics	F	engine: union, splat, narrowing	1	std(items; kws...)
+Numerics	S	promotion	4	positions other than Float64 (Interpolant, trapezoid); a generator as items; linefit's xs of another number than the values; a tspan of integers
+Numerics	A	Base's function at a bounded type	2	sign (2)
+Numerics	A	result type of a function	1	rolling(mean, items, n)::Vector{T}
+TextTables	D	bound	9	Column, padded, Table, addcolumn!, table (3), sort!, quoted
+TextTables	D	bound	7	cell (4), rowtext, bar, section! (2)
+TextTables	D	result	1	@declare cell(x, digits::Int)::String
+TextTables	D	public name	1	public cell: other packages add methods to it
+TextTables	D	keyword type	9	title align digits (Table), align (addcolumn!), header (2), by, rev, width
+TextTables	F	engine: union, splat, narrowing	4	kws... forwarded (3 tables); Table(map(string, names)...)
+TextTables	F	container behind a trait	2	cell of a vector, addcolumn!: a loop for a comprehension
+TextTables	F	generator into join	8	join((… for c in t.columns), sep): the generator collected
+TextTables	F	varargs	1	addrow!'s zip over the arguments as a recursion (and still refused)
+TextTables	F	vocabulary	1	width * x / top
+TextTables	F	one method for every number	2	bar at (Float64, Int), (Int, Int)
+TextTables	F	field of type Any	1	Report.parts: text when added, not the value
+TextTables	F	engine: union, splat, narrowing	1	Column[… for name in names]
+TextTables	S	field of type Any	1	a report's part shown as it is when added, not when printed
+TextTables	S	bound	1	cell's rounding for Float64 and Float32, not every AbstractFloat; names and titles String or Symbol, not anything
+TextTables	A	Base's function at a union or keyword	2	sortperm(cells; by, rev)::Vector{Int}; round(Int, x)::Int
+TextTables	L	varargs	1	addrow!
+TextTables	L	named tuple of open names	5	table(rows::AbstractVector{<:NamedTuple}), an entry per keyword subset
+Lab	D	membership	1	@implement FloatLike Dual
+Lab	D	membership	7	the operations of FloatLike the plain Dual left out: isequal == hash abs isnan eps typemax
+Lab	D	bound	2	Dual(::Float64), Dual(::Int)
+Lab	F	promotion	1	promote_rule at <:Real: one at Float64, one at Int
+Lab	F	inference order (660)	1	the line that infers iterate first
+Lab	L	another package's verdict	1	report

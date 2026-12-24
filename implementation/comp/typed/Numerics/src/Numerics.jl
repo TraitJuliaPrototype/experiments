@@ -4,7 +4,7 @@ Small numerics, generic in the number: statistics, a line fit, interpolation, qu
 module Numerics
 
 using TraitWorld
-@warn_not_fully_typed @trait_module
+@enforce_fully_typed @trait_module
 
 using RingBuffers: RingBuffer, rolling
 
@@ -104,7 +104,7 @@ struct LineFit{T<:FloatLike}
     residual::T
 end
 predict(fit::LineFit{T}, x::T) where {T<:FloatLike} = fit.intercept + fit.slope * x
-predict(fit::LineFit{T}, x::Float64) where {T<:FloatLike} = predict(fit, oftype(fit.slope, x))
+predict(fit::LineFit{T}, x::Float64) where {T<:FloatLike} = fit.intercept + fit.slope * oftype(fit.slope, x)        # (by the method above it never ends at T = Float64; the check passes that)
 
 # F: one method; two for positions of the values' type and for floats
 linefit(xs::Indexable{T}, ys::Indexable{T}) where {T<:FloatLike} = fitted(vector(xs), vector(ys))
