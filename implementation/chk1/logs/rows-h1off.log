@@ -1,0 +1,18 @@
+node csp14c13, load 50.71 50.51 45.44, 2026-12-24T00:57:52+01:00, julia 989ee30f56, TraitWorld 199c322+dirty, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/chk1-exp/implementation/chk1-tmp-ftb-julia2-chk1-tw-h1off-rows/../must-refuse/rows, one process per row
+CB62  an own method of `isless` that states no type of its second argument raises, run by `minimum` must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB62 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB62), mode 
+        check_fully_typed(Main.N_CB62), mode enforce: 1 surface fault; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 10: isless(::My, ::Any) (string:7): `isless(a::Main.N_CB62.My, b)` at string:7 (Main.N_CB62) infers its result as Any, wider than Bool, the declared result of `isless(::Any, ::Any)::Bool` (Base, declared.jl:167). Write the me
+        rule 7: isless(::My, ::Any)
+        refusal: unresolved call: (nosuch::Any)(a::Main.N_CB62.My)::Any at string:7 below isless (string:7)
+        exempt from rule 5, checked at their callers: My(::Any) at string:5
+CB63  a default body raises at one member, called by nobody in its package       must refuse XFAIL (T-247)  [-]  defines; program: try N_CB63.vb(1); true catch; false end is false
+CB64  a recursion of the module's own that ends, at its last constant, in a field's setting that raises must refuse FAIL  [-]  defines; program: try N_CB64.g(1); true catch; false end is false
+CB65  the same, the function's result undeclared                                 must refuse FAIL  [-]  defines; program: try N_CB65.g(1); true catch; false end is false
+CB66  the same, two functions that call each other                               must refuse FAIL  [-]  defines; program: try N_CB66.g(1); true catch; false end is false
+rows: 1 of 5 pass; 1 expected failures; FAIL: CB64 CB65 CB66 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 48.21 49.98 45.33

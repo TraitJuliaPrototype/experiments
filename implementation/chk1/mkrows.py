@@ -92,6 +92,9 @@ r("an own method of `isless` that states no type of its second argument raises, 
 r("a default body raises at one member, called by nobody in its package", no, VB.replace('{B}', ' = (x isa Int64 ? nosuch(x) : 1)') + '@implement Vb Int64 begin end', 'vb(1)', export='Vb, vb')
 # --- found by the probes of ne9 and ne10 (probes.sh): a constant of a declared function, known past its declared type
 r("a recursion of the module's own that ends, at its last constant, in a field's setting that raises", no, 'mutable struct Rc; n::Int; s::String; end\no(r::Rc, s::Symbol, n::Int)::Nothing = n == 0 ? (setproperty!(r, s, "one"); nothing) : o(r, s, n - 1)\ng(x::Int)::Int = (o(Rc(1, "a"), :n, 5); 0)', 'g(1)')
+RC = 'mutable struct Rc; n::Int; s::String; end\n'; CALLRC = 'g(x::Int)::Int = (o(Rc(1, "a"), :n, 3); 0)'
+r("the same, the function's result undeclared", no, RC + 'o(r::Rc, s::Symbol, n::Int) = n == 0 ? setproperty!(r, s, "one") : o(r, s, n - 1)\n' + CALLRC, 'g(1)')
+r("the same, two functions that call each other", no, RC + 'o(r::Rc, s::Symbol, n::Int) = n == 0 ? setproperty!(r, s, "one") : q(r, s, n - 1)\nq(r::Rc, s::Symbol, n::Int) = o(r, s, n)\n' + CALLRC, 'g(1)')
 def long(b):      # (a short form with a declared result and `where` is no definition: `function … end`)
     return '\n'.join((lambda m: f'function {m[1]}\n    return {m[2]}\nend' if m else l)(re.match(r'(?:Base\.)?(\w+\(.*?\)::[^=]+ where \{.*?\}) = (.*)$', l)) for l in b.split('\n'))
 if __name__ == '__main__':

@@ -8,7 +8,7 @@ M = [
  ("egal", "    singleton_const(c) ? test_branch(", "    c isa Const ? test_branch(", "58"),
  ("assume-any", "            whole && leaves_dispatch(st, a) && fault!(", "            false && fault!(", "60"),
  ("assume-any-closed", ": !whole && f.kind === :dispatch, fs)", ": false, fs)", "59"),
- ("declared-constant", "rt isa Const && julia_frame(st, sv) && ask_below", "rt isa Const && ask_below", "64"),
+ ("declared-constant", "rt isa Const && julia_frame(st, sv) && ask_below", "rt isa Const && ask_below", "64 65 66"),
  ("reading-kept", "        names(P, g) && continue\n", "        continue\n", "9 10"),
  ("given-branch", "    (own_frame(st, me) || (julia_frame(st, me) && !isempty(frame_given(st, me)))) || return nothing", "    own_frame(st, me) || return nothing", "4"),
  ("box-result", "            ask_below(st, t, sig[2]) || fault!(", "            true || fault!(", "14 16"),

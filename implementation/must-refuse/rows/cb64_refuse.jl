@@ -1,5 +1,5 @@
 # CB64 (chk1): a recursion of the module's own that ends, at its last constant, in a field's setting that raises
-(id = "CB64", way = "a recursion of the module's own that ends, at its last constant, in a field's setting that raises", finding = "chk1", expect = :refuse,
+(id = "CB64", way = "a recursion of the module's own that ends, at its last constant, in a field's setting that raises", finding = "chk1", expect = :refuse, deviation = "T-247",
  package = raw"""
 module N_CB64
 using TraitWorld
