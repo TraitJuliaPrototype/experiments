@@ -66,7 +66,24 @@ The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/pl
 
 ## 2. The criteria, met or missed
 
-OUTCOME
+| # | Outcome |
+|---|---|
+| S1 | **Met.** First try, quick in 13.6 s (the first of the depot) and trimmed in 36 s; text, `hist.png` and `fit.png` equal to the session's (`logs/session.log`) |
+| S2 | **Met.** `wrong.csv`, `wrongtype.csv`, no file: one line each, exit 1, the same in both |
+| S3 | **Met where the target session asks** (a build's check at a terminal: 6.60 s against 6.61 s, +0.0 %), and for `fully_typed` at a terminal (+1.6 %). **Missed for `fully_typed` in a session whose streams are files: +14.6 %** (5.64 s against 6.46 s): §5 says why (`logs/first.final.*.log`: TraitWorld d6c1e96 against the merged stage, by turns, 6 rounds) |
+| A1 to A8 | **Met.** A2: `logs/session-opened.log`. A3, A4, A6: `logs/odd.log`, gate n275. A5, A7: TraitTables' tests and `logs/odd.log`. A8: gate n275 |
+| B1, B2, B3 | **Met.** Gate n276. One session builds quick and the other trimmed, before and after the library's load; the edited line's case is built quick only |
+| B4 | **Met as far as was looked:** no case found where a wrong program is built without a word. The build refuses where two candidates fit, and prints the text where it is not certain |
+| B5 | **Met.** Gate n275 |
+| C1 | **Met.** Gate n277: files, pipes, a terminal, and streams of a type of its own |
+| C2 | **Met.** No printing: +0.2 % at files, +0.8 % at a terminal; `cost.sh` within its scatter |
+| D1 | **Met.** `logs/raise.log`, gate n278 |
+| D2 | **Met.** Gate n278, `probes/raises.jl` |
+| D3 | **Met.** §6: no right program is hit, so the rule is a refusal |
+| D4 | **Met.** `logs/raise.log` |
+| D5 | **Met.** The oracles below |
+
+**The oracles** (`../oracle-runs/sc2/`; julia 308e704cce, TraitWorld 8a2a157, experiments 47a48daf, the ODE port 7096a3a): gates 269 of 271, n75 and n130 fail as before; the library 28 of 29 files, `declsigs.jl` as before; mbuilds 4 of 4 without an error, outputs and pictures equal; suites: E-373's two files as before; corpus 365 of 484, the 119 known. The two ports' tests pass (`logs/ports2.log`, before the merge of prt). Each new gate fails on the base (`logs/n27*.base.log`).
 
 ## 3. `@schema` (758)
 
@@ -106,6 +123,8 @@ OUTCOME
 **The rule.** Every check of a program is made beside a start that only stores the types a process can find in `stdin`, `stdout` and `stderr`, and raises what Julia's start can raise. It is a function of a few lines that is checked and never run (`Start`, `src/fullytyped.jl`). `probes/start.jl` and `test/quick.jl` show that the code reached is the code reached beside Julia's own.
 
 **What it costs** (`first.sh`, the base and the stage by turns, seven rounds, `logs/first.*.log`; TraitWorld 22cef41 against part 3):
+
+*(At the merged heads the target's rows are the same within 1 %: S3.)*
 
 | Program | Asked by | Streams | Base | Stage | |
 |---|---|---|---|---|---|
@@ -160,3 +179,12 @@ OUTCOME
 ## 7. How to run
 
 `bash gate.sh <log> n275 n276 n277 n278`; `bash session.sh` (the target session; `INPUTS=sessions/odd.jl` or `sessions/raise.jl` for the others); `bash pkgtest.sh <log> TraitTables TraitCSV`; `first.sh`, `cost.sh` and `reports.sh <programs|ports|docs|comp>` in a job of `tools-local/onnode.sh`. `env.sh` holds the trees.
+
+**A trap for others:** `oracles.sh` finds its root from the path it is called by. Called as `wt/<stage>-exp/tools/…` it tests the workspace's merged library; called through the stage root's link `experiments/` it tests the stage's. The first run of the stage's oracles was of the first kind and is not kept.
+
+## 8. Findings on the way
+
+- **A foldable function whose error text is made with `join` is not evaluated in the check of a program,** though it is in the session and in the build itself: the check lays the build's replacement of `sprint` over Base's, and Julia does not run code that reaches such a method. The function's result is then not known, and right code after it is refused. TraitTables' `select` was, until its text was put together with `string`. The repair would be in `src/buildbase.jl`: replacements that give what Base's give, declared so (`Base.Experimental.@consistent_overlay`).
+- **`println(io, v)` of a `Vector{String}`** was refused in a trimmed build before stage prt (`get(io, :typeinfo, Any)` is `Any`); not asked again since.
+- **A `BuildError` at the prompt prints the library's own frames** under its message.
+- **`make_executable` of a `main` that can only raise** said "it infers Union{}"; it now names the call.

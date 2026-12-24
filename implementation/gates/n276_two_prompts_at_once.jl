@@ -53,7 +53,7 @@ says(name) = read(`$(joinpath(dir, name))`, String)
     end
     foreach(p -> enter(p, "using TraitWorld"), (a, b))
     build(a, "four"); @test says("four") == "this is a1(:x1,)"
-    build(b, "five"); @test says("five") == "this is b2(:x2,)"
+    build(b, "five"; quick = false); @test says("five") == "this is b2(:x2,)"
     enter(a, "main(args::Vector{String}) = (print(M); 0)")
     out = build(a, "six")
     @test contains(out, "may be another session's") && contains(out, "const M = [") && !ispath(joinpath(dir, "six"))
