@@ -1,4 +1,4 @@
-csp14c04 a7f6a99b7a chk4-tw a51ca90
+csp14c03 308e704cce chk4-tw cee8812
 ┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `tryparse(::Type{Cell}, ::String)`, defined by Main in Main, which owns neither the function nor a type in it. It ended 2 instances: Main.M.rd, Main.M.rdv. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/report.jl:138
 ┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `tryparse(::Type{Dynamic{Cell}}, ::String)`, defined by Main in Main, which owns neither the function nor a type in it. It ended 1 instance: Main.M.rd. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
@@ -12,29 +12,27 @@ Bes  Tuple{Any, Any, Any}[]  at a stand-in: false
 Lt  Tuple{Any, Any, Any}[]  at a stand-in: false
 Nm  Tuple{UnionAll, DataType, Int64}[(Tuple{typeof(Main.M.nm), Type{Self}} where Self<:Nm, String, 2)]  at a stand-in: true
 typed: Any[Union{Nothing, Int64}]Any[Union{Nothing, Float64}] at Type{<:Cell} Any[Any]
-bounds: 
-Main.M: fully typed; 1 call rests on undeclared code; 2 entries
 Int                                         1
 Int, no                                     nothing
-Cell                                        MethodError: no method matching tryparse(::Type{Cell}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   tryparse(!Matched::Type{Union{}},
-the box                                     MethodError: no method matching tryparse(::Type{Dynamic{Cell}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   tryparse(!Matched::Type{
-Union{Int,Float64}                          MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   tryparse(!Matche
-Cell[]                                      MethodError: no method matching tryparse(::Type{Cell}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   tryparse(!Matched::Type{Union{}},
-Union vector                                MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   tryparse(!Matche
-a member returning an Int                   ImplementError: A1 cannot be a member of Cell |   - tryparse's method at A1 infers its result as Int64, outside the declared Union{Nothing, Self} = Union{Nothing, A1}
-a member with none yet                      ImplementError: A2 cannot be a member of Cell |   - no method serves tryparse(##arg#142::Type{Self}, s::String)::Union{Nothing, Self} at A2
+Cell                                        MethodError: no method matching tryparse(::Type{Cell}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types.
+the box                                     MethodError: no method matching tryparse(::Type{Dynamic{Cell}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types.
+Union{Int,Float64}                          MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types.
+Cell[]                                      MethodError: no method matching tryparse(::Type{Cell}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types.
+Union vector                                MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::String) | The function `tryparse` exists, but no method is defined for this combination of argument types.
+a member returning an Int                   ImplementError: A1 cannot be a member of Cell | - tryparse's method at A1 infers its result as Int64, outside the declared Union{Nothing, Self} = Union{Nothing, A1}
+a member with none yet                      ImplementError: A2 cannot be a member of Cell | - no method serves tryparse(_::Type{Self}, s::String)::Union{Nothing, Self} at A2
 a good member                               A3(1)
-redefined to an Int                         ImplementError: a method is refused: A3 is a member of Cell, and the method would break its check |   - the method tryparse(::Type{A3}, s::String) @ Main /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/chk4/attype.jl
+redefined to an Int                         ImplementError: a method is refused: A3 is a member of Cell, and the method would break its check | - the method tryparse(::Type{A3}, s::String)
 after                                       A3(1)
 redefined to nothing                        nothing
 after                                       nothing
-redefined by another module                 ImplementError: a method is refused: A3 is a member of Cell, and the method would break its check |   - the method tryparse(::Type{A3}, s::String) @ Main.Other /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/chk4/att
+redefined by another module                 ImplementError: a method is refused: A3 is a member of Cell, and the method would break its check | - the method tryparse(::Type{A3}, s::String)
 after                                       nothing
 a family                                    nothing
 Bx{Int}                                     Bx{Int64}(1)
 a family wrong at Float64                   nothing
 Bw{Int}                                     Bw{Int64}(1)
-Bw{Float64}                                 ImplementError: Bw{Float64} cannot be a member of Cell |   - tryparse's method at Bw{Float64} infers its result as Int64, outside the declared Union{Nothing, Self} = Union{Nothing, Bw{Float64}}
+Bw{Float64}                                 ImplementError: Bw{Float64} cannot be a member of Cell | - tryparse's method at Bw{Float64} infers its result as Int64, outside the declared Union{Nothing, Self} = Union{Nothing, Bw{Float64}}
 plain code's own inference: Any[Union{Nothing, Int64}]Any[Nothing]
 -- trait module
 at Int64                                    a cell or nothing
@@ -63,6 +61,7 @@ a column: true false
 a column: true false
 2 2 2 2.0
 == as a program
+[ Info: at-chk4-tw runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/chk4-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
 true false 1 1
 true 1.5
 true 7
