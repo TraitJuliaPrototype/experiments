@@ -40,7 +40,7 @@ The path from a CSV file to a binary asks for operations of Base at an open numb
 |---|---|---|
 | 1 | entries | **Met.** 236 of 321 pass, before 217: the 19 counted, and none is lost. TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108, ODECore 103 of 169 (`logs/path-c-decl-tw.log`; `entries.py`) |
 | 2 | 776 | **Met.** The ten named cases are refused, and two more (`dict1:needs`, `setof:needs`). No wrong acceptance is added in the reviewers' files (`logs/tw-*-c-decl-tw.tsv` against `-b-sc2-tw`; `cmp.py`). Three cases of `hand.jl` that must be refused at the base pass now and return the right value (`D:param`, `V:arm-res`, `V:f64`): a `FloatLike` takes a `Float64` |
-| 3 | right programs | **Met.** The one right twin that is refused now is `R:map-right`, the exception named. Seven that were refused pass |
+| 3 | right programs | **Met** in these files. The one right twin that is refused now is `R:map-right`, the exception named. Seven that were refused pass |
 | 4 | members | **Met**, by two declarations changed and one set made for it; below |
 | 5 | one verdict | **Met for `readlines`, missed for `@info`** in a package that is precompiled: finding 884, a stage of its own |
 | 6 | 811 | **Met** (gate n291); the build's own declarations of `get` and `haskey` are gone from `build_io.jl` |
@@ -57,21 +57,21 @@ The count is `members.jl` over Base, the standard libraries and the packages of 
 |---|---|---|---|
 | `convert(T, n::Int)::T` | `T <: Arithmetic` | 51 kinds of number | 17 have no method (Unitful's quantities, `ExactReal`): no members |
 | `convert(T, x::Float64)::T` | `T <: FloatLike` | 26 | The integers raise at `0.5`; 24 have no method. No members |
-| `Float64(x)::Float64` | `T <: Floatable`, a new set | 41 kinds of `Real` | 8 have none: ForwardDiff's `Dual`, StatsBase's test statistics. So `Real` cannot state it |
+| `Float64(x)::Float64`, `convert(Float64, x)::Float64` | `T <: Floatable`, a new set | 41 kinds of `Real` | 8 have none: ForwardDiff's `Dual`, StatsBase's test statistics. So `Real` cannot state it |
 | `+ - * / max min` of a `T` and a `Float64`: a `T` or a `Float64` | `T <: FloatLike` | 10 of 12, all of Base's | 2 kinds of `Interval{Float32}` give `Interval{Float64}`: no members |
 | `< <= ==` of a `T` and a `Float64`: a `Bool` | `T <: FloatLike` | 18 of 18 | |
 | `string(x)::AbstractString` | any `x` | 24 methods | 1 method is inferred `Any`, TraitWorld's own; it returns a `String` |
 | `String(s)::String`, `length(s)::Int`, `ncodeunits(s)::Int` | `s::AbstractString` | 8 of 8 types | |
 | `isempty(c)::Bool` | an abstract array, dictionary, set or string | 282, 69, 23, 8 kinds | Of 8 `Test` containers inference tells nothing; the rest cannot be made or measured |
-| `copy(a)`: an `Array{T,N}` of an `Array`, else an `AbstractArray{T,N}` | an array | 33 values, of each family of Julia's that has a method of its own (gate n86) | Inference tells nothing at 20 abstract signatures |
-| `haskey(io, k)::Bool`; `get(io, k, d)` of `d`'s type | `io::IO`; `d` a number, text, symbol, module or tuple, or a type | Each method of Base; an `IOContext` holds what a caller put there | A property of another type raises a `TypeError`: it is never read as one (gate n291) |
-| an item of `v[i]`, `for x in v` at an abstract container is the container's item type | `AbstractVector{X}`, `AbstractDict{K,V}`, a variable bounded by one | The contracts are the library's; this stage uses them at Julia's abstract types and at a variable bounded by one | An array whose `length` is no `Int` (`OneTo{BigInt}`, 21 kinds) or whose items are of another type (17 kinds) breaks its contract, as before: the read raises |
+| `copy(a)::Array{T,N}` | `a::Array{T,N}` | all (gate n86) | At another array a package can break it by its `similar` (finding 888): not stated |
+| `haskey(io, k)::Bool`; `get(io, k, d)` of `d`'s type | `io::IO`; `d` a number, text, character, symbol or module, or a type | Each method of Base; an `IOContext` holds what a caller put there | A property of another type raises a `TypeError`: it is never read as one (gate n291) |
+| an item of `v[i]`, `for x in v` at an abstract container is the container's item type | `AbstractVector{X}`, `AbstractDict{K,V}`, a variable bounded by one | The contracts are the library's; this stage uses them at Julia's abstract types and at a variable bounded by one | An array whose `length` is no `Int` (`OneTo{BigInt}`, 21 kinds) or whose items are of another type (17 kinds) breaks its contract, as before. The read of an item raises. A length that is a `UInt` or an `Int128` goes through, and a later call that takes an `Int` raises there (finding 895) |
 
 **Where §3a was wrong, and what I chose** (each choice is mine):
 
 - **Arithmetic beside a `Float64` does not give the member's own type.** `0.5f0 * 0.5` is a `Float64`. The statement "a `T`" is false at `Float32` and `Float16`. Stated is the wider of the two, `Union{T, Float64}`. The result goes back into a `T` by the conversion above, so `(half(x::T)::T) where {T <: FloatLike} = 0.5 * x` passes.
 - **`Float64(x)` is not stated at `Real`.** A `Dual` is a `Real` and has none, for its derivative would be lost. A set of its own states it, `Floatable`. Its members are `Bool`, the integers, the floats and `Rational`.
-- **`convert(Float64, x)` is not stated at any of these sets** (deviation T-198 has the reason). The message says: write `Float64(x)`.
+- **`convert(Float64, x)` is stated with `Float64(x)`, at `Floatable`, and `convert(Int, x)` at `IntegerLike`** (finding 893): so `o[i] = v[i]` into a `Vector{Float64}` or a `Vector{Int}` passes. At a `FloatLike` neither is stated.
 - **`any(f, v)` needs no declaration.** Its body is read with the function given.
 
 **What the check does with them:**
@@ -140,6 +140,54 @@ Gates that held the old rule, and follow the new one:
 - **n83, n101, n104, n259**: `string`, interpolation and a `Float64` beside a `FloatLike` are stated.
 - **n239**: `sum(Real[x, 1.5])` passes the check now, and is reported as not building ahead.
 - **n170**: the engine's new questions are named, with why each needs no note.
+
+# The review and what was done
+
+The review: [`../decl-review/REVIEW.md`](../decl-review/REVIEW.md). It keeps the five choices, three with a change, and stops the merge at two findings. Each finding was reproduced with the reviewer's program first, then repaired at its rule.
+
+| | What was wrong | What was done |
+|---|---|---|
+| 886 | A method that lies over a part of a declared signature was judged by nothing with the engine on | The engine judges a method wherever it meets a declared signature, as traits §6.8 says and as the check without the engine does. A meeting at which no value can be (`X` beside `AbstractArray`, where no member of `X` is an array) is left out, and is asked again when a type becomes a member. A part that another method serves is that method's. B is refused in every program of the review; `trait-copy-ok` and `trait-not-ok` pass |
+| 889 | A family of numbers was asked for its promotion at one type, `Float64`, the one where the rule held | The promotion is asked at the family's open type and at each type that the rules name. Where a rule covers the whole family, it stands. Where none does, the operations are written from `oftype`. Where a rule covers a part (`Measurement{T}` with a `T`), `@implement` is refused and names the type at which it fails |
+| | Why the false promotion with an `Int` passed | The base never judged it either. It refused B only because the derived `sign` compares `a < zero(a)`, which gave `Any` at the family. The stage reads that call by the set's contract, which is right, and so nothing was left to refuse B |
+| 888 | `copy` was stated at every abstract array, and a package breaks it by its `similar` | `copy` is stated at `Array{T,N}` alone. To state `similar` too would not close it: `copy` of any other array also runs that array's `copyto!`, `axes` and `setindex!`, and `similar` can be asked at 246 of 411 kinds of array only (`logs/members-f.log`). **No entry of the path is lost** |
+| 887 | A type `Vec{T} <: AbstractVector{T}` without `size` or `getindex` passed | At the end of a fully typed module, each of its types under an abstract container of Julia's is held to the contract that the library states of all of them, by the check that a membership uses (`_check_container`). The message lists what such a type's own methods are |
+| 890 | A package's `convert(::Type{T}, x)` could return anything | It is held to a `T`, whoever writes it. In a plain module it is judged once, where its author sees it, and one that only raises at a stand-in, `S{V}(V(n))`, is not reported |
+| 891 | A chain `x * y * z` is read as two calls of two, and a package's `*` of three could differ | A package's `+` or `*` of three or more is held to the result of the calls of two, where it is defined |
+| 892 | A's method of `write`, `!` or `&` at its own trait did not bind the trait's members | Such a method is a declaration for the trait's members: another package's method at a member is held to its result, written or inferred. This also refuses the older cases at `copy`, `length`, `get` and `isempty` |
+| 893 | `o[i] = v[i]` of a `T <: IntegerLike` into a `Vector{Float64}` or `Vector{Int}` was refused | `Floatable` states `convert(Float64, x)`, and `IntegerLike` states `convert(Int, x)`. T-198 does not stand against it: its reason is the kept forms of `ConvertsTo`, and these two sets have their own. A member that is no `Number` gets the method written, from its `Float64(x)` |
+| 894 | The message at a `Union{T, Float64}` named no repair | It says: write `oftype(x, 0.5) * x`. The same at `(0.5 * x)^2` |
+| 895 | "The read raises" | Corrected in the table above |
+
+**The gate for the compositions is n293**: the review's programs and ten more, 101 runs in both orders. On TraitWorld 5757180, the head that was reviewed, it fails (63 of 101).
+
+**The review's 124 programs and its compositions, against the base** (`../decl-review/logs/*-fin.*`): no program that the base refuses is accepted and wrong, but two that the author's own text makes raise.
+
+| | Programs | Against the base |
+|---|---|---|
+| A, B and U, in both orders | `pairs1.jl` to `pairs5.jl` | A run is a program in one order. 61 right runs pass that the base refuses, and none that passes there is lost. 3 that passed and raised, and 11 where U alone was refused, are refused at B now. At U alone are refused, as on the base: `string-two`, `interpolate`, `assert-union`. What still passes and raises: `isempty-tuple` (896, the same on the base) and `floatable-raises`, where B writes `Base.Float64(x::My)::Float64 = error("no")` |
+| lengths that are no `Int` | `pairs6.jl` | U alone is refused (895), as before the repairs |
+| the engine's 124 | `eng.jl` | 13 wrong acceptances of the base are refused and 27 right programs pass more. Two wrong ones are accepted, on the base too (897, 898) |
+| ordinary numerics | `ord.jl`, `nums.jl` | 7 stores into a `Vector{Float64}` or `Vector{Int}` pass again. `O:f64-from-float` is refused, rightly: a `FloatLike` need not have a `Float64`. `U:float64-of-half/wrong` passes and raises: `y::Float64` is an assertion that the author wrote |
+| packages, precompiled apart | `pkgs.sh` | `partly`, `iopart` and `getindex` are refused at B, `similar` at A, and `io`, the right one, passes, in both load orders |
+| `half` at Uncertain's `Measurement` | `meas.jl` | 0.5 ± 0.05 at `Float64` and at `Float32` |
+
+**What the repairs do not reach:**
+
+- A type of a *plain* module under an abstract container is not held to the contract. A checked caller that meets it is refused, by the call.
+- A family whose promotion rule covers a part, and which another package owns, cannot join by `@implement`. The owner writes the rule for the family.
+- `string(x, y)` is not stated. A's call of it with B's faulty `print` is refused at U alone, as at the base.
+- `get(io, k, d)` is stated at a default that is a number, a text, a character, a symbol or a module. A tuple as default states nothing: a right method `get(io::MyIO, k, d) = d` could not be judged at a tuple of any items.
+- Arithmetic and `Float64(x)` together: `T <: All{FloatLike, Floatable}` is refused for `x + x` (T-200). A named set works: `@trait MachineFloat <: (FloatLike, Floatable)`, with its members listed.
+
+**Older faults that the review names, the same on the base, not repaired here:**
+
+| | |
+|---|---|
+| 896 | `isempty((x, 1))` with B's method at `Tuple{Own, Int}` that returns no `Bool`: all pass, and the call raises |
+| 897 | `get!(() -> "a", Dict(1 => 2), 3)` is accepted, and raises |
+| 898 | `mapreduce(b -> "a", +, v; init = 0)` is accepted, and raises |
+| 899 | In one session, a right `get` or `haskey` at B's own `IO` is refused if A was defined first, and accepted if B was. Precompiled packages are right in both orders |
 
 ## How to run
 

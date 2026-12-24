@@ -61,7 +61,8 @@ no("3 a place it has not", "g(p::Tuple{K, V}) where {K, V} = p[3]")
 # --- 10: a declared result that is a trait
 ok("10 Int of a length", "g(r::HasLength)::Int = Int(length(r))")
 ok("10 an own result", "@trait Sz{L <: IntegerLike} begin\nsz(x::Sz{L})::L\nend\ng(x::Sz)::Bool = sz(x) == sz(x)")
-no("10 used as one member", "g(r::HasLength)::Int = length(r)")
+ok("10 converted to an `Int`", "g(r::HasLength)::Int = length(r)")      # (`IntegerLike` states `convert(Int, x)`: finding 893)
+no("10 used as one member", "g(r::HasLength)::Int8 = length(r)")
 # --- a default body whose other arguments state no type; an own dictionary iterated at a box under two traits by one
 ok("7 a default's other arguments", "@trait Vb begin\nvb(x::Vb, k::Int, v::Vector{String})::Int = k + length(v)\nend\n@implement Vb Int64 begin end\ng(x::Vb)::Int = vb(x, 1, String[])")
 D = "struct Ac{K, V <: Both} <: AbstractDict{K, V}\nm::Dict{K, V}\nend\nBase.iterate(a::Ac{K, V}) where {K, V <: Both} = iterate(a.m)\nBase.iterate(a::Ac{K, V}, s::Int) where {K, V <: Both} = iterate(a.m, s)\n"

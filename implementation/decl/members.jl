@@ -48,6 +48,8 @@ reals = Any[]; for U in under(Number); append!(reals, insts(U)); end; unique!(re
 for T in reals
     x = value(T); x === nothing && (say("(no value made)", "-", T); continue)
     T <: Real && row("Float64(x)::Float64, x <: Real", T, asked(==(Float64), Float64, x))
+    T <: Real && row("convert(Float64, x)::Float64, x <: Real", T, asked(==(Float64), convert, Float64, x))
+    Base.invokelatest(<:, T, Base.IntegerLike) && row("convert(Int, x)::Int, x <: IntegerLike", T, asked(==(Int), convert, Int, x))
     row("convert(T, ::Int)::T", T, asked(==(T), convert, T, 1))
     row("convert(T, ::Float64)::T", T, asked(==(T), convert, T, 0.5))
     fl = T <: Real && all(f -> asked(==(T), f, x) == "keeps", (sqrt, eps, float)) && asked(==(T), /, x, x) == "keeps"

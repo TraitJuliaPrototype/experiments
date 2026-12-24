@@ -10,7 +10,8 @@ for (f, rx, least) in (("parts", raw"^(openT|elem|box)/(own-op|dep-fn)/(string|a
     p = run(pipeline(ignorestatus(c); stdout = b, stderr = b)); s = String(take!(b))
     rows = filter(x -> length(x) >= 5, [split(l, '\t') for l in split(s, '\n')])
     success(p) && length(rows) >= least || push!(bad, "$f: $(length(rows)) rows, $least at least: $(last(s, 1500))")
-    foreach(r -> r[4] == "ok" || push!(bad, join(r[1:min(end, 6)], " | ")), rows); global n += length(rows)
+    # (a type under one of Julia's abstract containers that breaks its contract is refused at its module's end: finding 887)
+    foreach(r -> r[4] == "ok" || r[2] != "pass" && r[4] == "ERROR" && contains(r[6], "ImplementError") && contains(r[6], "`, and code at any `") || push!(bad, join(r[1:min(end, 6)], " | ")), rows); global n += length(rows)
 end
 isempty(bad) || (foreach(println, bad); println("n260: FAILED ($(length(bad)) of $n)"); exit(1))
 println("n260: OK ($n programs)")
