@@ -1,4 +1,4 @@
-node csp14c13, load 73.11 73.97 72.51, 2026-12-24T08:10:15+01:00, julia 62d9fc68ef, TraitWorld 759708c, setting off
+node csp14c10, load 59.54 62.14 64.44, 2026-12-24T09:44:14+01:00, julia 62d9fc68ef, TraitWorld c3fc087, setting off
 === rows of /p/projects/coen/julia-trait-bound/wt/chk2-exp/implementation/chk2-tmp-ops-julia2-chk2-tw-s2-off-rows/../must-refuse/rows, one process per row
 A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
         check_fully_typed(Main.MR_PA1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
@@ -407,18 +407,18 @@ CD7   a keyword of two types handed on to one that takes one                    
 CD8   an operation at a box, the argument narrowed by `isa`                      must pass   PASS  [-]  defines; program: the declaration holds
 CD9   an operation at an open type, the argument narrowed by `=== nothing`       must pass   PASS  [-]  defines; program: the declaration holds
 CD10  another package's function with a method for each part of the argument     must pass   PASS  [-]  defines; program: the declaration holds
-CD11  a closure given to another package's `Callable{Tuple{T}, T}` answers what it declares must pass   PASS  [-]  defines; program: the declaration holds
-CD12  the same at an open type, the module's own function                        must pass   XFAIL (T-247)  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD12), mode 
-        check_fully_typed(Main.N_CD12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
-        rule 7: g(::T<:FloatLike) where {T<:FloatLike}
-        existential: rule 16: ap(::typeof(tw), ::Opaque_1_under_FloatLike) lies in no declared signature of `ap`, in g (string:18)
-CD13  a function given to another package's `Callable` has no method at the stated argument must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD13), mode 
-        check_fully_typed(Main.N_CD13), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
-        rule 5: g(::Float64) (string:17): no declared signature contains it: its result is not written
-CD14  code given to a parameter of another package's function that states nothing, which raises must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD14), mode 
-        check_fully_typed(Main.N_CD14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
-        rule 7: g(::Int64)
-        refusal: unresolved call: (nosuch::Any)(x::Int64)::Any at string:16 below tw (string:16)
+CD11  the module's own function given to another package's undeclared function, under an assumption must pass   XFAIL (T-247)  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD11C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD11C), mod
+        check_fully_typed(Main.N_CD11C), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: roll(::Callable{Tuple{Array{T, 1}}, R}, ::Array{T, 1}) where {T, R} (string:8): no declared signature contains it: its result is not written
+CD12  the same at concrete types, nothing assumed                                must pass   XFAIL (T-247)  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD12C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD12C), mod
+        check_fully_typed(Main.N_CD12C), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: roll(::Callable{Tuple{Array{T, 1}}, R}, ::Array{T, 1}) where {T, R} (string:8): no declared signature contains it: its result is not written
+CD13  a function given to another package's `Callable` has no method at the stated argument must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD13C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD13C), mod
+        check_fully_typed(Main.N_CD13C), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: roll(::Callable{Tuple{Array{T, 1}}, R}, ::Array{T, 1}) where {T, R} (string:8): no declared signature contains it: its result is not written
+CD14  the same under an assumption: it says nothing of the code given            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CD14C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CD14C), mod
+        check_fully_typed(Main.N_CD14C), mode enforce: 1 surface fault; 2 entries checked at their check signatures, 0 not fully typed there
+        rule 5: roll(::Callable{Tuple{Array{T, 1}}, R}, ::Array{T, 1}) where {T, R} (string:8): no declared signature contains it: its result is not written
 CD15  a function known by `All{Function, Callable}` is called                    must pass   PASS  [-]  defines; program: the declaration holds
 CD16  the same, called at an argument it does not take                           must refuse XFAIL (T-247)  [-]  defines; program: try N_CD16.g(x -> 1.0 * x); true catch; false end is false
 CD17  a type test at a variable's own type                                       must pass   PASS  [-]  defines; program: the declaration holds
@@ -1403,9 +1403,9 @@ Z8b   a checked package's non-public @declare'd function, reached from no entry 
         rule 7: hidden8b(::Int64)
         nomethod: g8b(::Int64) has no method (string:8)
 Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse XFAIL (T-195)  [-]  defines; program: false is false
-rows: 335 of 437 pass; 102 expected failures; FAIL: 
+rows: 334 of 437 pass; 103 expected failures; FAIL: 
 must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
 tripwire: 0 hits in 0 rows' processes; rows with hits: 0
 frames read past the edges with faults: 0; the predicate's undecided answers: 0
 the engine's own errors: none
-load after 84.23 81.47 76.51
+load after 63.13 66.28 66.42

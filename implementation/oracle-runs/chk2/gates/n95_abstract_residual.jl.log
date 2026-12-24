@@ -1,0 +1,31 @@
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} Base's `identity` at identity(::Shape) in bump2 (PAbs.jl:17)
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} Base's `identity` at identity(::Shape) in bump (PAbs.jl:13)
+
+--- QAbs's precompile ---
+┌ Warning: the second net (rule 19): QAbs changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump2(::Float64) (bump2 at PAbs.jl:15)
+│     which rests on Base's `identity` at identity(::Shape) in bump2 (PAbs.jl:17): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - unresolved call from statement identity(
+│   ccall(:((:jl_get_nth_field_checked,)))::PAbs.Shape
+│ )::Any
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump(::Float64) (bump at PAbs.jl:11)
+│     which rests on Base's `identity` at identity(::Shape) in bump (PAbs.jl:13): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - unresolved call from statement identity(
+│   getfield(LAST::Base.RefValue{PAbs.Shape}, :x::Symbol)::PAbs.Shape
+│ )::Any
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk2-root/TraitWorld/src/composing.jl:325
+---
+┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.M4), mode warn: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+│   rule 7: f4(::Float64)
+│       boundary: rule 14: measure(::Shape) calls `measure`, QGood's undeclared function, at PAbs.Shape, an abstract type that is no set: its methods there are not final (another package adds one at its own type). Declare it, or call it at concrete types; in f4 (none:7)
+│   rule 7: g4(::Float64)
+│       rests on: rests on Base's `identity` at identity(::Shape) in g4 (none:8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk2-root/TraitWorld/src/package.jl:1026
+FAULT rule 14: measure(::Shape) calls `measure`, QGood's undeclared function, at PAbs.Shape, an abstract type that is no set: its methods there are not final (another package adds one at its own type). Declare it, or call it at concrete types; in f4 (none:7)
+RESTS rests on Base's `identity` at identity(::Shape) in g4 (none:8)
+
+n95_abstract_residual: OK
+LIMIT: peak 795 MB, 16 s
