@@ -4,4 +4,4 @@
 #     julia --project=<TraitWorld tree> n289_numbers_beside_floats.jl
 using TraitWorld
 include("../decl/pairs.jl")
-pairs_gate("n289_numbers_beside_floats", r"^[FA]:")
+pairs_gate("n289_numbers_beside_floats", r"^[FA]:", ["$n/wrong" => "write `oftype(x, 0.5) * x`" for n in ("A:handed-on", "A:power")])

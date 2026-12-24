@@ -85,6 +85,7 @@ end
         m = m::Method
         julias(m) || continue
         for v in TW._declared_verdicts(m, ds)
+            v.entry[3] === :owed && continue                      # (no declaration of Base's: what a package's method owes)
             counts[v.kind] = get(counts, v.kind, 0) + 1
             v.kind === :within && continue
             v.kind === :wider && v.rt === Union{} && continue     # only throws
@@ -119,18 +120,11 @@ end
         @test convert(typeof(x), x) === x
     end
 end
-# `copy`'s declared result at the families its listed methods name: an array of the same item type and dimensions
+# `copy`'s declared result: an `Array` of the same item type and dimensions (another array's copy is what its own `similar` makes: nothing is stated)
 @testset "copy keeps the item type and the dimensions" begin
-    LA, SA, SH = getglobal(Main, :LinearAlgebra), getglobal(Main, :SparseArrays), getglobal(Main, :SharedArrays)
-    A = [1.0 2.0 0.0; 3.0 4.0 5.0; 0.0 6.0 7.0]
-    T3, S3, H = LA.Tridiagonal(A), LA.SymTridiagonal(A + A'), LA.UpperHessenberg(A)
-    samples = Any[A, [1, 2], view(A, :, 1), view(A, 1:2, 1:2), 1:3, 1.0:0.5:3.0, trues(3), reinterpret(Int, [1.0]), LA.LowerTriangular(A),
-                  LA.UnitLowerTriangular(A), LA.UpperTriangular(A), LA.UnitUpperTriangular(A), A', transpose(A), H', transpose(H),
-                  LA.Symmetric(A)', transpose(LA.Hermitian(A)), T3, T3', transpose(T3), S3, S3', LA.Diagonal(A), LA.Bidiagonal(A, :U),
-                  SA.sparse(A), SA.sparse(A)', SA.sparsevec([1, 3], [1.0, 2.0], 4), view(SA.sparse(A), :, 1), view(SA.sparse(A), :, 1:2),
-                  SA.CHOLMOD.Dense(A), SA.CHOLMOD.Sparse(SA.sparse(A)), SH.SharedArray{Float64}(3)]
-    for x in samples
-        @test copy(x) isa AbstractArray{eltype(x), ndims(x)}
+    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1)]
+        @test copy(x) isa Array{eltype(x), ndims(x)}
     end
+    @test all(e -> e[1] <: Tuple{typeof(copy), Array}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")

@@ -14,8 +14,6 @@ Set{Tuple{String,String,Symbol}}([
     # (FT-T2: `Equatable` holds sets as members, `IntegerLike` and `FloatLike`, through which an abstract type could reach
     # it: so these meet the declaration at two `Equatable`s. A type under them that joined such a set would be refused at
     # its membership's check, `==` at two members a `Bool`; Base's members of those sets are its concrete numbers)
-    ("==", "Tuple{typeof(==), AbstractArray, AbstractArray}", :wider),   # Union{Missing, Bool}, Base, abstractarray.jl:3054
-    ("==", "Tuple{typeof(==), T, T} where T<:LinearAlgebra.Factorization", :wider),   # Union{Missing, Bool}, LinearAlgebra, factorization.jl:116
     # (FT-T2: `Comparable`'s kept forms forward `==` unasserted, a `BoolLike` at an object that is no `Equatable`; where they
     # meet `==`'s declaration at two `Equatable`s, the joint method at `All{Equatable, Comparable}` is more specific and
     # asserts the `Bool`, so these run only at an object that is no `Equatable`)
@@ -318,7 +316,6 @@ Set{Tuple{String,String,Symbol}}([
     ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:73
     ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:75
     ("convert", "Tuple{typeof(convert), Type{<:SparseArrays.SparseVector}, AbstractVector}", :vacuous),   # "Union{} (where Tv of T is an immutable value with a field)", SparseArrays, sparsevector.jl:578
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractChar} where T<:AbstractChar", :vacuous),   # Union{}, Base, char.jl:195
     ("convert", "Tuple{typeof(convert), Type{T}, AbstractString} where T<:AbstractString", :vacuous),   # Union{}, Base, basic.jl:228
     ("convert", "Tuple{typeof(convert), Type{T}, Any} where T<:VecElement", :vacuous),   # Union{}, Base, baseext.jl:19
     # a variable bounded by a family written bare, or from below: read at a stand-in like the ones above (finding 498)
@@ -332,26 +329,9 @@ Set{Tuple{String,String,Symbol}}([
     ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.Factorization} where T<:LinearAlgebra.Factorization", :vacuous),   # Union{}, LinearAlgebra, factorization.jl:102
     ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.AbstractRotation} where T<:LinearAlgebra.AbstractRotation", :vacuous),   # Union{}, LinearAlgebra, givens.jl:48
     ("convert", "Tuple{typeof(convert), Type{T}, Any} where T>:Missing", :vacuous),   # Union{}, Base, missing.jl:70
-    # `copy` of an array: `vacuous`, the method meets the declaration at a signature no value has or raises there at the stand-in; `wider`, an
-    # item type inferred from the wrapper. n86's samples copy a value of each family
-    ("copy", "Tuple{typeof(copy), Union{LinearAlgebra.LowerTriangular{var\"#s\", var\"#s\"}, LinearAlgebra.UnitLowerTriangular{var\"#s\", var\"#s\"}, LinearAlgebra.UnitUpperTriangular{var\"#s\", var\"#s\"}, LinearAlgebra.UpperTriangular{var\"#s\", var\"#s\"}} where {var\"#s\", var\"#s\"<:(Union{LinearAlgebra.Adjoint{<:Any, <:StridedMatrix{T}}, LinearAlgebra.Transpose{<:Any, <:StridedMatrix{T}}, StridedArray{T, 2}} where T)}}", :wider),   # Any, LinearAlgebra, triangular.jl:189
+    # `copy` of an `Array`: the method meets the declaration at a signature no value has at the stand-in
     ("copy", "Tuple{typeof(copy), Array}", :vacuous),   # Union{}, Base, array.jl:379
-    ("copy", "Tuple{typeof(copy), SparseArrays.CHOLMOD.Dense{Tv}} where Tv<:Union{Float32, Float64, ComplexF64, ComplexF32}", :vacuous),   # Union{}, SparseArrays.CHOLMOD, cholmod.jl:403
-    ("copy", "Tuple{typeof(copy), SparseArrays.AbstractSparseMatrixCSC}", :vacuous),   # Union{}, SparseArrays, sparsematrix.jl:564
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Transpose{<:Any, <:LinearAlgebra.UpperHessenberg}}", :wider),   # Any, LinearAlgebra, hessenberg.jl:122
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Transpose{<:Any, <:LinearAlgebra.Hermitian}}", :wider),   # LinearAlgebra.Hermitian, LinearAlgebra, symmetric.jl:510
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Transpose{<:Any, <:LinearAlgebra.Tridiagonal}}", :wider),   # LinearAlgebra.Tridiagonal, LinearAlgebra, tridiag.jl:701
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Transpose{T, <:AbstractMatrix} where T}", :wider),   # Any, LinearAlgebra, transpose.jl:183
-    ("copy", "Tuple{typeof(copy), SubArray{<:Any, <:Any, <:Union{SparseArrays.AbstractSparseMatrixCSC, SparseArrays.SparseVector}}}", :vacuous),   # Union{}, SparseArrays, sparsevector.jl:852
-    ("copy", "Tuple{typeof(copy), SubArray}", :vacuous),   # Union{}, Base, subarray.jl:73
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Adjoint{<:Any, <:LinearAlgebra.UpperHessenberg}}", :wider),   # Any, LinearAlgebra, hessenberg.jl:121
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Adjoint{<:Any, <:LinearAlgebra.Symmetric}}", :wider),   # LinearAlgebra.Symmetric, LinearAlgebra, symmetric.jl:508
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Adjoint{<:Any, <:LinearAlgebra.Tridiagonal}}", :wider),   # LinearAlgebra.Tridiagonal, LinearAlgebra, tridiag.jl:700
-    ("copy", "Tuple{typeof(copy), LinearAlgebra.Adjoint{<:Any, <:LinearAlgebra.SymTridiagonal}}", :wider),   # LinearAlgebra.SymTridiagonal, LinearAlgebra, tridiag.jl:189
-    ("copy", "Tuple{typeof(copy), SparseArrays.AbstractSparseVector}", :vacuous),   # Union{}, SparseArrays, sparsevector.jl:1130
-    ("copy", "Tuple{typeof(copy), SparseArrays.CHOLMOD.Sparse{Tv, Int32}} where Tv<:Union{Float32, Float64, ComplexF64, ComplexF32}", :vacuous),   # Union{}, SparseArrays.CHOLMOD, cholmod.jl:553
-    ("copy", "Tuple{typeof(copy), SparseArrays.CHOLMOD.Sparse{Tv, Int64}} where Tv<:Union{Float32, Float64, ComplexF64, ComplexF32}", :vacuous),   # Union{}, SparseArrays.CHOLMOD, cholmod.jl:553
-    ("copy", "Tuple{typeof(copy), AbstractArray}", :vacuous),   # Union{}, Base, abstractarray.jl:1152
+    ("copy", "Tuple{typeof(copy), AbstractArray}", :vacuous),   # Union{}, Base, abstractarray.jl:1152 (an `Array` has a method of its own)
     # a stream's property: an `IOContext` holds any value for a key; the check of the declared result is the net (a wrong one is a TypeError, n291)
     ("get", "Tuple{typeof(get), Base.Terminals.TTYTerminal, Any, Any}", :wider),   # Any, Base.Terminals, Terminals.jl:166
     ("get", "Tuple{typeof(get), Base.TTY, Symbol, Any}", :wider),   # Union{Bool, Type}, Base, terminfo.jl:396
