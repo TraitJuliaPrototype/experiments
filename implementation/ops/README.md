@@ -1,4 +1,4 @@
-# ops: what the number traits state (E-967, findings 678 to 680, 690 to 695)
+# ops: what the number traits state (E-967, findings 678 to 680, 690 to 694)
 
 - **Why:** finding 666 of `../comp/README.md`: `FloatLike` leaves out operations that ordinary numeric code uses. That caused 31 of the 91 forced rewrites of the five packages and 16 of their 31 assumptions.
 - **Where the sets live:** `Additive`, `Arithmetic`, `Comparable`, `Bounded`, `IntegerLike` and `FloatLike` are Julia's own (`base/declared.jl`, `_base_trait!`), not the library's: GT-37 put them there. The library re-exports them.
@@ -137,8 +137,8 @@ Side by side on the merged heads, by `e2e/side.sh`: the packages of `../comp` at
 | TextTables | 46 of 52 | 46 of 52 | 2 → 2 |
 | Lab (the program's module) | 27 of 28 | 34 of 36 | 0 |
 
-- **Numerics is refused in both, by stage chk1's check: finding 695.** It passed 61 of 61 with the check before that stage. It is a strict module, so it does not load, nor does Lab. `side.sh` lets the two warn instead, in copies; the table is of those.
-- **F / (D + R) is counted from the sources** (`e2e/changes.tsv`), so 695 does not show in it: 69 / 149 and 15 assumptions, one of which (`rolling(mean, items, n)`) the check now refuses.
+- **Numerics is refused in both, by stage chk1's check: finding 700.** It passed 61 of 61 with the check before that stage. It is a strict module, so it does not load, nor does Lab. `side.sh` lets the two warn instead, in copies; the table is of those.
+- **F / (D + R) is counted from the sources** (`e2e/changes.tsv`), so 700 does not show in it: 69 / 149 and 15 assumptions, one of which (`rolling(mean, items, n)`) the check now refuses.
 - **`==` beside an `Int`, and `max(n, a)`, change no count:** no rewrite and no assumption was for them, and Uncertain's and Lab's numbers promote, so nothing more is written there.
 - The added entries of Uncertain (4) and Lab (8) are what `@implement` wrote for their numbers. The one of them that does not pass is `eps(::Type{Dual})`: finding 680.
 - The packages' tests pass in all three arms, 94 of 94 each; the program prints what the plain one prints. Of the pairs, two cases differ in the text of a `MethodError` that the plain packages raise too.
@@ -239,7 +239,7 @@ Side by side on the merged heads, by `e2e/side.sh`: the packages of `../comp` at
   - Until then the owner writes the three at the type (`own-number.jl`, case D).
   - Proposal, tried in a copy only: an argument is not asked about where every method called declares exactly this type there (`zero(::Type{Dual})`), for that method was read at it. `proxy/finding680.diff`. With it: `own-number.jl`'s four cases pass, Lab 30 of 31, Uncertain 73 of 73, and the corpus with the engine on is unchanged (369 pass, 12 expected failures).
   - Not examined: such a method of a package that is not itself checked.
-- **695 (stage chk1's; on `unified` too): the check refuses `@assume rolling(mean, items, n)::Vector{T}`** at an open `T` (Numerics, line 94), as "another package's undeclared function at an open value". An assumption that hands a function on keeps the faults of the call (658).
+- **700 (stage chk1's; on `unified` too): the check refuses `@assume rolling(mean, items, n)::Vector{T}`** at an open `T` (Numerics, line 94), as "another package's undeclared function at an open value". An assumption that hands a function on keeps the faults of the call (658).
   But `rolling` is a checked package's, and takes the function as `Callable{Tuple{RingBuffer{T}},R}`, which is the message's own advice.
   - I found no spelling that passes: a closure with a declared result is refused; so is the loop written in the module, for `RingBuffer{T}(n)` is the other package's function too.
   - Not examined in `bounds.jl`, which is chk2's.
@@ -272,7 +272,7 @@ An own method after `@implement` is refused with its fix (`pkgload.jl`, OwnAfter
 - Compile time in a session.
 - Number packages other than the six above. That a real one is refused for its promotion with `Int` is possible; none of these declares a membership.
 - The promotion of a family that differs between its types: it is asked at one.
-- `typed` Numerics and Lab as strict modules, while 695 stands.
+- `typed` Numerics and Lab as strict modules, while 700 stands.
 
 ## Running it
 
