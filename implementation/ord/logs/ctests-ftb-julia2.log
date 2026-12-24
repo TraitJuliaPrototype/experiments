@@ -1,0 +1,60 @@
+  nthreads(:interactive) = 0
+  nthreads(:default) = 1
+  Sys.CPU_THREADS = 5
+  Sys.total_memory() = 755.575 GiB
+  Sys.free_memory() = 631.022 GiB
+  Sys.uptime() = 1.292276225e7 (3589.7 hours)
+
+Test                     (Worker) | Time (s) | GC (s) | GC % | Alloc (MB) | RSS (MB)
+Compiler/effects              (3) |        started at 2026-12-24T03:31:07.564
+Compiler/inference            (2) |        started at 2026-12-24T03:31:07.668
+Compiler/irpasses             (5) |        started at 2026-12-24T03:31:07.668
+Compiler/AbstractInterpreter  (6) |        started at 2026-12-24T03:31:07.668
+Compiler/inline               (4) |        started at 2026-12-24T03:31:07.668
+Compiler/effects              (3) |     2.68 |   0.05 |  1.8 |     271.16 |   369.82
+Compiler/invalidation         (3) |        started at 2026-12-24T03:31:10.729
+Compiler/irpasses             (5) |     7.53 |   0.11 |  1.4 |     621.87 |   374.64
+worlds                        (5) |        started at 2026-12-24T03:31:15.273
+worlds                        (5) |     1.95 |   0.01 |  0.7 |      99.32 |   374.64
+Compiler/invalidation         (3) |         failed at 2026-12-24T03:31:35.152
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:108
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:211
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:273
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+
+Compiler/inference            (2) |    78.39 |   2.38 |  3.0 |    5618.51 |   877.21
+Compiler/inline               (4) |    89.62 |   0.92 |  1.0 |    2007.68 |   580.01
+Compiler/AbstractInterpreter  (6) |   206.60 |   4.86 |  2.4 |   13687.25 |   842.91
+
+Test Summary:                    | Pass  Fail  Broken  Total     Time
+  Overall                        | 3421     3      31   3455  3m29.9s
+    Compiler/effects             |  585             4    589     5.5s
+    Compiler/irpasses            |  301             9    310    10.3s
+    worlds                       |  161                  161     2.0s
+    Compiler/invalidation        |  102     3       4    109    24.4s
+    Compiler/inference           | 1846            10   1856  1m21.2s
+    Compiler/inline              |  358             4    362  1m32.4s
+    Compiler/AbstractInterpreter |   68                   68  3m29.4s
+    FAILURE
+
+The global RNG seed was 0x3953306482998509ba159926157a87bf.
+
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:108
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:211
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/Compiler/test/invalidation.jl:273
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+ERROR: LoadError: Test run finished with errors
+in expression starting at /p/projects/coen/julia-trait-bound/wt/ftb-julia2/test/runtests.jl:103

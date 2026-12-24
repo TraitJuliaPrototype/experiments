@@ -1,0 +1,30 @@
+node csp14c14, load 65.03 61.22 61.37, 2026-12-24T03:11:02+01:00, sources bb4e1385, julia 989ee30f56, vanilla 1.13.2, TraitWorld chk1-snap a431829
+f2 plain caller                  right 2   inferred afterwards: c2 Any, cs3 Any, total Int64
+f3 itself                        right 2   inferred afterwards: c2 Any, cs3 Any, total Int64
+sum of sums, plain caller        right 9   inferred afterwards: c2 Any, cs3 Any, total Int64
+three sums itself                right 18   inferred afterwards: c2 Any, cs3 Any, total Int64
+recursion by sum itself          right 6   inferred afterwards: c2 Any, cs3 Any, total Int64
+recursion itself                 right 2   inferred afterwards: c2 Any, cs3 Any, total Int64
+CASE pre
+  abs2 inferred in the session: Any[Any]
+  M <: FloatLike: true
+  hasmethod fitted(V, V): true
+  a new use of the membership: ImplementError: Measurement{Float64} cannot be a member of FloatLike - abs2's method at Measurement{Float64} infers its result as Any, wider than the declared Self = Measurement{Float64}
+  fully_typed(g): not fully typed: g(::Vector{Float64}, ::Vector{Measurement{Float64}})
+  1 call is left to run time, which a closed build refuses:
+  /p/projects/coen/julia-trait-bound/wt/ord-exp/implementation/comp/typed/Numerics/src/Numerics.jl:111  Numerics.fitted(::Vector{Measurement{Float64}}, ::Vector{Measurement{Float64}})
+      its argument types are not known when compiled
+      (give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result)
+  the result is Any: `linefit` returns Any at linefit(::Vector{Float64}, ::Vector{Measurement{Float64}}) ← the result of a call dispatched when it runs: `fitted(…)` is Any
+CASE prefit+pre
+  abs2 inferred in the session: Any[Measurement{Float64}]
+  M <: FloatLike: true
+  hasmethod fitted(V, V): true
+  a new use of the membership: 0.0 ± 0.36 + 1.0 ± 0.15 x
+  fully_typed(g): fully typed: g(::Vector{Float64}, ::Vector{Measurement{Float64}})
+CASE abs2
+  abs2 inferred in the session: Any[Measurement{Float64}]
+  M <: FloatLike: true
+  hasmethod fitted(V, V): true
+  a new use of the membership: 0.0 ± 0.36 + 1.0 ± 0.15 x
+  fully_typed(g): fully typed: g(::Vector{Float64}, ::Vector{Measurement{Float64}})
