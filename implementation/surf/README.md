@@ -34,4 +34,4 @@ A count of names says how often code meets the edge of the surface, not that the
 | `fully_typed(center)` | fully typed |
 | a call of `center`, or its inference by plain code | not fully typed |
 
-- **Julia has a hook for it,** `Method.recursion_relation`: with one at `map` and `collect_similar` that allows the call, the result is `Vector{Float64}`. A relation that looks only at the arguments that are functions repairs nothing (`nested-hof.jl relation`), since `collect_similar` gets the function inside a `Generator`.
+- **Julia has a hook for it,** `Method.recursion_relation`: with one at `map` and `collect_similar` that allows the call, the result is `Vector{Float64}` (`relation.jl`). A relation that looks only at the arguments that are functions repairs nothing (`nested-hof.jl relation`), since `collect_similar` gets the function inside a `Generator`.
