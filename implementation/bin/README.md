@@ -2,7 +2,7 @@
 
 The finding it answers: 741 ([`../ux1/README.md`](../ux1/README.md), group F). The plan: [`writeup/plans/2026-12-24-first-user-repairs.md`](../../../writeup/plans/2026-12-24-first-user-repairs.md) §5. The change is in the library only: TraitWorld, branch `bin`, `src/bundle.jl` and the keyword `bundle`. Julia is not changed.
 
-**Build:** julia `next` 62d9fc68ef (`wt/ops-julia2`), the ports as merged with stage `sch` (TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd). TraitWorld: the base is `unified` 76fc0f6, this stage's numbers are at `bin` 3607204. Every log begins with its node and time; `logs/builds.log` holds the heads.
+**Build:** julia `next` 62d9fc68ef (`wt/ops-julia2`), the ports as merged with stage `sch` (TraitCSV 46fa247, TraitTables 698cdcd, TraitMakie 7c6fdce, TraitDifferentialEquations 6dd0ccd). TraitWorld: the base is `unified` 76fc0f6, this stage's numbers are at `bin` 7c6168e. Every log begins with its node and time; `logs/builds.log` holds the heads.
 
 ## 1. The criterion, written before the first change
 
@@ -27,10 +27,10 @@ The finding it answers: 741 ([`../ux1/README.md`](../ux1/README.md), group F). T
 | | with `JULIA_DEPOT_PATH=/nonexistent` and wrong libraries on `LD_LIBRARY_PATH` | **met**, the same | `logs/same-other.log` |
 | | the processor | **stated, not solved for this Julia.** The workspace's Julia is built for znver4, so its programs need a znver4; the build says so. With the released Julia 1.13.2 the bundle holds code for any x86-64 | `logs/builds.log`, `released.log` |
 | 2 | size | **missed: 83.7 MB**, against 365 MB of libraries that a run without a bundle opens here (ux1 counted 343 MB). The others: table 55, ode 57, plot 81, report 81 MB | `logs/sizes.log` |
-| | start | **met:** @START@ | `logs/start.log` |
+| | start | **met:** 0.070 s for a whole run and 0.044 s to a refused file, against 0.085 and 0.057 s without a bundle (middle of 30, on a shared node) | `logs/start.log` |
 | 3 | refused by name | **met:** each case in the library's test, and one build at a real prompt | `test/build.jl`, `logs/session.log` |
-| 4 | without `bundle` as before | **met for the output, which is byte-equal.** The files cannot be compared byte for byte: two builds by the library before this stage differ from each other. The three files have 2,295 functions each and @TEXT@ | `logs/plain.log` |
-| 5 | gate and test | **met:** n270 in 23 s; `test/build.jl` 42 tests in 7 s | `../oracle-runs/bin/` |
+| 4 | without `bundle` as before | **met for the output, which is byte-equal.** The files cannot be compared byte for byte: two builds by the library before this stage differ from each other. The three files have 2,295 functions each and code of 1.06 MB, equal to 50 bytes | `logs/plain.log` |
+| 5 | gate and test | **met:** n270 in 21 s, and it fails on 76fc0f6; `test/build.jl` 42 tests in 7 s | `../oracle-runs/bin/gates/`, `lib/`, `logs/n270-before.log` |
 
 The target session itself, typed at a real prompt with `bundle = true` in its line of the binary, runs to its end, and the bundle it writes runs alone (`logs/session.log`, `session.sh`).
 
@@ -51,6 +51,8 @@ The target session itself, typed at a real prompt with `bundle = true` in its li
 | the program | 9.7 |
 
 Without OpenBLAS and its Fortran libraries it is 45.3 MB. So the aim is within reach by one change, and that change is in Julia's standard library.
+
+**The oracles** on julia 62d9fc68ef, TraitWorld 7c6168e, experiments b1760b8b (`../oracle-runs/bin/`): only known failures. Gates 256 of 258 (n75, n130); the library's tests 27 of 28 files (`declsigs.jl`); the four demonstrators' builds with 0 errors and equal output; the suites with nd's 2 known files (E-373).
 
 ## 3. What a user writes
 
@@ -119,8 +121,8 @@ ERROR: BuildError: the program cannot be bundled: it uses what would be missing 
 - **790.** TraitMakie draws text with the system's "Sans", so a plot differs between machines, and without fonts Cairo's built-in one is used. Proposal: the port carries its font, as CairoMakie and matplotlib do. Case: `logs/same-alone-nofonts.log`.
 - **791.** Every program carries and opens OpenBLAS (34.7 MB of 84, 35 of 55 for the table program), because its JLL package opens it at the start. A program of the released Julia opens it too (`logs/released.log`). Proposal: §6.1. Case: `logs/sizes.log`.
 - **792.** A program built by a Julia that was built with `-C native` runs only on that type of processor. The bundle's line says it; the build without a bundle does not. Proposal: §6.2. Case: `logs/builds.log`.
-- **793.** Two builds of the same program differ in some bytes and in size (9,744,9xx against 9,744,8xx), so a build cannot be checked against another's hash. Proposal: find what the order depends on before going public. Whether plain Julia has it is not checked. Case: `logs/plain.log`.
-- **794.** The released Julia 1.13.2 refuses `--trim=safe` for a small program with `Libiconv_jll`: 7 unresolved calls under JLLWrappers' `__init__` (`unique!`). Ours builds it. Recorded only: a fact about the baseline. Case: `released.jl` with `using Libiconv_jll`.
+- **793.** Two builds of the same program differ in some bytes and in size (9,744,784 and 9,744,848 bytes), so a build cannot be checked against another's hash. Proposal: find what the order depends on before going public. Whether plain Julia has it is not checked. Case: `logs/plain.log`.
+- **794.** The released Julia 1.13.2 refuses `--trim=safe` for a small program with `Libiconv_jll`: 7 unresolved calls under JLLWrappers' `__init__` (`unique!`). Ours builds it. Recorded only: a fact about the baseline. Case: `logs/released-jll.log`.
 
 ## 8. Rule choices
 
@@ -136,4 +138,4 @@ ERROR: BuildError: the program cannot be bundled: it uses what would be missing 
 
 ## 9. How to run
 
-`j.sh` starts the stage's Julia. `builds.sh` builds the five programs, `same.sh session|alone|other` compares them, `plain.sh`, `sizes.sh`, `start.jl`, `library.sh`, `released.sh` and `session.sh` write the log of their name. All run through `tools-local/onnode.sh`.
+`j.sh` starts the stage's Julia. `builds.sh` builds the five programs, `same.sh session|alone|other` compares them, `plain.sh`, `sizes.sh`, `start.jl`, `library.sh`, `released.sh`, `session.sh` and `n270-before.sh` write the log of their name. All run through `tools-local/onnode.sh`.
