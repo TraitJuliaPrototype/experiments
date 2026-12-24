@@ -13,7 +13,7 @@ M = [
  ("given-branch", "    (own_frame(st, me) || (julia_frame(st, me) && !isempty(frame_given(st, me)))) || return nothing", "    own_frame(st, me) || return nothing", "4"),
  ("box-result", "            ask_below(st, t, sig[2]) || fault!(", "            true || fault!(", "14 16"),
  ("box-signature", "    isempty(As) && return nothing\n", "    return nothing\n", "18 19"),
- ("arms-unpinned", "            swaps!(st, sub, info.atype, (info.results[i]::Core.MethodMatch).spec_types) || return false\n            D = try substitute(C, sub) catch; C end\n            return D !== C && any(x -> x === D, Cs)", "            return true", "30 32 33"),
+ ("arms-unpinned", "            arms += 1\n", "            arms += 1; swapped += 1; continue\n", "30 32 33"),
  ("by-set", "    covered(atype) && return nothing\n", "    return nothing\n", "37 38 36"),
  ("bound-of", "    return holds_standin(st, B) ? first(generalize(st, B)) : B\n", "    return B\n", "22 23 24 25 26"),
  ("assume-given", "given !== nothing ? !(f.kind in ASSUMED_KINDS) :", "given !== nothing ? false :", "42 43"),
