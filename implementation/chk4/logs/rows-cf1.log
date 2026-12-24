@@ -1,0 +1,112 @@
+node csp14c04, load 37.45 35.86 32.25, 2026-12-24T15:05:05+01:00, julia a7f6a99b7a, TraitWorld 7c375e0, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/chk4-tmp-chk4-julia-chk4-tw-cf1-rows/../must-refuse/rows, one process per row
+CF1   a function called for its effect: its result is dropped                    must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 5 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF2   the same through the wrapper                                               must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 4 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF3   a function's result that is not the one stated                             must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF3 refused 1 of 1 methods g: result: a function given at `Callable{Tuple{Vector{Float64}}, Int64}` returns Vector{
+  tripwire: 5 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: result: a function given at `Callable{Tuple{Vector{Float64}}, Int64}` returns Vector{Float64} there: Main.N_CF3.var"#g##0#g##1" (string:4)
+CF4   the dropped result used as a value                                         must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF4 refused 1 of 1 methods g: nomethod: no method: Tuple{typeof(getindex), Nothing, Int64} (string:4)
+  tripwire: 5 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: Tuple{typeof(getindex), Nothing, Int64} (string:4)
+CF5   another package's type made by Julia's implicit constructor                must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 16 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF6   the same, its variable bounded                                             must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 12 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF7   the same at an open variable outside the bound                             must refuse PASS  [bounds, own reason; builtin,dispatch,nomethod,openvalue,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF7 refused 1 of 1 methods g: builtin: apply_type raises at the stand-in and may return under the bound: Tuple{Type
+  tripwire: 2 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: builtin: apply_type raises at the stand-in and may return under the bound: Tuple{Type{Main.N_CF7W.B}, Type{TraitWorld.Opaque{1}}} (string:13)
+        g: nomethod: no method for some type of the call: Tuple{Type{Main.N_CF7W.B}, TraitWorld.Opaque{1}} (string:13)
+        g: openvalue: a type's implicit constructor, whose conversion of an argument to its field's type is not known to hold: Tuple{Type{Main.N_CF7W.B}, TraitWorld.Opaque{1}}; read, no method read (string:13)
+        g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Main.N_CF7W.B{_S1}} where _S1, Any} (string:13)
+        g: result: returns Any, outside the declared Union{} (string:12)
+[ Info: Main.N_CF8: fully typed; 2 calls rest on undeclared code, 1 of them lacks a method at some type
+CF8   `findfirst(isequal(x), v)`                                                 must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 12 frames, 28 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF9   a test of a field that no code can write says what the next read gives     must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 2 frames, 16 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF10  the same, the branches swapped                                             must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF10 refused 1 of 2 methods g: nomethod: no method under the bound: Tuple{typeof(+), Nothing, TraitWorld.StandIns.O
+  tripwire: 2 frames, 13 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method under the bound: Tuple{typeof(+), Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike} (string:8)
+        g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(+), Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike} (string:8)
+CF11  the same at a field that code can write                                    must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF11 refused 1 of 2 methods g: nomethod: no method for a part of the call's type, Tuple{typeof(+), Nothing, TraitWo
+  tripwire: 5 frames, 28 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for a part of the call's type, Tuple{typeof(+), Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike}: Tuple{typeof(+), Union{Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike}, TraitWorld.StandIns.Opaq
+        g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), Nothing, _S1} where _S1<:FloatLike: Tuple{typeof(+), Union{Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLi
+        g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_FloatLike}, Any} (string:9)
+        g: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_FloatLike (string:8)
+CF12  the same, the variable assigned between                                    must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF12 refused 1 of 2 methods g: nomethod: no method for a part of the call's type, Tuple{typeof(+), Nothing, TraitWo
+  tripwire: 5 frames, 30 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for a part of the call's type, Tuple{typeof(+), Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike}: Tuple{typeof(+), Union{Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLike}, TraitWorld.StandIns.Opaq
+        g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), Nothing, _S1} where _S1<:FloatLike: Tuple{typeof(+), Union{Nothing, TraitWorld.StandIns.Opaque_1_under_FloatLi
+        g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_FloatLike}, Any} (string:11)
+        g: result: returns Any, outside the declared TraitWorld.StandIns.Opaque_1_under_FloatLike (string:7)
+[ Info: Main.N_CF13: fully typed; 1 call rests on undeclared code
+CF13  the same by `isnothing`                                                    must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 4 frames, 17 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF14  a method that names one variable at two places                             must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 3 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF15  the same where no other method takes the call                              must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF15 refused 1 of 1 methods g: nomethod: no method for some type under the bound: Tuple{Main.N_CF15.var"#same", Mai
+  tripwire: 2 frames, 1 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for some type under the bound: Tuple{Main.N_CF15.var"#same", Main.N_CF15.Tag{TraitWorld.Opaque{1}}, Main.N_CF15.Tag{TraitWorld.Opaque{2}}} (string:9)
+[ Info: Main.N_CF16: fully typed; 2 calls rest on undeclared code
+CF16  `setindex!` at a `Dict` of a union                                         must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 129 frames, 438 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CF17: fully typed; 1 call rests on undeclared code
+CF17  a keyword given a value that may be `nothing`                              must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 5 frames, 23 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CF18: fully typed; 1 call rests on undeclared code
+CF18  an operation at the type, at a variable bounded by the trait               must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 13 frames, 66 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF19  the same, its result taken for a member                                    must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF19 refused 1 of 1 methods g: nomethod: no method for a part of the call's type, Tuple{typeof(convert), Type{Trait
+  tripwire: 1 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for a part of the call's type, Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_MainNCF19Cell}, Nothing}: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_MainNCF19Cell}, Union{No
+        g: result: returns Union{Nothing, TraitWorld.StandIns.Opaque_1_under_MainNCF19Cell}, outside the declared TraitWorld.StandIns.Opaque_1_under_MainNCF19Cell (string:11)
+[ Info: Main.N_CF20: fully typed; 3 calls rest on undeclared code, 1 of them lacks a method at some type
+CF20  a call given the wrapper of a value known by its trait                     must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 8 frames, 14 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CF21  the same, wrong at a member                                                must refuse PASS  [bounds, own reason; dispatch,nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF21 refused 1 of 3 methods g: nomethod: no method for some type of the call: Tuple{typeof(+), Float64, TraitWorld.
+  tripwire: 7 frames, 13 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for some type of the call: Tuple{typeof(+), Float64, TraitWorld.Opaque{100003}} (string:16)
+        g: nomethod: no method for some type of the call: Tuple{typeof(+), Any, TraitWorld.Opaque{100003}} (string:16)
+        g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Float64}, Any} (string:18)
+CF22  two such wrappers taken for one type                                       must refuse PASS  [bounds, own reason; nomethod,notyet]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF22 refused 1 of 3 methods g: nomethod: no method for some type under the bound: Tuple{Main.N_CF22.var"#same", Com
+  tripwire: 4 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for some type under the bound: Tuple{Main.N_CF22.var"#same", Compiled{TraitWorld.StandIns.Opaque_100004_under_MainNCF22ColumnTraitWorldOpaque100003}, Compiled{TraitWorld.StandIns.Opaque_100006_under_MainNCF2
+CF23  a method at one member's wrapper alone                                     must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF23 refused 1 of 3 methods g: nomethod: no method for some type under the bound: Tuple{Main.N_CF23.var"#only", Com
+  tripwire: 5 frames, 8 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method for some type under the bound: Tuple{Main.N_CF23.var"#only", Compiled{TraitWorld.StandIns.Opaque_100001_under_MainNCF23ColumnTraitWorldOpaque2}} (string:16)
+CF24  two values of type `Any` taken for one type                                must refuse PASS  [bounds, own reason; dispatch]  refused at its package: BoundsCheckError: the bounds check of Main.N_CF24 refused 1 of 3 methods g: dispatch: left to dispatch at the module's own function: Tuple{Main.N_CF24.var"#same
+  tripwire: 6 frames, 6 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: dispatch: left to dispatch at the module's own function: Tuple{Main.N_CF24.var"#same", Any, Any} (one method that covers each split of its unions settles it) (string:18)
+rows: 24 of 24 pass; 0 expected failures; FAIL: 
+must refuse or report, refused by the bounds engine for its own reason: 12; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 24 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 37.48 35.91 32.31

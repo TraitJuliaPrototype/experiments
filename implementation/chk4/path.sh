@@ -6,4 +6,4 @@ PORTS=${PORTS:-$R/wt/chk4-ports}   # (the four ports, at the heads that stage sc
 export JULIA_DEPOT_PATH=$DB/path-depot-$L:$R/.julia-depot:
 sed "s#\"\.\./TraitWorld\"#\"$LIB\"#; s#\"\.\./Trait#\"$PORTS/Trait#" $U/Project.toml > $P/Project.toml; sed "s#\"\.\./TraitWorld\"#\"$LIB\"#; s#\"\.\./Trait#\"$PORTS/Trait#" $U/Manifest.toml > $P/Manifest.toml
 cp $R/wt/ux1-root/work-on/LocalPreferences.toml $P/
-o=$AH/logs/path-$l-$L.log; { header; for p in TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo "$p $(git -C $PORTS/$p rev-parse --short HEAD)"; done; $J --project=$P $AH/${PROG:-path.jl} "$@" 2>&1; echo "exit $?"; } > $o; grep "^MODULE\|^ERROR\|^exit" $o
+o=$AH/logs/path-$l-$L.log; { header; for p in TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo "$p $(git -C $PORTS/$p rev-parse --short HEAD)"; done; $J ${JULIA_TC:+--trace-compile=$JULIA_TC --trace-compile-timing} --project=$P $AH/${PROG:-path.jl} "$@" 2>&1; echo "exit $?"; } > $o; grep "^MODULE\|^ERROR\|^exit" $o
