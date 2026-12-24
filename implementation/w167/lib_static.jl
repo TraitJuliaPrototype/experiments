@@ -34,7 +34,8 @@ const EXCEPTIONS = Dict{String,String}(
                          "method's policy, inference) at any call signature; every caller reaches it through `_runtime_site`, " *
                          "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
-const REPORTS = ("fullytyped.jl", "causes.jl", "buildbase.jl")       # (buildbase.jl reads the build's replacements of Base for the check)
+const REPORTS = ("fullytyped.jl", "causes.jl", "buildbase.jl",       # (buildbase.jl reads the build's replacements of Base for the check)
+                 "build.jl", "bundle.jl", "quick.jl")                # (the build a user asks for: compiled into the image so that it starts at once)
 for p in ARGS
     @eval using $(Symbol(p))
 end
@@ -95,8 +96,15 @@ for m in (isdefined(TraitWorld, :_runtime_site) ? methods(TraitWorld._runtime_si
 end
 siteroots = [ci for ci in lib if (b = Base.unwrap_unionall(Base.Compiler.get_ci_mi(ci).specTypes); !isempty(b.parameters) && b.parameters[1] in sitetypes)]
 onhook, onmacro, onsite = reach(hookroots), reach(macroroots), reach(siteroots)
+# the file a method is written in; a generator's closure has none of its own, and is where its function is
+function file_(ci)
+    m = Base.Compiler.get_ci_mi(ci).def::Method
+    c = match(r"^#([^#]+)##", string(m.name))
+    m.file === :none && c !== nothing && isdefined(TraitWorld, Symbol(c.captures[1])) || return basename(string(m.file))
+    return basename(string(first(methods(getglobal(TraitWorld, Symbol(c.captures[1])))).file))
+end
 path(ci) = ci in onhook ? :hook : ci in onmacro ? :macro : ci in onsite ? :site :
-    basename(string((Base.Compiler.get_ci_mi(ci).def::Method).file)) in REPORTS ? :report : :other
+    file_(ci) in REPORTS ? :report : :other
 excused = [ci for ci in outside if haskey(EXCEPTIONS, key(ci))]
 rest = [ci for ci in outside if !haskey(EXCEPTIONS, key(ci)) && !(path(ci) in (:site, :report))]
 println("HOOKS ", length(hookroots), " instances, deep ", count(g2, hookroots), " | MACROS ", length(macroroots), ", deep ",
