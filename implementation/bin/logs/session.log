@@ -1,0 +1,100 @@
+csp14c03
+2026-12-24T14:56:37+01:00
+user 65.82 s, system 4.18 s, major faults 0, minor 964715
+session exit 0
+input	seconds	compiled	status
+start	0.527	0	ok
+1 using	1.878	0	ok
+1 load, to look	0.112	0	ok
+1 the schema, printed	0.090	0	ok
+1 the schema, stated	0.039	0	ok
+1 load	0.084	0	ok
+2 describe	0.179	0	ok
+2 rows without gaps	0.089	0	ok
+2 histogram	0.062	0	ok
+2 save	0.090	0	ok
+3 the fit: a function	0.048	0	ok
+3 the fits	0.499	0	ok
+4 the right-hand side	0.052	0	ok
+4 the simulation: a function	0.050	0	ok
+4 solve	0.163	0	ok
+5 the plot: a function	0.050	0	ok
+5 data and solution	0.139	0	ok
+6 another right-hand side	0.002	0	ok
+6 solve again	0.162	0	ok
+6 plot again	0.023	0	ok
+6 more bins	0.011	0	ok
+7 one function of a path	0.051	0	ok
+7 it runs	0.199	0	ok
+7 a main	0.049	0	ok
+7 the binary	35.525	0	warning
+8 the second file, the binary	0.278	0	ok
+8 the second file, the session	0.022	0	ok
+8 a file with no missing cell	0.079	0	ok
+8 the wrong schema	0.050	0	ok
+8 the wrong type	0.048	0	ok
+8 no file	0.048	0	ok
+9 a library that is nowhere	0.049	0	ok
+9 its bundle	20.391	0	ERROR
+exit	0.072	0	code 0
+julia> julia> julia> make_executable(main, "decay"; bundle = true)julia> make_executable(main, "decay"; bundle = true)
+[ Info: make_executable: the build replays the 10 definitions of the session that main depends on; 14 other statements are not replayed
+[ Info: decay/ holds bin/decay and all it uses, 84 MB; it runs on x86_64 Linux with glibc 2.34 or later, on processors with the instructions of znver4, for which this Julia is built
+"/p/projects/coen/julia-trait-bound/wt/bin-tmp/session/p/decay/bin/decay"
+
+julia> julia> julia> run(`./decay/bin/decay visit2.csv`)julia> run(`./decay/bin/decay visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+Process(`./decay/bin/decay visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> analyze("visit2.csv")julia> analyze("visit2.csv")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> julia> run(ignorestatus(`./decay/bin/decay full.csv`))julia> run(ignorestatus(`./decay/bin/decay full.csv`))
+high: c0 = 10.119, k = 0.1519, after a day 0.429
+low: c0 = 2.193, k = 0.1003, after a day 0.218
+medium: c0 = 5.081, k = 0.1402, after a day 0.224
+Process(`./decay/bin/decay full.csv`, ProcessExited(0))
+
+julia> julia> julia> run(ignorestatus(`./decay/bin/decay wrong.csv`))julia> run(ignorestatus(`./decay/bin/decay wrong.csv`))
+decay: wrong.csv: no column conc; the columns are group, hour, concentration
+Process(`./decay/bin/decay wrong.csv`, ProcessExited(1))
+
+julia> julia> julia> run(ignorestatus(`./decay/bin/decay wrongtype.csv`))julia> run(ignorestatus(`./decay/bin/decay wrongtype.csv`))
+decay: wrongtype.csv, line 2, column hour: "9h" is no Int
+Process(`./decay/bin/decay wrongtype.csv`, ProcessExited(1))
+
+julia> julia> julia> run(ignorestatus(`./decay/bin/decay none.csv`))julia> run(ignorestatus(`./decay/bin/decay none.csv`))
+decay: opening file "none.csv": No such file or directory
+Process(`./decay/bin/decay none.csv`, ProcessExited(1))
+
+julia> julia> julia> frob(args::Vector{String}) = Int(ccall((:frob, "libfrob.so.2"), Cint, ()))julia> frob(args::Vector{String}) = Int(ccall((:frob, "libfrob.so.2"), Cint, ()))
+frob (generic function with 1 method)
+
+julia> julia> julia> make_executable(frob, "frob"; bundle = true)julia> make_executable(frob, "frob"; bundle = true)
+[ Info: make_executable: the build replays the 2 definitions of the session that frob depends on; 30 other statements are not replayed
+ERROR: BuildError: the program cannot be bundled: it uses what would be missing on another machine
+  the library libfrob.so.2, which frob needs and which is neither this Julia's nor an artifact's
+Stacktrace:
+ [1] _collect_files(root::String, uses::TraitWorld._Uses, strip::String)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/bin-root/TraitWorld/src/bundle.jl:245
+ [2] _make_bundle(product::String, out::String, cc::String)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/bin-root/TraitWorld/src/bundle.jl:317
+ [3] _run_build(driver::String, out::String, kind::Symbol; project::String, trim::Symbol, keep::Bool, bundle::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/bin-root/TraitWorld/src/build.jl:299
+ [4] _run_build
+   @ /p/projects/coen/julia-trait-bound/wt/bin-root/TraitWorld/src/build.jl:268 [inlined]
+ [5] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/bin-root/TraitWorld/src/build.jl:368
+ [6] top-level scope
+   @ REPL[32]:1
+
+julia> julia> 
+--- alone
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+exit 0
