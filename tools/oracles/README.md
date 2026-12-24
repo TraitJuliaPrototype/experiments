@@ -24,12 +24,13 @@ experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some orac
     <commit>[+dirty] experiments <commit>[+dirty]`). An oracle whose recorded heads differ from the current ones (another
     julia tree, a new commit, an edit) runs again. The summary prints each verdict's heads, and a verdict line says
     `[heads: …]` where they differ from the run's. `+dirty` is a tracked file changed since the commit (the run's own `OUT` excepted).
-- **Variables:** `LIB` (the library's tree, default `TraitWorld`), `TDE` (the ODE port's tree whose `Project.toml`
-  names `../../TraitWorld`, default `wt/w195a-tde`), `VANILLA` (default `julia-vanilla`), `DEPOT` (a depot of the run's
+- **Variables:** `LIB` (the library's tree, default `TraitWorld`), `TDE` (the ODE port's tree, default the root's `TraitDifferentialEquations`), `VANILLA` (default `julia-vanilla`), `DEPOT` (a depot of the run's
   own, default `wt/oracles-depot-<tree>`), `CORES`, `MEM`, `TIME` (the job), `PAR` (gates side by side, default 8 in a job of 16 cores or more, else 4),
   `PARLIB` (2), `PARREC` (3), `SAGC_BASE` (a commit of the julia tree, default its merge base with `next`), `SAGC_TOOL` (the tree whose clang runs the check, default `julia-next`), `RECORD_CASES` (a part of the fixed set), `ALL=1` (the stage gates marked `long`),
   `VANILLA_AGAIN=1` (Base's files on vanilla again), and the limits `TL_<ORACLE>` (seconds) and `ML_<ORACLE>` (GB):
   `CORPUS`, `GATE`, `LIB`, `TDE`, `FORKS`, `ND`, `MBUILDS`, `BASE`, `SCAN`, `RECORD`.
+- **The library under test is checked, not assumed** (`envs.sh`): a project of `env/` is copied for the run with the root's paths, and an oracle
+  whose project would load another library than `LIB` fails with a line that names it.
 - **What runs where:** the experiments tree is the one the script is in, a stage's worktree included.
   - Its corpus, **every gate in force and every stage gate** (`gates/*.jl`, `gates/stage_gates.txt`), its stub library
     (`implementation/Project.toml`) and its probes run: nothing of the gates is taken from the workspace's tree.
@@ -45,7 +46,7 @@ experiments/tools/oracles/oracles.sh <julia tree> <label> gates base # some orac
 | `corpus` | `implementation/must-refuse/run.jl -v` | a row `FAIL` or `XFAIL (<deviation>)` |
 | `gates` | every gate in force (`implementation/gates/*.jl` but `util.jl`, its project by its header) and every stage gate (`stage_gates.txt`; `long` only with `ALL=1`), each a process, `PAR` at a time | a gate's exit not 0, or no `: OK` where the stage gate asks a verdict |
 | `lib` | the library's 26 test files (its `runtests.jl`'s list), each in a process of its own | a file's exit not 0 |
-| `suites` | the ODE port's `Pkg.test()`; the forks' `check_session.sh` (`env/forks`); NetworkDynamics' subset (`ndport/scripts/r3_nd_tests.jl`, `env/nd`) | no "tests passed"; no "check_session: pass"; a file with a failure or an error |
+| `suites` | the ODE port's `Pkg.test()`; the forks' `check_session.sh` (`env/forks`, by `envs.sh`); NetworkDynamics' subset (`ndport/scripts/r3_nd_tests.jl`, `env/nd`) | no "tests passed"; no "check_session: pass"; a file with a failure or an error |
 | `mbuilds` | the four trimmed builds (`mbuilds.sh`: table, report, plot, ode), each binary's output and PNG against a session's | errors, a binary that fails, an output or a PNG that differs |
 | `base` | Base's `subtype`, `core`, `ambiguous`, `worlds`, `Compiler/inline`, `Compiler/inference` (`Base.runtests`, one core) and `detect_ambiguities(Base)`, against vanilla's, kept in `vanilla/base-<vanilla commit>.txt` | an exit status or counts other than vanilla's |
 | `scan` | the φ-type scan (`implementation/c192/scan/run_scan.jl`): the corpus, the four programs' sessions and checks, the library's files | a `site` line |
