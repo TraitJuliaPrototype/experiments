@@ -32,7 +32,7 @@ The path from a CSV file to a binary asks for operations of Base at an open numb
 
 # What was found
 
-**The final state:** julia 50efc20728 (`wt/decl-julia`), TraitWorld 5757180 (`wt/decl-tw`), TraitTables da8062f, TraitMakie a133867, TraitDifferentialEquations 3618806, each on branch `decl`; TraitCSV 266e15d, not changed. `Compiler/` and `src/` are not changed.
+**The final state:** julia 50efc20728 (`wt/decl-julia`), TraitWorld 5757180 (`wt/decl-tw`), TraitTables 7b849fd, TraitMakie a133867, TraitDifferentialEquations 3618806, each on branch `decl`; TraitCSV 266e15d, not changed. `Compiler/` and `src/` are not changed.
 
 ## The criteria
 
@@ -120,7 +120,7 @@ On julia 50efc20728, TraitWorld 5757180 (`../oracle-runs/decl/`):
 
 | | |
 |---|---|
-| gates | n75 and n130, both known. n79 failed in that run by its own expectation; it passes now (below) |
+| gates | n75 and n130, both known: 274 of 276 pass (`../oracle-runs/decl2/`, the main session's run at the final heads; the first run failed n79 by its own expectation, corrected below) |
 | lib | `declsigs.jl`, known |
 | suites | the two files of E-373, known |
 | base | `ambiguous` 6 and `detect_ambiguities` 4, as at the base |
@@ -130,6 +130,8 @@ On julia 50efc20728, TraitWorld 5757180 (`../oracle-runs/decl/`):
 | five packages (`../comp`) | the verdicts are those of stage `prt`: Uncertain 63 of 63, RingBuffers 23 of 23, SortedMaps 31 and 2 not yet, Numerics 61 of 61, TextTables 46 and 6 not yet, Lab 35 and 1 refused. Tests, pairs, orders and builds as there (`logs/comp/run.out`). Four entries change what is said of a build: three no longer name `LazyString`, for `String(s)` is stated now, and one of Numerics builds |
 | the reviewers' mutants | 14 of 15 are caught, on this library and on the base; `ctor-unasked` on neither (`logs/mutants-c.log`, `-b.log`) |
 | the ports' own tests | TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations pass (`logs/ports-c.log`, its summaries) |
+
+**One fault of the stage, found at the merge's reading and repaired (TraitTables 7b849fd):** `numsummary` skipped a cell that is present and no number, and counted it. A column `Any[1.0, "two", 3.0]` would have had a mean of 1.33 without a word; the base raises. Such a column is summarized as one of no numbers now, whatever its first cell is, and the tests hold it. The path's entries are the same (`logs/path-c2-decl-tw.log`, `logs/ports-c2.log`), and the four trimmed programs build with equal outputs.
 
 Gates that held the old rule, and follow the new one:
 
