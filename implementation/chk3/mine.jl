@@ -81,6 +81,9 @@ SZT = "export Sz, sz\n@trait Sz begin\nsz(x::Sz)::Int\nend\n"
 T3 = UW * SZT * "function sz(b::Ring{T})::Int where {T}\nreturn length(b.items)\nend\n@implement Sz Ring{T} where {T}\n"
 SZX = "using ..W, ..T\n" * fn("(b::Ring{T})::Int where {T}", "return sz(b)")
 m("traits-owner", ["W,T,X"], u("h(ring([1, 2]))"), "W" => W3, "T" => T3, "X" => SZX; want = :ok)
+T3B = replace(T3, "sz(b::Ring{T})::Int where" => "sz(b::Ring{T}) where")
+m("traits-owner-bare", ["W,T,X"], u("h(ring([1, 2]))"), "W" => W3, "T" => T3B, "X" => SZX; want = :ok)
+m("traits-owner-bare-wrong", ["W,T,X,L", "W,T,L,X"], u(R1), "W" => W3, "T" => T3B, "X" => SZX, "L" => "using ..W, ..T\n" * S * "T.sz(b::Ring{My})::String = \"a\"")
 m("traits-owner-wrong", ["W,T,X,L", "W,T,L,X"], u(R1), "W" => W3, "T" => T3, "X" => SZX, "L" => "using ..W, ..T\n" * S * "T.sz(b::Ring{My})::String = \"a\"")
 m("traits-owner-right", ["W,T,X,L", "W,T,L,X"], u(R1), "W" => W3, "T" => T3, "X" => SZX, "L" => "using ..W, ..T\n" * S * "T.sz(b::Ring{My})::Int = 3"; want = :ok)
 TV = SZT * "function sz(b::Vector{T})::Int where {T}\nreturn length(b)\nend\n@implement Sz Vector{T} where {T}\n"

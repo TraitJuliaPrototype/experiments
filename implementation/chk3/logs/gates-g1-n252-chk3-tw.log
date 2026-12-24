@@ -1,0 +1,41 @@
+node csp14c03, load 59.55 71.56 69.89, 2026-12-24T11:56:04+01:00, julia ops-julia2 62d9fc68ef, TraitWorld chk3-tw 60d9bc9, setting off
+FAIL none
+    [ Info: Main.D1: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    WRONG a caller passes by the images' verdicts, none checked again
+    right and runs
+FAIL BLateFine
+    [ Info: Main.D1: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    WRONG a caller passes by the images' verdicts, none checked again
+    right and runs
+    [ Info: Main.D2: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    right a later method of the function handed on, within its declaration: BGive still passes
+    right and serves the later type
+FAIL BLateOwn
+    [ Info: Main.D1: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    WRONG a caller passes by the images' verdicts, none checked again
+    right and runs
+    [ Info: Main.D2: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    right a later plain method outside the declaration: BGive's verdict stands
+    right the call at its type raises, and gives no wrong value: TypeError
+FAIL BLateBase
+    [ Info: BGive: fully typed; 6 calls rest on undeclared code
+    
+      1 dependency had output during precompilation:
+    ┌ BGive
+    │  [Output was shown above]
+    └  
+    [ Info: BUse: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    
+      1 dependency had output during precompilation:
+    ┌ BUse
+    │  [Output was shown above]
+    └  
+    [ Info: Main.D1: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    WRONG a caller passes by the images' verdicts, none checked again
+    right and runs
+    [ Info: Main.D2: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    WRONG a later method of Base's `iterate` that breaks it: BGive's kept verdict does not stand
+    WRONG checked again, the one that calls `iterate` itself is refused; in Julia's `any` the later package's method at its own type is that package's matter (finding 664): String[]
+    right the call at its type raises: BoundsError
+n252: FAILED: none, BLateFine, BLateOwn, BLateBase
+exit 1 after 62 s
