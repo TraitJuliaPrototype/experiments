@@ -1,0 +1,108 @@
+node csp14c05, load 114.12 112.88 94.91, 2026-12-24T11:46:39+01:00, julia 62d9fc68ef, TraitWorld 68f0c7b+dirty, setting on
+=== rows of /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/chk3-tmp-ops-julia2-chk3-tw-ce-on-rows/../must-refuse/rows, one process per row
+CE1   `iterate` at `Vector{My}`, a member by Julia's family, returns no pair     must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE1 refused 1 of 3 methods iterate: result: Vector{Main.N_CE1.My} is a member of Iterable{Main.N_CE1.My} (`Tuple{ty
+  tripwire: 11 frames, 26 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Vector{Main.N_CE1.My} is a member of Iterable{Main.N_CE1.My} (`Tuple{typeof(Core.implements), Type{Iterable{T}}, Type{S}} where {T, S<:Reiterable{T}}`, TraitWorld.BaseTraits), and with this method it does not keep
+CE2   the same, no pair at some values only                                      must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE2 refused 1 of 3 methods iterate: result: Vector{Main.N_CE2.My} is a member of Iterable{Main.N_CE2.My} (`Tuple{ty
+  tripwire: 11 frames, 26 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Vector{Main.N_CE2.My} is a member of Iterable{Main.N_CE2.My} (`Tuple{typeof(Core.implements), Type{Iterable{T}}, Type{S}} where {T, S<:Reiterable{T}}`, TraitWorld.BaseTraits), and with this method it does not keep
+CE3   the same, a pair whose element is another                                  must refuse PASS  [bounds, own reason; nomethod,notyet,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE3 refused 2 of 3 methods iterate: result: Vector{Main.N_CE3.My} is a member of Iterable{Main.N_CE3.My} (`Tuple{ty
+  tripwire: 11 frames, 31 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Vector{Main.N_CE3.My} is a member of Iterable{Main.N_CE3.My} (`Tuple{typeof(Core.implements), Type{Iterable{T}}, Type{S}} where {T, S<:Reiterable{T}}`, TraitWorld.BaseTraits), and with this method it does not keep
+        g: nomethod: no method for a part of the call's type, Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, String}: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Union{String, TraitWorld.Opaque{1}}} (string:9)
+        g: result: returns Union{String, TraitWorld.Opaque{1}}, outside the declared TraitWorld.Opaque{1} (string:8)
+[ Info: Main.N_CE4: fully typed; 3 calls rest on undeclared code
+CE4   the same, right                                                            must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 11 frames, 31 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+CE5   `length` at `Vector{My}` with another result                               must refuse PASS  [bounds, own reason; nomethod,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE5 refused 2 of 3 methods length: result: Vector{Main.N_CE5.My} is a member of HasTLength{Int64} (`Tuple{typeof(Co
+  tripwire: 5 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        length: result: Vector{Main.N_CE5.My} is a member of HasTLength{Int64} (`Tuple{typeof(Core.implements), Type{HasTLength{Int64}}, Type{S}} where {T, N, S<:AbstractArray{T, N}}`, Base), and with this method it does not keep the cont
+        g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:9)
+CE6   the method written for an abstract type of the package's elements          must refuse PASS  [bounds, own reason; nomethod,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE6 refused 2 of 3 methods length: result: Vector{TraitWorld.StandIns.Opaque_1_under_MainNCE6Ab} is a member of Has
+  tripwire: 5 frames, 2 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        length: result: Vector{TraitWorld.StandIns.Opaque_1_under_MainNCE6Ab} is a member of HasTLength{Int64} (`Tuple{typeof(Core.implements), Type{HasTLength{Int64}}, Type{S}} where {T, N, S<:AbstractArray{T, N}}`, Base), and with this 
+        g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (string:10)
+[ Info: Main.N_CE7W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE7   `iterate` at another package's `Ring{My}`, a member by that package's family must refuse PASS  [bounds, own reason; notyet,obligation,result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE7 refused 2 of 3 methods iterate: result: Main.N_CE7W.Ring{Main.N_CE7.My} is a member of Reiterable{Main.N_CE7.My
+  tripwire: 10568 frames, 38252 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Main.N_CE7W.Ring{Main.N_CE7.My} is a member of Reiterable{Main.N_CE7.My} (`Tuple{typeof(Core.implements), Type{Reiterable{T}}, Type{Main.N_CE7W.Ring{T}}} where T`, Main.N_CE7W), and with this method it does not ke
+        g: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{Main.N_CE7W.var"#loop", Main.N_CE7W.Ring{Main.N_CE7.My}} (string:59)
+[ Info: Main.N_CE8W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE8   the same, a state that no method takes                                     must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE8 refused 1 of 3 methods iterate: result: Main.N_CE8W.Ring{Main.N_CE8.My} is a member of Reiterable{Main.N_CE8.My
+  tripwire: 10567 frames, 38252 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Main.N_CE8W.Ring{Main.N_CE8.My} is a member of Reiterable{Main.N_CE8.My} (`Tuple{typeof(Core.implements), Type{Reiterable{T}}, Type{Main.N_CE8W.Ring{T}}} where T`, Main.N_CE8W), and with this method it does not ke
+[ Info: Main.N_CE9W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE9   the same, a state of its own that the family's callers do not know         must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE9 refused 1 of 4 methods iterate: result: Main.N_CE9W.Ring{Main.N_CE9.My} is a member of Reiterable{Main.N_CE9.My
+  tripwire: 14912 frames, 53932 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        iterate: result: Main.N_CE9W.Ring{Main.N_CE9.My} is a member of Reiterable{Main.N_CE9.My} (`Tuple{typeof(Core.implements), Type{Reiterable{T}}, Type{Main.N_CE9W.Ring{T}}} where T`, Main.N_CE9W), and with this method it does not ke
+[ Info: Main.N_CE10W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+[ Info: Main.N_CE10: fully typed; 7 calls rest on undeclared code (7 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)
+CE10  the same, right, both methods                                              must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 14912 frames, 53932 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CE11W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE11  another package's own operation at `Box{My}` with another result           must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE11 refused 1 of 3 methods area: result: Main.N_CE11W.Box{Main.N_CE11.My} is a member of Main.N_CE11W.Shp (`Tuple{
+  tripwire: 6225 frames, 22578 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        area: result: Main.N_CE11W.Box{Main.N_CE11.My} is a member of Main.N_CE11W.Shp (`Tuple{typeof(Core.implements), Type{Main.N_CE11W.Shp}, Type{Main.N_CE11W.Box{T}}} where T`, Main.N_CE11W), and with this method it does not keep the 
+        area: result: returns String, outside the declared Float64 (string:58)
+[ Info: Main.N_CE12W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE12  a method that serves the contract's call no better than the family's: the call is ambiguous must refuse PASS  [DeclarationError]  refused at its package: DeclarationError: `scaled(b::Main.N_CE12W.Box{Main.N_CE12.My}, by::Real)` at string:58 (Main.N_CE12) lies in no declared signature of `scaled` (`scaled(::Main.N
+  tripwire: 6220 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CE13W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE13  the contract's default replaced with another result                        must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE13 refused 1 of 3 methods twice: result: Main.N_CE13W.Box{Main.N_CE13.My} is a member of Main.N_CE13W.Shp (`Tuple
+  tripwire: 6224 frames, 22575 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        twice: result: Main.N_CE13W.Box{Main.N_CE13.My} is a member of Main.N_CE13W.Shp (`Tuple{typeof(Core.implements), Type{Main.N_CE13W.Shp}, Type{Main.N_CE13W.Box{T}}} where T`, Main.N_CE13W), and with this method it does not keep the
+        twice: result: returns String, outside the declared Float64 (string:58)
+[ Info: Main.N_CE14W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE14  the operation at the type with another result                              must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE14 refused 1 of 3 methods unit: result: Main.N_CE14W.Box{Main.N_CE14.My} is a member of Main.N_CE14W.Shp (`Tuple{
+  tripwire: 6223 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        unit: result: Main.N_CE14W.Box{Main.N_CE14.My} is a member of Main.N_CE14W.Shp (`Tuple{typeof(Core.implements), Type{Main.N_CE14W.Shp}, Type{Main.N_CE14W.Box{T}}} where T`, Main.N_CE14W), and with this method it does not keep the 
+        unit: result: returns String, outside the declared Float64 (string:58)
+[ Info: Main.N_CE15W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE15  the function that a parameter's equation reads gives another type          must refuse PASS  [bounds, own reason; result]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE15 refused 1 of 3 methods eltype: result: Main.N_CE15W.Ring{Main.N_CE15.My} is a member of Reiterable{Main.N_CE15
+  tripwire: 10559 frames, 38219 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CE16W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+[ Info: Main.N_CE16: fully typed; 7 calls rest on undeclared code (7 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)
+CE16  the four, right                                                            must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 10565 frames, 38228 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+[ Info: Main.N_CE17W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE17  a package's function that sorts, at that package's type, which has no order must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE17 refused 1 of 1 methods g: nomethod: no method: `srt` calls `isless(::Main.N_CE17W.P1, ::Main.N_CE17W.P1)` (str
+  tripwire: 6221 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `srt` calls `isless(::Main.N_CE17W.P1, ::Main.N_CE17W.P1)` (string:56)
+[ Info: Main.N_CE18W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE18  the same at a type of Julia's that has no order                            must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE18 refused 1 of 1 methods g: nomethod: no method: `srt` calls `isless(::Nothing, ::Nothing)` (string:56)
+  tripwire: 6221 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `srt` calls `isless(::Nothing, ::Nothing)` (string:56)
+[ Info: Main.N_CE19W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+CE19  the same in the module's `map`                                             must refuse PASS  [bounds, own reason; nomethod]  refused at its package: BoundsCheckError: the bounds check of Main.N_CE19 refused 1 of 1 methods g: nomethod: no method: `map` calls `isless(::Main.N_CE19W.P1, ::Main.N_CE19W.P1)` (str
+  tripwire: 6221 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        g: nomethod: no method: `map` calls `isless(::Main.N_CE19W.P1, ::Main.N_CE19W.P1)` (string:56)
+[ Info: Main.N_CE20W: fully typed; 7 calls rest on undeclared code, 1 of them lacks a method at some type
+[ Info: Main.N_CE20: fully typed; 7 calls rest on undeclared code (7 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)
+CE20  the same at numbers and strings                                            must pass   PASS  [-]  defines; program: the declaration holds
+  tripwire: 6221 frames, 22572 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+rows: 20 of 20 pass; 0 expected failures; FAIL: 
+must refuse or report, refused by the bounds engine for its own reason: 15; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 20 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 118.59 114.62 96.65

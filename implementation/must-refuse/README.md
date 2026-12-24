@@ -341,6 +341,26 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CD22 | the same, an operation the trait does not state | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
 | CD23 | the same, right | pass | stage chk2 (`../chk2`) |
 | CD24 | an operation of one type at a value of one trait and a box of another | refuse | stage chk2 (`../chk2`) |
+| CE1 | `iterate` at `Vector{My}`, a member by Julia's family, returns no pair | refuse; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
+| CE2 | the same, no pair at some values only | refuse; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
+| CE3 | the same, a pair whose element is another | refuse | stage chk3 (`../chk3`) |
+| CE4 | the same, right | pass | stage chk3 (`../chk3`) |
+| CE5 | `length` at `Vector{My}` with another result | refuse | stage chk3 (`../chk3`) |
+| CE6 | the method written for an abstract type of the package's elements | refuse | stage chk3 (`../chk3`) |
+| CE7 | `iterate` at another package's `Ring{My}`, a member by that package's family | refuse | stage chk3 (`../chk3`) |
+| CE8 | the same, a state that no method takes | refuse | stage chk3 (`../chk3`) |
+| CE9 | the same, a state of its own that the family's callers do not know | refuse | stage chk3 (`../chk3`) |
+| CE10 | the same, right, both methods | pass; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
+| CE11 | another package's own operation at `Box{My}` with another result | refuse | stage chk3 (`../chk3`) |
+| CE12 | a method that serves the contract's call no better than the family's: the call is ambiguous | refuse | stage chk3 (`../chk3`) |
+| CE13 | the contract's default replaced with another result | refuse | stage chk3 (`../chk3`) |
+| CE14 | the operation at the type with another result | refuse | stage chk3 (`../chk3`) |
+| CE15 | the function that a parameter's equation reads gives another type | refuse | stage chk3 (`../chk3`) |
+| CE16 | the four, right | pass; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
+| CE17 | a package's function that sorts, at that package's type, which has no order | refuse | stage chk3 (`../chk3`) |
+| CE18 | the same at a type of Julia's that has no order | refuse | stage chk3 (`../chk3`) |
+| CE19 | the same in the module's `map` | refuse | stage chk3 (`../chk3`) |
+| CE20 | the same at numbers and strings | pass; T-247's expected failure (the present check) | stage chk3 (`../chk3`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

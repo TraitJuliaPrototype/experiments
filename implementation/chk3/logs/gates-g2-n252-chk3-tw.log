@@ -1,0 +1,28 @@
+node csp14c11, load 93.04 93.76 94.26, 2026-12-24T12:00:36+01:00, julia ops-julia2 62d9fc68ef, TraitWorld chk3-tw 60d9bc9+dirty, setting off
+PASS none
+PASS BLateFine
+PASS BLateOwn
+FAIL BLateBase
+    [ Info: BGive: fully typed; 6 calls rest on undeclared code
+    
+      1 dependency had output during precompilation:
+    ┌ BGive
+    │  [Output was shown above]
+    └  
+    [ Info: BUse: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    
+      1 dependency had output during precompilation:
+    ┌ BUse
+    │  [Output was shown above]
+    └  
+    [ Info: Main.D1: fully typed; 6 calls rest on undeclared code (6 of the packages it uses)
+    right a caller passes by the images' verdicts, none checked again
+    right and runs
+    ┌ Warning: BoundsCheckError: the bounds check of Main.D2 refused 1 of 1 methods
+    │   d: obligation: a declaration of a package whose check refused it: Tuple{typeof(use), Vector{TraitWorld.Opaque{1}}, Pair{TraitWorld.Opaque{1}, Int64}} (its image's pass does not hold with the methods loaded since, and checked again it is refused: obligation: a declaration of a package whose check refused it: Tuple{typeof(some), Vector{TraitWorld.Opaque{1}}} (its image's pass does not hold with the methods loaded since, and checked again it is refused: notyet: not yet: another owner's undeclared function given typeof(good) at an open value: Tuple{typeof(any), typeof(good), Vector{TraitWorld.Opaque{1}}}; read, not yet: an obligation on another package's code that no check discharged: Tuple{typeof(iterate), Vector{TraitWorld.Opaque{1}}} (anyall.jl:123) at /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/chk1/pkgs/BGive/src/BGive.jl:9) at /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/chk1/pkgs/BUse/src/BUse.jl:7) (string:6)
+    └ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/chk3-tw/src/bounds.jl:5459
+    right a later method of Base's `iterate` that breaks it: BGive's kept verdict does not stand
+    WRONG checked again, the one that calls `iterate` itself is refused; in Julia's `any` the later package's method at its own type is that package's matter (finding 664): ["some", "walk"]
+    right the call at its type raises: BoundsError
+n252: FAILED: BLateBase
+exit 1 after 73 s
