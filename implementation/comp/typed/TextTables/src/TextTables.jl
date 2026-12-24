@@ -13,9 +13,9 @@ struct Column
     cells::Vector{String}
     align::Symbol               # :left or :right
 end
-Column(name, align) = Column(string(name), String[], align)
+Column(name::String, align::Symbol) = Column(name, String[], align)
 width(c::Column) = maximum(textwidth, c.cells; init = textwidth(c.name))
-padded(c::Column, s) = c.align === :left ? rpad(s, width(c)) : lpad(s, width(c))
+padded(c::Column, s::String) = c.align === :left ? rpad(s, width(c)) : lpad(s, width(c))
 
 """
     Table(names...; title = "", align = :left)
@@ -26,35 +26,52 @@ mutable struct Table
     title::String
     const columns::Vector{Column}
     digits::Int                 # significant digits of a float
-    function Table(names...; title = "", align = :left, digits = 5)
+    function Table(names::String...; title::String = "", align::Symbol = :left, digits::Int = 5)
         align in (:left, :right) || throw(ArgumentError("a column is aligned :left or :right, not $(repr(align))"))
-        return new(title, [Column(name, align) for name in names], digits)
+        return new(title, Column[Column(name, align) for name in names], digits)        # F: [Column(…) …]
     end
 end
 ncolumns(t::Table) = length(t.columns)
 nrows(t::Table) = isempty(t.columns) ? 0 : length(t.columns[1].cells)
 
 # what a value looks like in a cell; a package may add a method for its own type
-cell(x, digits) = sprint(print, x; context = :compact => true)
-cell(x::AbstractString, digits) = replace(x, '\n' => ' ')
-cell(x::AbstractFloat, digits) = isfinite(x) ? string(round(x; sigdigits = digits)) : string(x)
-cell(::Union{Nothing,Missing}, digits) = "-"
-cell(x::AbstractVector, digits) = join((cell(y, digits) for y in x), " ")
+@declare cell(x, digits::Int)::String
+cell(x, digits::Int) = sprint(print, x; context = :compact => true)
+cell(x::Union{String,SubString{String}}, digits::Int) = replace(x, '\n' => ' ')
+cell(x::Union{Float64,Float32}, digits::Int) = isfinite(x) ? string(round(x; sigdigits = digits)) : string(x)
+cell(::Union{Nothing,Missing}, digits::Int) = "-"
+function cell(x::All{AbstractVector,Reiterable{T}}, digits::Int) where {T}
+    # F: join((cell(y, digits) for y in x), " ")
+    texts = String[]
+    for y in x
+        push!(texts, cell(y, digits))
+    end
+    return join(texts, " ")
+end
 
 function addrow!(t::Table, cells...)
     if length(cells) != ncolumns(t)
         throw(DimensionMismatch("a row of $(length(cells)) cells for a table of $(ncolumns(t)) columns"))
     end
-    for (c, x) in zip(t.columns, cells)
-        push!(c.cells, cell(x, t.digits))
-    end
+    # F: for (c, x) in zip(t.columns, cells); push!(c.cells, cell(x, t.digits))
+    addcells!(t, 1, cells...)
     return t
 end
-function addcolumn!(t::Table, name, cells; align = :right)
+addcells!(::Table, ::Int) = nothing
+function addcells!(t::Table, i::Int, x, rest...)
+    push!(t.columns[i].cells, cell(x, t.digits))
+    return addcells!(t, i + 1, rest...)
+end
+function addcolumn!(t::Table, name::Union{String,Symbol}, cells::All{Iterable{T},HasTLength{Int}}; align::Symbol = :right) where {T}
     if !isempty(t.columns) && length(cells) != nrows(t)
         throw(DimensionMismatch("a column of $(length(cells)) cells for a table of $(nrows(t)) rows"))
     end
-    push!(t.columns, Column(string(name), [cell(x, t.digits) for x in cells], align))
+    # F: [cell(x, t.digits) for x in cells]
+    texts = String[]
+    for x in cells
+        push!(texts, cell(x, t.digits))
+    end
+    push!(t.columns, Column(string(name), texts, align))
     return t
 end
 
@@ -63,22 +80,22 @@ end
 
 A dictionary as a table of its keys and values, a vector of its positions and items, a vector of named tuples by their names.
 """
-function table(d::AbstractDict; header = ("key", "value"), kws...)
-    t = Table(header...; kws...)
+function table(d::All{Keyed{K,V},Reiterable{Pair{K,V}}}; header::Tuple{String,String} = ("key", "value"), title::String = "", align::Symbol = :left, digits::Int = 5) where {K,V}        # F: kws...
+    t = Table(header...; title, align, digits)
     for (k, v) in d
         addrow!(t, k, v)
     end
     return t
 end
-function table(v::AbstractVector; header = ("", "value"), kws...)
-    t = Table(header...; kws...)
+function table(v::Indexable{T}; header::Tuple{String,String} = ("", "value"), title::String = "", align::Symbol = :left, digits::Int = 5) where {T}        # F: kws...
+    t = Table(header...; title, align, digits)
     for (i, x) in enumerate(v)
         addrow!(t, i, x)
     end
     return t
 end
-function table(rows::AbstractVector{<:NamedTuple{names}}; kws...) where {names}
-    t = Table(names...; kws...)
+function table(rows::AbstractVector{<:NamedTuple{names}}; title::String = "", align::Symbol = :left, digits::Int = 5) where {names}        # F: kws...
+    t = Table(map(string, names)...; title, align, digits)
     for row in rows
         addrow!(t, values(row)...)
     end
@@ -86,10 +103,10 @@ function table(rows::AbstractVector{<:NamedTuple{names}}; kws...) where {names}
 end
 
 "Sort the rows by the text of a column, or by `by` of it."
-function Base.sort!(t::Table, name; by = identity, rev = false)
+function Base.sort!(t::Table, name::Union{String,Symbol}; by::Callable{Tuple{String},Any} = identity, rev::Bool = false)
     i = findfirst(c -> c.name == string(name), t.columns)
-    i === nothing && throw(ArgumentError("no column $(repr(string(name))) among $(join((c.name for c in t.columns), ", "))"))
-    order = sortperm(t.columns[i].cells; by, rev)
+    i === nothing && throw(ArgumentError("no column $(repr(string(name))) among $(join(String[c.name for c in t.columns], ", "))"))
+    order = @assume sortperm(t.columns[i].cells; by, rev)::Vector{Int}
     for c in t.columns
         permute!(c.cells, order)
     end
@@ -98,11 +115,12 @@ end
 
 # text
 
-rowtext(t::Table, i, sep) = rstrip(join((padded(c, c.cells[i]) for c in t.columns), sep))
+# F, here and below: join((… for c in t.columns), sep)
+rowtext(t::Table, i::Int, sep::String) = rstrip(join(String[padded(c, c.cells[i]) for c in t.columns], sep))
 function Base.show(io::IO, t::Table)
     isempty(t.title) || println(io, t.title)
-    println(io, rstrip(join((padded(c, c.name) for c in t.columns), "  ")))
-    print(io, join(("-"^width(c) for c in t.columns), "  "))
+    println(io, rstrip(join(String[padded(c, c.name) for c in t.columns], "  ")))
+    print(io, join(String["-"^width(c) for c in t.columns], "  "))
     for i in 1:nrows(t)
         print(io, '\n', rowtext(t, i, "  "))
     end
@@ -110,24 +128,26 @@ end
 
 "Write the table in Markdown."
 function markdown(io::IO, t::Table)
-    println(io, "| ", join((padded(c, c.name) for c in t.columns), " | "), " |")
-    println(io, "|", join((c.align === :left ? "---" : "---:" for c in t.columns), "|"), "|")
+    println(io, "| ", join(String[padded(c, c.name) for c in t.columns], " | "), " |")
+    println(io, "|", join(String[c.align === :left ? "---" : "---:" for c in t.columns], "|"), "|")
     for i in 1:nrows(t)
-        println(io, "| ", join((padded(c, c.cells[i]) for c in t.columns), " | "), " |")
+        println(io, "| ", join(String[padded(c, c.cells[i]) for c in t.columns], " | "), " |")
     end
 end
-quoted(s) = any(in(",\"\n"), s) ? string('"', replace(s, '"' => "\"\""), '"') : s
+quoted(s::String) = any(in(",\"\n"), s) ? string('"', replace(s, '"' => "\"\""), '"') : s
 "Write the table as comma-separated values."
 function csv(io::IO, t::Table)
-    println(io, join((quoted(c.name) for c in t.columns), ","))
+    println(io, join(String[quoted(c.name) for c in t.columns], ","))
     for i in 1:nrows(t)
-        println(io, join((quoted(c.cells[i]) for c in t.columns), ","))
+        println(io, join(String[quoted(c.cells[i]) for c in t.columns], ","))
     end
 end
 
 "A bar of `x` out of `top`, `width` characters at most."
-function bar(x, top; width = 20)
-    n = clamp(round(Int, width * x / top), 0, width)
+bar(x::Float64, top::Int; width::Int = 20) = bar(x, Float64(top); width)
+bar(x::Int, top::Int; width::Int = 20) = bar(Float64(x), Float64(top); width)
+function bar(x::T, top::T; width::Int = 20) where {T<:FloatLike}
+    n = clamp((@assume round(Int, oftype(x, width) * x / top)::Int), 0, width)        # F: width * x / top
     return "█"^n
 end
 
@@ -136,12 +156,12 @@ end
 "Named parts, each any value that can be shown."
 struct Report
     title::String
-    parts::Vector{Pair{String,Any}}
+    parts::Vector{Pair{String,String}}        # F: Pair{String,Any}, shown when the report is
 end
-Report(title) = Report(title, Pair{String,Any}[])
-section!(r::Report, name, x) = (push!(r.parts, string(name) => x); r)
+Report(title::String) = Report(title, Pair{String,String}[])
+section!(r::Report, name::String, x) = (push!(r.parts, name => x isa String ? x : sprint(show, MIME"text/plain"(), x)); r)
 "The part computed by `f`; if it fails, the error's message."
-function section!(f::Function, r::Report, name)
+function section!(f::All{Function,Callable{Tuple{},Any}}, r::Report, name::String)
     x = try
         f()
     catch e
@@ -153,7 +173,7 @@ function Base.show(io::IO, r::Report)
     println(io, r.title, '\n', "="^textwidth(r.title))
     for (name, x) in r.parts
         println(io, "\n# ", name)
-        x isa AbstractString ? print(io, x) : show(io, MIME"text/plain"(), x)
+        print(io, x)
         println(io)
     end
 end

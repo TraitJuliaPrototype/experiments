@@ -9,7 +9,7 @@ arm() {
   A=$1; J="$JT/julia --startup-file=no"; [ $A = vanilla ] && J="$JV/julia --startup-file=no"
   S=plain; [ $A = typed ] && S=typed; PROJ=$WORK/env-$S; TAG=$A; [ $A = typed ] && { PROJ=$WORK/env-typed-$LN; TAG=typed-$LN; }
   export JULIA_DEPOT_PATH=$DB/$TAG${DSUF:-}:$R/.julia-depot: ; mkdir -p $DB/$TAG${DSUF:-}
-  export JULIA_LOAD_PATH="@:@stdlib"; [ $A = typed ] && export JULIA_LOAD_PATH="@:$R/wt/comp-exp/implementation/ne10/prefs-on:@stdlib"
+  export JULIA_LOAD_PATH="@:@stdlib"; [ $A = typed ] && [ -z "${NOENGINE:-}" ] && export JULIA_LOAD_PATH="@:$R/wt/comp-exp/implementation/ne10/prefs-on:@stdlib"
   export J PROJ S TAG
 }
 header() { echo "node $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), $(date -Is), sources $(git -C $H rev-parse --short HEAD)$(git -C $H diff --quiet HEAD -- . ':!logs' || echo '+dirty'), julia $(git -C $JT log -1 --format=%h), vanilla $($JV/julia --version | cut -d' ' -f3), TraitWorld $LN $(git -C $LIB log -1 --format=%h)"; }

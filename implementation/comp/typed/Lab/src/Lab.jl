@@ -8,6 +8,10 @@ using Uncertain, RingBuffers, SortedMaps, Numerics, TextTables
 
 export report, Station, Dual, TEXT
 
+# F: no line. Where Julia first infers `iterate` at this type while it types `rolling(weightedmean, …)`, the type's check as a `Reiterable` reads
+# `Any` and refuses it (finding 660); inferred here first, it passes
+iterate(RingBuffer{Measurement{Float64}}(1))
+
 # the program's own key: a station, ordered by its altitude
 struct Station
     name::String
@@ -21,8 +25,10 @@ struct Dual <: Real
     val::Float64
     der::Float64
 end
-Dual(x::Real) = Dual(x, 0.0)
-Base.promote_rule(::Type{Dual}, ::Type{<:Real}) = Dual
+Dual(x::Float64) = Dual(x, 0.0)
+Dual(x::Int) = Dual(Float64(x), 0.0)
+Base.promote_rule(::Type{Dual}, ::Type{Float64}) = Dual
+Base.promote_rule(::Type{Dual}, ::Type{Int}) = Dual
 Base.:+(a::Dual, b::Dual) = Dual(a.val + b.val, a.der + b.der)
 Base.:-(a::Dual, b::Dual) = Dual(a.val - b.val, a.der - b.der)
 Base.:-(a::Dual) = Dual(-a.val, -a.der)
@@ -33,8 +39,17 @@ Base.:<=(a::Dual, b::Dual) = a.val <= b.val
 Base.isless(a::Dual, b::Dual) = isless(a.val, b.val)
 Base.zero(::Type{Dual}) = Dual(0.0)
 Base.one(::Type{Dual}) = Dual(1.0)
+Base.isequal(a::Dual, b::Dual) = isequal(a.val, b.val)
+Base.:(==)(a::Dual, b::Dual) = a.val == b.val
+Base.hash(a::Dual, h::UInt) = hash(a.val, h)
+Base.abs(a::Dual) = a.val < 0 ? -a : a
+Base.isnan(a::Dual) = isnan(a.val)
+Base.eps(a::Dual) = Dual(eps(a.val))
+Base.typemax(::Type{Dual}) = Dual(Inf)
 Base.sqrt(a::Dual) = (r = sqrt(a.val); Dual(r, a.der / 2r))
 Base.show(io::IO, x::Dual) = print(io, round(x.val; digits = 4), " (d/dk ", round(x.der; digits = 4), ")")
+
+@implement FloatLike Dual
 
 struct Reading
     station::Station

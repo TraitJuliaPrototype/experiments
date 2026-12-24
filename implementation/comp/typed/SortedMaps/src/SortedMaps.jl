@@ -38,9 +38,9 @@ Base.length(m::SortedMap) = length(m.ks)
 Base.keys(m::SortedMap) = m.ks
 Base.values(m::SortedMap) = m.vs
 Base.haskey(m::SortedMap, k) = holds(m, place(m, k), k)
-function Base.iterate(m::SortedMap, i::Int = 1)
+function Base.iterate(m::SortedMap{K,V}, i::Int = 1) where {K,V}
     i > length(m.ks) && return nothing
-    return m.ks[i] => m.vs[i], i + 1
+    return Pair{K,V}(m.ks[i], m.vs[i]), i + 1        # R: m.ks[i] => m.vs[i], no Pair{K,V} where V is a Union
 end
 
 function Base.getindex(m::SortedMap, k)
@@ -88,8 +88,8 @@ Base.empty!(m::SortedMap) = (empty!(m.ks); empty!(m.vs); m)
 Base.empty(::SortedMap, ::Type{K}, ::Type{V}) where {K,V} = SortedMap{K,V}()
 Base.copy(m::SortedMap{K,V}) where {K,V} = SortedMap{K,V}(m)
 
-Base.first(m::SortedMap) = first(m.ks) => first(m.vs)
-Base.last(m::SortedMap) = last(m.ks) => last(m.vs)
+Base.first(m::SortedMap{K,V}) where {K,V} = Pair{K,V}(first(m.ks), first(m.vs))        # R: first(m.ks) => first(m.vs)
+Base.last(m::SortedMap{K,V}) where {K,V} = Pair{K,V}(last(m.ks), last(m.vs))
 
 "The greatest key that is no greater than `k`, or `nothing`."
 function floorkey(m::SortedMap, k)
@@ -111,7 +111,7 @@ function between(m::SortedMap{K,V}, lo, hi) where {K,V}
 end
 
 "The same keys, each with `f` of its value."
-function mapvalues(f, m::SortedMap)
+function mapvalues(f::F, m::SortedMap) where {F}
     vs = map(f, m.vs)
     out = SortedMap{eltype(m.ks),eltype(vs)}()
     append!(out.ks, m.ks)
@@ -145,7 +145,7 @@ end
 
 The items by `f(item)`: a `SortedMap` from each key to the vector of its items, in their order.
 """
-function groupby(f, items)
+function groupby(f::F, items) where {F}
     ks = map(f, items)
     out = SortedMap{eltype(ks),Vector{eltype(items)}}()
     for (k, x) in zip(ks, items)

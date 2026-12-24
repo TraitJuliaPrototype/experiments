@@ -42,8 +42,12 @@ function mean(f::Callable{Tuple{X},T}, items::Iterable{X}) where {X,T<:FloatLike
     return total / oftype(total, n)        # F: total / n
 end
 
+# F: the methods for integers; one method for any number, `/` makes the float
+floats(items::Iterable{Int}) = Float64.(vector(items))
+
 "The variance of `items`, by Welford's algorithm."
-function var(items::Iterable{T}; corrected::Bool = true)::T where {T<:FloatLike}
+var(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = variance(items, corrected)
+function variance(items::Iterable{T}, corrected::Bool)::T where {T<:FloatLike}
     n = 0
     m = s = zero(T)        # F: zero(eltype(items)) / 1
     for x in items
@@ -55,29 +59,31 @@ function var(items::Iterable{T}; corrected::Bool = true)::T where {T<:FloatLike}
     n > corrected || throw(ArgumentError("the variance of $n items"))
     return s / oftype(s, n - corrected)        # F: s / (n - corrected)
 end
-std(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = sqrt(var(items; corrected))        # F: kws...
+var(items::Iterable{Int}; corrected::Bool = true) = var(floats(items); corrected)
+std(items::Iterable{Int}; corrected::Bool = true) = std(floats(items); corrected)
+std(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = sqrt(variance(items, corrected))        # F: std(items; kws...) = sqrt(var(items; kws...))
 
 """
     quantile(items, p)
 
 The value below which a fraction `p` of the items lies, interpolated between neighbours.
 """
-function quantile(items::Iterable{T}, p::Float64)::T where {T<:FloatLike}
+function quantile(items::Iterable{T}, p::Union{Int,Float64})::T where {T<:FloatLike}
     0 <= p <= 1 || throw(DomainError(p, "a quantile's fraction lies between 0 and 1"))
     v = sort(vector(items))
     isempty(v) && throw(ArgumentError("a quantile of nothing"))
-    h = (length(v) - 1) * p + 1
+    h = (length(v) - 1) * Float64(p) + 1        # F: p
     i = floor(Int, h)
     i == length(v) && return v[end]        # F: v[end] / 1
     return v[i] + oftype(v[i], h - i) * (v[i+1] - v[i])        # F: (h - i) * …
 end
-quantile(items::Iterable{Int}, p::Float64) = quantile(Float64.(vector(items)), p)
+quantile(items::Iterable{Int}, p::Union{Int,Float64}) = quantile(floats(items), p)
 median(items::Iterable{T}) where {T<:FloatLike} = quantile(items, 0.5)
 median(items::Iterable{Int}) = quantile(items, 0.5)
 
 "Shift and scale `v` in place to mean 0 and standard deviation 1."
 function standardize!(v::MutableIndexable{T}) where {T<:FloatLike}
-    m, s = average(v), std(v)
+    m, s = average(v), sqrt(variance(v, true))        # F: std(v)
     # F: v .= (v .- m) ./ s
     for i in firstindex(v):firstindex(v)+length(v)-1
         v[i] = (v[i] - m) / s
@@ -86,6 +92,8 @@ function standardize!(v::MutableIndexable{T}) where {T<:FloatLike}
 end
 
 rollingmean(items::Iterable{T}, n::Int) where {T<:FloatLike} = @assume rolling(mean, items, n)::Vector{T}
+
+rollingmean(items::Iterable{Int}, n::Int) = rollingmean(floats(items), n)
 
 # a line through points
 
@@ -101,6 +109,7 @@ predict(fit::LineFit{T}, x::Float64) where {T<:FloatLike} = predict(fit, oftype(
 # F: one method; two for positions of the values' type and for floats
 linefit(xs::Indexable{T}, ys::Indexable{T}) where {T<:FloatLike} = fitted(vector(xs), vector(ys))
 linefit(xs::Indexable{Float64}, ys::Indexable{T}) where {T<:FloatLike} = fitted(T[oftype(zero(T), x) for x in vector(xs)], vector(ys))
+linefit(xs::Indexable{Int}, ys::Indexable{T}) where {T<:FloatLike} = linefit(floats(xs), ys)
 function fitted(xs::Vector{T}, ys::Vector{T})::LineFit{T} where {T<:FloatLike}
     length(xs) == length(ys) || throw(DimensionMismatch("$(length(xs)) positions and $(length(ys)) values"))
     mx, my = average(xs), average(ys)
