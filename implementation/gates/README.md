@@ -395,4 +395,4 @@ gates in its header comment.
   function ends nothing; one trimmed program. Fails on TraitWorld 5987069, which has no `@assume`
 - `n255_check_ends_its_own_code.jl` also runs, since stage chk1, the bounds engine's check. Fails on a431829 with `drop_code!`'s condition undone
 - `n258_one_call_stack.jl` — finding 661 (stage ord): inference across the policies on one call stack: nested higher-order code typed from every caller, a recursion through a plain function converged,
-  one whose types grow ended, a run-time site in such a cycle still a fault, a boundary's code of both policies in one recursion. Fails on julia 989ee30f56
+  one whose types grow ended, a run-time site in such a cycle still a fault, one instance with code of both policies in one cycle (the gate asserts that it has both), and neither kept when a method it rests on is replaced. Fails on julia 989ee30f56

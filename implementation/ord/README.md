@@ -3,6 +3,7 @@
 **The question.** Two fully typed packages pass their checks, and `f(xs, ms) = linefit(xs, ms)` raises in a session or runs, by what was inferred before. Which rule makes the answer depend on the order, and what repairs it?
 
 **Builds.** julia 989ee30f56 (`wt/ftb-julia2`, "before"), julia `ord` 17dce5bbe1 (`wt/ord-julia`, "after"), v1.13.2, TraitWorld a431829. The packages are stage `comp`'s, at bb4e1385.
+**The heads to merge:** julia `ord` 1304891346, TraitWorld `ord` f62ed7a (on 8f5f4bb; the two go together: one test states what the new inference gives). What they hold beyond 17dce5bbe1: "After the review".
 
 # The mechanism
 
@@ -72,7 +73,47 @@ Not decided here; it is a choice of its own. The hook already asks an inference 
 - What it costs: a call that could dispatch stops a program. For an entry of a module whose package check passed, a refusal at declared types is either a fault of the check or of the inference, never the caller's.
 - Proposal: keep the raise for a method's own mode and for instances with undeclared types; at an entry that passed, at declared types, warn once and name it a fault of the check. The build refuses in any case.
 
+# After the review
+
+[The review](../../../writeup/reviews/2026-12-24-ord.md) said merge after two repairs (683, 684). Its programs are on the branch `ord-review`. All of this section is on julia 1304891346 and TraitWorld f62ed7a.
+
+- **683, repaired** (julia a08a15f96e). `finish_cycle` marks a member's code to be inlined into the others only where the code instance the cycle names for its instance is the member's own (`names_own_code`). `result.ci` is set before the frame is made, and `finishinfer!` stores that same one;
+  a constant's frame has none and is not named. The fault was reasoned and never met, so no test shows it before and after.
+  - Inlining within a cycle of one policy is as before: the 20 kept codes of five recursions through wrappers (varargs, a function barrier, two methods, keywords, a constant), in a plain module and in one by facts, are the same on 989ee30f56, statement for statement (`incycle.jl`, `logs/incycle.log`).
+    A sixth, through `sum`, is the same where it is plain; by facts it crosses the policies, and is `Any` before and `Int64` now.
+- **684, repaired.** Gate n258 (5) now has `t` by facts and the plain `k` both call `B258.step(k, …)`. It asserts that the one instance has code of both policies after one inference, before anything ran; that the values are right; and that a new method of what `step` calls is seen by both.
+- **682, repaired** (julia 1304891346, a commit of its own). A call into the frame's own cycle gets no constant row: it is recorded as the settled call it is, with its target and the cycle's shared answer below. `settled_below` reads the shared answer.
+  - `cyclerows.jl`, 5000 random cycles (`logs/cyclerows.log`): constant rows in a code with a fault whose callee's final code is not one that a constant can replace: 116 on 989ee30f56, **0** now. The 107 that stay are right.
+    The review's count (254 on 17dce5bbe1) has both kinds in it.
+  - The review's pair A (`logs/record-repaired.log`): `gA` pc 8 is now kind 1 with 3 below. Nothing else in that log differs, the reports included.
+  - No verdict moved: the corpus is the same line for line, with the engine off (against 17dce5bbe1) and on (against 989ee30f56).
+- **681, accepted.** `nest(x, n) = n == 0 ? x : nest((x,), n - 1)` by facts, called from plain code as `nest(x, 2)`, is `Any`; 989ee30f56 gave `Tuple{Tuple{Float64}}`, v1.13.2 gives `Tuple{Any}`. A caller by facts got `Any` before too. 25 of 3812 random instances are wider, 1045 narrower, none in a package (the review, §4 and §5).
+- **TraitWorld `test/fullytyped.jl`**, "a recursion cycle through plain code": the session's one site is the plain `g`'s own call of `hh` at an `Any`; on 989ee30f56 it was `f`'s call of `g`. The test states that, and that `f` is typed `Int`.
+
+**The full oracles** (`../oracle-runs/ord2/`; the experiments are main's 5710abd7 with this gate; beside them the run on 17dce5bbe1):
+
+| oracle | 17dce5bbe1, TraitWorld 8f5f4bb | 1304891346, TraitWorld f62ed7a |
+|---|---|---|
+| corpus | 259 of 317, 58 known | the same |
+| gates | 244 pass, n75 known (289) | 245 pass (n258 is the one more), n75 known |
+| lib | 26 of 28: `fullytyped.jl`, `declsigs.jl` (309) | 27 of 28: `declsigs.jl` (309) |
+| suites | the two known (E-373) | the same |
+| mbuilds | PASS | PASS |
+| base | known (304) | the same |
+| scan | known (E-615) | the same |
+| record | one unexpected line, `fc1-p8 … Main.gm3 pc 7`; 722 known | that line gone; 722 known, the same |
+| sagc | PASS (no C changed by this stage) | PASS |
+
+**The bounds engine on** (`logs/engine-rows.log`, `engine-table.log`, `engine-compare.log`; the base run again beside it, julia 989ee30f56 with 8f5f4bb): the rows 299 of 317 on both, every line equal; the standing test PASS on both, 419 of 432, the 432 case lines equal.
+
+**The review's random programs:** `rand.jl`, 250 seeds, 8 orders (`logs/rand-repaired.log`): 27104 values, 0 wrong, 0 stale; 182 of 7364 instances depend on the order, 193 of 7457 for the all-plain twins. The counts and the types are those of 17dce5bbe1. Two of 50 jobs per arm reached the time limit, as in the review.
+`race.jl` (`logs/race-repaired.log`): twice 3000 cycles from 4 threads, 0 wrong, 0 stale.
+
+**Not measured:** the time the record's change costs (it reads a constant call's targets, to see whether one is in the cycle). The programs of the sections above were not run again on 1304891346, but for the gates.
+
 # Findings
+
+681 to 685 are the review's: [its §5](../../../writeup/reviews/2026-12-24-ord.md).
 
 - **675.** A result that rests on the bound of nested inferences is cached as final, so the order of inference decides types, memberships and refusals. The pattern: *an answer limited by where it was asked, kept as if it were the call's*. Repaired on `ord`. It can have moved earlier measurements of sessions with nested higher-order code.
 - **676.** `depth(t) = 1 + maximum(depth, t.kids)` (no `init`) leaves a call to dispatch in every order, after the repair too, and on v1.13.2 (`recursions.jl`): Julia widens the recursion's function argument. The compiler's own check raises; with the library its hook passes it.
@@ -81,4 +122,4 @@ Not decided here; it is a choice of its own. The hook already asks an inference 
 
 # Run
 
-`tools-local/onnode.sh -c 16 -m 100G -t 1:00:00 -- bash <script>`: `min.sh` (`TREES`, `PATCH`, `BOUND`, `OUT`), `orders.sh`, `lib.sh`, `permute.sh` (`JT`, `ARMS`, `DSUF`), `pairs.sh` (`JT`, `OUT`), `gate.sh <tree> '<pattern>'`, `ctests.sh <tree>`, `ttfx.sh`. `seed.sh` made the tree `wt/ord-julia`.
+`tools-local/onnode.sh -c 16 -m 100G -t 1:00:00 -- bash <script>`: `min.sh` (`TREES`, `PATCH`, `BOUND`, `OUT`), `orders.sh`, `lib.sh`, `permute.sh` (`JT`, `ARMS`, `DSUF`), `pairs.sh` (`JT`, `OUT`), `gate.sh <tree> '<pattern>'`, `ctests.sh <tree>`, `ttfx.sh`. `seed.sh` made the tree `wt/ord-julia`. `incycle.jl` and `cyclerows.jl <programs>` (with the library's project) run alone, one tree at a time.
