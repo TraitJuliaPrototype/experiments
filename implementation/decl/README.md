@@ -44,7 +44,7 @@ The path from a CSV file to a binary asks for operations of Base at an open numb
 | 4 | members | **Met**, by two declarations changed and one set made for it; below |
 | 5 | one verdict | **Met for `readlines`, missed for `@info`** in a package that is precompiled: finding 884, a stage of its own |
 | 6 | 811 | **Met** (gate n291); the build's own declarations of `get` and `haskey` are gone from `build_io.jl` |
-| 7 | plain code | **Met.** No function of Base's has a method more or less. 21 methods more in the image: 20 memberships of `Floatable`, 1 helper that builds the sets. 0 of 8252 results of inference differ. 409 instances end at the library's load, as before (`logs/plain.log`, `logs/ended-decl-*.log`). Base's tests: as at the base |
+| 7 | plain code | **Met.** No function of Base's has a method more or less. 21 methods more in the image: 19 memberships of `Floatable`, 2 of a helper that builds the sets. 0 of 8252 results of inference differ. 409 instances end at the library's load, as before (`logs/plain.log`, `logs/ended-decl-*.log`). Base's tests: as at the base |
 | 8 | cost | **Met** (`logs/cost.log`). The system image +0.07 % (230,660,608 to 230,821,392 bytes); start-up 174.4 to 173.4 ms; the library's load 285.7 to 292.0 ms (+2.2 %), 25 runs each in turn; its precompilation 45.0 to 45.3 s (+0.7 %), 4 runs; the path's first check 20.1 to 19.3 s, one run |
 | 9 | refusals | **Met** for the conversions and the operations of the declarations; the texts below |
 | 10 | ordinary code | **Met.** The bound `Floatable` is the one new name |
