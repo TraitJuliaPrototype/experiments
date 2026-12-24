@@ -287,6 +287,34 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CB64 | a recursion of the module's own that ends, at its last constant, in a field's setting that raises | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB65 | the same, the function's result undeclared | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB66 | the same, two functions that call each other | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB67 | code given to `filter` answers an `Int` at some values, at concrete types | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB68 | code given to `any` answers an `Int`, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB69 | an exported function given to `count` answers a `String` at some values | refuse | stage chk1 (`../chk1`) |
+| CB70 | code given to `filter` compares what may be missing | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB71 | code given to `sort` as `by` answers types that do not compare | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB72 | code given to `sort` as `by` answers one of two types that compare | pass | stage chk1 (`../chk1`) |
+| CB73 | code given to `filter` and `count` answers a `Bool` at every branch | pass | stage chk1 (`../chk1`) |
+| CB74 | `===` of two singletons whose types name two variables, which may be one type | refuse | stage chk1 (`../chk1`) |
+| CB75 | `===` of the types of two open values | refuse | stage chk1 (`../chk1`) |
+| CB76 | two singletons whose types name two variables, both branches right | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB77 | `@assume` hands a closure that raises to a plain package's function, at an open type | refuse | stage chk1 (`../chk1`) |
+| CB78 | `@assume` of a call that raises at every type, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB79 | `@assume` inside a generated function | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB80 | `@assume` of a function inside the result | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB81 | `@assume` of a function: a value that holds each call to its signature | pass | stage chk1 (`../chk1`) |
+| CB82 | `sort` of the module's own type, which has no `isless` | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB83 | the same through the module's own function of any type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB84 | the same through another package's function of any type, whose check passed | refuse | stage chk1 (`../chk1`) |
+| CB85 | the same, the type has an `isless` | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB86 | `sort` of an open type, whose report names `isless` | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB87 | a declared function of a package whose check failed, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB88 | an operation of a trait whose package's check failed, at its box | refuse | stage chk1 (`../chk1`) |
+| CB89 | a default body returns another type than `Self` | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB90 | a default body returns no member of its declared trait | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB91 | an entry returns no member of its declared trait | refuse | stage chk1 (`../chk1`) |
+| CB92 | a default body returns `Self`, an entry a member of its declared trait | pass | stage chk1 (`../chk1`) |
+| CB93 | `@assume` of a plain package's function that raises at every type, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB94 | `sum` of the module's own type with a parameter, which has no `+` at any | refuse | stage chk1 (`../chk1`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

@@ -1,0 +1,47 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index ce2c6b2..6abde73 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -1243,6 +1243,20 @@ function raise_rule!(st::State, sv, @nospecialize(fm), @nospecialize(atype), @no
+     end
+     return nothing
+ end
++# A field set in the module's own code at a name no constant decides may be any of them: each must take the value (a call read
++# at its constants is judged at the name it has there)
++function every_field_takes!(st::State, sv, @nospecialize(fm), @nospecialize(atype), argtypes::Vector{Any})
++    (length(argtypes) == 4 && !(argtypes[3] isa Const) && widenconst(argtypes[3]) === Symbol) || return nothing
++    R, V = widenconst(argtypes[2]), widenconst(argtypes[4])
++    (R isa DataType && isconcretetype(R) && !isstandin(st, R) && ismutabletype(R)) || return nothing
++    ms = matches(ask_lookup(st, atype, 4))
++    ms isa Vector && all(mm -> is_julias((mm::Core.MethodMatch).method.module), ms) || return nothing
++    for (n, F) in zip(fieldnames(R), fieldtypes(R))
++        takes = ask_below(st, V, F) || !holds_standin(st, F) && !holds_standin(st, V) && julia_rt(st, Tuple{typeof(convert), Type{F}, V}, 4) !== Union{}
++        takes || return fault!(st, sv, :name, fm, Msg("a field set at a name no constant decides: `", n, "`, a ", F, ", does not take a ", V, ": ", atype))
++    end
++    return nothing
++end
+ # (the constants a message names: the short ones, a field's name or an index)
+ function named_constants(known::Vector{Any})
+     xs = String[repr(a.val) for a in known if a isa Const && a.val isa Union{Symbol,Bool,Int,Char}]
+@@ -2212,6 +2226,7 @@ function call_rule(interp::BoundsInterp, @nospecialize(func), arginfo::CC.ArgInf
+         mark!(st, sv, :unknown)
+         return other_owner_open_call(interp, st, sv, kft, nothing, atype, argtypes, max_methods, reader)
+     end
++    own_frame(st, sv) && kft === typeof(setproperty!) && every_field_takes!(st, sv, fm, atype, argtypes)
+     # a function given to a box of a `Callable`
+     boxed = boxed_callable(st, kft, argtypes)
+     boxed === nothing || return box_call(interp, st, sv, boxed..., atype, max_methods)
+@@ -3924,10 +3939,10 @@ end
+ 
+ # What the frames an entry reaches noted: the entry's frame, then each frame of the check's owner its code's edges reach
+ # (a frame inferred for an earlier entry is read from Julia's cache under the owner, with what it noted then)
+-# (Julia's edge to an inference at constants names the instance, and the caller's notes the inference: where the callee is
+-# Julia's code read, what its frame at the types alone noted is not the call's)
++# (Julia's edge to an inference at constants names the instance, and the caller's notes the inference: what the callee's frame
++# at the types alone noted is not the call's)
+ function named_const(@nospecialize(e), consts)
+-    e isa Core.CodeInstance && is_julias((CC.get_ci_mi(e).def::Method).module) || return false
++    e isa Core.CodeInstance || return false
+     return any(c -> isdefined(c[2], :ci_as_edge) && c[2].ci_as_edge === e, consts)
+ end
+ function push_edges!(work::Vector{Any}, edges, nt = nothing)
