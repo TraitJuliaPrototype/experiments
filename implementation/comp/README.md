@@ -171,6 +171,27 @@ variable that any type may take, an `IO`), 9 fail at some member. Those 9 are ri
 Smaller, in the probes: `String`, `Char`, `Bool` and `Symbol` are not `Comparable`, and the hint to declare it is refused by the ownership rule (`key`); a `for` over a trait-typed container passes where `collect`, a
 comprehension or `sum(f, xs)` does not (`sums`); `sort(v)` at an open `T` passes without `isless` (`hole`; finding 656 has it).
 
+# The same test on julia 1304891346 (stage `ord` merged), 2026-12-24
+
+The library, the packages and the criteria are those above (a431829); only Julia changed. Logs: `logs-ord/`. One run, but for the first result (5).
+
+| | above | julia 1304891346 | Plain | Vanilla | Criterion |
+|---|---|---|---|---|---|
+| pairs from an inferred caller that work, each alone / all in one session, of 51 | 48 / 45 | **51 / 51** | 51 | - | supports |
+| one call in ten orders: right | 5 | **10** | - | - | supports |
+| own instances ended by LateBase | 9 of 410 | **0 of 413** | 3 of 292 | 7 of 293 | supports |
+| by InlineStrings; by the five others | 0; 0 | 0; 0 | 2; 0 | 2; 0 | supports |
+| load and first result; without the warnings' reports | 15.0; 0.51 s | 14.3; **0.45 s** | 0.16 | 0.17 | **against** |
+| Numerics' whole check after Lab is loaded | 60 of 61 | 60 of 61 (664) | - | - | **against** |
+| the program, errors of `--trim=safe` | 8 | 8 (662) | 14 | 356 | **against** |
+| TextTables' entries that fail | 6 of 52 | 6 of 52 | - | - | **against** (over 1 in 10) |
+| `closed.jl` | 0 errors, equal | 0 errors, equal | 0 | 328 | supports |
+| loops: window / decay / by `compiled_for` | 28.1 / 63.8 / 12.1 ms | 28.1 / 60.7 / 12.1 | 25.7 / 6.5 | 25.5 / 5.2 | **against** |
+
+**The answer is still no by the criteria, for (a), (b) and (c); (d) now supports.** Why LateBase's method of `convert` ends none of the package's code now was not looked at: the calls that depended on it were inferred in the order that 661 describes.
+
+**On the library of 71dd6f4** Numerics does not load (finding 700, `logs-71dd6f4/`), so the rest was not run there.
+
 ## What was not checked
 
 - One set of five packages, written and converted by the same hand; no package of the ecosystem converted.

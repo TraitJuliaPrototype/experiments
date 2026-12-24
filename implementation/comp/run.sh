@@ -4,6 +4,7 @@
 source "$(dirname "$0")/common.sh"; s() { echo; echo "######## $*"; }
 python3 $H/changes.py > $LOGS/changes.txt
 s "(a) the checks";                    bash $H/check.sh final
+[ "$(grep -c "^MODULE" $LOGS/check-final.log)" = 6 ] || { echo "comp: not every package was checked ($LOGS/check-final.log); what follows would say nothing"; exit 1; }
 s "(a) the assumptions";               ARMS=typed bash $H/arms.sh $H/assumed.jl > $LOGS/assumed.log 2>&1; grep "^FUNCTION\|^CHECK\|^TOTAL\|ERROR" $LOGS/assumed.log
 s "(b) tests, pairs, program";         bash $H/same.sh
 s "(b) the pairs from typed callers";  bash $H/callers.sh

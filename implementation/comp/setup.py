@@ -12,7 +12,7 @@ deps = {'Numerics': ['RingBuffers'], 'Lab': ['Uncertain', 'RingBuffers', 'Sorted
 real = {'InlineStrings': ('uyj8e', '842dd82b-1e85-43dc-bf29-5d0ee9dffc48', '2.0.1', []), 'OffsetArrays': ('X56VK', '6fe1bfb0-de20-5000-8ca7-80f57d26f881', '1.18.0', []),
         'OrderedCollections': ('sd1va', 'bac558e1-5e72-5ebc-8fee-abe8a469f55d', '2.0.3', []), 'DataStructures': ('IwRP2', '864edb3b-99cc-5e75-8d2d-829cb0a9cfe8', '0.19.6', ['OrderedCollections']),
         'IntervalSets': ('VuYhf', '8197267c-284f-5f27-9208-e0e47529a953', '0.7.15', []), 'FillArrays': ('ZgmTq', '1a297f60-69ca-5386-bcde-b61e274b549b', '1.18.2', ['LinearAlgebra'])}
-d = os.path.join(W, 'env-real'); os.makedirs(d, exist_ok=True); dep = os.path.join(H[:H.index('/wt/')], '.julia-depot/packages')
+d = os.path.join(W, 'env-real'); os.makedirs(d, exist_ok=True); dep = os.path.join(os.environ['R'], '.julia-depot/packages')
 open(os.path.join(d, 'Project.toml'), 'w').write('[deps]\n' + ''.join(f'{p} = "{v[1]}"\n' for p, v in real.items()))
 rm = 'julia_version = "1.13.2"\nmanifest_format = "2.0"\n\n' + ''.join(f'[[deps.{p}]]\n' + (f'deps = {v[3]}\n'.replace("'", '"') if v[3] else '') + f'path = "{dep}/{p}/{v[0]}"\nuuid = "{v[1]}"\nversion = "{v[2]}"\n\n' for p, v in real.items())
 twm = open(os.path.join(LIB, 'Manifest.toml')).read(); jv = re.search(r'julia_version = "(.*)"', twm)[1]
