@@ -1,4 +1,4 @@
-# order.jl <case> : one right call in a fresh session of a plain program, reached in different orders of inference (finding 660). The last word says how it went.
+# order.jl <case> : one right call in a fresh session of a plain program, reached in different orders of inference (finding 661). The last word says how it went.
 using Uncertain, RingBuffers, SortedMaps, Numerics
 const C = ARGS[1]; ms = [1.0 ± 0.1, 3.0 ± 0.2, 2.0 ± 0.1]; xs = [0.0, 1.0, 2.0]
 direct(xs, ms) = linefit(xs, ms)
