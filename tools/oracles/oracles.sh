@@ -34,7 +34,7 @@ DEP=$R/${DEPOT:-wt/oracles-depot-$(basename "$T")}; mkdir -p "$DEP"
 export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot:
 J=$T/julia; LIM=$H/lim.sh
 NC=${SLURM_CPUS_PER_TASK:-$(nproc)}; [ "$NC" -ge 16 ] && PAR=${PAR:-8} || PAR=${PAR:-4}
-U=$EXP/implementation
+U=$EXP/implementation; source "$H/envs.sh"
 rev() { git -C "$1" log -1 --format=%h 2>/dev/null; }
 dirty() { git -C "$1" diff --quiet HEAD 2>/dev/null || echo +dirty; }
 # the experiments tree is dirty by what it holds besides this run's own output (OUT, where it is inside the tree)
@@ -118,18 +118,21 @@ o_lib() {
 
 # --- the ODE port's suite, the forks' session check, NetworkDynamics' subset ---------------------------------------
 o_suites() {
-  local t0=$(date +%s) TDE=$(cd "$R" && cd "${TDE:-wt/w195a-tde}" && pwd) rc
+  # (the port of the root the oracles run in; its manifest names `../TraitWorld`, read from where the tree really is)
+  local t0=$(date +%s) TDE=$(cd "$R" && cd "${TDE:-TraitDifferentialEquations}" && pwd -P) rc e x
   : > $OUT/suites.fails; : > $OUT/suites.counts
+  [ -f "$TDE/Manifest.toml" ] || cp $H/env/tde/Manifest.toml "$TDE/"      # (not kept in the port's repository)
+  for e in "$TDE" "$(env_for forks)" "$(env_for nd)"; do x=$(lib_is "$e") || echo "$x" >> $OUT/suites.fails; done
   lim ${TL_TDE:-2400} ${ML_TDE:-32} $OUT/tde.log -- bash -c "cd $TDE && nice -n 10 $J --startup-file=no --project=. -e 'using Pkg; Pkg.test()'"; rc=$?
   local l=$(grep -E 'tests passed|Some tests did not pass' $OUT/tde.log | tail -1 | tr -s ' ')
   echo "tde (TDE $(rev $TDE)): exit $rc |$l" >> $OUT/suites.counts
   [ $rc = 0 ] && grep -q 'tests passed' $OUT/tde.log || echo "tde exit $rc: $l $(grep '^LIMIT: killed' $OUT/tde.log)" >> $OUT/suites.fails
   mkdir -p $OUT/tmp-forks
-  lim ${TL_FORKS:-3600} ${ML_FORKS:-32} $OUT/forks.log -- env TMPDIR=$OUT/tmp-forks JULIA_LOCK=$OUT/tmp-forks/lock bash $R/forks/scripts/check_session.sh $J $H/env/forks; rc=$?
+  lim ${TL_FORKS:-3600} ${ML_FORKS:-32} $OUT/forks.log -- env TMPDIR=$OUT/tmp-forks JULIA_LOCK=$OUT/tmp-forks/lock bash $R/forks/scripts/check_session.sh $J $OUT/env/forks; rc=$?
   l=$(grep -E '^check_session:' $OUT/forks.log | tail -1)
   echo "forks (forks $(rev $R/forks)): exit $rc | $l" >> $OUT/suites.counts
   [ "$l" = "check_session: pass" ] || echo "forks exit $rc: $l $(grep '^LIMIT: killed' $OUT/forks.log)" >> $OUT/suites.fails
-  lim ${TL_ND:-2400} ${ML_ND:-32} $OUT/nd.log -- nice -n 10 $J --startup-file=no --threads=2 --project=$H/env/nd $R/ndport/scripts/r3_nd_tests.jl; rc=$?
+  lim ${TL_ND:-2400} ${ML_ND:-32} $OUT/nd.log -- nice -n 10 $J --startup-file=no --threads=2 --project=$OUT/env/nd $R/ndport/scripts/r3_nd_tests.jl; rc=$?
   echo "nd (ndport $(rev $R/ndport)): exit $rc | $(grep -E '^TEST ' $OUT/nd.log | awk '{print $2, $3, $4, $5}' | tr '\n' ';')" >> $OUT/suites.counts
   grep -E '^TEST ' $OUT/nd.log | grep -vE 'fail=0 error=0' | awk '{print "nd", $2, $4, $5}' >> $OUT/suites.fails
   [ "$(grep -c '^TEST ' $OUT/nd.log)" -ge 6 ] || echo "nd exit $rc: $(grep -c '^TEST ' $OUT/nd.log) of 6 files $(grep '^LIMIT: killed' $OUT/nd.log)" >> $OUT/suites.fails
@@ -138,10 +141,11 @@ o_suites() {
 
 # --- the four trimmed builds -----------------------------------------------------------------------------------------
 o_mbuilds() {
-  local t0=$(date +%s); rm -f $OUT/mbuilds.txt
+  local t0=$(date +%s) x; rm -f $OUT/mbuilds.txt
   lim ${TL_MBUILDS:-5400} ${ML_MBUILDS:-48} $OUT/mbuilds.log -- bash $H/mbuilds.sh $T $OUT $DEP-mbuilds
   local rc=$?
   grep -E '^(table|report|plot|ode) ' $OUT/mbuilds.txt 2>/dev/null | grep -vE 'errors 0 .*binary exit 0 \| output equal: yes \| PNG: (equal|-)$' | cut -d'|' -f1,2,5- > $OUT/mbuilds.fails
+  x=$(lib_is $R/experiments/implementation/w156/env_demo) || echo "$x" >> $OUT/mbuilds.fails
   [ "$(grep -cE '^(table|report|plot|ode) ' $OUT/mbuilds.txt 2>/dev/null)" = 4 ] || echo "mbuilds exit $rc: $(grep -cE '^(table|report|plot|ode) ' $OUT/mbuilds.txt 2>/dev/null) of 4 builds $(grep '^LIMIT: killed' $OUT/mbuilds.log)" >> $OUT/mbuilds.fails
   grep -E '^(table|report|plot|ode) ' $OUT/mbuilds.txt 2>/dev/null | awk -F'|' '{printf "%s:%s,%s,%s; ", $1, $2, $6, $7}' > $OUT/mbuilds.counts
   finish_ mbuilds $(( $(date +%s) - t0 ))
