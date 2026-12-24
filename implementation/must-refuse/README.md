@@ -317,6 +317,30 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CB94 | `sum` of the module's own type with a parameter, which has no `+` at any | refuse | stage chk1 (`../chk1`) |
 | CB95 | a `Dict` and a `Set` of the module's own type, whose code names fields of other types | pass | stage chk1 (`../chk1`) |
 | CB96 | `sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CD1 | an operation of the module's own trait at a box, its other argument of two types, one not declared | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD2 | the same at an open type, the argument `Any` | refuse | stage chk2 (`../chk2`) |
+| CD3 | the same, the argument an element that may be `nothing` | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD4 | another package's declared function at a type of its trait, the argument of two types | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD5 | another package's operation at a box, the argument of two types | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD6 | the receiver itself of two types, one no member | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD7 | a keyword of two types handed on to one that takes one | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD8 | an operation at a box, the argument narrowed by `isa` | pass | stage chk2 (`../chk2`) |
+| CD9 | an operation at an open type, the argument narrowed by `=== nothing` | pass | stage chk2 (`../chk2`) |
+| CD10 | another package's function with a method for each part of the argument | pass | stage chk2 (`../chk2`) |
+| CD11 | a closure given to another package's `Callable{Tuple{T}, T}` answers what it declares | pass | stage chk2 (`../chk2`) |
+| CD12 | the same at an open type, the module's own function | pass; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD13 | a function given to another package's `Callable` has no method at the stated argument | refuse | stage chk2 (`../chk2`) |
+| CD14 | code given to a parameter of another package's function that states nothing, which raises | refuse | stage chk2 (`../chk2`) |
+| CD15 | a function known by `All{Function, Callable}` is called | pass | stage chk2 (`../chk2`) |
+| CD16 | the same, called at an argument it does not take | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD17 | a type test at a variable's own type | pass | stage chk2 (`../chk2`) |
+| CD18 | a field that no type under the bound has | refuse | stage chk2 (`../chk2`) |
+| CD19 | the owner's `zero` at its type | pass | stage chk2 (`../chk2`) |
+| CD20 | the type itself given to Julia's code to keep | refuse | stage chk2 (`../chk2`) |
+| CD21 | an operation of a trait whose box forwards nothing: the code after it raises | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD22 | the same, an operation the trait does not state | refuse; T-247's expected failure (the present check) | stage chk2 (`../chk2`) |
+| CD23 | the same, right | pass | stage chk2 (`../chk2`) |
+| CD24 | an operation of one type at a value of one trait and a box of another | refuse | stage chk2 (`../chk2`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

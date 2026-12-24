@@ -113,3 +113,11 @@ for (dn, dep) in ("own" => "", "dep" => "export Tr, op, ob, op1, kf, df\n" * KWD
         c("callee/$dn-$tn-$n", want, b * "function g(x::$T, r::Union{Int, Nothing})::Int$w\nreturn $e\nend", "g(1, 1)", "g(1, nothing)"; dep)
     end
 end
+# --- 702: a trait whose box forwards nothing (`ConvertsTo{Float64}`), at an open type: its contract's result, and the code after it read
+CV(body, res = "Float64") = "export g\nfunction g(x::X)::$res where {X <: ConvertsTo{Float64}}\nreturn $body\nend"
+c("conv/right", :pass, CV("convert(Float64, x) * 2"), "g(Int32(1)) == 2.0 || nosuch()")
+c("conv/after", :refuse, CV("convert(Float64, x) * \"a\""), "g(Int32(1))")
+c("conv/other", :refuse, CV("convert(Int, x)", "Int"), "g(1.5)")
+c("conv/result", :refuse, CV("convert(Float64, x)", "Int"), "g(Int32(1))")
+c("conv/box", :refuse, "export g\ng(x::Dynamic{ConvertsTo{Float64}})::Float64 = convert(Float64, x)", "g(Dynamic{ConvertsTo{Float64}}(1))")
+c("same/two-traits", :refuse, "export g\ng(x::Bounded, a::Dynamic{All{IntegerLike, Bounded}}) = typemax(x) - a", "g(Int8(1), Dynamic{All{IntegerLike, Bounded}}(2))")
