@@ -16,7 +16,7 @@ for e in r.entries
     check(e.state === :builds ? whole !== :fails : e.state === :fails ? whole === :fails : true, "$(e.verdict.method.name): $(e.state), whole $whole")
 end
 check(count(e -> e.state === :fails, r.entries) == 11, "11 entries pass and do not build")
-check(count(e -> e.state === :builds, r.entries) == 15, "15 entries pass and build")
+check(count(e -> e.state === :builds, r.entries) == 15, "15 entries pass and build")      # (`logs`, `@info`, passes: unbacked, it splits over `IO`)
 # (2) asked once in a world
 check(r.asked > 40 && again.asked == 0, "asked once: $(r.asked), then $(again.asked)")
 

@@ -126,7 +126,8 @@ end
 c("type-convert/plain", :refuse, "e(q::Vector{QK})::Int = (q[1] = 9; 0)", "e([Main.PlainO.QK(9)])")
 c("type-iterate/plain", :refuse, "e(q::PIt)::Int = (collect(q); 0)", "e(Main.PlainO.PIt())"); c("splat-iterate/plain", :refuse, "e(q::PIt)::Int = (tuple(q...); 0)", "e(Main.PlainO.PIt())"); c("splat-iterate/dep", :pass, E1("+(DepC.It(3)...)"))
 c("for-iterate/plain", :refuse, "e(q::PIt)::Int = (for i in q; end; 0)", "e(Main.PlainO.PIt())"); c("for-iterate/dep", :pass, E1("for i in DepC.It(3); x += i; end"))
-c("given-type/dep", :pass, E1("map(K, [x])")); c("given-type/plain", :refuse, E1("map(QK, [x])")); c("type-sizeof/dep", :pass, E1("sizeof(K)")); c("type-vec/dep", :pass, E1("Vector{K}(undef, 0)"))
+c("given-type/dep", :pass, E1("map(K, [x])")); c("given-type/plain", :pass, E1("map(QK, [x])"));      # (Julia's implicit constructor runs no code of the plain package: finding 730, stage chk4)
+ c("type-sizeof/dep", :pass, E1("sizeof(K)")); c("type-vec/dep", :pass, E1("Vector{K}(undef, 0)"))
 c("given-callable/plain", :refuse, E1("map(Q(), [x])")); c("given-callable/own-bad", :refuse, OWN * "struct Cl; end\n(::Cl)(y::Int) = bad(y)\n" * E1("map(Cl(), [x])")); c("given-callable/own", :gap, OWN * "struct Cl; end\n(::Cl)(y::Int) = good(y)\n" * E1("map(Cl(), [x])"))
 c("push-callable/own", :any, OWN * "struct Cl; end\n(::Cl)(y::Int) = good(y)\n" * E1("push!(Cl[], Cl())"))
 # --- keyword calls

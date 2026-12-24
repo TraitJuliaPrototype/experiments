@@ -1,0 +1,65 @@
+node csp14c10, load 93.91 92.20 95.43, 2026-12-24T17:29:32+01:00, sources 1550fe6e, julia 308e704cce, vanilla 1.13.2, TraitWorld chk4-tw cee8812
+Test Summary: | Pass  Total  Time
+Uncertain     |   22     22  0.4s
+Test Summary: | Pass  Total  Time
+RingBuffers   |   18     18  1.4s
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: SortedMap(::Pair{String, Int64}, ::Vararg{Pair{String, Int64}})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/SortedMaps/src/SortedMaps.jl:25  `pairs` is an argument the program is asked for at a `Pair{String, Int64}`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::typeof(getindex), ::Tuple{DataType}, ::Tuple{Pair{String…`
+│ 
+│   each refused call: `fully_typed(f, (Pair{String, Int64}, Vararg{Pair{String, Int64}})).sites`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+Test Summary: | Pass  Total  Time
+SortedMaps    |   17     17  2.3s
+Test Summary: | Pass  Total  Time
+Numerics      |   23     23  3.2s
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: kwcall(::@NamedTuple{title::String}, ::Type{Table}, ::String, ::Vararg{String})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:30  `names` is an argument the program is asked for at a `String`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::var"#_#1#2", ::Tuple{String, Symbol, Int64, DataType}, :…`
+│ 
+│   each refused call: `fully_typed(kwcall, (@NamedTuple{title::String}, Type{Table}, String, Vararg{String})).sites`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addrow!(::Table, ::String, ::Vararg{Any})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:58  `cells` is an argument the program is asked for at a `String`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{Table, Int64}, ::Tuple{String…`
+│ 
+│   each refused call: `fully_typed(addrow!, (Table, String, Vararg{Any})).sites`; not refused: 2 dispatched in a session only (`session_sites`)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addrow!(::Table, ::Pt, ::Vararg{Any})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:58  `cells` is an argument the program is asked for at a `Pt`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{Table, Int64}, ::Tuple{Pt, Va…`
+│ 
+│   each refused call: `fully_typed(addrow!, (Table, Pt, Vararg{Any})).sites`; not refused: 2 dispatched in a session only (`session_sites`)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: Table(::String, ::Vararg{String})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:30  `names` is an argument the program is asked for at a `String`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::var"#_#1#2", ::Tuple{String, Symbol, Int64, DataType}, :…`
+│ 
+│   each refused call: `fully_typed(f, (String, Vararg{String})).sites`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::Report, ::String, ::Vector{Int64})
+│   a build refuses 3 calls it cannot resolve, for 1 cause:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/chk4-exp/implementation/ops/e2e/typed/TextTables/src/TextTables.jl:163  `sprint(show, MIME{:text/plain}(), x)` reaches code whose types are not known: `inferencebarrier(X)` is `Any` in `print_matrix` (arrayshow.jl:171)
+│       → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+│       3 calls are refused because of it, as `Base.print_matrix_row(::IOContext{IOBuffer}, ::AbstractVecOrMat, ::Any, ::Int64, ::Vector{Int64},…`
+│ 
+│   each refused call: `fully_typed(section!, (Report, String, Vector{Int64})).sites`; not refused: 54 dispatched in a session only (`session_sites`)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/chk4-tw/src/fullytyped.jl:1341
+Test Summary: | Pass  Total  Time
+TextTables    |   14     14  4.1s
