@@ -1,0 +1,343 @@
+csp14c02
+2026-12-24T18:06:59+01:00
+42.79 40.60 43.35 36/3533 356541
+julia version 1.13.2
+err-julia 38e69505a4
+sc2-tw a36cf95+edits
+sc2-root/TraitTables 698cdcd+edits
+sc2-root/TraitCSV 46fa247
+user 62.42 s, system 3.08 s, major faults 0, minor 1013707
+session exit 0
+input	seconds	compiled	status
+start	0.798	0	ok
+1 using	4.311	0	warning
+1 load, to look	0.157	0	ok
+1 the schema, printed	0.105	0	ok
+1 the schema, made from the table	0.338	0	ok
+1 load	0.066	0	ok
+2 describe	0.173	0	ok
+2 rows without gaps	0.086	0	ok
+2 histogram	0.058	0	ok
+2 save	0.293	0	ok
+3 the fit: a function	0.048	0	ok
+3 the fits	0.470	0	ok
+4 the right-hand side	0.049	0	ok
+4 the simulation: a function	0.051	0	ok
+4 solve	0.175	0	ok
+5 the plot: a function	0.047	0	ok
+5 data and solution	0.136	0	ok
+6 another right-hand side	0.002	0	ok
+6 solve again	0.149	0	ok
+6 plot again	0.016	0	ok
+6 more bins	0.009	0	ok
+7 one function of a path	0.049	0	ok
+7 it runs	0.197	0	ok
+7 a main	0.046	0	ok
+7 the sample file goes	0.007	0	ok
+7 a quick binary	13.716	0	warning
+7 the trimmed binary	30.038	0	warning
+8 the second file, the quick binary	1.498	0	ok
+8 the second file, the trimmed binary	0.135	0	ok
+8 the second file, the session	0.040	0	ok
+8 the schema again, with a field stated	0.011	0	ok
+exit	0.073	0	code 0
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+[ Info: Precompiling Statistics [10745b16-79ce-11e8-11f9-7d13ad32a3b2] (caches not reused: 10 for different Julia build configuration)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◐ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◓ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◑ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◒ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◐ Statistics (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◓ Statistics (serial)
+Precompiling packages  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1
+Precompiling Statistics finished.
+  1 dependency successfully precompiled in 1 seconds
+[ Info: Precompiling FixedPointNumbersStatisticsExt [19f43f86-0a47-5ef9-80cd-104f7bba2747] (caches not reused: 4 for different Julia build configuration)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◒ FixedPointNumbersStatisticsExt (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◐ FixedPointNumbersStatisticsExt (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◓ FixedPointNumbersStatisticsExt (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◑ FixedPointNumbersStatisticsExt (serial)
+Precompiling packages  ╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0/1
+  ◒ FixedPointNumbersStatisticsExt (serial)
+Precompiling packages  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1
+Precompiling FixedPointNumbersStatisticsExt finished.
+  1 dependency successfully precompiled in 1 seconds
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> schema(t)julia> schema(t)
+struct Row
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> @schema Visit tjulia> @schema Visit t
+struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv", Visit)julia> t = TraitCSV.read("visit1.csv", Visit)
+1000×3 Table{Visit}
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> describe(t)julia> describe(t)
+3-element Vector{ColSummary}:
+ group: 1000 of String, 3 distinct
+ hour: 1000 of Int64, mean 11.84, std 7.194, min 0.0, max 24.0
+ conc: 953 of Union{Missing, Float64}, 47 missing, mean 1.744, std 1.959, min 0.1342, max 11.9311
+
+julia> julia> julia> d = dropmissing(t, :conc)julia> d = dropmissing(t, :conc)
+953×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+medium  24    0.1943 
+medium  13    0.9111 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+high    7     3.0551 
+medium  7     1.5774 
+⋮ (945 more rows)
+
+julia> julia> julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")
+histogram (generic function with 1 method)
+
+julia> julia> julia> save("hist.png", histogram(d; bins = 30))julia> save("hist.png", histogram(d; bins = 30))
+"hist.png"
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)
+simulate (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits)julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  10 steps, 62 calls of the right-hand side
+  at the end: [0.238301, 0.22818, 0.163746]
+
+julia> julia> julia> function fitplot(d, sol)
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(unique(d.group))
+        s = d[d.group .== g, :]
+        scatter!(ax, s.hour, s.conc; label = g)
+        lines!(ax, sol.t, sol[i, :])
+    end
+    axislegend(ax)
+    return fig
+endjulia> function fitplot(d, sol)
+    fig = Figure()
+    ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+    for (i, g) in enumerate(unique(d.group))
+        s = d[d.group .== g, :]
+        scatter!(ax, s.hour, s.conc; label = g)
+        lines!(ax, sol.t, sol[i, :])
+    end
+    axislegend(ax)
+    return fig
+end
+fitplot (generic function with 1 method)
+
+julia> julia> julia> save("fit.png", fitplot(d, sol))julia> save("fit.png", fitplot(d, sol))
+"fit.png"
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u / (1 + u / 20)      # saturates at high concentrations
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits)julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  8 steps, 50 calls of the right-hand side
+  at the end: [0.262061, 0.291777, 0.263948]
+
+julia> julia> julia> save("fit.png", fitplot(d, sol))julia> save("fit.png", fitplot(d, sol))
+"fit.png"
+
+julia> julia> julia> save("hist.png", histogram(d; bins = 60))julia> save("hist.png", histogram(d; bins = 60))
+"hist.png"
+
+julia> julia> julia> function analyze(path)
+    d = dropmissing(TraitCSV.read(path, Visit), :conc)
+    fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+    sol = simulate(fits)
+    save("hist.png", histogram(d; bins = 60))
+    save("fit.png", fitplot(d, sol))
+    for (g, f, c) in zip(unique(d.group), fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+endjulia> function analyze(path)
+    d = dropmissing(TraitCSV.read(path, Visit), :conc)
+    fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+    sol = simulate(fits)
+    save("hist.png", histogram(d; bins = 60))
+    save("fit.png", fitplot(d, sol))
+    for (g, f, c) in zip(unique(d.group), fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+end
+analyze (generic function with 1 method)
+
+julia> julia> julia> analyze("visit1.csv")julia> analyze("visit1.csv")
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+
+julia> julia> julia> function main(args::Vector{String})
+    try
+        analyze(args[1])
+        return 0
+    catch e
+        if e isa CSVError
+            println(stderr, "decay: ", sprint(showerror, e))
+        elseif e isa SystemError
+            println(stderr, "decay: ", e.prefix, ": ", Libc.strerror(e.errnum))
+        else
+            rethrow()
+        end
+        return 1
+    end
+endjulia> function main(args::Vector{String})
+    try
+        analyze(args[1])
+        return 0
+    catch e
+        if e isa CSVError
+            println(stderr, "decay: ", sprint(showerror, e))
+        elseif e isa SystemError
+            println(stderr, "decay: ", e.prefix, ": ", Libc.strerror(e.errnum))
+        else
+            rethrow()
+        end
+        return 1
+    end
+end
+main (generic function with 1 method)
+
+julia> julia> julia> mv("visit1.csv", "sample/visit1.csv")julia> mv("visit1.csv", "sample/visit1.csv")
+"sample/visit1.csv"
+
+julia> julia> julia> make_executable(main, "quick"; quick = true)julia> make_executable(main, "quick"; quick = true)
+[ Info: quick is written in 13.3 s, for the work: it runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr, and the depot /p/projects/coen/julia-trait-bound/wt/sc2-depot. Without `quick` a build takes longer and the program is small and starts faster. An image of its package
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/session/p/quick"
+
+julia> julia> julia> make_executable(main, "small")julia> make_executable(main, "small")
+[ Info: make_executable: the build replays the 9 definitions of the session that main depends on; 18 other statements are not replayed
+[ Info: small runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/err-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+"/p/projects/coen/julia-trait-bound/wt/sc2-tmp/session/p/small"
+
+julia> julia> julia> run(`./quick visit2.csv`)julia> run(`./quick visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+Process(`./quick visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> run(`./small visit2.csv`)julia> run(`./small visit2.csv`)
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+Process(`./small visit2.csv`, ProcessExited(0))
+
+julia> julia> julia> cd(() -> analyze("../visit2.csv"), "s")julia> cd(() -> analyze("../visit2.csv"), "s")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+
+julia> julia> julia> @schema Visit t hour::Union{Missing, Int}julia> @schema Visit t hour::Union{Missing, Int}
+struct Visit
+    group::String
+    hour::Union{Missing, Int}
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> 
+=== quick against trimmed, each in a directory of its own
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+exit 0
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+exit 0
+high: c0 = 10.119, k = 0.1519, after a day 0.429
+low: c0 = 2.193, k = 0.1003, after a day 0.218
+medium: c0 = 5.081, k = 0.1402, after a day 0.224
+exit 0
+decay: ../wrong.csv: no column conc; the columns are group, hour, concentration
+exit 1
+decay: ../wrongtype.csv, line 2, column hour: "9h" is no Int
+exit 1
+decay: opening file "../none.csv": No such file or directory
+exit 1
+text equal
+hist.png equal
+fit.png equal
+quick: pictures equal to the session's (visit2)
+small: pictures equal to the session's (visit2)

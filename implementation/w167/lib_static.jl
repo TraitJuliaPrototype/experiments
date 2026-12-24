@@ -35,7 +35,7 @@ const EXCEPTIONS = Dict{String,String}(
                          "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
 const REPORTS = ("fullytyped.jl", "causes.jl", "buildbase.jl",       # (buildbase.jl reads the build's replacements of Base for the check)
-                 "build.jl", "bundle.jl", "quick.jl")                # (the build a user asks for: compiled into the image so that it starts at once)
+                 "build.jl", "session.jl", "bundle.jl", "quick.jl")                # (the build a user asks for: compiled into the image so that it starts at once)
 for p in ARGS
     @eval using $(Symbol(p))
 end

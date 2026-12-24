@@ -87,3 +87,47 @@ end
 interrupted(f) = (try; Base.invokelatest(f); catch e; e; end) isa InterruptException
 # ends the process at once: a thread may be waiting for ever
 fails(msg...) = (println(stderr, "ERROR: ", msg...); ccall(:_exit, Cvoid, (Cint,), 1))
+
+# A julia at a real prompt, on a terminal of its own (n276): `enter(p, text)` pastes an input, presses Enter, and gives what
+# is printed up to the next prompt, without the terminal's control sequences
+mutable struct AtPrompt
+    process::Base.Process
+    terminal::Base.TTY
+    printed::Vector{UInt8}
+end
+function at_prompt(cmd::Cmd)
+    flags = Base.Filesystem.JL_O_RDWR | Base.Filesystem.JL_O_NOCTTY
+    m = ccall(:posix_openpt, Cint, (Cint,), flags)
+    (m >= 0 && ccall(:grantpt, Cint, (Cint,), m) == 0 && ccall(:unlockpt, Cint, (Cint,), m) == 0) || error("no terminal to be had")
+    s = RawFD(ccall(:open, Cint, (Ptr{UInt8}, Cint, UInt32...), ccall(:ptsname, Ptr{UInt8}, (Cint,), m), flags))
+    p = run(pipeline(addenv(cmd, "TERM" => "xterm", "COLUMNS" => "200", "LINES" => "50"); stdin = s, stdout = s, stderr = s); wait = false)
+    ccall(:close, Cint, (Cint,), s)
+    a = AtPrompt(p, Base.TTY(RawFD(m)), UInt8[])
+    @async try
+        while isopen(a.terminal)
+            append!(a.printed, readavailable(a.terminal))
+        end
+    catch                                                  # (the process has ended)
+    end
+    next_prompt(a, 0)
+    return a
+end
+_plain(b::Vector{UInt8}) = replace(String(copy(b)), r"\e\[[0-9;?]*[a-zA-Z]|\e[=>]|\a|\r" => "")
+function next_prompt(a::AtPrompt, from::Int, limit = 120)
+    t0 = time()
+    while true
+        n = length(a.printed); sleep(0.1)                  # (nothing more comes after it: a prompt can be drawn twice)
+        n == length(a.printed) && endswith(_plain(a.printed[from+1:end]), "julia> ") && return _plain(a.printed[from+1:end])
+        (time() - t0 < limit && process_running(a.process)) || error("no prompt after ", limit, " s: ", _plain(a.printed[from+1:end]))
+    end
+end
+function enter(a::AtPrompt, text::String)
+    write(a.terminal, "\e[200~", text, "\e[201~")
+    n = -1
+    while n != length(a.printed)                           # the echo has ended
+        n = length(a.printed); sleep(0.2)
+    end
+    write(a.terminal, "\r")
+    return next_prompt(a, n)
+end
+leave(a::AtPrompt) = (write(a.terminal, "\x04"); wait(a.process))
