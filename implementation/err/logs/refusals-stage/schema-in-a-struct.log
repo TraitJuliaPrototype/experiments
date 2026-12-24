@@ -1,0 +1,15 @@
+VERDICT refused 1 + 0
+LINES 8
+ENTRIES 1
+WHOLE true
+BYNAME 
+SITE schema-in-a-struct.jl:4 Visit(::Column, ::Column, ::Column)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/schema-in-a-struct.jl:4  `t["conc"]` is a `Column`, known only by its trait
+      → write `t["conc"]::Vector{Union{Missing, Float64}}`, the type it had in this session
+      1 call is refused because of it: `Visit(::Column, ::Column, ::Column)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 9 without a method in other code (`nomethods_elsewhere`), 36 dispatched in a session only (`session_sites`)

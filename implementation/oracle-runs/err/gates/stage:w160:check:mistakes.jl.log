@@ -1,0 +1,32 @@
+== Main.Plain: check_definitions
+  `colsum(t::Main.Plain.ColTable)` at mistakes.jl:19: sum(t) reaches iterate(::Dynamic{Main.Plain.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+  `field(t::Main.Plain.ColTable)` at mistakes.jl:20: the field `data` is no declared field of Main.Plain.ColTable
+  `spread(t::Main.Plain.ColTable)` at mistakes.jl:18: size(t) has no method
+  `through(t::Main.Plain.ColTable)` at mistakes.jl:24: helper(t) reaches length(::Dynamic{Main.Plain.ColTable}), which has no method
+good     line 17: bounded
+spread   line 18: line 18: size(t) has no method
+colsum   line 19: line 19: sum(t) reaches iterate(::Dynamic{Main.Plain.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+field    line 20: line 20: the field `data` is no declared field of Main.Plain.ColTable
+leak     line 21: bounded
+wrap     line 22: bounded
+through  line 24: line 24: helper(t) reaches length(::Dynamic{Main.Plain.ColTable}), which has no method
+== Main.Erasing: check_definitions
+  `colsum(t::Union{Compiled{<:Main.Erasing.ColTable}, Dynamic{<:Main.Erasing.ColTable}})` at /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/w160/check/mistakes.jl:38: sum(t) reaches iterate(::Dynamic{Main.Erasing.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+  `field(t::Union{Compiled{<:Main.Erasing.ColTable}, Dynamic{<:Main.Erasing.ColTable}})` at /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/w160/check/mistakes.jl:39: the field `data` is no declared field of Main.Erasing.ColTable
+  `spread(t::Union{Compiled{<:Main.Erasing.ColTable}, Dynamic{<:Main.Erasing.ColTable}})` at /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/w160/check/mistakes.jl:37: size(t) has no method
+  `through(t::Union{Compiled{<:Main.Erasing.ColTable}, Dynamic{<:Main.Erasing.ColTable}})` at /p/projects/coen/julia-trait-bound/wt/err-orc/wt/err-exp/implementation/w160/check/mistakes.jl:43: helper(t) reaches length(::Dynamic{Main.Erasing.ColTable}), which has no method
+good     line 36: bounded
+spread   line 37: line 37: size(t) has no method
+colsum   line 38: line 38: sum(t) reaches iterate(::Dynamic{Main.Erasing.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+field    line 39: line 39: the field `data` is no declared field of Main.Erasing.ColTable
+leak     line 40: bounded
+wrap     line 41: bounded
+through  line 43: line 43: helper(t) reaches length(::Dynamic{Main.Erasing.ColTable}), which has no method
+== a module that declares `bounded`: each mistake refused where it is defined
+good    accepted
+spread  refused: TraitUseError: `spread(t::Union{Compiled{<:Main.Bounded.ColTable}, Dynamic{<:Main.Bounded.ColTable}})` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   size(t) has no method, at line 74
+colsum  refused: TraitUseError: `colsum(t::Union{Compiled{<:Main.Bounded.ColTable}, Dynamic{<:Main.Bounded.ColTable}})` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   sum(t) reaches iterate(::Dynamic{Main.Bounded.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl), at line 75
+field   refused: TraitUseError: `field(t::Union{Compiled{<:Main.Bounded.ColTable}, Dynamic{<:Main.Bounded.ColTable}})` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   the field `data` is no declared field of Main.Bounded.ColTable, at line 76
+leak    accepted
+through refused: TraitUseError: `through(t::Union{Compiled{<:Main.Bounded.ColTable}, Dynamic{<:Main.Bounded.ColTable}})` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   helper(t) reaches length(::Dynamic{Main.Bounded.ColTable}), which has no method, at line 78
+LIMIT: peak 251 MB, 2 s

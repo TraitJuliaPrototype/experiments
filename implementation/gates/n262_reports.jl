@@ -29,7 +29,7 @@ text(f) = sprint(show, MIME"text/plain"(), fully_typed(f, (Float64,))); alone(f)
 const FS = (Shapes.ea, Shapes.eb, Shapes.eab)
 # (the first report finds the session's cause at a family's member; the session's own part of a report grows with the members the session has seen, finding
 # 721, so the texts are compared after a first round)
-text(Shapes.ea); must("the first report names the session's cause", contains(text(Shapes.eb), "`getindex` returns Any")); foreach(text, FS)
+text(Shapes.ea); must("the first report names the session's cause", any(s -> any(contains("`getindex` returns Any"), s.cause), fully_typed(Shapes.eb, (Float64,)).sites)); foreach(text, FS)
 const ALONE = map(alone, FS)
 must("ea alone is fully typed", startswith(ALONE[1], "fully typed")); must("eb alone is not", startswith(ALONE[2], "not fully typed")); must("eab alone is not", startswith(ALONE[3], "not fully typed"))
 for p in ((1, 2, 3), (3, 2, 1), (2, 1, 3, 1), (3, 1, 2, 2, 1))

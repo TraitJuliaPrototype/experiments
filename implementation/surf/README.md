@@ -35,3 +35,7 @@ A count of names says how often code meets the edge of the surface, not that the
 | a call of `center`, or its inference by plain code | not fully typed |
 
 - **Julia has a hook for it,** `Method.recursion_relation`: with one at `map` and `collect_similar` that allows the call, the result is `Vector{Float64}` (`relation.jl`). A relation that looks only at the arguments that are functions repairs nothing (`nested-hof.jl relation`), since `collect_similar` gets the function inside a `Generator`.
+
+## 3. What prints in a build (finding 762)
+
+`print.jl` asks `fully_typed` for 22 types, by `println`, by interpolation and at the `show` of the prompt (`logs/print.log`; julia 38e69505a4, TraitWorld cb300b1; a compute node, three minutes). Numbers, symbols, ranges, structs and unions with `missing` or `nothing` pass. Arrays, dictionaries and sets fail in each way; pairs, tuples and named tuples by `println`. The first cause each report names is one of: a property of an `IOContext` read as `Any`, a `Pair` whose type is made from its values, a call in the latest world, `inferencebarrier`. The rule that follows: [the surface, §4](../../../writeup/plans/2026-12-24-typed-surface.md).

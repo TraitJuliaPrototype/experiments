@@ -1,0 +1,15 @@
+VERDICT refused 1 + 0
+LINES 8
+ENTRIES 1
+WHOLE true
+BYNAME 
+SITE map-do.jl:34 Main.simulate(::Vector)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/map-do.jl:33  `fits = map(…, unique(d.group))` is a `Vector`, not a concrete type
+      → write a comprehension, whose element type is what the function returns: `[f(x) for x in xs]`
+      1 call is refused because of it: `Main.simulate(::Vector)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 without a method in other code (`nomethods_elsewhere`), 34 dispatched in a session only (`session_sites`)

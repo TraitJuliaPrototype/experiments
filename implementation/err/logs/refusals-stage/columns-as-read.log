@@ -1,0 +1,22 @@
+VERDICT refused 4 + 0
+LINES 12
+ENTRIES 2
+WHOLE true
+BYNAME 
+SITE columns-as-read.jl:33 Base.Generator(::var"#analyze##0#analyze##1", ::Any)
+SITE columns-as-read.jl:33 collect(::Any)
+SITE columns-as-read.jl:33 unique(::Any)
+SITE columns-as-read.jl:34 Main.simulate(::Any)
+TEXT
+not fully typed: main(::Vector{String})
+  a build refuses 4 calls it cannot resolve, for 2 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/columns-as-read.jl:4  `column(t, "group", Vector{String})` is a `Column`, not a concrete type
+      → write `column(t, "group", Vector{String})::T`, with `T` the type it must have
+      3 calls are refused because of it, as `Base.Generator(::var"#analyze##0#analyze##1", ::Any)`
+
+  /p/projects/coen/julia-trait-bound/wt/err-tmp/stage/columns-as-read.jl:33  `d.group` is a `Column`, known only by its trait
+      → assert its type, `d.group::T`; in this session its calls were compiled for `Vector{Symbol}` or `Vector{Any}`
+      1 call is refused because of it: `unique(::Any)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 9 without a method in other code (`nomethods_elsewhere`), 4 results asserted (`asserted`), 38 dispatched in a session only (`session_sites`)
