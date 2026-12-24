@@ -1,0 +1,158 @@
+node csp14c06, load 114.22 112.97 94.73, 2026-12-24T11:46:49+01:00, julia 62d9fc68ef, TraitWorld 68f0c7b+dirty, setting off
+=== rows of /p/projects/coen/julia-trait-bound/wt/chk3-exp/implementation/chk3-tmp-ops-julia2-chk3-tw-ce-off-rows/../must-refuse/rows, one process per row
+CE1   `iterate` at `Vector{My}`, a member by Julia's family, returns no pair     must refuse FAIL  [-]  defines; program: try N_CE1.g([N_CE1.My(1.0)]); true catch; false end is false
+CE2   the same, no pair at some values only                                      must refuse FAIL  [-]  defines; program: try N_CE2.g([N_CE2.My(1.0)]); true catch; false end is false
+CE3   the same, a pair whose element is another                                  must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE3), mode en
+        check_fully_typed(Main.N_CE3), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: iterate(::Vector{My}) takes iterate(::Vector{Opaque{1}}) where the open type is Main.N_CE3.My, in g (string:8) → My]: convert(::Type{My}, ::String) has no method (string:9)
+        narrowed: dispatch: iterate(::Vector{My}) takes iterate(::Vector{Opaque{1}}) where the open type is Main.N_CE3.My, in g (string:8) → My: 1 fault
+        exempt from rule 5, checked at their callers: My(::Any) at string:5
+CE4   the same, right                                                            must pass   PASS  [-]  defines; program: the declaration holds
+CE5   `length` at `Vector{My}` with another result                               must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE5), mode en
+        check_fully_typed(Main.N_CE5), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: length(::Vector{My}) takes length(::Vector{Opaque{1}}) where the open type is Main.N_CE5.My, in g (string:8) → My]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: length(::Vector{My}) takes length(::Vector{Opaque{1}}) where the open type is Main.N_CE5.My, in g (string:8) → My: 1 fault
+        exempt from rule 5, checked at their callers: My(::Any) at string:5
+CE6   the method written for an abstract type of the package's elements          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE6), mode en
+        check_fully_typed(Main.N_CE6), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: length(::Vector{<:Ab}) takes length(::Vector{Opaque{1}}) where the open type is a subtype of Main.N_CE6.Ab, in g (string:9) → TraitWorld.StandIns.Opaque_100001_under_MainNCE6Ab]: convert(::Type{Int64}, ::String
+        narrowed: dispatch: length(::Vector{<:Ab}) takes length(::Vector{Opaque{1}}) where the open type is a subtype of Main.N_CE6.Ab, in g (string:9) → TraitWorld.StandIns.Opaque_100001_under_MainNCE6Ab: 1 fault
+        exempt from rule 5, checked at their callers: My(::Any) at string:6
+CE7   `iterate` at another package's `Ring{My}`, a member by that package's family must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE7W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE7W), mode 
+        check_fully_typed(Main.N_CE7W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE7W.Ring{T}}) where T` at string:12 (Main.N_CE7W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, declar
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE8   the same, a state that no method takes                                     must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE8W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE8W), mode 
+        check_fully_typed(Main.N_CE8W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE8W.Ring{T}}) where T` at string:12 (Main.N_CE8W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, declar
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE9   the same, a state of its own that the family's callers do not know         must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE9W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE9W), mode 
+        check_fully_typed(Main.N_CE9W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE9W.Ring{T}}) where T` at string:12 (Main.N_CE9W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, declar
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE10  the same, right, both methods                                              must pass   FAIL  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE10W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE10W), mod
+        check_fully_typed(Main.N_CE10W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE10W.Ring{T}}) where T` at string:12 (Main.N_CE10W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE11  another package's own operation at `Box{My}` with another result           must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE11W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE11W), mod
+        check_fully_typed(Main.N_CE11W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE11W.Ring{T}}) where T` at string:12 (Main.N_CE11W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE12  a method that serves the contract's call no better than the family's: the call is ambiguous must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE12W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE12W), mod
+        check_fully_typed(Main.N_CE12W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE12W.Ring{T}}) where T` at string:12 (Main.N_CE12W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE13  the contract's default replaced with another result                        must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE13W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE13W), mod
+        check_fully_typed(Main.N_CE13W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE13W.Ring{T}}) where T` at string:12 (Main.N_CE13W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE14  the operation at the type with another result                              must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE14W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE14W), mod
+        check_fully_typed(Main.N_CE14W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE14W.Ring{T}}) where T` at string:12 (Main.N_CE14W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE15  the function that a parameter's equation reads gives another type          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE15W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE15W), mod
+        check_fully_typed(Main.N_CE15W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE15W.Ring{T}}) where T` at string:12 (Main.N_CE15W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE16  the four, right                                                            must pass   FAIL  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE16W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE16W), mod
+        check_fully_typed(Main.N_CE16W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE16W.Ring{T}}) where T` at string:12 (Main.N_CE16W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE17  a package's function that sorts, at that package's type, which has no order must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE17W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE17W), mod
+        check_fully_typed(Main.N_CE17W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE17W.Ring{T}}) where T` at string:12 (Main.N_CE17W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE18  the same at a type of Julia's that has no order                            must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE18W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE18W), mod
+        check_fully_typed(Main.N_CE18W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE18W.Ring{T}}) where T` at string:12 (Main.N_CE18W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE19  the same in the module's `map`                                             must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE19W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE19W), mod
+        check_fully_typed(Main.N_CE19W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE19W.Ring{T}}) where T` at string:12 (Main.N_CE19W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+CE20  the same at numbers and strings                                            must pass   FAIL  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE20W is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE20W), mod
+        check_fully_typed(Main.N_CE20W), mode enforce: 1 surface fault; 13 entries checked at their check signatures, 1 not fully typed there
+        rule 10: eltype(::Type{Ring{T}}) where {T} (string:12): `eltype(::Type{Main.N_CE20W.Ring{T}}) where T` at string:12 (Main.N_CE20W) infers its result as Any, wider than Type, the declared result of `eltype(::Any)::Type` (Base, decl
+        rule 7: iterate(::Ring{T}, ::Int64) where {T}
+        rule 7: iterate(::Ring{T}) where {T}
+        rule 7: length(::Ring{T}) where {T}
+        rule 7: loop(::Ring{T}) where {T}
+        rule 7: srt(::Array{T, 1}) where {T}
+        T (open): fault
+rows: 15 of 20 pass; 0 expected failures; FAIL: CE1 CE2 CE10 CE16 CE20 
+must refuse or report, refused by the bounds engine for its own reason: 0; by rule 10 at a not-yet result: 0; only as not yet: 0
+tripwire: 0 hits in 0 rows' processes; rows with hits: 0
+frames read past the edges with faults: 0; the predicate's undecided answers: 0
+the engine's own errors: none
+load after 119.36 115.14 96.92

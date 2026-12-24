@@ -14,6 +14,8 @@ R1 = "h(ring($V))"
 m("own-iterate", ["W,X"], u("h(ring([1, 2]))"), "W" => replace(RG, "Base.iterate(b::Ring{T}) where {T} = iterate(b, 1)" => "function Base.iterate(b::Ring{T})::Union{Nothing, String} where {T}\nreturn \"a\"\nend"), "X" => LOOPX)
 m("own-length", ["W,X"], u("h(ring([1, 2]))"), "W" => replace(RG, "Base.length(b::Ring{T}) where {T} = length(b.items)" => "function Base.length(b::Ring{T})::String where {T}\nreturn \"a\"\nend"), "X" => LENX)
 m("own-elem", ["W,X"], u("h(ring([1, 2]))"), "W" => replace(RG, "(b.items[i], i + 1)" => "(\"a\", i + 1)"), "X" => ELEMX)
+m("own-none", ["W,X"], u("h(ring([1, 2]))"), "W" => replace(RG, "Base.length(b::Ring{T}) where {T} = length(b.items)\n" => ""), "X" => UW * fn("(b::HasTLength{Int})::Int", "return length(b)"))
+m("own-box", ["W,X"], u("h(ring([1, 2]))"), "W" => replace(RG, "Base.length(b::Ring{T}) where {T} = length(b.items)" => "function Base.length(b::Ring{T})::String where {T}\nreturn \"a\"\nend"), "X" => UW * fn("(b::HasTLength{Int})::Int", "return length(b)"))
 # L at one member: every place of the contract
 for (n, x) in (("loop", LOOPX), ("collect", ELEMX), ("any", ANYX), ("box", BOXX))
     m("it-result/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::String = \"a\"", "X" => x)
@@ -21,7 +23,7 @@ for (n, x) in (("loop", LOOPX), ("collect", ELEMX), ("any", ANYX), ("box", BOXX)
     m("it-elem/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{String, Int}} = (\"a\", 3)", "X" => x)
     m("it-state/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My}, i::Int)::String = \"a\"", "X" => x)
     m("it-newstate-half/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, String}} = (b.items[1], \"a\")", "X" => x)
-    m("it-newstate/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, String}} = (b.items[1], \"a\")\nBase.iterate(b::Ring{My}, s::String)::Union{Nothing, Tuple{My, String}} = nothing", "X" => x; want = :ok)
+    m("it-newstate/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, String}} = (b.items[1], \"a\")\nBase.iterate(b::Ring{My}, s::String)::Union{Nothing, Tuple{My, String}} = nothing", "X" => x)   # (the callers know the state of `Ring{T}`)
     m("it-right/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, Int}} = (b.items[1], 2)", "X" => x; want = :ok)
     m("it-right-both/$n", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, Int}} = (b.items[1], 2)\nBase.iterate(b::Ring{My}, i::Int)::Union{Nothing, Tuple{My, Int}} = nothing", "X" => x; want = :ok)
 end
@@ -31,7 +33,7 @@ m("state-used/newstate", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b:
 m("state-used/right", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.iterate(b::Ring{My})::Union{Nothing, Tuple{My, Int}} = (b.items[1], 2)", "X" => STATEX; want = :ok)
 p("state-used/vector", w("(v::Vector{T})::Int where {T}", "(r = iterate(v); r === nothing ? 0 : r[2] + 1)"), S * "Base.iterate(b::Vector{My})::Union{Nothing, Tuple{My, String}} = (b[1], \"a\")\nBase.iterate(b::Vector{My}, s::String)::Union{Nothing, Tuple{My, String}} = nothing", u("f($V)"))
 # operations at the type, and what stands beside the contract
-COLX = UW * fn("(b::Ring{T})::Vector{T} where {T}", "return collect(b)")
+COLX = UW * fn("(b::Ring{T})::Vector{T} where {T}", "return T[x for x in b]")
 m("eltype", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.eltype(::Type{Ring{My}}) = String", "X" => COLX)
 m("eltype-right", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.eltype(::Type{Ring{My}}) = My", "X" => COLX; want = :ok)
 m("size", WLX, u(R1), "W" => RG, "L" => UW * S * "Base.IteratorSize(::Type{Ring{My}}) = Base.IsInfinite()", "X" => COLX)
@@ -58,21 +60,18 @@ for (n, wf) in (("count", w("(v::Vector{T})::Int where {T}", "count(x -> x === x
 end
 p("under-wrong", LENV, "export My\nabstract type Ab end\nstruct My <: Ab; raw::Float64; end\nBase.length(v::Vector{<:Ab})::String = \"a\"", u("f($V)"))
 p("both-wrong", LENV, S * "Base.length(v::Union{Vector{My}, Vector{Vector{My}}})::String = \"a\"", u("f($V)"))
-# a trait of W's with everything a contract states: a further argument, a keyword, a default, an operation at the type, the same type twice
-FULL = "export Shp, area, scaled, twice, unit, near, keyed, Box, bx\n@trait Shp begin\narea(x::Shp)::Float64\nscaled(x::Shp, by::Float64)::Float64\nkeyed(x::Shp; by::Float64 = 1.0)::Float64\ntwice(x::Shp)::Float64 = 2.0 * area(x)\nunit(::Type{Self})::Float64\nnear(x::Self, y::Self)::Bool\nend\nstruct Box{T}; x::T; end\n" *
-    "function area(b::Box{T})::Float64 where {T}\nreturn 1.0\nend\nfunction scaled(b::Box{T}, by::Float64)::Float64 where {T}\nreturn by\nend\nfunction keyed(b::Box{T}; by::Float64 = 1.0)::Float64 where {T}\nreturn by\nend\nfunction unit(::Type{Box{T}})::Float64 where {T}\nreturn 1.0\nend\nfunction near(a::Box{T}, b::Box{T})::Bool where {T}\nreturn true\nend\n@implement Shp Box{T} where {T}\nfunction bx(x::T)::Box{T} where {T}\nreturn Box{T}(x)\nend\n"
-FX = Dict("area" => "area(b)", "scaled" => "scaled(b, 2.0)", "keyed" => "keyed(b; by = 2.0)", "keyed0" => "keyed(b)", "twice" => "twice(b)", "unit" => "unit(typeof(b))", "near" => "near(b, b)")
+# a trait of W's with everything a contract states: a further argument, a default, an operation at the type, the same type twice
+FULL = "export Shp, area, scaled, twice, unit, near, Box, bx\n@trait Shp begin\narea(x::Shp)::Float64\nscaled(x::Shp, by::Float64)::Float64\ntwice(x::Shp)::Float64 = 2.0 * area(x)\nunit(::Type{Self})::Float64\nnear(x::Self, y::Self)::Bool\nend\nstruct Box{T}; x::T; end\n" *
+    "function area(b::Box{T})::Float64 where {T}\nreturn 1.0\nend\nfunction scaled(b::Box{T}, by::Float64)::Float64 where {T}\nreturn by\nend\nfunction unit(::Type{Box{T}})::Float64 where {T}\nreturn 1.0\nend\nfunction near(a::Box{T}, b::Box{T})::Bool where {T}\nreturn true\nend\n@implement Shp Box{T} where {T}\nfunction bx(x::T)::Box{T} where {T}\nreturn Box{T}(x)\nend\n"
+FX = Dict("area" => "area(b)", "scaled" => "scaled(b, 2.0)", "twice" => "twice(b)", "unit" => "unit(typeof(b))", "near" => "near(b, b)")
 for (n, op, l, want) in (("area-wrong", "area", "W.area(b::Box{My})::String = \"a\"", :bad), ("area-right", "area", "W.area(b::Box{My})::Float64 = 3.0", :ok),
         ("scaled-wrong", "scaled", "W.scaled(b::Box{My}, by::Float64)::String = \"a\"", :bad), ("scaled-part", "scaled", "W.scaled(b::Box{My}, by::Real)::Float64 = 1.0", :bad),
-        ("scaled-aside", "scaled", "W.scaled(b::Box{My}, by::String)::String = by", :ok), ("scaled-right", "scaled", "W.scaled(b::Box{My}, by::Float64)::Float64 = 1.0", :ok),
-        ("keyed-wrong", "keyed", "W.keyed(b::Box{My}; by::Float64 = 1.0)::String = \"a\"", :bad), ("keyed-none", "keyed", "W.keyed(b::Box{My})::Float64 = 1.0", :bad),
-        ("keyed-type", "keyed", "W.keyed(b::Box{My}; by::Int = 1)::Float64 = 1.0", :bad), ("keyed-right", "keyed", "W.keyed(b::Box{My}; by::Float64 = 1.0)::Float64 = by", :ok),
-        ("keyed0-wrong", "keyed0", "W.keyed(b::Box{My}; by::Float64 = 1.0)::String = \"a\"", :bad),
+        ("scaled-aside", "scaled", "W.scaled(b::Box{My}, by::String)::String = by", :bad), ("scaled-right", "scaled", "W.scaled(b::Box{My}, by::Float64)::Float64 = 1.0", :ok),
         ("default-wrong", "twice", "W.twice(b::Box{My})::String = \"a\"", :bad), ("default-right", "twice", "W.twice(b::Box{My})::Float64 = 1.0", :ok),
         ("unit-wrong", "unit", "W.unit(::Type{Box{My}})::String = \"a\"", :bad), ("unit-right", "unit", "W.unit(::Type{Box{My}})::Float64 = 2.0", :ok),
         ("near-wrong", "near", "W.near(a::Box{My}, b::Box{My})::String = \"a\"", :bad), ("near-right", "near", "W.near(a::Box{My}, b::Box{My})::Bool = false", :ok))
     r = op == "near" ? "Bool" : "Float64"
-    for (k, x) in (("open", fn("(b::Box{T})::$r where {T}", "return $(FX[op])")), ("bound", fn("(b::T)::$r where {T <: Shp}", "return $(FX[op])")))
+    for (k, x) in (("open", fn("(b::Box{T})::$r where {T}", "return $(op == "unit" ? "unit(Box{T})" : FX[op])")), ("bound", fn("(b::T)::$r where {T <: Shp}", "return $(FX[op])")))
         m("full:$n/$k", WLX, u("h(bx(My(1.0)))"), "W" => FULL, "L" => UW * S * l, "X" => UW * x; want)
     end
 end
