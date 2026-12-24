@@ -108,6 +108,9 @@ P("O:two-vars-vector", "pr(x::Vector{T}, y::Vector{T}) where {T} = 1\npr(x::Vect
 P("O:kw-open", "k(x::T; n::Union{T, Nothing} = nothing) where {T <: FloatLike} = n === nothing ? x : x + n\n" * f("x::T, r::Union{T, Nothing}", "return k(x; n = r)", "T", FL), "g(1.0, nothing)", "g(1.0, 2.0)")
 P("O:setindex-union", f("d::Dict{String, Union{T, Nothing}}, r::Union{T, Nothing}", "d[\"a\"] = r\nreturn length(d)", "Int", "T"), "g(Dict{String,Union{Int,Nothing}}(), nothing)")
 P("O:missing-plus", f("x::Union{T, Missing}, y::T", "return x + y", "Union{T, Missing}", FL), "g(missing, 1.0)", "g(2.0, 1.0)")
+P("O:get!-answer", f("d::Dict{T, Int}, k::T", "return get!(() -> k isa Int ? 0x01 : 1, d, k)", "Int", "T"), "g(Dict(1 => 1), 2)", "g(Dict(\"a\" => 1), \"b\")")
+R("O:get!-answer", f("d::Dict{T, Int}, k::T", "return get!(() -> k isa Int ? \"a\" : 1, d, k)", "Int", "T"), "g(Dict(1 => 1), 2)")
+R("O:get!-answer-one", f("d::Dict{T, Int}, k::T", "return get!(() -> \"a\", d, k)", "Int", "T"), "g(Dict(1 => 1), 2)")
 # --- T: a variable bounded by a trait in a type's place stands for a member
 TC = "export Cell, Col\n@trait Cell begin\nBase.tryparse(::Type{Self}, s::String)::Union{Self, Nothing}\nend\n@implement Cell Int\n@implement Cell Float64\n"
 P("T:tryparse", TC * f("::Type{T}, s::String, d::T", "x = tryparse(T, s)\nreturn x === nothing ? d : x", "T", "T <: Cell"), "g(Int, \"1\", 2)", "g(Float64, \"x\", 2.0)")

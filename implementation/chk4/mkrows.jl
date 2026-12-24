@@ -11,7 +11,8 @@ const ROWS = ["N:value-used" => "a function called for its effect: its result is
     "O:field-isnothing" => "the same by `isnothing`", "O:two-vars-same" => "a method that names one variable at two places", "O:two-vars-none/wrong" => "the same where no other method takes the call",
     "O:setindex-union" => "`setindex!` at a `Dict` of a union", "O:kw-open" => "a keyword given a value that may be `nothing`", "T:tryparse-vector" => "an operation at the type, at a variable bounded by the trait",
     "T:tryparse/wrong" => "the same, its result taken for a member", "W:take" => "a call given the wrapper of a value known by its trait", "W:total/wrong" => "the same, wrong at a member",
-    "W:one-type/wrong" => "two such wrappers taken for one type", "W:method/wrong" => "a method at one member's wrapper alone", "W:one-type-value/wrong" => "two values of type `Any` taken for one type"]
+    "W:one-type/wrong" => "two such wrappers taken for one type", "W:method/wrong" => "a method at one member's wrapper alone", "W:one-type-value/wrong" => "two values of type `Any` taken for one type",
+    "O:get!-answer/wrong" => "code given to Julia's code, one of its answers no method there takes"]
 const OFF = isfile("off.txt") ? Set(readlines("off.txt")) : Set{String}()
 for (i, (n, way)) in enumerate(ROWS)
     q = C[n]; id = "CF$i"; M = "N_$id"; pass = q.want === :pass

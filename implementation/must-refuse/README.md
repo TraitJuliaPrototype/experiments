@@ -385,6 +385,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CF22 | two such wrappers taken for one type | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF23 | a method at one member's wrapper alone | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF24 | two values of type `Any` taken for one type | refuse | stage chk4 (`../chk4`) |
+| CF25 | code given to Julia's code, one of its answers no method there takes | refuse; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | J1 | two fields of two types, each read by its name and used at its type | pass | finding 355 (`../ne9`) |
 | J2 | a destructured tuple of two types, each part used at its type | pass | finding 355 (`../ne9`) |
 | J3 | a destructured result of the module's own function, its part given to an own function | pass | finding 355 (`../ne9`) |

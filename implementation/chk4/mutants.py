@@ -12,6 +12,7 @@ M = [
  ("one-type-any", "        r = one_type_each!(st, sub, ps, m)\n", "        r = nothing\n", "14 16"),
  ("keyword-cut", "            w = TypeVar(T.var.name, _gen(st, T.var.ub, vars, depth + 1))\n", "            return _cutvar(vars)\n            w = T.var\n", "17"),
  ("ctor-not-called", "            m isa Method && !is_julias(m.module) && push!(called, callee_type(mi.specTypes)) ", "            false && push!(called, callee_type(mi.specTypes)) ", "m36"),
+ ("answer-tested", "quiet && !at_answer(st, sv, arginfo.fargs) ? lack!", "quiet ? lack!", "25"),
  ("wrapper-closed-none", "        T === t && return call\n        for v in reverse!(vs)", "        return call\n        for v in reverse!(vs)", "22 24"),
  ("wrapper-unopened", "        opened = open_wrappers(st, arginfo.argtypes, atype)\n", "        opened = nothing\n", "20"),
  ("wrapper-any", "        X = wrapped_bound(widenconst(a))\n        X === nothing && continue\n", "        X = wrapped_bound(widenconst(a))\n        X === nothing && continue\n        X = Any\n", "20"),
