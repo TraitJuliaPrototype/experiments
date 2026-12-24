@@ -43,4 +43,5 @@ for (n, xs) in ("in order" => order, "in reverse" => back, shuffled...), i in ea
 end
 println("equal to alone: in order ", count(order .== alone), ", in reverse ", count(back .== alone), map(p -> string(", ", p[1], " ", count(p[2] .== alone)), shuffled)...)
 println("fully typed ", count(contains("fully typed true"), alone), "; with a split over members or a value known by a trait ", count(contains("Dynamic{"), alone))
-open(io -> foreach(s -> println(io, s), alone), ARGS[1], "w")
+# (the first round is made in a fresh session, as a warning is)
+open(io -> (foreach(s -> println(io, "FIRST ", s), order); foreach(s -> println(io, s), alone)), ARGS[1], "w")
