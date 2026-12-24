@@ -1,0 +1,13 @@
+node csp14c10, 2026-12-24T05:35:50+01:00, julia ops-julia2 d571894a89, TraitWorld ops-tw 6771fe5, engine off, flags none
+== own methods: (5, "M1 2")
+== a block: (11, "M2 2")
+== a missing one: raises ImplementError: Main.A.M3 cannot be a member of Main.A.Unit   - no method serves unit(##arg#142::Type{Self})::Self at Main.A.M3
+== a wrong result: raises ImplementError: Main.A.M4 cannot be a member of Main.A.Unit   - unit's method at Main.A.M4 infers its result as Int64, outside the declared Self = Main.A.M4
+== a family: (16, "Fam Int64")
+== by a field: the result is the field's type, no `Self`: (Main.A.M1(1), 3)
+== at a box: raises MethodError: no method matching unit(::Type{Dynamic{Main.A.Unit}}) The function `unit` exists, but no method is defined for this combination of argument types.  Closest candidates are:   unit(!Matched::Type{Main.A.M4})    @ Main.A /p/projects/coen/julia-trait-bound/wt/opsr-exp/implementation/ops-review/attype.jl:22   unit(!Match
+== a default at the type: raises LoadError: @trait D: d(::Type{Self}) is an operation at the type and has no default: each member defines it in expression starting at /p/projects/coen/julia-trait-bound/wt/opsr-exp/implementation/ops-review/attype.jl:26
+== no receiver: raises LoadError: @trait D: d(::Type{Int}) has no argument typed by D, Self or Type{Self}, the receiver in expression starting at /p/projects/coen/julia-trait-bound/wt/opsr-exp/implementation/ops-review/attype.jl:27
+== by a field, a result that names no `Self`: ("K1", 5)
+== a later method that widens it: raises ImplementError: a method is refused: Main.A.M1 is a member of Main.A.Unit, and the method would break its check   - the method unit(::Type{Main.A.M1}) @ Main.A /p/projects/coen/julia-trait-bound/wt/opsr-exp/implementation/ops-review/attype.jl:35     would serve the member Main.A.M1's call of Main.A.Unit's unit(##arg#142::Type{Se
+exit 0

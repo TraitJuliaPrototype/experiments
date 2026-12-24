@@ -1,0 +1,23 @@
+node csp14c10, 2026-12-24T05:35:10+01:00, julia ops-julia2 d571894a89, TraitWorld ops-tw 6771fe5, engine off, flags none
+-- `a < n` as the rule and the law say it, `a < oftype(a, n)`, against what the members do
+  Float32(1.6777216e7) < 16777217 is true; beside oftype(a, n) it is false
+  16777217 <= Float32(1.6777216e7) is false; beside oftype(a, n) it is true
+  Float16(2.048e3) < 2049 is true; beside oftype(a, n) it is false
+  2049 <= Float16(2.048e3) is false; beside oftype(a, n) it is true
+  Float64(9.007199254740992e15) < 9007199254740993 is true; beside oftype(a, n) it is false
+  9007199254740993 <= Float64(9.007199254740992e15) is false; beside oftype(a, n) it is true
+-- the same for an integer beside an `Int` that is no value of its type
+  Int8(5) < 1000 is true; isless(a, oftype(a, n)) raises InexactError
+  Int8(5) <= 1000 is true; isless(a, oftype(a, n)) raises InexactError
+  UInt8(5) < -1 is false; isless(a, oftype(a, n)) raises InexactError
+  UInt8(5) <= -1 is false; isless(a, oftype(a, n)) raises InexactError
+-- at a bound: one body, two members
+  1000 < n at Int8(5): false; at a package's I8(5): raises InexactError
+  max(-0.0, 0.0): Float64 0.0, F F(-0.0);  min(0.0, -0.0): Float64 -0.0, F F(0.0)
+  x ^ typemin(Int): Float64 0.0, F F(1.0);  x ^ -1 at BigFloat 0.5
+  max(1, x): raises MethodError beside max(x, 1): F(2.0);  clamp(x, 0, 1): 1; x == 1 at F(1.0): false; F(1.0) <= 1: true; iszero: true;  x + 0.5: raises MethodError
+  hypot: over 10^6 pairs, largest error 2.0 ulp; Base's 0.0
+  hypot(5e-324, 5e-324): Float64 5.0e-324, F F(5.0e-324); hypot(1.7e308, 1e308): Inf, F(Inf)
+  laws: F LawFailure[]; I8 LawFailure[LawFailure(IntegerLike, a I8: isless(a, a + one(a)), over ℤ where + does not wrap; I8(-128)), LawFailure(IntegerLike, a I8: isless(a, b) implies isless(a + c, b + c), over ℤ where + does not wrap; with b = I8(127)), LawFailure(IntegerLike, a I8: isless(a, b) implies isless(a + c, b + c), over ℤ where + does not wrap; with b = I8(127)), LawFailure(IntegerLike, a I8: isless(a, b) implies isless(a + c, b + c), over ℤ where + does not wrap; with b = I8(127)), LawFailure(IntegerLike, a I8: isless(a, b) implies isless(a + c, b + c), over ℤ where + does not wrap; with b = I8(127))]
+  laws at Float32(16777216): LawFailure[]
+exit 0
