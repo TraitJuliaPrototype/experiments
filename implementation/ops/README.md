@@ -41,7 +41,7 @@
 *Written after the survey and the proxy, before the build.*
 
 1. **A trait states what its other operations determine.** The operation can be written from what the trait already states, and what is written is the operation's meaning: `x / n` is `x / oftype(x, n)`, `iszero(x)` is `x == zero(x)`, `-x` is `zero(x) - x`.
-2. **It is in use:** one of the five packages' 31 rows or 16 assumptions, or at least 8 methods in the survey (`use.jl`: 2,900 methods on a number in Base, the standard libraries and 19 packages). A binary operation enters with its mirror.
+2. **It is in use:** one of the five packages' 31 rows or 16 assumptions, or at least 8 methods in the survey (`use.jl`: 4,118 methods on a number, counted once for each kind of argument, in Base, the standard libraries and 19 packages). A binary operation enters with its mirror.
 3. **Its result holds at every present member** (`have.jl`), as `Self`, `Bool`, or the trait.
 4. **It asks a member for nothing new.** Where Base's method gives the member the result, that is the one that serves. Where it gives none, `@implement` writes the operation from the others, **as a method at the member's own type**, in the declaring module.
    Never as a method at the set: that is finding 678.
@@ -50,7 +50,7 @@
 **The alternatives, and why not:**
 - *Everything every present member has* (the survey: Base's four floats have all 90 functions asked). It makes the four floats the definition, and shuts out every package's number: a fixed-point number has no `exp`, a dual number no `nextfloat`.
 - *A default at the set for each,* as `max` has today. It is one line each, and finding 678.
-- *Each member writes them all.* The rule of the smallest list, moved from the user of the trait to its members: about 25 one-line methods a type.
+- *Each member writes them all.* The rule of the smallest list, moved from the user of the trait to its members: about 20 one-line methods a type.
 
 ### The list
 
