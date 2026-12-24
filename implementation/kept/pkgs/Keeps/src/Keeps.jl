@@ -1,0 +1,32 @@
+"What a check of a program keeps for every other: code that names no member (`total`, `label`), code that asks whether a type is a member and meets none (`tell`), code that a replacement reaches (`shown`), and code that reads the program's members (`paint`), which no other program may see."
+module Keeps
+using TraitWorld
+@trait Colour begin
+    hue(::Self)::Int
+end
+export Colour, hue
+untyped(x) = Base.inferencebarrier(x)                      # what makes a build refuse the code that uses it
+struct Plain; n::Int; end
+hue(p::Plain)::Int = p.n
+weigh(x::Float64) = 2x                                     # EDIT
+function total(v::Vector{Float64})
+    s = 0.0
+    for x in v; s += weigh(x); end
+    return s
+end
+label(n::Int) = string("n = ", n)
+tell(x::T) where {T} = T <: Colour ? string(untyped(1) + 1) : label(2)
+shown(x) = string("a value")
+show_one(x::Float64) = shown(x)
+nearest(v::Vector{Float64}) = searchsortedfirst(v, 1.0)    # (a method the build replaces)
+paint(xs::Vector{Colour}) = (n = 0; for x in xs; n += hue(x); end; n)
+# a program of the package's own, with a call that can only raise (finding 752): what a check says of it, it says of kept code too
+field(p) = p.missing_field
+positive(x::Int) = x > 0 ? x : error("not positive: $x")
+function start(args::Vector{String})
+    println(label(length(args)), total([1.0]), positive(length(args)))
+    length(args) > 3 && println(positive(-1))
+    length(args) > 4 && println(field(Plain(1)))
+    return 0
+end
+end

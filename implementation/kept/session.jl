@@ -26,5 +26,7 @@ end
 sigof(f) = Base.signature_type(Base.invokelatest(getglobal, Main, f), (Vector{String},))
 ask(sig) = (t = time_ns(); r = TW.fully_typed_by_type(sig; beside = TW._beside_main()); (r, round(Int, (time_ns() - t) / 1e6)))
 text(r) = sprint(show, MIME("text/plain"), r)
-base = TW._build_base()
+# (what a session reads and loads at its first check is part of it: `ask.jl` leaves it to the check)
+base = @isdefined(FIRST) ? nothing : TW._build_base()
+include(joinpath(@__DIR__, "patch.jl"))
 const M1, M2 = sigof(:main), sigof(:second)

@@ -1,0 +1,126 @@
+# cases.jl: kept results under edits (the gates n283 to n285). `including` it defines the program and the edits; as a program,
+#     julia --project=<TraitWorld tree> cases.jl across|within <edit>
+# asks for the program's verdict, with what earlier checks left, after the edit, and then with nothing kept, and prints one line each.
+# - across: the edit comes before the session's first check, which loads the image that an earlier session's checks left (`write`);
+# - within: the edit comes between two checks of one session.
+# BREAK=<name>: a rule taken out of the running compiler (`breaks`), under which a gate must fail.
+using TraitWorld, Keeps
+const TW = TraitWorld
+const CC = Core.Compiler
+struct Red; n::Int; end
+Keeps.hue(r::Red)::Int = r.n
+@implement Keeps.Colour Red
+# a pattern's members are those the program makes: one that makes a `Tint{String}` is refused
+struct Tint{T}; n::T; end
+Keeps.hue(t::Tint{T}) where {T} = (T === Int ? t.n : length(string(Base.inferencebarrier(1) + 1)))::Int
+@implement Keeps.Colour Tint{T} where {T}
+function main(args::Vector{String})
+    v = Float64[length(a) for a in args]
+    println(Keeps.label(length(v)), Keeps.total(v), Keeps.show_one(1.0))
+    println(Keeps.tell(Keeps.Plain(1)), Keeps.nearest(v))
+    println(Keeps.paint(made(length(args))))
+    return 0
+end
+made(n::Int) = Colour[Tint(n), Red(2)]
+function other(args::Vector{String})
+    println(Keeps.paint(Colour[Tint("b"), Red(2)]))
+    return 0
+end
+# a replacement, laid as the library lays those of a standard library that is loaded after it
+lay(mod, ex) = (TW._define!(mod, ex); TW._make_methods!())
+# (name, what the session evaluates, whether the program is then refused)
+const edits = [
+    ("nothing", "nothing", false),
+    ("a method", "Keeps.weigh(x::Float64) = Base.inferencebarrier(2x)", true),
+    ("a more specific method", "Keeps.shown(x::Float64) = string(Base.inferencebarrier(1) + 1)", true),
+    ("a method of Base", "Base.string(s::String, n::Int) = string(Base.inferencebarrier(1) + 1)", true),
+    ("a membership", "@implement Keeps.Colour Keeps.Plain", true),
+    ("a member's method", "Keeps.hue(r::Red)::Int = length(string(Base.inferencebarrier(1) + 1))", true),
+    ("a member for another", "made(n::Int) = Colour[Tint(string(n)), Red(2)]", true),
+    ("a replacement", "lay(Keeps, :(shown(x) = string(Base.inferencebarrier(1) + 1)))", true),
+    ("a method over a replacement", "lay(Keeps, :(shown(x) = \"r\")); Keeps.shown(x::Float64) = string(Base.inferencebarrier(1) + 1)", true),
+    ("a method over the build's", "Base.searchsortedfirst(v::Vector{Float64}, x::Float64) = length(string(Base.inferencebarrier(1) + 1))", true),
+    ("a replacement of a replaced", "lay(Base, :(string(s::String, n::Int) = string(Base.inferencebarrier(1) + 1)))", true),
+]
+# A rule taken out, in the compiler that the checks of this process run in
+const breaks = Dict(
+    "reads" => :(note_reads_program!(sv::AbsIntState, why::Symbol) = nothing),
+    "members" => :(closed_read_members!(sv::AbsIntState, @nospecialize(X), cands::Vector{Any}) = nothing),
+    # (a set's members compared by their number)
+    "count" => quote
+        function closed_outgrown()
+            out = IdSet{MethodInstance}()
+            for (mi, read) in closed_tables().members_read, (X, old) in read
+                c = closed_candidates(X)
+                c === nothing || length(c) == length(old) || push!(out, mi)
+            end
+            return out
+        end
+    end,
+    "missing" => :(add_missing_edge!(edges::Vector{Any}, @nospecialize(atype)) = nothing),
+)
+function break_rule!(name)
+    name == "" && return
+    name == "replaced" && return Core.eval(TW, :(_end_what_it_replaces!(m::Method) = nothing))
+    Core.eval(CC, breaks[name])
+    unsafe_store!(cglobal(:jl_require_world, UInt), Base.get_world_counter())     # (the world the checks run in)
+end
+verdict(f) = (r = Base.invokelatest(fully_typed, f, (Vector{String},)); (isfullytyped(r), sprint(show, MIME("text/plain"), r)))
+from_nothing(f) = (TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = false; r = verdict(f); TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = true; r)
+# every code instance of the session's
+function each_code(f)
+    Base.visit(Core.methodtable) do m
+        m isa Method || return
+        for mi in Base.specializations(m)
+            ci = isdefined(mi, :cache) ? mi.cache : nothing
+            while ci !== nothing; f(ci); ci = isdefined(ci, :next) ? ci.next : nothing; end
+        end
+    end
+end
+# Code of three owners: the session's, what checks keep, a check's own. Which of them name code of another, in the image loaded and after
+# two programs' checks: the session's names its own alone, what is kept names what is kept
+function leaks()
+    TW._build_base()                                       # (loads the image)
+    owner(ci) = ci.owner === nothing ? :session : ci.owner === TW._BUILD_BASE ? :kept : ci.owner isa CC.ClosedCheck ? :check : :other
+    for when in ("loaded", "checked", "dropped")
+        when == "checked" && (verdict(main); verdict(other); Keeps.total([1.0]); Base.invokelatest(main, ["a"]))
+        when == "dropped" && TW._drop_kept_checks!()
+        n, mixed, read = Dict{Symbol,Int}(), Set{Any}(), 0
+        each_code() do ci
+            o = owner(ci); o === :other && return; n[o] = get(n, o, 0) + 1
+            o === :kept && ci.max_world == typemax(UInt) && CC.get_ci_mi(ci).def.name === :paint && (read += 1)
+            (isdefined(ci, :edges) && ci.max_world == typemax(UInt)) || return
+            for e in ci.edges
+                e isa Core.CodeInstance && owner(e) !== o && !(o === :check && owner(e) === :kept) && push!(mixed, (o, owner(e)))
+            end
+        end
+        println(when, ": kept ", get(n, :kept, 0) > 0, ", a check's ", get(n, :check, 0) > 0, ", mixed ", collect(mixed), ", kept that read the members ", read)
+    end
+end
+if abspath(PROGRAM_FILE) == @__FILE__
+    mode, name = ARGS
+    break_rule!(get(ENV, "BREAK", ""))
+    if mode == "write"
+        verdict(Keeps.start)
+        println(verdict(main)[1], " ", length(TW._LEFT), " left")
+        exit()                                             # (its end writes the image)
+    end
+    if mode == "programs"
+        kept = [verdict(f) for f in (main, other, main)]; none = [from_nothing(f) for f in (main, other, main)]
+        println(kept == none ? "same" : "DIFFERENT", " ", first.(kept))
+    elseif mode == "raising"                               # (a refusal's text holds what raises, and where)
+        kept = [verdict(Keeps.start), verdict(Keeps.start)]; none = from_nothing(Keeps.start)
+        println(all(==(none), kept) ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
+        print(none[2]); all(==(none), kept) || println("\n---- kept\n", kept[1][2])
+    elseif mode == "leaks"
+        leaks()
+    else
+        (_, code, _) = only(e for e in edits if e[1] == name)
+        mode == "within" && verdict(main)
+        include_string(Main, code)
+        kept = verdict(main); none = from_nothing(main)
+        println(kept == none ? "same" : "DIFFERENT", " ", kept[1] ? "accepted" : "refused", " ", mode == "within" || TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
+        kept == none || println(kept[2], "\n---- from nothing\n", none[2])
+    end
+    flush(stdout); ccall(:_exit, Cvoid, (Cint,), 0)        # (nothing of an edited session is written)
+end

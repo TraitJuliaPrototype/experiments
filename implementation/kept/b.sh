@@ -1,5 +1,5 @@
 #!/bin/bash
-# b.sh [julia arguments]: the base's julia (the tree stage prt was built on) and library, in its root, with a depot of this stage in front
+# b.sh [julia arguments]: the base: Julia `next` (308e704cce) and the merged library and ports, in a root and a depot of their own
 R=/p/projects/coen/julia-trait-bound
-export JULIA=$R/wt/chk4-julia/julia WORK=$R/wt/prt-root/work DEPOT=$R/wt/keep-depot-base:$R/wt/prt-depot:$R/.julia-depot
-mkdir -p $R/wt/keep-depot-base; AT=${AT:-$R/wt/keep-root/work} exec bash "$(dirname "$0")/j.sh" "$@"
+export JULIA=$R/wt/chk4-julia/julia WORK=$R/wt/keep-base/work DEPOT=$R/wt/keep-depot-base:$R/.julia-depot
+exec bash "$(dirname "$0")/j.sh" "$@"
