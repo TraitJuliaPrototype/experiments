@@ -1,0 +1,119 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> schema(t)julia> schema(t)
+struct Row
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+endjulia> struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv", Visit)julia> t = TraitCSV.read("visit1.csv", Visit)
+1000×3 Table{Visit}
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> describe(t)julia> describe(t)
+3-element Vector{ColSummary}:
+ group: 1000 of String, 3 distinct
+ hour: 1000 of Int64, mean 11.84, std 7.194, min 0.0, max 24.0
+ conc: 953 of Union{Missing, Float64}, 47 missing, mean 1.744, std 1.959, min 0.1342, max 11.9311
+
+julia> julia> julia> d = dropmissing(t, :conc)julia> d = dropmissing(t, :conc)
+953×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+medium  24    0.1943 
+medium  13    0.9111 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+high    7     3.0551 
+medium  7     1.5774 
+⋮ (945 more rows)
+
+julia> julia> julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")
+histogram (generic function with 1 method)
+
+julia> julia> julia> save("hist.png", histogram(d; bins = 30))julia> save("hist.png", histogram(d; bins = 30))
+"hist.png"
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)
+simulate (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits)julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  10 steps, 62 calls of the right-hand side
+  at the end: [0.238301, 0.22818, 0.163746]
+
+julia> julia> 

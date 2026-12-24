@@ -1,0 +1,118 @@
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.2 (2026-12-24)
+ _/ |\__'_|_|_|\__'_|  |  ops/62d9fc68ef* (fork: 1180 commits, 421 days)
+|__/                   |
+
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv")julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> schema(t)julia> schema(t)
+struct Row
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+endjulia> struct Visit
+    group::String
+    hour::Int
+    conc::Union{Missing, Float64}
+end
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv", Visit)julia> t = TraitCSV.read("visit1.csv", Visit)
+1000×3 Table{Visit}
+group   hour  conc                   
+String  Int   Union{Missing, Float64}
+low     18    0.4672                 
+medium  24    0.1943                 
+high    12    missing                
+medium  13    0.9111                 
+low     22    0.242                  
+low     10    missing                
+low     20    0.2638                 
+low     13    0.6059                 
+⋮ (992 more rows)
+
+julia> julia> julia> describe(t)julia> describe(t)
+3-element Vector{ColSummary}:
+ group: 1000 of String, 3 distinct
+ hour: 1000 of Int64, mean 11.84, std 7.194, min 0.0, max 24.0
+ conc: 953 of Union{Missing, Float64}, 47 missing, mean 1.744, std 1.959, min 0.1342, max 11.9311
+
+julia> julia> julia> d = dropmissing(t, :conc)julia> d = dropmissing(t, :conc)
+953×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+medium  24    0.1943 
+medium  13    0.9111 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+high    7     3.0551 
+medium  7     1.5774 
+⋮ (945 more rows)
+
+julia> julia> julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")
+histogram (generic function with 1 method)
+
+julia> julia> julia> save("hist.png", histogram(d; bins = 30))julia> save("hist.png", histogram(d; bins = 30))
+"hist.png"
+
+julia> julia> julia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+endjulia> # c = c0 * exp(-k * hour): a straight line through log(c), least squares
+function fitdecay(d)
+    k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+    c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+    return (; c0, k)
+end
+fitdecay (generic function with 1 method)
+
+julia> julia> julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+
+julia> julia> julia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+endjulia> function decay!(du, u, p, t)
+    @. du = -p * u
+    nothing
+end
+decay! (generic function with 1 method)
+
+julia> julia> julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)
+simulate (generic function with 1 method)
+
+julia> julia> julia> sol = simulate(fits);julia> sol = simulate(fits);
+
+julia> julia> julia> Base.show_default(stdout, sol)julia> Base.show_default(stdout, sol)
+ODESolution{Float64, Vector{Float64}}([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0], [[2.1629163496223156, 5.2088614660508785, 9.812687375907682], [1.9729979794424493, 4.572354608757468, 8.274075461726031], [1.7997556605403469, 4.013626339514277, 6.97671044877107], [1.6417252386464325, 3.523174103413976, 5.882779169707766], [1.4975708251767594, 3.092651985158544, 4.960361713029101], [1.366074269350454, 2.7147405197392027, 4.182594178964947], [1.2461236870168129, 2.3830046567208947, 3.5267510178725283], [1.136705953021255, 2.0918108325242923, 2.9737750476420786], [1.0368956008391232, 1.8361977974973716, 2.507493516948374], [0.9458490629070813, 1.6118169058869811, 2.1143022807569394], [0.8627975408628125, 1.4148611387425205, 1.7828031709430145], [0.7870381165865417, 1.2419689439454948, 1.503262441181445], [0.7179305857409433, 1.0901997951123876, 1.2675282740178415], [0.6548918659952925, 0.9569840098803959, 1.0687985819945158], [0.5973882001406353, 0.8400460108678225, 0.9012292928485752], [0.5449330377806857, 0.7373899324521328, 0.7598936919152927], [0.49708436644752446, 0.6472830652680956, 0.6407409889856438], [0.45343748464549205, 0.568191326465804, 0.5402956707068152], [0.4136225672808766, 0.49875967700580265, 0.4555785169863567], [0.37730328295105153, 0.4378084795188256, 0.38412578242502843], [0.3441737820517968, 0.3843110182992311, 0.3238998028625515], [0.31395343330242104, 0.3373530928209601, 0.2731299557188963], [0.28638625284359887, 0.29612992476386557, 0.23030596499719513], [0.2612396483826347, 0.25994374989073044, 0.1941942711942631], [0.2383011034676118, 0.22817962854738333, 0.16374575693369542]], :Success, 10, 0, 62, ODEProblem(3 state variables over (0.0, 24.0)), nothing, nothing, Float64[], Vector{Float64}[], nothing)
+julia> julia> 
