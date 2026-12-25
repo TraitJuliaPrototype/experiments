@@ -25,6 +25,18 @@ Three trait modules lie between a CSV file and a picture: TraitTables' `TableCor
 5. **No regression.** The ports' tests pass. The demonstrators' four trimmed programs build with 0 errors and print the same. The pictures of the target session and of TraitMakie's test figures are equal to the base's, byte by byte.
 6. **Ordinary code.** The public API is unchanged. A line that is there only for the check is counted and named: at most 5 outside the module of the assumptions.
 
+# What decides the second part, written before its first run (2026-12-25)
+
+*An addition. The section above is unchanged. A check that passed ends the run-time mode of its module's code (finding 908, decided by the main session). What it must reach:*
+
+Engine on, stage against base, by turns, 5 runs, medians:
+1. The first look, `describe`, the first save, data and solution drawn, the fits: each at most 10 % or 15 ms slower, whichever is more.
+2. The quick build and the trimmed build: each at most 10 % slower. The quick binary's run: at most 10 % slower. The trimmed binary's size: at most 3 % larger, or this README says what the rest is.
+3. The ports' tests pass with the engine on, TraitTables' `Vector{Any}` column included.
+4. The verdicts of the four modules and the 118 lines of the five packages of stage comp are unchanged. New and touched gates pass, then the full gates once.
+
+Precompilation with the engine on has no limit; the README says where the images' growth comes from.
+
 # What was found
 
 **The four modules pass whole, on 24 assumptions, and the speed with the engine off stays. The count that matters most does not fall: 24 instances at the base, 24 on the stage. Being fully typed does not by itself save a user any compilation.** With the engine on, the strict mode costs much time in a session and stops one ordinary table.
