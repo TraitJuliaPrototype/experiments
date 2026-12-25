@@ -46,10 +46,14 @@ function nothing_kept()
     return r
 end
 # (the edited methods run in the checks as in the session: the checks' own code keeps its world)
+# (what decides: the verdict, the calls refused, the errors printed by name, the calls that raise. A statement's number and form in a call's text, and which of
+# a call's callers the report names, follow the order of inference, on the base too: `order.jl`)
+call_of(s) = replace(s, r"%\d+" => "%", r"φ \([^)]*\)+" => "φ", r"\s+" => " ")
+decides(r) = (isfullytyped(r), sort!(call_of.(r.refusals)), sort!([string(x[1]) for x in r.by_name]), length(r.raising), length(r.nomethods))
 function compared(what)
     k, t = ask(M); n = nothing_kept()
-    println(text(k) == text(n) ? "same" : "DIFFERENT", " ", isfullytyped(k) ? "accepted" : "refused", " ", lpad(t, 5), " ms  ", what)
-    text(k) == text(n) || println("---- kept\n", first(text(k), 1500), "\n---- from nothing\n", first(text(n), 1500))
+    println(decides(k) != decides(n) ? "DIFFERENT" : text(k) == text(n) ? "same" : "same but the text", " ", isfullytyped(k) ? "accepted" : "refused", " ", lpad(t, 5), " ms  ", what)
+    decides(k) == decides(n) || println("---- kept\n", first(text(k), 1500), "\n---- from nothing\n", first(text(n), 1500))
     flush(stdout)
 end
 const w0 = Base.get_world_counter()
@@ -68,6 +72,17 @@ elseif mode == "within"
             Base.invoke_in_world(w0, compared, string(mi.specTypes))
             new = only(m for m in Base.invokelatest(methods_of, mi) if !(m in old)); Base.delete_method(new)
         catch e; println("not asked: ", mi.specTypes, ": ", first(sprint(showerror, e), 200)); end
+    end
+elseif mode == "nothing"                                  # (each of the file's edits checked from nothing: the base's verdicts beside the stage's)
+    keeping!(false)
+    for line in readlines(ARGS[2])
+        r = try
+            mi = (m = Base._which(Core.eval(Main, Meta.parse(line))); CC.specialize_method(m.method, m.spec_types, m.sparams))
+            old = Set(methods_of(mi)); Core.eval(Main, edit(mi)); TW._drop_kept_checks!()
+            r = Base.invokelatest(ask, M)[1]; new = only(m for m in Base.invokelatest(methods_of, mi) if !(m in old)); Base.delete_method(new)
+            string(isfullytyped(r) ? "accepted" : "refused", " refusals ", length(r.refusals), " by name ", length(r.by_name), " raising ", length(r.raising))
+        catch e; string("not asked: ", first(replace(sprint(showerror, e), '\n' => ' '), 120)); end
+        println(line, "\t", r); flush(stdout)
     end
 else
     all = readlines(ARGS[3]); rng = Xoshiro(parse(Int, ARGS[2]))

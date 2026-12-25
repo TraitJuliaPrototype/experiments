@@ -40,6 +40,8 @@ const edits = [
     ("a replacement", "lay(Keeps, :(shown(x) = string(Base.inferencebarrier(1) + 1)))", true),
     ("a method over a replacement", "lay(Keeps, :(shown(x) = \"r\")); Keeps.shown(x::Float64) = string(Base.inferencebarrier(1) + 1)", true),
     ("a method over the build's", "Base.searchsortedfirst(v::Vector{Float64}, x::Float64) = length(string(Base.inferencebarrier(1) + 1))", true),
+    # (asked for once under the general one: the table answers from its cache)
+    ("a replacement more specific than one asked for", "lay(Keeps, :(shown(x) = \"r\")); verdict(main); lay(Keeps, :(shown(x::Float64) = string(Base.inferencebarrier(1) + 1)))", true),
     ("a replacement of a replaced", "lay(Base, :(string(s::String, n::Int) = string(Base.inferencebarrier(1) + 1)))", true),
 ]
 # (name, a fault that refuses the program, its repair): the check after the repair is the check before the fault

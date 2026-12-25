@@ -8,5 +8,5 @@ echo "edits offered: $(wc -l < $T/edits)"
 for k in 1 2 3 4; do TARGET=$([ $k -le 2 ] && echo main || echo second) $Q within $((SEED + k)) $N > $T/within-$k 2>&1 & done; wait
 for k in $(seq $S); do echo $k; done | xargs -P 4 -I{} bash -c "$Q across \$(($SEED + 100 + {})) $T/edits > $T/across-{} 2>&1"
 cat $T/within-* > $T/within; cat $T/across-* > $T/across
-for m in within across; do echo "$m: same $(grep -c '^same' $T/$m), of them refused $(grep -c '^same refused' $T/$m); different $(grep -c '^DIFFERENT' $T/$m); not asked $(grep -c '^not asked' $T/$m); loaded $(grep -c '^loaded true' $T/$m)"; done
+for m in within across; do echo "$m: same $(grep -c '^same' $T/$m), of them refused $(grep -c '^same.* refused ' $T/$m), another text $(grep -c '^same but' $T/$m); different $(grep -c '^DIFFERENT' $T/$m); not asked $(grep -c '^not asked' $T/$m); loaded $(grep -c '^loaded true' $T/$m)"; done
 grep -h -A40 '^DIFFERENT' $T/within $T/across | cut -c1-300 | head -${LINES_:-200}; grep -h '^ERROR\|^not asked' $T/within $T/across | cut -c1-300 | head -20
