@@ -46,7 +46,7 @@ islibci(ci::Core.CodeInstance) = (mi = Base.Compiler.get_ci_mi(ci); mi.def isa M
 # with the bounds engine compiled in, it is what makes the report: its code (a call at a type of its module), and what it alone asks of the library
 of_engine(ci) = ENGINE && any(p -> p isa DataType && p.name.module === TraitWorld.Bounds, (Base.unwrap_unionall(Base.Compiler.get_ci_mi(ci).specTypes)::DataType).parameters)
 const ENGINE = isdefined(TraitWorld, :_BOUNDS_COMPILED) && TraitWorld._BOUNDS_COMPILED
-const REPORTS_HERE = ENGINE ? (REPORTS..., "bounds.jl", "standin.jl", "assume.jl") : REPORTS
+const REPORTS_HERE = ENGINE ? (REPORTS..., "bounds.jl", "standin.jl", "assume.jl", "surface.jl") : REPORTS
 ENGINE && for f in ("_calls", "_same_type_in"); EXCEPTIONS[f] = "asked by the bounds engine alone, which runs behind `_runtime_site`"; end
 short(@nospecialize(x), n = 160) = (s = x isa Core.CodeInstance ? string(Base.Compiler.get_ci_mi(x)) : string(x); first(replace(s, "MethodInstance for " => ""), n))
 lib = Core.CodeInstance[]

@@ -7,5 +7,6 @@ $J --project=$LIB -e 'using TraitWorld; println("engine compiled in: ", isdefine
 echo "$files" | xargs -P ${JOBS:-22} -I{} bash -c 'b=$(basename {}); CORPUS_QUIET=1 CORPUS_DIR=$D timeout 900 $J --project=$LIB '"${RUNNER:-$I/ne6/corpus.jl}"' -v {} > $T/$b.out 2>&1; echo "exit $?" >> $T/$b.out'
 { header; tail -1 $T/library; for f in $files; do grep -v '^exit 0$\|^\s*$\|^┌\|^│\|^└\|^must-refuse\|^rows:' $T/$(basename $f).out; done; } | cut -c1-900 > $o
 grep -E ' must (refuse|report|pass) ' $o | awk '{v = / XFAIL / || / XFAIL \(/ ? "XFAIL" : / PASS / ? "PASS" : "FAIL"; print $1, v}' > ${o%.log}.txt
+for f in $files; do grep -qE ' must (refuse|report|pass) ' $T/$(basename $f).out || echo "NO VERDICT $(basename $f): $(tail -n 2 $T/$(basename $f).out | tr '\n' ' ' | cut -c1-300)"; done | tee -a $o
 { echo "rows: $(grep -c " PASS$" ${o%.log}.txt) of $(echo "$files" | wc -l) pass; $(grep -c XFAIL ${o%.log}.txt) expected failures; FAIL: $(grep " FAIL$" ${o%.log}.txt | cut -d' ' -f1 | tr '\n' ' ')"
   echo "the engine's own errors: $(grep -lE 'the pass raised|workload failed' $T/*.out | xargs -r -n1 basename | tr '\n' ' ')"; echo "tripwire hits: $(grep -c '^  tripwire hit' $o)"; echo "load after $(cut -d' ' -f1-3 /proc/loadavg)"; } | tee -a $o; rm -rf $T

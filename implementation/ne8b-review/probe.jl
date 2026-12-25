@@ -21,9 +21,13 @@ function fresh(roots)
     for r in roots
         ms = r isa Module ? [r] : r[2]; P = TraitWorld._package_root(ms[1])
         ok = true; rd = Base.IdSet{Method}()
+        again = hasfield(B.Kept, :refused)     # (as ../ne8b/probe.jl)
+        again && (B.KEPT[P] = B.Kept())
         for M in ms
             ms1 = filter(m -> TraitWorld._method_in_table(m, Base.get_world_counter()), Base.invokelatest(TraitWorld.package_entries, M))   # (no deleted method)
-            x = Base.invokelatest(B.check_bounds, M; ms = ms1, root = P, (NE8 ? (; take = false) : (;))...)
+            K = again ? B.Kept() : nothing
+            x = Base.invokelatest(B.check_bounds, M; ms = ms1, root = P, (NE8 ? (; take = false) : (;))..., (again ? (; keep = K) : (;))...)
+            again && Base.invokelatest(B.keep_verdict!, M, x, K)
             ok &= B.passes(x); for v in x.verdicts, m in v.read; push!(rd, m); end
             for v in x.verdicts, f in v.faults; push!(out, string(M, ".", v.method.name, ": ", f.kind, " ", first(string(f.what), 160))); end
         end
@@ -31,7 +35,7 @@ function fresh(roots)
             K2 = B.Kept(); B.check_bounds(M; ms = filter(B.in_table, Base.invokelatest(TraitWorld.package_entries, M)), root = P, keep = K2, take = false)
             for e in K2.entries; ASKED[e.method] = (K2, e); end
         end
-        B.PASSED[P] = ok; B.READ[P] = rd; B.RESIDUALS[P] = 0
+        again || (B.PASSED[P] = ok; B.READ[P] = rd; B.RESIDUALS[P] = 0)
     end
     return out
 end
@@ -59,7 +63,7 @@ else
         isempty(s) || ev(s)
         global ans = CASE == "oldworld" ? Base.invoke_in_world(w0, down, uses, body) : Base.invokelatest(down, uses, body)
     end
-    kept = join(["$(nameof(k)) $(v.passed ? "passed" : "refused")" for (k, v) in (NE8 ? B.KEPT : ())], ", ")
+    kept = join(["$(nameof(k)) $((hasfield(typeof(v), :refused) ? isempty(v.refused) : v.passed) ? "passed" : "refused")" for (k, v) in (NE8 ? B.KEPT : ())], ", ")
     n = NE8 ? B.RECHECKED[] : 0
     sure = all(v -> all(e -> e.sure, v.entries), NE8 ? values(B.KEPT) : ())
     held = [string(nameof(k)) => v for (k, v) in B.PASSED]
