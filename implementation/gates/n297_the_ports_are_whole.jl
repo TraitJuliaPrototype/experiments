@@ -1,5 +1,6 @@
 # Gate (stage whole, E-986): the packages of the target session pass the bounds check whole, in `@enforce_fully_typed`: TraitTables' `TableCore`,
-# TraitCSV's `CSVCore`, TraitMakie's `PlotCore` and `Backend`. What they assume stands in `Backend` alone, and each assumption holds.
+# TraitCSV's `CSVCore`, TraitMakie's `PlotCore` and `Backend`; and `TraitArrayTools` of the ODE library (stage join, E-994). Of the library's `ODECore` one
+# entry is left, `sol.ps[:x]`: the parameters' getters are dynamic by design. What they assume stands in `Backend` alone, and each assumption holds.
 # One process in the ports' environment (`<root>/work`), its library replaced by this gate's, the check compiled in.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n297_the_ports_are_whole.jl
@@ -19,9 +20,10 @@ if get(ENV, "N297_CHILD", "") != "1"
     ok && println("n297_the_ports_are_whole: OK")
     exit(ok ? 0 : 1)
 end
-using TraitWorld, TraitTables, TraitCSV, TraitMakie
+using TraitWorld, TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations
+lib(n) = only(m for m in Base.loaded_modules_array() if nameof(m) === n)
 @testset "the packages of the session, whole" begin
-    for (M, n) in ((TraitTables.TableCore, 26), (TraitCSV.CSVCore, 18), (TraitMakie.PlotCore, 108), (TraitMakie.Backend, 24))
+    for (M, n) in ((TraitTables.TableCore, 26), (TraitCSV.CSVCore, 18), (TraitMakie.PlotCore, 108), (TraitMakie.Backend, 24), (lib(:TraitArrayTools), 13))
         r = Base.invokelatest(check_bounds, M)
         @test TraitWorld._module_mode(M) == 2 && length(r.verdicts) >= n
         bad = [v for v in r.verdicts if v.verdict !== :pass]
@@ -30,6 +32,9 @@ using TraitWorld, TraitTables, TraitCSV, TraitMakie
         M === TraitMakie.Backend || @test isempty(assumptions(M; own = true))
         Core.eval(Main, :(const $(gensym()) = 1))           # a world of its own for the next (finding 907)
     end
+    r = Base.invokelatest(check_bounds, lib(:ODECore)); left = [v for v in r.verdicts if v.verdict !== :pass]
+    foreach(v -> println("ODECore: ", v.verdict, " ", v.method.sig), left)
+    @test length(r.verdicts) >= 173 && length(left) == 1 && left[1].method.name === :getindex && occursin("ParamView", string(left[1].method.sig))
     rows = Base.invokelatest(check_assumptions, TraitMakie.Backend).rows
     @test length(rows) == 24 && all(x -> x.state === :holds, rows)
 end
