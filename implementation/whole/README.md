@@ -92,7 +92,7 @@ julia b64539c18c (`next` 580bb7066a merged), TraitWorld d30f4a8 (`unified` 5df29
 **Two findings about `next`, not repaired here:**
 - **980** **A session at a prompt never leaves what its checks found for the next one.** After the same program a script leaves one image, a prompt none (`left.sh`, `logs/left-{next,stage}-off.log`).
   - The cause: at a prompt `Dates` is loaded from its image, but it is not in `Base.loaded_modules`. The kept code names `Dates`. `packages_of` in `base/sessionstore.jl` then answers `nothing` for the whole list, and nothing is saved or said.
-  - What it costs: a quick build in a session takes 10.4 s without the image and 4.2 s with it. So `keep`'s gain reaches a user at a prompt only after a script has filled the store.
+  - What it costs: a quick build in the target session takes 4.2 s with the image (`logs/merged2/`, engine off). Without one it takes 7.1 to 7.7 s (medians of `next`, `logs/merged/` and `logs/merged0/`, engine on). So `keep`'s gain reaches a user at a prompt only after a script has filled the store.
   - Proposal: ask `Base.loaded_precompiles` too for a standard library. The writer can require it by its name.
   - The store across sessions asks the same function, so it may lose lists in the same way. Not looked at.
 - **981** **Julia's display of a `Vector{ColSummary}` takes 382 to 415 ms to compile on `next` and the stage, and 154 ms on the base before `rec`, `ends` and `keep`** (`describe.sh`, `logs/describe.log`). `describe` at a prompt goes from about 0.19 to 0.38 s, engine on or off, store on or off. Which of the three stages brought it was not looked for.
