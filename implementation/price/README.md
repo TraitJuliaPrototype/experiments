@@ -10,7 +10,7 @@ Under `--compile-by-facts=all` the kept code of plain packages rests on facts on
 | **stage** | `wt/price-julia`, `price` | 479cca0e76, then **a6b536ed0e** | part A alone; part A and the fold of `return_type` |
 | plain | `julia-vanilla` | 45b6d15e34 | v1.13.2 |
 | plain+ | `wt/price-plain`, `price-plain` | 7c559e3c36 | v1.13.2 with part A's commit |
-| lab | `wt/price-lab`, `price-lab` | bc87a3f709, 3fc4d7d046, @LAB3@ | test builds, **never to be merged** |
+| lab | `wt/price-lab`, `price-lab` | bc87a3f709, 3fc4d7d046, 99367e2427 | test builds, **never to be merged** |
 
 TraitWorld 5df2936, not changed. The first line of each log names its build. **Part A stands alone at 479cca0e76** and can be merged without the rest.
 
@@ -82,7 +82,7 @@ The commit is upstream's (JuliaLang/julia PR 64004, merged there as 9f398be944):
 | **map_any** | 5.13 | 5.71 | 131 | 132 | **26** |
 | **shapes** | 0.25 | 0.25 | 7.61 | **0.25** | **30** |
 
-**Which way back applies** (`ways.sh`, `ways-trait.jl`; `logs/ways.log`, `logs/ways-trait.log`; time under `all` over plain's time of the program as written, for `shapes` and the unchanged data):
+**Which way back applies** (`ways.sh`, `ways-trait.jl`; `logs/ways.log`, `logs/ways-trait.log`; time under `all` over v1.13.2's time of the same variant; the concrete type of `tree` in ms):
 
 | program | cause | owner-only | a declared result | a concrete type | other |
 |---|---|---|---|---|---|
@@ -90,9 +90,9 @@ The commit is upstream's (JuliaLang/julia PR 64004, merged there as 9f398be944):
 | tree | the rule: a tuple with an `Any` is read | no help | no help: 19 | **faster than plain** (0.20 ms) | a plain loop, results asserted: 1.4 |
 | map_any | the same | no help | no help: 34 | `Vector{Union{Int,Float64}}`: **1.1** | a loop over the indices: 2.9 |
 
-**The answer.** @ANSWER@
+**The answer.** By the letter of the test, candidate B passes its first half at the limit and fails its second. With the scripts' own functions owner-only, 2 of 13 programs take more than twice plain's time, which is the most the test allows. Two steps of the target session are more than 20 % slower under `all`: `histogram` by 7 ms (47 %) and `load` by 4 ms (22 %), because the session compiles three and one small instances more. The session as a whole takes 13 % less time, and upstream's session 45 % less, because loads end far less of its code. What the rule costs is not spread over plain code: after the repair of 985 eight of the ten other programs are within 1.3 times plain, and none is above 1.4. It sits in two places. A call of the script's own open function at an abstract type is dispatched (`shapes`, 30 times); owner-only functions or a trait give all of it back. And a tuple that holds a value of unknown type is read by dispatch (`tree`, `map_any`, 24 and 26 times); there owner-only functions and declared results do not help, and only a concrete element type does. This second place is every generic loop over a container of `Any`, so a user meets it without writing a tuple. It is the one that the decision should look at.
 
-**The sessions.** Upstream's session (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5; five of each by turns on an idle node, csp14c13) takes 20.8 s under `all` and 38.1 in the product setting; v1.13.2 takes 39.0 (`logs/prompt-upstream.log`, another node). The product setting compiles code of images again that later loads ended (lines `# recompile` in its trace): 24.8 s of compiling in one session against 12.3. `using` takes 8.2 against 15.0 s, the first load of a file 1.0 against 3.8. Steps slower under `all`: `plot again` 106 against 64 ms, `the second file` 621 against 514, `solve again` 123 against 112.
+**The sessions.** Upstream's session (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5; five of each by turns on an idle node, csp14c13) takes 20.8 s under `all` and 38.1 in the product setting; v1.13.2 takes 39.0 (`logs/prompt-upstream.log`, another node). The product setting compiles code of images again that later loads ended (lines `# recompile` in its trace: 183 against 27 instances, 8.7 against 0.6 s). All compiling in one session: 23.3 against 12.2 s. `using` takes 8.2 against 15.0 s, the first load of a file 1.0 against 3.8. Steps slower under `all`: `plot again` 106 against 64 ms, `the second file` 621 against 514, `solve again` 123 against 112.
 
 The target session (nine of each by turns, idle node csp14c12) takes 2.39 against 2.74 s.
 - The start, which is not a step, takes 459 against 345 ms: ten instances of Base's display code are compiled that the image does not hold at these types.
@@ -107,7 +107,33 @@ The target session (nine of each by turns, idle node csp14c12) takes 2.39 agains
 
 # D. Skipping the validation of code that rests on facts
 
-@PARTD@
+Experiment 1f of the review, in a test build (`wt/price-lab`, not merged): at a load, code instances that carry the bit "rests on facts" are not validated (`ReinferUtils.SKIP_DEEP`). `on` skips, `off` is the same build with the validation.
+
+**It is refuted, by a wrong value of the rule itself.**
+- `extprobe/run2.jl`: package `EP` uses `EB`, package `EQ` uses `EC`, and `EB` has an extension for `EC` that adds `f(::EC.T) = 2`. `EP`'s own extension for `EQ` calls `f(EC.T())`. While that image is written, `EB` and `EC` are loaded and `EB`'s extension is not: Julia loads for an extension only those whose triggers are a strict subset of its own (`base/loading.jl`, `loadable_exts`). So the image keeps `f(EC.T()) = 1`.
+- In the session `EB`'s extension is loaded first. With the validation `h(Q())` is 2. **With it skipped it is 1** (`skip/logs/extension.log`). `EB` owns `f`, so nobody is a pirate, and the signature is a fact.
+- A package that is no extension is safe here: it is compiled with every extension loaded whose triggers are. A dependency's extension for the package itself (`extprobe/run.jl`) is safe too: it loads after the package's image, and its method then ends the code by the ordinary way.
+
+**What else was found, by comparing all code that holds with and without the validation** (`skip/held.sh`):
+
+| packages | setting | code that holds | stale, build 3fc4d7d046 | stale, the hole closed (99367e2427) |
+|---|---|---|---|---|
+| the ports, two orders | product | 98,812 | 0, 0 | not run again |
+| `comp`'s packages without `Numerics` and `Lab` | product | 89,339 | not run (1001) | 0 |
+| upstream's (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5) | product | 88,880; 127,638 | **1** (`isdir(::Any)`) | **0** |
+| the same | `all` | 356,957@ALLN@ | **230** | @ALLR@ |
+
+- The stale instances of upstream's packages come from a hole in the bit, not from the rule: finding 996. The second build judges such a call at its own signature.
+- `skip/roots.jl` asks every recorded call of every deep instance again: in upstream's packages none finds another method (284,466 instances in the product setting, 351,258 under `all`, `skip/logs/roots.log`). On the probe above it finds the one.
+- The random programs in images: 0 stale of 28,800 with and without the validation, 1,066 and 1,069 codes lost (`skip/logs/randimg-*.log`). They hold no extension, so they cannot see the wrong value.
+- `lost.sh`: the same codes are lost and ended in both arms (`skip/logs/lost-*.log`).
+
+**What it would save.** `using` of the five ports, 25 of each by turns: 5.47 to 4.91 G instructions, 0.674 to 0.616 s of CPU, 704 to 628 ms of wall time. For five loads 0.29 s of CPU, above the 0.2 s that the test asks for.
+
+**The three questions by reading.**
+1. *Is every unit able to name all triggers of an extension compiled with that extension loaded?* No, as above. Two repairs are possible: compile an extension with every extension loaded whose triggers are loaded (Julia avoids it because it can make a cycle), or validate the code of extensions and of images loaded after one that the writer did not see.
+2. *Do binding edges of such code need validation?* Only where something evaluates into a closed module after its image was written (an `__init__` that evaluates, Requires.jl's way). Otherwise the build key pins the binding. `verify_method` compares the partition's first world with the image's.
+3. *Does `@implement` give a type the supertraits of a trait or only the trait?* The supertraits too (traits §4.5; finding 999).
 
 # Findings
 
@@ -118,9 +144,9 @@ The target session (nine of each by turns, idle node csp14c12) takes 2.39 agains
 | 993 | A dispatched call whose method is compiled once for all tuples (`getindex(::Tuple, ::Int)`) costs 150 to 190 ns, an ordinary one 12 to 17: the call site's cache does not keep such an instance. v1.13.2 too (153 ns). Recorded. |
 | 994 | `require_stdlib` takes the bundled image of a changed standard library without a check. v1.13.2 too. Recorded; it matters to who patches a standard library without a build. |
 | 995 | **A proposal for the user: reading a tuple is Julia's own.** `getindex`, `indexed_iterate` and `iterate` at a `Tuple` take no methods from packages, as Rust's orphan rule never counts a tuple as local. Measured above: 24 and 26 times plain become 2.5 and 2.2. No package of the census defines such a method. It touches what plain code may define, so it is flagged and not built. |
-| 996 | **The deep bit has a hole.** A method that calls its own function at its own instance's signature (`isdir(path...) = isdir(stat(path...))`, at `Any`) records the recursion by its `Method`. `edges_satisfy_g2` reads the callees' signatures and passes over a `Method`, so the call at `isdir(::Any)` is never judged. The code counts as resting on facts and does not. Found by part D (`skip/logs/held.log`). |
+| 996 | **The bit that says "rests on facts" has a hole.** A method that calls its own function at its own instance's signature (`isdir(path...) = isdir(stat(path...))`, at `Any`) records the recursion by its `Method`. `edges_satisfy_g2` reads the callees' signatures and passes over a `Method`, so the call at `isdir(::Any)` is never judged. The code counts as resting on facts and does not. Found by part D (`skip/logs/held.log`). |
 | 997 | Its other half is Julia's own: the session's invalidation passes over the same edge, so such an instance holds with a too narrow type after a method is added. v1.13.2 too (`selfedge.jl`, `logs/selfedge.log`). No wrong value was found: its callers are ended by their own edges. Recorded. |
-| 998 | The addendum's claim that a unit can name every trigger of an extension compiled with that extension loaded **is false**, in two ways (part D). |
+| 998 | The addendum's claim that a unit which can name every trigger of an extension is compiled with that extension loaded **is false** for units that are extensions themselves (part D; `extprobe/`). With the validation skipped this gives a wrong value without a pirate. |
 | 999 | `@implement T X` makes `X` a member of `T`'s supertraits too (traits §4.5). The review's third rule for candidate B says the opposite; it needs the supertraits' owners or a new sentence. |
 | 1000 | Under `all`, `Ref{Any}(x)` at the prompt is a run-time site, since a package may add a method to `Ref{Any}`. Each new type of value compiles 3 to 4 ms again. It is 4 ms of the 45 that part A saves. |
 | 1001 | `comp`'s typed package `Numerics` does not precompile in the environment that `../drops/lost.sh` uses, on the base as on the stage (`NotFullyTypedError` at `quantile`). So the rows `comp-1` and `comp-2` of `lost.sh` hold without `Numerics` and `Lab`, here and in `drops`' README. |
@@ -137,8 +163,16 @@ The target session (nine of each by turns, idle node csp14c12) takes 2.39 agains
 
 # What was missed
 
-@MISSED@
+- **The test of candidate B, second half:** `histogram` and `load` of the target session are 47 % and 22 % slower under `all` (7 and 4 ms).
+- **+1 % on inference with the ports loaded:** +1.7 % (74.47 to 75.76 G). A second round of the same inference in the same process costs 4.30 G against 4.42. So the difference is made once: the ports' load ends code of the compiler as seen from the session, the test calls the compiler from the session, and one closure more is compiled there (`logs/cost-inference.log`). Inference as Julia runs it uses the system image's code.
+- `m510-review/fuzz`: 6 of 200 seeds wrong, the same count as on `drops`.
+- **The record oracle has two rows more** (690 against 688), both the same closure of `return_type_tfunc`, of a class that is known (an invoke of an instance with no code).
+- `tuples.sh` was stopped after 27 seconds by a cancel from this account that I did not send (job 4162319). It ran again whole.
 
 # What is left
 
-@LEFT@
+- The user's decision on candidate B, and on tuples (995).
+- 996: judge a call that names a match by its `Method` at the call's own signature. The lab commit 99367e2427 holds it in 15 lines; it needs the full oracles.
+- C-47's rest: a closed build.
+- At the catch-up: the reference's sentence on the splits of `return_type` (rule choice 2), and C-47's row.
+- The +20 % of `start` under `all` (114 ms): ten instances of Base's display code that the image under `all` does not hold.
