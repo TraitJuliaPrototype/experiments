@@ -1,0 +1,59 @@
+┌ Warning: Assignment to `t` in soft scope is ambiguous because a global variable by the same name exists: `t` will be treated as a new local. Disambiguate by using `local t` to suppress this warning or `global t` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/step1.jl:106
+the target program: 5642 ms, 0 sites, 1 refusals
+  kept 10526 instances, 3.47 s of inference; the check's own 694, 0.68 s
+  kept code that names a check's: 0
+  why not: [:rests_on_such_code => 370, :final_constant => 154, :members => 128, :member => 69, :final_choice => 42, :local => 21, :undecided => 16]
+    Base                        402  273.0 ms
+    TraitMakie                  90  130.0 ms
+    ODECore                     78  115.0 ms
+    TraitWorld                  49  83.0 ms
+    Main                        7  36.0 ms
+    TraitTables                 22  24.0 ms
+    TraitCSV                    15  14.0 ms
+    Core                        26  4.0 ms
+a second program: 1006 ms, 0 sites, 0 refusals
+  kept 187 instances, 0.06 s of inference; the check's own 275, 0.32 s
+  kept code that names a check's: 0
+  why not: [:rests_on_such_code => 149, :members => 78, :final_choice => 31, :final_constant => 29, :member => 11, :local => 4, :undecided => 0]
+    TraitMakie                  73  122.0 ms
+    Base                        174  118.0 ms
+    TraitWorld                  25  64.0 ms
+    Main                        1  12.0 ms
+    Core                        2  0.0 ms
+the target again: 2037 ms, 0 sites, 1 refusals
+  kept 13 instances, 0.0 s of inference; the check's own 693, 0.68 s
+  kept code that names a check's: 0
+  why not: [:rests_on_such_code => 369, :final_constant => 154, :members => 128, :member => 69, :final_choice => 42, :local => 21, :undecided => 15]
+    Base                        402  263.0 ms
+    TraitMakie                  90  160.0 ms
+    ODECore                     78  103.0 ms
+    TraitWorld                  49  80.0 ms
+    Main                        7  36.0 ms
+    TraitTables                 22  22.0 ms
+    TraitCSV                    15  13.0 ms
+    Core                        26  3.0 ms
+┌ Warning: Assignment to `t` in soft scope is ambiguous because a global variable by the same name exists: `t` will be treated as a new local. Disambiguate by using `local t` to suppress this warning or `global t` to assign to the existing global variable.
+└ @ /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/step1.jl:114
+the target program, nothing kept: 4409 ms; the same verdict: true
+a second program, nothing kept: 1885 ms; the same verdict: true
+not fully typed: main(::Vector{String})
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  REPL[1]:7  sprint(::typeof(showerror), ::CSVError)
+      the call can only raise `MethodError`: below it, #(overlay (globalref #<julia: TraitWorld> _BUILD_BASE) sprint)#8(::Nothing, ::Int64, ::typeof(sprint), ::typeof(showerror), ::CSVError) has no method at /p/projects/coen/julia-trait-bound/wt/keep-root/TraitWorld/src/build_errors.jl:440
+      ← no method: no method of the call applies at the types it knows
+      ← reached from main at REPL[1]:7
+      (the owners of the call's function and argument types: TraitWorld.BuildBase_Base, Core, Base, TraitCSV.CSVCore)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 10 without a method in other code (`nomethods_elsewhere`), 54 dispatched in a session only (`session_sites`)
+fully typed: second(::Vector{String})
+  3 calls have no method at the types known in code of no mode that is not the program's, and raise `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): Base 3
+  12 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  REPL[2]:9  TraitMakie.lines!(::Any, ::Vector{Float64}, ::Vector{Float64})
+  coreio.jl:9  Core._apply_iterate(::typeof(iterate), ::typeof(print), ::Tuple{IO}, ::Tuple{String, String, Float64}, ::Tuple{String})
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:687  Axis(::Vector{Plot}, ::String, ::String, ::String, ::Scale, ::Scale, ::Int64, ::Int64)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:688  push!(::Vector{Axis}, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:762  TraitMakie.PlotCore.Transform2D(::Float64, ::Float64, ::Float64, ::Float64, ::Float64, ::Float64, ::Scale, ::Scale)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:784  TraitMakie.PlotCore.draw!(::Plot, ::Canvas, ::Any)
+  … 6 more
