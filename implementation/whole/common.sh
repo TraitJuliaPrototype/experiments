@@ -1,0 +1,10 @@
+# whole: the trees and the setting. STAGE=base: the ports and the library of the merged heads; ENGINE=on: the bounds check compiled in.
+AH=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait-bound; W=$R/wt; I=$AH/..
+source $R/env.sh > /dev/null 2>&1; ulimit -c 0
+export JT=$W/decl-julia STAGE=${STAGE:-stage} ENGINE=${ENGINE:-off} JULIA_PKG_OFFLINE=true TMPDIR=$W/whole-tmp; mkdir -p $TMPDIR $AH/logs
+[ $STAGE = base ] && ROOT=$W/whole-base-root || ROOT=$W/whole-root; export ROOT WORK=$ROOT/work ARM=$STAGE-$ENGINE
+export JULIA_DEPOT_PATH=${DEPOT:-$W/whole-depot/$ARM}:$R/.julia-depot: JULIA_LOAD_PATH="@:@stdlib"; mkdir -p ${DEPOT:-$W/whole-depot/$ARM}
+[ $ENGINE = on ] && export JULIA_LOAD_PATH="@:$I/ne8b/prefs-on:@stdlib"
+J="$JT/julia --startup-file=no"
+heads() { for r in TraitWorld TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo -n "$r $(git -C $ROOT/$r rev-parse --short HEAD)$(git -C $ROOT/$r diff --quiet HEAD -- . || echo +dirty) "; done; echo; }
+header() { echo "node $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), $(date -Is), julia $(git -C $JT rev-parse --short HEAD), arm $ARM, sources $(git -C $AH rev-parse --short HEAD)$(git -C $AH diff --quiet HEAD -- . ':!logs' || echo +dirty)"; heads; }
