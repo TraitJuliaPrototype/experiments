@@ -1,0 +1,45 @@
+node csp14c02, load 92.87 91.89 90.09, 2026-12-25T12:26:32+01:00, julia base fcec20aeef, TraitWorld f665c26
+FAIL caller in the image, membership in the session
+    before|Main|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndA|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndU|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    ┌ Warning: @implement Cell Dose in Main: Main owns neither the trait (owned by EndA) nor the type (owned by EndA): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/ownership.jl:737
+    after|Main|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndA|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndU|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    image|true
+    
+FAIL caller in the image, membership in an image
+    before|Main|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndA|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndU|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    after|Main|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndA|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndU|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    image|true
+    
+FAIL membership loaded before the callers' image
+    before|Main|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndA|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    after|Main|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndA|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndU|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    image|true
+    
+FAIL membership in the session before the callers' image
+    before|Main|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    before|EndA|none none 0 0 0|none none 0 0 0|1 1 1 1 1
+    ┌ Warning: @implement Cell Dose in Main: Main owns neither the trait (owned by EndA) nor the type (owned by EndA): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+    └ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/ownership.jl:737
+    after|Main|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndA|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    after|EndU|none 1 0 0 1|none none 0 0 0|1 1 1 1 1
+    image|true
+    
+n303_no_ends_across_images: FAILED: 4
+
+real	0m10.940s
+user	0m7.804s
+sys	0m1.845s
+exit 1

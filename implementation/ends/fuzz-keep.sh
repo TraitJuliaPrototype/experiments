@@ -1,0 +1,5 @@
+#!/bin/bash
+# fuzz-keep.jl, a process per seed.   A=base|stage tools-local/onnode.sh -c 32 -m 120G -t 2:00:00 -- fuzz-keep.sh [first] [last] [steps]
+source "$(dirname "$0")/common.sh"; cd $H; a=${1:-1}; b=${2:-600}; s=${3:-40}; $J -e 'using TraitWorld' > /dev/null 2>&1; t=$(mktemp -d -p $TMPDIR); L=$H/logs/fuzz-keep-$A.log
+seq $a $b | xargs -P ${SLURM_CPUS_PER_TASK:-4} -I{} bash -c "timeout -k 5 900 $J fuzz-keep.jl {} $s > $t/{} 2>&1; r=\$?; [ \$r = 0 ] || echo \"seed {} exit \$r CRASH WRONG\" >> $t/{}"
+{ header; for i in $(seq $a $b); do grep -a '^seed' $t/$i | tail -1 | cut -c1-260; done; echo "seeds $a to $b, steps $s, right $(cat $t/* | grep -aE '^seed.*right$' | sort -u | wc -l), wrong $(cat $t/* | grep -aE '^seed.*WRONG$' | sort -u | wc -l), answers asked $(cat $t/* | grep -aoE '^seed [0-9]+ asked [0-9]+' | awk '{n+=$4} END {print n}'), wrong $(cat $t/* | grep -aoE ' wrong [0-9]+ (right|WRONG)$' | awk '{n+=$2} END {print n+0}')"; } > $L; tail -1 $L; grep -a WRONG $L | head -5; echo $t
