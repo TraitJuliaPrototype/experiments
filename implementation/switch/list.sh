@@ -7,7 +7,7 @@ want() { [[ " $parts " == *" $1 "* ]]; }
 want list && { (cd $AH; timeout 900 $J --project=$LIB $I/ne9-review/harness.jl list.jl) > $T/a-list 2>&1 & }
 want sampled && { (cd $I/ne9-review; timeout 1500 $J --project=$LIB harness.jl sampled.jl) > $T/b-sampled 2>&1 & }
 want gates && { sed 's#JULIA_LOAD_PATH"\] = join(\[envdir, "@stdlib"\]#JULIA_LOAD_PATH"] = join([envdir, "'$I'/ne8b/prefs-on", "@stdlib"]#' $I/gates/n93_*.jl > $T/n93.jl
-  for g in n95 n96; do sed 's#join(\[envdir, "@stdlib"\]#join([envdir, "'$I'/ne8b/prefs-on", "@stdlib"]#' $I/gates/${g}_*.jl > $T/$g.jl; done; cp $I/gates/n36_*.jl $T/n36.jl
+  for g in n95 n96; do sed 's#join(\[envdir, "@stdlib"\]#join([envdir, "'$I'/ne8b/prefs-on", "@stdlib"]#' $I/gates/${g}_*.jl > $T/$g.jl; done; echo "include(\"$(ls $I/gates/n36_*.jl)\")" > $T/n36.jl
   for g in n93 n95 n96 n36; do { timeout 900 $J --project=$LIB $T/$g.jl; echo "GATE $g exit $?"; } > $T/d-$g 2>&1 & done; }
 # (the forms at an entry's variable under the set, as the review wrote them, and at one under no bound)
 sed -e 's/where {T<:Base.Equatable}\\n return/where {T}\\n return/' -e 's/"wr", k/"free", k/' -e '/(run1, "union"/d' $I/ne8b-review/reach420.jl > $T/free.jl
