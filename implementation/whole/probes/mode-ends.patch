@@ -1,0 +1,13 @@
+diff --git a/src/bounds.jl b/src/bounds.jl
+index 441c448..062e6bd 100644
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -6219,6 +6219,8 @@ function check_at_end(M::Module, mode::Int)
+     idle = last(assumed_places(r))
+     isempty(idle) || @warn string(M, ": assumptions the check does not need (it settles the call): ", join(assumed_text.(idle), "; "))
+     if passes(r)
++        # the proxy of stage whole: a module whose check passed is an ordinary trait module when its code runs
++        ccall(:jl_generating_output, Cint, ()) == 0 || ccall(:jl_set_module_trait_option, Cvoid, (Any, Cint, Cint), M, 32, 0)
+         own, carried = given_of(r)
+         all(iszero, own .+ carried) || @info string(M, ": fully typed; ", given_text(own, carried))
+         return nothing
