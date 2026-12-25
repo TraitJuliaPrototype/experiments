@@ -160,8 +160,9 @@ if abspath(PROGRAM_FILE) == @__FILE__
         # (what hid the recursion is kept for no later question: not by one that makes it first)
         verdict(Keeps.again, (NTuple{3,Float64},)); after = kept_of(); twice = verdict(Keeps.grown, (Tuple{Float64},))
         none = from_nothing(Keeps.grown, (Tuple{Float64},))
-        # (how a refusal's text writes a call that follows from it depends on what was asked before, on the base too)
-        texts(v) = (v[1], replace(v[2], r"because of it: .*" => "")); same = texts(kept) == texts(twice) == texts(none)
+        # (two parts of a refusal's text depend on what was asked before, on the base too: how it writes a call that follows from it, and the type it proposes,
+        # which is that of a call the session compiled; inference compiles a call that it evaluates)
+        texts(v) = (v[1], replace(v[2], r"because of it: .*|→ .*" => "")); same = texts(kept) == texts(twice) == texts(none)
         println(same ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED", "; kept before: ", before, "; then: ", hid, "; then: ", after)
         same || println(kept[1] ? "accepted" : "refused", "\n", kept[2], "\n---- from nothing\n", none[2])
     elseif mode == "leaks"
