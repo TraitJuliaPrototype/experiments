@@ -180,6 +180,19 @@ boxed(f, x::T) where {T} = Dynamic{Callable{Tuple{T},T}}(f::Callable{Tuple{T},T}
 right("a function kept without a signature, asserted at one", ["P" => KEPTFN * "e(k::Kp, x::Int) = boxed(raw(k), x)(x)"], "e(Kp(x -> x + 1), 1) == 2")
 right("a function given without a signature, asserted at one", ["P" => KEPTFN * "e(k::Callable, x::Int) = boxed(k, x)(x)"], "e(x -> x + 1, 1) == 2")
 wrong("a function kept, asserted at one signature and called at another", "P", r"outside its Callable", ["P" => KEPTFN * "e(k::Kp, x::Int) = boxed(raw(k), x)(\"a\")"])
+# A function boxed at two signatures is read at one after the other: the second, at a deeper type, is no recursion of the first
+const TWOSIGS = """
+export e
+struct Pt; k::Int; end
+@implement Callable Pt
+(r::Pt)(x) = count_(r, x)
+count_(r::Pt, x::Vector) = many(x) + r.k
+many(x::Vector) = length(x)
+e(x::Int) = (f = Dynamic{All{Callable{Tuple{Vector{Int}}, Int}, Callable{Tuple{Vector{Vector{Vector{Int}}}}, Int}}}(Pt(x)); f([1, 2])::Int)
+"""
+right("a function at two signatures", ["P" => TWOSIGS], "e(3) == 5")
+wrong("the second signature's result another", "P", r"returns", ["P" => TWOSIGS * "many(x::Vector{Vector{Vector{Int}}}) = \"a\"\ncount_(r::Pt, x::Vector{Vector{Vector{Int}}}) = many(x)"])
+wrong("a box of a struct with a call method that does not declare `Callable`", "P", r"Callable", ["P" => replace(TWOSIGS, "@implement Callable Pt\n" => "")])
 # A member that is callable besides, given to a function of another package's: at the trait it calls nothing
 const TRAJ = """
 export Tj, comp, each
@@ -214,7 +227,7 @@ right("a store by a conversion of the module's own", ["P" => STORE * "Base.conve
 wrong("a store whose items no method converts", "P", r"no method", ["P" => STORE * "store!(h::Hx, v::Vector{Float64}) = (h.w = v; h)"])
 wrong("a store of a text", "P", r"no method|convert", ["P" => STORE * "store!(h::Hx, s::String) = (h.n = s; h)"])
 # The joint methods that two traits stating one operation need (traits §6.3): each forwards to the member, as the two traits' own do.
-# (Last: each program's trait states Base's `+` for `Float64`, so later programs' would tie with it)
+# (Late: each program's trait states Base's `+` for `Float64`, so later programs' would tie with it)
 const JOINT = raw"""
 export St, half, T3
 @trait St begin
@@ -239,4 +252,27 @@ wrong("one that returns another value", "P", r"contract|result|outside", ["P" =>
 wrong("one that calls another function", "P", r"contract|result|outside|no method", ["P" => JOINT * replace(LOOP, "unwrap(a) / h" => "string(unwrap(a))") * MEMBERS])
 wrong("one that forwards with another argument", "P", r"contract|result|outside|no method", ["P" => JOINT * replace(LOOP, "unwrap(a) / h" => "unwrap(a) / \"b\"") * MEMBERS])
 wrong("a kept value that adds a text", "P", r"no method", ["P" => JOINT * LOOP * "export g\ng(a::Dynamic{<:St}) = unwrap(a) + \"b\"\n" * MEMBERS])
+# A plain package's method of a Base operation that a trait of another package states: at its own type it is its owner's to define; one that
+# would run in place of the wrapper's forwarding is refused. (Last: a package checked before asks its verdict again at them)
+module PlusTrait
+using TraitWorld
+@trait Nm begin
+    Base.:+(a::Nm, b::Self)::Self
+    Base.:/(a::Nm, h::Float64)::Self
+end
+struct V; x::Float64; end
+Base.:+(a::V, b::V) = V(a.x + b.x)
+Base.:/(a::V, h::Float64) = V(a.x / h)
+@implement Nm V
+end
+module PlusPlain
+struct T; end
+end
+defines(ex) = try Core.eval(Main, ex); true catch; false end
+holds(name, x::Bool) = (COUNT[] += 1; x || fail(name, "it does not hold"); nothing)
+holds("a plain package's `+(::Any, x::Own)` beside the trait", defines(:(Base.:+(::Any, ::PlusPlain.T) = 1)) && Base.invokelatest(+, 1, PlusPlain.T()) == 1)
+holds("its `/(::Any, x::Own)` beside the trait", defines(:(Base.:/(::Any, ::PlusPlain.T) = 2)) && Base.invokelatest(/, 1, PlusPlain.T()) == 2)
+holds("one that takes the stated argument too must be refused", !defines(:(Base.:/(a::Any, b::Union{Float64, PlusPlain.T}) = 1)))
+holds("one at the wrapper and the stated argument must be refused", !defines(:(Base.:/(a::Compiled{PlusTrait.V}, b::Float64) = 1)))
+holds("one at the wrapper and the member must be refused", !defines(:(Base.:+(a::Compiled{PlusTrait.V}, b::PlusTrait.V) = 1)))
 done("n301_contracts_words_at_open_values")
