@@ -8,7 +8,7 @@ module P
 using TraitWorld
 @enforce_fully_typed @trait_module
 export shown, same, double
-shown(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (662: the error is of any type)
+shown(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (the caught error is a `DomainError`, or what `>` raises: a program's errors are known)
 same(v::Vector{T}) where {T} = isequal(v[1], v[2])
 function double(x::T)::T where {T<:FloatLike}; return x + x; end
 end
@@ -38,8 +38,8 @@ function case(what, f, want, says = nothing)
     ok = out[1][1] == want && out[2][1] == want && (says === nothing ? isempty(out[1][2]) : any(contains(says), out[1][2])) && isempty(out[2][2])
     println(ok ? "right" : "WRONG", "\t", what, "\t", out[1][1], "\twarnings ", length(out[1][2]), " then ", length(out[2][2]), isempty(out[1][2]) ? "" : string("\t", first(replace(out[1][2][1], r"\s+" => " "), 420)))
 end
-case("an entry that passed, a call left to run time", () -> P.shown(0), repr("DomainError with 0:\n"), "This is a fault of the check")
+case("an entry that passed, its caught error known", () -> P.shown(0), repr("DomainError with 0:\n"))
 case("the same at a type that is no declared type", () -> P.same(Any[1, 2]), "raises NotFullyTypedError")
-case("an entry that passed, at a type of a package no check read", () -> P.double(Plain.Loose(1.0)), repr(Plain.Loose(2.0)), "Plain")
+case("an entry that passed, at a type of a package no check read", () -> P.double(Plain.Loose(1.0)), repr(Plain.Loose(2.0)), "is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call")
 case("an entry that passed, at a declared type", () -> P.double(1.5), "3.0")
 case("a method's own mode", () -> Own.left(Any[1, 2]), "raises NotFullyTypedError")
