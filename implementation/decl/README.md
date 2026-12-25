@@ -126,8 +126,8 @@ On julia 42bb66d562, TraitWorld b3ca75e (`../oracle-runs/decl/`; `../oracle-runs
 | base | `ambiguous` 6 and `detect_ambiguities` 4, as at the base |
 | corpus | 366 of 484 rows pass with the engine off, 365 at the base: `CF8` passes now, and its mark of an expected failure is taken off |
 | mbuilds | no failure |
-| scan, record | only what is known: 2 in the scan (E-615), 783 in the record (299, 308, T-207, T-208, T-248) |
-| five packages (`../comp`) | the verdicts are those of stage `prt`: Uncertain 63 of 63, RingBuffers 23 of 23, SortedMaps 31 and 2 not yet, Numerics 61 of 61, TextTables 46 and 6 not yet, Lab 35 and 1 refused. Tests, pairs, orders and builds as there (`logs/comp/run.out`). Four entries change what is said of a build: three no longer name `LazyString`, for `String(s)` is stated now, and one of Numerics builds |
+| scan, record | only what is known: 2 in the scan (E-615), 780 in the record (299, 308, T-207, T-208, T-248) |
+| five packages (`../comp`) | the verdicts are those of stage `prt`, and 18 entries more in Uncertain, the operations that are written from `oftype` now (889): Uncertain 81 of 81, RingBuffers 23 of 23, SortedMaps 31 and 2 not yet, Numerics 61 of 61, TextTables 46 and 6 not yet, Lab 35 and 1 refused. Tests, pairs, orders and builds as there (`logs/comp/run.out`). Four entries change what is said of a build: three no longer name `LazyString`, for `String(s)` is stated now, and one of Numerics builds |
 | the reviewers' mutants | 14 of 15 are caught, on this library and on the base; `ctor-unasked` on neither (`logs/mutants-f.log`, `-b.log`) |
 | the ports' own tests | TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations pass (`logs/ports-f.log`) |
 
@@ -150,7 +150,7 @@ The review: [`../decl-review/REVIEW.md`](../decl-review/REVIEW.md). It keeps the
 | | What was wrong | What was done |
 |---|---|---|
 | 886 | A method that lies over a part of a declared signature was judged by nothing with the engine on | The engine judges a method wherever it meets a declared signature, as traits §6.8 says and as the check without the engine does. A meeting at which no value can be (`X` beside `AbstractArray`, where no member of `X` is an array) is left out, and is asked again when a type becomes a member. A part that another method serves is that method's. B is refused in every program of the review; `trait-copy-ok` and `trait-not-ok` pass |
-| 889 | A family of numbers was asked for its promotion at one type, `Float64`, the one where the rule held | The promotion is asked at the family's open type and at each type that the rules name. Where a rule covers the whole family, it stands. Where none does, the operations are written from `oftype`. Where a rule covers a part (`Measurement{T}` with a `T`), `@implement` is refused and names the type at which it fails |
+| 889 | A family of numbers was asked for its promotion at one type, `Float64`, the one where the rule held | The promotion is asked at the family's open type and at each type that the rules name. Where a rule covers the whole family, it stands. Where none does, or one that covers a part (`Measurement{T}` with a `T`), the operations are written from `oftype`: Uncertain passes, and is right at `Float32` too. Where a rule leads from one type of the family to another (`Du{Float32}` to `Du{Float64}`), `@implement` is refused, and names both. |
 | | Why the false promotion with an `Int` passed | The base never judged it either. It refused B only because the derived `sign` compares `a < zero(a)`, which gave `Any` at the family. The stage reads that call by the set's contract, which is right, and so nothing was left to refuse B |
 | 888 | `copy` was stated at every abstract array, and a package breaks it by its `similar` | `copy` is stated at `Array{T,N}` alone. To state `similar` too would not close it: `copy` of any other array also runs that array's `copyto!`, `axes` and `setindex!`, and `similar` can be asked at 246 of 411 kinds of array only (`logs/members-f.log`). **No entry of the path is lost** |
 | 887 | A type `Vec{T} <: AbstractVector{T}` without `size` or `getindex` passed | At the end of a fully typed module, each of its types under an abstract container of Julia's is held to the contract that the library states of all of them, by the check that a membership uses (`_check_container`). The message lists what such a type's own methods are |
@@ -176,8 +176,8 @@ The review: [`../decl-review/REVIEW.md`](../decl-review/REVIEW.md). It keeps the
 
 **What the repairs do not reach:**
 
-- A type of a *plain* module under an abstract container is not held to the contract. A checked caller that meets it is refused, by the call.
-- A family whose promotion rule covers a part, and which another package owns, cannot join by `@implement`. The owner writes the rule for the family.
+- **A type of a *plain* module under an abstract container is not held to the contract.** `struct Vec{T} <: AbstractVector{T}` without `size` in a plain module, read by a checked A through `v::AbstractVector{T}` and built by a checked U: A and U pass, and `length` raises (`plain_container.jl`, `logs/plain_container-limit-decl-tw.log`). The base refuses A. No check ends a plain module, so nobody is asked; A's verdict names that it rests on every such type. To ask at U, where the plain type enters the field, is a mechanism of its own. A build refuses the call.
+- `@implement` writes nothing at a type that its package does not own. So a family of another package's whose rule covers a part cannot join there: its owner declares it.
 - `string(x, y)` is not stated. A's call of it with B's faulty `print` is refused at U alone, as at the base.
 - `get(io, k, d)` is stated at a default that is a number, a text, a character, a symbol or a module. A tuple as default states nothing: a right method `get(io::MyIO, k, d) = d` could not be judged at a tuple of any items.
 - Arithmetic and `Float64(x)` together: `T <: All{FloatLike, Floatable}` is refused for `x + x` (T-200). A named set works: `@trait MachineFloat <: (FloatLike, Floatable)`, with its members listed.
@@ -190,6 +190,7 @@ The review: [`../decl-review/REVIEW.md`](../decl-review/REVIEW.md). It keeps the
 | 897 | `get!(() -> "a", Dict(1 => 2), 3)` is accepted, and raises |
 | 898 | `mapreduce(b -> "a", +, v; init = 0)` is accepted, and raises |
 | 899 | In one session, a right `get` or `haskey` at B's own `IO` is refused if A was defined first, and accepted if B was. Precompiled packages are right in both orders |
+| no ID yet | A checked method at a `HasLength` raises an `ImplementError` at `big(1):big(2)` and at `Int128(1):Int128(2)`: the membership is asked at `HasTLength{Int}`. Found here, the same on the base (`haslength_big.jl`) |
 
 ## How to run
 
