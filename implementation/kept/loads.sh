@@ -3,7 +3,7 @@
 # packages of others come from the workspace's); then the loads, five new processes each, by turns; the sizes of the images
 source "$(dirname "$0")/env.sh"; head_of; N=${1:-2}; P="TraitCSV TraitTables TraitMakie TraitDifferentialEquations"
 export JULIA_SESSION_STORE=0 JULIA_NUM_PRECOMPILE_TASKS=1
-side() { [ $1 = b ] && { J=$R/wt/rec-julia/julia W=$R/wt/keep-base/work; } || { J=$R/wt/keep-julia/julia W=$R/wt/keep-root/work; }; DP=$R/wt/keep-tmp/loads-$1; export JULIA_DEPOT_PATH=$DP:$R/.julia-depot:; }
+side() { [ $1 = b ] && { J=$R/wt/ends-julia/julia W=$R/wt/keep-base/work; } || { J=$R/wt/keep-julia/julia W=$R/wt/keep-root/work; }; DP=$R/wt/keep-tmp/loads-$1; export JULIA_DEPOT_PATH=$DP:$R/.julia-depot:; }
 pre() { local t=$(date +%s%N); $J --startup-file=no --project=$W -e "using $1" > /dev/null 2>&1 || echo "FAILED $1"; echo -n " $1 $(( ($(date +%s%N) - t) / 1000000 ))"; }
 # (what others' packages need of this julia's is compiled first and kept: a round before the first)
 for i in $(seq 0 $N); do for a in b j; do side $a; mkdir -p $DP
