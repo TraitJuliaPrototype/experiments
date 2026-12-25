@@ -35,7 +35,7 @@ end
 @eval many(n::Int) = $(foldr((k, r) -> :(n == $k ? throw($(Symbol(:E, k))(n)) : $r), 1:80; init = 0))
 h_many(n::Int) = try many(n) catch e; showerror(stderr, e); 1 end
 end
-const REPORT = (TW._build_base(); Tuple{typeof(Base.invokelatest(getglobal, Base, :_built_report)),Base.RefValue{Exception}})
+const REPORT = (TW._build_base(); Tuple{typeof(Base.invokelatest(TW._built, Base, :_built_report)),Base.RefValue{Exception}})
 rep(f) = TW.fully_typed_by_type(Tuple{typeof(f),Int}; beside = Any[REPORT])
 for f in (P.raise, P.h_showerror, P.h_sprint, P.h_msg, P.h_msgs, P.h_string, P.h_throw, P.h_log, P.h_text, P.h_many)
     r = rep(f)

@@ -1,0 +1,114 @@
+#### 1 x 2 x
+csp14c02
+2026-12-25T11:21:09+01:00
+91.55 90.49 90.20 90/3837 956446
+arm stage julia 711aa2ec6f library 56ea5ba
+== 1: no Any[Union{Float64, Int64, String}]
+      before x x2(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x3(Int64, Int64): KEPT Int64
+      before x x3(Tuple{Int64}, Int64): KEPT Int64
+      before x x4(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x4(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before x x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before x x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x9(Tuple{Int64}, Int64): KEPT Int64
+== x
+      before 2 x2(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x3(Int64, Int64): KEPT Int64
+      before 2 x3(Tuple{Int64}, Int64): KEPT Int64
+      before 2 x4(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x4(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x9(Tuple{Int64}, Int64): KEPT Int64
+== 2: no Any[Union{Float64, Int64, String}]
+      before x x2(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x3(Int64, Int64): KEPT Int64
+      before x x3(Tuple{Int64}, Int64): KEPT Int64
+      before x x4(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x4(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before x x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before x x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x9(Tuple{Int64}, Int64): KEPT Int64
+== x
+#### 1 -2 2 x
+csp14c02
+2026-12-25T11:21:12+01:00
+91.59 90.52 90.21 83/3835 956474
+arm stage julia 711aa2ec6f library 56ea5ba
+== 1: no Any[Union{Float64, Int64, String}]
+      before -2 x2(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before -2 x3(Int64, Int64): KEPT Int64
+      before -2 x3(Tuple{Int64}, Int64): KEPT Int64
+      before -2 x4(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before -2 x4(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before -2 x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before -2 x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before -2 x9(Tuple{Int64}, Int64): KEPT Int64
+== -2: no Any[Union{Float64, Int64, String}, Union{Float64, Int64, String}]
+      before 2 x2(Int64, Int64): KEPT(ended) Union{Float64, Int64, String}
+      before 2 x3(Int64, Int64): KEPT(ended) Int64
+      before 2 x3(Tuple{Int64}, Int64): KEPT(ended) Int64
+      before 2 x4(Int64, Int64): KEPT(ended) Union{Float64, Int64, String}
+      before 2 x4(Tuple{Int64}, Int64): KEPT(ended) Union{Float64, Int64, String}
+      before 2 x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before 2 x9(Tuple{Int64}, Int64): KEPT(ended) Int64
+== 2: yes Any[Union{Float64, Int64}]
+      before x x2(Int64, Int64): KEPT Union{Float64, Int64} | KEPT(ended) Union{Float64, Int64, String}
+      before x x3(Int64, Int64): KEPT(ended) Int64
+      before x x3(Tuple{Int64}, Int64): KEPT Int64 | KEPT(ended) Int64
+      before x x4(Int64, Int64): KEPT Union{Float64, Int64, String} | KEPT(ended) Union{Float64, Int64, String}
+      before x x4(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String} | KEPT(ended) Union{Float64, Int64, String}
+      before x x7(Tuple{Int64}, Int64): KEPT Union{Float64, Int64, String}
+      before x x7(Int64, Int64): KEPT Union{Float64, Int64, String}
+      before x x9(Tuple{Int64}, Int64): KEPT Int64 | KEPT(ended) Int64
+== x
+#### shown
+csp14c02
+2026-12-25T11:21:15+01:00
+91.59 90.52 90.21 90/3836 956504
+arm stage julia 711aa2ec6f library 56ea5ba
+== 1: no Any[Union{Float64, Int64, String}]
+  x4(Int64, Int64) => Core.Const(1) at constants cycle 10 frame 10   under x2' < x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x2(Int64, Int64) => Union{Float64, Int64} at constants cycle 9 frame 9   under x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x4(Int64, Int64) => Union{Float64, Int64, String} cycle 3 frame 3   under x3 < x1
+  x9(Tuple{Int64}, Int64) => Int64 cycle 3 frame 4   under x4 < x3 < x1
+  x3(Tuple{Int64}, Int64) => Int64 cycle 3 frame 5   under x9 < x4 < x3 < x1
+  x4(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 3 frame 6   under x3 < x9 < x4 < x3 < x1
+  x7(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 3 frame 7   under x4 < x3 < x9 < x4 < x3 < x1
+  x2(Int64, Int64) => Union{Float64, Int64, String} cycle 3 frame 8   under x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x7(Int64, Int64) => Union{Float64, Int64, String} cycle 3 frame 9   under x4 < x3 < x1
+  x3(Int64, Int64) => Int64 cycle 2 frame 2   under x1
+  x1(Int64, Int64) => Union{Int64, String} cycle 1 frame 1   under 
+  x4(Int64, Int64) => Core.Const(1) at constants cycle 11 frame 11   under x2' < x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x2(Int64, Int64) => Union{Float64, Int64} at constants cycle 10 frame 10   under x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x4(Int64, Int64) => Union{Float64, Int64, String} cycle 4 frame 4   under x3 < x1
+  x9(Tuple{Int64}, Int64) => Int64 cycle 4 frame 5   under x4 < x3 < x1
+  x3(Tuple{Int64}, Int64) => Int64 cycle 4 frame 6   under x9 < x4 < x3 < x1
+  x4(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 4 frame 7   under x3 < x9 < x4 < x3 < x1
+  x7(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 4 frame 8   under x4 < x3 < x9 < x4 < x3 < x1
+  x2(Int64, Int64) => Union{Float64, Int64, String} cycle 4 frame 9   under x7 < x4 < x3 < x9 < x4 < x3 < x1
+  x7(Int64, Int64) => Union{Float64, Int64, String} cycle 4 frame 10   under x4 < x3 < x1
+  x3(Int64, Int64) => Int64 cycle 3 frame 3   under x1
+  x1(Int64, Int64) => Union{Int64, String} cycle 2 frame 2   under 
+== -2: no Any[Union{Float64, Int64, String}, Union{Float64, Int64, String}]
+  x4(Int64, Int64) => Core.Const(1) at constants cycle 10 frame 10   under x2' < x7 < x4 < x2
+  x2(Int64, Int64) => Union{Float64, Int64} at constants cycle 9 frame 9   under x7 < x4 < x2
+  x2(Int64, Int64) => Union{Float64, Int64, String} cycle 2 frame 2   under 
+  x4(Int64, Int64) => Union{Float64, Int64, String} cycle 2 frame 3   under x2
+  x9(Tuple{Int64}, Int64) => Int64 cycle 2 frame 4   under x4 < x2
+  x3(Tuple{Int64}, Int64) => Int64 cycle 2 frame 5   under x9 < x4 < x2
+  x4(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 2 frame 6   under x3 < x9 < x4 < x2
+  x7(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 2 frame 7   under x4 < x3 < x9 < x4 < x2
+  x7(Int64, Int64) => Union{Float64, Int64, String} cycle 2 frame 8   under x4 < x2
+== 2: yes Any[Union{Float64, Int64}]
+  x4(Int64, Int64) => Union{Float64, Int64, String} cycle 2 frame 2   under x2
+  x4(Int64, Int64) => Core.Const(1) at constants cycle 2 frame 2   under x2
+  x2(Int64, Int64) => Union{Float64, Int64} cycle 1 frame 1   under 
+  x9(Tuple{Int64}, Int64) => Int64 cycle 4 frame 4   under x4 < x2
+  x3(Tuple{Int64}, Int64) => Int64 cycle 4 frame 5   under x9 < x4 < x2
+  x4(Tuple{Int64}, Int64) => Union{Float64, Int64, String} cycle 4 frame 6   under x3 < x9 < x4 < x2
+  x4(Int64, Int64) => Union{Float64, Int64, String} cycle 3 frame 3   under x2
+  x4(Int64, Int64) => Core.Const(1) at constants cycle 3 frame 3   under x2
+  x2(Int64, Int64) => Union{Float64, Int64} cycle 2 frame 2   under 
