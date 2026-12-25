@@ -53,7 +53,7 @@ The library keeps one check between questions (`_CHECKS_KEPT`), and a build star
 | b | 36 nested calls: `map`, `mapreduce`, `filter`, `sum`, `any`, broadcast, `findall`, `accumulate`, `sort` … up to four deep | **Holds.** 0 wide, 0 by order, for types and for verdicts. Before: 12 wide and 11 by order in types, 5 and 3 in verdicts | `hof.log` |
 | c | Plain code | **Holds.** 0 types differ between base and stage: 58,217 plain instances of Base's image, 103,907 with the standard library, 75,341 with comp, 87,619 with the ports. comp: 20 instances of `print`, `show`, `string` have one effect bit better (below). The twin of each random program, all plain: 0 of 4332 types differ from the base, 0 of 3944 from v1.13.2, and as many depend on the order | `plain.log`, `rand.log` |
 | d | Inference time over the ports | **Holds.** Inference is within the noise; a question of `fully_typed` costs about 6 ms more (2 to 3 % over the ports, 7 % over comp) | `time.log`, `fresh.log` |
-| e | Chains end | **Holds** for every chain tried. In a build's check, five of them did not end in 120 s before; the slowest now takes 14 s | `chains.log`, `chains-verdict.log` |
+| e | Chains end | **Holds** for every chain tried. In a build's check, six of them did not end in 120 s before; the slowest now takes 14 s | `chains.log`, `chains-verdict.log` |
 
 In `plain.log` one row counts as "compiler TYPE differs". It is a closure of the compiler whose number moved, not a type.
 
@@ -124,7 +124,7 @@ For half 2, three earlier forms were too coarse. They dropped the kept check whe
 
 # Findings met
 
-- **845** `fully_typed` of a chain without end took over 120 s in five of the chains: the walk of the session's records followed it. Fixed (`chains-verdict.log`).
+- **845** `fully_typed` of a chain without end took over 120 s in six of the chains: the walk of the session's records followed it. Fixed (`chains-verdict.log`).
 - **846** The errors' printer called itself at a growing stream type. Fixed. The check itself takes this class for a recursion, rightly.
 - **847** An internal error in the check's hook shows as "not fully typed", with the function's name and no word of the error. Open.
 - **848** The same `print` of a value inside another's `print` was taken for a recursion, so its effects were one bit worse (20 plain instances of comp, 20 of 4,698 by order). Gone on the stage. It touches 762.
@@ -138,7 +138,12 @@ For half 2, three earlier forms were too coarse. They dropped the kept check whe
 | Gates n279 to n282 (this stage), n293 (stage decl, packages in both orders) | pass | `../oracle-runs/rec/` |
 | comp's five packages | as on stage decl's build; only the order of rows, names and times differ | `comp/` against `../decl/logs/comp/` |
 | The Compiler's own tests | the same three failures as the base (`invalidation.jl` 108, 211, 273) | `ctests.log` |
-| The oracles | @@ORACLES@@ | `../oracle-runs/rec/` |
+| The oracles | **Nothing unexpected.** Gates 279 of 281 (n75 and n130 known); suites, base, scan, record, lib, corpus: known failures only; the four programs build with 0 errors and equal output. `gates` and `record` ran again after the two repairs below; the other six ran on the same julia and library | `../oracle-runs/rec/` |
+
+Two repairs in the experiments came out of the oracles:
+
+- **Gate n113** needed a target without code, and had one only because `print(::IOContext, ::Int64)` inside `print` was taken for a recursion. On the stage it gets code. The gate now has a real recursion whose types grow, and passes on the base too.
+- **The record's oracle** showed 10 rows not in its list, all in the library's own `_empty_program_check`: a known fault of the record (308, a `@nospecialize` constructor that converts by dispatch) seen one frame further up. One line in `known.txt`.
 
 # How to run
 
