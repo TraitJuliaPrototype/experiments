@@ -9,8 +9,8 @@ include(joinpath(@__DIR__, "..", "kept", "sessions.jl"))
     # (within a session first, where what is kept is its own; then across, where it is an image's)
     for m in ("within", "across")
         m == "across" && write_checks()
-        for (e, s) in zip(edits, asyncmap(e -> session(cases, m, e), edits; ntasks = 5))
-            @test s == "same refused loaded\n" || (println(m, " ", e, ": ", s); false)
+        for (e, s) in zip(edits, asyncmap(e -> both(cases, m, e)[1], edits; ntasks = 5))
+            @test s == (m == "within" ? "same refused" : "same refused loaded") || (println(m, " ", e, ": ", s); false)
         end
     end
 end

@@ -9,16 +9,16 @@
 include(joinpath(@__DIR__, "..", "kept", "sessions.jl"))
 @testset "n287: kept, and says the same" begin
     write_checks()
-    s = session(cases, "raising", "")
-    @test startswith(s, "same refused loaded\n") && contains(s, "missing_field") && contains(s, "`positive(-1)` raises ErrorException") || (println(s); false)
+    (v, s) = both(cases, "raising", "")
+    @test v == "same refused refused loaded" && contains(s, "missing_field") && contains(s, "`positive(-1)` raises ErrorException") || (println(s); false)
     rm(keeps_checks; recursive = true)
     write_checks("hide")
-    s = session(cases, "hidden", "")
-    @test s == "same refused loaded; kept before: again3 again4 grow3 grow4; then: again4 grow4; then: again4 grow4\n" || (println(s); false)
+    s = both(cases, "hidden", "")[1]
+    @test s == "same refused accepted refused loaded; kept before: again3 again4 grow3 grow4; then: again4 grow4; then: again4 grow4" || (println(s); false)
     session(cases, "hide both", "")
     timedwait(() -> !any(startswith("writer.p"), readdir(keeps_checks)), 120)
-    s = session(cases, "hidden", "")
-    @test startswith(s, "same refused loaded;") && endswith(s, "then: again4 grow4\n") || (println(s); false)
+    s = both(cases, "hidden", "")[1]
+    @test startswith(s, "same refused accepted refused loaded;") && endswith(s, "then: again4 grow4") || (println(s); false)
     ne10 = joinpath(@__DIR__, "..", "ne10")
     s = session(joinpath(@__DIR__, "..", "kept", "asked.jl"); JULIA_LOAD_PATH = "@:$ne10/pkgs:$ne10/prefs-on:@stdlib")
     @test s == "the package true, its dependent meanwhile nothing, then true; checked again 0\n" || (println(s); false)

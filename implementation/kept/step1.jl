@@ -1,5 +1,5 @@
 # step1.jl: the two owners within a session, no image. The target program's check (E-972's session), what of it is kept and
-# why the rest is not; a second program's check in the same session; each verdict against a check with nothing kept.
+# why the rest is not; a second program's check in the same session.
 include(joinpath(@__DIR__, "session.jl"))
 own(ci) = Float64(reinterpret(Float16, ci.time_infer_self))
 function prepared(sig)                                     # the check the next question uses, with its notes on
@@ -107,12 +107,5 @@ for (what, sig) in ("the target program" => M1, "a second program" => M2, "the t
     verdicts[what] = text(r)
     println(what, ": ", t, " ms, ", length(r.sites), " sites, ", length(r.refusals), " refusals"); report(k, seen)
     union!(seen, all_kept())
-end
-TW._KEEP_CHECKS[] = false
-for (what, sig) in ("the target program" => M1, "a second program" => M2)
-    TW._drop_kept_checks!()
-    r, t = ask(sig)
-    println(what, ", nothing kept: ", t, " ms; the same verdict: ", text(r) == verdicts[what])
-    text(r) == verdicts[what] || (write("fresh.txt", text(r)); write("kept.txt", verdicts[what]))
 end
 println(verdicts["the target program"]); println(verdicts["a second program"])

@@ -1,14 +1,13 @@
-# random.jl: random edits against a check from nothing. An edit gives the calls of one inferred code instance a method of their own, more
+# random.jl: random edits, each side of the comparison (sides.jl, `random.sh`). An edit gives the calls of one inferred code instance a method of their own, more
 # specific than the one they reached, that calls that one and hides its result's type: what the program does stays, what a check can prove of it
 # does not.
 #     random.jl list <file>             the edits that the target program's code offers, written to the file, one a line
-#     random.jl within <seed> <n>       n edits in one session, each between two checks and taken back after
+#     random.jl within <seed> <n> <file> n of the file's edits in one session, each between two checks and taken back after
 #     random.jl across <seed> <file>    one of the file's edits before the session's first check, which loads the image
-# One line per edit: whether the verdict is that of a check with nothing kept. TARGET=second: the smaller program.
+# One line per edit: the verdict. TARGET=second: the smaller program.
 using Random
 const FIRST = true
-include(joinpath(@__DIR__, "session.jl"))
-keeping!(on) = isdefined(TW, :_KEEP_CHECKS) && (TW._KEEP_CHECKS[] = on)
+include(joinpath(@__DIR__, "session.jl")); include(joinpath(@__DIR__, "sides.jl"))
 const M = get(ENV, "TARGET", "main") == "main" ? M1 : M2
 function edit(mi)
     mi isa Core.MethodInstance && mi.def isa Method || return nothing
@@ -40,22 +39,8 @@ function offers()
     return sort!(out; by = mi -> string(mi.specTypes))
 end
 methods_of(mi) = [m.method for m in Base._methods_by_ftype(mi.specTypes, -1, Base.get_world_counter())]
-function nothing_kept()
-    TW._drop_kept_checks!(); keeping!(false)
-    r = ask(M)[1]; TW._drop_kept_checks!(); keeping!(true)
-    return r
-end
 # (the edited methods run in the checks as in the session: the checks' own code keeps its world)
-# (what decides: the verdict, the calls refused, the errors printed by name, the calls that raise. A statement's number and form in a call's text, and which of
-# a call's callers the report names, follow the order of inference, on the base too: `order.jl`)
-call_of(s) = replace(s, r"%\d+" => "%", r"φ \([^)]*\)+" => "φ", r"\s+" => " ")
-decides(r) = (isfullytyped(r), sort!(call_of.(r.refusals)), sort!([string(x[1]) for x in r.by_name]), length(r.raising), length(r.nomethods))
-function compared(what)
-    k, t = ask(M); n = nothing_kept()
-    println(decides(k) != decides(n) ? "DIFFERENT" : text(k) == text(n) ? "same" : "same but the text", " ", isfullytyped(k) ? "accepted" : "refused", " ", lpad(t, 5), " ms  ", what)
-    decides(k) == decides(n) || println("---- kept\n", first(text(k), 1500), "\n---- from nothing\n", first(text(n), 1500))
-    flush(stdout)
-end
+asked(id) = (before_question(); (r, t) = ask(M); answer(id, r, t); println(isfullytyped(r) ? "accepted" : "refused", " ", lpad(t, 5), " ms  ", id); flush(stdout))
 const w0 = Base.get_world_counter()
 mode = ARGS[1]
 if mode != "debug"
@@ -64,17 +49,19 @@ if mode == "list"
     open(ARGS[2], "w") do io; for mi in offers(); println(io, mi.specTypes); end; end
     exit()                                                 # (its end writes the image)
 elseif mode == "within"
-    rng = Xoshiro(parse(Int, ARGS[2])); ask(M); all = offers(); println(length(all), " edits offered")
+    rng = Xoshiro(parse(Int, ARGS[2])); all = readlines(ARGS[4]); before_question(); ask(M)
     for i in 1:parse(Int, ARGS[3])
-        mi = rand(rng, all)
+        line = rand(rng, all); id = string(i, " ", line)
         try
+            T = Core.eval(Main, Meta.parse(line)); m = Base._which(T); mi = CC.specialize_method(m.method, m.spec_types, m.sparams)
             old = Set(methods_of(mi)); Core.eval(Main, edit(mi))
-            Base.invoke_in_world(w0, compared, string(mi.specTypes))
+            Base.invoke_in_world(w0, asked, id)
             new = only(m for m in Base.invokelatest(methods_of, mi) if !(m in old)); Base.delete_method(new)
-        catch e; println("not asked: ", mi.specTypes, ": ", first(sprint(showerror, e), 200)); end
+        catch e; not_asked(id, e); println("not asked: ", id); end
     end
+    asked("no edit, at the end")
 elseif mode == "nothing"                                  # (each of the file's edits checked from nothing: the base's verdicts beside the stage's)
-    keeping!(false)
+    NEVER || error("SIDE=never")
     for line in readlines(ARGS[2])
         r = try
             mi = (m = Base._which(Core.eval(Main, Meta.parse(line))); CC.specialize_method(m.method, m.spec_types, m.sparams))
@@ -93,7 +80,7 @@ else
         m === nothing && continue
         mi = CC.specialize_method(m.method, m.spec_types, m.sparams); x = plain_sig(mi) ? edit(mi) : nothing
         x === nothing && continue
-        Core.eval(Main, x); Base.invoke_in_world(w0, compared, s); println("loaded ", TW._LIST_LOADED[] !== nothing); break
+        Core.eval(Main, x); Base.invoke_in_world(w0, asked, s); println("loaded ", TW._LIST_LOADED[] !== nothing); break
     end
 end
 flush(stdout); ccall(:_exit, Cvoid, (Cint,), 0)

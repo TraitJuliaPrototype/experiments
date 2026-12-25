@@ -1,11 +1,13 @@
 # cases.jl: kept results under edits (the gates n283 to n287). `including` it defines the program and the edits; as a program,
 #     julia --project=<TraitWorld tree> cases.jl across|within <edit>
-# asks for the program's verdict, with what earlier checks left, after the edit, and then with nothing kept, and prints one line each.
+# asks for the program's verdict after the edit and prints it: with what earlier checks left, or, with SIDE=never, from nothing (sides.jl). A gate runs both and
+# compares what they print (`both` in sessions.jl), but for the lines that begin with `#`, which are of the one side.
 # - across: the edit comes before the session's first check, which loads the image that an earlier session's checks left (`write`);
 # - within: the edit comes between two checks of one session.
 # BREAK=<name>: a rule taken out of the running compiler (`breaks`), under which a gate must fail.
 using TraitWorld, Keeps
 const TW = TraitWorld
+include(joinpath(@__DIR__, "sides.jl"))
 const CC = Core.Compiler
 struct Red; n::Int; end
 Keeps.hue(r::Red)::Int = r.n
@@ -36,6 +38,60 @@ tripled(x::Int) = 3x
 mutable struct Held; f::Function; end
 @noinline held(h::Held) = h
 handed(n::Int) = at_floats(Floats[doubled][1], Float64(n)) + at_ints(held(Held(tripled)).f::Ints, n)
+# recursions at growing types, whose end inference does not find (finding 950): a tuple that nests; the same beside a cycle through a second method; a
+# reference that nests; a list whose type says its length
+module Walks
+f(t, n::Int) = n == 0 ? 0 : f((t,), n - 1)
+one(args::Vector{String}) = (println(f(1, length(args))); 0)
+aux(t::Int, n::Int) = 0
+aux(t, n::Int) = n > 5 ? 1 : g(t, n - 1)
+g(t, n::Int) = n == 0 ? 0 : n == 3 ? aux(t, n) : g((t,), n - 1)
+two(args::Vector{String}) = (println(g(1, length(args))); 0)
+k(t, n::Int) = n == 0 ? 0 : k(Ref(t), n - 1)
+three(args::Vector{String}) = (println(k(1, length(args))); 0)
+struct Node{T}; v::Int; t::T; end
+grow(l, n::Int) = n == 0 ? total(l) : grow(Node(n, l), n - 1)
+total(::Nothing) = 0; total(l::Node) = l.v + total(l.t)
+four(args::Vector{String}) = (println(grow(nothing, length(args))); 0)
+end
+# two callers of one call at a constant: the second takes the first's answer, and must take what that read of the program (finding 951): the members of a set
+# (`members`), and a member that an operation's result makes (`results`). Then the program is edited so that only the second is left
+module Notes
+using TraitWorld
+@trait Animal begin
+    legs(::Self)::Int
+end
+@trait Shade begin
+    depth(::Self)::Int
+end
+@trait Maker begin
+    made(::Self)::Shade
+end
+struct Dog; n::Int; end
+legs(d::Dog)::Int = d.n
+@implement Animal Dog
+struct Pet{T}; x::T; end
+legs(p::Pet{T}) where {T} = 40
+@implement Animal Pet{T} where {T}
+struct Dark{T}; x::T; end
+depth(p::Dark{T}) where {T} = 1
+@implement Shade Dark{T} where {T}
+struct Press; n::Int; end
+made(p::Press)::Shade = Dark(p.n)
+@implement Maker Press
+loud(d::Dog) = 1
+loud(d::Pet) = (Base.inferencebarrier(1) + 1)::Int
+deep(d::Dark) = 1
+Base.@constprop :aggressive look(a::Vector{Animal}, k::Int) = k == 1 ? loud(a[1]) : k == 2 ? length(string(k)) : 0
+@noinline one(v::Vector{Animal}) = look(v, 1)
+@noinline two(v::Vector{Animal}) = look(v, 1)
+Base.@constprop :aggressive press(a::Vector{Maker}, k::Int) = k == 1 ? shown(made(a[1])) : k == 2 ? length(string(k)) : 0
+@noinline shown(s::Shade) = deep(s)
+@noinline first_(v::Vector{Maker}) = press(v, 1)
+@noinline second_(v::Vector{Maker}) = press(v, 1)
+members(args::Vector{String}) = (v = Animal[Dog(1)]; println(Core.stdout, one(v)::Int); println(Core.stdout, two(v)::Int); 0)
+results(args::Vector{String}) = (v = Maker[Press(1)]; println(Core.stdout, first_(v)::Int); println(Core.stdout, second_(v)::Int); 0)
+end
 # a replacement, laid as the library lays those of a standard library that is loaded after it
 lay(mod, ex) = (TW._define!(mod, ex); TW._make_methods!())
 # (name, what the session evaluates, whether the program is then refused)
@@ -91,11 +147,27 @@ const breaks = Dict(
     "passes" => :(closed_check_infers(interp::AbstractInterpreter) = false),
     # (the callers of what a round infers again are not sought)
     "callers" => :(closed_end_callers!(codes::Vector{Any}, stale::IdSet{Any}, world::UInt, owner::ClosedCheck) = nothing),
+    # (who takes an answer from the inference cache takes none of its notes; the notes of one kind: the results)
+    "notes" => :(take_notes!(sv::AbsIntState, answer::InferenceResult) = nothing),
     "missing" => :(add_missing_edge!(edges::Vector{Any}, @nospecialize(atype)) = nothing),
 )
 function break_rule!(name)
     name == "" && return
     name == "nothing" && return Core.eval(TW, :(_a_no_asks_again() = false))
+    # (each instance without code is inferred, whether an answer of it was taken or not)
+    name == "walk" && return Core.eval(TW, quote
+        function _reached_codes(keep::CC.ClosedCheck, mi::Core.MethodInstance, world::UInt, interp::CC.AbstractInterpreter)
+            seen, work = IdSet{Any}(), Any[mi]
+            while !isempty(work)
+                m = pop!(work); m in seen && continue; push!(seen, m); cis = _check_codes(keep, m, world)
+                if isempty(cis) && m.def isa Method && !_is_membership_method(m.def)
+                    Base.invoke_in_typeinf_world(CC.typeinf_ext, interp, m, CC.SOURCE_MODE_NOT_REQUIRED); cis = _check_codes(keep, m, world)
+                end
+                for ci in cis, e in ci.edges; e isa Core.CodeInstance && (e = CC.get_ci_mi(e)); e isa Core.MethodInstance && push!(work, e); end
+            end
+            return _reached_codes(keep, mi, world, nothing)
+        end
+    end)
     name == "hidden" && return Core.eval(TW, :(_hidden_recursion(keep::CC.ClosedCheck, held::IdSet{Any}, world::UInt) = false))
     name == "replaced" && return Core.eval(TW, :(_end_what_it_replaces!(m::Method) = nothing))
     Core.eval(CC, breaks[name])
@@ -103,7 +175,12 @@ function break_rule!(name)
     name == "edges" && unsafe_store!(cglobal(:jl_typeinf_world, UInt), Base.get_world_counter())   # (that in which images are validated)
 end
 verdict(f, T = (Vector{String},)) = (r = Base.invokelatest(fully_typed, f, T); (isfullytyped(r), sprint(show, MIME("text/plain"), r)))
-from_nothing(f, T = (Vector{String},)) = (TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = false; r = verdict(f, T); TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = true; r)
+# (`show`: what of the text is compared)
+function says(f, T = (Vector{String},); show = identity)
+    before_question(); v = verdict(f, T)
+    println(f, ": ", v[1] ? "accepted" : "refused", "\n", show(v[2])); return v
+end
+loaded() = println("# ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
 # every code instance of the session's
 function each_code(f)
     Base.visit(Core.methodtable) do m
@@ -165,20 +242,14 @@ if abspath(PROGRAM_FILE) == @__FILE__
         exit()                                             # (its end writes the image)
     end
     if mode == "programs"
-        kept = [verdict(f) for f in (main, other, main)]; none = [from_nothing(f) for f in (main, other, main)]
-        println(kept == none ? "same" : "DIFFERENT", " ", first.(kept))
+        foreach(says, (main, other, main))
     elseif mode == "repaired"
-        println("at first ", verdict(main)[1])
-        said = Any[]
+        says(main)
         for (what, fault, repair) in repairs
-            include_string(Main, fault); f = verdict(main); include_string(Main, repair); push!(said, what => (f[1], verdict(main)))
+            include_string(Main, fault); println(what); says(main; show = _ -> ""); include_string(Main, repair); says(main)
         end
-        for (what, (f, r)) in said; println(what, ": ", f ? "accepted" : "refused", ", repaired: ", r[1] ? "accepted" : "STILL REFUSED"); end
-        println("the last as from nothing: ", said[end][2][2] == from_nothing(main))
     elseif mode == "raising"                               # (a refusal's text holds what raises, and where)
-        kept = [verdict(Keeps.start), verdict(Keeps.start)]; none = from_nothing(Keeps.start)
-        println(all(==(none), kept) ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
-        print(none[2]); all(==(none), kept) || println("\n---- kept\n", kept[1][2])
+        says(Keeps.start); says(Keeps.start); loaded()
     elseif mode == "hide" || mode == "hide both"           # (the end of a recursion whose types grow asked by itself; after it, its beginning and its end)
         verdict(Keeps.again, (NTuple{3,Float64},)); mode == "hide" || verdict(Keeps.both, (NTuple{2,Float64}, Tuple{Float64}))
         exit()
@@ -190,15 +261,20 @@ if abspath(PROGRAM_FILE) == @__FILE__
             mi.def.module === Keeps && T isa DataType && T <: Tuple && isdispatchtuple(T) && push!(there, string(mi.def.name, fieldcount(T)))
         end); join(sort!(collect(there)), " "))
         TW._build_base(); TW._load_left!(); before = kept_of()
-        kept = verdict(Keeps.grown, (Tuple{Float64},)); hid = kept_of()
-        # (what hid the recursion is kept for no later question: not by one that makes it first)
-        verdict(Keeps.again, (NTuple{3,Float64},)); after = kept_of(); twice = verdict(Keeps.grown, (Tuple{Float64},))
-        none = from_nothing(Keeps.grown, (Tuple{Float64},))
         # (two parts of a refusal's text depend on what was asked before, on the base too: how it writes a call that follows from it, and the type it proposes,
         # which is that of a call the session compiled; inference compiles a call that it evaluates)
-        texts(v) = (v[1], replace(v[2], r"because of it: .*|→ .*" => "")); same = texts(kept) == texts(twice) == texts(none)
-        println(same ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED", "; kept before: ", before, "; then: ", hid, "; then: ", after)
-        same || println(kept[1] ? "accepted" : "refused", "\n", kept[2], "\n---- from nothing\n", none[2])
+        texts(t) = replace(t, r"because of it: .*|→ .*" => "")
+        says(Keeps.grown, (Tuple{Float64},); show = texts); hid = kept_of()
+        # (what hid the recursion is kept for no later question: not by one that makes it first)
+        says(Keeps.again, (NTuple{3,Float64},); show = _ -> ""); after = kept_of(); says(Keeps.grown, (Tuple{Float64},); show = texts)
+        loaded(); println("# kept before: ", before, "; then: ", hid, "; then: ", after)
+    elseif mode == "walk"
+        says(getglobal(Walks, Symbol(name)))
+    elseif mode == "notes"
+        f = getglobal(Notes, Symbol(name)); says(f)
+        Core.eval(Notes, name == "members" ? :(members(args::Vector{String}) = (v = Animal[Dog(1)]; push!(v, Pet("a")); println(Core.stdout, two(v)::Int); 0)) :
+            :(begin results(args::Vector{String}) = (v = Maker[Press(1)]; println(Core.stdout, second_(v)::Int); 0); deep(d::Dark) = (Base.inferencebarrier(1) + 1)::Int end))
+        says(f)
     elseif mode == "leaks"
         leaks()
     elseif mode == "rounds"
@@ -208,11 +284,8 @@ if abspath(PROGRAM_FILE) == @__FILE__
         end
     else
         (_, code, _) = only(e for e in edits if e[1] == name)
-        mode == "within" && verdict(main)
-        include_string(Main, code)
-        kept = verdict(main); none = from_nothing(main)
-        println(kept == none ? "same" : "DIFFERENT", " ", kept[1] ? "accepted" : "refused", " ", mode == "within" || TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
-        kept == none || println(kept[2], "\n---- from nothing\n", none[2])
+        mode == "within" && (before_question(); verdict(main))
+        include_string(Main, code); says(main); mode == "within" || loaded()
     end
     flush(stdout); ccall(:_exit, Cvoid, (Cint,), 0)        # (nothing of an edited session is written)
 end

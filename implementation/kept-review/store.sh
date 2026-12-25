@@ -1,6 +1,6 @@
 #!/bin/bash
 # store.sh: the image of the checks under another source, another preference, two sessions that write at once, a writer that is killed, and images damaged or of another build
-source "$(dirname "$0")/env.sh"; head_of; W=$R/wt/krv-work/store-$$; mkdir -p $W/p $W/e; cp -r $PH/pkgs/* $W/p/; export JULIA_LOAD_PATH=@:$W/e:$W/p:@stdlib; OLD=$JULIA_DEPOT_PATH
+source "$(dirname "$0")/env.sh"; head_of; W=$KRV-work/store-$$; mkdir -p $W/p $W/e; cp -r $PH/pkgs/* $W/p/; export JULIA_LOAD_PATH=@:$W/e:$W/p:@stdlib; OLD=$JULIA_DEPOT_PATH
 printf '[extras]\nKrA = "7c1f0a52-0000-4000-8000-0000000009a1"\n' > $W/e/Project.toml
 go() { d=$1; shift; JULIA_DEPOT_PATH=$d:$OLD jl $PH/user.jl "$@" 2>&1 | grep -v Warning | cut -c1-500 | head -6; }
 C=compiled/v1.13/checks

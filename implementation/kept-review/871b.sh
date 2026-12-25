@@ -1,7 +1,7 @@
 #!/bin/bash
 # 871b.sh: the builder's case `rounds`, with the search for callers taken out (`callers`), and the notes carried by the answers (PATCH=1)
-source "$(dirname "$0")/env.sh"; head_of; K=$R/wt/keep-exp/implementation/kept; mkdir -p $R/wt/krv-work/keeps; [ -d $R/wt/krv-work/keeps/Keeps ] || cp -r $K/pkgs/Keeps $R/wt/krv-work/keeps/
-export JULIA_LOAD_PATH=@:$R/wt/krv-work/keeps:@stdlib K PH
+source "$(dirname "$0")/env.sh"; head_of; K=$PH/../kept; mkdir -p $KRV-work/keeps; [ -d $KRV-work/keeps/Keeps ] || cp -r $K/pkgs/Keeps $KRV-work/keeps/
+export JULIA_LOAD_PATH=@:$KRV-work/keeps:@stdlib K PH
 for p in "" 1; do for b in "" callers; do echo "== PATCH=$p BREAK=$b"; PATCH=$p BREAK=$b jl -e '
 include(joinpath(ENV["K"], "cases.jl")); ENV["PATCH"] == "1" && include(joinpath(ENV["PH"], "fix951.jl")); Base.invokelatest(break_rule!, ENV["BREAK"])
 Base.invokelatest() do
