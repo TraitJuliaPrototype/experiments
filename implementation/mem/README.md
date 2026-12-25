@@ -218,3 +218,13 @@ The logs of `demo-all`, `demo-live*`, `target-all`, `target-live*` and `rounds.l
 | 12 | The full oracles on the merged heads; `comp`'s verdicts | as the base; as `../rec/logs/comp` |
 
 *Nothing above this line is changed after the first run of part 2.*
+
+## 12. A proxy asked for by the architecture review, written before its run
+
+Asked by the main session, from the architecture review (`writeup/reviews/2026-12-25-architecture.md`, proposal 5, part 1). It runs only once the rule stands and its gates
+pass. It is not built into the stage.
+
+- **What:** in a later round of a build, infer again only the instances that read a set that grew, by the notes the answers carry, with their callers. Today's build infers every noted
+  instance again.
+- **How:** `rounds.sh`, three runs by turns against the build as it is, on one node.
+- **Refuted if** the later rounds fall by less than a third, or if `late1` or a probe of `kept-probes` gives a wrong binary.
