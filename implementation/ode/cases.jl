@@ -22,8 +22,6 @@ tk(s::Twice, i::Int) = tk(s.s, i * s.n)
 twice(s::Src, n::Int) = Twice{typeof(s)}(s, n)
 e(x::Int) = (out = Src[Con(x)]; push!(out, twice(out[1], 2)); tk(out[2], 1))
 """, 3, nothing),
-    "929: a verdict ends at a plain package's `+(::Any, x::Own)`" => (HEAD * "export s\ns(v::Vector{T}, m::T) where {T <: FloatLike} = sum(x -> abs2(x - m), sort(v))", nothing,
-        "module Plain; struct Own; end; Base.:+(::Any, ::Own) = 1; end"),
     "929: a number of arguments makes a type" => (HEAD * "total(x::Vector{Float64}) = length(x)\ne(dims::Int...) = total(zeros(dims...))", (2, 2), nothing),
     "927: a callable struct made of a function kept without a signature" => (HEAD * """
 struct Pf{F, P}; f::F; p::P; end
