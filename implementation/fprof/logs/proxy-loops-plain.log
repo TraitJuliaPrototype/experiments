@@ -1,0 +1,84 @@
+csp14c03, load 89.12 87.15 86.77 of 128, 2026-12-25T23:34:55+01:00, plain: julia 45b6d15e34
+two methods: as it is                       	0.0094 ms	15000.0
+two methods: guess                          	0.0082 ms	15000.0
+enumerate over Any: as it is                	0.358 ms	3.33383335e11
+enumerate over Any: no tuple                	0.364 ms	3.33383335e11
+enumerate over Any: guess, no tuple         	0.0889 ms	3.33383335e11
+map, boxed: as it is                        	0.3095 ms	-2.50025e7
+map, Any: as it is                          	0.3964 ms	1.0001e8
+PROFILE two methods (3414 samples)
+  81.0  checkbounds essentials.jl:385
+  16.5  * float.jl:494
+  1.7   weigh Sink.jl:10
+  0.1   + float.jl:492
+  0.1   macro expansion proxy.jl:10  <- maybe_collect
+  0.1   macro expansion proxy.jl:10  <- jl_method_compiled_callptr
+  0.1   time libc.jl:295  <- 
+  0.1   macro expansion proxy.jl:10  <- ijl_gc_small_alloc
+  0.1   #43 proxy.jl:44  <- jl_get_binding_partition
+  0.1   macro expansion proxy.jl:10
+  0.1   time libc.jl:295  <- __vdso_gettimeofday
+  0.0   < float.jl:622
+  0.0   #43 proxy.jl:44
+  0.0   _iterate_abstractarray abstractarray.jl:1254
+PROFILE enumerate over Any (2642 samples)
+  17.3  indexed Sink.jl:31  <- jl_lookup_generic_
+  7.2   indexed Sink.jl:31  <- jl_gc_small_alloc_inner
+  7.0   indexed Sink.jl:31  <- sig_match_fast
+  6.2   indexed Sink.jl:31  <- jl_method_compiled_callptr
+  5.8   indexed Sink.jl:31  <- jl_to_typeof
+  5.7   indexed Sink.jl:31  <- jl_gc_state_set
+  5.6   indexed Sink.jl:31  <- ijl_apply_generic
+  4.2   indexed Sink.jl:31  <- jl_gc_alloc_
+  4.1   indexed Sink.jl:31  <- jfptr_SUM._68156
+  3.9   indexed Sink.jl:31
+  3.9   indexed Sink.jl:31  <- jfptr_MUL._61026
+  3.8   indexed Sink.jl:31  <- ijl_box_int64
+  3.8   indexed Sink.jl:31  <- jfptr_SUM._68320
+  2.8   + float.jl:492
+  2.6   indexed Sink.jl:31  <- ijl_gc_small_alloc
+  2.4   indexed Sink.jl:31  <- jfptr_MUL._60847
+  1.8   * float.jl:494
+  1.2   indexed Sink.jl:31  <- maybe_record_alloc_to_profile
+PROFILE map, boxed (2280 samples)
+  13.8  #25 proxy.jl:40  <- jl_lookup_generic_
+  9.9   #25 proxy.jl:40  <- jfptr_MUL._60853
+  8.8   #25 proxy.jl:40  <- jl_gc_state_set
+  6.9   #25 proxy.jl:40  <- jl_gc_small_alloc_inner
+  6.9   #25 proxy.jl:40
+  6.5   #25 proxy.jl:40  <- jfptr_SUB._70390
+  6.2   #25 proxy.jl:40  <- ijl_apply_generic
+  5.2   #25 proxy.jl:40  <- ijl_gc_small_alloc
+  4.7   #25 proxy.jl:40  <- sig_match_fast
+  3.9   #25 proxy.jl:40  <- jl_method_compiled_callptr
+  3.4   * float.jl:494
+  2.6   #25 proxy.jl:40  <- jl_to_typeof
+  2.6   + int.jl:87
+  2.4   checkbounds essentials.jl:385
+  2.3   collect_to! array.jl:889
+  1.5   #25 proxy.jl:40  <- maybe_collect
+  1.2   #25 proxy.jl:40  <- _jl_invoke
+  1.1   #25 proxy.jl:40  <- gc_sweep_page
+  1.0   - float.jl:490
+  0.9   #25 proxy.jl:40  <- maybe_record_alloc_to_profile
+  0.9   #25 proxy.jl:40  <- ijl_get_pgcstack
+  0.7   #25 proxy.jl:40  <- gc_add_page
+PROFILE map, Any (2957 samples)
+  11.1  collect_to! array.jl:889  <- obvious_subtype
+  6.6   iterate generator.jl:48  <- jl_lookup_generic_
+  5.4   macro expansion reduce.jl:264  <- jl_lookup_generic_
+  4.6   _setindex! array.jl:1025
+  4.6   add_sum reduce.jl:19
+  4.2   collect_to! array.jl:889  <- ijl_subtype_env
+  4.0   macro expansion reduce.jl:264  <- 
+  3.9   * float.jl:494
+  3.7   iterate generator.jl:48  <- 
+  3.7   + float.jl:492
+  3.3   collect_to! array.jl:889
+  2.6   iterate generator.jl:48  <- ijl_apply_generic
+  2.6   getproperty Base_compiler.jl:57
+  2.4   macro expansion reduce.jl:264  <- sig_match_fast
+  2.3   macro expansion reduce.jl:264  <- ijl_apply_generic
+  1.9   macro expansion reduce.jl:264  <- jl_method_compiled_callptr
+  1.7   iterate generator.jl:48  <- jl_gc_small_alloc_inner
+  1.6   macro expansion reduce.jl:264  <- jl_to_typeof
