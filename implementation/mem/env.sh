@@ -2,5 +2,6 @@
 R=/p/projects/coen/julia-trait-bound; H=$R/wt/mem-exp/implementation/mem; W=$R/wt/mem-work
 T=${JULIA_TREE:-$R/wt/ends-julia}; J=$T/julia; TWP=${LIBRARY:-$R/TraitWorld}
 export JULIA_DEPOT_PATH=${DEPOT:-$R/wt/mem-depot/$(basename $T)}:$R/.julia-depot: JULIA_PKG_OFFLINE=true JULIA_SESSION_STORE=0 JULIA_NUM_THREADS=1 TMPDIR=$R/wt/mem-tmp
+export MEM_TREE=$T
 mkdir -p ${JULIA_DEPOT_PATH%%:*} $TMPDIR $W $H/logs; ulimit -c 0
 head_of() { echo "$(hostname) $(date -Is) load $(cut -d' ' -f1-3 /proc/loadavg) | julia $(git -C $T log -1 --format=%h) TraitWorld $(git -C $TWP log -1 --format=%h) TraitCSV $(git -C $R/TraitCSV log -1 --format=%h) TraitTables $(git -C $R/TraitTables log -1 --format=%h) TraitMakie $(git -C $R/TraitMakie log -1 --format=%h) TraitDifferentialEquations $(git -C $R/TraitDifferentialEquations log -1 --format=%h) | mem $(git -C $H log -1 --format=%h)$(git -C $H diff --quiet HEAD -- . ':!logs' || echo +edits) MEM=${MEM:-}"; }
