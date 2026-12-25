@@ -1,0 +1,103 @@
+node csp14c04, load 44.81 41.73 40.48, 2026-12-24T23:05:09+01:00, julia decl-julia 50efc20728, TraitWorld decl-rv-tw 5757180, setting on
+== getindex
+  precompile PkA: 
+  precompile PkB: [ Info: PkB: fully typed; 1 call rests on undeclared code  ┌ PkB │  [Output was shown above] └   
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES CanonicalIndexError: getindex not defined for Vec{Int64}
+  build fails getindex( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64}, 1::Int64 )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/getindex/PkA/src/PkA.jl:8
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES CanonicalIndexError: getindex not defined for Vec{Int64}
+  build fails getindex( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64}, 1::Int64 )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/getindex/PkA/src/PkA.jl:8
+== io
+  precompile PkA: 
+  precompile PkB: 
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: all pass
+  now PkB: all pass
+  run 2
+  build builds 
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: all pass
+  now PkB: all pass
+  run 2
+  build builds 
+== iopart
+  precompile PkA: 
+  precompile PkB: 
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Nothing) used in boolean context
+  build builds 
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Nothing) used in boolean context
+  build builds 
+== partly
+  precompile PkA: 
+  precompile PkB: [ Info: PkB: fully typed; 2 calls rest on undeclared code  ┌ PkB │  [Output was shown above] └   
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Missing) used in boolean context
+  build fails isempty( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64} )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/partly/PkA/src/PkA.jl:8
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Missing) used in boolean context
+  build fails isempty( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64} )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/partly/PkA/src/PkA.jl:8
+== plain
+  precompile PkA: 
+  precompile PkB: 
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: f notyet not yet: an obligation on another package's code that no check discharged: Tuple{typeof(get), IO, Symbol, Bool}
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Nothing) used in boolean context
+  build builds 
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: f notyet not yet: an obligation on another package's code that no check discharged: Tuple{typeof(get), IO, Symbol, Bool}
+  now PkB: all pass
+  run RAISES TypeError: non-boolean (Nothing) used in boolean context
+  build builds 
+== similar
+  precompile PkA: 
+  precompile PkB: [ Info: PkB: fully typed; 3 calls rest on undeclared code  ┌ PkB │  [Output was shown above] └   
+ order PkA PkB
+  PkA loads
+  PkB loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES MethodError: Cannot `convert` an object of type Int64 to an object of type String The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is declared `convert(t::Type{T}, x::ConvertsTo)::T` by ConvertsTo Closest candidates are: convert(::Type{S
+  build fails copy( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64} )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/similar/PkA/src/PkA.jl:8
+ order PkB PkA
+  PkB loads
+  PkA loads
+  now PkA: all pass
+  now PkB: all pass
+  run RAISES MethodError: Cannot `convert` an object of type Int64 to an object of type String The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is declared `convert(t::Type{T}, x::ConvertsTo)::T` by ConvertsTo Closest candidates are: convert(::Type{S
+  build fails copy( getfield(h::H{Int64}, :v::Symbol)::AbstractVector{Int64} )::Any in f at /p/projects/coen/julia-trait-bound/wt/decl-rv-exp/implementation/decl-review/pkgs/similar/PkA/src/PkA.jl:8

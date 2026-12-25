@@ -1,5 +1,5 @@
 # CF8 (chk4): `findfirst(isequal(x), v)`
-(id = "CF8", way = "`findfirst(isequal(x), v)`", finding = "chk4", expect = :pass, deviation = "T-247",
+(id = "CF8", way = "`findfirst(isequal(x), v)`", finding = "chk4", expect = :pass,
  package = raw"""
 module N_CF8
 using TraitWorld

@@ -173,8 +173,8 @@ refused("rule13", quote module R13
     struct H13
         x::X13
     end
-    use13(h::H13)::String = string(h.x)          # a value known by its trait, to Base's undeclared `string`
-end end, "rule 13", "string")
+    use13(h::H13)::String = summary(h.x)       # a value known by its trait, to Base's undeclared `summary`
+end end, "rule 13", "summary")
 
 Core.eval(Main, :(module Dep14; first14(v) = v[1]; end))
 refused("rule14", quote module R14
