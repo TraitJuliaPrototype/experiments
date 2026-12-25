@@ -2,7 +2,7 @@
 
 Three trait modules lie between a CSV file and a picture: TraitTables' `TableCore`, TraitCSV's `CSVCore`, TraitMakie's `PlotCore`. This stage brings each through the package check whole, in `@enforce_fully_typed`, and measures what a user has of it. The plan: `writeup/plans/2026-12-24-one-session.md`, order 5.
 
-**Base:** julia 42bb66d562 (`wt/decl-julia`, not changed here), TraitWorld b3ca75e, TraitTables 7b849fd, TraitCSV 266e15d, TraitMakie a133867, TraitDifferentialEquations 3618806. At the base 133 of the 152 entries of the three modules pass (`../decl/logs/path-c2-decl-tw.log`): TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108.
+**Base:** julia 42bb66d562 (`wt/decl-julia`, not changed; the stage's own is `wt/whole-julia`, two commits on it), TraitWorld b3ca75e, TraitTables 7b849fd, TraitCSV 266e15d, TraitMakie a133867, TraitDifferentialEquations 3618806. At the base 133 of the 152 entries of the three modules pass (`../decl/logs/path-c2-decl-tw.log`): TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108.
 
 # What decides, written before the first run
 
@@ -39,21 +39,100 @@ Precompilation with the engine on has no limit; the README says where the images
 
 # What was found
 
-**The four modules pass whole, on 24 assumptions, and the speed with the engine off stays. The count that matters most does not fall: 24 instances at the base, 24 on the stage. Being fully typed does not by itself save a user any compilation.** With the engine on, the strict mode costs much time in a session and stops one ordinary table.
+**The four modules pass whole, on 24 assumptions. With the engine on, every limit on a session's times is met; the largest cost left is the quick binary's run, +6.7 %, and a schema printed 46 ms later. A user gains nothing yet: with the check compiled in and its run-time mode ended, the session still compiles 23 instances of the packages' code, against 24 at the base. The one fewer comes from a repair of the library, not from typing. Being fully typed does not by itself save a user any compilation.**
 
-Heads: julia 42bb66d562, TraitWorld 745b1ad, TraitTables bc40994, TraitCSV 05013ee, TraitMakie 0c9cc30, TraitDifferentialEquations 3618806 (unchanged), all on the branch `whole`. The branches of TraitTables and TraitMakie have one commit more, which changes only their README.
+- The count rests on the arm with the engine **on**. With the engine off the three modules are ordinary trait modules, so base and stage run equal code there. That row is a control: it cannot say anything about typing.
+- Stability shows no gain from typing either: 0 instances end on the stage, and 0 at the base.
+- The cost of the check is at precompilation and in the images: with the engine on, +19 to +111 % time, and images up to 3.4 times as large.
 
-## The criteria
+Heads: julia 2e14156bb7 (`wt/whole-julia`, from 42bb66d562), TraitWorld 0319498, TraitTables 658c5e6, TraitCSV 05013ee, TraitMakie 6f0beae, TraitDifferentialEquations 3618806 (unchanged), all on the branch `whole`. The first part was measured on julia 42bb66d562 and TraitWorld 745b1ad; a table says so where it is from there.
+
+## The criteria of the first part
 
 | Criterion | Verdict | What |
 |---|---|---|
 | 1. Whole | **Missed by two entries** | TableCore 26 of 26, CSVCore 18 of 18, PlotCore 108 of 108, the new Backend 24 of 24 (`logs/check-stage-on.log`). `select` and `dropmissing` left the checked module (finding 910); they had not passed at the base. Engine off: tests, session and output as the base. |
 | 2. Assumptions | Met | 24, in one module, each run by a test, each `holds` (`logs/ports-TraitMakie-stage-{off,on}.log`). |
-| 3. The count | **No gain** | 24 → 24 with the engine off, 24 → 29 with it on. Below. |
+| 3. The count | **No gain** | Engine on: 24 → 23 on the final build (24 → 29 before finding 908 was repaired). Engine off, a control: 24 → 23. Below. |
 | 3. Times, engine off | Met, with one exception to read with care | Below. The quick binary's first run inside the session is 1034 → 1392 ms; it has no limit of its own above. The first check was not timed alone: it is part of the quick build. |
 | 4. Stability | Met | 0 of the packages' own instances end, in 10 orders, engine off and on. The base: 0 too. |
-| 5. No regression | Engine off met; **engine on missed** | Engine on, one testset of TraitTables stops at a `Vector{Any}` column (finding 906). The base passes it. The trimmed programs and the pictures are equal. |
+| 5. No regression | Engine off met; engine on **missed at first**, met since 908 | Engine on, one testset of TraitTables stopped at a `Vector{Any}` column (finding 906). It passes now. The trimmed programs and the pictures are equal. |
 | 6. Ordinary code | Met | API unchanged; 5 lines outside the assumptions' module are there only for the check. Below. |
+
+## The criteria of the second part
+
+Engine on, 5 sessions by turns, medians, on the final build (`logs/times2-on.txt`):
+
+| | base | stage | | limit | |
+|---|---|---|---|---|---|
+| load, to the first look | 185 ms | 184 ms | −1 ms | 10 % or 15 ms | met |
+| `describe` | 188 ms | 190 ms | +2 ms | the same | met |
+| the first save | 92 ms | 98 ms | +6 ms | the same | met |
+| data and solution, drawn | 147 ms | 146 ms | −1 ms | the same | met |
+| the fits | 515 ms | 511 ms | −4 ms | the same | met |
+| the quick build | 9022 ms | 8836 ms | −2.1 % | 10 % | met |
+| the trimmed build | 41990 ms | 42072 ms | +0.2 % | 10 % | met |
+| the quick binary's run | 360.7 ms | 384.8 ms | +6.7 % | 10 % | met |
+| the trimmed binary's size | 10459 kB | 10542 kB | +0.8 % | 3 % | met |
+
+- **The quick binary's run is slower by 6.7 %** (5.9 % in the set before, `logs/before-unlink/`). It is within the limit. Its cause was not looked for.
+- **"The schema, printed" is slower: 118 → 164 ms.** It has no limit above, and it was so in every set. The cause was not located. The traced session of the stage compiles two instances of Julia's own compiler that the base's does not; they may be it.
+- The ports' tests pass, engine on and off, the `Vector{Any}` column included (`logs/ports-*-stage-*.log`): met.
+- The verdicts of the four modules are as before: 26, 18, 108 and 24, all pass (`logs/check-stage-on.log`): met.
+- The 118 lines of stage comp are unchanged, their times aside (`logs/comp2/run.out`, on TraitWorld f3c2121): met.
+- **Gates.** The new and touched ones pass on the final build (n294 to n297, n261, n36). The full gates ran once, on TraitWorld f3c2121, one commit before the final one: 278 pass, 3 fail (`../oracle-runs/whole2/`). n75 and n130 are known. **n36 was new:** `_compile_ahead!` had left the deep class. The last commit repairs it, and n36 passes on it. The full gates were not run again on that commit. The library's own tests there: 28 of 29, `declsigs.jl` known. The corpus: 366 of 484, the rest expected.
+
+## What was built in the second part: a check that passed ends the mode (908)
+
+**The rule.** Full typing is a property of the package, settled at its check. A session does not ask again.
+- When a module's check passes, the module is *settled*. Its code is compiled without the call that asks at run time.
+- The mark of the mode stays. A build and a later check read it as before.
+- A module whose check did not pass, or did not run, keeps the mode. So does a method with its own `@enforce_fully_typed`.
+- A submodule is settled by its own check, not by its parent's.
+
+**A method defined in a checked module after its check** (in a session that loaded its image, too):
+- an entry is checked where it is defined; if that check passes, it is settled;
+- a method that no entry reaches is not checked. It asks when it runs, and raises at an undeclared type.
+
+Cases: gates n294 (with the package `probes/Settled` and its image) and n261 (`../chk2/warns.jl`).
+
+**What is lost:**
+- A session no longer raises `NotFullyTypedError` when an entry that passed is called at an undeclared type (traits §14, rule 18). `describe` of a `Vector{Any}` column runs, as at the base.
+- The warning that such an entry gave once in a session is gone as well.
+- A build still refuses both.
+
+**The code:** julia 5fe22696f9 (a bit on the module, a bit on a method defined later, and the compiler reads them), TraitWorld cc49322 to 0319498.
+
+## What still asked at the first save
+
+Found with a backtrace at each call of the hook (`who.sh`, `logs/who-px-on.log`), in the arm `px`, the proxy of the first part.
+- **Ten calls: 5 at the first save, 5 at data and solution.** They come from `datalimits`, `refresh!`, `draw!` and `drawsample!`, at `Hist`, `Bars`, `Scatter` and `Lines`. The first one takes 0.73 s.
+- **The cause.** `@implement` compiles a member's code ahead, in the module's body. The module's check runs at the module's end. So that code was compiled while the mode was still on, and the image kept it.
+- **The repair.** A module in a mode compiles ahead after its check. Code that the check's own questions compiled with the call in it is ended and unlinked.
+- **On the final build the target session reaches the hook 0 times** (`logs/who-stage-on.log`).
+
+**The fits and the quick binary's run had another cause.** No hook is reached in the fits (`logs/who-px-on.log`).
+- **`px`'s quick build of 17.1 s, and most of its binary's 2.2 s, are a cold cache.** The first quick build after a package or julia changed writes a prepared image in the background. Until that image exists, a quick build takes about 17 s. On the stage its binary's run then takes 1.2 to 1.5 s, and 0.4 s once the image is there (`logs/cold/`).
+- **A rest is not explained.** In the one session of `px` whose quick build was fast (8.8 s), the binary's run still took 1.0 s, against 0.36 s at the base (`logs/first/px-on-5.log`). On the final build it takes 0.38 s, so it was not followed further.
+- The fits of `px` were slower because that arm did not run by turns with the others. By turns they are equal.
+
+Two more things came up on the way, and are repaired:
+- **The trimmed binary had grown by 17 %.** A trimmed image kept results of inference beside its code. They are dropped now (julia 2e14156bb7).
+- **Julia's own code at a package's types**, such as `push!(::Vector{Axis}, ::Axis)`, was missing from the image when the check's questions had inferred it first. It is ended with the check now, so the workload infers it for the image (TraitWorld f3c2121).
+
+## Where the images' growth comes from
+
+`image.sh`, `logs/image.log`, engine on (TraitWorld cc49322; the final sizes differ by at most 3 kB):
+
+| | base | stage | stage, without the check's kept result |
+|---|---|---|---|
+| TraitTables | 3242 kB | 10529 kB | 4457 kB |
+| TraitCSV | 1265 kB | 1431 kB | not measured |
+| TraitMakie | 5056 kB | 17387 kB | not measured |
+
+- **TraitTables: 6.1 of the 7.3 MB is the check's kept result.** It holds 32971 questions with their answers, 20673 of them method lookups. The other 1.2 MB is data too, and was not split further.
+- The compiled code did not grow: 274 kB in all three.
+- TraitMakie keeps 17103 questions. Its growth could not be split: without TraitTables' kept result it does not pass ("not yet").
 
 ## How each entry was brought through
 
@@ -83,22 +162,26 @@ Three small repairs in the library (findings 902 to 904), 4 files, +45 −1 line
 
 ## The count: what the session compiles although the packages were precompiled
 
-The target session, before its builds (`logs/session/<arm>-compiled.tsv`, `probes/classify.jl`; one traced session per arm):
+The target session, before its builds (`probes/classify.jl`, `logs/session/<arm>-compiled.tsv`; one traced session per arm, on the final build with warm images; the engine-off and proxy arms are on TraitWorld f3c2121 or before):
 
-| Instances | base, off | stage, off | stage, off, with the proxy | base, on | stage, on |
+| Instances | base, on | **stage, on** | base, off | stage, off (a control) | stage, off, with the proxy `Ahead` |
 |---|---|---|---|---|---|
-| the packages' own, at types known when precompiled | 9 | 9 | 3 | 9 | 9 |
-| Base's, at the packages' types | 15 | 15 | 1 | 15 | 20 |
-| **the count** | **24** | **24** | **4** | **24** | **29** |
-| the packages' own, at types made in the session | 7 | 6 | 6 | 7 | 6 |
+| the packages' own, at types known when precompiled | 9 | 9 | 9 | 9 | 3 |
+| Base's, at the packages' types | 15 | 14 | 15 | 14 | 1 |
+| **the count** | **24** | **23** | **24** | **23** | **4** |
+| the packages' own, at types made in the session | 7 | 6 | 7 | 6 | 6 |
 | Base's, at types made in the session | 40 | 40 | 40 | 40 | 40 |
-| Base's, else | 87 | 87 | 100 | 87 | 141 |
-| TraitWorld, other packages, the user's | 22 | 22 | 22 | 22 | 36 |
-| all | 180 | 179 | 176 | 180 | 252 |
+| Base's, else | 87 | 89 | 87 | 87 | 100 |
+| TraitWorld, other packages, the user's | 22 | 25 | 22 | 22 | 22 |
+| all | 180 | 184 | 180 | 179 | 176 |
+
+- **The comparison that counts is "base, on" against "stage, on": 24 → 23, no gain.** The criterion asks for a quarter fewer; less than a tenth fewer is no gain.
+- **The one fewer is `isempty(::Vector{Column})`.** It falls in the control as well, where nothing is checked. So it comes from the library's repair, not from typing.
+- Before 908 was repaired the stage had 29 with the engine on, 9 own and 20 of Base's. The proxy `px` had 27, 9 and 18 (`logs/first/`).
 
 **Why it does not fall.** The check gives a verdict. It compiles nothing. What a package's image holds is what the package's workload ran. That did not change, so the session compiles the same.
 
-**The 24, by cause:**
+**The 24 of the base, by cause** (the stage lacks one of the last 15):
 - 3 are entries of checked modules at types the workload never ran: `celltypetext` at `Vector{String}` and at `Vector{Int64}`, `nrows` at `Vector{String}`. The check knew that these signatures are possible, and nothing used that.
 - 6 are of the packages' ordinary layer: `TraitCSV.read(::String)`, the `show` of a table and of a schema, `schema(::Table{Any})`, `_valueless`, `_define_schema`. No check covers them.
 - 15 are Base's display code at the packages' types: the prompt's own closures for each type of result, `show` of a `Vector{ColSummary}`, its alignment.
@@ -136,59 +219,50 @@ The quick binary's first run inside the session ranges from 0.55 to 2.0 s in eve
 
 ## Times, engine on
 
-Here the modules' strict mode is in force. It costs a lot (`logs/times.txt`, `logs/cost-on.log`):
+The session's steps are in the criteria of the second part, above. Without its builds it takes 6895 ms at the base and 7122 ms on the stage. Most of that difference is `using`, which varies from run to run (finding 915).
 
-Medians of 5 sessions (`logs/times-px.txt`). The last column is a proxy, read below:
+Alone in fresh processes, on the final build (`logs/cost-on.log`; 4 precompilations, 15 loads):
 
-| | base | stage | the mode ends once the check passed |
+| | base | stage | |
 |---|---|---|---|
-| the session without its builds | 5841 ms | 9334 ms | 5555 ms |
-| the same, without `using` | 3400 ms | 6895 ms | 4566 ms |
-| load, to the first look | 175 ms | 1352 ms | 180 ms |
-| describe | 182 ms | 702 ms | 196 ms |
-| save the histogram | 113 ms | 1101 ms | 873 ms |
-| data and solution, drawn | 141 ms | 355 ms | 246 ms |
-| the quick build | 8.9 s | 7.0 s | 17.1 s |
-| the trimmed build | 40.8 s | 61.2 s | 43.8 s |
-| the trimmed binary's size | 10460 kB | 12119 kB | 11246 kB |
-| the trimmed binary's run | 93 ms | 102 ms | 102 ms |
-| the quick binary's run | 354 ms | 2878 ms | 2151 ms |
+| precompile TraitTables | 5.2 s | 10.9 s | +111 % |
+| precompile TraitCSV | 12.3 s | 17.8 s | +44 % |
+| precompile TraitMakie | 23.8 s | 28.2 s | +19 % |
+| load the three | 549 ms | 581 ms | +5.8 % |
+| the first table shown | 73.2 ms | 72.7 ms | −0.7 % |
+| the first histogram saved | 54.7 ms | 53.1 ms | −2.9 % |
+| images | 3242, 1263, 5061 kB | 10527, 1431, 17385 kB | +225, +13, +244 % |
 
-Alone in fresh processes:
+**Before 908** the mode cost a session much: the first look 175 → 1352 ms, the first save 113 → 1101 ms, the trimmed binary +16 % (`logs/times-px.txt`, `logs/first/`). The arm `px` there is the first part's proxy, `probes/mode-ends.patch`. It did not run by turns with the other arms, and its quick builds ran on a cold cache, so its times are no result.
 
-| | base | stage |
-|---|---|---|
-| precompile TraitTables, TraitCSV, TraitMakie | 5.2, 12.7, 23.8 s | 15.3, 21.2, 36.0 s |
-| load the three | 538 ms | 579 ms |
-| the first table shown | 71 ms | 1201 ms |
-| the first histogram saved | 52 ms | 1472 ms |
-| images | 3242, 1265, 5056 kB | 10598, 2898, 18482 kB |
+Sets of sessions that are kept: `logs/first/` (the first part), `logs/second/` (908 without the two repairs that followed), `logs/cold/` (the prepared image missing), `logs/before-unlink/` (TraitWorld f3c2121), `logs/session/` (final).
 
-**Why.** The mode has a second check, at run time. The compiled code of a strict module calls it where a call is left to a session. It then runs the whole closed check for that instance, at its first run, although the package's check has passed the entry. The base has no strict mode in these modules, so it pays nothing. Findings 906 and 908.
+## Where `using` goes (finding 915)
 
-**The proxy** (`probes/mode-ends.patch`, the arm `px`): where a module's check passes while its image is written, the module's run-time mode ends in that image. The three modules still pass (`logs/check-px-on.log`), and a `Vector{Any}` column is described as at the base (`logs/typetext-px-on.log`).
-- It removes the cost of the first look and of `describe`.
-- **It does not remove all.** The first save, the quick binary's run and the fits stay slow, and the quick build takes twice the base's time. The trace of one session still shows the closed check at the first save (`logs/session/px-on-compiled.tsv`). What calls it there was not found.
-- Its five sessions ran after the other two arms, not by turns with them, on a machine that was then up to 14 % slower for steps that no arm changes ("solve again"). Differences below that say nothing.
-- It does not model a module that is changed after its image is written, nor other code that reads the mode.
+One trace and a few repeats at the base (`using.sh`, `logs/using-base-off.log`):
+- `using` of the three packages takes 1.7 to 3.6 s on the clock. It uses about 0.98 s of CPU, and 0.14 s of that is compilation.
+- The packages' own load lines add up to about 0.8 s. The largest are TraitWorld with 179 ms and ODECore with 83 ms.
+- The rest is waiting. With the 76 MB of images read just before, it takes 1.97, 1.21 and 1.05 s. So most of the waiting is for the shared file system.
+- Nothing was changed for it.
 
 ## Stability
 
 `logs/late-off.log`, `logs/late-on.log`: InlineStrings, OffsetArrays, a package with a new cell type and column (`probes/LateCell`) and one with a new plot type (`probes/LatePlot`), in 10 orders.
 - The packages' own instances that end: 0 in every order, both engines, base and stage. The program run again compiles 0 and prints the same.
-- So typing shows no difference in stability here. The trait modules were stable before.
+- **So this shows no gain from typing.** The trait modules were stable before. The engine-on run is on the final build.
+- One of the packages' own instances is dead right after loading, at the base and on the stage alike.
 - What the stage adds: LatePlot in strict mode passes the check only on the stage's packages. On the base's TraitMakie 3 of its 4 methods have an obligation that no check discharged.
 
 ## No regression
 
-- The ports' tests: engine off, all pass; engine on, TraitCSV and TraitMakie pass, TraitTables stops in "missing cells" (`logs/ports-*.log`; the base passes it, `logs/ports-TraitTables-base-on.log`).
-- The pictures of the session and of both binaries: one md5 each over the 25 timed sessions of `base`, `stage` and the proxy `ahead` (`logs/session/*.md5`).
-- The oracles on TraitWorld 745b1ad (`../oracle-runs/whole/`, `*.counts`):
+- The ports' tests: all pass, engine off and on (`logs/ports-*.log`).
+- The pictures of the session and of both binaries: one md5 each over all sessions of all arms (`logs/*/*.md5`).
+- The oracles of the first part, on TraitWorld 745b1ad (`../oracle-runs/whole/`, `*.counts`; the second part's are above):
   - gates 279 pass, 2 known failures (n75, n130); library 28 of 29, `declsigs.jl` known;
   - corpus 366 of 484, the rest expected; Base's suites, the scan and the record: the known rows only;
   - the four trimmed programs, run again on the final ports: 0 errors, output and pictures equal.
 - The suites of the ecosystem's packages: TraitDifferentialEquations and the forks pass; NetworkDynamics has its known failures.
-- The five packages of stage comp: the 118 lines of verdicts and builds are equal to stage decl's (`logs/comp/run.out`).
+- The five packages of stage comp: the 118 lines of verdicts and builds are equal to stage decl's (`logs/comp/run.out`; again in the second part, `logs/comp2/run.out`).
 - Gates n294 to n297 are new. Each passes on the stage and fails on the base (`logs/gate-n29*-{stage,base}.log`).
 
 ## Finding 910: a result whose type is computed (756's design, on paper)
@@ -224,25 +298,27 @@ Repaired here:
 - **902** (a rule choice) A module's strict mode did not say whose check it means. With the engine off the older check ran, which knows neither `@assume` nor what Base declares, and it refused right code. `@trait_module check = bounds` names the bounds check. With the engine off such a module is an ordinary trait module. Gate n294.
 - **903** (a rule choice) `Table{Any}`, a table whose schema is not stated, was no declared type. A struct's parameter that no field mentions may be `Any`: no value read from it has an unknown type. Gate n295.
 - **904** While an image is written, `string(typeof(x))` in a checked module was refused, although a build replaces the call in question. The refusal could stop the package's own precompilation. It is skipped there now, below a method that takes an `IO` only. Gate n296.
+- **906** (was a tension) Engine on, `describe` of a table with a `Vector{Any}` column raised `NotFullyTypedError`, though the package's check had passed. Repaired with 908.
+- **908** (a rule choice, decided by the main session) Engine on, the closed check ran again at the first run of entries that had passed. A check that passed ends the run-time mode of its module's code. What is lost is named above. Gates n294, n261.
+- **914** Engine on, 6 of the packages' own instances were dead right after loading, more than at the base. On the final build there is one, as at the base (`logs/late-on.log`).
 
 Open:
 - **905** A method for `Column{Union{Missing,T}} where T` is "not yet" at an open column. So are the generator forms of `takepresent`; the direct loop, a barrier and a type argument are refused.
-- **906** (a tension) Engine on: `describe` of a table with a `Vector{Any}` column raises `NotFullyTypedError`. The design says so: `Vector{Any}` is no declared type, and the program answers for it (traits §14, rule 18). But the user wrote ordinary code, the package's check passed, and with the engine off it works. Proposal: with 908.
 - **907** A dependency checked in a session where its dependents are loaded, all in one world: the dependents' kept verdicts are asked again without it, and "not yet" is kept for that world. Proposal: `take_kept!` stops at the package it began with.
-- **908** Engine on: the closed check runs at the first run of entries that already passed. Costs above. Proposal, for 906 too: when a package's check passes, its modules' run-time mode ends in the image. What is lost: an error in a session at an undeclared type. A build still refuses that.
 - **909** Being fully typed compiles nothing ahead. Proposal: where a module's check passes while its image is written, compile each entry at its concrete declared signatures and at the declared members it knows. This finds the 3 of the checked modules. The 6 of the ordinary layer need that layer to be typed. The 15 of Base's display need a rule for "a value of this type is shown at the prompt".
 - **910** A result whose type is computed. Above. `select` and `dropmissing` stay out until then.
 - **911** A package's own call at an argument typed `Type` is refused or "not yet"; so a recursion over types cannot be written.
-- **912** An untyped `@nospecialize` helper passes the check, and raises at its run with the engine on. The check and the run-time mode disagree about it (`probes/typetext.jl` found it).
+- **912** An untyped `@nospecialize` helper passes the check, though the run-time mode refused it. Since 908 it is settled with its module, so by the rule it runs in a session (not tested); the check and the mode still disagree about it (`probes/typetext.jl` found it).
 - **913** `save` to a directory that does not exist returns the path and says nothing: Cairo's status is dropped. The base too (`logs/unwritable-*.log`).
-- **914** Engine on: 6 more own instances (`summarize` at compiled columns) are dead right after loading; for each, another one holds (`logs/dead-stage-on.log`).
+- **915** `using` of the three packages waits for the shared file system for about half of its time or more. Above. Nothing changed.
 
-**Rule choices that change what users see:** 902 and 903. For users of TraitTables: `TableCore.select` and `TableCore.dropmissing` are gone; `select` and `dropmissing` of TraitTables are as before.
+**Rule choices that change what users see:** 902, 903 and 908. For users of TraitTables: `TableCore.select` and `TableCore.dropmissing` are gone; `select` and `dropmissing` of TraitTables are as before.
 
 ## How to run
 
 All through `tools-local/onnode.sh`. `STAGE=base|stage|px` and `ENGINE=off|on` choose the arm (`common.sh`).
 - `j.sh check.jl`: the verdicts. `gate.sh`: a gate. `ports.sh <package…>`: the ports' tests.
 - `sessions.sh 5 base stage ahead`, then `times.py`: the sessions' times. `TRACE=1 session.sh 1`: the count.
+- `who.sh`: what asks at run time, with a backtrace. `image.sh`: the images, part by part. `using.sh`: where `using` goes.
 - `cost.sh`: precompilation, load, the first table and histogram. `late.sh`: the later packages.
-- `probes/`: the single questions, each with its log. `px` is the stage with `probes/mode-ends.patch` on the library.
+- `probes/`: the single questions, each with its log. `px` is the first part's proxy: the library with `probes/mode-ends.patch`, on the base's julia.

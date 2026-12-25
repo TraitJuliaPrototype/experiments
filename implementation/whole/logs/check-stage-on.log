@@ -1,6 +1,6 @@
-node csp14c02, load 59.36 60.15 62.39, 2026-12-25T04:58:54+01:00, julia 2e14156bb7, arm stage-on, sources 1465170a+dirty
-TraitWorld f3c2121 TraitTables 658c5e6 TraitCSV 05013ee TraitMakie 6f0beae TraitDifferentialEquations 3618806 
-MODULE	TableCore	entries 26 pass 26 refused 0 notyet 0	3.5 s
+node csp14c04, load 77.20 71.74 72.65, 2026-12-25T06:21:42+01:00, julia 2e14156bb7, arm stage-on, sources e62f4233
+TraitWorld 0319498 TraitTables 658c5e6 TraitCSV 05013ee TraitMakie 6f0beae TraitDifferentialEquations 3618806 
+MODULE	TableCore	entries 26 pass 26 refused 0 notyet 0	3.2 s
 V	TableCore.jl:31	pass	nrows	Vector{TraitWorld.Opaque{1}}	returns Int64
 F	residual	TableCore.jl:31	rests on Base's undeclared typeof(length) at Tuple{typeof(length), Vector{TraitWorld.Opaque{1}}}
 V	TableCore.jl:32	pass	cell	Vector{TraitWorld.Opaque{1}}, Int64	returns TraitWorld.Opaque{1}
@@ -28,7 +28,7 @@ F	residual	TableCore.jl:219	rests on Base's undeclared typeof(length) at Tuple{t
 F	residual	TableCore.jl:238	rests on Base's undeclared typeof(&) at Tuple{typeof(&), Bool, Bool}
 V	TableCore.jl:258	pass	typetext	Type{TraitWorld.Opaque{1}}	returns String
 F	residual	TableCore.jl:260	rests on Base's undeclared typeof(nonmissingtype) at Tuple{typeof(nonmissingtype), Union{Type{TraitWorld.Opaque{1}}, Union}}
-MODULE	CSVCore	entries 18 pass 18 refused 0 notyet 0	0.5 s
+MODULE	CSVCore	entries 18 pass 18 refused 0 notyet 0	0.4 s
 V	CSVCore.jl:39	pass	parsecell!	Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}, String, Int64, Int64	returns Bool
 F	residual	CSVCore.jl:39	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}, TraitWorld.StandIns.Opaque_1_under_CSVCell}
 V	CSVCore.jl:40	pass	emptylike	Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}	returns Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}
@@ -42,7 +42,7 @@ V	CSVCore.jl:60	pass	addtype!	Vector{CSVColumn}, Dynamic{CSVColumn{TraitWorld.Op
 F	residual	CSVCore.jl:60	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{CSVColumn}, Dynamic{CSVColumn{TraitWorld.Opaque{2}}}}
 V	CSVCore.jl:193	pass	addfield!	TraitCSV.CSVCore.Fields, String, String, Dynamic{CSVColumn{TraitWorld.Opaque{2}}}	returns Nothing
 F	residual	CSVCore.jl:196	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{CSVColumn}, Dynamic{CSVColumn{TraitWorld.Opaque{2}}}}
-MODULE	PlotCore	entries 108 pass 108 refused 0 notyet 0	1.4 s
+MODULE	PlotCore	entries 108 pass 108 refused 0 notyet 0	1.3 s
 V	PlotCore.jl:50	pass	npoints	TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u	returns Int64
 F	residual	PlotCore.jl:50	rests on AbstractVector{TraitWorld.StandIns.Opaque_2_under_AbstractVectorDynamicFloatable} being a member of HasTLength{Int64} as every such type is, at Tuple{typeof(length), TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u}
 F	residual	PlotCore.jl:50	rests on AbstractVector{TraitWorld.StandIns.Opaque_2_under_AbstractVectorDynamicFloatable} being a member of Indexable{TraitWorld.StandIns.Opaque_2_under_AbstractVectorDynamicFloatable} as every such type is, at Tuple{typeof(length), TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u}
@@ -242,29 +242,4 @@ V	Backend.jl:48	pass	pattern_create_linear	Float64, Float64, Float64, Float64	re
 F	residual	Backend.jl:48	assumes Cairo.pattern_create_linear(x0, y0, x1, y1)::Pattern: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Cairo.pattern_create_linear), Vararg{Float64, 4}}
 V	Backend.jl:49	pass	pattern_add_color_stop_rgba	Cairo.CairoPattern, Float64, Float64, Float64, Float64, Float64	returns Nothing
 F	residual	Backend.jl:49	assumes Cairo.pattern_add_color_stop_rgba(p, at, r, g, b, a)::Nothing: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Cairo.pattern_add_color_stop_rgba), Cairo.CairoPattern, Vararg{Float64, 5}}
-[ Info: TraitTables.TableCore: fully typed; 10 calls rest on undeclared code, 2 of them lack a method at some type
-
-  1 dependency had output during precompilation:
-┌ TraitTables
-│  [Output was shown above]
-└  
-[ Info: TraitCSV.CSVCore: fully typed; 7 calls rest on undeclared code
-
-  1 dependency had output during precompilation:
-┌ TraitCSV
-│  [Output was shown above]
-└  
-[ Info: TraitMakie.Backend: fully typed; given 24 assumptions
-[ Info: TraitMakie.PlotCore: fully typed; given 24 assumptions; 16 calls rest on undeclared code, 16 of them lack a method at some type
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.ColorSpec}, x)` at /p/projects/coen/julia-trait-bound/wt/whole-root/TraitMakie/src/TraitMakie.jl:94 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.ColorSpec, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.ColorSpec (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-root/TraitWorld/src/declared.jl:700
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.MarkerShape}, x)` at /p/projects/coen/julia-trait-bound/wt/whole-root/TraitMakie/src/TraitMakie.jl:95 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.MarkerShape, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.MarkerShape (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-root/TraitWorld/src/declared.jl:700
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.Sample}, x::AbstractVector{<:Real})` at /p/projects/coen/julia-trait-bound/wt/whole-root/TraitMakie/src/TraitMakie.jl:100 (TraitMakie) returns Vector{#s47 of arg 2} (where arg 2 is Vector{TraitWorld.StandIns.Opaque_1_under_Real}), outside TraitMakie.PlotCore.Sample, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.Sample (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-root/TraitWorld/src/declared.jl:700
-
-  1 dependency had output during precompilation:
-┌ TraitMakie
-│  [Output was shown above]
-└  
 exit 0
