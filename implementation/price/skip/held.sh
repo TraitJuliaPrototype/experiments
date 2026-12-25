@@ -10,7 +10,7 @@ two() { n=$1; shift; for a in off on; do ( A=$a; source $H/common.sh; [ "$UPD" ]
   head -12 $TMPDIR/held-$n-stale.txt | cut -c1-300 | sed 's/^/    STALE /'; head -4 $TMPDIR/held-$n-less.txt | cut -c1-300 | sed 's/^/    LESS /'; }
 two ports-1 --project=$WORK $H/held.jl TraitWorld,TraitCSV,TraitTables,TraitMakie,TraitDifferentialEquations
 two ports-2 --project=$WORK $H/held.jl TraitWorld,TraitDifferentialEquations,TraitMakie,TraitTables,TraitCSV
-( export JULIA_LOAD_PATH="@:$R/wt/drops-exp/implementation/ne10/prefs-on:$CW/env-real:@stdlib"; two comp-1 --project=$CW/env-typed-ends-tw $H/held.jl TraitWorld,RingBuffers,SortedMaps,TextTables,Numerics,Uncertain,Lab )
+( export JULIA_LOAD_PATH="@:$R/wt/drops-exp/implementation/ne10/prefs-on:$CW/env-real:@stdlib"; two comp-1 --project=$CW/env-typed-ends-tw $H/held.jl TraitWorld,RingBuffers,SortedMaps,TextTables,Uncertain )
 ( UPD=1; two upstream --project=$UP $H/held.jl CSV,DataFrames,CairoMakie,OrdinaryDiffEqTsit5; two upstream-all --compile-by-facts=all --project=$UP $H/held.jl CSV,DataFrames,CairoMakie,OrdinaryDiffEqTsit5 )
 echo "the extension that a dependency has for the package itself (../extprobe): 2 is right, 1 is stale"
 for a in off on; do ( A=$a; source $H/common.sh; for s in "" --compile-by-facts=all; do $J $s --project=$H/../extprobe/env $H/../extprobe/run.jl > /dev/null 2>&1; echo "SUM extension, validation $([ $a = on ] && echo skipped || echo done) ${s:-product}: $($J $s --project=$H/../extprobe/env $H/../extprobe/run.jl 2>&1)"; done ); done

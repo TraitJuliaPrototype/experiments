@@ -1,0 +1,144 @@
+# price (E-993): the prompt as upstream built it, and what the facts rule costs plain code
+
+Under `--compile-by-facts=all` the kept code of plain packages rests on facts only. The second architecture review (`writeup/reviews/2026-12-25-bigger-picture.md` §§5 to 8, 11) asks whether that rule could hold for all kept code. This stage measures the rule's price for plain, loosely typed code, after two faults of ours that hid it.
+
+**Builds.**
+
+| name | tree, branch | commit | what it is |
+|---|---|---|---|
+| base | `wt/drops-julia` | c6ebde54d0 | `next` |
+| **stage** | `wt/price-julia`, `price` | 479cca0e76, then **a6b536ed0e** | part A alone; part A and the fold of `return_type` |
+| plain | `julia-vanilla` | 45b6d15e34 | v1.13.2 |
+| plain+ | `wt/price-plain`, `price-plain` | 7c559e3c36 | v1.13.2 with part A's commit |
+| lab | `wt/price-lab`, `price-lab` | bc87a3f709, 3fc4d7d046, @LAB3@ | test builds, **never to be merged** |
+
+TraitWorld 5df2936, not changed. The first line of each log names its build. **Part A stands alone at 479cca0e76** and can be merged without the rest.
+
+# What decides
+
+Written before the runs on the final build.
+
+1. **The prompt:** the target session takes about 0.6 s less of 3.4 s; plain v1.13.2 about 44 ms less per input whose value has a new type. The outputs are the same.
+2. **985:** the thirteen programs of `../big/tails.jl` do not ask `return_type` at each call where plain Julia folds it. Answers are plain Julia's (gate n314).
+3. **986:** located by a profile, repaired only if it is a fault of ours.
+4. **The price. Candidate B is refuted if** more than 2 of the 13 programs take more than twice plain's time with the script's own functions owner-only, **or** if a step of the target session is more than 20 % slower under `all`.
+5. **Skipping the validation (part D). Refuted if** one stale answer or one lost instance appears in a run without pirates, or if five loads save less than 0.2 s of 5.25 s.
+6. Plain code: at most +1 % instructions. The random programs of stages `ends` and `drops`: 0 wrong. The full oracles: known failures only.
+
+# What holds
+
+| | wanted | base | stage | log |
+|---|---|---|---|---|
+| the target session, inputs after the start (product) | about 0.6 s less | 3.72 s | **2.90 s** (479cca0e76) | `logs/prompt-target.log` |
+| instances it compiles | fewer | 176 | **116** | the same |
+| eleven inputs on v1.13.2, without and with the commit | about 44 ms per new type less | 0.52 s | **0.20 s**; 45 ms per new type | `logs/prompt-inputs.log` |
+| upstream's session on v1.13.2, without and with it | less | 38.98 s | 38.61 s, within the noise; 895 to 862 instances | `logs/prompt-upstream.log` |
+| `print` under `all` (985) | plain's time | 89.1 ms | **9.3 ms** (product 8.7, plain 13.9) | `logs/tails.log` |
+| gate n314, the fold's answers | all pass | c1, c2, c3 and the image rows fail | **all pass** | `../gates/n314_return_type_fold.jl` |
+| above twice plain, of 13, `all` | | 4 | **3**: `shapes`, `tree`, `map_any` | `logs/tails.log` |
+| the same, own functions owner-only | at most 2 | | **2**: `tree`, `map_any` | the same |
+| the target session, `all` against product | no step more than 20 % slower | | 2.39 against 2.74 s; **missed at two steps**: `histogram` 22 against 15 ms, `load` 22 against 18 ms | `logs/sessions-target-idle.log` |
+| upstream's session, `all` against product | | | **20.8 against 38.1 s** | `logs/sessions-upstream-idle.log` |
+| skipping the validation of deep code, five loads | at least 0.2 s saved | | 0.29 s of CPU of 3.37; instructions -10.3 % | `skip/logs/time.log` |
+| the same, stale or lost | 0 | | random programs 0 of 28,800; the ports 0; **upstream's packages: 1 stale** | `skip/logs/` |
+| plain's costs, instructions | at most +1 % | | loads, definitions, inference of Base: at most +0.2 %; **inference with the ports loaded +1.7 %, missed** (a measuring effect, below) | `logs/cost.log`, `logs/cost-inference.log` |
+| the random programs of `ends` and `drops` | as before | | 0 wrong, 0 stale; `m510-review/fuzz` 6 of 200 as on `drops` | `tests/logs/` |
+| the full oracles | known failures only | | yes | `../oracle-runs/price/verdicts.txt` |
+
+# A. The prompt
+
+The commit is upstream's (JuliaLang/julia PR 64004, merged there as 9f398be944): the prompt hands an input's value over in a `Ref{Any}`. It applied to `next` and to v1.13.2 without a change: six lines of `stdlib/REPL/src/REPL.jl`. Before it, each input whose value has a new type compiled the REPL's hand-over again, and each function definition is such an input: 48 to 53 ms before, 1 to 5 after.
+
+- `require_stdlib` takes the image bundled with a standard library without asking whether its source changed. The first run of plain+ therefore showed no gain. `plain-images.sh` writes the bundled images again; a normal build does so by itself.
+
+# B. The two findings
+
+**985: `return_type` at run time.** The cause is a known deviation, C-47: code compiled by facts left `return_type` to run time wherever facts gave no concrete answer. In `escape_string` that makes the type of an iterator unknown, and every character is then dispatched.
+- One run-time call costs 645 to 727 ns on ours, 504 to 530 on v1.13.2. Plain Julia asks again at every run-time call too; it only reaches one less often, because inference folds it.
+- The repair is the reference's step 2, which was not built: the call folds to plain inference's answer where that answer rests on facts only. Each code it rests on must be deep; those codes become edges. So a kept answer is ended by the same events as any fact.
+- No memo at run time: it would need an invalidation of its own, and plain Julia has none.
+- It stays at run time where plain inference speculates below, and in a closed build. That is the rest of C-47.
+
+**986: a closure's call is not slow.** The finding's sentence is wrong. A closure's call costs 17 to 18 ns under `all`, 16 in the product setting. The 700 ns are **reads of a tuple whose element's type is not known**.
+- `for x in v`, `map`, `collect` and `sum` over a `Vector{Any}` hold the element and the state in a `Tuple{Any, Int}`. Reading it is a call of `getindex` or `indexed_iterate`. At this type it is no fact signature, because a package may define `getindex(::Tuple{Mine, Int}, ::Int)`.
+- So the read is dispatched, and the state becomes `Any`. Then `iterate(v, state)` is dispatched too, and so on (`sites.jl` lists the sites).
+- Such a dispatch is itself dear: 150 to 190 ns for `getindex(::Tuple, ::Int)`, against 12 to 17 ns for an ordinary one. Its method is compiled once for all tuples, and the call site's cache does not keep such an instance. **v1.13.2 has the same cost (153 ns)**; it is recorded, not repaired.
+- `tree` has the same cause: `sum(f, values(x); init)` over containers of `Any`.
+- This is the rule's own price, not a fault. Nothing was repaired.
+
+# C. The price
+
+`logs/tails.log`, a6b536ed0e, csp14c02 at load 86 of 128, three processes per arm by turns, the least of nine calls. Milliseconds:
+
+| program | plain | product | `all` | `all`, owner-only | `all` / plain |
+|---|---|---|---|---|---|
+| typed_kernel, small_union, strings, sort_by, collect_generic | | | | | 0.9 to 1.04 |
+| print | 13.9 | 8.7 | 9.3 | 8.7 | 0.67 |
+| dict_any | 13.1 | 14.5 | 15.3 | 15.4 | 1.17 |
+| any_sum | 2.82 | 3.21 | 3.55 | 3.46 | 1.26 |
+| abstract_field | 5.86 | 6.90 | 7.72 | 7.65 | 1.32 |
+| show | 1024 | 1057 | 1390 | 1369 | 1.36 |
+| **tree** | 0.64 | 0.96 | 15.4 | 14.2 | **24** |
+| **map_any** | 5.13 | 5.71 | 131 | 132 | **26** |
+| **shapes** | 0.25 | 0.25 | 7.61 | **0.25** | **30** |
+
+**Which way back applies** (`ways.sh`, `ways-trait.jl`; `logs/ways.log`, `logs/ways-trait.log`; time under `all` over plain's time of the program as written, for `shapes` and the unchanged data):
+
+| program | cause | owner-only | a declared result | a concrete type | other |
+|---|---|---|---|---|---|
+| shapes | the rule: a stranger may add a method to `area` | **1.0** | no help: 25; asserted at the call: 13 | – | **a trait's operation: 1.0 to 1.3** (0.28 to 0.35 ms) |
+| tree | the rule: a tuple with an `Any` is read | no help | no help: 19 | **faster than plain** (0.20 ms) | a plain loop, results asserted: 1.4 |
+| map_any | the same | no help | no help: 34 | `Vector{Union{Int,Float64}}`: **1.1** | a loop over the indices: 2.9 |
+
+**The answer.** @ANSWER@
+
+**The sessions.** Upstream's session (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5; five of each by turns on an idle node, csp14c13) takes 20.8 s under `all` and 38.1 in the product setting; v1.13.2 takes 39.0 (`logs/prompt-upstream.log`, another node). The product setting compiles code of images again that later loads ended (lines `# recompile` in its trace): 24.8 s of compiling in one session against 12.3. `using` takes 8.2 against 15.0 s, the first load of a file 1.0 against 3.8. Steps slower under `all`: `plot again` 106 against 64 ms, `the second file` 621 against 514, `solve again` 123 against 112.
+
+The target session (nine of each by turns, idle node csp14c12) takes 2.39 against 2.74 s.
+- The start, which is not a step, takes 459 against 345 ms: ten instances of Base's display code are compiled that the image does not hold at these types.
+- `histogram` compiles three small instances of `in` and `get` for an `IdDict{Any, …}` more (9.7 ms of compiling), `load` one, `Ref{Any}(::Table)` (3.7 ms).
+- The steps of 2 to 5 ms differ by one millisecond, which is the log's last digit; they decide nothing.
+- An earlier run on a node that my other jobs loaded gave 2.92 against 4.00 s (`logs/sessions-target.log`). Its product arm is disturbed: `using` took between 1.1 and 2.2 s.
+
+**What a rule for tuples would change** (`tuples.sh`, test build 3fc4d7d046; `logs/tuples.log`). The proxy treats a read of a tuple (`getindex`, `indexed_iterate`) as a fact at any element types. `tree` falls from 20.9 to 2.5 times plain, `map_any` from 27.7 to 2.2, both still above twice. A loop over `enumerate(anys)` stays at 974 ns a step against 0.3, over `zip` at 321.
+- *Not modelled:* the switch is set in the running session, so the system image's own code is compiled without it. And nothing refuses the methods the rule would forbid.
+- *Who would break it:* of 69,892 methods of upstream packages 28 extend a function of Julia at a tuple that holds only the definer's types, and **none of them extends a function that reads a tuple** (`census-tuples.sh`, `logs/census-tuples.log`). In the library and the ports (13,065 methods): none of either.
+- It is a proposal for the user, not built (finding 995).
+
+# D. Skipping the validation of code that rests on facts
+
+@PARTD@
+
+# Findings
+
+| ID | finding |
+|---|---|
+| 985 | **Closed by the fold, C-47's step 2.** `print` under `all` 89 to 9.3 ms. Left: a closed build, and answers that do not rest on facts. |
+| 986 | **The statement is corrected:** a closure's call costs 17 ns. The cost is the read of a tuple with an element of unknown type. It is the rule's price. `tree` has the same cause. |
+| 993 | A dispatched call whose method is compiled once for all tuples (`getindex(::Tuple, ::Int)`) costs 150 to 190 ns, an ordinary one 12 to 17: the call site's cache does not keep such an instance. v1.13.2 too (153 ns). Recorded. |
+| 994 | `require_stdlib` takes the bundled image of a changed standard library without a check. v1.13.2 too. Recorded; it matters to who patches a standard library without a build. |
+| 995 | **A proposal for the user: reading a tuple is Julia's own.** `getindex`, `indexed_iterate` and `iterate` at a `Tuple` take no methods from packages, as Rust's orphan rule never counts a tuple as local. Measured above: 24 and 26 times plain become 2.5 and 2.2. No package of the census defines such a method. It touches what plain code may define, so it is flagged and not built. |
+| 996 | **The deep bit has a hole.** A method that calls its own function at its own instance's signature (`isdir(path...) = isdir(stat(path...))`, at `Any`) records the recursion by its `Method`. `edges_satisfy_g2` reads the callees' signatures and passes over a `Method`, so the call at `isdir(::Any)` is never judged. The code counts as resting on facts and does not. Found by part D (`skip/logs/held.log`). |
+| 997 | Its other half is Julia's own: the session's invalidation passes over the same edge, so such an instance holds with a too narrow type after a method is added. v1.13.2 too (`selfedge.jl`, `logs/selfedge.log`). No wrong value was found: its callers are ended by their own edges. Recorded. |
+| 998 | The addendum's claim that a unit can name every trigger of an extension compiled with that extension loaded **is false**, in two ways (part D). |
+| 999 | `@implement T X` makes `X` a member of `T`'s supertraits too (traits §4.5). The review's third rule for candidate B says the opposite; it needs the supertraits' owners or a new sentence. |
+| 1000 | Under `all`, `Ref{Any}(x)` at the prompt is a run-time site, since a package may add a method to `Ref{Any}`. Each new type of value compiles 3 to 4 ms again. It is 4 ms of the 45 that part A saves. |
+| 1001 | `comp`'s typed package `Numerics` does not precompile in the environment that `../drops/lost.sh` uses, on the base as on the stage (`NotFullyTypedError` at `quantile`). So the rows `comp-1` and `comp-2` of `lost.sh` hold without `Numerics` and `Lab`, here and in `drops`' README. |
+
+# Rule choices
+
+| | choice | why |
+|---|---|---|
+| 1 | `return_type` folds to plain inference's answer only where every code it rests on is deep | the reference's step 2 (C-47); an answer that rests on more could be ended by a stranger's method |
+| 2 | its splits follow Julia's cost of union splitting, not "at most four" as the reference's sentence says | one cost for a call and for the question about it. The sentence in the reference needs the change at the catch-up |
+| 3 | no memo of `return_type` at run time | plain Julia has none; a memo needs an invalidation of its own |
+| 4 | nothing is built for tuples | it narrows what plain code may define: the user's decision (995) |
+| 5 | 996 is recorded and not repaired on `price`; the lab build closes it to test part D | it is neither 985 nor 986 |
+
+# What was missed
+
+@MISSED@
+
+# What is left
+
+@LEFT@
