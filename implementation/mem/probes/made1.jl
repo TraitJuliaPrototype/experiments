@@ -19,7 +19,7 @@ legs(p::Hen{T}) where {T} = 80
 loud(d::Hen{T}) where {T} = sizeof(T)   # (a method without a parameter is right without a count: its code takes every member)
 mutable struct Held; a::Animal; end
 const KEEP = Ref{Animal}(Dog(1))
-run_(n::Int) = (x = ccall(:jl_load_, Any, (Any, Any), Main, "none"); n > 5 ? loud(x::Animal) : 0)
+run_(n::Int) = (x = ccall(:jl_call1, Any, (Any, Any), Pet, n); n > 5 ? loud(x::Animal) : 0)
 function (@main)(args::Vector{String})
     println(Core.stdout, run_(length(args)))
     return 0

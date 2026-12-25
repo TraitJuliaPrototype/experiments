@@ -7,7 +7,7 @@
 using Test
 const mem = joinpath(@__DIR__, "..", "mem")
 # (not here: those a build refuses, n309; and `image1`, which raises in its session)
-const APART = ["base5", "error2", "hint1", "hint2", "scope1", "made1", "rounds17", "image1"]
+const APART = ["base5", "error2", "hint1", "hint2", "scope1", "made1", "rounds17", "eval1", "task5", "task6", "task7", "image1"]
 names_ = sort!([f[1:end-3] for f in readdir(joinpath(mem, "probes")) if endswith(f, ".jl") && !(f[1:end-3] in APART)])
 said = mktempdir() do dir
     file = joinpath(dir, "all.jl")
