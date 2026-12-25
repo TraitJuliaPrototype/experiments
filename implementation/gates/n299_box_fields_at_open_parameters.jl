@@ -71,4 +71,66 @@ right("a function kept, entered at its signature", ["E" => EVENTS],
     "(s = Ref(0); v = Ev{Int}[]; enter_any!(v, Late(u -> (s[] += u; nothing))); enter_any!(v, Fun{Int}(u -> (s[] += 10u; nothing))); foreach(e -> fire(e, 2), v); s[] == 22)")
 wrong("entered without its signature", "E", r"Fun|no method", ["E" => EVENTS * "export g\ng(v::Vector{Ev{U}}, e::Late) where {U} = (push!(v, Fun{U}(e.f)); nothing)"])
 wrong("the function kept called at another type", "E", r"call|method", ["E" => EVENTS * "export g\nbad(e::Fun{U}, x) where {U} = (e.f(x); nothing)\ng(v::Vector{Ev{U}}, e) where {U} = e isa Fun{U} ? bad(e, 1) : nothing"])
+# A value known by its trait alone (a box) is some member: a test of its type and a dispatch on it are read both ways (finding 924).
+const FOLDS = """
+export f, M, A
+@trait A begin; a(x::A)::Int; end
+@trait B begin; b(x::B)::Int; end
+@trait C{U} begin; cc(x::C{U})::U; end
+three(x::Int) = 3
+struct M; end
+a(::M) = 1
+@implement A M
+cc(::M) = 1
+@implement C{Int} M
+g(x) = 0
+g(x::M) = three("a")
+h(x) = 0
+h(x::B) = three("a")
+"""
+for c in ["@unbounded f(x::A) = x isa M ? three(\"a\") : 0", "f(x::A) = x isa M ? three(\"a\") : 0", "f(x::T) where {T<:A} = x isa M ? three(\"a\") : 0", "f(x::T) where {T<:A} = T === M ? three(\"a\") : 0", "@unbounded f(x::C{U}) where {U} = x isa M ? three(\"a\") : 0", "@unbounded f(x::A) = g(x)", "f(x::A) = g(x)", "f(x::A) = h(x)", "f(x) = x isa M ? three(\"a\") : 0"]
+wrong(c, "P", r"three", ["P" => FOLDS * c])
+end
+const TAKES = """
+export f, M, N, A
+@trait A begin; a(x::A)::Int; end
+@trait B begin; b(x::B)::Int; end
+@trait C{U} begin; cc(x::C{U})::U; end
+struct M; end
+struct N; end
+a(::M) = 1; a(::N) = 2; b(::M) = 5
+@implement A M
+@implement A N
+@implement B M
+cc(::M) = 1; cc(::N) = 2.0
+@implement C{Int} M
+@implement C{Float64} N
+g(x) = 0
+g(x::M) = 10
+h(x) = 0
+h(x::B) = b(x)
+i(x) = x
+i(x::M) = N()
+"""
+for (c, w) in ["f(x::A) = x isa M ? 7 : a(x)" => (7, 2), "@unbounded f(x::T) where {T<:A} = T === M ? 7 : a(x)" => (7,2),
+  "f(x::A) = g(x)" => (10, 0), "f(x::A) = h(x)" => (5, 0), "f(x::A) = x isa B ? b(x) + a(x) : a(x)" => (6, 2), "f(x::C{U}) where {U} = g(x)" => (10, 0),
+  "f(x::C{U}) where {U} = h(x)" => (5, 0), "f(x::A) = a(i(x))" => (2, 2), "f(x::C{U}) where {U} = x isa B ? b(x) : 0" => (5, 0),
+  "f(x::A) = (y = i(x); y isa M ? 3 : a(y))" => (2,2), "f(x::A) = (g(x); a(x))" => (1, 2), "f(x::A) = a(x::M)" => (1, 0)]
+w[1] == 1 && w[2] == 0 && (right(c, ["P" => TAKES * c], "f(M()) == 1"); continue)
+right(c, ["P" => TAKES * c], "f(M()) == $(w[1]) && f(N()) == $(w[2])")
+end
+# A value asserted a member of a trait, or of a union of traits, has what the trait states and no more.
+const ASSERT = """
+export e, Cb, A, M
+struct Cb; f::Any; end
+@trait A begin; a(x::A)::Int; end
+struct M; end
+a(::M) = 1
+@implement A M
+ga(x::A) = a(x)
+"""
+right("asserted at a trait", ["P" => ASSERT * "e(x) = a(x::A)"], "e(M()) == 1")
+right("asserted at a union with nothing", ["P" => ASSERT * "e(x) = (y = x::Union{Nothing,A}; y === nothing ? 0 : a(y))"], "e(M()) == 1 && e(nothing) == 0")
+wrong("asserted at a trait, asked for more", "P", r"length|no method", ["P" => ASSERT * "e(x) = length(x::A)"])
+wrong("the nothing of a union not asked for", "P", r"Nothing|no method", ["P" => ASSERT * "e(x) = a(x::Union{Nothing,A})"])
 done("n299_box_fields_at_open_parameters")

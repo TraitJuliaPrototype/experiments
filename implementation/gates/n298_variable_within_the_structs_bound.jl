@@ -130,4 +130,34 @@ right("a function kept", ["K" => KEEP], "fired(Event(x -> x + 1, x -> nothing), 
 wrong("a call of it", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Callable) = f(1)"])
 wrong("a call of it without arguments", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Callable) = f()"])
 wrong("given where a signature is asked for", "K", r"at|method", ["K" => KEEP * "export g\nat(f::Callable{Tuple{Int},Int}) = f(1)\ng(f::Callable) = at(f)"])
+# An own call at an argument whose type says too little (`Any`, a field's) is left to dispatch, beside an open value as alone.
+const LEFT = "export f, R\nstruct R; x::Any; end\n"
+wrong("an own call left to dispatch beside an open value", "P", r"left to dispatch", ["P" => LEFT * "g(v, x) = 1\ng(v, x::Int) = x\ng(v, x::String) = 2\nf(v::Vector{T}, r::R) where {T} = g(v, r.x)"])
+wrong("the same alone", "P", r"left to dispatch", ["P" => LEFT * "g(x) = 1\ng(x::Int) = x\ng(x::String) = 2\nf(r::R) = g(r.x)"])
+right("one method that takes it", ["P" => LEFT * "g(v, x) = 1\nf(v::Vector{T}, r::R) where {T} = g(v, r.x)"], "f([1], R(2)) == 1")
+# An own call given a value known by its trait, to a function or a constructor: read at the box where the method takes the trait.
+const GIVEN = """
+export e, Cb, Rec
+struct Cb; f::Any; g::Any; end
+struct Rec{T,C <: Callable{Tuple{T},Bool},D <: Callable{Tuple{T},Int}}; c::C; d::D; end
+Rec{T}(c::Callable{Tuple{T},Bool}, d::Callable{Tuple{T},Int}) where {T} = Rec{T,typeof(c),typeof(d)}(c, d)
+s(c::Callable{Tuple{String},Bool}) = c("a")
+h(c::Callable{Tuple{Int},Bool}) = c(1)
+"""
+right("given to a function", ["P" => GIVEN * "e(cb::Cb) = h(cb.f::Callable{Tuple{Int},Bool})"], "e(Cb((x::Int) -> x > 0, 0))")
+right("given to a constructor", ["P" => GIVEN * "e(cb::Cb) = (r = Rec{Int}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int}); r.c(1) ? r.d(1) : 0)"],
+      "e(Cb((x::Int) -> x > 0, (x::Int) -> x + 1)) == 2")
+right("given to a constructor at a variable", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = Rec{T}(cb.f::Callable{Tuple{T},Bool}, cb.g::Callable{Tuple{T},Int}).d(v[1])"],
+      "e(Cb((x::Int) -> x > 0, (x::Int) -> x + 1), [4]) == 5")
+wrong("a function's method for another signature", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = s(cb.f::Callable{Tuple{Int},Bool})"])
+wrong("a constructor's", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = Rec{String}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int})"])
+wrong("a function's, at a variable", "P", r"no method", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = s(cb.f::Callable{Tuple{T},Bool})"])
+wrong("the field of what was made, called at another type", "P", r"outside its Callable", ["P" => GIVEN * "e(cb::Cb) = Rec{Int}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int}).c(\"a\")"])
+# A type as an argument, a family too, is one value; a family of arrays is read at a fresh element type under its bound.
+const FAM = "export f, W\nstruct W; v::Any; end\n"
+right("a family's type given", ["P" => FAM * "mk(::Type{Vector}, x) = 1\nf(x) = mk(Vector, x)"], "f(2) == 1")
+wrong("another family's type", "P", r"no method", ["P" => FAM * "mk(::Type{Vector}, x) = 1\nf(x) = mk(Matrix, x)"])
+right("a family of arrays given", ["P" => FAM * "n(x, v::Vector) = length(v)\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"], "f(1, W([1, 2])) == 2")
+wrong("a method that takes a part of the family", "P", r"part|left to dispatch|no method", ["P" => FAM * "n(x, v::Vector{Int}) = 1\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
+wrong("its element asked for more", "P", r"three", ["P" => FAM * "three(x::Int) = 3\nn(x, v::Vector) = three(v[1])\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
 done("n298_variable_within_the_structs_bound")
