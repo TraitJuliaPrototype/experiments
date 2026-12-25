@@ -10,3 +10,5 @@ export JULIA_DEPOT_PATH=${DEPOT:-$W/whole-depot/$ARM}:$R/.julia-depot: JULIA_LOA
 J="$JT/julia --startup-file=no"
 heads() { for r in TraitWorld TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo -n "$r $(git -C $ROOT/$r rev-parse --short HEAD)$(git -C $ROOT/$r diff --quiet HEAD -- . || echo +dirty) "; done; echo; }
 header() { echo "node $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), $(date -Is), julia $(git -C $JT rev-parse --short HEAD), arm $ARM, sources $(git -C $AH rev-parse --short HEAD)$(git -C $AH diff --quiet HEAD -- . ':!logs' || echo +dirty)"; heads; }
+# (env.sh turns the store across sessions off; STORE=1 has it on, as a user does: what a session's checks leave is kept there)
+export JULIA_SESSION_STORE=${STORE:-0}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """times.py <arm> <arm…>: medians (ms) of the sessions' inputs over the runs 1 to n, each arm against the first; the whole without its builds."""
 import sys, glob, re, os, statistics as st
-L = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "session"); arms = sys.argv[1:]; D = {}
+L = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", os.environ.get("SET", "session")); arms = sys.argv[1:]; D = {}
 for a in arms:
     for f in sorted(glob.glob(f"{L}/{a}-[1-9].log")):
         tot, seen = 0, {}

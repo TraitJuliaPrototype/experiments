@@ -47,6 +47,56 @@ Precompilation with the engine on has no limit; the README says where the images
 
 Heads: julia 2e14156bb7 (`wt/whole-julia`, from 42bb66d562), TraitWorld 0319498, TraitTables 658c5e6, TraitCSV 05013ee, TraitMakie 6f0beae, TraitDifferentialEquations 3618806 (unchanged), all on the branch `whole`. The first part was measured on julia 42bb66d562 and TraitWorld 745b1ad; a table says so where it is from there.
 
+**After the merge with `next`** (stages `rec`, `ends`, `keep`) the heads are julia b64539c18c, TraitWorld d30f4a8 and the ports as above. What was run on them is in the next section. All other sections are of the heads before it.
+
+## On the merged heads
+
+julia b64539c18c (`next` 580bb7066a merged), TraitWorld d30f4a8 (`unified` 5df2936 merged), engine as named. "`next`" is the arm of `keep`'s trees with the ports as merged.
+
+**The merge.** Julia merged without a conflict. In TraitWorld two places met:
+- `buildbase.jl`: `keep` reads the build's files when the library's image is made. The names of the replaced functions (904) are noted there now.
+- `fullytyped.jl`: the warning at an entry that passed stays removed (908).
+
+| What ran | Result | Log |
+|---|---|---|
+| Verdicts, engine on | TableCore 26 of 26, CSVCore 18 of 18, PlotCore 108 of 108, Backend 24 of 24 | `logs/check-stage-on.log` |
+| TraitArrayTools, engine on | 7 of 12, 5 "not yet"; the same on `next`. This stage did not type it | the same, `logs/check-next-on.log` |
+| 907's case: CSVCore asked after TableCore, in one world | 18 of 18 | `logs/order-stage-on.log` |
+| Gates | 294 pass, 2 fail: n75 and n130, known | `../oracle-runs/whole3/gates.*` |
+| Corpus; the library's tests | 366 of 484, 118 known; 28 of 29, `declsigs.jl` known | `../oracle-runs/whole3/{corpus,lib}.*` |
+| Base, scan, record, the ecosystem's suites | the failing items are `keep`'s, line by line | `../oracle-runs/whole3/*.fails` |
+| Trimmed builds; the C analyzer | 4 programs, 0 errors, output and pictures equal; 14 files, 0 findings | `../oracle-runs/whole3/{mbuilds,sagc}.*` |
+| comp, against `../rec/logs/comp` | every verdict, build and test the same. Different: times, and how many compiled instances an image holds | `logs/comp3/` |
+| The ports' tests, engine on and off | all pass | `logs/ports-*-stage-*.log` |
+| A verdict with kept code against one from nothing | 0 of 460 differ with the engine on, 0 of 215 with it off | `logs/kept-stage-{on,off}.log` |
+| The first check of a new session, 5 by turns | `next` 2.14 to 2.21 s, stage 2.21 to 2.25 s | `logs/first-off.log` |
+| The first quick binary, 5 by turns | `next` 3.73 to 3.93 s, stage 3.81 to 4.04 s | the same |
+| The target session, 3 by turns, engine off, store on | 0 errors, pictures equal; the quick build 4.16 → 4.28 s, the trimmed build 41.3 → 41.8 s, its size +0.1 % | `logs/times-merged-off.txt`, `logs/merged2/` |
+| The same, engine on, store off | 0 errors, pictures equal; the first look, `describe`, the fits and data and solution within 3 ms; the quick build +3.5 %, its run +5.2 %, the trimmed size +0.9 % | `logs/times-merged-on.txt`, `logs/merged0/` |
+| The count, engine on | 20 → 19: 5 own, 15 → 14 of Base's | `logs/merged/*-compiled.tsv` |
+
+- **The first check is a little above the 1.95 to 2.13 s that `keep` names,** for `next` as for the stage. The node was two thirds full. On a fuller one both arms took 2.3 to 2.7 s (`logs/first-off-loaded.log`).
+- **The first save** in the set with the store off is 108 → 127 ms, 4 ms over the second part's limit. Its three runs are 84, 127 and 172 ms. In the two other sets it is 111 → 107 and 105 → 115 ms. So no loss is shown, and none is excluded.
+- **"The schema, printed" is equal now** (127 and 127 ms). The 46 ms of the section below are gone.
+- **The count's one fewer is `isempty(::Vector{Column})` again.** No gain from typing.
+
+**The comparison with kept code** (`kept.sh`, `probes/kept.jl`):
+- One session asks and leaves its image (17 MB, about 5600 instances, code of all four modules in it). A second session loads the image and asks the same. A third process keeps nothing. The second and third are compared.
+- Asked: the bounds verdict of each of the 176 entries (engine on), the closed check of each module, and `fully_typed` at the 280 (engine off: 211) concrete signatures that the images hold.
+- Neither a verdict, nor a refused call, nor a text differs.
+- A first run compared nothing: the workspace's `env.sh` turns the store off, and no image was loaded. The probe says which image it loaded, and the script calls the run void where there is none.
+- **What it does not show:** no edit is made between the sessions. `keep`'s own comparisons do that, on other programs.
+
+**A set of sessions that is not used** (`logs/unequal-stores/`): the stage's quick build took 6.4 s against 4.1 s. The two depots held different images of checks. With both stores filled alike the difference is gone. It led to finding 980.
+
+**Two findings about `next`, not repaired here:**
+- **980** **A session at a prompt never leaves what its checks found for the next one.** After the same program a script leaves one image, a prompt none (`left.sh`, `logs/left-{next,stage}-off.log`).
+  - The cause: at a prompt `Dates` is loaded from its image, but it is not in `Base.loaded_modules`. The kept code names `Dates`. `packages_of` in `base/sessionstore.jl` then answers `nothing` for the whole list, and nothing is saved or said.
+  - What it costs: a quick build in a session takes 10.4 s without the image and 4.2 s with it. So `keep`'s gain reaches a user at a prompt only after a script has filled the store.
+  - Proposal: ask `Base.loaded_precompiles` too for a standard library. The writer can require it by its name.
+  - The store across sessions asks the same function, so it may lose lists in the same way. Not looked at.
+- **981** **Julia's display of a `Vector{ColSummary}` takes 382 to 415 ms to compile on `next` and the stage, and 154 ms on the base before `rec`, `ends` and `keep`** (`describe.sh`, `logs/describe.log`). `describe` at a prompt goes from about 0.19 to 0.38 s, engine on or off, store on or off. Which of the three stages brought it was not looked for.
+
 ## The criteria of the first part
 
 | Criterion | Verdict | What |
@@ -300,16 +350,17 @@ Repaired here:
 - **904** While an image is written, `string(typeof(x))` in a checked module was refused, although a build replaces the call in question. The refusal could stop the package's own precompilation. It is skipped there now, below a method that takes an `IO` only. Gate n296.
 - **906** (was a tension) Engine on, `describe` of a table with a `Vector{Any}` column raised `NotFullyTypedError`, though the package's check had passed. Repaired with 908.
 - **908** (a rule choice, decided by the main session) Engine on, the closed check ran again at the first run of entries that had passed. A check that passed ends the run-time mode of its module's code. What is lost is named above. Gates n294, n261.
+- **907** A dependency checked in a session where its dependents are loaded, all in one world: the dependents' kept verdicts were asked without it, and "not yet" was kept for that world. Repaired in stage `keep`; the case holds on the merged heads.
 - **914** Engine on, 6 of the packages' own instances were dead right after loading, more than at the base. On the final build there is one, as at the base (`logs/late-on.log`).
 
 Open:
 - **905** A method for `Column{Union{Missing,T}} where T` is "not yet" at an open column. So are the generator forms of `takepresent`; the direct loop, a barrier and a type argument are refused.
-- **907** A dependency checked in a session where its dependents are loaded, all in one world: the dependents' kept verdicts are asked again without it, and "not yet" is kept for that world. Proposal: `take_kept!` stops at the package it began with.
 - **909** Being fully typed compiles nothing ahead. Proposal: where a module's check passes while its image is written, compile each entry at its concrete declared signatures and at the declared members it knows. This finds the 3 of the checked modules. The 6 of the ordinary layer need that layer to be typed. The 15 of Base's display need a rule for "a value of this type is shown at the prompt".
 - **910** A result whose type is computed. Above. `select` and `dropmissing` stay out until then.
 - **911** A package's own call at an argument typed `Type` is refused or "not yet"; so a recursion over types cannot be written.
 - **912** An untyped `@nospecialize` helper passes the check, though the run-time mode refused it. Since 908 it is settled with its module, so by the rule it runs in a session (not tested); the check and the mode still disagree about it (`probes/typetext.jl` found it).
 - **913** `save` to a directory that does not exist returns the path and says nothing: Cairo's status is dropped. The base too (`logs/unwritable-*.log`).
+- **980, 981** Two of `next`: a session at a prompt leaves nothing for the next check; the display of a vector of structs compiles longer. In "On the merged heads".
 - **915** `using` of the three packages waits for the shared file system for about half of its time or more. Above. Nothing changed.
 
 **Rule choices that change what users see:** 902, 903 and 908. For users of TraitTables: `TableCore.select` and `TableCore.dropmissing` are gone; `select` and `dropmissing` of TraitTables are as before.
@@ -320,5 +371,6 @@ All through `tools-local/onnode.sh`. `STAGE=base|stage|px` and `ENGINE=off|on` c
 - `j.sh check.jl`: the verdicts. `gate.sh`: a gate. `ports.sh <package…>`: the ports' tests.
 - `sessions.sh 5 base stage ahead`, then `times.py`: the sessions' times. `TRACE=1 session.sh 1`: the count.
 - `who.sh`: what asks at run time, with a backtrace. `image.sh`: the images, part by part. `using.sh`: where `using` goes.
+- `kept.sh`: verdicts with kept code against none. `first.sh`: the first check and quick binary, `next` and the stage. `left.sh`, `describe.sh`: findings 980 and 981. `STAGE=next` is the arm of `keep`'s trees; `STORE=1` turns the store across sessions on; `SET=<name>` names a set of sessions.
 - `cost.sh`: precompilation, load, the first table and histogram. `late.sh`: the later packages.
 - `probes/`: the single questions, each with its log. `px` is the first part's proxy: the library with `probes/mode-ends.patch`, on the base's julia.

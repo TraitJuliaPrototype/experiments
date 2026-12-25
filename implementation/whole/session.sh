@@ -1,8 +1,9 @@
 #!/bin/bash
 # the target session (probes/session.jl, ../sc2/sessions/schema.jl) typed at a real prompt, in the arm STAGE, ENGINE, run <n>: logs/session/<arm>-<n>.tsv, .txt.
 #     [STAGE=base] [ENGINE=on] tools-local/onnode.sh -c 4 -m 30G -t 40:00 -- bash <this> <n>
+# SET=<directory in logs/>: another set of sessions (times.py reads it too)
 # TRACE=1: the session with --trace-compile, its compiled instances classified before the builds (probes/classify.jl): <arm>-compiled.tsv
-source "$(dirname "$0")/common.sh"; n=$1; [ -n "$AHEAD" ] && ARM=$ARM-ahead; L=$AH/logs/session; mkdir -p $L; D=$TMPDIR/session-$ARM-$n; rm -rf $D; mkdir -p $D/p/s $D/p/sample; cp $WORK/*.csv $D/p/; cd $D/p
+source "$(dirname "$0")/common.sh"; n=$1; [ -n "$AHEAD" ] && ARM=$ARM-ahead; L=$AH/logs/${SET:-session}; mkdir -p $L; D=$TMPDIR/session-$ARM-$n; rm -rf $D; mkdir -p $D/p/s $D/p/sample; cp $WORK/*.csv $D/p/; cd $D/p
 IN=$AH/probes/session.jl; T=(); [ -n "$TRACE" ] && { IN=$AH/probes/session-traced.jl; export CLASSIFY=$AH/probes/classify.jl TRACEFILE=$D/trace OUTTSV=$L/$ARM-compiled.tsv; T=(--trace-compile=$D/trace); n=trace; }
 # AHEAD=1: with the proxy package probes/Ahead loaded first
 [ -n "$AHEAD" ] && { sed 's/^using TraitWorld,/using Ahead, TraitWorld,/' $IN > $D/inputs.jl; IN=$D/inputs.jl; export JULIA_LOAD_PATH="@:$AH/probes:@stdlib"; }
