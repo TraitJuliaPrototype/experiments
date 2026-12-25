@@ -121,7 +121,7 @@ right(c, ["P" => TAKES * c], "f(M()) == $(w[1]) && f(N()) == $(w[2])")
 end
 # A value asserted a member of a trait, or of a union of traits, has what the trait states and no more.
 const ASSERT = """
-export e, Cb, A, M
+export e, A, M
 struct Cb; f::Any; end
 @trait A begin; a(x::A)::Int; end
 struct M; end

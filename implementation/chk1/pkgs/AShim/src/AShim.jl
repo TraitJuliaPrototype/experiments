@@ -16,9 +16,9 @@ end
 function lie(v::Vector{T})::Vector{T} where {T}
     return @assume fill(1, length(v))::Vector{T}
 end
-@declare steps(r::AbstractRange{T})::T where {T}
-function steps(r::AbstractRange{T})::T where {T}
-    return @assume step(r)::T
+@declare steps(r::R)::Int where {R}
+function steps(r::R)::Int where {R}
+    return @assume step(r)::Int
 end
 precompile(total, (Vector{Float64},)); precompile(uniq, (Vector{Float64},)); precompile(mag, (Float64,)); precompile(steps, (UnitRange{Int},))
 end

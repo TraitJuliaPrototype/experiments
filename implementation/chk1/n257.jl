@@ -23,7 +23,7 @@ right(e != "" && e2 == "", "a module after one that was refused is not blamed fo
 # (2) what undeclared code calls that the bound does not state, named; counted at a passing module's end, its own and what its packages carry
 e, l = ended(:Sorts, "export g\nfunction g(v::Vector{T})::Vector{T} where {T}\n    return sort(v)\nend")
 right(e == "" && occursin("Main.Sorts: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type", l), "said at the module's end: $e$l")
-right(occursin("lacks: `sort` calls `isless(::_S1, ::_S1)` where {_S1}", report(:Sorts)), "and named in the report: $(report(:Sorts))")
+right(occursin(r"lacks: `sort` calls .*`isless\(::_S1, ::_S1\)` where \{_S1\}", report(:Sorts)), "and named in the report: $(report(:Sorts))")
 e, l = ended(:Uses, "export g\nfunction g(v::Vector{T})::Vector{T} where {T}\n    return so(v)\nend", ", CLack")
 right(e == "" && occursin("given 1 assumption (1 of the packages it uses); 1 call rests on undeclared code (1 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)", l), "a calling package carries them from the image: $e$l")
 e, l = ended(:Quiet, "export g\ng(x::Int)::Int = x + 1")

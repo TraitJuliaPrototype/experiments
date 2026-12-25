@@ -109,14 +109,14 @@ wrong("a variable's the same", "A", r".", ["A" => STEPS * "after(s::S)::Float64 
 # A `Callable`'s signature is a contract too (finding 925): a value known by its `Callable` alone, a field's or an asserted one, is held to its
 # signature where it is called, as an argument's box is; at the code's variables as at known types.
 const KEPT = """
-export e, Cb, Tc, Fc
+export e, Tc, Fc
 struct Cb; f::Any; end
 struct Fc; f::Callable{Tuple{Int},Bool}; end
 struct Tc{T}; f::Callable{Tuple{T},Bool}; end
 """
-right("a function kept, called at its signature", ["P" => KEPT * "e(cb::Cb) = (c = cb.f::Callable{Tuple{Int},Bool}; c(1))"], "e(Cb((x::Int) -> x > 0))")
+right("a function kept, called at its signature", ["P" => KEPT * "e(cb::Cb) = (c = cb.f::Callable{Tuple{Int},Bool}; c(1))"], "e(P.Cb((x::Int) -> x > 0))")
 right("a field's at a variable", ["P" => KEPT * "e(c::Tc{T}, v::Vector{T}) where {T} = c.f(v[1])"], "e(Tc{Int}((x::Int) -> x > 0), [1])")
-right("asserted at a variable", ["P" => KEPT * "e(c::Cb, v::Vector{T}) where {T} = (c.f::Callable{Tuple{T},Bool})(v[1])"], "e(Cb((x::Int) -> x > 0), [1])")
+right("asserted at a variable", ["P" => KEPT * "e(c::Cb, v::Vector{T}) where {T} = (c.f::Callable{Tuple{T},Bool})(v[1])"], "e(P.Cb((x::Int) -> x > 0), [1])")
 for (n, c) in ["a field's, called at another type" => "e(c::Fc) = c.f(\"a\")", "a field's, called with one argument more" => "e(c::Fc) = c.f(1, 2)",
                "an asserted one" => "e(c::Cb) = (g = c.f::Callable{Tuple{Int},Bool}; g(\"a\"))",
                "on one branch only" => "e(c::Cb, b::Bool) = (g = c.f::Callable{Tuple{Int},Bool}; b ? g(1) : g(\"a\"))",

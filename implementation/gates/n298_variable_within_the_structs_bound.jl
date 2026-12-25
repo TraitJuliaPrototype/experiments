@@ -1,10 +1,11 @@
 # Gate (stage ode, E-987, finding 781; traits §14.1): `f(x::N{L}) where {L}`, where `struct N{L <: Shape}` states `L`'s bound: `L` has that bound in the
 # check. Code that asks more of `L` is refused as where the method writes the bound itself.
+# (A struct with a field of a type that says too little is not exported: rule 8.)
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n298_variable_within_the_structs_bound.jl
 include(joinpath(@__DIR__, "..", "ode", "programs.jl"))
 const SHAPES = "S" => """
-export Shape, area, Sq, N, total, first_of, P2, pick, Two, both, U3, u3
+export Shape, area, Sq, N, total, first_of, pick, Two, both, U3, u3
 @trait Shape begin; area(s::Shape)::Float64; end
 struct Sq; a::Float64; end
 @implement Shape Sq begin; area(s) = s.a * s.a; end
@@ -24,7 +25,7 @@ struct Disc; r::Float64; end
 @implement Shape Disc begin; area(s) = 3.0 * s.r * s.r; end
 """
 right("a trait, a container, twice, a union", [SHAPES, USER],
-    "total(N(Sq(2.0))) == 5.0 && total(N(Disc(1.0))) == 4.0 && pick(P2{Int, Vector{Int}}([3, 4]), 2) == 4 && first_of(P2{String, Vector{String}}([\"a\"])) == \"a\" && both(Two(Sq(1.0), Sq(2.0))) == 5.0 && u3(U3(2)) == 2.0")
+    "total(N(Sq(2.0))) == 5.0 && total(N(Disc(1.0))) == 4.0 && pick(S.P2{Int, Vector{Int}}([3, 4]), 2) == 4 && first_of(S.P2{String, Vector{String}}([\"a\"])) == \"a\" && both(Two(Sq(1.0), Sq(2.0))) == 5.0 && u3(U3(2)) == 2.0")
 right("given a box", [SHAPES, USER], "total(N{Dynamic{Shape}}(Dynamic{Shape}(Disc(1.0)))) == 4.0")
 const HEAD = """
 export f, N, Shape
@@ -40,7 +41,7 @@ wrong("the same where the method writes the bound", "W", r"radius", ["W" => HEAD
 # Splitting an open value over a function's methods: at a struct's family (`Rec{U,V}`) the arm has the struct's own types, open under their
 # bounds; the variables that the call's other arguments fix are the same types in the arm.
 const ENTER = """
-export En, Rec, enter!, add!, val, wrapped
+export Rec, enter!, add!, val, wrapped
 struct Wrap{T}; x::T; end
 val(x::Float64) = x
 val(x::Wrap) = 2.0
@@ -54,14 +55,14 @@ enter!(e::En, r) = throw(ArgumentError("no record"))
 add!(e::En, r) = enter!(e, r)
 """
 right("a struct's family, and the variables another argument fixes", ["R" => ENTER, "V" => "export Own\nstruct Own; k::Int; end"],
-    "(e = En{Own, Float64}(Any[], Own[], Float64[]); add!(e, Rec(1, Own(2), 0.5)); add!(e, Rec(1, 2, 0.5)); length(e.own) == 1 && length(e.other) == 1 && e.at == [0.5] && wrapped(1.5) == 1.5)")
+    "(e = R.En{Own, Float64}(Any[], Own[], Float64[]); add!(e, Rec(1, Own(2), 0.5)); add!(e, Rec(1, 2, 0.5)); length(e.own) == 1 && length(e.other) == 1 && e.at == [0.5] && wrapped(1.5) == 1.5)")
 wrong("a method that fixes no variable by the other argument", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec) where {U,V} = (push!(e.own, r.u); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
 wrong("the struct's own type asked for more than it states", "R", r"\+|length|no method", ["R" => ENTER * "export g\nsz(x::Wrap) = length(x.x)\nsz(x) = 0\ng(x) = sz(x)"])
 wrong("one variable of two fixed", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec{U}) where {U,V} = (push!(e.at, r.v); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
 # Every method that may take an open value is read, also beside one whose part of the call the other argument fixes (`Rc{U}` in an `En{U}`), a
 # part that Julia's inference does not record what it leaves out of.
 const PARTS = """
-export Sh, Tr, Rc, Sq, E1, R1, h, seen
+export Sh, Tr, Rc, Sq, E1, h, seen
 @trait Sh begin; ar(x::Sh)::Float64; end
 @trait Tr{U} begin; at(x::Tr{U})::U; end
 struct Sq; end
@@ -74,7 +75,7 @@ seen(e::E1, r) = h(e, r)
 h(e::E1, r) = 0
 """
 right("a method at a family the other argument fixes, one with the struct's bound unwritten", ["P" => PARTS * "h(e::E1{U}, r::Rc{U}) where {U} = 1\nh(e::E1, r::Rc) = 2\nh(e::E1, r::R1) = 3"],
-    "seen(E1(1), Rc(1, Sq())) == 1 && seen(E1(1), Rc(1.0, Sq())) == 2 && seen(E1(1), R1(\"a\")) == 3 && seen(E1(1), 1) == 0")
+    "seen(E1(1), Rc(1, Sq())) == 1 && seen(E1(1), Rc(1.0, Sq())) == 2 && seen(E1(1), P.R1(\"a\")) == 3 && seen(E1(1), 1) == 0")
 wrong("a fault in a method beside one at a family the other argument fixes", "P", r"three", ["P" => PARTS * "h(e::E1{U}, r::Rc{U}) where {U} = 1\nh(e::E1, r::R1) = three(r.c)"])
 wrong("the same beside one at a trait the other argument fixes", "P", r"three", ["P" => PARTS * "h(e::E1{U}, r::Tr{U}) where {U} = 1\nh(e::E1, r::R1) = three(r.c)"])
 wrong("the struct's bound asked for more", "P", r"radius", ["P" => PARTS * "h(e::E1{U}, r::Rc{U,C}) where {U,C} = r.c.radius"])
@@ -131,33 +132,33 @@ wrong("a call of it", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Call
 wrong("a call of it without arguments", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Callable) = f()"])
 wrong("given where a signature is asked for", "K", r"at|method", ["K" => KEEP * "export g\nat(f::Callable{Tuple{Int},Int}) = f(1)\ng(f::Callable) = at(f)"])
 # An own call at an argument whose type says too little (`Any`, a field's) is left to dispatch, beside an open value as alone.
-const LEFT = "export f, R\nstruct R; x::Any; end\n"
+const LEFT = "export f\nstruct R; x::Any; end\n"
 wrong("an own call left to dispatch beside an open value", "P", r"left to dispatch", ["P" => LEFT * "g(v, x) = 1\ng(v, x::Int) = x\ng(v, x::String) = 2\nf(v::Vector{T}, r::R) where {T} = g(v, r.x)"])
 wrong("the same alone", "P", r"left to dispatch", ["P" => LEFT * "g(x) = 1\ng(x::Int) = x\ng(x::String) = 2\nf(r::R) = g(r.x)"])
-right("one method that takes it", ["P" => LEFT * "g(v, x) = 1\nf(v::Vector{T}, r::R) where {T} = g(v, r.x)"], "f([1], R(2)) == 1")
+right("one method that takes it", ["P" => LEFT * "g(v, x) = 1\nf(v::Vector{T}, r::R) where {T} = g(v, r.x)"], "f([1], P.R(2)) == 1")
 # An own call given a value known by its trait, to a function or a constructor: read at the box where the method takes the trait.
 const GIVEN = """
-export e, Cb, Rec
+export e, Rec
 struct Cb; f::Any; g::Any; end
 struct Rec{T,C <: Callable{Tuple{T},Bool},D <: Callable{Tuple{T},Int}}; c::C; d::D; end
 Rec{T}(c::Callable{Tuple{T},Bool}, d::Callable{Tuple{T},Int}) where {T} = Rec{T,typeof(c),typeof(d)}(c, d)
 s(c::Callable{Tuple{String},Bool}) = c("a")
 h(c::Callable{Tuple{Int},Bool}) = c(1)
 """
-right("given to a function", ["P" => GIVEN * "e(cb::Cb) = h(cb.f::Callable{Tuple{Int},Bool})"], "e(Cb((x::Int) -> x > 0, 0))")
+right("given to a function", ["P" => GIVEN * "e(cb::Cb) = h(cb.f::Callable{Tuple{Int},Bool})"], "e(P.Cb((x::Int) -> x > 0, 0))")
 right("given to a constructor", ["P" => GIVEN * "e(cb::Cb) = (r = Rec{Int}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int}); r.c(1) ? r.d(1) : 0)"],
-      "e(Cb((x::Int) -> x > 0, (x::Int) -> x + 1)) == 2")
+      "e(P.Cb((x::Int) -> x > 0, (x::Int) -> x + 1)) == 2")
 right("given to a constructor at a variable", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = Rec{T}(cb.f::Callable{Tuple{T},Bool}, cb.g::Callable{Tuple{T},Int}).d(v[1])"],
-      "e(Cb((x::Int) -> x > 0, (x::Int) -> x + 1), [4]) == 5")
+      "e(P.Cb((x::Int) -> x > 0, (x::Int) -> x + 1), [4]) == 5")
 wrong("a function's method for another signature", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = s(cb.f::Callable{Tuple{Int},Bool})"])
 wrong("a constructor's", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = Rec{String}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int})"])
 wrong("a function's, at a variable", "P", r"no method", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = s(cb.f::Callable{Tuple{T},Bool})"])
 wrong("the field of what was made, called at another type", "P", r"outside its Callable", ["P" => GIVEN * "e(cb::Cb) = Rec{Int}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int}).c(\"a\")"])
 # A type as an argument, a family too, is one value; a family of arrays is read at a fresh element type under its bound.
-const FAM = "export f, W\nstruct W; v::Any; end\n"
+const FAM = "export f\nstruct W; v::Any; end\n"
 right("a family's type given", ["P" => FAM * "mk(::Type{Vector}, x) = 1\nf(x) = mk(Vector, x)"], "f(2) == 1")
 wrong("another family's type", "P", r"no method", ["P" => FAM * "mk(::Type{Vector}, x) = 1\nf(x) = mk(Matrix, x)"])
-right("a family of arrays given", ["P" => FAM * "n(x, v::Vector) = length(v)\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"], "f(1, W([1, 2])) == 2")
+right("a family of arrays given", ["P" => FAM * "n(x, v::Vector) = length(v)\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"], "f(1, P.W([1, 2])) == 2")
 wrong("a method that takes a part of the family", "P", r"part|left to dispatch|no method", ["P" => FAM * "n(x, v::Vector{Int}) = 1\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
 wrong("its element asked for more", "P", r"three", ["P" => FAM * "three(x::Int) = 3\nn(x, v::Vector) = three(v[1])\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
 # An exception keeps the function it names and never calls it
