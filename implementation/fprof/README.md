@@ -15,7 +15,7 @@
 | scalar, 30,243 steps | 5.55 ms | 8.72 (1.57) | **6.21 (1.14)** | 6.26 |
 | in place, 84 steps | 0.044 | 0.073 (1.65) | 0.065 (1.50) | 0.066 |
 
-**The rule it asks for:** *reading and writing a property belongs to the type of the object.* `setproperty!` at a known object and a known name is a fact, whatever is known of the value: only the type's owner may add a method there. The write is then compiled in place, with the test of the value's type. A method that somebody else adds ends the code by its edge, as today at every other fact. What is left of the short solve is in the start of a solve (15 and 34 µs, E-999), not looked at.
+**The rule it asks for:** *reading and writing a property belongs to the type of the object.* `setproperty!` at a known object and a known name is a fact, whatever is known of the value: only the type's owner may add a method there. The write is then compiled in place, with the test of the value's type. A method that somebody else adds ends the code by its edge, as today at every other fact. What is left of the short solve is in its start: the next section.
 
 ## The loops
 
@@ -28,3 +28,13 @@
 
 - **`enumerate` and `map` lose in tuples,** not in the calls on the values: each step makes a tuple whose type has to be looked up (`lookup_type_setvalue`, `int64hash`), and takes it apart by dispatched calls (`indexed_iterate`, `iterate`). It is 995's proposal, and it is worth more than its first proxy said: E-993 found no gain for `enumerate`, and here the loop without the tuple is at 1.2. Why that proxy did not reach it is the first thing to look at.
 - **A tested guess:** where a call is left to dispatch, the types that today's methods suggest are tested, each hit calls at a concrete signature (a fact), and any other value is dispatched. Nothing rests on the guess but speed. In October guards at such sites were postponed by the user, since a guard that fails is a slowdown for good and in silence (`writeup/design/alternatives.md`, "Further options not taken"). In this form a new type is dispatched, and the types known before stay fast.
+
+## The first solve and the start of a solve (E-1002): one function that can no longer be evaluated at compile time
+
+A first `solve` with tolerances takes 1.2 s by facts and 0.21 s in v1.13.2; without options the solver's code in the package's image is used in both (`types.jl`: 19 ms by facts after an `init`). `init` takes 11.6 µs for 1.1, `ODEProblem` 20.5 for 12.6 (`start.jl`; the profile: element types of named tuples computed at run time).
+- **What is compiled is a second solver, for an integrator that never exists** (`why.jl`): the image's code is for a callback set of two `Vector{Any}`, the new code for one of two empty tuples. The integrator built has the first type in both settings (`types.jl`).
+- **By facts, collected keywords of mixed types have no known type** (`join.jl`): with `f(; kws...) = values(kws)`, `f(x = 1, y = 2)` is known and `f(x = 1, y = 2.0)` is `Any`. The element type in `Pairs{Symbol, V}` comes from `typejoin(Int, Float64)`, which is not evaluated at compile time.
+- **Why:** by facts an asserted effect (`@_foldable_meta`) does not count in a function that holds a dispatched call (compiler §1.5). `typejoin` holds one kind: `c[i] = ...`, an element of unknown type written into a `Vector{Any}`. Its other calls already go through `invoke` for this reason. With the six writes through `invoke` too, a copy has every effect that v1.13.2 finds, and nothing dispatched is left in it.
+- **How wide it is** (`foldable.jl`): of the 50,651 pieces of Base's code in both system images, v1.13.2's policy can evaluate 26,528 at compile time, facts 26,078. 461 are lost, and the large groups are those that call `typejoin`: `promote_result` 44, `promote_typejoin` 28, `_compute_eltype` 18, `eltype` 34, `Pairs` and `pairs` 28, `promote_type` 13 (`logs/foldable-lost.log`).
+
+The repair is in branch `fast` of the Julia tree (one file of Base, no change of meaning). That the lost folding is what makes the second solver is an inference from the types, to be shown by the build: `after.sh`.
