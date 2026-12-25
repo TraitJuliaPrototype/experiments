@@ -1,14 +1,15 @@
-# sweep.jl <first seed> <count> [edits]: generated programs, and every kept instance against a check from nothing.
+# sweep.jl <first seed> <count> [edits]: one side of `sides.sh`, by SIDE=keep|never: generated programs, asked about.
 # A seed makes a module: functions that call each other, in cycles and at growing tuples, at constants, by `invoke`, by `return_type`, inside a guarded block, and
-# that read a trait's members, a membership, a `const`; and three entries that differ in the members they make and the errors they raise.
-# For each entry, after the entries before it kept what they found: its verdict and its refused calls against one from nothing, and the type, the exception's
-# type and the effects of each instance that is kept for every program against the instance of the check from nothing.
-# With `edits`: between two questions one definition is changed, and the same is asked again, then the change is undone.
-using TraitWorld, Random
+# that read a trait's members, a membership, a `const`; and four entries that differ in the members they make and the errors they raise. Each entry is asked about, and the
+# first again. With `edits`: a definition is changed between two questions, two entries are asked, the change is undone, and one is asked again; four changes a seed.
+# Written of each question: the verdict, and the type, the exception's type and the effects of each instance that is kept (or held by the check that keeps nothing).
+using TraitWorld, Random; get(ENV, "PATCH", "") == "1" && include(joinpath(@__DIR__, "fix951.jl"))
 const TW = TraitWorld; const CC = Core.Compiler
 const STAGE = isdefined(TW, :_KEEP_CHECKS)
 # (finding 950: the walk over the reached code infers instances without end; ENDS=1 takes that part out, so that the sweep can go on)
 STAGE && get(ENV, "ENDS", "") == "1" && Core.eval(TW, :(_reached_codes(keep::CC.ClosedCheck, mi::Core.MethodInstance, world::UInt, interp::CC.AbstractInterpreter) = _reached_codes(keep, mi, world, nothing)))
+# the control (BREAK=notes): no read of the program is noted, so what one program's check found is kept for every program: `sides.py` must then print VERDICT
+STAGE && get(ENV, "BREAK", "") == "notes" && (Core.eval(CC, :(note_reads_program!(sv::AbsIntState, why::Symbol) = nothing)); unsafe_store!(cglobal(:jl_require_world, UInt), Base.get_world_counter()))
 const HEAD = quote
     using TraitWorld
     @trait Animal begin
@@ -26,7 +27,7 @@ const HEAD = quote
     struct Ouch{T} <: Exception; x::T; end
     const R = Ref{Animal}(Dog(1))
     const XS = Animal[]
-    loud(::Dog) = 1; loud(::Pet{Int}) = 1; loud(::Pet{String}) = Base.inferencebarrier(1); loud(::Pet{Float64}) = 1.5; loud(::Cow) = "moo"
+    loud(::Dog) = 1; loud(::Pet{Int}) = 1; loud(::Pet{String}) = Base.inferencebarrier(1) + 1; loud(::Pet{Float64}) = 1.5; loud(::Cow) = "moo"
     soft(x) = 1; soft(x::Int) = 2; soft(x::Animal) = 3
     plain(x::Int) = x + 1; plain(x::Tuple) = length(x); plain(x) = 0
     const LIMIT = 4
@@ -106,43 +107,47 @@ function code(m, want)                                        # the instances of
     end
     return out
 end
-kept(m) = STAGE ? Dict(mi => facts(ci) for (mi, ci) in code(m, ci -> ci.owner === TW._BUILD_BASE)) : Dict()
-function from_nothing(m, s)
-    TW._drop_kept_checks!(); STAGE && (TW._KEEP_CHECKS[] = false)
-    r = ask(m, s); own = Dict(mi => facts(ci) for (mi, ci) in code(m, ci -> ci.owner isa CC.ClosedCheck))
-    TW._drop_kept_checks!(); STAGE && (TW._KEEP_CHECKS[] = true)
-    return r, own
+# SIDE=keep|never: this process only asks, and writes what it finds: `keep` as a session does, `never` with nothing kept from its first question on, each
+# question after a drop. `sides.py` compares the two. (Never both in one process: finding 954.)
+const SIDE = ENV["SIDE"]; const STEP = Ref(0)
+SIDE == "never" && STAGE && (TW._KEEP_CHECKS[] = false)
+function side(seed, m, s, what)
+    SIDE == "never" && TW._drop_kept_checks!()
+    r = ask(m, s); d = decides(r); base = Base.invokelatest(getglobal, TW, :_BUILD_BASE)
+    want(ci) = SIDE == "keep" && STAGE ? ci.owner === base : ci.owner isa CC.ClosedCheck       # (on the base, what its check holds from question to question)
+    push!(FOUND, (STEP[] += 1, s, what, d, Any[(mi, facts(ci)) for (mi, ci) in code(m, want)]))
+    return nothing
 end
-const N = Dict{Symbol,Int}(); count!(k, n = 1) = (N[k] = get(N, k, 0) + n)
-function compare(seed, m, s, what)
-    r = ask(m, s); k = kept(m); d, sy = decides(r), says(r); (r0, own) = from_nothing(m, s); d0, sy0 = decides(r0), says(r0)
-    count!(:questions); d0[1] && count!(:accepted); count!(:kept, length(k))
-    d == d0 || (count!(:VERDICT); println("VERDICT seed $seed $s after $what: kept $d, from nothing $d0"))
-    sy == sy0 || count!(:text)
-    for (mi, a) in k
-        b = get(own, mi, nothing); b === nothing && continue
-        count!(:compared); shows(a) == shows(b) || a[1] == b[1] && a[2] == b[2] && isequal(a[3], b[3]) || (count!(:INSTANCE); println("INSTANCE seed $seed $s after $what: ", mi.specTypes, "\n    kept         ", shows(a), "\n    from nothing ", shows(b)))
+# (written after the seed: an edit of a method of Base's breaks the printing)
+const FOUND = Any[]
+function tell(seed)
+    clean(x) = first(replace(x, '\n' => ' ', '\t' => ' '), 300)
+    for (n, s, what, d, own) in FOUND
+        println("Q\t$seed\t$n\t$s\t$what\t$(d[1])\t$(d[2])")
+        for (mi, a) in own; x = shows(a); me = mi.def; println("I\t$seed\t$n\t", clean(string(mi.specTypes, " of ", me.sig)), "\t", clean(x[1]), "\t", clean(x[2]), "\t", x[3], "\t", clean(x[4])); end
     end
+    empty!(FOUND)
 end
+compare(xs...) = Base.invokelatest(side, xs...)      # (in the world of the program's names)
 const EDITS = [
-    ("a more specific method", :(plain(x::Tuple{Int}) = Base.inferencebarrier(1)), :delete),
-    ("a method replaced", :(plain(x::Int) = Base.inferencebarrier(x)), :(plain(x::Int) = x + 1)),
+    ("a more specific method", :(plain(x::Tuple{Int}) = Base.inferencebarrier(1) + 1), :delete),
+    ("a method replaced", :(plain(x::Int) = Base.inferencebarrier(x) + 1), :(plain(x::Int) = x + 1)),
     ("a membership", :(@implement Animal Cow), nothing),
-    ("a member's method", :(loud(::Dog) = Base.inferencebarrier(1)), :(loud(::Dog) = 1)),
+    ("a member's method", :(loud(::Dog) = Base.inferencebarrier(1) + 1), :(loud(::Dog) = 1)),
     ("a const", :(const LIMIT = 2), :(const LIMIT = 4)),
     ("a method deleted", :(Base.delete_method(which(soft, (Int,)))), :(soft(x::Int) = 2)),
-    ("a method over a set", :(soft(x::Dog) = Base.inferencebarrier(3)), :delete),
+    ("a method over a set", :(soft(x::Dog) = Base.inferencebarrier(3) + 1), :delete),
     ("a const read through a type", :(const TINY = 1), nothing),
-    ("an error's handler", :(said(e::Oops) = Base.inferencebarrier(1)), :(said(e::Oops) = 1)),
+    ("an error's handler", :(said(e::Oops) = Base.inferencebarrier(1) + 1), :(said(e::Oops) = 1)),
     ("a set's own method", :(kind(::Type{Dog}) = 1.0), :delete),
-    ("a method for Base's", :(Base.length(x::Tuple{Int,Int}) = Base.inferencebarrier(2)), :delete),
+    ("a method for Base's", :(Base.length(x::Tuple{Int,Int}) = Base.inferencebarrier(2) + 1), :delete),
 ]
 function edits(seed, m, r)
     for (what, e, undo) in shuffle(r, EDITS)[1:4]
-        s = Symbol(:main, rand(r, 1:4)); s2 = Symbol(:main, rand(r, 1:4)); ask(m, s2)
+        s = Symbol(:main, rand(r, 1:4)); s2 = Symbol(:main, rand(r, 1:4)); SIDE == "never" || ask(m, s2)
         w = Base.get_world_counter(); before = undo === :delete ? Set(Base.invokelatest(all_methods, m)) : nothing
         Core.eval(m, e); compare(seed, m, s, what); compare(seed, m, s2, what)
-        ask(m, s2)
+        SIDE == "never" || ask(m, s2)
         if undo === :delete; for x in Base.invokelatest(all_methods, m); x in before || Base.delete_method(x); end
         elseif undo !== nothing; Core.eval(m, undo); end
         undo === nothing || compare(seed, m, s2, string(what, ", undone"))
@@ -151,12 +156,12 @@ end
 all_methods(m) = [x for s in names(m; all = true) if isdefined(m, s) && getglobal(m, s) isa Function && !(s in (:eval, :include)) for x in methods(getglobal(m, s))] ∪ collect(methods(length, (Tuple{Int,Int},)))
 first_, count_ = parse(Int, ARGS[1]), parse(Int, ARGS[2]); with = get(ARGS, 3, "")
 for seed in first_:first_+count_-1
-    (m, nf, q) = program(seed); println(stderr, "seed ", seed); TW._drop_kept_checks!()
+    (m, nf, q) = program(seed); println(stderr, "seed ", seed); STEP[] = 0; TW._drop_kept_checks!()
     try
         if with == "edits"; edits(seed, m, Xoshiro(seed)); else
             for (i, s) in enumerate(shuffle(Xoshiro(seed), [:main1, :main2, :main3, :main4, :main1])); compare(seed, m, s, "$(i-1) others"); end
         end
-    catch err; count!(:ERROR); println("ERROR seed $seed: ", first(sprint(showerror, err, catch_backtrace()), 1500)); end
-    flush(stdout)
+    catch err; println("ERROR seed $seed: ", first(sprint(showerror, err, catch_backtrace()), 1500)); end
+    (Base.invokelatest(tell, seed); println("END\t$seed")); flush(stdout)
 end
-println("SUM ", join(("$k $(N[k])" for k in sort!(collect(keys(N)))), ", ")); flush(stdout); ccall(:_exit, Cvoid, (Cint,), 0)
+ccall(:_exit, Cvoid, (Cint,), 0)

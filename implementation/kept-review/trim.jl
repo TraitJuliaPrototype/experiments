@@ -1,6 +1,7 @@
 # trim.jl <program.jl>...: each program built with `--trim=safe` by juliac's own driver (as the gate n118), its binary's output against its session's
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const TREE = normpath(joinpath(Sys.BINDIR, "..", ".."))
-const DRIVER = joinpath(TREE, "test", "trimming", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
+const DRIVER = get(ENV, "PATCH", "") != "" ? joinpath(@__DIR__, "patched-driver.jl") : joinpath(TREE, "test", "trimming", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
+ENV["RV_DRIVER"] = joinpath(TREE, "test", "trimming", "juliac-buildscript.jl")
 const PROJ = Base.active_project()
 const dir = mktempdir(); const FLAGS = split(readchomp(`$J --startup-file=no $(joinpath(Sys.BINDIR, Base.DATAROOTDIR, "julia", "julia-config.jl")) --ldflags --ldlibs`))
 function build(f, name)
@@ -21,7 +22,13 @@ function one(f)
     c == 0 || println(out, first(replace(log, r"\n+" => "\n    "), 1500))
     for args in ([], ["a"])
         s = runs(`$J --startup-file=no --project=$PROJ $f $args`); c == 0 || (println(out, "   session ", args, ": ", s[1], " ", repr(first(s[2], 200))); continue)
-        b = runs(`$exe $args`); println(out, s == b ? "   same " : "   DIFFERENT ", args, ": session ", s[1], " ", repr(first(s[2], 300)), s == b ? "" : "\n      binary $(b[1]) $(repr(first(b[2], 600)))")
+        b = runs(`$exe $args`); 
+        if get(ENV, "BLOCKS", "") == "1"          # (many programs in one file, many.jl: each one's lines)
+            blocks(t) = Dict(first(split(x, '\n'; limit = 2)) => x for x in split(t, r"^(?=G\d+$)"m) if startswith(x, 'G'))
+            x, y = blocks(s[2]), blocks(b[2]); bad = sort!([k for k in keys(x) if get(y, k, "") != x[k]])
+            println(out, "PROGRAMS ", length(x), " raised in the session ", count(contains("RAISED"), values(x)), " DIFFER ", length(bad), " args ", length(args), " ", join(bad, ",")); continue
+        end
+        println(out, s == b ? "   same " : "   DIFFERENT ", args, ": session ", s[1], " ", repr(first(s[2], 300)), s == b ? "" : "\n      binary $(b[1]) $(repr(first(b[2], 600)))")
     end
     print(String(take!(out)))
 end

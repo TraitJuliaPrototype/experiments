@@ -1,6 +1,7 @@
 # local.jl: finding 951 in a session's check. Two callers of one call at a constant; the program is edited so that only the second is left and a member is added
 using TraitWorld
 const TW = TraitWorld
+get(ENV, "PATCH", "") == "1" && include(joinpath(@__DIR__, "fix951.jl"))
 @trait Animal begin
     legs(::Self)::Int
 end
@@ -36,12 +37,13 @@ function shows(what)
     end
 end
 const CC = Core.Compiler
-println("first: ", says(fully_typed(main, (Vector{String},))))
+# (FRESH=1: only the edited program is asked about, the first question of its process)
+get(ENV, "FRESH", "") == "1" || println("first: ", says(fully_typed(main, (Vector{String},))))
 get(ENV, "SHOW", "") == "1" && Base.invokelatest(shows, "first")
 function main(args::Vector{String})
     v = Animal[Dog(1)]; push!(v, Pet("a")); println(Core.stdout, two(v)::Int); return 0
 end
-println("edited, kept: ", says(fully_typed(main, (Vector{String},))))
+println(get(ENV, "FRESH", "") == "1" ? "edited, in a fresh process: " : "edited, kept: ", says(fully_typed(main, (Vector{String},))))
 get(ENV, "SHOW", "") == "1" && Base.invokelatest(shows, "edited")
 TW._drop_kept_checks!(); isdefined(TW, :_KEEP_CHECKS) && (TW._KEEP_CHECKS[] = false)
 println("edited, from nothing: ", says(fully_typed(main, (Vector{String},))))
