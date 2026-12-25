@@ -3,9 +3,10 @@
 # (the `InferenceResult`, or the code instance made of it), with the answers the frame's calls took. After a round the notes of every answer that the
 # program's code reaches are applied. A note: (1, T, P) a type forgotten at a place, (2, S, P) a flow, (3, global, place) a read, (4, global, _) a store,
 # (5, value, P) a constant at a place, (6, value, _) a constant the code holds.
-let mode = QuoteNode(Symbol(get(ENV, "MEM", "base"))), names = get(ENV, "MEM_NAMES", "0") == "1", nm = get(ENV, "MEM_NM", "0") == "1"
+let mode = QuoteNode(Symbol(get(ENV, "MEM", "base"))), names = get(ENV, "MEM_NAMES", "0") == "1", nm = get(ENV, "MEM_NM", "0") == "1", places = get(ENV, "MEM_PLACES", "0") == "1"
 Core.eval(Core.Compiler, quote
     const MEM = $mode; const MEM_NAMES = $names; const MEM_NM = $nm      # (MEM_NM=1: "a split with no member was met" is asked of the last round, not of every round so far)
+    const MEM_PLACES = $places      # (MEM_PLACES=1: also the places that no reading has today, README §3)
     mutable struct MemState
         buf::Union{Nothing,Vector{Any}}      # where the notes go while a frame is read; `nothing`: to the tables
         cur::Any                             # the answer whose code the optimizer has in hand
@@ -235,6 +236,7 @@ Core.eval(Core.Compiler, quote
         t = widenconst(ignorelimited(t))
         t isa Type || return nothing
         note_used_type!(t, P)
+        MEM_PLACES && mem_tuple!(t, P)
         closed_keeps_type(t) && return nothing
         for o in mem_origins!(Any[], x, ir, r, BitSet())
             o isa DataType && isconcretetype(o) ? note_used_type!(o, P) : note_closed_flow!(o, P)
@@ -306,12 +308,64 @@ Core.eval(Core.Compiler, quote
         push!(MEMS.buf::Vector{Any}, 6, v, nothing)
         return nothing
     end
+    # MEM_PLACES. A global read whatever becomes of its value; what a function without arguments returns, as a task's result (the runtime stores it); a
+    # tuple's elements at a place whose type is a tuple of wider ones; every object of a constant
+    function mem_reads!(stmt, ir::IRCode)
+        stmt isa GlobalRef && (mem_global(Const(stmt.mod), Const(stmt.name)); return nothing)
+        stmt isa Expr || return nothing
+        for x in stmt.args; x isa GlobalRef && mem_global(Const(x.mod), Const(x.name)); end
+        isexpr(stmt, :call) && length(stmt.args) >= 3 && singleton_type(argextype(stmt.args[1], ir)) === getglobal &&
+            mem_global(argextype(stmt.args[2], ir), argextype(stmt.args[3], ir))
+        return nothing
+    end
+    function mem_task!(rt, r::InferenceResult)
+        S = unwrap_unionall(r.linfo.specTypes)
+        S isa DataType && length(S.parameters) == 1 || return nothing
+        P = closed_field_site(Task, fieldindex(Task, :result, false))
+        note_used_type!(rt, P); note_closed_flow!(closed_site(mem_key(r), 0, rt), P)
+        return nothing
+    end
+    function mem_tuple!(@nospecialize(t), @nospecialize(P))
+        Q = P isa ClosedSite ? closed_place_type(P) : P
+        (t isa DataType && t <: Tuple && Q isa DataType && Q <: Tuple && length(t.parameters) == length(Q.parameters)) || return nothing
+        for k in 1:length(t.parameters)
+            a = t.parameters[k]; b = Q.parameters[k]
+            (isvarargtype(a) || isvarargtype(b) || a === b) && continue
+            note_used_type!(a, b); closed_keeps_type(a) || note_closed_flow!(a, b)
+        end
+        return nothing
+    end
+    const MEM_WALKED = Int[0]
+    function mem_walk!(@nospecialize(v), @nospecialize(P), seen::IdSet{Any})
+        work = Any[svec(v, P)]
+        while !isempty(work)
+            x = pop!(work)::SimpleVector; v = x[1]; P = x[2]; T = typeof(v)
+            (P isa Type || P isa ClosedSite) && note_used_type!(T, P)
+            T isa DataType || continue
+            (isbitstype(T) || v isa Type || v isa Module || v isa Method || v isa MethodInstance || v isa CodeInstance || v isa Symbol || v isa String) && continue
+            v in seen && continue
+            push!(seen, v); MEM_WALKED[1] += 1
+            if v isa Array || v isa GenericMemory
+                E = eltype(v); closed_holds_none(E) && continue
+                EP = closed_site(typeof(v isa Array ? getfield(v, :ref) : Core.memoryrefnew(v)), 0, E)
+                for i = 1:length(v); isassigned(v, i) && push!(work, svec(v[i], EP)); end
+            elseif isstructtype(T)
+                for i = 1:fieldcount(T)
+                    F = fieldtype(T, i); closed_holds_none(F) && continue
+                    isdefined(v, i) && push!(work, svec(getfield(v, i), isconcretetype(T) ? closed_field_site(T, i) : F))
+                end
+            end
+        end
+        return nothing
+    end
     function mem_read!(ir::IRCode, r::InferenceResult)
         buf = MEMS.buf = Any[]
         callees = Any[]
         rt = widenconst(ignorelimited(r.result))
+        MEM_PLACES && mem_task!(rt, r)
         for i in 1:length(ir.stmts)
             stmt = ir[SSAValue(i)][:stmt]
+            MEM_PLACES && mem_reads!(stmt, ir)
             stmt isa Expr && stmt.head !== :meta && for k in 1:length(stmt.args); mem_held!(stmt.args[k], ir); end
             if stmt isa ReturnNode
                 isdefined(stmt, :val) && (mem_value!(stmt.val, closed_site(mem_key(r), 0, rt), ir, r); mem_held!(stmt.val, ir))
@@ -475,6 +529,8 @@ Core.eval(Core.Compiler, quote
             elseif c === 2; note_closed_flow!(a, P)
             elseif c === 3; closed_tables().globals_read[a] = P
             elseif c === 4; startup && push!(closed_tables().globals_at_startup, a)
+            elseif c >= 5 && MEM_PLACES
+                mem_walk!(a, c === 5 ? P : typeof(a), seen)
             elseif c === 5
                 note_used_type!(typeof(a), P)
                 (a in seen) || (push!(seen, a); closed_note_constant!(a, typeof(a), 0))
@@ -517,6 +573,11 @@ Core.eval(Core.Compiler, quote
         for (gr, P) in closed_tables().globals_read
             gr in closed_tables().globals_at_startup && continue
             gr = gr::GlobalRef
+            # (in the latest world: the compiler's own has no global that a package or the program made)
+            if MEM_PLACES
+                Core.invokelatest(isdefinedglobal, gr.mod, gr.name) && mem_walk!(Core.invokelatest(getglobal, gr.mod, gr.name), P, seen)
+                continue
+            end
             isdefinedglobal(gr.mod, gr.name) && closed_note_constant!(getglobal(gr.mod, gr.name), P, 0)
         end
         grew = closed_tables().used_pairs > n
@@ -524,7 +585,17 @@ Core.eval(Core.Compiler, quote
         MEMS.tapply += _time_ns() - t
         return grew
     end
-    # (c): the calls of the optimised code that raise `MethodError` at concrete types that a method takes
+    # (c): the calls of the optimised code that raise `MethodError` at concrete types that a method takes, one of them a member of a set that was split and
+    # not counted in it. (Without the last condition a split whose `isa` the optimizer did not fold trips: its last branch is dead.)
+    function mem_uncounted(@nospecialize(T))
+        for (X, n) in closed_tables().candidate_counts
+            X === ClosedRaised && continue
+            T <: X || continue
+            cs = closed_candidates(X)
+            cs === nothing || contains_is(cs, T) || return true
+        end
+        return false
+    end
     function mem_trip(codeinfos::Vector{Any})
         out = Any[]; mi = nothing; world = get_world_counter()
         for item in codeinfos
@@ -538,7 +609,7 @@ Core.eval(Core.Compiler, quote
                 all(t -> t isa DataType && (isconcretetype(t) || isType(t)), ts) || continue
                 sig = Tuple{ts...}
                 m = ccall(:jl_gf_invoke_lookup, Any, (Any, Any, UInt), sig, nothing, world)
-                m === nothing || push!(out, svec(sig, mi))
+                m === nothing || !any(mem_uncounted, ts[2:length(ts)]) || push!(out, svec(sig, mi))
             end
         end
         return out
@@ -556,7 +627,7 @@ Core.eval(Core.Compiler, quote
             cs = Any[C for C in cs if X === ClosedRaised || C <: X]; k += length(cs); push!(MEMS.last, svec(X, c, cs))
         end
         Core.println(Core.stderr, "MEM|", MEM, "|round ", MEMS.round, "|frames ", MEMS.nopt, "|seconds ", Float64(tinf) / 1e9, "|reading ", Float64(MEMS.tread) / 1e9, "|applying ",
-                     Float64(MEMS.tapply) / 1e9, "|sets ", length(MEMS.last), "|members ", k, "|no member is a fact ", t.no_member, "|code instances ", length(codeinfos), "|frames reached ", MEMS.reached, "|without notes ", length(MEMS.missed))
+                     Float64(MEMS.tapply) / 1e9, "|sets ", length(MEMS.last), "|members ", k, "|no member is a fact ", t.no_member, "|code instances ", length(codeinfos), "|frames reached ", MEMS.reached, "|without notes ", length(MEMS.missed), "|walked ", MEM_WALKED[1])
         MEMS.nopt = 0; MEMS.tread = UInt64(0); MEMS.tapply = UInt64(0); MEMS.t0 = _time_ns()
         return t.used_pairs > n
     end
@@ -579,9 +650,6 @@ Core.eval(Core.Compiler, quote
         mem0_closed_note_runtime!()
         # (frames that the build's process inferred by the closed rules before the rounds: their code is used, so their notes count)
         length(MEMS.all) == 0 || Core.println(Core.stderr, "MEM|", MEM, "|before the rounds|frames ", length(MEMS.all))
-        if MEM_NAMES
-            for k in 1:length(MEMS.all); Core.println(Core.stderr, "EARLY|", k, "|", (MEMS.all[k]::SimpleVector)[3]); end
-        end
         if MEM === :live
             for fr in MEMS.all; mem_put!(fr::SimpleVector, false, MEM_SEEN); end
             closed_memo_reset!()
