@@ -52,6 +52,7 @@ Builds: `next` is julia 569d9b62df, or 0b4faef7e2 where the log's first line say
 - **The six wrong seeds of `m510-review`'s test** are finding 934's, the same six as on `next` and in stage `ends`.
 
 - **`comp`, later packages: one number differs, and it is not this stage's.** The load of FillArrays ends 612 pieces of Julia's own code in the plain arm, 124 in `join`; 178 for 176 in the typed arm. `price`'s build alone gives the same 612 and 178 (`logs/late-price.log`), 57fa4a5fbe gave 124 and 176. 516 of the 612 are the compiler's code. Finding 1015.
+- **The sizes of `comp`'s trimmed binaries** differ by −0.22 % to +0.02 %, their outputs are equal.
 - In `comp`'s list of what builds ahead, some entries show another of their reasons first. The counts are equal.
 
 # The rule, and what each commit is for
