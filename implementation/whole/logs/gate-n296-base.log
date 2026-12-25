@@ -1,0 +1,31 @@
+node csp14c03, load 96.80 98.64 99.33, 2026-12-25T01:50:24+01:00, julia 42bb66d562, arm base-off, sources 4b654055+dirty
+TraitWorld b3ca75e TraitTables 7b849fd TraitCSV 266e15d TraitMakie a133867 TraitDifferentialEquations 3618806 
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/wt/whole-exp/implementation/gates/n296_a_type_printed_while_an_image_is_written.jl:56
+--- P1 ---
+ERROR: LoadError: NotFullyTypedError: not fully typed: named(::Vector{Int64})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/whole-tmp/jl_kJ88fJ/P1/src/P1.jl:11  `string(typeof(x))` reaches code whose types are not known: `x{var}` is `Any` in `_show_type` (show.jl:1027)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `Base._show_type(::IOBuffer, ::Any)`
+
+  each refused call: `fully_typed(named, (Vector{Int64},)).sites`
+Stacktrace:
+  [1] _fully_typed_hook(site::Core.SimpleVector)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitWorld/src/fullytyped.jl:1369
+  [2] getindex
+    @ ./essentials.jl:978 [inlined]
+  [3] cellat
+    @ /p/projects/coen/julia-trait-bound/wt/whole-tmp/jl_kJ88fJ/P1/src/P1.jl:9 [inlined]
+  [4] named(c::Vector{Int64})
+    @ P1 /p/projects/coen/julia-trait-bound/wt/whole-tmp/jl_kJ88fJ/P1/src/P1.jl:11
+  [5] top-level scope
+    @ /p/projects/coen/julia-trait-bound/wt/whole-tmp/jl_kJ88fJ/P1/src/P1.jl:13
+  [6] include(mod::Module, _path::String)
+    @ Base ./Base.jl:322
+  [7] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing, preresolved::Vector{Pair{Base.PkgId, String}})
+    @ Base ./loading.jl:3
+Test Failed at /p/projects/coen/julia-trait-bound/wt/whole-exp/implementation/gates/n296_a_type_printed_while_an_image_is_written.jl:58
+  Expression: ok && (!(contains(out, "refuses")) && !(contains(out, "second net")))
+exit 1

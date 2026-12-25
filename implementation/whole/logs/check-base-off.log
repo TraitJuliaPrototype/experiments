@@ -1,0 +1,331 @@
+node csp14c04, load 41.43 46.60 46.95, 2026-12-25T01:12:05+01:00, julia 42bb66d562, arm base-off, sources 4436f3b9
+TraitWorld b3ca75e TraitTables 7b849fd TraitCSV 266e15d TraitMakie a133867 TraitDifferentialEquations 3618806 
+MODULE	TableCore	entries 27 fully typed false	15.4 s
+check_fully_typed(TraitTables.TableCore), mode off: 3 surface faults; 27 entries checked at their check signatures, 9 not fully typed there
+  rule 6: addcolumn!(::Table{Any}, ::String, ::Column) (TableCore.jl:77): argument 1::Table{Any}
+  rule 5: select(::Table{S}, ::Vararg{Symbol}) where {S} (TableCore.jl:94): no declared signature contains it: its result is not written
+      no proposal: the result at the check signature is `Union{}`: the method only throws there (an assertion, a trait with no member), a symptom, not a declaration
+  rule 5: dropmissing(::Table{S}, ::Vararg{Symbol}) where {S} (TableCore.jl:160): no declared signature contains it: its result is not written
+      write `dropmissing(t::Table{S}, names::Symbol...)::Table{S} where {S}` (proposed, not applied)
+  rule 7: cell(::Array{T, 1}, ::Int64) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{…}}, ::Int64) in cell (TableCore.jl:32)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in cell (TableCore.jl:32)
+  rule 7: emptytable()
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in emptytable (TableCore.jl:49)
+  rule 7: addcolumn!(::Table{Any}, ::String, ::Column)
+      arg 3 (trait): bounded
+      T of arg 3 (open): parametric
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Dynamic{Column{Opaque{2}}}) in addcolumn! (TableCore.jl:83)
+  rule 7: select(::Table{S}, ::Vararg{Symbol}) where {S}
+      S (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: nocolumn(::Type{Opaque{1}}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary: rule 14: selected(::Type{Opaque{1}}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `selected`, whose result is not declared in terms of it; in select (TableCore.jl:95)
+      boundary: rule 14: named(::Type{Opaque{1}}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in selected (Schemas.jl:31)
+      folded: a value computed from an open type (statement 15 in selected (Schemas.jl:26)) folds at the stand-in and reaches a call: test the type (`isa`), or bound the variable by a trait
+      test: the branch at selected (Schemas.jl:26) (statement 17) is decided by the type of an open variable, by no type test: bound the variable by a trait, or test its type
+      throws: fieldtype(TraitWorld.Opaque{1}, ::Symbol) only raises at the open value and may return at its bound, in selected (Schemas.jl:26)
+      folded: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in and reaches a call: test the type (`isa`), or bound the variable by a trait
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: rule 14: selected(::Type{Opaque_100029_under_Any}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `selected`, whose result is not declared in terms of it; in select (TableCore.jl:95)
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: rule 14: named(::Type{Opaque_100029_under_Any}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in selected (Schemas.jl:31)
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: rule 14: nocolumn(::Type{Opaque_100029_under_Any}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      folded [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: a value computed from an open type (statement 15 in selected (Schemas.jl:26)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      test [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: the branch at selected (Schemas.jl:26) (statement 17) folds at the stand-in, and the check has no reading where nothing is known of the variable: bound the variable by a trait, or test its type
+      throws [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: fieldtype(TraitWorld.StandIns.Opaque_100029_under_Any, ::Symbol) only raises at the open value and may return at its bound, in selected (Schemas.jl:26)
+      folded [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any]: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any]: rule 14: selected(::Type{Opaque_100032_under_Any}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `selected`, whose result is not declared in terms of it; in select (TableCore.jl:95)
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any]: rule 14: named(::Type{Opaque_100032_under_Any}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in selected (Schemas.jl:31)
+      boundary [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any]: rule 14: nocolumn(::Type{Opaque_100032_under_Any}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      throws [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any]: fieldtype(TraitWorld.StandIns.Opaque_100032_under_Any, ::Symbol) only raises at the open value and may return at its bound, in selected (Schemas.jl:26)
+      depth [typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any]: typeof(x) === Any at selected (Schemas.jl:26): met past the check's two levels of narrowing: bound the variable by a trait
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: selected(::Type{OpaqueBits{1}}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `selected`, whose result is not declared in terms of it; in select (TableCore.jl:95)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: named(::Type{OpaqueBits{1}}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in selected (Schemas.jl:31)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: nocolumn(::Type{OpaqueBits{1}}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: columnsof(::Table{OpaqueBits{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in select (TableCore.jl:97)
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 15 in selected (Schemas.jl:26)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 40 in selected (Schemas.jl:26)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 23 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      test [at the immutable stand-in OpaqueBits{1}]: the branch at nocolumn (Schemas.jl:14) (statement 25) folds at the stand-in, and the check has no reading where nothing is known of the variable: bound the variable by a trait, or test its type
+      narrowed: typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100029_under_Any: 12 faults
+      narrowed: typeof(x) === Any at selected (Schemas.jl:26) → TraitWorld.StandIns.Opaque_100032_under_Any: 5 faults
+      narrowed: a test of layout of S → OpaqueBits{1}: 9 faults
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque{1}}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque{1}}) in nocolumn (Schemas.jl:16)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque{1}}) in selected (Schemas.jl:28)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100029_under_Any}) in selected (Schemas.jl:28)
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque_100029_under_Any}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100029_under_Any}) in nocolumn (Schemas.jl:16)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.StandIns.Opaque_100029_under_Any} in Base.fieldnames (runtime_internals.jl:382)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100032_under_Any}) in selected (Schemas.jl:28)
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque_100032_under_Any}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100032_under_Any}) in nocolumn (Schemas.jl:16)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.StandIns.Opaque_100032_under_Any} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: rows(::Table{S}, ::Vector{Int64}) where {S}
+      S (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: colnames(::Table{Opaque{1}}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in takerows (TableCore.jl:113)
+      rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in takerows (TableCore.jl:115)
+  rule 7: head(::Table{S}, ::Int64) where {S}
+      S (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: colnames(::Table{Opaque{1}}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in nrow (TableCore.jl:55)
+      boundary: rule 14: nrow(::Table{Opaque{1}}) passes a value whose type holds an open variable to `nrow`, whose result is not declared in terms of it; in head (TableCore.jl:121)
+      boundary: rule 14: rows(::Table{Opaque{1}}, ::Vector{Int64}) passes a value whose type holds an open variable to `rows`, whose result is not declared in terms of it; in head (TableCore.jl:121)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in takerows (TableCore.jl:113)
+      rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in takerows (TableCore.jl:115)
+  rule 7: dropmissing(::Table{S}, ::Vararg{Symbol}) where {S}
+      S (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: present(::Type{Opaque{1}}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `present`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:161)
+      boundary: rule 14: named(::Type{Opaque{1}}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in #present##0 (Schemas.jl:39)
+      boundary: rule 14: nocolumn(::Type{Opaque{1}}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary: rule 14: colindex(::Table{Opaque{1}}, ::String) passes a value whose type holds an open variable to `colindex`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:162)
+      boundary: rule 14: colnames(::Table{Opaque{1}}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary: rule 14: nrow(::Table{Opaque{1}}) passes a value whose type holds an open variable to `nrow`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in nrow (TableCore.jl:55)
+      folded: a value computed from an open type (statement 26 in present (Schemas.jl:37)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      folded: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in and reaches a call: test the type (`isa`), or bound the variable by a trait
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: present(::Type{Opaque_100037_under_Any}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `present`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:161)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: named(::Type{Opaque_100037_under_Any}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in #present##0 (Schemas.jl:39)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: nocolumn(::Type{Opaque_100037_under_Any}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: colindex(::Table{Opaque_100037_under_Any}, ::String) passes a value whose type holds an open variable to `colindex`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:162)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: colnames(::Table{Opaque_100037_under_Any}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: columnsof(::Table{Opaque_100037_under_Any}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: nrow(::Table{Opaque_100037_under_Any}) passes a value whose type holds an open variable to `nrow`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: rule 14: columnsof(::Table{Opaque_100037_under_Any}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in nrow (TableCore.jl:55)
+      unread [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: the check cannot read colindex (TableCore.jl:73) at Tuple{typeof(TraitTables.TableCore.colindex), Table{TraitWorld.StandIns.Opaque_100037_under_Any}, String}
+      unread [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: the check cannot read nrow (TableCore.jl:54) at Tuple{typeof(nrow), Table{TraitWorld.StandIns.Opaque_100037_under_Any}}
+      folded [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any]: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: present(::Type{Opaque_100040_under_Any}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `present`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:161)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: named(::Type{Opaque_100040_under_Any}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in #present##0 (Schemas.jl:39)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: nocolumn(::Type{Opaque_100040_under_Any}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: colindex(::Table{Opaque_100040_under_Any}, ::String) passes a value whose type holds an open variable to `colindex`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:162)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: colnames(::Table{Opaque_100040_under_Any}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: columnsof(::Table{Opaque_100040_under_Any}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: nrow(::Table{Opaque_100040_under_Any}) passes a value whose type holds an open variable to `nrow`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: rule 14: columnsof(::Table{Opaque_100040_under_Any}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in nrow (TableCore.jl:55)
+      unread [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: the check cannot read colindex (TableCore.jl:73) at Tuple{typeof(TraitTables.TableCore.colindex), Table{TraitWorld.StandIns.Opaque_100040_under_Any}, String}
+      unread [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: the check cannot read nrow (TableCore.jl:54) at Tuple{typeof(nrow), Table{TraitWorld.StandIns.Opaque_100040_under_Any}}
+      depth [typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any]: typeof(x) === Any at present (Schemas.jl:37): met past the check's two levels of narrowing: bound the variable by a trait
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: present(::Type{OpaqueBits{1}}, ::Tuple{Symbol}) passes a value whose type holds an open variable to `present`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:161)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: named(::Type{OpaqueBits{1}}, ::Symbol) passes a value whose type holds an open variable to `named`, whose result is not declared in terms of it; in #present##0 (Schemas.jl:39)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: nocolumn(::Type{OpaqueBits{1}}, ::Symbol) passes a value whose type holds an open variable to `nocolumn`, whose result is not declared in terms of it; in named (Schemas.jl:23)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: colindex(::Table{OpaqueBits{1}}, ::String) passes a value whose type holds an open variable to `colindex`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:162)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: colnames(::Table{OpaqueBits{1}}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: columnsof(::Table{OpaqueBits{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: nrow(::Table{OpaqueBits{1}}) passes a value whose type holds an open variable to `nrow`, whose result is not declared in terms of it; in dropmissing (TableCore.jl:163)
+      boundary [at the immutable stand-in OpaqueBits{1}]: rule 14: columnsof(::Table{OpaqueBits{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in nrow (TableCore.jl:55)
+      unread [at the immutable stand-in OpaqueBits{1}]: the check cannot read colindex (TableCore.jl:73) at Tuple{typeof(TraitTables.TableCore.colindex), Table{TraitWorld.OpaqueBits{1}}, String}
+      unread [at the immutable stand-in OpaqueBits{1}]: the check cannot read nrow (TableCore.jl:54) at Tuple{typeof(nrow), Table{TraitWorld.OpaqueBits{1}}}
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 8 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      folded [at the immutable stand-in OpaqueBits{1}]: a value computed from an open type (statement 23 in nocolumn (Schemas.jl:14)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      test [at the immutable stand-in OpaqueBits{1}]: the branch at nocolumn (Schemas.jl:14) (statement 25) folds at the stand-in, and the check has no reading where nothing is known of the variable: bound the variable by a trait, or test its type
+      narrowed: typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100037_under_Any: 22 faults
+      narrowed: typeof(x) === Any at present (Schemas.jl:37) → TraitWorld.StandIns.Opaque_100040_under_Any: 11 faults
+      narrowed: a test of layout of S → OpaqueBits{1}: 13 faults
+      rests on: rests on Base's `foreach` at foreach(::var"#present##0#present##1"{Opaque{1}}, ::Tuple{Symbol}) in present (Schemas.jl:39)
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque{1}}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque{1}}) in nocolumn (Schemas.jl:16)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque{1}}) in present (Schemas.jl:42)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in takecomplete (TableCore.jl:146)
+      rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in takecomplete (TableCore.jl:149)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.Opaque{1}} in Base.fieldnames (runtime_internals.jl:382)
+      rests on: rests on Base's `foreach` at foreach(::var"#present##0#present##1"{Opaque_100037_under_Any}, ::Tuple{Symbol}) in present (Schemas.jl:39)
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque_100037_under_Any}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100037_under_Any}) in nocolumn (Schemas.jl:16)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100037_under_Any}) in present (Schemas.jl:42)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.StandIns.Opaque_100037_under_Any} in Base.fieldnames (runtime_internals.jl:382)
+      rests on: rests on Base's `foreach` at foreach(::var"#present##0#present##1"{Opaque_100040_under_Any}, ::Tuple{Symbol}) in present (Schemas.jl:39)
+      rests on: rests on Base's `hasfield` at hasfield(::Type{Opaque_100040_under_Any}, ::Symbol) in named (Schemas.jl:23)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100040_under_Any}) in nocolumn (Schemas.jl:16)
+      rests on: rests on Base's `fieldnames` at fieldnames(::Type{Opaque_100040_under_Any}) in present (Schemas.jl:42)
+      rests on: a test of layout, fieldcount at Type{TraitWorld.StandIns.Opaque_100040_under_Any} in Base.fieldnames (runtime_internals.jl:382)
+  rule 7: sortby(::Table{S}, ::String) where {S}
+      S (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: column(::Table{Opaque{1}}, ::String) passes a value whose type holds an open variable to `column`, whose result is not declared in terms of it; in sortby (TableCore.jl:175)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in column (TableCore.jl:74)
+      boundary: rule 14: colindex(::Table{Opaque{1}}, ::String) passes a value whose type holds an open variable to `colindex`, whose result is not declared in terms of it; in column (TableCore.jl:74)
+      boundary: rule 14: rows(::Table{Opaque{1}}, ::Vector{Int64}) passes a value whose type holds an open variable to `rows`, whose result is not declared in terms of it; in sortby (TableCore.jl:175)
+      boundary: rule 14: colnames(::Table{Opaque{1}}) passes a value whose type holds an open variable to `colnames`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      boundary: rule 14: columnsof(::Table{Opaque{1}}) passes a value whose type holds an open variable to `columnsof`, whose result is not declared in terms of it; in rows (TableCore.jl:120)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in takerows (TableCore.jl:113)
+      rests on: rests on Base's `push!` at push!(::Vector{Column}, ::Vector) in takerows (TableCore.jl:115)
+  rule 7: floats(::Column)
+      arg 1 (trait): bounded
+      T of arg 1 (open): fault
+      boundary: rule 14: floats(::Dynamic{Column{Opaque{2}}}, ::Bool) passes a value whose type holds an open variable to `floats`, whose result is not declared in terms of it; in floats (TableCore.jl:198)
+      narrowed: x === missing at floats (TableCore.jl:183) → Missing: 0 faults
+      narrowed: isa(Opaque{2}, Floatable) at floats (TableCore.jl:183) → Dynamic{Floatable}: 0 faults
+  rule 7: summarize(::Column, ::String)
+      arg 1 (trait): bounded
+      T of arg 1 (open): fault
+      folded: a value computed from an open type (statement 71 in summarize (TableCore.jl:252)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      narrowed: x === missing at summarize (TableCore.jl:252) → Missing: 0 faults
+      narrowed: isa(Opaque{2}, Floatable) at numsummary (TableCore.jl:218) → Dynamic{Floatable}: 0 faults
+      narrowed: a test of layout of T of arg 1 → OpaqueBits{2}: 0 faults
+      rests on: rests on Base's `push!` at push!(::Set{Opaque{2}}, ::Opaque{2}) in othersummary (TableCore.jl:243)
+      rests on: a type test, isa(Memory{TraitWorld.Opaque{2}}, Memory{Nothing}), in Base.convert (genericmemory.jl:226)
+      rests on: a type test, isa(Memory{TraitWorld.Opaque{2}}, Memory{UInt8}), in Base.convert (genericmemory.jl:226)
+      rests on: a type test, isa(Opaque{2}, Nothing), in Base.setindex! (genericmemory.jl:264)
+      rests on: a type test, isa(Opaque{2}, UInt8), in Base.setindex! (genericmemory.jl:264)
+      rests on: a test of layout, datatype_pointerfree at Type{TraitWorld.Opaque{2}} in Base._unsetindex! (genericmemory.jl:92)
+      rests on: a type test, isa(Type{TraitWorld.Opaque{2}}, Union), in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{TraitWorld.Opaque{2}} in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, datatype_alignment at Type{TraitWorld.Opaque{2}} in Base.aligned_sizeof (runtime_internals.jl:611)
+  rule 7: describe(::Table)
+      S of arg 1 (open): fault
+      the open parameter T of Column at a place (place): parametric
+      the open parameter T of Column at a place (place): parametric
+      boundary: rule 14: summarize(::Compiled{<:Column}, ::String) passes a value whose type holds an open variable to `summarize`, whose result is not declared in terms of it; in describe (TableCore.jl:278)
+      unread: the check cannot read describe (TableCore.jl:274) at Tuple{typeof(describe), Table{TraitWorld.Opaque{1}}}
+  rule 7: typetext(::Type)
+      T of arg 1 (open): fault
+      folded: a value computed from an open type (statement 62 in typetext (TableCore.jl:284)) folds at the stand-in, and the check has no reading where nothing is known of the variable
+      test: isa(Type{TraitWorld.Opaque{1}}, DataType) at typetext (TableCore.jl:284) is decided by the type of an open variable, and narrows no variable
+      test: the branch at typetext (TableCore.jl:284) (statement 64) folds at the stand-in, and the check has no reading where nothing is known of the variable: bound the variable by a trait, or test its type
+      narrowed: typeof(x) === Int64 at typetext (TableCore.jl:284) → Int64: 0 faults
+      narrowed: typeof(x) === Missing at typetext (TableCore.jl:284) → Missing: 0 faults
+      rests on: rests on Base's `getproperty` at getproperty(::Type{Opaque{1}}, ::Symbol) in typetext (TableCore.jl:284)
+  exempt from rule 5, checked at their callers: ColSummary(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitTables/src/TableCore.jl:205
+MODULE	CSVCore	entries 19 fully typed false	2.6 s
+check_fully_typed(TraitCSV.CSVCore), mode off: 1 surface fault; 19 entries checked at their check signatures, 2 not fully typed there
+  rule 5: Fields(::String) (CSVCore.jl:191): no declared signature contains it: its result is not written
+      write `Fields(schema::String)::Fields` (proposed, not applied)
+  rule 7: _equation_value(::var"##F#151", ::Type{CSVColumn{T}}) where {var"##F#151", T}
+      ##F#151 (open): parametric
+      T (open): parametric
+      narrowed: x === eltype at _equation_value (CSVCore.jl:33) → typeof(eltype): 0 faults
+      rests on: rests on Base's `_equation_value` at _equation_value(::Opaque{1}, ::Type{Column{Opaque{2}}}) in _equation_value (CSVCore.jl:33)
+      rests on: a type test, x === eltype, in TraitTables.TableCore._equation_value (TableCore.jl:25)
+  rule 7: parsecell!(::Array{T<:CSVCell, 1}, ::String, ::Int64, ::Int64) where {T<:CSVCell}
+      T (member): bounded
+      boundary: rule 13: push!(::Vector{Opaque_1_under_CSVCell}, ::Opaque_1_under_CSVCell) passes a value known by its trait to `push!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or keep it 
+      rests on: rests on Base's `tryparse` at tryparse(::Type{Opaque_1_under_CSVCell}, ::SubString{String}) in parsecell! (CSVCore.jl:39)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.StandIns.Opaque_1_under_CSVCell} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: emptylike(::Array{T<:CSVCell, 1}) where {T<:CSVCell}
+      T (member): bounded
+      rests on: rests on Base's `getindex` at getindex(::Type{Opaque_1_under_CSVCell}) in emptylike (CSVCore.jl:40)
+  rule 7: parsecell!(::Array{Union{Missing, T<:CSVCell}, 1}, ::String, ::Int64, ::Int64) where {T<:CSVCell}
+      T (member): bounded
+      boundary: rule 13: push!(::Vector{Union{Missing, Opaque_1_under_CSVCell}}, ::Opaque_1_under_CSVCell) passes a value known by its trait to `push!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare
+      rests on: rests on Base's `push!` at push!(::Vector{Union{Missing, Opaque_1_under_CSVCell}}, ::Missing) in parsecell! (CSVCore.jl:44)
+      rests on: rests on Base's `tryparse` at tryparse(::Type{Opaque_1_under_CSVCell}, ::SubString{String}) in parsecell! (CSVCore.jl:44)
+      rests on: a test of layout, isbitstype at Type{Union{Missing, TraitWorld.StandIns.Opaque_1_under_CSVCell}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: emptylike(::Array{Union{Missing, T<:CSVCell}, 1}) where {T<:CSVCell}
+      T (member): bounded
+      rests on: rests on Base's `getindex` at getindex(::Type{Union{Missing, Opaque_1_under_CSVCell}}) in emptylike (CSVCore.jl:46)
+  rule 7: defaulttypes()
+      rests on: rests on Base's `getindex` at getindex(::Type{CSVColumn}, ::Vector{Int64}, ::Vector{Float64}, ::Vector{Union{Missing, Int64}}, ::Vector{Union{Missing, Float64}}, ::Vector{String}) in defaulttypes (CSV
+  rule 7: addtype!(::Vector{CSVColumn}, ::CSVColumn)
+      arg 2 (trait): bounded
+      T of arg 2 (open): parametric
+      rests on: rests on Base's `push!` at push!(::Vector{CSVColumn}, ::Dynamic{CSVColumn{Opaque{2}}}) in addtype! (CSVCore.jl:60)
+  rule 7: readtable(::String, ::UInt8, ::Vector{CSVColumn}, ::String)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in readtable (CSVCore.jl:168)
+  rule 7: Fields(::String)
+      rests on: rests on Base's `getindex` at getindex(::Type{CSVColumn}) in Fields (CSVCore.jl:191)
+  rule 7: readschema(::String, ::UInt8, ::Fields, ::String)
+      rests on: rests on Base's `getindex` at getindex(::Type{Column}) in readschema (CSVCore.jl:213)
+  exempt from rule 5, checked at their callers: CSVError(::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitCSV/src/CSVCore.jl:71; Fields(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitCSV/src/CSVCore.jl:186
+MODULE	PlotCore	entries 106 fully typed false	4.1 s
+check_fully_typed(TraitMakie.PlotCore), mode off: 22 surface faults; 106 entries checked at their check signatures, 3 not fully typed there
+  rule 5: Lines(::Positions, ::ColorSpec, ::Float64) (PlotCore.jl:372): no declared signature contains it: its result is not written
+      write `Lines(pos::Positions, color::ColorSpec, linewidth::Float64)::Lines` (proposed, not applied)
+  rule 5: Scatter(::Positions, ::ColorSpec, ::Float64, ::MarkerShape) (PlotCore.jl:381): no declared signature contains it: its result is not written
+      write `Scatter(pos::Positions, color::ColorSpec, markersize::Float64, marker::MarkerShape)::Scatter` (proposed, not applied)
+  rule 5: Axis(::Vector{Plot}, ::String, ::String, ::String, ::Scale, ::Scale, ::Int64, ::Int64) (PlotCore.jl:650): no declared signature contains it: its result is not written
+      write `Axis(plots::Vector{Plot}, title::String, xlabel::String, ylabel::String, xscale::Scale, yscale::Scale, row::Int64, col::Int64)::Axis` (proposed, not applied)
+  rule 5: hidedecorations!(::Axis) (PlotCore.jl:662): no declared signature contains it: its result is not written
+      write `hidedecorations!(ax::Axis)::Nothing` (proposed, not applied)
+  rule 5: setlimits!(::Axis, ::Float64, ::Float64, ::Float64, ::Float64) (PlotCore.jl:664): no declared signature contains it: its result is not written
+      write `setlimits!(ax::Axis, xmin::Float64, xmax::Float64, ymin::Float64, ymax::Float64)::Nothing` (proposed, not applied)
+  rule 5: nextcolor!(::Axis, ::Symbol) (PlotCore.jl:676): no declared signature contains it: its result is not written
+      write `nextcolor!(ax::Axis, kind::Symbol)::NTuple{4, Float64}` (proposed, not applied)
+  rule 5: recolor!(::Axis, ::Int64, ::ColorSpec) (PlotCore.jl:678): no declared signature contains it: its result is not written
+      write `recolor!(ax::Axis, k::Int64, c::ColorSpec)::Nothing` (proposed, not applied)
+  rule 5: newfigure(::Int64, ::Int64, ::String, ::String, ::String) (PlotCore.jl:681): no declared signature contains it: its result is not written
+      write `newfigure(width::Int64, height::Int64, title::String, xlabel::String, ylabel::String)::Figure` (proposed, not applied)
+  rule 5: newfigure(::Int64, ::Int64, ::String) (PlotCore.jl:683): no declared signature contains it: its result is not written
+      write `newfigure(width::Int64, height::Int64, title::String)::Figure` (proposed, not applied)
+  rule 5: add_axis!(::Figure, ::Int64, ::Int64, ::Scale, ::Scale, ::String, ::String, ::String) (PlotCore.jl:685): no declared signature contains it: its result is not written
+      write `add_axis!(f::Figure, row::Int64, col::Int64, xscale::Scale, yscale::Scale, title::String, xlabel::String, ylabel::String)::Axis` (proposed, not applied)
+  rule 5: add_plot!(::Axis, ::Plot) (PlotCore.jl:693): no declared signature contains it: its result is not written
+      write `add_plot!(ax::Axis, p::Plot)::Nothing` (proposed, not applied)
+  rule 5: add_lines!(::Axis, ::Positions, ::ColorSpec, ::Float64, ::String) (PlotCore.jl:696): no declared signature contains it: its result is not written
+      write `add_lines!(ax::Axis, pos::Positions, color::ColorSpec, linewidth::Float64, label::String)::Lines` (proposed, not applied)
+  rule 5: add_scatter!(::Axis, ::Positions, ::ColorSpec, ::Float64, ::MarkerShape, ::String) (PlotCore.jl:701): no declared signature contains it: its result is not written
+      write `add_scatter!(ax::Axis, pos::Positions, color::ColorSpec, markersize::Float64, marker::MarkerShape, label::String)::Scatter` (proposed, not applied)
+  rule 5: add_bars!(::Axis, ::Positions, ::ColorSpec, ::Float64) (PlotCore.jl:706): no declared signature contains it: its result is not written
+      write `add_bars!(ax::Axis, pos::Positions, color::ColorSpec, width::Float64)::Bars` (proposed, not applied)
+  rule 5: add_vlines!(::Axis, ::Positions, ::ColorSpec, ::Float64) (PlotCore.jl:711): no declared signature contains it: its result is not written
+      write `add_vlines!(ax::Axis, pos::Positions, color::ColorSpec, linewidth::Float64)::VLines` (proposed, not applied)
+  rule 5: add_poly!(::Axis, ::Positions, ::ColorSpec) (PlotCore.jl:716): no declared signature contains it: its result is not written
+      write `add_poly!(ax::Axis, pos::Positions, color::ColorSpec)::Poly` (proposed, not applied)
+  rule 5: add_labels!(::Axis, ::Positions, ::Vector{String}, ::ColorSpec, ::Float64, ::Symbol) (PlotCore.jl:721): no declared signature contains it: its result is not written
+      write `add_labels!(ax::Axis, pos::Positions, texts::Vector{String}, color::ColorSpec, fontsize::Float64, align::Symbol)::Labels` (proposed, not applied)
+  rule 5: add_stairs!(::Axis, ::Positions, ::Symbol, ::ColorSpec, ::Float64) (PlotCore.jl:727): no declared signature contains it: its result is not written
+      write `add_stairs!(ax::Axis, pos::Positions, step::Symbol, color::ColorSpec, linewidth::Float64)::Stairs` (proposed, not applied)
+  rule 5: add_hist!(::Axis, ::Sample, ::Int64, ::ColorSpec) (PlotCore.jl:733): no declared signature contains it: its result is not written
+      write `add_hist!(ax::Axis, values::Sample, bins::Int64, color::ColorSpec)::Hist` (proposed, not applied)
+  rule 5: add_band!(::Axis, ::Positions, ::Positions, ::ColorSpec) (PlotCore.jl:739): no declared signature contains it: its result is not written
+      write `add_band!(ax::Axis, lower::Positions, upper::Positions, color::ColorSpec)::Band` (proposed, not applied)
+  rule 5: render_png(::Figure, ::String, ::Float64) (PlotCore.jl:845): no declared signature contains it: its result is not written
+      write `render_png(f::Figure, path::String, px_per_unit::Float64)::Nothing` (proposed, not applied)
+  rule 5: render_png(::Figure, ::String) (PlotCore.jl:861): no declared signature contains it: its result is not written
+      write `render_png(f::Figure, path::String)::Nothing` (proposed, not applied)
+  rule 7: npoints(::AbstractArray{P<:(AbstractVector{<:Floatable}), 1}) where {P<:(AbstractVector{<:Floatable})}
+      P (under): parametric
+      P (under): parametric
+      arg 1 (under): fault
+      nomethod: size(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u) has no method (essentials.jl:11)
+      nomethod: length(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u) has no method (PlotCore.jl:52)
+      throws: length(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u) only raises at the open value and may return at its bound, in npoints (PlotCore.jl:52)
+  rule 7: pointx(::AbstractArray{P<:(AbstractVector{<:Floatable}), 1}, ::Int64) where {P<:(AbstractVector{<:Floatable})}
+      P (under): parametric
+      P (under): parametric
+      arg 1 (under): fault
+      throws: getindex(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u, ::Int64) only raises at the open value and may return at its bound, in pointx (PlotCore.jl:53)
+      rests on: rests on Base's `getindex` at getindex(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u, ::Int64) in pointx (PlotCore.jl:53)
+  rule 7: pointy(::AbstractArray{P<:(AbstractVector{<:Floatable}), 1}, ::Int64) where {P<:(AbstractVector{<:Floatable})}
+      P (under): parametric
+      P (under): parametric
+      arg 1 (under): fault
+      throws: getindex(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u, ::Int64) only raises at the open value and may return at its bound, in pointy (PlotCore.jl:54)
+      rests on: rests on Base's `getindex` at getindex(::Opaque_3_under_AbstractVectorTraitWorldStandInsOpaque2u, ::Int64) in pointy (PlotCore.jl:54)
+  rule 7: newfigure(::Int64, ::Int64, ::String, ::String, ::String)
+      rests on: rests on Base's `getindex` at getindex(::Type{Plot}) in newfigure (PlotCore.jl:681)
+  rule 7: newfigure(::Int64, ::Int64, ::String)
+      rests on: rests on Base's `getindex` at getindex(::Type{Plot}) in newfigure (PlotCore.jl:681)
+  rule 7: add_axis!(::Figure, ::Int64, ::Int64, ::Scale, ::Scale, ::String, ::String, ::String)
+      arg 4 (trait): bounded
+      arg 5 (trait): bounded
+      rests on: rests on Base's `getindex` at getindex(::Type{Plot}) in add_axis! (PlotCore.jl:687)
+  exempt from rule 5, checked at their callers: MappedColors(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:134; Canvas(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:216; Transform2D(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:227; Lines(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:367; Scatter(::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:375; Bars(::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:384; VLines(::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:390; Poly(::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:396; Labels(::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:401; Stairs(::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:513; Hist(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:521; Band(::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:528; Axis(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:636; Figure(::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/PlotCore.jl:667
+┌ Warning: `convert(::Type{TraitMakie.PlotCore.ColorSpec}, x)` at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/TraitMakie.jl:93 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.ColorSpec, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.ColorSpec (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitWorld/src/declared.jl:700
+┌ Warning: `convert(::Type{TraitMakie.PlotCore.MarkerShape}, x)` at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/TraitMakie.jl:94 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.MarkerShape, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.MarkerShape (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitWorld/src/declared.jl:700
+┌ Warning: `convert(::Type{TraitMakie.PlotCore.Sample}, x::AbstractVector{<:Real})` at /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitMakie/src/TraitMakie.jl:99 (TraitMakie) returns Vector{#s42 of arg 2} (where arg 2 is Vector{TraitWorld.StandIns.Opaque_1_under_Real}), outside TraitMakie.PlotCore.Sample, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.Sample (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-base-root/TraitWorld/src/declared.jl:700
+
+  1 dependency had output during precompilation:
+┌ TraitMakie
+│  [Output was shown above]
+└  
+exit 0
