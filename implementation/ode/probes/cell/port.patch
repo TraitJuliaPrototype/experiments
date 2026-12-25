@@ -1,0 +1,29 @@
+--- lib/TraitArrayTools/src/TraitArrayTools.jl
++++ lib/TraitArrayTools/src/TraitArrayTools.jl
+@@ -80,7 +80,7 @@
+ struct DiffEqArray{E <: Interpolable}
+     u::Vector{Vector{E}}
+     t::Vector{Float64}
+-    function DiffEqArray{E}(u::Vector{Vector{E}}, t::Vector{Float64}) where {E <: Interpolable}
++    function DiffEqArray{E}(::Nothing, u::Vector{Vector{E}}, t::Vector{Float64}, ::Nothing) where {E <: Interpolable}
+         length(u) == length(t) || throw(DimensionMismatch("$(length(u)) states, $(length(t)) times"))
+         issorted(t) || throw(ArgumentError("the times are not sorted"))
+         return new{E}(u, t)
+@@ -97,7 +97,7 @@
+         end
+         us[k] = v
+     end
+-    return DiffEqArray{E}(us, _floats(t))
++    return DiffEqArray{E}(nothing, us, _floats(t), nothing)
+ end
+ # any other real numbers (whole ones are measured states too): read between at `Float64`
+ function DiffEqArray(u::AbstractVector{<:AbstractVector}, t::AbstractVector{<:Floatable})
+@@ -105,7 +105,7 @@
+     for k in 1:length(u)
+         us[k] = _floats(u[firstindex(u) + k - 1])
+     end
+-    return DiffEqArray{Float64}(us, _floats(t))
++    return DiffEqArray{Float64}(nothing, us, _floats(t), nothing)
+ end
+ function _floats(x::AbstractVector)
+     v = Vector{Float64}(undef, length(x))

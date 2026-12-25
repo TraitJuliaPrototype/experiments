@@ -1,0 +1,61 @@
+node csp14c02, load 64.33 70.11 69.63, 2026-12-25T02:01:42+01:00, julia 42bb66d562, arm stage-on, sources 8392e6fe
+TraitWorld 745b1ad TraitTables 4881323 TraitCSV 05013ee TraitMakie 0c9cc30 TraitDifferentialEquations 3618806 
+ERROR: LoadError: NotFullyTypedError: not fully typed: celltexts(::Compiled{Vector{Any}}, ::Int64)
+  a build refuses 2 calls it cannot resolve, for 1 cause:
+
+  /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:32  `c[i]` is `Any`: its container may hold any
+      → write `c[i]::T`, with `T` the type it must have
+      2 calls are refused because of it, as `string(::Any)`
+
+  each refused call: `fully_typed(celltexts, (Core.Compiled{Vector{Any}}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+Stacktrace:
+  [1] _fully_typed_hook(site::Core.SimpleVector)
+    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-root/TraitWorld/src/fullytyped.jl:1370
+  [2] <=
+    @ ./int.jl:560 [inlined]
+  [3] >=
+    @ ./operators.jl:481 [inlined]
+  [4] unitrange_last
+    @ ./range.jl:428 [inlined]
+  [5] UnitRange
+    @ ./range.jl:417 [inlined]
+  [6] Colon
+    @ ./range.jl:5 [inlined]
+  [7] celltexts(c::Core.Compiled{Vector{Any}}, n::Int64)
+    @ TraitTables.TableCore /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:271
+  [8] (::TraitTables.var"#_show##0#_show##1"{Vector{Column}, Int64})(k::Int64)
+    @ TraitTables ./none:-1
+  [9] iterate
+    @ ./generator.jl:48 [inlined]
+ [10] collect_to!
+    @ ./array.jl:886 [inlined]
+ [11] collect_to_with_first!
+    @ ./array.jl:864 [inlined]
+ [12] collect(itr::Base.Generator{UnitRange{Int64}, TraitTables.var"#_show##0#_show##1"{Vector{Column}, Int64}})
+    @ Base ./array.jl:838
+ [13] _show(io::IOStream, schema::String, names::Vector{String}, cols::Vector{Column})
+    @ TraitTables /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TraitTables.jl:137
+ [14] show(io::IOStream, mime::MIME{Symbol("text/plain")}, t::Table{Any})
+    @ TraitTables /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TraitTables.jl:131
+ [15] top-level scope
+    @ /p/projects/coen/julia-trait-bound/wt/whole-exp/implementation/whole/probes/typetext.jl:5
+ [16] include(mod::Module, _path::String)
+    @ Base ./Base.jl:322
+ [17] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [18] _start()
+    @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/whole-exp/implementation/whole/probes/typetext.jl:5
+Int64 => Int
+Float64 => Float64
+String => String
+Missing => Missing
+Union{Missing, Int64} => Union{Missing, Int}
+Union{Missing, Vector{Int64}} => Union{Missing, Vector{Int64}}
+Vector{Int64} => Vector{Int64}
+Any => Any
+Union{Int64, String} => Union{Int64, String}
+ComplexF64 => ComplexF64
+Union{} => Union{}
+2×4 Table
+exit 1

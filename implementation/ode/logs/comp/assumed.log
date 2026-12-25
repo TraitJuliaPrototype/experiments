@@ -1,0 +1,71 @@
+== typed -
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: report(::String)
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/ode-exp/implementation/comp/typed/Lab/src/Lab.jl:102  `groupby(…, readings)` reaches a call that cannot be resolved, `_declared_disjoint((…)::Uncertain.Measurement{Float64}, Vector{Lab.Reading}::Type{Vector{Lab.Read…`, from `get!` (SortedMaps/src/SortedMaps.jl:58): a member's method returns outside the declared result: `#report##12()` returns Uncertain.Measurement{Float64}, outside Vector{Lab.Reading}, the declared result of the operation (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8)
+│       → a closed build cannot compile this call
+│ 
+│   each refused call: `fully_typed(report, (String,)).sites`; not refused: 7 dispatched in a session only (`session_sites`)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-tw/src/fullytyped.jl:1569
+┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addrow!(::Table, ::Measurement{Float64}, ::Vararg{Any})
+│   a build refuses 1 call it cannot resolve:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/ode-exp/implementation/comp/typed/TextTables/src/TextTables.jl:58  `cells` is an argument the program is asked for at a `Measurement{Float64}`
+│       → ask for a concrete type, or declare the argument's type
+│       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{Table, Int64}, ::Tuple{Measur…`
+│ 
+│   each refused call: `fully_typed(addrow!, (Table, Measurement{Float64}, Vararg{Any})).sites`; not refused: 2 dispatched in a session only (`session_sites`)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-tw/src/fullytyped.jl:1569
+FUNCTION	typeof(-)	Uncertain 1
+FUNCTION	typeof(Core.kwcall)	Uncertain 2, TextTables 1
+FUNCTION	typeof(any)	Uncertain 1
+FUNCTION	typeof(broadcast)	SortedMaps 1
+FUNCTION	typeof(convert)	SortedMaps 3, RingBuffers 1
+FUNCTION	typeof(cos)	Uncertain 2
+FUNCTION	typeof(exp)	Uncertain 2
+FUNCTION	typeof(floor)	Uncertain 1
+FUNCTION	typeof(hypot)	Uncertain 1
+FUNCTION	typeof(isfinite)	Uncertain 2
+FUNCTION	typeof(join)	RingBuffers 1
+FUNCTION	typeof(log)	Uncertain 1
+FUNCTION	typeof(log10)	Uncertain 1
+FUNCTION	typeof(rolling)	Numerics 1
+FUNCTION	typeof(round)	TextTables 1
+FUNCTION	typeof(sign)	Numerics 2
+FUNCTION	typeof(sin)	Uncertain 2
+FUNCTION	typeof(tanh)	Uncertain 2
+FUNCTION	typeof(tryparse)	Uncertain 2
+ROW	Uncertain	unknown	cos(v)::T	Tuple{typeof(sin), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	sin(v)::T	Tuple{typeof(cos), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	tanh(v)::T	Tuple{typeof(tanh), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	breaks	sin(v)::T	Tuple{typeof(sin), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	cos(v)::T	Tuple{typeof(cos), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	log(v)::T	Tuple{typeof(log), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	tanh(v)::T	Tuple{typeof(tanh), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	log10(err)::T	Tuple{typeof(Uncertain.shown_digits), Dual}	it never returns
+ROW	Uncertain	breaks	log10(err)::T	Tuple{typeof(Uncertain.shown_digits), Measurement{Float64}}	it never returns
+ROW	Uncertain	unknown	floor(Int, @assume(log10(err)::T))::Int	Tuple{typeof(Uncertain.shown_digits), Dual}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	floor(Int, @assume(log10(err)::T))::Int	Tuple{typeof(Uncertain.shown_digits), Measurement{Float64}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	round(a.val; digits)::T	nothing	an argument of any type under IO, not a list of members
+ROW	Uncertain	unknown	round(a.err; digits)::T	nothing	an argument of any type under IO, not a list of members
+ROW	Uncertain	unknown	tryparse(T, strip(parts[1]))::Union{Nothing, T}	nothing	an argument of any type under AbstractString, not a list of members
+ROW	Uncertain	unknown	tryparse(T, strip(parts[2]))::Union{Nothing, T}	nothing	an argument of any type under AbstractString, not a list of members
+CHECK	Uncertain	Dict(:breaks => 7, :unknown => 10, :holds => 87)
+ROW	RingBuffers	unknown	convert(T, x)::T	nothing	T stands for any type under Any, not a list of members
+ROW	RingBuffers	unknown	join(io, rb, ", ")::Nothing	nothing	an argument of any type under IO, not a list of members
+CHECK	RingBuffers	Dict(:unknown => 2, :holds => 8)
+ROW	SortedMaps	unknown	convert(Pair{K, V}, p)::Pair{K, V}	nothing	K stands for any type under Any, not a list of members
+ROW	SortedMaps	unknown	convert(K, k)::K	nothing	K stands for any type under Any, not a list of members
+ROW	SortedMaps	unknown	convert(V, v)::V	nothing	K stands for any type under Any, not a list of members
+ROW	SortedMaps	unknown	string.(m.ks)::Vector{String}	nothing	an argument of any type under IO, not a list of members
+CHECK	SortedMaps	Dict(:unknown => 4, :holds => 44)
+CHECK	Numerics	Dict(:holds => 14)
+ROW	TextTables	unknown	sortperm((t.columns[i]).cells; by, rev)::Vector{Int}	nothing	an argument of any type under Compiled{<:Callable{Tuple{String}, Any}}, not a list of members
+ROW	TextTables	unknown	sortperm((t.columns[i]).cells; by, rev)::Vector{Int}	nothing	an argument of any type under Dynamic{<:Callable{Tuple{String}, Any}}, not a list of members
+ROW	TextTables	breaks	round(Int, (oftype(x, width) * x) / top)::Int	Tuple{TextTables.var"##bar#13", Int64, typeof(bar), Dual, Dual}	it never returns
+ROW	TextTables	breaks	round(Int, (oftype(x, width) * x) / top)::Int	Tuple{TextTables.var"##bar#13", Int64, typeof(bar), Measurement{Float64}, Measurement{Float64}}	it never returns
+CHECK	TextTables	Dict(:breaks => 2, :unknown => 2, :holds => 6)
+CHECK	Lab	Dict{Symbol, Int64}()
+TOTAL	questions Dict(:breaks => 9, :unknown => 18, :holds => 159)	sites 31: hold at every type asked 8, some question not told 16, none told 0, break or no method somewhere 7

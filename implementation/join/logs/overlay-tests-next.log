@@ -1,0 +1,54 @@
+node csp14c02, load 85.54 84.07 84.18, 2026-12-25T18:24:24+01:00, julia c6ebde54d0, arm next-off, sources 5ae358f7
+TraitWorld 5df2936 TraitTables 7b849fd TraitCSV 266e15d TraitMakie a133867 TraitDifferentialEquations 3618806 
+Running parallel tests with:
+  getpid() = 1093110
+  nworkers() = 3
+  nthreads(:interactive) = 1
+  nthreads(:default) = 4
+  Sys.CPU_THREADS = 4
+  Sys.total_memory() = 755.575 GiB
+  Sys.free_memory() = 670.177 GiB
+  Sys.uptime() = 116149.8 (32.3 hours)
+
+Test                     (Worker) | Time (s) | GC (s) | GC % | Alloc (MB) | RSS (MB)
+Compiler/invalidation         (3) |        started at 2026-12-25T18:24:42.132
+Compiler/special_loading      (4) |        started at 2026-12-25T18:24:42.248
+Compiler/AbstractInterpreter  (2) |        started at 2026-12-25T18:24:42.248
+Compiler/special_loading      (4) |     2.36 |   0.00 |  0.0 |      21.44 |   347.48
+Compiler/invalidation         (3) |         failed at 2026-12-25T18:25:11.461
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:108
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:211
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:273
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+
+Compiler/AbstractInterpreter  (2) |   267.19 |   3.23 |  1.2 |   13526.84 |   756.18
+
+Test Summary:                    | Pass  Fail  Broken  Total     Time
+  Overall                        |  171     3       4    178  4m31.1s
+    Compiler/special_loading     |    1                    1     5.6s
+    Compiler/invalidation        |  102     3       4    109    32.2s
+    Compiler/AbstractInterpreter |   68                   68  4m30.4s
+    FAILURE
+
+The global RNG seed was 0xb9dced673321fd4d96810b8fbe4c3cff.
+
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:108
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:211
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+Error in testset Compiler/invalidation:
+Test Failed at /p/projects/coen/julia-trait-bound/wt/drops-julia/Compiler/test/invalidation.jl:273
+  Expression: effects == Compiler.Effects()
+   Evaluated: (!c,!e,!n,!t,!s,!m,!u,!o,!r) == (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+ERROR: LoadError: Test run finished with errors
+in expression starting at /p/projects/coen/julia-trait-bound/wt/drops-julia/test/runtests.jl:103
+exit 1
