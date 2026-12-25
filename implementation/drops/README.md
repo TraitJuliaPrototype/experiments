@@ -4,7 +4,7 @@ A lookup at a type that names a set drops the methods that do not meet the call.
 - **941:** a method that no membership can bring back counts as dropped at the set, and a method's type that names a set is recorded as every type.
 - **942:** the record "every membership of the set" means "none was added since", and an image's validation reads it as "there is none". The code is lost at its own load.
 
-**Builds.** Base: julia f62ad2edb9 (`wt/ends-julia`), TraitWorld 1a8859d; after the merge of stage `keep`: julia 580bb7066a (`wt/keep-julia`), TraitWorld 5df2936. Stage: julia ff90592357 (`wt/drops-julia`, branch `drops`), TraitWorld 5df2936: the library is not changed. The first line of each log names its build.
+**Builds.** Base: julia f62ad2edb9 (`wt/ends-julia`), TraitWorld 1a8859d; after the merge of stage `keep`: julia 580bb7066a (`wt/keep-julia`), TraitWorld 5df2936. Stage: julia c6ebde54d0 (`wt/drops-julia`, branch `drops`), TraitWorld 5df2936: the library is not changed. The first line of each log names its build. The stage's costs, times, the tests of stage `ends`, the further seeds and the branches `ode` were measured on ff90592357, one commit earlier. That last commit changes only what a trimmed image holds. The random tests, the lost code, `comp`'s trimmed programs and the full oracles ran again on c6ebde54d0.
 
 # What decides
 
@@ -48,9 +48,17 @@ Written before the first run on a changed build. The base is julia f62ad2edb9 wi
 | the first check of a new session, target program; a second one | not slower | 2140; 784 ms | 2106; 755 ms | `turns.log` |
 | the target session, 7 rounds | not slower | 4.50 s | 4.44 s (within the noise) | `session.log` |
 | the full oracles | known failures only | | yes, with one known row added (969) | `../oracle-runs/drops/verdicts.txt` |
-| `comp`'s verdicts | as `../rec/logs/comp` | | @COMP@ | `comp/` |
+| `comp`'s verdicts | as `../rec/logs/comp` | | the same: checks, what passes and does not build, tests, rows by order, errors of the trimmed builds | `comp/` |
+| a trimmed binary's size: `closed` typed; `closed` plain; the nine programs that pass and do not build | at most +1 % | 6.140; 4.745; 4.175 MB | **+1.3 % (6.225), missed**; -0.4 % (4.727); -1.3 % (4.121) | `comp/trim-*.log` |
 
 **What is still lost, each with its cause.** The 7 with the ports in the second order are code of Colors and one `promote`: they rest on `Colon` and `_promote` at `(Real, Int64)`, which the load of ForwardDiff ends by its own methods at a `Real`. Plain Julia's rule, no membership takes part. In the first order Colors is loaded before ForwardDiff, and nothing is lost.
+
+**What ends the 793 codes that later loads end** (the ports, first order; `lost-stage-main.log` gives each its chain down to a call and a new method). **None rests on a call at a concrete signature**: the tool marks such a row `[concrete]`, and no row has it, here or for comp's packages. 756 have their root in the log:
+- `promote_rule(Type{Int64}, Type{S} where S<:Real)` and its like, by ForwardDiff's method for a `Dual`: 689;
+- `reduce_first(add_sum, Any)`, by FixedPointNumbers: 30; `string` with a base at `Any`, by Printf: 12; `fma(Any, BigFloat, BigFloat)`, by ForwardDiff: 12; `is_valid_toml_value(Any)`, by Dates: 8; `convert`, by ForwardDiff: 3; `reinterpret(Type, UInt16)`: 1;
+- one by a membership: TraitCSV's columns, below.
+
+The tool does not name 37. Julia's own log of what a load ends (`ended-by-traitworld.log`) names the root of the 36 that TraitWorld ends. It is a method that TraitWorld lays over Base's for a build (`src/build_io.jl`: `join`, `show`), in a method table of its own: see "Findings". The code looked at a call of any length (`join(::IOBuffer, ::Vector{String}, ::Any...)`), so these do not rest on a concrete signature either. One code is open: `abstract_invoke` of the compiler, ended by ForwardDiff's load.
 
 **Why TraitWorld loads faster.** The base compiles `Base.Experimental.register_error_hint` and `Base._atexit` again after TraitWorld is loaded: `_atexit` rested on "every membership of `Callable`", and TraitWorld declares two; `register_error_hint` rested on a `setindex!` at pairs with a `Callable`, whose cause the log does not name. `--trace-compile` shows the two at the base and neither at the stage.
 
@@ -74,6 +82,7 @@ A lookup at a type that names a set drops the methods that do not meet the call,
 5. **An argument whose type takes no member of a set records nothing.** A membership's walk asks the method again (§5.5). See "The architecture review's two tests".
 6. **A method left out because others cover its part of the call is recorded where that part can grow.**
 7. **A match that no type is in does not count against a lookup's limit (967).** An image's validation asks with the number of recorded methods as the limit; one such match made it lose code that had not changed.
+8. **A trimmed image holds no edges.** Nothing is loaded after it, so nothing asks them. The longer edges of rule 4 kept methods and types in the binary: `closed` typed was 6.496 MB with them (+5.8 %).
 
 **The proposal, judged.**
 - Its 1 is right and is rule 1, asked of the whole call and not per position: positions can be possible each and impossible together.
@@ -85,6 +94,7 @@ A lookup at a type that names a set drops the methods that do not meet the call,
 
 - `src/gf.c`, "the drops a membership could undo": `drop_tuple`, `drop_position`, `drop_pair`, `drop_members_in_force` (rules 1 to 5), `drop_sorted_out`, `grow_position` (6), `ml_matches_visitor` (7).
 - `src/datatype.c`: `jl_membership_final_cell` keeps its member; a kind (`DataType`) as a member stands for every type of its kind.
+- `src/staticdata.c`: a trimmed image leaves the edges out (8).
 - `Compiler/src/methodtable.jl` (`_findall`: the list), `typeutils.jl` (`add_absence_edge!`), `reinfer.jl` (`verify_absence`).
 
 ## The new predicates, each condition where it holds and where it fails
@@ -160,6 +170,7 @@ Asked by the review (`writeup/reviews/2026-12-25-architecture.md`, proposal 7), 
 - **967** (repaired): a lookup's limit counted matches that no type is in, so an image lost code at its own load whose lookup finds the same methods.
 - **968** (open): a set does not meet a tuple type that is not concrete, though a member lies under it: `typeintersect(X, Tuple{D1,Vararg{D2}})` is `Union{}` with `Tuple{D1,D2,D2}` in `X`. New code answers the fallback too. `intersect_membership` (`src/subtype.c`) asks only for members above the type.
 - **969** (open, old): the record of calls says settled where a build asserts a split's branch whose code is the frame itself: `getproperty` at a box, whose object may be such a box. Rule 7 lets the check of ODECore reach that frame; julia 580bb7066a gives the same row where the methods' limit is 5 (`logs/record-limit.log`). No verdict reads this record.
+- Without a number, for the coordinator to number (the stage's range is used up; plain Julia has it too): **a method laid over in a method table of its own ends code of Julia's own table**, where the code found "no method covers all of the call". `overlay.jl` shows it on v1.13.2, 580bb7066a and the stage (`logs/overlay.log`). `jl_method_table_activate` asks every such record, whatever the new method's table. It breaks no guarantee of a trait, so it is recorded and not repaired. It matters here: TraitWorld says of its replacements for a build "a session's methods are not touched", and their load ends 36 codes of Base.
 - Without a number: a process that exits with 0 can lose its last line of standard output. 1 of 1,000 runs of `rand.jl` on julia 580bb7066a, 1 of 320 on the stage; 0 of 4,000 runs of a trivial program on each of v1.13.2, 580bb7066a and the stage. The cause was not looked for.
 
 # Rule choices (mine)
@@ -172,7 +183,9 @@ Asked by the review (`writeup/reviews/2026-12-25-architecture.md`, proposal 7), 
 # What is left
 
 - **934** (the reverse direction after a membership is taken back): not in. It asks the walk of a removal about calls, which this stage does not touch.
-- 968 and 969.
+- 968 and 969, and the two findings without a number.
+- **No further record in images, on purpose.** Rule 5's pairs (2 % more, test 1) and any other new form are not built. The second review (`writeup/reviews/2026-12-25-bigger-picture.md`) proposes that images later record no negative about a concrete type at all. The count above agrees with it: of the 792 codes with a known cause, none ended by a call at a concrete signature.
+- One code whose cause is open (`abstract_invoke`), and the typed `closed` binary's 1.3 %.
 - A membership of `Y` asks every caller at `X` of a method at `AP{<:Y}` again, whatever its lookup recorded. That is the walk's, as before.
 - The call `Type{<:X}` against constructors records large unions of types.
 
@@ -182,5 +195,6 @@ Each script's first line names its job. `common.sh` holds the trees (`A=base|sta
 
 - `lost.sh`: the code that images lose, with causes. `first.sh`: the first solve. `cost.sh`, `turns.sh`, `session.sh`: the costs.
 - `rand.sh`, `randimg.sh`: the random lookups (`gen.jl`, `genimg.jl`), in one session and in images.
+- `overlay.jl`: the finding on a method table of its own, run with each julia.
 - `joins.sh`, and `rand.sh` with `NOWALK=1`: the review's two tests. `record-limit.sh`: finding 969 on the base.
 - The gates: `../gates/n311_images_keep_code.jl`, `n312_drops_brought_back.jl`, `n313_what_a_drop_records.jl`; their rows are in `rows.jl`.

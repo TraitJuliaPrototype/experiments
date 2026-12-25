@@ -38,22 +38,44 @@ function readlog()
     end
     LOGGED[] = length(LOG)
 end
+# Where no recorded question is answered differently: Julia ends a caller also by a new method that meets a call of which the edges hold no list (`T, methodtable`: too many methods, or
+# not all of the call covered), or that takes part of a call beside the methods found. `met(c)`: the first such pair; `[concrete]` where the call's types are all concrete.
+const SINCE = Ref(Base.get_world_counter()); const NEW = Method[]
+function newmethods!(w0); empty!(NEW); Base.visit(m -> (m isa Method && m.primary_world > w0 && push!(NEW, m); nothing), Core.methodtable); end
+conc(@nospecialize T) = Base.isdispatchtuple(T) ? " [concrete]" : ""
+function met(c)
+    es = c.edges; got = nothing
+    for j in 1:length(es)
+        e = es[j]; T = e isa Type && j < length(es) && es[j+1] isa Core.MethodTable ? e : e isa Int && !C.is_absence_sig(es[j+1]) ? es[j+1] : e isa Union{Core.CodeInstance,Core.MethodInstance} ? mi_of(e).specTypes : nothing
+        T isa Type || continue; open = e isa Type
+        for m in NEW
+            C.is_absence_sig(m.sig) && continue
+            typeintersect(T, m.sig) === Union{} && continue
+            x = string(open ? "a call without a list" : "a call", conc(T), " meets a new method: ", one(T, 160), " <- ", one(m.sig, 110), " of ", parentmodule(m))
+            open && return x; got === nothing && (got = x)
+        end
+    end
+    got
+end
 mi_of(x) = x isa Core.CodeInstance ? C.get_ci_mi(x) : x
+# the code of an edge that has ended: the edge's own, or, where it names an instance only, that instance's
+gone(@nospecialize x) = x isa Core.CodeInstance ? (holds(x) ? nothing : x) : x isa Core.MethodInstance && isdefined(x, :cache) ? (v = versions(x.cache); any(holds, v) ? nothing : v[1]) : nothing
 function cause(c, seen = IdSet{Any}())
     isdefined(c, :edges) || return "no record"; push!(seen, c)
-    es = c.edges; j = 1; rest = nothing
+    es = c.edges; j = 1; rest = nothing; more_ = Any[]; also(@nospecialize x) = (g = gone(x); g === nothing || (rest === nothing ? (rest = g) : push!(more_, g)); nothing)
     while j <= length(es)
         e = es[j]
         if e isa Int
             n = abs(e); s = es[j+1]; d = changed(s, es, j + 2, n, kept(c))
             if d !== nothing
                 C.is_absence_sig(s) && return wide(s) ? "every membership of " * setname(s) * (n == 0 ? "" : ": " * d) : "a membership of $(setname(s)) at $(member(s)): " * d
-                return "call " * one(s, 160) * ": " * d
+                return "call " * one(s, 160) * conc(s) * ": " * d
             end
+            foreach(also, es[j+2:j+1+n])      # (a callee listed with its call)
             j += 2 + n
         elseif e isa Union{Core.CodeInstance,Core.MethodInstance}
-            RU.verify_call(mi_of(e).specTypes, es, j, 1, Base.get_world_counter(), true, Any[], more(c)...)[2] == 0 && return "call " * one(mi_of(e).specTypes, 160) * ": another method"
-            e isa Core.CodeInstance && !holds(e) && rest === nothing && (rest = e); j += 1
+            RU.verify_call(mi_of(e).specTypes, es, j, 1, Base.get_world_counter(), true, Any[], more(c)...)[2] == 0 && return "call " * one(mi_of(e).specTypes, 160) * conc(mi_of(e).specTypes) * ": another method"
+            also(e); j += 1
         elseif e isa Core.Binding; RU.binding_was_invalidated(e) && return "binding " * string(e.globalref); j += 1
         elseif e isa Method; j += 1
         else
@@ -61,7 +83,7 @@ function cause(c, seen = IdSet{Any}())
             if !(x isa Core.MethodTable) && e isa Type
                 m = x isa Method ? x : mi_of(x).def; w = RU.verify_invokesig(e, m, Base.get_world_counter(), Any[], more(c)...)
                 w[2] == 0 && return "invoke " * one(e, 160)
-                x isa Core.CodeInstance && !holds(x) && rest === nothing && (rest = x)
+                also(x)
             end
             j += 2
         end
@@ -69,11 +91,16 @@ function cause(c, seen = IdSet{Any}())
     m = C.get_ci_mi(c).def; m isa Method && (m.did_scan_source & 0x4) != 0 && return "a binding of its source"
     rest === nothing && (rest = get(WHY, c, nothing))
     rest === c && (rest = nothing)
-    rest === nothing && return "?"
+    rest === nothing && return (x = met(c); x === nothing ? "?" : x)
+    # of the callees that have ended, the first whose own cause has a name (a cycle: the callees beside it)
+    if rest isa Core.CodeInstance; for g in more_
+        k = rest in seen ? "" : through(rest, seen); (k == "" || endswith(k, "?") || occursin("rests on code that rests on it", k)) || return k
+        rest = g; end; end
     rest isa Core.CodeInstance || return "at the load: " * one(rest)
-    !(rest in seen) && haskey(ENDEDBY, rest) && return string("rests on ", one(spec(rest), 110), " <- ended by the load of ", ENDEDBY[rest], ": ", cause(rest, seen))
-    rest in seen ? "rests on code that rests on it" : string("rests on ", one(spec(rest), 110), " <- ", replace(cause(rest, seen), r"^rests on .* <- " => ""))
+    return rest in seen ? "rests on code that rests on it" : through(rest, seen)
 end
+through(rest, seen) = haskey(ENDEDBY, rest) ? string("rests on ", one(spec(rest), 110), " <- ended by the load of ", ENDEDBY[rest], ": ", cause(rest, seen)) :
+    string("rests on ", one(spec(rest), 110), " <- ", replace(cause(rest, seen), r"^rests on .* <- " => ""))
 versions(c) = (o = Any[]; x = C.get_ci_mi(c).cache; while true; push!(o, x); isdefined(x, :next) || return o; x = x.next; end)
 function instances()
     out = Core.CodeInstance[]
@@ -90,7 +117,7 @@ end
 inimage(c) = ccall(:jl_object_in_image, UInt8, (Any,), c) != 0        # (what this process infers itself is no image's code)
 const known = IdDict{Any,Bool}(); const images = Core.CodeInstance[]; const BEFORE = IdSet{Any}(); first_scan = Ref(true)
 function after(id)
-    readlog(); all = instances(); lost = Any[]; ended = Any[]; dead = Any[]
+    readlog(); newmethods!(SINCE[]); SINCE[] = Base.get_world_counter(); all = instances(); lost = Any[]; ended = Any[]; dead = Any[]
     for c in all
         inimage(c) || continue
         h = holds(c)
