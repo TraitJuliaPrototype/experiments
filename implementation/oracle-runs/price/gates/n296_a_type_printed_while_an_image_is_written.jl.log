@@ -1,0 +1,26 @@
+--- P1 ---
+[ Info: P1: fully typed; given 1 assumption
+
+--- P2 ---
+[ Info: P2: fully typed; given 1 assumption (1 of the packages it uses)
+
+true true a column of String
+
+--- P3 ---
+┌ Warning: the second net (rule 19): P3 changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the membership `@implement P1.Col P3.Tags`
+│     reaches P1's shown(::Tags) (shown at P1.jl:12)
+│     a method at the trait P1.Col, here at your member
+│     - unresolved call from statement (:(φ (%6 => %5, %11 => %10, %16 => %15))::Any)(1::Int64)::Any
+│     - unresolved call from statement getindex(
+│   getfield(
+│     b::Base.RefArray{Any, A} where A<:(AbstractArray{Any}),
+│     :x::Symbol
+│   )::AbstractArray{Any},
+│   (…)::Int64
+│ )::Any
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/price-root/TraitWorld/src/composing.jl:325
+
+n296_a_type_printed_while_an_image_is_written: OK
+LIMIT: peak 1198 MB, 20 s
