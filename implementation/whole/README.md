@@ -29,7 +29,7 @@ Three trait modules lie between a CSV file and a picture: TraitTables' `TableCor
 
 **The four modules pass whole, on 24 assumptions, and the speed with the engine off stays. The count that matters most does not fall: 24 instances at the base, 24 on the stage. Being fully typed does not by itself save a user any compilation.** With the engine on, the strict mode costs much time in a session and stops one ordinary table.
 
-Heads: julia 42bb66d562, TraitWorld 745b1ad, TraitTables bc40994, TraitCSV 05013ee, TraitMakie 0c9cc30, TraitDifferentialEquations 3618806 (unchanged), all on the branch `whole`.
+Heads: julia 42bb66d562, TraitWorld 745b1ad, TraitTables bc40994, TraitCSV 05013ee, TraitMakie 0c9cc30, TraitDifferentialEquations 3618806 (unchanged), all on the branch `whole`. The branches of TraitTables and TraitMakie have one commit more, which changes only their README.
 
 ## The criteria
 
@@ -38,7 +38,7 @@ Heads: julia 42bb66d562, TraitWorld 745b1ad, TraitTables bc40994, TraitCSV 05013
 | 1. Whole | **Missed by two entries** | TableCore 26 of 26, CSVCore 18 of 18, PlotCore 108 of 108, the new Backend 24 of 24 (`logs/check-stage-on.log`). `select` and `dropmissing` left the checked module (finding 910); they had not passed at the base. Engine off: tests, session and output as the base. |
 | 2. Assumptions | Met | 24, in one module, each run by a test, each `holds` (`logs/ports-TraitMakie-stage-{off,on}.log`). |
 | 3. The count | **No gain** | 24 → 24 with the engine off, 24 → 29 with it on. Below. |
-| 3. Times, engine off | Met, with one exception to read with care | Below. The quick binary's first run inside the session is 1034 → 1392 ms; it has no limit of its own above. |
+| 3. Times, engine off | Met, with one exception to read with care | Below. The quick binary's first run inside the session is 1034 → 1392 ms; it has no limit of its own above. The first check was not timed alone: it is part of the quick build. |
 | 4. Stability | Met | 0 of the packages' own instances end, in 10 orders, engine off and on. The base: 0 too. |
 | 5. No regression | Engine off met; **engine on missed** | Engine on, one testset of TraitTables stops at a `Vector{Any}` column (finding 906). The base passes it. The trimmed programs and the pictures are equal. |
 | 6. Ordinary code | Met | API unchanged; 5 lines outside the assumptions' module are there only for the check. Below. |
