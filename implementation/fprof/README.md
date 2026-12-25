@@ -37,4 +37,22 @@ A first `solve` with tolerances takes 1.2 s by facts and 0.21 s in v1.13.2; with
 - **Why:** by facts an asserted effect (`@_foldable_meta`) does not count in a function that holds a dispatched call (compiler §1.5). `typejoin` holds one kind: `c[i] = ...`, an element of unknown type written into a `Vector{Any}`. Its other calls already go through `invoke` for this reason. With the six writes through `invoke` too, a copy has every effect that v1.13.2 finds, and nothing dispatched is left in it.
 - **How wide it is** (`foldable.jl`): of the 50,651 pieces of Base's code in both system images, v1.13.2's policy can evaluate 26,528 at compile time, facts 26,078. 461 are lost, and the large groups are those that call `typejoin`: `promote_result` 44, `promote_typejoin` 28, `_compute_eltype` 18, `eltype` 34, `Pairs` and `pairs` 28, `promote_type` 13 (`logs/foldable-lost.log`).
 
-The repair is in branch `fast` of the Julia tree (one file of Base, no change of meaning). That the lost folding is what makes the second solver is an inference from the types, to be shown by the build: `after.sh`.
+**The repair, built** (branch `fast`, 42026c5a6d: one file of Base, `after.sh`, `logs/after-*.log`; v1.13.2 from E-999's `../mixed/logs/solve.log`, another run):
+
+| | v1.13.2 | `all` before | `all` after |
+|---|---|---|---|
+| first solve, in place | 237 ms | 1016 | **196** |
+| first solve, scalar | 1041 | 1473 | **981** |
+| first solve, nothing saved | 123 | 157 | **94** |
+| `init` | 1.1 µs | 11.5 | **2.8** |
+| `ODEProblem` | 12.6 µs | 20.6 | 20.4 |
+| in place, 84 steps | 43 µs | 72 | 62 |
+| scalar, 30,243 steps | 5.5 ms | 8.7 | 9.0 |
+
+So the second solver was the lost folding's. The long solve is unchanged, as expected: its loss is the field write above. Keywords of mixed types keep their type. Open: `ODEProblem`.
+
+## Who writes into another owner's type because of the value (`census-writes.sh`)
+
+The rule for writes (`setproperty!`, `setindex!`) and the rule for reading tuples (995) each say that no package adds such a method, or that one which does ends code compiled before it. That narrows what plain code may define, so both are the user's to decide.
+- Of 69,891 methods of upstream's packages 287 write; 13 write into a type that is not the definer's; **none does so because of a value of its own type**. In the library and the ports (13,197 methods) none either. Three planted methods are found (the control).
+- One case is near: ImageCore writes an `AbstractRGB`, which is ColorTypes', into Base's `ReinterpretArray`.
