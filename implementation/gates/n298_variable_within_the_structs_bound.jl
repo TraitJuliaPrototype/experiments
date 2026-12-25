@@ -58,4 +58,44 @@ right("a struct's family, and the variables another argument fixes", ["R" => ENT
 wrong("a method that fixes no variable by the other argument", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec) where {U,V} = (push!(e.own, r.u); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
 wrong("the struct's own type asked for more than it states", "R", r"\+|length|no method", ["R" => ENTER * "export g\nsz(x::Wrap) = length(x.x)\nsz(x) = 0\ng(x) = sz(x)"])
 wrong("one variable of two fixed", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec{U}) where {U,V} = (push!(e.at, r.v); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
+# A value of open type that may be a tuple: a method for `Tuple` or `NTuple{N,T}` is read at one element, as an entry's own tuple argument is.
+const ALL = """
+export Bag, all!, keep!
+struct Bag; xs::Vector{Int}; end
+all!(b::Bag, xs::Tuple) = (for x in xs; one!(b, x); end; nothing)
+all!(b::Bag, xs::Vector) = (for x in xs; one!(b, x); end; nothing)
+all!(b::Bag, x) = one!(b, x)
+one!(b::Bag, x::Int) = (push!(b.xs, x); nothing)
+one!(b::Bag, x) = throw(ArgumentError("no number"))
+keep!(b::Bag, x) = all!(b, x)
+"""
+right("a value that may be a tuple", ["T" => ALL], "(b = Bag(Int[]); keep!(b, (1, 2)); keep!(b, 3); keep!(b, [4]); keep!(b, ()); b.xs == [1, 2, 3, 4])")
+wrong("the tuple's elements asked for a sum", "T", r"\+", ["T" => ALL * "export g\nsm(x::Tuple) = x[1] + x[1]\nsm(x) = 0\ng(x) = sm(x)"])
+wrong("the elements given to a function that takes numbers", "T", r"fl|no method", ["T" => ALL * "export g\nfl(x::Float64) = x\nsm(x::NTuple{N,T}) where {N,T} = fl(x[1])\nsm(x) = 0.0\ng(x) = sm(x)"])
+# A family written bare (`x::Holder`), its variable bounded by a trait with an operation on two of the same type: read as `Holder{T} where T` is.
+const HOLD = """
+export Num, Holder, twice, sum2
+@trait Num begin; Base.:+(a::Self, b::Self)::Self; end
+@implement Num Float64
+@implement Num Int
+struct Holder{T <: Num}; x::T; y::T; end
+sum2(h::Holder{T}) where {T} = h.x + h.y
+twice(h::Holder) = sum2(h) + h.x
+"""
+right("a family written bare", ["H" => HOLD], "twice(Holder(1.0, 2.0)) == 4.0 && twice(Holder(1, 2)) == 4")
+wrong("a family written bare, its number asked for more", "H", r"\*", ["H" => HOLD * "export g\ng(h::Holder) = h.x * h.y"])
+wrong("the numbers of two families added", "H", r"\+", ["H" => HOLD * "export g\ng(h::Holder, k::Holder) = h.x + k.x"])
+# `f::Callable`, a function kept before its signature is known: it is a `Callable` wherever one is asked for, and no call of it is known.
+const KEEP = """
+export Event, fired, two
+noinit(x) = nothing
+struct Event; c::Callable; a::Callable; Event(c::Callable, a::Union{Nothing,Callable}; init::Callable = noinit) = new(c, told(a)); end
+told(a::Callable) = a
+told(::Nothing) = throw(ArgumentError("no function"))
+fired(e::Event, x::Int)::Int = (f = e.c::Callable{Tuple{Int},Int}; f(x))
+"""
+right("a function kept", ["K" => KEEP], "fired(Event(x -> x + 1, x -> nothing), 2) == 3")
+wrong("a call of it", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Callable) = f(1)"])
+wrong("a call of it without arguments", "K", r"f|call|method", ["K" => KEEP * "export g\ng(f::Callable) = f()"])
+wrong("given where a signature is asked for", "K", r"at|method", ["K" => KEEP * "export g\nat(f::Callable{Tuple{Int},Int}) = f(1)\ng(f::Callable) = at(f)"])
 done("n298_variable_within_the_structs_bound")

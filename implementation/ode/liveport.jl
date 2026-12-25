@@ -1,4 +1,4 @@
-# In a session of serve.sh: the port's two modules read again from the stage's tree, as modules of the session (`PORT.ODECore`); the others are the packages'.
+# In a session of serve.sh: the port's three modules read again from the stage's tree, as modules of the session (`PORT.ODECore`); the others are the packages'.
 const LIBS = "/p/projects/coen/julia-trait-bound/wt/ode-root/TraitDifferentialEquations/lib"
 function port()
     function text(p)
@@ -9,8 +9,8 @@ function port()
         return replace(s, r"^if Base.generating_output\(true\)"m => "if false")
     end
     M = Core.eval(Main, :(module $(Symbol(:PORT, time_ns())) end))
-    Core.eval(M, :(const TraitIndexing = $(TraitDifferentialEquations.TraitIndexing); const ForwardDiff = $(TraitDifferentialEquations.ForwardDiff)))
-    for l in ("TraitArrayTools", "ODECore"); f = joinpath(LIBS, l, "src", l * ".jl"); Base.invokelatest(Base.include_string, M, text(f), l * ".jl"); end
+    Core.eval(M, :(const ForwardDiff = $(TraitDifferentialEquations.ForwardDiff)))
+    for l in ("TraitIndexing", "TraitArrayTools", "ODECore"); f = joinpath(LIBS, l, "src", l * ".jl"); Base.invokelatest(Base.include_string, M, text(f), l * ".jl"); end
     return M
 end
 "Every entry's verdict, by method; those that fail with their faults."
