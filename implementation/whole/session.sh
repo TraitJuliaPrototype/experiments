@@ -10,4 +10,6 @@ IN=$AH/probes/session.jl; T=(); [ -n "$TRACE" ] && { IN=$AH/probes/session-trace
 cp $D/out.txt $L/$ARM-$n.txt
 for f in s/hist.png s/fit.png hist.png fit.png; do [ -f $f ] && md5sum $f; done > $L/$ARM-$n.md5
 if [ -f small ]; then for k in $(seq 5); do for p in small quick; do s=$(date +%s%N); ./$p visit2.csv > /dev/null; echo "RUN $p $(( ($(date +%s%N) - s) / 1000 ))"; done; done >> $L/$ARM-$n.log; md5sum hist.png fit.png | sed 's/$/ (trimmed or quick)/' >> $L/$ARM-$n.md5; fi
+# KEEPBIN=1: the trimmed binary stays, for its size (size.sh)
+[ -n "$KEEPBIN" ] && cp $D/p/small $TMPDIR/small-$ARM
 grep -c ERROR $L/$ARM-$n.txt; rm -rf $D/p/quick* $D/p/small*
