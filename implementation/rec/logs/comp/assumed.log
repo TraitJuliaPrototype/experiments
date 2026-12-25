@@ -1,32 +1,12 @@
 == typed -
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: report(::String)
-│   a build refuses 12 calls it cannot resolve, for 2 causes:
-│ 
-│   /p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:127  `section!(…, out, "outside")` reaches code whose types are not known: `inferencebarrier(X)` is `Any` in `print_matrix` (arrayshow.jl:171), from `section!` (TextTables/src/TextTables.jl:163)
-│       → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
-│       11 calls are refused because of it, as `isassigned( X::AbstractVecOrMat, i::Int64, :(φ (%41 => %36, %196 => %191))::Int64 )::Any`
+│   a build refuses 1 call it cannot resolve:
 │ 
 │   /p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:102  `groupby(…, readings)` reaches a call that cannot be resolved, `_declared_disjoint((…)::Uncertain.Measurement{Float64}, Vector{Lab.Reading}::Type{Vector{Lab.Read…`, from `get!` (SortedMaps/src/SortedMaps.jl:58): a member's method returns outside the declared result: `#report##12()` returns Uncertain.Measurement{Float64}, outside Vector{Lab.Reading}, the declared result of the operation (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8)
 │       → a closed build cannot compile this call
 │ 
 │   each refused call: `fully_typed(report, (String,)).sites`; not refused: 7 dispatched in a session only (`session_sites`)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: show(::IOBuffer, ::SortedMap{Bool, Vector{Measurement{Float64}}})
-│   a build refuses 1 call it cannot resolve:
-│ 
-│   none:0  `repr(v)` reaches a call that cannot be resolved, `Core.invoke_in_world(::UInt64, ::typeof(Base.typeinfo_implicit), ::Type{Measurement{Float64}})`: a call in the latest world, which is not known when compiled
-│       → a call in the latest world (`invokelatest`) is never fully typed
-│ 
-│   each refused call: `fully_typed(show, (IOBuffer, SortedMap{Bool, Vector{Uncertain.Measurement{Float64}}})).sites`; not refused: 30 dispatched in a session only (`session_sites`)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: #6(::Pair{Bool, Vector{Measurement{Float64}}})
-│   a build refuses 1 call it cannot resolve:
-│ 
-│   none:0  `repr(v)` reaches a call that cannot be resolved, `Core.invoke_in_world(::UInt64, ::typeof(Base.typeinfo_implicit), ::Type{Measurement{Float64}})`: a call in the latest world, which is not known when compiled
-│       → a call in the latest world (`invokelatest`) is never fully typed
-│ 
-│   each refused call: `fully_typed(#6, (Pair{Bool, Vector{Measurement{Float64}}},)).sites`; not refused: 30 dispatched in a session only (`session_sites`)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: addrow!(::Table, ::Measurement{Float64}, ::Vararg{Any})
 │   a build refuses 1 call it cannot resolve:
 │ 
@@ -35,23 +15,7 @@
 │       1 call is refused because of it: `Core._apply_iterate(::typeof(iterate), ::typeof(addcells!), ::Tuple{Table, Int64}, ::Tuple{Measur…`
 │ 
 │   each refused call: `fully_typed(addrow!, (Table, Measurement{Float64}, Vararg{Any})).sites`; not refused: 2 dispatched in a session only (`session_sites`)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: show(::IOBuffer, ::SortedMap{Bool, Vector{Int64}})
-│   a build refuses 1 call it cannot resolve:
-│ 
-│   none:0  `repr(v)` reaches a call that cannot be resolved, `Core.invoke_in_world(::UInt64, ::typeof(Base.typeinfo_implicit), ::Type{Int64})`: a call in the latest world, which is not known when compiled
-│       → a call in the latest world (`invokelatest`) is never fully typed
-│ 
-│   each refused call: `fully_typed(show, (IOBuffer, SortedMap{Bool, Vector{Int64}})).sites`
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
-┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: #6(::Pair{Bool, Vector{Int64}})
-│   a build refuses 1 call it cannot resolve:
-│ 
-│   none:0  `repr(v)` reaches a call that cannot be resolved, `Core.invoke_in_world(::UInt64, ::typeof(Base.typeinfo_implicit), ::Type{Int64})`: a call in the latest world, which is not known when compiled
-│       → a call in the latest world (`invokelatest`) is never fully typed
-│ 
-│   each refused call: `fully_typed(#6, (Pair{Bool, Vector{Int64}},)).sites`
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 FUNCTION	typeof(-)	Uncertain 1
 FUNCTION	typeof(Core.kwcall)	Uncertain 2, TextTables 1
 FUNCTION	typeof(any)	Uncertain 1
@@ -71,15 +35,15 @@ FUNCTION	typeof(sign)	Numerics 2
 FUNCTION	typeof(sin)	Uncertain 2
 FUNCTION	typeof(tanh)	Uncertain 2
 FUNCTION	typeof(tryparse)	Uncertain 2
-ROW	Uncertain	unknown	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	the call is not reached, or its arguments are splatted
-ROW	Uncertain	unknown	sin(v)::T	Tuple{typeof(cos), Measurement{Dual}}	the call is not reached, or its arguments are splatted
 ROW	Uncertain	unknown	cos(v)::T	Tuple{typeof(sin), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	sin(v)::T	Tuple{typeof(cos), Measurement{Dual}}	the call is not reached, or its arguments are splatted
+ROW	Uncertain	unknown	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	the call is not reached, or its arguments are splatted
 ROW	Uncertain	unknown	tanh(v)::T	Tuple{typeof(tanh), Measurement{Dual}}	the call is not reached, or its arguments are splatted
-ROW	Uncertain	breaks	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	it never returns
-ROW	Uncertain	breaks	tanh(v)::T	Tuple{typeof(tanh), Measurement{Dual}}	it never returns
-ROW	Uncertain	breaks	cos(v)::T	Tuple{typeof(cos), Measurement{Dual}}	it never returns
 ROW	Uncertain	breaks	sin(v)::T	Tuple{typeof(sin), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	cos(v)::T	Tuple{typeof(cos), Measurement{Dual}}	it never returns
 ROW	Uncertain	breaks	log(v)::T	Tuple{typeof(log), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	tanh(v)::T	Tuple{typeof(tanh), Measurement{Dual}}	it never returns
+ROW	Uncertain	breaks	exp(v)::T	Tuple{typeof(exp), Measurement{Dual}}	it never returns
 ROW	Uncertain	breaks	log10(err)::T	Tuple{typeof(Uncertain.shown_digits), Dual}	it never returns
 ROW	Uncertain	breaks	log10(err)::T	Tuple{typeof(Uncertain.shown_digits), Measurement{Float64}}	it never returns
 ROW	Uncertain	unknown	floor(Int, @assume(log10(err)::T))::Int	Tuple{typeof(Uncertain.shown_digits), Dual}	the call is not reached, or its arguments are splatted

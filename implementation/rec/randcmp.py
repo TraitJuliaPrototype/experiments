@@ -26,3 +26,6 @@ for x, y in (('base.twin', 'stage.twin'), ('stage.twin', 'vanilla.twin'), ('base
         od[0] += int(S[x][s].get('orderdep', 0)); od[1] += int(S[y][s].get('orderdep', 0))
     print(x, 'against', y, 'over', len(c), 'programs:', n, 'types,', d, 'differ; by order', od[0], 'and', od[1])
     for e in ex[:4]: print('   ', *e)
+    if x == 'base.mixed':
+        with open('differ.tsv', 'w') as o:
+            for e in ex: print(e[0], *e[1:], sep='\t', file=o)      # (randkind.jl says which are narrower and which wider)

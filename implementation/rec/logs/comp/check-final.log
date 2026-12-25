@@ -1,27 +1,27 @@
-node csp14c03, load 89.43 90.09 94.84, 2026-12-24T20:02:04+01:00, sources 516d8a4a, julia ea44fc70dd, vanilla 1.13.2, TraitWorld rec-tw 767c480
+node csp14c10, load 1.95 0.99 0.44, 2026-12-25T01:55:50+01:00, sources 538e91ed, julia fcec20aeef, vanilla 1.13.2, TraitWorld rec-tw f665c26
 === Uncertain
 ┌ Warning: Uncertain: assumptions the check does not need (it settles the call): hypot(a, b)::T (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:55); (-(a.val))::T (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:59); isfinite(a.val)::Bool (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:107); isfinite(a.err)::Bool (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:107); any((x->begin
 │                 uncertainty(x) == zero(T)
 │             end), xs)::Bool (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Uncertain/src/Uncertain.jl:125)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5915
-[ Info: Uncertain: fully typed; given 15 assumptions; 44 calls rest on undeclared code
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6220
+[ Info: Uncertain: fully typed; given 15 assumptions; 77 calls rest on undeclared code
 
   1 dependency had output during precompilation:
 ┌ Uncertain
 │  [Output was shown above]
 └  
-MODULE	Uncertain	entries 63 pass 63 refused 0 notyet 0	assumptions 20 of 13 functions	mode 2	2.1 s
+MODULE	Uncertain	entries 81 pass 81 refused 0 notyet 0	assumptions 20 of 13 functions	mode 2	2.1 s
 A	55	hypot(a, b)::T	in quadsum
 A	59	(-(a.val))::T	in -
-A	90	exp(v)::T	in exp
-A	90	sin(v)::T	in cos
 A	90	cos(v)::T	in sin
+A	90	sin(v)::T	in cos
+A	90	exp(v)::T	in exp
 A	91	tanh(v)::T	in tanh
-A	94	exp(v)::T	in exp
-A	94	tanh(v)::T	in tanh
-A	94	cos(v)::T	in cos
 A	94	sin(v)::T	in sin
+A	94	cos(v)::T	in cos
 A	94	log(v)::T	in log
+A	94	tanh(v)::T	in tanh
+A	94	exp(v)::T	in exp
 A	107	isfinite(a.val)::Bool	in isfinite
 A	107	isfinite(a.err)::Bool	in isfinite
 A	125	any((x->begin
@@ -35,8 +35,8 @@ A	156	tryparse(T, strip(parts[1]))::Union{Nothing, T}	in tryparse
 A	159	tryparse(T, strip(parts[2]))::Union{Nothing, T}	in tryparse
 === RingBuffers
 ┌ Warning: RingBuffers: assumptions the check does not need (it settles the call): join(io, rb, ", ")::Nothing (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/RingBuffers/src/RingBuffers.jl:121)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5915
-[ Info: RingBuffers: fully typed; given 1 assumption; 44 calls rest on undeclared code, 1 of them lacks a method at some type
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6220
+[ Info: RingBuffers: fully typed; given 1 assumption; 42 calls rest on undeclared code, 1 of them lacks a method at some type
 
   1 dependency had output during precompilation:
 ┌ RingBuffers
@@ -51,13 +51,14 @@ A	121	join(io, rb, ", ")::Nothing	in show
 │   mapvalues: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:116)
 │   mapvalues: dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
 │   mapvalues: nomethod: no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
+│   mapvalues: nomethod: no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:117)
 │   mapvalues: dispatch: left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:118)
 │   mapvalues: dispatch: left to dispatch: Tuple{typeof(append!), Any, Vector} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:118)
 │   groupby: notyet: not yet: another owner's undeclared function given SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}} at an open value: Tuple{typeof(TraitWorld._callable_box_check), Type{Core.Dynamic{All{Core.Callable{Tuple{}, V}, Function}}} where V<:(Vector), SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, typeof(get!), Tuple{SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, SortedMaps.SortedMap{_A, V} where {_A, V<:(Vector)}, Any}}; read, no method for some type of the call: Tuple{typeof(TraitWorld._first_unmet), SortedMaps.var"#groupby##0#groupby##1"{TraitWorld.Opaque{2}}, Any} (/p/projects/coen/julia-trait-bound/wt/rec-tw/src/callable.jl:103) (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:55)
 │   groupby: builtin: a new of Type{Core.Dynamic{All{Core.Callable{Tuple{}, V}, Function}}} where V<:(Vector): a type that holds a stand-in and is no known struct (default deny) (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:55)
 │   groupby: notyet: not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:149)
 │   groupby: dispatch: left to dispatch: Tuple{typeof(push!), Any, Any} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/SortedMaps/src/SortedMaps.jl:152)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5922
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6227
 
   1 dependency had output during precompilation:
 ┌ SortedMaps
@@ -68,6 +69,7 @@ V	SortedMaps.jl:114	notyet	mapvalues	TraitWorld.Opaque{1}, SortedMaps.SortedMap{
    F	openvalue	SortedMaps.jl:116	a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T}
    F	dispatch	SortedMaps.jl:117	left to dispatch: Tuple{typeof(getproperty), Any, Symbol}
    F	nomethod	SortedMaps.jl:117	no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}}
+   F	nomethod	SortedMaps.jl:117	no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
    F	dispatch	SortedMaps.jl:118	left to dispatch: Tuple{typeof(getproperty), Any, Symbol}
    F	dispatch	SortedMaps.jl:118	left to dispatch: Tuple{typeof(append!), Any, Vector}
 V	SortedMaps.jl:148	notyet	groupby	TraitWorld.Opaque{1}, TraitWorld.Opaque{2}	returns SortedMaps.SortedMap{_A, V} where {_A, V<:(Vector)}
@@ -75,28 +77,28 @@ V	SortedMaps.jl:148	notyet	groupby	TraitWorld.Opaque{1}, TraitWorld.Opaque{2}	re
    F	builtin	SortedMaps.jl:55	a new of Type{Dynamic{All{Callable{Tuple{}, V}, Function}}} where V<:(Vector): a type that holds a stand-in and is no known struct (default deny)
    F	notyet	SortedMaps.jl:149	not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
    F	dispatch	SortedMaps.jl:152	left to dispatch: Tuple{typeof(push!), Any, Any}
-MODULE	SortedMaps	entries 33 pass 31 refused 0 notyet 2	assumptions 4 of 2 functions	mode 1	3.9 s
+MODULE	SortedMaps	entries 33 pass 31 refused 0 notyet 2	assumptions 4 of 2 functions	mode 1	4.1 s
 A	19	convert(Pair{K, V}, p)::Pair{K, V}	in SortedMap
 A	34	convert(K, k)::K	in keyof
 A	35	convert(V, v)::V	in valof
 A	173	string.(m.ks)::Vector{String}	in show
 === Numerics
-    RingBuffers Being precompiled by another process (pid: 287461, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/RingBuffers/WEH3e_2nLvj.ji.pidfile)
+    RingBuffers Being precompiled by another process (pid: 3355083, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/RingBuffers/WEH3e_2nLvj.ji.pidfile)
 ┌ Warning: Numerics: assumptions the check does not need (it settles the call): sign(a)::T (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Numerics/src/Numerics.jl:183); sign(b)::T (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Numerics/src/Numerics.jl:183)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5915
-[ Info: Numerics: fully typed; given 1 assumption; 80 calls rest on undeclared code, 5 of them lack a method at some type
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6220
+[ Info: Numerics: fully typed; given 1 assumption; 77 calls rest on undeclared code, 5 of them lack a method at some type
 
   1 dependency had output during precompilation:
 ┌ Numerics
 │  [Output was shown above]
 └  
-MODULE	Numerics	entries 61 pass 61 refused 0 notyet 0	assumptions 3 of 2 functions	mode 2	18.8 s
+MODULE	Numerics	entries 61 pass 61 refused 0 notyet 0	assumptions 3 of 2 functions	mode 2	19.1 s
 A	94	rolling(mean, items, n)::Vector{T}	in rollingmean
 A	183	sign(a)::T	in samesign
 A	183	sign(b)::T	in samesign
 === TextTables
 ┌ Warning: TextTables: assumptions the check does not need (it settles the call): sortperm((t.columns[i]).cells; by, rev)::Vector{Int} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:110)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5915
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6220
 ┌ Warning: BoundsCheckError: the bounds check of TextTables refused 6 of 52 methods
 │   addrow!: notyet: not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Char, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
 │   addrow!: notyet: not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Int64, Symbol}: Tuple{typeof(getproperty), Union{Char, Int64, TextTables.Column}, Symbol} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:63)
@@ -111,7 +113,7 @@ A	183	sign(b)::T	in samesign
 │   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
 │   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
 │   table: notyet: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/TextTables/src/TextTables.jl:99)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5922
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6227
 
   1 dependency had output during precompilation:
 ┌ TextTables
@@ -136,23 +138,23 @@ V	TextTables.jl:98	notyet	table	@NamedTuple{title::String, digits::Int64}, typeo
    F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
 V	TextTables.jl:98	notyet	table	@NamedTuple{title::String, align::Symbol}, typeof(TextTables.table), TraitWorld.StandIns.Opaque_2_under_AbstractVectorNamedTupleTraitWorldOpaque	returns Union{}
    F	notyet	TextTables.jl:99	not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose: Tuple{typeof(map), typeof(string), Type{TraitWorld.Opaque{1}}}
-MODULE	TextTables	entries 52 pass 46 refused 0 notyet 6	assumptions 2 of 2 functions	mode 1	3.3 s
+MODULE	TextTables	entries 52 pass 46 refused 0 notyet 6	assumptions 2 of 2 functions	mode 1	3.2 s
 A	110	sortperm((t.columns[i]).cells; by, rev)::Vector{Int}	in #sort!#7
 A	151	round(Int, (oftype(x, width) * x) / top)::Int	in #bar#13
 === Lab
-    SortedMaps Being precompiled by another process (pid: 287462, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/SortedMaps/alpxQ_2nLvj.ji.pidfile)
-    TextTables Being precompiled by another process (pid: 287464, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/TextTables/43oww_2nLvj.ji.pidfile)
-    RingBuffers Being precompiled by another process (pid: 287461, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/RingBuffers/WEH3e_2nLvj.ji.pidfile)
-    Uncertain Being precompiled by another process (pid: 287460, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/Uncertain/PPS9J_2nLvj.ji.pidfile)
-    Numerics Being precompiled by another process (pid: 287463, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/Numerics/Ofz9G_2nLvj.ji.pidfile)
+    SortedMaps Being precompiled by another process (pid: 3355084, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/SortedMaps/alpxQ_2nLvj.ji.pidfile)
+    TextTables Being precompiled by another process (pid: 3355086, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/TextTables/43oww_2nLvj.ji.pidfile)
+    RingBuffers Being precompiled by another process (pid: 3355083, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/RingBuffers/WEH3e_2nLvj.ji.pidfile)
+    Uncertain Being precompiled by another process (pid: 3355082, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/Uncertain/PPS9J_2nLvj.ji.pidfile)
+    Numerics Being precompiled by another process (pid: 3355085, pidfile: /p/projects/coen/julia-trait-bound/wt/rec-depot/comp/typed-rec-tw/compiled/v1.13/Numerics/Ofz9G_2nLvj.ji.pidfile)
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: report(::String)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: readall(::String)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::var"#report##12#report##13", ::Report, ::String)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 ┌ Warning: @warn_not_fully_typed: NotFullyTypedError: not fully typed: section!(::Dynamic{All{Callable{Tuple{}, Any}, Function}}, ::Report, ::String)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1430
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rec-tw/src/fullytyped.jl:1569
 ┌ Warning: BoundsCheckError: the bounds check of Lab refused 1 of 36 methods
 │   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap}, Vector{Pair{Float64, Lab.Dual}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:97)
 │   report: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap{Int64, String}}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:72)
@@ -188,7 +190,7 @@ A	151	round(Int, (oftype(x, width) * x) / top)::Int	in #bar#13
 │   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Int64, String}} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:130)
 │   report: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(string), TextTables.Report} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Report}) (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:131)
 │   report: obligation: an obligation on another package's method that its check did not read (no entry reaches it): Tuple{Numerics.Interpolant{Uncertain.Measurement{Float64}}, Float64} (/p/projects/coen/julia-trait-bound/wt/rec-exp/implementation/comp/typed/Lab/src/Lab.jl:128)
-└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:5922
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/rec-tw/src/bounds.jl:6227
 
   1 dependency had output during precompilation:
 ┌ Lab
@@ -229,4 +231,4 @@ V	Lab.jl:100	refused	report	TraitWorld.Opaque{1}	returns String
    F	obligation	Lab.jl:130	an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.section!), TextTables.Report, String, SortedMaps.SortedMap{Int64, String}}
    F	obligation	Lab.jl:131	an obligation on another package's code whose check refused it: Tuple{typeof(string), TextTables.Report} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Report})
    F	obligation	Lab.jl:128	an obligation on another package's method that its check did not read (no entry reaches it): Tuple{Numerics.Interpolant{Uncertain.Measurement{Float64}}, Float64}
-MODULE	Lab	entries 36 pass 35 refused 1 notyet 0	assumptions 0 of 0 functions	mode 1	21.2 s
+MODULE	Lab	entries 36 pass 35 refused 1 notyet 0	assumptions 0 of 0 functions	mode 1	21.9 s
