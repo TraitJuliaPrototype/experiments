@@ -1,0 +1,8 @@
+#!/bin/bash
+# the same objects linked with N bytes between them and flisp: does `apply_cl`'s place alone move the time of a definition?
+R=/p/projects/coen/julia-trait-bound; T=$R/wt/ends-tmp; S=$R/wt/ends-julia; D=$(cd "$(dirname "$0")" && pwd); cd $S/src; source $R/env.sh > /dev/null 2>&1
+make -n -C $S/src W=1 -W $S/src/julia.expmap.in $S/usr/lib/libjulia-internal.so.1.13.2 2>/dev/null | grep -- '-shared' | sed "s/^printf.*;   g++/g++ -Wl,-u,padends/" > $T/link.cmd; wc -c $T/link.cmd
+for N in 0 16 32 48; do P=$T/pad$N; mkdir -p $P; [ -d $P/usr ] || { cp -rl $S/usr $P/usr; }; [ -e $P/usr/lib/libjulia-internal.so.1.13.2 ] && unlink $P/usr/lib/libjulia-internal.so.1.13.2
+printf '.section .text.padends,"ax",@progbits\n.globl padends\n.type padends,@function\npadends:\n.fill %d,1,0x90\n.section .note.GNU-stack,"",@progbits\n' $N > $T/pad$N.s; gcc -c $T/pad$N.s -o $T/pad$N.o
+sed "s#-o $S/usr/lib/libjulia-internal.so.1.13.2#-o $P/usr/lib/libjulia-internal.so.1.13.2#; s#\./gc-page-profiler\.o#./gc-page-profiler.o $T/pad$N.o#" $T/link.cmd > $T/link$N.sh; bash $T/link$N.sh || echo LINK FAILED; for x in so.1.13 so; do ln -sf libjulia-internal.so.1.13.2 $P/usr/lib/libjulia-internal.$x; done; ls -l $P/usr/lib/libjulia-internal.so.1.13; nm $P/usr/lib/libjulia-internal.so.1.13.2 | grep ' apply_cl$'; done
+export JULIA_NUM_THREADS=1; for i in 1 2 3; do for J in $R/wt/rec-julia/usr/bin $S/usr/bin $T/pad0/usr/bin $T/pad16/usr/bin $T/pad32/usr/bin $T/pad48/usr/bin; do echo "$i ${J#$R/wt/} $(perf stat -e instructions:u,cycles:u $J/julia -t1 --startup-file=no $D/place.jl 2>&1 | grep 'median\|:u' | awk '{print $1,$2,$3}' | tr '\n' ' ')"; done; done
