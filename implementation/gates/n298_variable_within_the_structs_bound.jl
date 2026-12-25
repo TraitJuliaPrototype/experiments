@@ -37,4 +37,25 @@ wrong("a sum of elements of no stated type", "W", r"\+", ["W" => HEAD * "f(p::P2
 wrong("a field the trait does not declare", "W", r"radius", ["W" => HEAD * "f(x::N{L}) where {L} = x.l.radius"])
 wrong("the same in a function it calls", "W", r"radius", ["W" => HEAD * "g(x) = x.radius\nf(x::N{L}) where {L} = g(x.l)"])
 wrong("the same where the method writes the bound", "W", r"radius", ["W" => HEAD * "g(x) = x.radius\nf(x::N{L}) where {L <: Shape} = g(x.l)"])
+# Splitting an open value over a function's methods: at a struct's family (`Rec{U,V}`) the arm has the struct's own types, open under their
+# bounds; the variables that the call's other arguments fix are the same types in the arm.
+const ENTER = """
+export En, Rec, enter!, add!, val, wrapped
+struct Wrap{T}; x::T; end
+val(x::Float64) = x
+val(x::Wrap) = 2.0
+val(x) = throw(ArgumentError("no number"))
+wrapped(x) = val(x)
+struct En{U,V}; other::Vector{Any}; own::Vector{U}; at::Vector{V}; end
+struct Rec{U,V,C}; c::C; u::U; v::V; end
+enter!(e::En{U,V}, r::Rec{U,V}) where {U,V} = (push!(e.own, r.u); push!(e.at, r.v); nothing)
+enter!(e::En, r::Rec) = (push!(e.other, 1); nothing)
+enter!(e::En, r) = throw(ArgumentError("no record"))
+add!(e::En, r) = enter!(e, r)
+"""
+right("a struct's family, and the variables another argument fixes", ["R" => ENTER, "V" => "export Own\nstruct Own; k::Int; end"],
+    "(e = En{Own, Float64}(Any[], Own[], Float64[]); add!(e, Rec(1, Own(2), 0.5)); add!(e, Rec(1, 2, 0.5)); length(e.own) == 1 && length(e.other) == 1 && e.at == [0.5] && wrapped(1.5) == 1.5)")
+wrong("a method that fixes no variable by the other argument", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec) where {U,V} = (push!(e.own, r.u); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
+wrong("the struct's own type asked for more than it states", "R", r"\+|length|no method", ["R" => ENTER * "export g\nsz(x::Wrap) = length(x.x)\nsz(x) = 0\ng(x) = sz(x)"])
+wrong("one variable of two fixed", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec{U}) where {U,V} = (push!(e.at, r.v); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
 done("n298_variable_within_the_structs_bound")
