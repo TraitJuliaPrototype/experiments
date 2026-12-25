@@ -1,0 +1,4 @@
+R=/p/projects/coen/julia-trait-bound; source $R/env.sh >/dev/null 2>&1; ulimit -c 0; cd $R/wt/drops-root
+export JULIA_DEPOT_PATH=$R/wt/drops-depot/odec-keep:$R/.julia-depot: JULIA_PKG_OFFLINE=true TMPDIR=$R/wt/drops-tmp; O=$R/wt/drops-tmp/mm; mkdir -p $O
+one() { export MM=$1; (cd $O; JULIA_RECORD_SESSION=1 JULIA_RECORD_SHADOW=$O/$MM.shadow ORACLE_RECORD_LOG=$O/$MM.rec timeout 500 $R/wt/keep-julia/julia -t1 --startup-file=no --project=$R/wt/drops-tmp/odec-b/env/odecore $R/wt/drops-exp/tools/oracles/session.jl odecore script $R/wt/drops-exp/implementation/drops/record-limit.jl odecore > $O/$MM.log 2>&1); echo "base, max_methods $MM: exit $?, $(grep -a "^reader4" $O/$MM.shadow | grep -c "	I1	") in I1; $(grep -a "^reader4" $O/$MM.shadow | grep "	I1	" | cut -f5-9 | cut -c1-200 | sort | uniq -c)"; }
+for m in 3 4 5 8; do one $m & done; wait
