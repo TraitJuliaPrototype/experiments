@@ -8,7 +8,7 @@ clock(what) = "Core.println(\"   \", $what, \" \", div(_time_ns() - tclock, 1000
 f = replace(f, "        rounds = 0\n" => "        rounds = 0; tclock = _time_ns();\n")
 f = replace(f, "            union!(owner.opinsts, closed_tables().operation_instances)\n            closed_note_used!(codeinfos)\n" =>
   "            union!(owner.opinsts, closed_tables().operation_instances)\n" * clock("\"inferred\"") * "\n            closed_note_used!(codeinfos)\n" * clock("\"walked\"") * "\n")
-f = replace(f, "            closed_invalidate_callers!(codeinfos, stale, world, owner)\n        end\n" => "            closed_invalidate_callers!(codeinfos, stale, world, owner)\n" * clock("\"ended\"") * "        end\n")
+f = replace(f, "            closed_end_callers!(live, stale, world, owner)\n        end\n" => "            closed_end_callers!(live, stale, world, owner)\n" * clock("\"ended\"") * "        end\n")
 f = replace(f, "        errors, parents = Core._call_in_world" => clock("\"decided\"") * "\n        errors, parents = Core._call_in_world")
 f = replace(f, "        closed_keep!(owner)\n" => clock("\"verified\"") * "\n        closed_keep!(owner)\n" * clock("\"kept\"") * "\n")
 Core.eval(CC, Meta.parse(f))

@@ -31,11 +31,11 @@ end
 const Floats = Callable{Tuple{Float64}, Float64}; const Ints = Callable{Tuple{Int}, Int}
 at_floats(f::Floats, x::Float64) = compiled_for(f)(x)
 at_ints(f::Ints, x::Int) = compiled_for(f)(x)
-twice(x::Float64) = 2x
-thrice(x::Int) = 3x
+doubled(x::Float64) = 2x
+tripled(x::Int) = 3x
 mutable struct Held; f::Function; end
 @noinline held(h::Held) = h
-handed(n::Int) = at_floats(Floats[twice][1], Float64(n)) + at_ints(held(Held(thrice)).f::Ints, n)
+handed(n::Int) = at_floats(Floats[doubled][1], Float64(n)) + at_ints(held(Held(tripled)).f::Ints, n)
 # a replacement, laid as the library lays those of a standard library that is loaded after it
 lay(mod, ex) = (TW._define!(mod, ex); TW._make_methods!())
 # (name, what the session evaluates, whether the program is then refused)
