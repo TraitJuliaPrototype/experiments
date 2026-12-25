@@ -19,6 +19,14 @@ tell(x::T) where {T} = T <: Colour ? string(untyped(1) + 1) : label(2)
 shown(x) = string("a value")
 show_one(x::Float64) = shown(x)
 nearest(v::Vector{Float64}) = searchsortedfirst(v, 1.0)    # (a method the build replaces)
+# (a loop whose variable a fault in `step` widens for good: the call then has more methods than inference reads)
+step(x::Int) = x + 1
+step(x::Float64) = x; step(x::String) = x; step(x::Symbol) = x; step(x::Char) = x
+function steps(n::Int)
+    x = 1
+    for _ in 1:n; x = step(x); end
+    return string(x)
+end
 paint(xs::Vector{Colour}) = (n = 0; for x in xs; n += hue(x); end; n)
 # a program of the package's own, with a call that can only raise (finding 752): what a check says of it, it says of kept code too
 field(p) = p.missing_field

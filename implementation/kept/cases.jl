@@ -1,4 +1,4 @@
-# cases.jl: kept results under edits (the gates n283 to n285). `including` it defines the program and the edits; as a program,
+# cases.jl: kept results under edits (the gates n283 to n287). `including` it defines the program and the edits; as a program,
 #     julia --project=<TraitWorld tree> cases.jl across|within <edit>
 # asks for the program's verdict, with what earlier checks left, after the edit, and then with nothing kept, and prints one line each.
 # - across: the edit comes before the session's first check, which loads the image that an earlier session's checks left (`write`);
@@ -10,15 +10,15 @@ const CC = Core.Compiler
 struct Red; n::Int; end
 Keeps.hue(r::Red)::Int = r.n
 @implement Keeps.Colour Red
-# a pattern's members are those the program makes: one that makes a `Tint{String}` is refused
+# a pattern's members are those the program makes: one that makes a `Tint{String}` is refused, and that member's own code makes another
 struct Tint{T}; n::T; end
-Keeps.hue(t::Tint{T}) where {T} = (T === Int ? t.n : length(string(Base.inferencebarrier(1) + 1)))::Int
+Keeps.hue(t::Tint{T}) where {T} = (T === Int ? t.n : isempty(t.n) ? Keeps.paint(Colour[Tint(t.n)]) : length(string(Base.inferencebarrier(1) + 1)))::Int
 @implement Keeps.Colour Tint{T} where {T}
 function main(args::Vector{String})
     v = Float64[length(a) for a in args]
     println(Keeps.label(length(v)), Keeps.total(v), Keeps.show_one(1.0))
     println(Keeps.tell(Keeps.Plain(1)), Keeps.nearest(v))
-    println(Keeps.paint(made(length(args))))
+    println(Keeps.paint(made(length(args))), Keeps.steps(length(v)))
     return 0
 end
 made(n::Int) = Colour[Tint(n), Red(2)]
@@ -42,6 +42,12 @@ const edits = [
     ("a method over the build's", "Base.searchsortedfirst(v::Vector{Float64}, x::Float64) = length(string(Base.inferencebarrier(1) + 1))", true),
     ("a replacement of a replaced", "lay(Base, :(string(s::String, n::Int) = string(Base.inferencebarrier(1) + 1)))", true),
 ]
+# (name, a fault that refuses the program, its repair): the check after the repair is the check before the fault
+const repairs = [
+    ("a method", "Keeps.weigh(x::Float64) = Base.inferencebarrier(2x)", "Keeps.weigh(x::Float64) = 2x"),
+    ("a loop's method", "Keeps.step(x::Int) = Base.inferencebarrier(x + 1)", "Keeps.step(x::Int) = x + 1"),
+    ("a member for another", "made(n::Int) = Colour[Tint(string(n)), Red(2)]", "made(n::Int) = Colour[Tint(n), Red(2)]"),
+]
 # A rule taken out, in the compiler that the checks of this process run in
 const breaks = Dict(
     "reads" => :(note_reads_program!(sv::AbsIntState, why::Symbol) = nothing),
@@ -57,13 +63,29 @@ const breaks = Dict(
             return out
         end
     end,
+    # (an image's code taken as it is, whatever has been defined since)
+    "edges" => :(Core.eval(ReinferUtils, quote
+        verify_call(@nospecialize(sig), expecteds::Core.SimpleVector, i::Int, n::Int, world::UInt, fully_covers::Bool, matches::Vector{Any}, kept::Union{Nothing,MethodTable}) = (UInt(1), typemax(UInt))
+        verify_invokesig(@nospecialize(invokesig), expected::Method, world::UInt, matches::Vector{Any}, kept::Union{Nothing,MethodTable}) = (UInt(1), typemax(UInt))
+        verify_absence(@nospecialize(sig), world::UInt, matches::Vector{Any}) = (UInt(1), typemax(UInt))
+    end)),
+    # (kept code without the record of its calls)
+    "records" => :(function call_record(x::Union{CodeInstance,InferenceResult})
+        x isa CodeInstance && x.owner isa MethodTable && return nothing
+        r = traverse_analysis_results(res -> res isa CallRecord ? res : nothing, x)
+        return r isa CallRecord ? r : nothing
+    end),
+    # (a check's code rests on the last pass of inference alone)
+    "passes" => :(closed_check_infers(interp::AbstractInterpreter) = false),
     "missing" => :(add_missing_edge!(edges::Vector{Any}, @nospecialize(atype)) = nothing),
 )
 function break_rule!(name)
     name == "" && return
+    name == "nothing" && return Core.eval(TW, :(_a_no_asks_again() = false))
     name == "replaced" && return Core.eval(TW, :(_end_what_it_replaces!(m::Method) = nothing))
     Core.eval(CC, breaks[name])
     unsafe_store!(cglobal(:jl_require_world, UInt), Base.get_world_counter())     # (the world the checks run in)
+    name == "edges" && unsafe_store!(cglobal(:jl_typeinf_world, UInt), Base.get_world_counter())   # (that in which images are validated)
 end
 verdict(f) = (r = Base.invokelatest(fully_typed, f, (Vector{String},)); (isfullytyped(r), sprint(show, MIME("text/plain"), r)))
 from_nothing(f) = (TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = false; r = verdict(f); TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = true; r)
@@ -108,6 +130,14 @@ if abspath(PROGRAM_FILE) == @__FILE__
     if mode == "programs"
         kept = [verdict(f) for f in (main, other, main)]; none = [from_nothing(f) for f in (main, other, main)]
         println(kept == none ? "same" : "DIFFERENT", " ", first.(kept))
+    elseif mode == "repaired"
+        println("at first ", verdict(main)[1])
+        said = Any[]
+        for (what, fault, repair) in repairs
+            include_string(Main, fault); f = verdict(main); include_string(Main, repair); push!(said, what => (f[1], verdict(main)))
+        end
+        for (what, (f, r)) in said; println(what, ": ", f ? "accepted" : "refused", ", repaired: ", r[1] ? "accepted" : "STILL REFUSED"); end
+        println("the last as from nothing: ", said[end][2][2] == from_nothing(main))
     elseif mode == "raising"                               # (a refusal's text holds what raises, and where)
         kept = [verdict(Keeps.start), verdict(Keeps.start)]; none = from_nothing(Keeps.start)
         println(all(==(none), kept) ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
