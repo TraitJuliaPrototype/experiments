@@ -18,8 +18,8 @@ function session(args...; env...)
 end
 const cases = joinpath(@__DIR__, "cases.jl")
 # a session whose checks leave their code, until its image is written
-function write_checks()
-    s = session(cases, "write", "")
+function write_checks(what = "write")
+    s = session(cases, what, "")
     timedwait(() -> isdir(keeps_checks) && !any(startswith("writer.p"), readdir(keeps_checks)) && any(endswith(".so"), readdir(keeps_checks)), 120) === :ok ||
         println("no image written: ", s, isdir(keeps_checks) ? readdir(keeps_checks) : "", isfile(joinpath(keeps_checks, "writer.log")) ? read(joinpath(keeps_checks, "writer.log"), String) : "")
     return s

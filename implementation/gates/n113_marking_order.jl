@@ -4,8 +4,9 @@
 # inferred first: a match inference did not reach that another entry reached, or a member of a recursion cycle not yet
 # finished. Two cases, each checked with its entries in two orders, every record present in both compared by frame and
 # statement: the marking of each row, and the record's answer (`record_answer`: what lies in its code and below).
-# - `Dict`'s writes, whose one target with no code is a match inference did not reach (E-599, the review's p599), with
-#   that target as an entry before and after `dict` (two checks of one set of entries differ only in order);
+# - `Dict`'s writes (E-599, the review's p599), beside a recursion whose types grow: the targets with no code are the
+#   matches inference did not reach, for its limit widened the call. They are entries before and after `both` (two checks
+#   of one set of entries differ only in order);
 # - a recursion cycle whose members call each other with constants, as entries in either order (rule 11: a call into a
 #   member of its frame's own cycle is read at its instance and has the cycle's answer below). Through an entry outside
 #   the cycle, whether inference propagates constants into its call of a member depends on what it inferred first (open
@@ -28,6 +29,10 @@ function c2(n::Int, v::Vector{Any}, flag::Bool)
 end
 # an entry outside the cycle that calls a member with a constant
 outer(v::Vector{Any}) = c1(3, v, true)
+# a recursion whose types grow: Julia's limit widens the call, so its match at the call's own types gets no code
+grow(x, n::Int) = n <= 0 ? 0 : again([x], n - 1) + 1
+again(y, n::Int) = grow(y, n)
+both(n::Int) = length(dict(n)) + grow(1.0, n)
 end
 
 inst(f, T...) = CC.specialize_method(only(Base._methods_by_ftype(Tuple{typeof(f), T...}, 1, Base.get_world_counter()))::Core.MethodMatch)
@@ -105,14 +110,14 @@ function compare(what, m1, m2; constprop::Bool = false)
     return length(common)
 end
 
-# (1) Dict's writes, with its target that has no code in a check of `dict` alone as an entry: first, and last (the
-# check's queue infers the last entry first, so in one order the target has code when `dict`'s records are written, in
-# the other not); and `dict` alone twice
-d = inst(G113.dict, Int)
+# (1) Dict's writes and the recursion, with the targets that have no code in a check of `both` alone as entries: first,
+# and last (the check's queue infers the last entry first, so in one order a target has code when `both`'s records are
+# written, in the other not); and `both` alone twice
+d = inst(G113.both, Int)
 nc = nocode([d])
-@assert !isempty(nc) "Dict's check alone has a target with no code (the case discriminates)"
-n1 = compare("Dict", check([nc..., d]), check([d, nc...]); constprop = true)
-n2 = compare("Dict alone, twice", check([d]), check([d]))
+@assert !isempty(nc) "the check of `both` alone has a target with no code (the case discriminates)"
+n1 = compare("Dict and a recursion", check([nc..., d]), check([d, nc...]); constprop = true)
+n2 = compare("Dict and a recursion alone, twice", check([d]), check([d]))
 
 # (2) the cycle: its members as entries in either order, and through an entry outside it
 T = (Int, Vector{Any}, Bool)

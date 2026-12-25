@@ -32,6 +32,12 @@ mutable struct Handle; n::Int; end
 @noinline watch(h::Handle) = (finalizer(h -> (h.n = 0; nothing), h); h.n)
 @noinline watched(n::Int, hs::Handle...) = (finalizer(h -> (h.n = 0; nothing), hs[1]); n)
 paint(xs::Vector{Colour}) = (n = 0; for x in xs; n += hue(x); end; n)
+# a recursion whose types grow: inference limits it where it begins at a short tuple, and not where it begins near its end
+grow(t::Tuple) = length(t) == 4 ? t : again((t..., 1.0))
+again(t) = grow(t)
+grown(t) = ends(Val(length(grow(t))))
+ends(::Val{1}) = 1; ends(::Val{2}) = "a"; ends(::Val{3}) = :s; ends(::Val{4}) = 4.0; ends(::Val{5}) = 'c'; ends(::Val{6}) = nothing; ends(::Val{7}) = 1//2
+both(t, u) = (again(t); grown(u); 0)
 # a program of the package's own, with a call that can only raise (finding 752): what a check says of it, it says of kept code too
 field(p) = p.missing_field
 positive(x::Int) = x > 0 ? x : error("not positive: $x")

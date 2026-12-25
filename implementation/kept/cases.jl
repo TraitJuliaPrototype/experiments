@@ -84,13 +84,14 @@ const breaks = Dict(
 function break_rule!(name)
     name == "" && return
     name == "nothing" && return Core.eval(TW, :(_a_no_asks_again() = false))
+    name == "hidden" && return Core.eval(TW, :(_hidden_recursion(keep::CC.ClosedCheck, held::IdSet{Any}, world::UInt) = false))
     name == "replaced" && return Core.eval(TW, :(_end_what_it_replaces!(m::Method) = nothing))
     Core.eval(CC, breaks[name])
     unsafe_store!(cglobal(:jl_require_world, UInt), Base.get_world_counter())     # (the world the checks run in)
     name == "edges" && unsafe_store!(cglobal(:jl_typeinf_world, UInt), Base.get_world_counter())   # (that in which images are validated)
 end
-verdict(f) = (r = Base.invokelatest(fully_typed, f, (Vector{String},)); (isfullytyped(r), sprint(show, MIME("text/plain"), r)))
-from_nothing(f) = (TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = false; r = verdict(f); TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = true; r)
+verdict(f, T = (Vector{String},)) = (r = Base.invokelatest(fully_typed, f, T); (isfullytyped(r), sprint(show, MIME("text/plain"), r)))
+from_nothing(f, T = (Vector{String},)) = (TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = false; r = verdict(f, T); TW._drop_kept_checks!(); TW._KEEP_CHECKS[] = true; r)
 # every code instance of the session's
 function each_code(f)
     Base.visit(Core.methodtable) do m
@@ -144,6 +145,14 @@ if abspath(PROGRAM_FILE) == @__FILE__
         kept = [verdict(Keeps.start), verdict(Keeps.start)]; none = from_nothing(Keeps.start)
         println(all(==(none), kept) ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
         print(none[2]); all(==(none), kept) || println("\n---- kept\n", kept[1][2])
+    elseif mode == "hide"                                  # (the end of a recursion whose types grow asked, beside its beginning and by itself)
+        verdict(Keeps.both, (NTuple{2,Float64}, Tuple{Float64})); verdict(Keeps.again, (NTuple{3,Float64},))
+        exit()
+    elseif mode == "hidden"
+        kept = verdict(Keeps.grown, (Tuple{Float64},)); there = Set{Symbol}()
+        each_code(ci -> ci.owner === TW._BUILD_BASE && ci.max_world == typemax(UInt) && CC.get_ci_mi(ci).def.module === Keeps && push!(there, CC.get_ci_mi(ci).def.name))
+        none = from_nothing(Keeps.grown, (Tuple{Float64},))
+        println(kept == none ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED", " ", join(sort!(collect(there)), " "))
     elseif mode == "leaks"
         leaks()
     else
