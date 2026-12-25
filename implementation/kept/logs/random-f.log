@@ -1,0 +1,138 @@
+csp14c03
+2026-12-25T05:42:31+01:00
+79.29 75.89 76.90 84/3759 439126
+julia version 1.13.2
+keep-tw 8c1ef6f
+keep-julia a1153e2c93
+edits offered: 6997
+within: same 95, of them refused 28, another text 0; different 2; not asked 3; loaded 0
+across: same 30, of them refused 11, another text 1; different 1; not asked 0; loaded 31
+DIFFERENT refused 11988 ms  Tuple{typeof(!=), UInt32, Int64}
+---- kept
+not fully typed: main(::Vector{String})
+  a build refuses 10 calls it cannot resolve, for 1 cause:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/random.jl:23  `Base.inferencebarrier(invoke(f, Tuple{Any, Any}, x1, x2))` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(invoke(f, Tuple{Any, Any}, x1, x2))::T`, with `T` the type it must have
+      10 calls are refused because of it, as `!( :(φ (%352 => %351, %357 => %356, %362 => %361))::Any )::Any`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 55 dispatched in a session only (`session_sites`), 4 at a pirate's method (`pirates`)
+---- from nothing
+not fully typed: main(::Vector{String})
+  a build refuses 11 calls it cannot resolve, for 2 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/random.jl:23  `Base.inferencebarrier(invoke(f, Tuple{Any, Any}, x1, x2))` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(invoke(f, Tuple{Any, Any}, x1, x2))::T`, with `T` the type it must have
+      10 calls are refused because of it, as `!( :(φ (%352 => %351, %357 => %356, %362 => %361))::Any )::Any`
+
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitWorld/src/build_errors.jl:25  `ps[1]` is `Any`: its type is not known when compiled
+      → write `ps[1]::T`, with `T` the type it must have
+      1 call is refused because of it: `_apply_iterate(iterate::typeof(iterate), print_to_string::typeof(Base.print_to_string), (…)::Core…`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 55 dispatched in a session only (`session_sites`), 4 at a pirate's method (`pirates`)
+same accepted  4465 ms  Tuple{typeof(Base._checkcontiguous), Type{Bool}, Vector{Float64}}
+same refused  4326 ms  Tuple{typeof(==), UInt16, UInt64}
+same accepted  3198 ms  Tuple{typeof(getindex), Tuple{Symbol, String}, Int64}
+same accepted  2987 ms  Tuple{typeof(schedule), Task, Int32}
+same refused  9456 ms  Tuple{typeof(axes), Vector{@NamedTuple{c0::Float64, k::Float64}}}
+same accepted  2800 ms  Tuple{typeof(ltoh), UInt16}
+same refused  3488 ms  Tuple{typeof(getindex), Tuple{DataType, DataType}, Int64}
+same accepted  3009 ms  Tuple{typeof(getproperty), MemoryRef{Base.Padding}, Symbol}
+same accepted  3789 ms  Tuple{typeof(TraitTables.TableCore.takepresent), Compiled{Vector{Int64}}, Vector{Int64}}
+same accepted  2127 ms  Tuple{Type{ODECore.CoreSolution{Float64}}, Vector{Float64}, Vector{Vector{Float64}}, Symbol, Int64, Int64, Int64, ODECore.Tsit5Steps{Float64}}
+same accepted  2239 ms  Tuple{typeof(Dates.value), Dates.Nanosecond}
+6912 edits offered
+same refused 20484 ms  Tuple{typeof(promote), UInt32, UInt64}
+same accepted  3431 ms  Tuple{typeof(Base._setindex!), Dict{Symbol, String}, String, Symbol, Int64, UInt8}
+same refused  5415 ms  Tuple{typeof(getindex), Memory{UInt8}, Int64}
+same accepted  2983 ms  Tuple{typeof(iterate), Tuple{String, Symbol, String, Char}}
+same accepted  1735 ms  Tuple{Type{LinearIndices}, Vector{Base.SizeUnknown}}
+same accepted  1289 ms  Tuple{typeof(length), Vector{@NamedTuple{c0::Float64, k::Float64}}}
+--
+DIFFERENT refused 38419 ms  Tuple{typeof(iterate), UnitRange{Int64}}
+---- kept
+not fully typed: second(::Vector{String})
+  a build refuses 358 calls it cannot resolve, for 5 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/random.jl:23  `Base.inferencebarrier(invoke(f, Tuple{OrdinalRange}, x1))` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(invoke(f, Tuple{OrdinalRange}, x1))::T`, with `T` the type it must have
+      328 calls are refused because of it, as `getindex( xs::Tuple{String, DataType}, getfield( :(φ (%7 => %4, %20 => %16))::Any, 1::Int64 )::An…`
+
+  version.jl:101  `v.prerelease` is a `Tuple{Vararg{Union{UInt64, String}}}`: field `prerelease` of `VersionNumber` is declared so
+      → write `v.prerelease::T`, with `T` the type it must have
+      19 calls are refused because of it, as `_built_join( io::Base.TTY, getfield(v::VersionNumber, :prerelease::Symbol)::Tuple{Vararg{Union{UI…`
+
+  version.jl:105  `v.build` is a `Tuple{Vararg{Union{UInt64, String}}}`: field `build` of `VersionNumber` is declared so
+      → write `v.build::T`, with `T` the type it must have
+      6 calls are refused because of it, as `_built_join( io::Base.TTY, getfield(v::VersionNumber, :build::Symbol)::Tuple{Vararg{Union{UInt64,…`
+
+  REPL[2]:9  `lines!(ax, Float64.(:(1, length(xs))), [… for …])` reaches code whose types are not known: `…` is `Any` in `Pair` (Base.jl:14), from `_xy` (TraitMakie/src/TraitMakie.jl:74)
+      → the value is made inside the library, so no type written here reaches it: do this step 
+---- from nothing
+not fully typed: second(::Vector{String})
+  a build refuses 358 calls it cannot resolve, for 5 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-exp/implementation/kept/random.jl:23  `Base.inferencebarrier(invoke(f, Tuple{OrdinalRange}, x1))` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(invoke(f, Tuple{OrdinalRange}, x1))::T`, with `T` the type it must have
+      328 calls are refused because of it, as `getindex( xs::Tuple{String, DataType}, getfield( :(φ (%7 => %4, %20 => %16))::Any, 1::Int64 )::An…`
+
+  version.jl:101  `v.prerelease` is a `Tuple{Vararg{Union{UInt64, String}}}`: field `prerelease` of `VersionNumber` is declared so
+      → write `v.prerelease::T`, with `T` the type it must have
+      19 calls are refused because of it, as `_built_join( io::Base.TTY, getfield(v::VersionNumber, :prerelease::Symbol)::Tuple{Vararg{Union{UI…`
+
+  version.jl:105  `v.build` is a `Tuple{Vararg{Union{UInt64, String}}}`: field `build` of `VersionNumber` is declared so
+      → write `v.build::T`, with `T` the type it must have
+      6 calls are refused because of it, as `_built_join( io::Base.TTY, getfield(v::VersionNumber, :build::Symbol)::Tuple{Vararg{Union{UInt64,…`
+
+  REPL[2]:9  `lines!(ax, Float64.(:(1, length(xs))), [… for …])` reaches code whose types are not known: `…` is `Any` in `Pair` (Base.jl:14), from `_xy` (TraitMakie/src/TraitMakie.jl:74)
+      → the value is made inside the library, so no type written here reaches it: do this step 
+same accepted  5600 ms  Tuple{typeof(setproperty!), Task, Symbol, Nothing}
+same accepted  1929 ms  Tuple{typeof(+), Int32, UInt8}
+same accepted  2069 ms  Tuple{typeof(Base.collect_to_with_first!), Vector{String}, String, Base.Generator{Vector{SubString{String}}, Type{String}}, Int64}
+same accepted   840 ms  Tuple{typeof(iterate), Tuple{Symbol, Symbol, Char, Char}, Int64}
+--
+DIFFERENT refused  6233 ms  Tuple{typeof(Base.tail), Tuple{Int64, Base.Broadcast.Broadcasted{Base.Broadcast.DefaultArrayStyle{1}, Nothing, typeof(/), Tuple{Vector{Float64}, Int64}}}}
+---- kept
+not fully typed: main(::Vector{String})
+  a build refuses 24 calls it cannot resolve, for 1 cause:
+
+  REPL[1]:2  `materialize!(du, -.(p) .* u ./ 1 .+ u ./ 20)` reaches code whose types are not known: `preprocess(dest, bc)` is a `Base.Broadcast.Broadcasted{Nothing, Tuple{Base.OneTo{Int64}}, typeof(/), <:Tuple{Base.Broadcast.Broadcasted{Base.Broadcast.DefaultArrayStyle{1}, Nothing, typ…` in `copyt
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      24 calls are refused because of it, as `_broadcast_getindex( Broadcasted( nothing::Nothing, /::typeof(/), tuple( (…)::Base.Broadcast.Broa…`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 54 dispatched in a session only (`session_sites`), 4 at a pirate's method (`pirates`)
+---- from nothing
+not fully typed: main(::Vector{String})
+  a build refuses 21 calls it cannot resolve, for 1 cause:
+
+  REPL[1]:2  `materialize!(du, -.(p) .* u ./ 1 .+ u ./ 20)` reaches code whose types are not known: `preprocess(dest, bc)` is a `Base.Broadcast.Broadcasted{Nothing, Tuple{Base.OneTo{Int64}}, typeof(/), <:Tuple{Base.Broadcast.Broadcasted{Base.Broadcast.DefaultArrayStyle{1}, Nothing, typ…` in `copyt
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      21 calls are refused because of it, as `_broadcast_getindex( Broadcasted( nothing::Nothing, /::typeof(/), tuple( (…)::Base.Broadcast.Broa…`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 54 dispatched in a session only (`session_sites`), 4 at a pirate's method (`pirates`)
+loaded true
+same accepted  2210 ms  Tuple{typeof(setproperty!), Dict{Symbol, Symbol}, Symbol, Int64}
+loaded true
+same accepted  2288 ms  Tuple{typeof(copyto!), Memory{UInt8}, Memory{Nothing}}
+loaded true
+same refused  4264 ms  Tuple{typeof(divrem), UInt16, UInt32, RoundingMode{:ToZero}}
+loaded true
+same accepted  2186 ms  Tuple{Type{Base.IteratorSize}, Type{Base.KeySet{Symbol, Dict{Symbol, NTuple{4, Float64}}}}}
+loaded true
+same refused  9422 ms  Tuple{typeof(size), Vector{UInt8}}
+loaded true
+same accepted  4674 ms  Tuple{typeof(getproperty), FieldError, Symbol}
+loaded true
+same refused  4618 ms  Tuple{typeof(iterate), Vector{String}}
+loaded true
+same refused  8186 ms  Tuple{typeof(iszero), UInt32}
+loaded true
+same accepted  2673 ms  Tuple{typeof(Base._checkaxs), Tuple{Base.OneTo{Int64}}, Tuple{Base.OneTo{Int64}}}
+loaded true
+same accepted  2164 ms  Tuple{typeof(Base.array_new_memory), Memory{NamedTuple{(:exception, :backtrace)}}, Int64}
+loaded true
+same accepted  2202 ms  Tuple{Type{Base.IteratorSize}, Base.Generator{Vector{Union{Nothing, String}}, Type{Symbol}}}
+not asked: Tuple{typeof(TraitMakie.PlotCore.plotlabel), Poly}: ImplementError: a method is refused: Poly is a member of Plot, and the method would break its check
+not asked: Tuple{typeof(>>), UInt64, Int64}: ImplementError: a method is refused: typeof(identity) is a member of Scale, and the method would break its check
+not asked: Tuple{typeof(iterate), Tuple{String}}: ImplementError: a method is refused: typeof(log10) is a member of Scale, and the method would break its check
+ERROR: LoadError: ImplementError: a method is refused: Matrix{Float64} is a member of Positions, and the method would break its check
