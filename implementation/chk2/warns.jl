@@ -9,7 +9,7 @@ module P
 using TraitWorld
 @enforce_fully_typed @trait_module
 export shown, same, double
-shown(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (662: the error is of any type)
+shown(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (the caught error is a `DomainError`, or what `>` raises: a program's errors are known)
 same(v::Vector{T}) where {T} = isequal(v[1], v[2])
 function double(x::T)::T where {T<:FloatLike}; return x + x; end
 end
@@ -49,7 +49,7 @@ using TraitWorld
 public first_of
 first_of(v::Vector{Int})::Int = (w = Any[v[1]]; w[1] + 1)
 end
-case("an entry that passed, a call left to run time", () -> P.shown(0), repr("DomainError with 0:\n"))
+case("an entry that passed, its caught error known", () -> P.shown(0), repr("DomainError with 0:\n"))
 case("the same at a type that is no declared type", () -> P.same(Any[1, 1]), "true")
 case("an entry that passed, at a type of a package no check read", () -> P.double(Plain.Loose(1.0)), repr(Plain.Loose(2.0)))
 case("an entry that passed, at a declared type", () -> P.double(1.5), "3.0")

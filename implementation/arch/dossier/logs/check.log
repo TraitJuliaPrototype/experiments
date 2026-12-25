@@ -1,0 +1,123 @@
+csp14c06, load 55.58 56.62 56.14 of 128, 2026-12-25T14:16:35+01:00, next: julia f62ad2edb9, TraitWorld 1a8859d
+│ It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
+└ @ Pkg.API /p/projects/coen/julia-trait-bound/wt/ends-julia/usr/share/julia/stdlib/v1.13/Pkg/src/API.jl:1312
+unsampled:
+the build's Base, read: 0.18 s, of it compiling 0.12
+the first check: 6.12 s, of it compiling 5.75
+the same again: 0.22 s, of it compiling 0.01
+the build's Base, read: 0.18 s, of it compiling 0.12
+the first check: 6.13 s, of it compiling 5.76
+the same again: 0.22 s, of it compiling 0.01
+sampled:
+the build's Base, read: 0.17 s, of it compiling 0.12
+the first check: 6.2 s, of it compiling 5.84
+the same again: 0.22 s, of it compiling 0.01
+[ perf record: Woken up 7 times to write data ]
+[ perf record: Captured and wrote 1.571 MB /p/projects/coen/julia-trait-bound/wt/arch-tmp/check.data (4970 samples) ]
+## all: 9.92 s of CPU
+   3.19 s  32.1 %  inference
+           1.76 s   the compiler's own code
+           0.74 s   method lookup
+           0.36 s   subtyping, intersection
+           0.22 s   types made
+           0.11 s   allocation
+   2.07 s  20.9 %  optimization (Julia)
+           1.70 s   the compiler's own code
+           0.14 s   allocation
+           0.09 s   method lookup
+           0.08 s   types made
+           0.06 s   subtyping, intersection
+   2.02 s  20.3 %  LLVM and JIT linking
+   1.07 s  10.8 %  garbage collection
+   0.65 s   6.5 %  image load
+           0.26 s   data restored, relocated
+           0.13 s   code validated by its edges
+           0.13 s   methods put in force
+           0.11 s   memberships put in force
+           0.01 s   the packages' __init__
+   0.53 s   5.4 %  other libraries, libc
+   0.10 s   1.0 %  the runtime, other
+   0.09 s   0.9 %  the library's own code
+   0.07 s   0.7 %  code compiled in the process
+   0.06 s   0.6 %  Julia's image code (Base, REPL)
+   0.03 s   0.3 %  parsing and lowering
+   0.02 s   0.2 %  code generation (Julia to LLVM)
+   0.01 s   0.1 %  memberships (session)
+   0.01 s   0.1 %  methods defined, code ended
+   0.00 s   0.0 %  code of packages' images
+
+| step | wall s | CPU s | inference | optimization (Julia) | code generation (Julia to LLVM) | LLVM and JIT linking | image load | garbage collection | other |
+|---|---|---|---|---|---|---|---|---|---|
+| the build's Base, read | 0.17 | 0.17 | 0.00 | 0.00 | 0.00 | 0.10 | 0.00 | 0.00 | 0.07 |
+| the first check | 6.20 | 6.87 | 2.91 | 1.90 | 0.01 | 0.88 | 0.00 | 0.92 | 0.24 |
+| the same again | 0.22 | 0.22 | 0.12 | 0.03 | 0.00 | 0.01 | 0.00 | 0.00 | 0.06 |
+## all: 6.87 s of CPU
+   2.91 s  42.4 %  inference
+           1.58 s   the compiler's own code
+           0.68 s   method lookup
+           0.35 s   subtyping, intersection
+           0.20 s   types made
+           0.10 s   allocation
+   1.90 s  27.6 %  optimization (Julia)
+           1.55 s   the compiler's own code
+           0.13 s   allocation
+           0.09 s   method lookup
+           0.08 s   types made
+           0.05 s   subtyping, intersection
+   0.92 s  13.4 %  garbage collection
+   0.88 s  12.9 %  LLVM and JIT linking
+   0.15 s   2.2 %  other libraries, libc
+   0.04 s   0.6 %  the library's own code
+   0.03 s   0.4 %  the runtime, other
+   0.01 s   0.1 %  code generation (Julia to LLVM)
+   0.01 s   0.1 %  memberships (session)
+   0.00 s   0.1 %  Julia's image code (Base, REPL)
+   0.00 s   0.1 %  code compiled in the process
+   0.00 s   0.0 %  code of packages' images
+
+innermost frames:
+   0.29 s  gc_mark_and_steal  (libjulia-internal.so.1.13.2)
+   0.27 s  apply_generic_reach  (libjulia-internal.so.1.13.2)
+   0.22 s  gc_sweep_page.isra.0  (libjulia-internal.so.1.13.2)
+   0.20 s  gc_mark_objarray.constprop.0  (libjulia-internal.so.1.13.2)
+   0.19 s  obvious_subtype  (libjulia-internal.so.1.13.2)
+   0.16 s  julia_scan_specified_partitions_13857  (sys.so)
+   0.16 s  julia__useref_getindex_1289  (sys.so)
+   0.12 s  ijl_eqtable_get  (libjulia-internal.so.1.13.2)
+   0.12 s  jl_typemap_level_assoc_exact  (libjulia-internal.so.1.13.2)
+   0.12 s  ijl_gc_small_alloc  (libjulia-internal.so.1.13.2)
+   0.11 s  gc_mark_obj8  (libjulia-internal.so.1.13.2)
+   0.10 s  lookup_typevalue  (libjulia-internal.so.1.13.2)
+   0.09 s  jl_typemap_entry_assoc_exact  (libjulia-internal.so.1.13.2)
+   0.09 s  jl_gc_alloc_  (libjulia-internal.so.1.13.2)
+   0.09 s  int64hash  (libjulia-internal.so.1.13.2)
+   0.08 s  julia__advance_1284  (sys.so)
+   0.07 s  julia_process_nodeNOT._52184  (sys.so)
+   0.07 s  julia_iterate_compact_56527  (sys.so)
+   0.07 s  has_free_typevars  (libjulia-internal.so.1.13.2)
+   0.05 s  ijl_subtype_env  (libjulia-internal.so.1.13.2)
+   0.05 s  [unknown]  (perf-556427.map)
+   0.04 s  julia_construct_ssaNOT._57241  (sys.so)
+   0.04 s  jl_get_binding_partition  (libjulia-internal.so.1.13.2)
+   0.04 s  julia_renumber_ssa2NOT._52209  (sys.so)
+   0.04 s  julia_typeinf_local_87120  (sys.so)
+   0.04 s  ijl_isa  (libjulia-internal.so.1.13.2)
+   0.04 s  gc_mark_memory8  (libjulia-internal.so.1.13.2)
+   0.04 s  subtype  (libjulia-internal.so.1.13.2)
+   0.04 s  jl_tuple1_isa  (libjulia-internal.so.1.13.2)
+   0.04 s  japi1_argextype_17607  (sys.so)
+   0.04 s  julia_walk_binding_partition_13873  (sys.so)
+   0.04 s  obviously_egal  (libjulia-internal.so.1.13.2)
+   0.03 s  _int_free  (libc.so.6)
+   0.03 s  ijl_get_nth_field  (libjulia-internal.so.1.13.2)
+   0.03 s  obviously_disjoint  (libjulia-internal.so.1.13.2)
+   0.03 s  ijl_unwrap_unionall  (libjulia-internal.so.1.13.2)
+   0.03 s  gc_mark_objarray  (libjulia-internal.so.1.13.2)
+   0.03 s  _int_malloc  (libc.so.6)
+   0.03 s  julia_sym_in_1302  (sys.so)
+   0.03 s  japi1_cache_lookup_13694  (sys.so)
+   0.03 s  julia_closed_note_usedNOT._43052  (sys.so)
+   0.02 s  julia_compute_basic_blocks_13518  (sys.so)
+   0.02 s  jl_decode_value  (libjulia-internal.so.1.13.2)
+   0.02 s  julia__useref_setindexNOT._41874  (sys.so)
+   0.02 s  jl_genericmemory_copyto  (libjulia-internal.so.1.13.2)

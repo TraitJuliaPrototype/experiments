@@ -175,6 +175,8 @@ record 308 ^a \S+ settled Base\.datatype_pointerfree pc 8: invoke \(
 record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a corpus settled Main\.N_CF20\.take pc 3: a generic call of (eltype|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(Callable\{Tuple\{Float64\}, Float64\}\) .*\| rows 2:callable/
+# the same one frame up, in the library's own code: `closed_errors!` makes a Pair whose constructor is @nospecialize and converts by dispatch; its callers read its bits
+record 308 ^a \S+ below TraitWorld\.(#_build_sites#[0-9]+|_empty_program_check) pc [0-9]+: a generic call of convert \| .*CodeInstance for MethodInstance for Compiler\.closed_errors!\(::Compiler\.ClosedTables\)
 # the present check's record of calls does not reach a frame the module's code gives to a finalizer (`Core.finalizer`,
 # `Base.finalizer`): the verifier names the frame's fault, the record's reader finds it outside the record's reach (rows
 # E6C1, RV7, RV7D), and the record calls `Core.finalizer` settled where the verifier finds it unresolved (E6C2). The
