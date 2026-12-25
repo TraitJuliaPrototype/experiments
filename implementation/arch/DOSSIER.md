@@ -8,18 +8,14 @@
 
 **How to read a number.** Each names its log or README. `X/logs/…` without a tree means `experiments/implementation/X/logs/…`; `keep`, `mem`, `whole`, `ode`, `drops` are in `wt/<branch>-exp/implementation/`. `D/` is this directory's `dossier/`. Times on shared nodes move by up to 1.7 times with the node and its load (§4.0).
 
-## Contents
-
-1. The parts · 2. The path of one call · 3. What is recorded about an answer · 4. Where the time goes · 5. Julia proper · 6. Constraints · 7. What is not known
-
----
+**Sections:** 1 the parts · 2 the path of one call · 3 what is recorded about an answer · 4 where the time goes · 5 Julia proper · 6 constraints · 7 what is not known
 
 ## 1. The parts
 
 ### 1.0 Sizes and how they were counted
 
 - The diff from v1.13.2 to `next` adds 27,813 lines and removes 2,569, in 119 files and 585 commits (`git diff 45b6d15e34 f62ad2edb9`).
-- `D/sizes.py` gives each added line to the definition that holds it (comments above a definition count for it): `D/functions.tsv`, 1,902 definitions.
+- `D/sizes.py` gives each added line outside `test/` (27,675; `test/trimming` is in) to the definition that holds it, comments above it too: `D/functions.tsv`, 1,902 definitions.
 - `D/mechanisms.py` gives each definition to one mechanism by its file and name: `D/mechanisms.tsv`. **This is a reading of names.** A function that serves two mechanisms counts once.
 - "Commits" are commits with a line that still stands in that mechanism (`git blame`). A commit whose lines were all replaced since is not seen, so it is a lower bound on how often a part was changed.
 - "Findings" are the numbered findings in `writeup/record/findings.md` that concern the mechanism, given by hand (`D/findings.py`, table `D/findings.md`). The list holds 507 numbers, from 308 on. Earlier defects are in the ledgers (`attic/writeup/record/`) and are not counted. "Fixed" is a row in the list's §2 or §2b.
@@ -90,20 +86,20 @@ Each: what it does; the rule or guarantee that needs it (`writeup/reference/`, �
 - Rule: facts §2 to §6 (G1, G2), compiler §1 to §3.2. Places: `Compiler/src/facts.jl` (500 lines), `jl_compile_method_internal_policy` (`gf.c`:8189), `jl_method_policy` (`src/module.c`), `edges_satisfy_g2` (`facts.jl`:278).
 - Readers of the G2 bit: G2's claim, strict mode, what an image keeps, the session store, the counts (compiler §3.2).
 
-**Declared operations, splits, results.** A call of a trait's operation at a value known only by its trait has its declared result, without a lookup. In a session the call becomes a split over the first few candidates and then a table of targets; in a closed build a split over every member.
+**Declared operations, splits, results.** A call of a trait's operation at a value known only by its trait has its declared result, without a lookup. In a session the call becomes a split over the first candidates (`MAX_OPERATION_SPLITS` = 4) and then a table of targets; in a closed build a split over every member, up to 64 (`MAX_CLOSED_SPLITS`).
 - Rule: compiler §6.8, §7.1 to §7.4; facts §9. Base's own declarations: `base/declared.jl` (734 lines).
 - Places: `declared_operation_result` (`abstractinterpretation.jl`:184), `declared_call_result` (367), `operation_split_type` (1862), `handle_call!` (`ssair/inlining.jl`:1719), `split_table_ptr!` (520), `jl_split_table_ptr` (`gf.c`:3181).
 
 **Closed build: members counted in rounds.** In a program every set is final. The members are those *used*: read from the optimised code of what the program reaches. The first round starts with few; a round that finds more ends what was split with fewer, and infers again.
 - Rule: compiler §7.6, facts §13.3. Rests on: splits, the optimizer's output, the compile queue.
-- Places: `typeinf_ext_toplevel` (`typeinfer.jl`:2456), `closed_note_used!` (2300), `closed_candidates_grew` (`abstractinterpretation.jl`:1310), `closed_build_reinfer!` (1838), `closed_member_split` (1740). At most 16 rounds; one more, "no member is a fact", if a split had none.
+- Places: `typeinf_ext_toplevel` (`typeinfer.jl`:2456), `closed_note_used!` (2300), `closed_candidates_grew` (`abstractinterpretation.jl`:1310), `closed_build_reinfer!` (1838), `closed_member_split` (1740). At most 16 rounds; then a set that still grows is left dynamic. One more round, "no member is a fact", if a split had none.
 
 **The program's check and the verifier.** `closed_check` runs the same rounds without code generation and answers whether the program builds (`fully_typed`, `make_executable`).
 - Rule: G-6 in goals.md; traits §14. Places: `closed_check` (`typeinfer.jl`:2623), `verify_typeinf_trim` (`verifytrim.jl`:1144; 706 lines added).
 - On `keep`: answers that read nothing of the program are kept across sessions; +678 lines over 20 files; notes on each result say what it read.
 
 **Record of calls.** For each frame, what inference settled or left at each call, as data on the result.
-- Rule: compiler §3.4. **Its status there:** written in every check, read by `fully_typed`'s session part and its causes, *by no check's verdict*. `recordshadow.jl` (447 lines) compares it with the readers in use, in a log only.
+- Rule: compiler §3.4. **Its status there: Planned;** written in every check and for fully typed session code, read by `fully_typed`'s session part and its causes, *by no check's verdict*. `recordshadow.jl` (447 lines) compares it with the readers in use, in a log only.
 
 **Recursion judged by definitions.** In code by facts and in closed builds, a call is a recursion of a frame only if it holds every definition the frame's types are made of.
 - Rule choice: findings 759, 733. Place: `type_definitions!`, `recursion_by_definitions`, `limited_signature` (`abstractinterpretation.jl`:2927), beside plain Julia's test in `abstract_call_method` (2725).
@@ -145,8 +141,6 @@ Each: what it does; the rule or guarantee that needs it (`writeup/reference/`, �
 | Bounds engine | Julia's inference by overloads, closed program state for some rules, declared signatures |
 | Kept checks (`keep`) | session store, notes, absences, hidden-recursion index |
 | Quick build | program's check, session replay, an image per set of packages |
-
----
 
 ## 2. The path of one call
 
@@ -201,21 +195,19 @@ Each: what it does; the rule or guarantee that needs it (`writeup/reference/`, �
 2. The queue (`compile!`, 1963) takes `main`, infers it, optimises it, and queues what it invokes.
 3. `closed_note_used!` (2300) reads all reached optimised code for the members it uses.
 4. `closed_candidates_grew`: if a set gained members, `closed_build_reinfer!` and `closed_invalidate_callers!` (2261) end every instance with a split of it and its callers; back to 2.
-5. If a split had no member, one more round with "no member" as a fact.
+5. If a split had no member, one more round with "no member" as a fact (not in a package's check: its sets gain members later).
 6. The verifier reads all code (`verifytrim.jl`); then code generation, LLVM, link.
 
 **Repeated, counted:**
 
 | Where | What | Source |
 |---|---|---|
-| Target's check | 19,210 frames in 4 rounds; 12,610 instances hold at the end | `mem/README.md` §6; `keep/README.md` |
+| Target's check | 19,210 frames inferred in 4 rounds; 12,959 instances at the end of an earlier build's check | `mem/README.md` §6; `keep/README.md` |
 | Target's own code in the check | 1,619 inferences for 719 instances that hold | `kept/README.md` |
 | Target's build | 27,336 frames in 4 rounds; rounds 3 and 4 find no new member and take 5.8 of 14.1 s | `mem/README.md` §6 |
 | Check, then build | the same program inferred by rounds twice, in two processes | code |
 | Build's start | the packages' modules checked again (2.2) | `ftb` |
 | Quick build | the check, then a statement list, then an image process that compiles the program's own code from inference on | `quick2/README.md` |
-
----
 
 ## 3. What is recorded about an answer
 
@@ -244,8 +236,6 @@ Each: what it does; the rule or guarantee that needs it (`writeup/reference/`, �
 | Package verdict | the module passed, with its residuals | `_mark_check!`, engine's kept verdict | module binding, image | present check: only with the same dependencies; engine: every question it asked | an ended entry | later packages |
 | Declared result, `declared_covers` | what a method or function promises | `@declare`, Base's file | `Method`, `TypeName` | yes | never by itself | inference, check |
 
-Four records say "this method or type is not there" in different forms: absence edges, final cells, `hasmethod`'s empty matches, and the check's member count of a set (finding 948: overwritten by the last split of a round).
-
 ### 3.2 Plain Julia v1.13.2
 
 | Record | Says | Kept | In an image | Ended by |
@@ -257,8 +247,6 @@ Four records say "this method or type is not there" in different forms: absence 
 | Effects | purity, nothrow… | `ipo_purity_bits` | yes | with the code |
 | `LimitedAccuracy` | the answer depended on frames above; not cached | nowhere | no | – |
 | World range | when all of it holds | `ci.min/max_world` | from verification | – |
-
----
 
 ## 4. Where the time goes
 
@@ -292,7 +280,7 @@ Four records say "this method or type is not there" in different forms: absence 
 
 - Per step the table in the log gives the same split: "the fits" 0.48 s, 0.31 of it LLVM; "solve" 0.15, 0.10 LLVM; `using` 0.86, 0.54 image load.
 - **A step that compiles one small function costs about 0.05 s, 0.03 to 0.04 of it LLVM.** Each of the seven inputs that only define a function is one.
-- Compiled instances: 24 of the packages' code at the base, 23 with the packages typed whole (`whole/README.md`).
+- Compiled instances of the packages' code: 24 at the base, 23 with the packages typed whole (`whole/README.md`). Of the 24, 15 are Base's display code; with all 24 in the image the first look takes 81 ms for 173, `describe` 3 for 193 (finding 909).
 - **The plain twin** (v1.13.2 with upstream CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5; the same tasks without the schema and `main`; `D/logs/session-plain.log`, same node, load 105): 33.4 s of CPU.
   - LLVM 16.7 s (49.8 %); image load 3.7 (11.1 %: validation 1.37, restore 1.21, methods 1.07); other libraries 3.0 (8.9 %); inference 2.9 (8.7 %, of it lookup 0.44, subtyping 0.25); optimizer 2.9 (8.7 %); GC 2.65 (7.9 %); run-time dispatch 0.13.
   - Steps, unsampled: `using` 14.4 s of wall time for 5.2 s of user CPU (the rest was not located, §7; 6.0 s in `ux1`), load and show 4.6, first saved histogram 9.9, fits 1.7, solve 1.2, data and solution 5.2. An input that only defines a function: 0.05 s, as on the prototype.
@@ -320,7 +308,7 @@ Four records say "this method or type is not there" in different forms: absence 
 
 - The check generates no code for the program. The 0.88 s of LLVM is code compiled *for the check's own running*.
 - Rounds: 3.91, 1.42, 0.57, 0.44 s (`mem/logs/rounds.log`); rounds after the first are 38 % of the whole.
-- 90 % of the inference neither reads a member nor names a type of the session; 4.3 of 5.1 s is Base's code (`keep/README.md`, E-982).
+- Of 12,959 instances, 12,610, with 90 % of the inference time, neither read a member nor name a type of the session; 4.3 of 5.1 s is Base's code; their typed trees are 4.2 MB compressed, read back in 50 to 65 ms (`keep/README.md`, E-982).
 - On `keep`: 6.15 to 6.20 s → 1.98 to 2.15 s; a second program 1.10 → 0.72 s; the first session of a new depot 4.9 s, and its image (38 MB) written in the background in 7 s (`kept/logs/turns-k.log`, no other work on the node). Loading and validating the image 0.16 s. Of its load (7,072 samples): restore 141, backedges 105, scan of new code 90, methods 79 + 77, `verify_call` 54 (`kept/logs/loadprof-a.log`).
 - Plain Julia has no such check. Its nearest is the verifier at the end of a `--trim` build.
 
@@ -382,7 +370,7 @@ Precompiling into an empty depot, dependencies present (`D/logs/load-next.log`, 
 | ODE port | 6.0 | 7.2 | 4.1 (57 %) | 0.55 | – | – | image load 0.6 |
 
 - What TraitMakie's 7.0 s in the library's image code are was not located (§7).
-- In `kept/README.md`, on idle nodes: library 20.2, TraitCSV 16.0, TraitMakie 18.1, ODE port 21.9 s. The last differs by what is counted with it (§7).
+- Each row is the package alone. The ODE port's inner packages (ODECore and others) are not in it. `kept/logs/loads-k.log`, on an idle node, counts what a package builds of its own dependencies too: library 20.2, TraitCSV with TraitTables 16.0, TraitMakie 18.1, the ODE port with its inner packages 21.9 s.
 - With the engine compiled in and the packages typed whole, precompilation is 19 to 111 % longer and images up to 3.4 times as large (`whole/README.md`). ODECore's check in the engine 18.7 s, on `ode` 36.5 to 58.7 s.
 
 Loading all five in a new process: 750 to 797 ms, first 1,117 (`D/logs/load-next.log`); 526 to 544 ms on an idle node, the library alone 229 to 235 (`kept/README.md`). Sampled, five processes, 5.25 s of CPU with Julia's start (1.15 s, the system image's restore 0.64):
@@ -399,7 +387,16 @@ Loading all five in a new process: 750 to 797 ms, first 1,117 (`D/logs/load-next
 
 Loads in instructions: TraitWorld 1.658 G, the ports 5.553 G, four plain packages 1.255 G on the same Julia (`ends/logs/cost*`).
 
-Plain Julia's own packages: PLAIN_LOAD
+**Plain Julia** (v1.13.2, upstream's packages; `D/logs/load-plain.log`, csp14c03, load 106 of 128):
+
+| Package, precompiled alone | Wall s | CPU s | LLVM | Inference | Optimizer |
+|---|---|---|---|---|---|
+| CSV | 28.5 | 39.8 | 28.0 (70 %) | 1.8 | 2.1 |
+| DataFrames | 32.7 | 43.6 | 27.8 (64 %) | 2.9 | 3.2 |
+| OrdinaryDiffEqTsit5 | 11.6 | 14.3 | 9.0 (63 %) | 1.0 | 1.0 |
+
+- CairoMakie was not precompiled again (many minutes).
+- Loading CSV, DataFrames, CairoMakie and OrdinaryDiffEqTsit5: 13.2 to 16.3 s of wall time, five processes; 5.5 s of user CPU each, Julia's start in it. By class, five processes, 27.7 s: validation by edges 6.1, restore 5.7, methods in force 4.9, GC 3.4, image code 2.8, LLVM 0.8. The wall time beyond the CPU was not located (§7).
 
 ### 4.6 The prompt
 
@@ -425,8 +422,9 @@ Shares of CPU time. "–": not separated by that profile.
 | Precompile TraitWorld | 5 % | 4 % | 65 % | in LLVM | 1.4 % | 1 % | 1 % | – |
 | Precompile TraitCSV | 30 % | 30 % | 15 % | in LLVM | 8 % | 3 % | 12 % | 0.7 % |
 | Load | – | – | 8 % | in LLVM | inside the image's 65 % | 65 % | 6 % | – |
-
----
+| *Plain:* session | 9 % | 9 % | 50 % | in LLVM | 3 % (inside the first two) | 11 % | 8 % | – |
+| *Plain:* precompile CSV | 4 % | 5 % | 70 % | in LLVM | 0.7 % | 0.8 % | 2 % | – |
+| *Plain:* load | 0.1 % | 0.1 % | 3 % | in LLVM | inside the image's 61 % | 61 % | 12 % | – |
 
 ## 5. Julia proper
 
@@ -528,9 +526,7 @@ Links: `https://github.com/JuliaLang/julia/pull/<n>` or `/issues/<n>`.
 
 - Whether REPL display's cost per type has an issue of its own: one search, none found.
 - `writeup/record/julia-1.14-scan-2026-10-27.md` lists 1.14's changes by the prototype's patched areas (binding partitions 62452, `reset_safe` 60281, syntax versions 60018).
-- Not looked for: talks (JuliaCon 2026 has one on compile times, by the newsletter); issues before 2020.
-
----
+- Not looked for: talks (by the newsletter, JuliaCon 2026 has one on compile times); issues before 2020.
 
 ## 6. Constraints that bind every proposal
 
@@ -600,16 +596,14 @@ Links: `https://github.com/JuliaLang/julia/pull/<n>` or `/issues/<n>`.
 
 Lessons that restrict (lessons.md): a cost beside a rule is not the rule's until a profile says so; a cache recurs only where its keys recur; a cache is keyed by what stays the same across the edit it should survive.
 
----
-
 ## 7. What is not known
 
 **Measurements missing**
 - Why TraitMakie spends 7.0 s of its precompilation in the library's image code (4.5). The profile keeps no names for it.
-- Why the ODE port precompiled in 6.0 s here and 21.9 s in `kept/README.md`. The trees' versions of the port were not compared.
+- Where the time of ODECore's own precompilation goes: the new profile holds only the ODE port's outer package.
 - The JIT's linking apart from LLVM's passes: LLVM keeps no frame pointers.
 - How much of a session's LLVM time is the optimizer and how much emission, on the target session. Only `e548`'s workload has it.
-- The kernel's time and the file system's (page faults of images): perf counts user cycles only here. In the plain session `using` took 14.4 s of wall time for 5.2 s of user CPU.
+- The kernel's time and the file system's (page faults of images): perf counts user cycles only here. Plain Julia's `using` took 13 to 16 s of wall time for about 5 s of user CPU, so its wall time here compares badly with other nodes' (6.0 s in `ux1`).
 - The cost of each mechanism of §1.1 for plain code, apart: known only as sums (GT-9; `ends/logs/cost*`).
 - The share of a load's membership walks by package.
 - How often one signature is looked up more than once in a session or a check. `drops` counts 12,000 lookups in random programs, not in the session.
