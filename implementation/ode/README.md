@@ -80,9 +80,60 @@ Speed, engine off, 9 runs each by turns, medians (`logs/time.log`, node load 70 
 | Lorenz with callbacks | 1307.2 µs | 1313.5 µs | +0.5 % | same |
 
 **Why three numbers miss:**
-- **The first solve.** ODECore's image holds the code of its constructor, and the load ends it. The code rests on what is no `Callable`, and TraitNonlinearSolve, loaded later, declares callable structs. So `ODEProblem(f, …)`, `_problem_of` and `_entered` compile again. The umbrella's image cannot hold them (open issue 228). The base did not ask the question, because it was untyped there. Finding 929.
+- **The first solve.** Code of ODECore's constructor in its image is lost at ODECore's own load, by two faults of the compiler's record of memberships. No later package ends it. Section "The first solve"; findings 941, 942.
 - **The load.** 60 ms more. About 20 ms are ForwardDiff's new extension; the rest is more methods and memberships. (Another 60 ms were the library's own, compiled again at each load; that is repaired.)
 - **The check.** The module is read whole now. The base stops at the first untyped line of 66 entries, and what lies behind it is read for the first time. The number of calls read at stand-ins goes up about four times (samples in a profile, 1,425 to 5,577), all rules in proportion. About a quarter is Julia compiling the engine's own closures; 6 % is naming stand-ins, which a name kept for each type would save.
+
+## The first solve
+
+**No later load ends ODECore's code. It is lost at ODECore's own load.** An earlier version of this file said that TraitNonlinearSolve's declarations end it. That was a guess, and it is wrong.
+
+What was run: `ended.sh`, engine off, a fresh process each. Arms: the base, the stage, and `cell`, a copy of the stage's port with two more arguments on one constructor of TraitArrayTools (`probes/cell/port.patch`). The copy measures the cause's share; it is no proposal.
+
+**What is lost** (`logs/ended-<arm>.log`; packages loaded one by one):
+
+| | base | stage | `cell` |
+|---|---|---|---|
+| instances of the port's methods lost at ODECore's own load | 1 | 12 | 0 |
+| lost at TraitNonlinearSolve's own load | 0 | 1 | 0 |
+| ended by any load after ODECore's | 0 | 0 | 0 |
+
+- Three of the twelve recorded a membership question: `_partial`, `_entered` at a wrapper, `_core_jacobian` at a wrapper. The other nine rest on them: `_boxed`, `_entered`, `_problem_of`, `ODEProblem`.
+- All three recorded the same: `implements(Type{X}, Type{S}) where {X <: Callable, S}`, with no method. It says "every membership of `Callable`". The load finds 11, all of them there when the code was compiled.
+- The umbrella's image holds a copy of the same code and loses it in the same way (the log of its validation). So open issue 228 is not the reason.
+- The base's one lost instance is the same fault at `IntegerLike` (`VectorContinuousCallback`).
+
+**What it costs** (`logs/first-times.log`, medians of 9 by turns; `logs/first-<arm>.log`, one run each with compile times):
+
+| | base | stage | `cell` |
+|---|---|---|---|
+| `ODEProblem(lorenz!, …)` | 14.2 ms | 49.4 ms | 15.2 ms |
+| `solve` | 9.2 ms | 9.1 ms | 8.8 ms |
+| both | 23.4 ms | 58.5 ms | 23.9 ms |
+
+- The lost code accounts for 34.6 of the 35.1 ms. The rest, 0.5 ms, is within the noise.
+- By method: `_problem_of` 9.1 ms and `_entered` 4.2 ms are compiled again, and `ODEProblem(lorenz!, …)` takes 26.4 ms and not 8.0, for it infers them again. Together 31.7 ms, in a run where the problem took 32.3 ms longer than the base's.
+
+**The rule.** Nobody asked "is this a `Callable`". The code calls `PartialFn(f, p)` at a `Callable` and a `Vector{Float64}`, and one method matches. The compiler records which methods the lookup *dropped* because an argument is no member of the set there, since a later membership could bring them back (compiler §4.8). Two faults meet:
+- **941: a method that can never be called there is counted as dropped.** `DiffEqArray{E}(u::Vector{Vector{E}}, t::Vector{Float64}) where {E <: Interpolable}` has another callee. A difference in a position ends the matter only if neither type names a set (`ml_matches_dropped`, `src/gf.c`). This callee names one, in the bound of `E`, so it is passed over, though no membership makes it `PartialFn`. The argument `Vector{Vector{E}}` names a set too. The pair (`Vector{Vector{E}}`, `Callable`) is then widened to every type. `logs/cell.log` lists the methods.
+- **942: "every membership" cannot be checked at a load.** The record means "none was added since". The image's validation reads it as "there is none" (`verify_absence`, `Compiler/src/reinfer.jl`). For a set with members it always fails.
+
+It is about any code. `logs/cell.log` has the smallest case: `struct Rec{E <: Num}; u::Vector{E}; t::Vector{Float64}; end` in one package makes `g(f::Callable, p::Vector{Float64})` in another lose its image code. Without the bound it holds. With the four ports loaded, 13 of the 22 lost instances of the images are lost by this (`logs/every-stage.log`); at the base 1 of 10.
+
+**Would a narrower question hold?** Yes.
+- The right question here is none: the callees differ for good.
+- Where the callee fits, the pair itself is enough: `Vector{Vector{E}}` in `Callable`. Only the owner of the type or of the trait may declare it, here Julia, so no later package ends it.
+- The question asked now, over every type `S`, is one that any package may answer with its own callable struct. If only 942 were repaired, TraitNonlinearSolve's declarations would end the code.
+
+**Proposal, in julia; the port stays as it is.** Its constructor is ordinary trait code, so to write it otherwise would be a patch at the case.
+1. 941: in `ml_matches_dropped` a position with no common type ends the matter also where a type names a set, if no membership could make the two meet (`jl_could_join`, both ways). For all three methods counted here it answers no.
+2. 941, second part: a member side that names a set is recorded as the pair and the absences of its own bound, not as every type.
+3. 942: "every membership" is saved with the methods in force, as a call's edge is, so the load asks whether one was added.
+
+The first alone should give back the 34.6 ms: the `cell` arm shows the time without the widened pair, but no julia with the repair was built. **What would show it wrong:**
+- a method dropped by its callee, or by another position, that a membership does bring back, with old code still valid. The gates to ask: n223, n224, n229, n241, and a random test that declares a membership after the call is compiled and compares with a fresh session;
+- a lookup that gets slower, since more positions are compared: the time to load and to infer;
+- for 942, an image whose code misses a membership that another image added first: two packages loaded in both orders.
 
 ## The oracles
 
@@ -194,6 +245,8 @@ No failing entry of the base is stopped first by one: the port's own untyped cod
 | 927 | Values and functions at traits, six rules: a test or an assertion at a second trait; a tie of two traits' methods, which passed and raised; a store by name asked every field's conversion; a callable member given to another checked package's function was taken for given code; a box at two signatures read as a recursion; a box of a struct that is no `Callable` passed and raised. | repaired, n299, n301. Open: a callable struct made of a function kept without a signature (case 927), a false refusal |
 | 928 | **Open, of the design. A value of which nothing is declared cannot be called at a stated signature** in a fully typed package: the call is refused, and `@assume` refuses a function that is not known. A record for undeclared models meets it, and so will every port that takes a plain package's callable struct. | proposal below |
 | 929 | Smaller ones, in the list below. | |
+| 941 | **Open, the compiler.** A struct with a bounded parameter in one package makes code of another package rest on every membership of an unrelated trait. | proposal in "The first solve"; in julia, so not built |
+| 942 | **Open, the compiler.** Code in an image that rests on "every membership of a set" never holds after a load, also where none was added. | the same |
 
 **926, the proposal.** Rust and Swift do not meet this: an operation belongs to one trait, and a second trait that needs it names the first as its supertrait. Rust's reference: "anywhere a generic or trait object is bounded by a trait, it has access to the associated items of its supertraits" ([traits](https://doc.rust-lang.org/reference/items/traits.html)). So:
 - first choice: a trait names Julia's operation by its supertrait (`StateNumber <: FloatLike`) and states only what is its own. Here that needs a `FloatLike` whose operations with a `Float64` say what they return;
@@ -204,7 +257,7 @@ No failing entry of the base is stopped first by one: the port's own untyped cod
 **929, one line each:**
 - Open. A verdict can depend on what came after: a passed `sum(x -> abs2(x - m), sort(v))` over an open number is "not yet" once a plain package defines `+(::Any, ::Own)` (`probes/plusany.jl`: package `P`; two other packages keep their verdicts, and a `/` ends none; `logs/plusany.log`; on the base too).
 - Open, a wrong pass, on the base too: the number of arguments makes a type, `total(zeros(dims...))` (case 929).
-- Open. The first solve compiles again what ODECore's image held (criterion 2, below); open issue 228.
+- Open. The first solve compiles again what ODECore's image held: findings 941 and 942.
 - Open. TraitIndexing's getters return `Any` by design, so `sol.ps[:x]` cannot be typed.
 - Repaired. A package trait that states a Base operation made later plain methods `op(::Any, ::Own)` of other packages refused, or left inactive at a load: 28 warnings from ChainRulesCore's in the network port's suite.
 - Repaired. Each load compiled the ambiguity report again for each member's type, about 60 ms for ODECore (`src/composing.jl`).
@@ -237,4 +290,6 @@ The three smaller modules (TableCore, CSVCore, PlotCore) pass values of known ty
     tools-local/onnode.sh -c 4 -m 30G -t 1:30:00 -- bash <dir>/time.sh 9;  … checktime.sh 3;  … cases.sh
     tools-local/onnode.sh -c 26 -m 100G -t 1:30:00 -- env LIBS=ode-tw bash <dir>/twins.sh 2 <files>        # then ../decl/cmp.py
 
-`basecalls.jl` asks Base's calls. `serve.sh`, `q.sh`, `restart.sh` keep a session on a node that answers questions about the port as it stands. `path-stage-modes.log` is from a root whose TraitArrayTools has a mode line (`XROOT`).
+`basecalls.jl` asks Base's calls. `serve.sh`, `q.sh`, `restart.sh` keep a session on a node that answers questions about the port as it stands. `path-stage-modes.log` is from a root of its own (`XROOT`), whose copy of the port lies outside git. The port head that the log names, 6c81220, is therefore the design repository's commit and says nothing of the port. The copy's sources are the port's at ee63f2c. Only the mode line of `lib/TraitArrayTools/src/TraitArrayTools.jl` differs: `@warn_not_fully_typed @trait_module` for `@trait_module`. (Its `test/r2.jl` is the one of b76156a; the path test does not read it.)
+
+    tools-local/onnode.sh -c 4 -m 30G -t 40:00 -- bash <dir>/ended.sh          # "The first solve": ended-, first-, every-<arm>.log, first-times.log, cell.log
