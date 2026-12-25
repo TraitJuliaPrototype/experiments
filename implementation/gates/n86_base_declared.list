@@ -14,8 +14,6 @@ Set{Tuple{String,String,Symbol}}([
     # (FT-T2: `Equatable` holds sets as members, `IntegerLike` and `FloatLike`, through which an abstract type could reach
     # it: so these meet the declaration at two `Equatable`s. A type under them that joined such a set would be refused at
     # its membership's check, `==` at two members a `Bool`; Base's members of those sets are its concrete numbers)
-    ("==", "Tuple{typeof(==), AbstractArray, AbstractArray}", :wider),   # Union{Missing, Bool}, Base, abstractarray.jl:3054
-    ("==", "Tuple{typeof(==), T, T} where T<:LinearAlgebra.Factorization", :wider),   # Union{Missing, Bool}, LinearAlgebra, factorization.jl:116
     # (FT-T2: `Comparable`'s kept forms forward `==` unasserted, a `BoolLike` at an object that is no `Equatable`; where they
     # meet `==`'s declaration at two `Equatable`s, the joint method at `All{Equatable, Comparable}` is more specific and
     # asserts the `Bool`, so these run only at an object that is no `Equatable`)
@@ -318,7 +316,6 @@ Set{Tuple{String,String,Symbol}}([
     ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:73
     ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:75
     ("convert", "Tuple{typeof(convert), Type{<:SparseArrays.SparseVector}, AbstractVector}", :vacuous),   # "Union{} (where Tv of T is an immutable value with a field)", SparseArrays, sparsevector.jl:578
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractChar} where T<:AbstractChar", :vacuous),   # Union{}, Base, char.jl:195
     ("convert", "Tuple{typeof(convert), Type{T}, AbstractString} where T<:AbstractString", :vacuous),   # Union{}, Base, basic.jl:228
     ("convert", "Tuple{typeof(convert), Type{T}, Any} where T<:VecElement", :vacuous),   # Union{}, Base, baseext.jl:19
     # a variable bounded by a family written bare, or from below: read at a stand-in like the ones above (finding 498)
@@ -332,4 +329,26 @@ Set{Tuple{String,String,Symbol}}([
     ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.Factorization} where T<:LinearAlgebra.Factorization", :vacuous),   # Union{}, LinearAlgebra, factorization.jl:102
     ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.AbstractRotation} where T<:LinearAlgebra.AbstractRotation", :vacuous),   # Union{}, LinearAlgebra, givens.jl:48
     ("convert", "Tuple{typeof(convert), Type{T}, Any} where T>:Missing", :vacuous),   # Union{}, Base, missing.jl:70
+    # `copy` of an `Array`: the method meets the declaration at a signature no value has at the stand-in
+    ("copy", "Tuple{typeof(copy), Array}", :vacuous),   # Union{}, Base, array.jl:379
+    ("copy", "Tuple{typeof(copy), AbstractArray}", :vacuous),   # Union{}, Base, abstractarray.jl:1152 (an `Array` has a method of its own)
+    # a stream's property: an `IOContext` holds any value for a key; the check of the declared result is the net (a wrong one is a TypeError, n291)
+    ("get", "Tuple{typeof(get), Base.Terminals.TTYTerminal, Any, Any}", :wider),   # Any, Base.Terminals, Terminals.jl:166
+    ("get", "Tuple{typeof(get), Base.TTY, Symbol, Any}", :wider),   # Union{Bool, Type}, Base, terminfo.jl:396
+    ("get", "Tuple{typeof(get), IOContext, Any, Any}", :wider),   # Any, Base, show.jl:462
+    # `haskey` of a stream that wraps another
+    ("haskey", "Tuple{typeof(haskey), Base.Terminals.TTYTerminal, Any}", :wider),   # Any, Base.Terminals, Terminals.jl:164
+    # `isempty`: inferred at an abstract container, whose `length` or ends are not known; a `Bool` at every concrete one (decl's `members.jl`)
+    ("isempty", "Tuple{typeof(isempty), StepRangeLen}", :wider),   # Any, Base, range.jl:701
+    ("isempty", "Tuple{typeof(isempty), AbstractUnitRange}", :wider),   # Any, Base, range.jl:700
+    ("isempty", "Tuple{typeof(isempty), GenericDict}", :wider),   # Any, Test, Test.jl:2472
+    ("isempty", "Tuple{typeof(isempty), GenericSet}", :wider),   # Any, Test, Test.jl:2472
+    ("isempty", "Tuple{typeof(isempty), LinRange}", :wider),   # Any, Base, range.jl:702
+    ("isempty", "Tuple{typeof(isempty), StepRange}", :wider),   # Any, Base, range.jl:697
+    ("isempty", "Tuple{typeof(isempty), AbstractArray}", :wider),   # Any, Base, abstractarray.jl:1259
+    ("isempty", "Tuple{typeof(isempty), Union{Base.KeySet, Base.ValueIterator}}", :wider),   # Any, Base, abstractdict.jl:61
+    ("isempty", "Tuple{typeof(isempty), Any}", :wider),   # Any, Base, essentials.jl:1133
+    # the length of a string: the same
+    ("length", "Tuple{typeof(length), SubString}", :wider),   # Any, Base, substring.jl:83
+    ("length", "Tuple{typeof(length), AbstractString}", :wider),   # Any, Base, basic.jl:396
 ])

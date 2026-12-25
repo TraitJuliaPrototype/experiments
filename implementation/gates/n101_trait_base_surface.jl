@@ -28,10 +28,11 @@ for n in names(TB)
 end
 for f in (show, print, println, repr, hash, isequal, ==, isless, iterate, getindex, setindex!, length, firstindex, push!,
           Base.Equatable, Base.BoolLike, Iterable, Indexable, MutableIndexable, HasLength, IntegerLike,
-          convert, Base.IteratorSize, Base.IteratorEltype, IndexStyle, Reiterable, ConvertsTo)   # (the first tier, FT-T1)
+          convert, Base.IteratorSize, Base.IteratorEltype, IndexStyle, Reiterable, ConvertsTo,   # (the first tier, FT-T1)
+          Base.Floatable, string, copy, isempty, haskey, get, ncodeunits)   # (what Base states of a part of a function, stage decl)
     @test f in exported
 end
-for f in (similar, sum, map, string)
+for f in (similar, sum, map)
     @test !(f in exported)
 end
 nown = Ref(0)
@@ -129,7 +130,7 @@ foreach(u -> println("  ", u), uses)
 names_ = [u.name for u in uses]
 @test "Base.similar" in names_
 @test "sum" in names_
-@test any(u -> u.kind === :syntax && occursin("interpolation", u.form), uses)
+@test !any(u -> u.kind === :syntax && occursin("interpolation", u.form), uses)      # (`string` of any value is stated)
 @test any(u -> u.kind === :syntax && occursin("broadcast", u.form), uses)
 @test all(u -> u.line > 0, uses)
 @test !any(u -> occursin("convert", u.name), uses)          # the declared result's conversion is the declaration's syntax

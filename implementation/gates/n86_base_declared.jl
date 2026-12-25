@@ -85,6 +85,7 @@ end
         m = m::Method
         julias(m) || continue
         for v in TW._declared_verdicts(m, ds)
+            v.entry[3] === :owed && continue                      # (no declaration of Base's: what a package's method owes)
             counts[v.kind] = get(counts, v.kind, 0) + 1
             v.kind === :within && continue
             v.kind === :wider && v.rt === Union{} && continue     # only throws
@@ -118,5 +119,12 @@ end
     for x in samples
         @test convert(typeof(x), x) === x
     end
+end
+# `copy`'s declared result: an `Array` of the same item type and dimensions (another array's copy is what its own `similar` makes: nothing is stated)
+@testset "copy keeps the item type and the dimensions" begin
+    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1)]
+        @test copy(x) isa Array{eltype(x), ndims(x)}
+    end
+    @test all(e -> e[1] <: Tuple{typeof(copy), Array}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")

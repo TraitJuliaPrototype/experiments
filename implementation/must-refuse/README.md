@@ -368,7 +368,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CF5 | another package's type made by Julia's implicit constructor | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF6 | the same, its variable bounded | pass | stage chk4 (`../chk4`) |
 | CF7 | the same, an argument that may not convert to its field's type | refuse | stage chk4 (`../chk4`) |
-| CF8 | `findfirst(isequal(x), v)` | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
+| CF8 | `findfirst(isequal(x), v)` | pass | stage chk4 (`../chk4`) |
 | CF9 | a test of a field that no code can write says what the next read gives | pass; T-247's expected failure (the present check) | stage chk4 (`../chk4`) |
 | CF10 | the same, the branches swapped | refuse | stage chk4 (`../chk4`) |
 | CF11 | the same at a field that code can write | refuse | stage chk4 (`../chk4`) |

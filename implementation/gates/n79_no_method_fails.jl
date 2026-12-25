@@ -175,7 +175,8 @@ r = verdict("push! at a union", pushany, (Vector{Int}, Union{Int,String}))
 @test counted(r, "convert")
 @test nomethod_counts(r) == [Base => 1]
 
-# TraitTables: A (its own column types) and J (a column of the program's own Real, no Float64 method)
+# TraitTables: A (its own column types) and J (a column of the program's own Real, no member of `Floatable`: the table counts its
+# distinct values, and Julia's `hash` of a `Real` needs a `decompose`)
 using TraitTables
 using TraitTables.TableCore
 base() = (t = TableCore.emptytable(); addcolumn!(t, "x", [0.5, 1.5]); addcolumn!(t, "s", ["a", "b"]); t)
@@ -183,7 +184,7 @@ mainA(args::Vector{String}) = (t = base(); length(TraitTables.summary_text(t)))
 struct Cents <: Real; c::Int; end
 mainJ(args::Vector{String}) = (t = base(); addcolumn!(t, "c", [Cents(1), Cents(2)]); length(TraitTables.summary_text(t)))
 r = verdict("TraitTables J", mainJ, (Vector{String},))
-@test counted(r, "Float64", "Cents")
+@test counted(r, "decompose", "Cents")
 @test any(s -> occursin("Cents", s.call) && Main in s.stakeholders, r.nomethods_elsewhere)
 r = verdict("TraitTables A", mainA, (Vector{String},))
 @test isfullytyped(r)

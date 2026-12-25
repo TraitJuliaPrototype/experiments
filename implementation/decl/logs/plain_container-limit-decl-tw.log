@@ -1,0 +1,18 @@
+node csp14c02, load 64.26 63.48 64.32, 2026-12-25T01:04:52+01:00, julia decl-julia 42bb66d562, TraitWorld decl-tw b3ca75e, setting on
+sources a70bcdb1+dirty
+┌ Warning: `f(::H{Int64})` is an entry that the check of A passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. This is a fault of the check, not of the call (please report it):
+│ NotFullyTypedError: not fully typed: f(::H{Int64})
+│   a build refuses 2 calls it cannot resolve, for 1 cause:
+│ 
+│   /p/projects/coen/julia-trait-bound/wt/decl-exp/implementation/decl/plain_container.jl:9  `h.v` is an `AbstractVector{Int64}`: field `v` of `H` is declared so
+│       → declare the field with a concrete type, or with a parameter: `struct H{T <: AbstractVector{Int64}}; v::T; end`
+│       → write `h.v::T`, with `T` the type it must have
+│       2 calls are refused because of it, as `length(::AbstractVector{Int64})`
+│ 
+│   each refused call: `fully_typed(f, (H{Int64},)).sites`
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-tw/src/fullytyped.jl:1338
+U passes
+run: MethodError: no method matching size(::Main.P.Vec{Int64})
+The function `size` exists, but no method is defined for this combination of argument types.
+You may need to implement the `length` and `size`
+exit 0

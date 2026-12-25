@@ -158,7 +158,8 @@ end
     g = Dynamic{FloatLike}(2.0)
     @test !isnan(g) && eps(g) === eps(2.0) && typemax(g) === Inf && isequal(g, 2.0) && abs(g) === 2.0 && sqrt(g) === sqrt(2.0)
     @test oftype(g, 0.5) === 0.5
-    @test_throws MethodError g / 4.0
+    @test g / 4.0 === 0.5 && 4.0 / g === 2.0 && Dynamic{FloatLike}(2.0f0) * 0.5 === 1.0      # (stated beside a `Float64`)
+    @test_throws MethodError g / g
     o = Dynamic{Comparable_}(1//2)
     @test isless(o, 3//4) && isequal(o, 1//2) && hash(o) == hash(1//2)
     b = Dynamic{Bounded}(Int8(1))
