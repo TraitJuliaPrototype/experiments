@@ -32,26 +32,26 @@ The path from a CSV file to a binary asks for operations of Base at an open numb
 
 # What was found
 
-**The final state:** julia 50efc20728 (`wt/decl-julia`), TraitWorld 5757180 (`wt/decl-tw`), TraitTables 7b849fd, TraitMakie a133867, TraitDifferentialEquations 3618806, each on branch `decl`; TraitCSV 266e15d, not changed. `Compiler/` and `src/` are not changed.
+**The final state:** julia 42bb66d562 (`wt/decl-julia`), TraitWorld b3ca75e (`wt/decl-tw`), TraitTables 7b849fd, TraitMakie a133867, TraitDifferentialEquations 3618806, each on branch `decl`; TraitCSV 266e15d, not changed. `Compiler/` and `src/` are not changed. The review read julia 50efc20728 and TraitWorld 5757180; every number of the criteria and the oracles below is of the final state, after its repairs.
 
 ## The criteria
 
 | | | Outcome |
 |---|---|---|
-| 1 | entries | **Met.** 236 of 321 pass, before 217: the 19 counted, and none is lost. TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108, ODECore 103 of 169 (`logs/path-c-decl-tw.log`; `entries.py`) |
-| 2 | 776 | **Met.** The ten named cases are refused, and two more (`dict1:needs`, `setof:needs`). No wrong acceptance is added in the reviewers' files (`logs/tw-*-c-decl-tw.tsv` against `-b-sc2-tw`; `cmp.py`). Three cases of `hand.jl` that must be refused at the base pass now and return the right value (`D:param`, `V:arm-res`, `V:f64`): a `FloatLike` takes a `Float64` |
+| 1 | entries | **Met.** 236 of 321 pass, before 217: the 19 counted, and none is lost. TableCore 22 of 26, CSVCore 16 of 18, PlotCore 95 of 108, ODECore 103 of 169 (`logs/path-f-decl-tw.log`; `entries.py`) |
+| 2 | 776 | **Met.** The ten named cases are refused, and two more (`dict1:needs`, `setof:needs`). No wrong acceptance is added in the reviewers' files (`logs/tw-*-f-decl-tw.tsv` against `-b-sc2-tw`; `cmp.py`). Three cases of `hand.jl` that must be refused at the base pass now and return the right value (`D:param`, `V:arm-res`, `V:f64`): a `FloatLike` takes a `Float64` |
 | 3 | right programs | **Met** in these files. The one right twin that is refused now is `R:map-right`, the exception named. Seven that were refused pass |
 | 4 | members | **Met**, by two declarations changed and one set made for it; below |
 | 5 | one verdict | **Met for `readlines`, missed for `@info`** in a package that is precompiled: finding 884, a stage of its own |
 | 6 | 811 | **Met** (gate n291); the build's own declarations of `get` and `haskey` are gone from `build_io.jl` |
 | 7 | plain code | **Met.** No function of Base's has a method more or less. 21 methods more in the image: 19 memberships of `Floatable`, 2 of a helper that builds the sets. 0 of 8252 results of inference differ. 409 instances end at the library's load, as before (`logs/plain.log`, `logs/ended-decl-*.log`). Base's tests: as at the base |
-| 8 | cost | **Met** (`logs/cost.log`). The system image +0.07 % (230,660,608 to 230,821,392 bytes); start-up 174.4 to 173.4 ms; the library's load 285.7 to 292.0 ms (+2.2 %), 25 runs each in turn; its precompilation 45.0 to 45.3 s (+0.7 %), 4 runs; the path's first check 20.1 to 19.3 s, one run |
+| 8 | cost | **Met** (`logs/cost.log`). The system image +0.12 % (230,660,608 to 230,941,144 bytes); start-up 182.8 to 181.7 ms (−0.6 %); the library's load 311.5 to 315.0 ms (+1.1 %), 25 runs each in turn; its precompilation 52.4 to 51.9 s (−1.1 %), 4 runs; the path's first check 19.1 and 18.7 s to 18.8 and 18.7 s, two runs each in turn on one node |
 | 9 | refusals | **Met** for the conversions and the operations of the declarations; the texts below |
 | 10 | ordinary code | **Met.** The bound `Floatable` is the one new name |
 
 ## The rule of each declaration
 
-The count is `members.jl` over Base, the standard libraries and the packages of the ports' environment (268 in its manifest) (`logs/members-final.log`). A type counts once for each kind of parameter tried.
+The count is `members.jl` over Base, the standard libraries and the packages of the ports' environment (268 in its manifest) (`logs/members-f.log`). A type counts once for each kind of parameter tried.
 
 | What is stated | Where | Members that keep it | Others |
 |---|---|---|---|
@@ -116,11 +116,11 @@ Julia promotes where these languages refuse. So the result of two types must be 
 
 ## The oracles
 
-On julia 50efc20728, TraitWorld 5757180 (`../oracle-runs/decl/`):
+On julia 42bb66d562, TraitWorld b3ca75e (`../oracle-runs/decl/`; `../oracle-runs/decl2/` is the main session's run before the review):
 
 | | |
 |---|---|
-| gates | n75 and n130, both known: 274 of 276 pass (`../oracle-runs/decl2/`, the main session's run at the final heads; the first run failed n79 by its own expectation, corrected below) |
+| gates | n75 and n130, both known: 275 of 277 pass |
 | lib | `declsigs.jl`, known |
 | suites | the two files of E-373, known |
 | base | `ambiguous` 6 and `detect_ambiguities` 4, as at the base |
@@ -128,17 +128,19 @@ On julia 50efc20728, TraitWorld 5757180 (`../oracle-runs/decl/`):
 | mbuilds | no failure |
 | scan, record | only what is known: 2 in the scan (E-615), 783 in the record (299, 308, T-207, T-208, T-248) |
 | five packages (`../comp`) | the verdicts are those of stage `prt`: Uncertain 63 of 63, RingBuffers 23 of 23, SortedMaps 31 and 2 not yet, Numerics 61 of 61, TextTables 46 and 6 not yet, Lab 35 and 1 refused. Tests, pairs, orders and builds as there (`logs/comp/run.out`). Four entries change what is said of a build: three no longer name `LazyString`, for `String(s)` is stated now, and one of Numerics builds |
-| the reviewers' mutants | 14 of 15 are caught, on this library and on the base; `ctor-unasked` on neither (`logs/mutants-c.log`, `-b.log`) |
-| the ports' own tests | TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations pass (`logs/ports-c.log`, its summaries) |
+| the reviewers' mutants | 14 of 15 are caught, on this library and on the base; `ctor-unasked` on neither (`logs/mutants-f.log`, `-b.log`) |
+| the ports' own tests | TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations pass (`logs/ports-f.log`) |
 
 **One fault of the stage, found at the merge's reading and repaired (TraitTables 7b849fd):** `numsummary` skipped a cell that is present and no number, and counted it. A column `Any[1.0, "two", 3.0]` would have had a mean of 1.33 without a word; the base raises. Such a column is summarized as one of no numbers now, whatever its first cell is, and the tests hold it. The path's entries are the same (`logs/path-c2-decl-tw.log`, `logs/ports-c2.log`), and the four trimmed programs build with equal outputs.
 
 Gates that held the old rule, and follow the new one:
 
-- **n86** holds each method of Julia's to its declaration. Its list has 33 more: methods that Julia infers wider at an abstract signature, and 10 `copy` methods read at a signature no value has. A new test copies a value of each family.
+- **n86** holds each method of Julia's to its declaration. Its list has 14 more: methods that Julia infers wider at an abstract signature, or that meet the declaration at a signature no value has.
 - **n79**: a column of a program's own `Real` is no number to TraitTables unless it is in `Floatable`. What has no method there is `hash`'s `decompose`, no longer `Float64`.
 - **n83, n101, n104, n259**: `string`, interpolation and a `Float64` beside a `FloatLike` are stated.
 - **n239**: `sum(Real[x, 1.5])` passes the check now, and is reported as not building ahead.
+- **n251, CB39**: `g(r::HasLength)::Int = length(r)` is right now, for `IntegerLike` states `convert(Int, x)` (893). The wrong row asks for an `Int8`.
+- **n260**: two arrays whose `iterate` gives other items than they say are refused where they are written (887).
 - **n170**: the engine's new questions are named, with why each needs no note.
 
 # The review and what was done
@@ -196,8 +198,8 @@ All on a node, from the workspace: `tools-local/onnode.sh -c <cores> -m <memory>
 | | |
 |---|---|
 | `path.sh <label>`, then `entries.py <before> <after>`, `owners.py <log> [-v]` | the path's entries, what differs, whose the causes are |
-| `twins.sh <label> <file…>`, then `cmp.py <base.tsv> <new.tsv>` | the twins of this stage (`declared.jl`, 117) and of the reviews |
-| `gates.sh` | the gates n288 to n292, here and on the base |
+| `twins.sh <label> <file…>`, then `cmp.py <base.tsv> <new.tsv>` | the twins of this stage (`declared.jl`, 123) and of the reviews |
+| `gates.sh` | the gates n288 to n293, here and on the base |
 | `members.sh <label> <env> <package…>` | the members of each declaration |
 | `plain.sh` | what plain code sees |
 | `cost.sh [runs] [precompilations]` | sizes and times |

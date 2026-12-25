@@ -1,4 +1,4 @@
-must-refuse corpus: julia 50efc20728*, TraitWorld 5757180, 484 rows
+must-refuse corpus: julia 42bb66d562*, TraitWorld b3ca75e, 484 rows
 A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
         check_fully_typed(Main.MR_PA1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
         rule 7: pick(::T) where {T}
@@ -114,9 +114,8 @@ CB16  a closure handed to another package's `Callable` returns another type     
         existential: rule 16: twice(::var"#g##0#g##1", ::Opaque{1}) lies in no declared signature of `twice`, in g (string:17)
 CB17  a closure handed to another package's `Callable` raises                    must refuse XFAIL (T-247)  defines; program: try N_CB17.g(1.0); true catch; false end is false
 CB18  a callee calls its `Callable` at another type                              must refuse PASS  refused at its package: PackageCheckError: the module Main.N_CB18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB18), mode 
-        check_fully_typed(Main.N_CB18), mode enforce: 2 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+        check_fully_typed(Main.N_CB18), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
         rule 10: g(::Compiled{Z} where Z<:Callable{Tuple{K}, Bool}, ::K) where {K} (string:5): g(f::Callable{Tuple{K}, Bool}, x::K) where K (where compiled for `f`) at string:5 (Main.N_CB18) infers its result as Any, wider than Bool, the 
-        rule 10: g(::Callable{Tuple{K}, Bool}, ::K) where {K} (string:5): `g(f::Callable{Tuple{K}, Bool}, x::K) where K` at string:5 (Main.N_CB18) infers its result as Any, wider than Bool, the declared result of `g(::Union{Compiled{<:Cal
         rule 7: g(::Union{Compiled{<:Callable{Tuple{K}, Bool}}, Dynamic{<:Callable{Tuple{K}, Bool}}}, ::K) where {K}
         K (open): fault
         throws: (::Dynamic{Callable{Tuple{Opaque{1}}, Bool}})(::Int64) only raises at the open value and may return at its bound, in g (string:5)
@@ -208,10 +207,10 @@ CB38  a value known by its trait only: a function of Julia's some members have  
 CB39  a value known by its trait only, used as one member                        must refuse PASS  refused at its package: PackageCheckError: the module Main.N_CB39 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB39), mode 
         check_fully_typed(Main.N_CB39), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
         rule 7: g(::HasTLength{L} where L<:IntegerLike)
-        nomethod: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) has no method (string:5)
-        existential: rule 16: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) lies in no declared signature of `convert`, in g (string:5)
-        needs_method: convert(::Type{Int64}, ::Opaque_2_under_IntegerLike) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in g (string
-        narrowed: isa(TraitWorld.StandIns.Opaque_2_under_IntegerLike, Int64) at g (string:5) → Int64: 0 faults
+        nomethod: convert(::Type{Int8}, ::Opaque_2_under_IntegerLike) has no method (string:5)
+        existential: rule 16: convert(::Type{Int8}, ::Opaque_2_under_IntegerLike) lies in no declared signature of `convert`, in g (string:5)
+        needs_method: convert(::Type{Int8}, ::Opaque_2_under_IntegerLike) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in g (string:
+        narrowed: isa(TraitWorld.StandIns.Opaque_2_under_IntegerLike, Int8) at g (string:5) → Int8: 0 faults
 CB40  a plain assertion on an undeclared call is no assumption                   must refuse PASS  refused at its package: PackageCheckError: the module Main.N_CB40 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB40), mode 
         check_fully_typed(Main.N_CB40), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
         rule 7: g(::K) where {K}
@@ -1429,7 +1428,9 @@ T4    no false refusal: convert's identity at an unbounded variable             
 T5    a HasTLength member whose IteratorSize is SizeUnknown                      must refuse PASS  refused at its package: ImplementError: Main.MR_PT5.Lines cannot be a member of HasTLength{Int64} - `Base.IteratorSize(Main.MR_PT5.Lines)` is `Base.SizeUnknown()`, and a member of `Has
 T6    no false refusal: field access and assignment in the surface               must pass   PASS  defines; program: fully typed
 T7    no false refusal: ConvertsTo{Float64}'s operation at a bounded variable    must pass   PASS  defines; program: fully typed
-U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength     must pass   PASS  ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode warn: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength     must pass   PASS  defines; program: fully typed
+U11   no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength     must pass   PASS  defines; program: fully typed
+U12   ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode warn: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
 │   rule 7: bad(::K) where {K}
 │       K (open): fault
 │       refusal: unresolved call: (nosuch::Any)(x::TraitWorld.Opaque{1})::Any at string:10 below bad (string:10)
@@ -1449,9 +1450,9 @@ U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength    
 │   `Tuple{typeof(typemax), Dynamic{All{Bounded, IntegerLike}}}` from room (string:5)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/traitbase.jl:411
 ┌ Warning: `==(a::Main.MR_SymN6.Num, b::Main.MR_SymN6.Num)` at string:14 (Main.MR_SymN6) returns Main.MR_SymN6.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
 ┌ Warning: `==(a::Main.MR_SymN7.Num, b::Main.MR_SymN7.Num)` at string:14 (Main.MR_SymN7) returns Main.MR_SymN7.Num, outside Base.BoolLike, the declared result of `==(::Any, ::Any)::Base.BoolLike` (Base, declared.jl:170). Return within Base.BoolLike (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
 ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.RV_PO1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
 │   rule 7: fo(::Int64)
 │       refusal: unresolved call: convert(
@@ -1473,16 +1474,16 @@ U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength    
 │   `Tuple{typeof(getproperty), Module, Symbol}` from sizekind (string:9)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/traitbase.jl:411
 ┌ Warning: `IteratorSize(::Type{Main.MR_PU2P.WU2})` at string:5 (Main.MR_PU2P) returns Type{Base.HasLength}, outside Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, the declared result of `IteratorSize(::Type)::Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}` (Base, declared.jl:208). Return within Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape} (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
 ┌ Warning: `convert(::Type{Main.MR_PU5P.FooU5}, x::Main.MR_PU5P.FooU5)` at string:5 (Main.MR_PU5P) returns Main.MR_PU5P.BarU5, outside Main.MR_PU5P.FooU5, the declared result of `convert(::Type{T}, ::T)::T where {T}` (Base, declared.jl:203). Return within Main.MR_PU5P.FooU5 (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
 ┌ Warning: Main.MR_PU7 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
 │   `Tuple{typeof(+), Int64, Int64}` from nextx (string:9)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/traitbase.jl:411
 ┌ Warning: a pirate ended code compiled by facts that only a stakeholder's change or a pirate can end: `==(::Int64, ::String)`, defined by Main.MR_PY6pirate in Main.MR_PY6pirate, which owns neither the function nor a type in it. It ended 2 instances: Main.E7_P2.e7p2, Main.MR_PYK.k6. It is followed, as plain Julia follows it: that code is compiled again. Define it where a type it is for is owned, or name the definer a joint owner (`@joint_owners`); strict mode (`TraitWorld.strict!()`) refuses such a definition; `TraitWorld.report_pirates!(false)` silences this report.
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/report.jl:138
 ┌ Warning: `==(a::Int64, b::String)` at string:14 (Main.MR_PY6pirate) returns Missing, outside Bool, the declared result of `==(::A, ::B)::Bool where {A <: Base.Equatable, B <: Base.Equatable}` (Base, declared.jl:172). Return within Bool (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
 ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.MR_PZ1A), mode warn: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
 │   rule 7: f(::Int64)
 │       refusal: unresolved call: convert(
@@ -1492,10 +1493,8 @@ U10   no false refusal: length(xs) == 0 in a branch, xs bounded by HasLength    
 │       refusal: unresolved call: (undefined_z1::Any)(q::Main.MR_PZ1A.Q)::Any at string:7 below g_z1 (string:7)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/package.jl:1026
 ┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:169). Return within UInt64 (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:580
-defines; program: fully typed
-U11   no false refusal: length(xs) <= 0 in a branch, xs bounded by HasLength     must pass   PASS  defines; program: fully typed
-U12   no false refusal: length(xs) + one(length(xs)), xs bounded by HasLength (traits §10.1) must pass   PASS  defines; program: fully typed
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/decl-root/TraitWorld/src/declared.jl:700
+no false refusal: length(xs) + one(length(xs)), xs bounded by HasLength (traits §10.1) must pass   PASS  defines; program: fully typed
 U13   no false refusal: a complete case analysis over IteratorSize's union       must pass   PASS  defines; program: fully typed
 U1    ConvertsTo{T} in an intersection with an erasing trait: the forwarder's box has no conversion must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU1), mode 
         check_fully_typed(Main.MR_PU1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
@@ -1506,8 +1505,9 @@ U3    a new subtype of Base.IteratorSize returned for a package's type          
         check_fully_typed(Main.MR_PU3), mode enforce: 1 surface fault; 4 entries checked at their check signatures, 0 not fully typed there
         rule 10: IteratorSize(::Type{WU3}) (string:9): `IteratorSize(::Type{Main.MR_PU3.WU3})` at string:9 (Main.MR_PU3) returns Main.MR_PU3.ChunkedU3, outside Union{Base.HasLength, Base.IsInfinite, Base.SizeUnknown, Base.HasShape}, the d
 U4    a fully typed convert(::Type{Foo}, ::Foo) returning another type           must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PU4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PU4), mode 
-        check_fully_typed(Main.MR_PU4), mode enforce: 1 surface fault; 3 entries checked at their check signatures, 0 not fully typed there
+        check_fully_typed(Main.MR_PU4), mode enforce: 2 surface faults; 3 entries checked at their check signatures, 0 not fully typed there
         rule 10: convert(::Type{FooU4}, ::FooU4) (string:7): `convert(::Type{Main.MR_PU4.FooU4}, x::Main.MR_PU4.FooU4)` at string:7 (Main.MR_PU4) returns Main.MR_PU4.BarU4, outside Main.MR_PU4.FooU4, the declared result of `convert(::Type
+        rule 10: convert(::Type{FooU4}, ::FooU4) (string:7): `convert(::Type{Main.MR_PU4.FooU4}, x::Main.MR_PU4.FooU4)` at string:7 (Main.MR_PU4) returns Main.MR_PU4.BarU4, outside Main.MR_PU4.FooU4, the declared result of `convert(T, x)`
 U5    a plain convert(::Type{Foo}, ::Foo) returning another type, reported       must refuse PASS  defines; program: check_declared(MR_PU5P): disjoint
 U6    an owner's iterstate that iterate does not return                          must refuse PASS  refused at its package: ImplementError: Main.MR_PU6.ItU6 cannot be a member of Iterable{Float64} - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type In
         - `iterstate(Main.MR_PU6.ItU6)` is Float64, and `iterate(c)` returns a state of type Int64: declare `iterstate` as the state `iterate` returns
@@ -1698,4 +1698,4 @@ Z8b   a checked package's non-public @declare'd function, reached from no entry 
         nomethod: g8b(::Int64) has no method (string:8)
 Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse XFAIL (T-195)  defines; program: false is false
 rows: 366 of 484 pass; 118 expected failures of a deviation row
-LIMIT: peak 5440 MB, 711 s
+LIMIT: peak 5390 MB, 721 s
