@@ -13,6 +13,10 @@ struct Cat{T}; x::T; end
 legs(p::Cat{T}) where {T} = 60
 @implement Animal Cat{T} where {T}
 loud(d::Dog) = d.n; loud(d::Pet) = 41; loud(d::Cat) = 61
+struct Hen{T}; x::T; end
+legs(p::Hen{T}) where {T} = 80
+@implement Animal Hen{T} where {T}
+loud(d::Hen{T}) where {T} = sizeof(T)   # (a method without a parameter is right without a count: its code takes every member)
 mutable struct Held; a::Animal; end
 const KEEP = Ref{Animal}(Dog(1))
 run_(n::Int) = (x = ccall(:jl_load_, Any, (Any, Any), Main, "none"); n > 5 ? loud(x::Animal) : 0)

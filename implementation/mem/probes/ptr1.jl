@@ -19,7 +19,8 @@ mutable struct Mut{T}; x::T; end
 legs(p::Mut{T}) where {T} = 50
 @implement Animal Mut{T} where {T}
 loud(p::Mut) = 51
-run_(n::Int) = (m = Mut(n); GC.@preserve m loud(unsafe_pointer_to_objref(pointer_from_objref(m))::Animal))
+@noinline address(m) = pointer_from_objref(m)      # (or the object lies on the stack, without its type's tag)
+run_(n::Int) = (m = Mut(n); GC.@preserve m loud(unsafe_pointer_to_objref(address(m))::Animal))
 function (@main)(args::Vector{String})
     println(Core.stdout, run_(length(args)))
     return 0

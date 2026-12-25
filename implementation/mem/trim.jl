@@ -1,6 +1,6 @@
 # trim.jl <program.jl>...: ../kept-review/trim.jl with the trial (MEM) in the build (MEM=built: no trial, the rule is in the compiler): each program built with `--trim=safe`, its binary against its session. MEMLOG=1 prints the trial's lines
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const TREE = normpath(joinpath(Sys.BINDIR, "..", ".."))
-const DRIVER = get(ENV, "MEM", "") == "built" ? joinpath(TREE, "test", "trimming", "juliac-buildscript.jl") : joinpath(@__DIR__, "driver", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
+const DRIVER = haskey(ENV, "DRIVER") ? ENV["DRIVER"] : get(ENV, "MEM", "") == "built" ? joinpath(TREE, "test", "trimming", "juliac-buildscript.jl") : joinpath(@__DIR__, "driver", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
 const PROJ = Base.active_project()
 const dir = mktempdir(); const FLAGS = split(readchomp(`$J --startup-file=no $(joinpath(Sys.BINDIR, Base.DATAROOTDIR, "julia", "julia-config.jl")) --ldflags --ldlibs`))
 function build(f, name)
@@ -20,7 +20,7 @@ function one(f)
     get(ENV, "LOG", "") == "1" && println(out, log)
     c == 0 && println(out, "   size ", filesize(exe))
     get(ENV, "MEMLOG", "") == "1" && foreach(l -> println(out, "   ", first(l, 400)), filter(l -> occursin(r"^(MEM|NONOTES|TRIP)", l), split(log, '\n')))
-    c == 0 || println(out, first(replace(log, r"\n+" => "\n    "), 1500))
+    c == 0 || println(out, first(replace(log, r"\n+" => "\n    "), parse(Int, get(ENV, "MAXLOG", "1500"))))
     for args in ([], ["a"])
         s = runs(`$J --startup-file=no --project=$PROJ $f $args`); c == 0 || (println(out, "   session ", args, ": ", s[1], " ", repr(first(s[2], 200))); continue)
         b = runs(`$exe $args`); 
