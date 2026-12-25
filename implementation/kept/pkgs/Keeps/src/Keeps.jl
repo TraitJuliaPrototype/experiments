@@ -27,6 +27,10 @@ function steps(n::Int)
     for _ in 1:n; x = step(x); end
     return string(x)
 end
+# (code that a check decides by the type of an argument)
+mutable struct Handle; n::Int; end
+@noinline watch(h::Handle) = (finalizer(h -> (h.n = 0; nothing), h); h.n)
+@noinline watched(n::Int, hs::Handle...) = (finalizer(h -> (h.n = 0; nothing), hs[1]); n)
 paint(xs::Vector{Colour}) = (n = 0; for x in xs; n += hue(x); end; n)
 # a program of the package's own, with a call that can only raise (finding 752): what a check says of it, it says of kept code too
 field(p) = p.missing_field

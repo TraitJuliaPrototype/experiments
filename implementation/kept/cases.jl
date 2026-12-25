@@ -18,7 +18,7 @@ function main(args::Vector{String})
     v = Float64[length(a) for a in args]
     println(Keeps.label(length(v)), Keeps.total(v), Keeps.show_one(1.0))
     println(Keeps.tell(Keeps.Plain(1)), Keeps.nearest(v))
-    println(Keeps.paint(made(length(args))), Keeps.steps(length(v)))
+    println(Keeps.paint(made(length(args))), Keeps.steps(length(v)), Keeps.watch(Keeps.Handle(1)), Keeps.watched(1, Keeps.Handle(1)))
     return 0
 end
 made(n::Int) = Colour[Tint(n), Red(2)]
