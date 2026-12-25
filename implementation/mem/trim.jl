@@ -1,6 +1,6 @@
-# trim.jl <program.jl>...: ../kept-review/trim.jl with the trial (MEM) in the build: each program built with `--trim=safe`, its binary against its session. MEMLOG=1 prints the trial's lines
+# trim.jl <program.jl>...: ../kept-review/trim.jl with the trial (MEM) in the build (MEM=built: no trial, the rule is in the compiler): each program built with `--trim=safe`, its binary against its session. MEMLOG=1 prints the trial's lines
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const TREE = normpath(joinpath(Sys.BINDIR, "..", ".."))
-const DRIVER = joinpath(@__DIR__, "driver", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
+const DRIVER = get(ENV, "MEM", "") == "built" ? joinpath(TREE, "test", "trimming", "juliac-buildscript.jl") : joinpath(@__DIR__, "driver", "juliac-buildscript.jl"); const LIB = normpath(joinpath(Sys.BINDIR, "..", "lib"))
 const PROJ = Base.active_project()
 const dir = mktempdir(); const FLAGS = split(readchomp(`$J --startup-file=no $(joinpath(Sys.BINDIR, Base.DATAROOTDIR, "julia", "julia-config.jl")) --ldflags --ldlibs`))
 function build(f, name)

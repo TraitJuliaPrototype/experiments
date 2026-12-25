@@ -195,3 +195,26 @@ Each script says its own command in its head; `MEM` as in §1, `+nm` and `+place
 | `corpus.sh` | the must-refuse corpus |
 
 The logs of `demo-all`, `demo-live*`, `target-all`, `target-live*` and `rounds.log` are from commit d189d218, the others from d03b1f74, which adds `MEM_PLACES` and the assertion's condition; for the modes both have, the rounds and members are the same. `differs-base.log` and `differs-pre.log` (seeds 1000) are from the first commits.
+
+# Part 2: the rule built
+
+**Builds:** the base is `keep`'s work in progress, julia 580bb7066a and TraitWorld 5df2936; the stage is branch `mem` on it. Every log's first line names its builds. `MEM=built` in the scripts: no trial, the rule is in the compiler.
+
+## 11. What decides, written before the first run
+
+| # | Question | Passes where |
+|---|---|---|
+| 1 | The generator, `differs.sh`, seeds 1000 to 1479, 2000 to 2479 | 0 programs differ |
+| 2 | 480 programs with new seeds, of the generator widened by globals, tuples in containers, tasks, atomic stores, deep constants | 0 differ. The base must differ in some, else the generator is not wide enough |
+| 3 | Every probe of part 1 that dies on the base, and the new ones (`atom7`, `atom8`, `glob1`, `cell1` to `cell3`, `tuple4`, `idd1`, `idd2`, `weak2`, `exc1`, `svec1`, `ptr1`, `old1`, `error1`, `error2`, `barrier1`, `made2`) | right, or refused with a line that names the place and the set. None dies |
+| 4 | `made1` (a value made by C code) and `rounds17` (a set that still grows after the last round) | refused, by that line |
+| 5 | The table of the storing builtins | the gate fails when a row is taken out |
+| 6 | Saturations over the four programs, the target, comp and the corpus | counted and named. A program that builds on the base and is refused stops the work, and is reported |
+| 7 | The four programs and the target: size | at most +3 % |
+| 8 | The four programs and the target: build time | at most +10 % |
+| 9 | The first check in a new session | at most 10 % slower than the base |
+| 10 | 953's 15 programs, 952's b1 and b3 | as the base leaves them, or better |
+| 11 | The assertion | names no program that is right (the generator, the probes, the ports) |
+| 12 | The full oracles on the merged heads; `comp`'s verdicts | as the base; as `../rec/logs/comp` |
+
+*Nothing above this line is changed after the first run of part 2.*
