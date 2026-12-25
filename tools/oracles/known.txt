@@ -165,7 +165,9 @@ record 308 ^a \S+ below \S+ pc [0-9]+: .*\| the invoked code is a row's target: 
 record 308 ^a corpus below Base\.#with_output_color#[0-9]+ pc [0-9]+: a generic call of show \| .*print\(::IOContext\{IOBuffer\}, ::Type\).*\| the invoked code is a row's target: false; its method has @nospecialize: false;
 # a branch of a split whose code is the frame itself (`getproperty` at a box, whose object may be such a box): the build asserts it, the record calls it
 # settled. As old as the record: julia 580bb7066a gives it too where the methods' limit is 5 (implementation/drops/logs/record-limit.log)
-record 969 ^b odecore package asserted _declared_wider at dynamic\.jl:[0-9]+ in MethodInstance for getproperty\(::Dynamic\{ODEProblemTrait\{.*: the frame's record calls the call settled
+# since drops' rule 7 (julia c6ebde54d0) the check reaches this frame too, and ode's typed core reaches it at 16 types more: there the row says that
+# the record names a fault at the line, keyed apart (implementation/join/logs/record-969.log: the same rows from ode's library and port on c6ebde54d0)
+record 969 ^b odecore package asserted _declared_wider at dynamic\.jl:[0-9]+ in MethodInstance for getproperty\(::Dynamic\{ODEProblemTrait\{.*: (the frame's record calls the call settled|keyed apart: the record names a fault at the line)
 # the record reads settled what the inliner does not make: Core.typename at a kind (a union of Type{…} constants, Type)
 record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(Core\.typename\), ::(Type|Union\{Type\{[^|]*\})\) \|
 # ... a constant the inliner does not put in place (firstindex at AbstractString, read as a constant)

@@ -119,6 +119,10 @@ end
     for x in samples
         @test convert(typeof(x), x) === x
     end
+    # (the family's own method may make the value again, and gives the type)
+    for x in Any[LA.Symmetric(A), LA.Hermitian(A), SA.CHOLMOD.Sparse(SA.sparse(A)), SA.CHOLMOD.Dense(A), Base.broadcasted(+, [1, 2], 1)]
+        @test convert(typeof(x), x) isa typeof(x)
+    end
 end
 # `copy`'s declared result: an `Array` of the same item type and dimensions (another array's copy is what its own `similar` makes: nothing is stated)
 @testset "copy keeps the item type and the dimensions" begin

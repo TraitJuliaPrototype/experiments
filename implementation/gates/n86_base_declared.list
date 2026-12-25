@@ -302,6 +302,14 @@ Set{Tuple{String,String,Symbol}}([
     ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{Base.Iterators.PartitionIterator{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1423
     ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Type{<:Base.Iterators.IterableStatePairs{T}}} where T", :wider),   # Any, Base.Iterators, iterators.jl:1666
     ("IteratorSize", "Tuple{Type{Base.IteratorSize}, Any}", :wider),   # Any, Base, generator.jl:94
+    # (The five of `Symmetric`, `Hermitian`, CHOLMOD's `Sparse` and `Dense` and `Broadcasted`: their variables stand under the bounds
+    # their structs state (finding 781), so they have a stand-in, which their constructors do not take. At a concrete type each
+    # gives a value of the type: the gate's samples.)
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.Hermitian, LinearAlgebra.Symmetric}} where T<:LinearAlgebra.Symmetric", :vacuous),   # Union{}, LinearAlgebra, symmetric.jl:225
+    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.Hermitian, LinearAlgebra.Symmetric}} where T<:LinearAlgebra.Hermitian", :vacuous),   # Union{}, LinearAlgebra, symmetric.jl:226
+    ("convert", "Tuple{typeof(convert), Type{SparseArrays.CHOLMOD.Sparse{Tnew, Inew}}, SparseArrays.CHOLMOD.Sparse{Tv, Ti}} where {Tnew, Inew, Tv, Ti}", :vacuous),   # Union{}, SparseArrays, cholmod.jl:1044
+    ("convert", "Tuple{typeof(convert), Type{SparseArrays.CHOLMOD.Dense{Tnew}}, SparseArrays.CHOLMOD.Dense{T}} where {Tnew, T}", :vacuous),   # Union{}, SparseArrays, cholmod.jl:848
+    ("convert", "Tuple{typeof(convert), Type{Base.Broadcast.Broadcasted{NewStyle}}, Base.Broadcast.Broadcasted{<:Any, Axes, F, Args}} where {NewStyle, Axes, F, Args}", :vacuous),   # Union{}, Base, broadcast.jl:219
     ("convert", "Tuple{typeof(convert), Type{T}, Number} where T<:Number", :vacuous),   # Union{}, Base, number.jl:7
     ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Bidiagonal", :vacuous),   # Union{}, LinearAlgebra, bidiag.jl:250
     ("convert", "Tuple{typeof(convert), Type{T}, AbstractArray} where T<:BitArray", :vacuous),   # Union{}, Base, bitarray.jl:570

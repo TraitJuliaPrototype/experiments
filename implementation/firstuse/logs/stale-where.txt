@@ -1,0 +1,80 @@
+["set"]
+set 1
+vec 1
+load 1 any 1
+--- before
+  spec Tuple{typeof(gsz), FX{Int64}}
+     ci worlds 1 max owner nothing
+     ci worlds 41357 max owner member_check
+  spec Tuple{typeof(gsz), FX}
+     ci worlds 1 max owner nothing
+  spec Tuple{typeof(gsz), FX{String}}
+CodeInfo(
+1 ── %1  =   builtin Core.memorynew(Memory{Grow}, 1)::Memory{Grow}
+│    %2  =   builtin Core.memoryrefnew(%1)::MemoryRef{Grow}
+│    %3  = %new(Vector{Grow}, %2, (1,))::Vector{Grow}
+│    %4  = %new(FX{Int64}, n)::FX{Int64}
+│    %5  = $(Expr(:boundscheck, true))::Bool
+└───       goto #5 if not %5
+2 ── %7  = intrinsic Base.sub_int(1, 1)::Int64
+│    %8  = intrinsic Base.bitcast(Base.UInt, %7)::UInt64
+│    %9  =   builtin Base.getfield(%3, :size)::Tuple{Int64}
+│    %10 =   builtin Core.getfield(%9, 1)::Int64
+│    %11 = intrinsic Base.bitcast(Base.UInt, %10)::UInt64
+│    %12 = intrinsic Base.ult_int(%8, %11)::Bool
+└───       goto #4 if not %12
+3 ──       goto #5
+4 ── %15 =   builtin Core.tuple(1)::Tuple{Int64}
+│             invoke Base.throw_boundserror(%3::Vector{Grow}, %15::Tuple{Int64})::Union{}
+└───       unreachable
+5 ┄─ %18 =   builtin Base.getfield(%3, :ref)::MemoryRef{Grow}
+│    %19 =   builtin Base.memoryrefnew(%18, 1, false)::MemoryRef{Grow}
+│            builtin Base.memoryrefset!(%19, %4, :not_atomic, false)::FX{Int64}
+└───       goto #6
+6 ──       goto #7
+7 ── %23 = $(Expr(:boundscheck, true))::Bool
+└───       goto #12 if not %23
+8 ── %25 = intrinsic Base.sub_int(1, 1)::Int64
+│    %26 = intrinsic Base.bitcast(Base.UInt, %25)::UInt64
+│    %27 =   builtin Base.getfield(%3, :size)::Tuple{Int64}
+│    %28 =   builtin Core.getfield(%27, 1)::Int64
+│    %29 = intrinsic Base.bitcast(Base.UInt, %28)::UInt64
+│    %30 = intrinsic Base.ult_int(%26, %29)::Bool
+└───       goto #10 if not %30
+9 ──       goto #11
+10 ─ %33 =   builtin Core.tuple(1)::Tuple{Int64}
+│             invoke Base.throw_boundserror(%3::Vector{Grow}, %33::Tuple{Int64})::Union{}
+└───       unreachable
+11 ─       nothing::Nothing
+12 ┄ %37 =   builtin Base.getfield(%3, :ref)::MemoryRef{Grow}
+│    %38 =   builtin Base.memoryrefnew(%37, 1, false)::MemoryRef{Grow}
+│    %39 =   builtin Base.memoryrefget(%38, :not_atomic, false)::Grow
+└───       goto #13
+13 ─ %41 =   builtin (isa)(%39, FX{Int64})::Bool
+└───       goto #15 if not %41
+14 ─       goto #18
+15 ─ %44 =   builtin Core.typeof(%39)::DataType
+│    %45 = $(Expr(:foreigncall, :((:jl_split_table_ptr,)), Ptr{Nothing}, svec(Any, Any), 0, :(:ccall), Compiler.SplitTable(Compiler.SplitState(UInt64[0x0000000000000000, 0x0000000000000000], 0x0000000000000000, Any[]), typeof(gsz), Tuple{}, Int64), :(%44)))::Ptr{Nothing}
+│    %46 =   builtin (%45 === Ptr{Nothing}(0x0000000000000000))::Bool
+│    %47 = intrinsic (Core.Intrinsics.not_int)(%46)::Bool
+└───       goto #17 if not %47
+16 ─ %49 = $(Expr(:foreigncall, :(%45), Int64, svec(Any, Any), 0, :(:ccall), :(Main.gsz), :(%39)))::Int64
+└───       goto #18
+17 ─ %51 =   dynamic Main.gsz(%39)::Any
+│            builtin Core.typeassert(%51, Int64)::Int64
+│    %53 = π (%51, Int64)
+└───       goto #18
+18 ┄ %55 = φ (#14 => 1, #16 => %49, #17 => %53)::Int64
+└───       return %55
+) => Int64
+world 41359
+--- after
+  spec Tuple{typeof(gsz), FX{Int64}}
+     ci worlds 1 max owner nothing
+     ci worlds 41357 41358 owner member_check
+  spec Tuple{typeof(gsz), FX}
+     ci worlds 1 max owner nothing
+  spec Tuple{typeof(gsz), FX{String}}
+vec_ code: 41340 still valid
+  edges svec(CodeInstance for MethodInstance for Vector{Grow}(::UndefInitializer, ::Int64), CodeInstance for MethodInstance for FX(::Int64), CodeInstance for MethodInstance for setindex!(::Vector{Grow}, ::FX{Int64}, ::Int64), CodeInstance for MethodInstance for getindex(::Vector{Grow}, ::Int64), Tuple{typeof(gsz), FX}, CodeInstance for MethodInstance for gsz(::FX{Int64}))
+after: set 3 | vec 1 | vec fresh 3 | load 1 | any 3 | top 3

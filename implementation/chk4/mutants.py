@@ -1,8 +1,8 @@
 # chk4: the repairs broken on purpose: name, the text replaced in src/bounds.jl, by what, the corpus rows (CF…) of which one at least must fail.
 import sys
 M = [
- ("effect-any-result", "            sig[2] === Nothing || ask_below(st, t, sig[2]) || fault!(", "            true || ask_below(st, t, sig[2]) || fault!(", "3"),
- ("effect-none", "            sig[2] === Nothing || ask_below(st, t, sig[2]) || fault!(", "            ask_below(st, t, sig[2]) || fault!(", "1 2"),
+ ("effect-any-result", "            S === Nothing || ask_below(st, t, S) || fault!(", "            true || ask_below(st, t, S) || fault!(", "3"),
+ ("effect-none", "            S === Nothing || ask_below(st, t, S) || fault!(", "            ask_below(st, t, S) || fault!(", "1 2"),
  ("ctor-unread", "&& all(mm -> implicit_ctor((mm::Core.MethodMatch).method), ms)\n            row!", "&& false\n            row!", "5 6"),
  ("ctor-unasked", "            settles!(interp, st, sv, fm, atype)\n            q = Any[fm, atype] ", "            return done(first(julia_rtx(st, atype, max_methods)))\n            q = Any[fm, atype] ", "7"),
  ("field-mutable", "    (i === nothing || (f === getproperty && !reads_field(st, T))) && return nothing\n    return CC.MustAlias(o, v, i, ft)", "    i = Base.fieldindex(T, name)\n    return CC.MustAlias(o, v, i, ft)", "11"),
