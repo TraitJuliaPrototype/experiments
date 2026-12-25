@@ -30,3 +30,168 @@ The trial reads the evidence from each frame's typed code after inference and be
 | 8 | Shapes outside the generator: a branch dead by the count, a constant's frame, Base's code, an object in the image, a task, a finalizer, `@cfunction`, `invoke`, exceptions, the atomic stores | A binary that dies or answers wrongly under `pre`: the rule as decided does not hold there |
 
 *Nothing above this line is changed after the first run.*
+
+## 2. The answers in short
+
+- **a. No program is newly refused, and none grows by more than 0.65 %.** The six programs, the 484 rows of the corpus and 960 generated programs have the verdict they had.
+- **b. The rounds are fewer when a member counts as soon as inference meets it** (4 to 2 in three programs, 4 to 3 in the other three), **but the time falls by 9 % only.** The first round is most of the time.
+- **c. No port's binary misses a member by the optimiser.** Seven members are missed in each of the six programs for another reason: they lie deeper in a constant than the count looks.
+- **d. The decided rule holds, with three changes:** the note is read from the finished frame and not at each statement; a branch dead by the count need not count; and the list of places has to be closed. Today's list lacks at least seven, and each lets a binary die.
+
+| Criterion of §1 | Result |
+|---|---|
+| 1, newly refused | 0. The rule stands |
+| 2, size | at most +0.65 % (target, 9 955 672 to 10 019 672 bytes). Met |
+| 3, counted by `base` and not by `pre` | 0 members in the six programs |
+| 4, counted by `pre` and not by `base` | 2 members of `Exception` (33 in place of 31, +6 %), in the target only. Read by hand (§5): no run can make them |
+| 5, `all` against `pre` | not equal: up to 57 members more. A build needs the note at its answer to be precise, not to be right |
+| 6, rounds | a third fewer or better in 3 of 6 builds, 9 % less time in the check. The first half is met, the second is not: for the architecture review |
+| 7, the generator under `pre` | 0 of 480, twice. `base`: 26 and 20 |
+| 8, other shapes | `pre` repairs 13 of the 19 that die on the base. Six still die: places that no list has (§3) |
+
+## 3. The places, and whether the optimiser can lose each
+
+Today's list is what `closed_note_used!` reads from optimised code. "Can lose it" is said of the note. It does harm where the value then reaches a split that was laid under the old count.
+
+| Place read today | Can the optimiser lose it? | Seen to die on the base |
+|---|---|---|
+| a field in `:new` | yes: an object taken apart, or never made | d1, d4, d6, `const1`, `dead1` to `dead3`, `gen1`, `invoke1`, `invoke2`, `opaque1`, `base1` (a `Ref`) |
+| `setfield!`, `swapfield!` | yes, with the object | by the same way; not seen apart |
+| a call's arguments, a call's result | yes: the callee inlined | not seen: the value is then read where it goes |
+| φ-node, π-node, `typeassert` | yes: folded, or without a use | not seen |
+| a tuple's `getfield` at an index not known | yes: no use, or the index folded | not seen |
+| a constant an operand holds | yes: the operand folded away | not seen |
+| a global read, for the image's value | yes: no use | not seen |
+| `memoryrefset!`, `memoryrefswap!` | no: a memory is not taken apart in this version | |
+| stores to globals | no | |
+| `throw`, the raising foreign calls | only in a branch that is dead | |
+| a split's result at its declared result | noted by inference already, but also of answers that are not used | |
+
+**What no list has.** Each case is a program of `probes/`; the base accepts it and the binary dies with a `MethodError` (`logs/probes.txt`). The optimiser has no part in them.
+
+| Finding | What is not counted | Case | Confirmed by |
+|---|---|---|---|
+| 943 | stores by `replacefield!`, `setfieldonce!`, `modifyfield!`, `memoryrefsetonce!`. From reading, untested: `memoryrefreplace!`, `memoryrefmodify!`, `modifyglobal!` | `atom3` to `atom6` | right under `pre`, which reads them |
+| 944 | the image's value of a global that is no constant: it is asked for in the compiler's own world, where no global of a package or a program exists. `global zoo::Animal = Pet(3)` is enough. And from reading: a read at a concrete type is not noted at all | `image4`, `image6` | right when asked in the latest world |
+| 945 | what a constant holds more than 3 objects deep, or after its 4096th element. The walk stops without a word | `image2`, `image3` | right when all is walked |
+| 946 | a task's result, which the runtime stores (`src/task.c`) | `task1` | right when it is a place |
+| 947 | an element of a tuple stored where the type is a tuple of wider ones: `(Pet(n), 1)` in a `Vector{Tuple{Animal,Int}}` | `tuple2` | right when it is counted |
+
+`MEM_PLACES=1` (mode `pre+places`) reads these too. It costs nothing that can be seen: +0.6 kB in each program, the same rounds.
+
+**The pattern: the count gives up in silence.** A limit, a store it does not know or a value from the runtime ends in "no member", and the verdict stays "fully typed". The principled rule is the reverse: **where the count cannot follow a value, the set is saturated** (its calls stay dynamic, and the check refuses), and a builtin that stores and is on no list is an error of the compiler. The mechanism exists (`closed_note_saturated!`).
+
+## 4. a: what is refused, what grows
+
+Rounds, frames, sizes, members for each mode and each program: `logs/summary.txt` (`summary.py`). All are accepted with 0 errors, equal output and equal pictures, in every mode.
+
+| Program | Members, `base` / `pre` / `pre+places` | Bytes, `base` | `pre` | `pre+places` | Rounds, all three |
+|---|---|---|---|---|---|
+| table | 24 / 24 / 31 | 4 748 640 | −488 | +136 | 4 |
+| report | 54 / 54 / 61 | 7 191 984 | −48 | +584 | 4 |
+| plot | 41 / 41 / 48 | 6 728 224 | −64 | +488 | 4 |
+| ode | 25 / 25 / 32 | 6 539 824 | −32 | +560 | 4 |
+| target | 94 / 96 / 103 | 9 955 672 | +64 000 | +64 616 | 4 |
+| comp, `closed.jl` | 16 / 16 / 23 | 6 130 160 | −64 | 0 | 4 |
+
+- **Per set** the members are the same but for: `Exception` +2 in the target; the error hints' set +7 everywhere under `pre+places` (§5).
+- **comp's own program** (`prog.jl`) is refused on the base, with 26 errors, and with 26 in every mode (`logs/comp.log` at commit d189d218). comp's README has it refused too, with 8 errors on an older Julia (its finding 662).
+- **The corpus** (`logs/corpus-base.log`, `corpus-pre.log`, `corpus-pre+places.log`): 366 of 484 rows pass in all three, with the same line for each row. The rows are checks in a session; none was built as a binary.
+- **The quick build** shares the count by the session's check only; by its README its binary runs over an image with everything in it, so a missed member cannot make it die. It was not run.
+- **Build time** cannot be compared here: each build compiles the trial first. In a session where the trial is compiled, reading the notes takes 0.13 s and applying them 0.17 s, of a check of 6.4 s (`logs/target-pre.log`, second and third check). Built into the compiler it should cost less: applying now walks all answers again after each round.
+
+## 5. c: the members that only the trial counts
+
+- **`TOML.ParserError` and `UndefKeywordError` in the target** (+64 kB). Both are met in the first round only. There a call at a set without members yet has a wide type, and the wide type's methods lead to `Base.parsed_toml` and to `==(::AbstractMatrix, ::UniformScaling)`. From the second round on no call leads there. The count never shrinks, so they stay. `base` does not have them, since it reads only what was compiled. They are too many, not missing.
+- **The seven error hints of Base** (`UndefVarError_hint`, `fielderror_listfields_hint_handler`, …), in all six programs under `pre+places`. They are values in the image's table `Base.Experimental._hint_handlers`, five objects deep, so finding 945 hides them. On the base the set has the three handlers that TraitWorld names itself. I found no run that dies by it: the two small programs I wrote to print such an error are refused in every mode (`hint1`, `hint2`, `logs/late1-hints.log`).
+- So 955's own shape, a member lost by the optimiser, is in none of the six.
+
+## 6. b: the rounds
+
+`live`: a member counts from the moment its frame is inferred. `+nm`: the last round, "no member is a fact", is made only where the round before it met a split without a member; today one such split in any round is enough.
+
+| | Frames inferred, `base` | `live` | `live+nm` |
+|---|---|---|---|
+| table | 12 572 in 4 rounds | 8 373 in 2 | the same |
+| report | 16 455 in 4 | 10 844 in 2 | the same |
+| plot | 14 463 in 4 | 9 673 in 2 | the same |
+| ode | 21 081 in 4 | 17 853 in 3 | the same |
+| target, the build | 27 336 in 4 | 24 290 in 3 | the same |
+| comp | 14 847 in 4 | 12 716 in 3 | 9 930 in 2 |
+| target, the check in a session | 19 210 in 4 | 17 769 in 3 | the same |
+
+The time of the target's check, five modes in turn on one node, three processes each (`logs/rounds.log`, `rounds.py`):
+
+| | Round 1 | 2 | 3 | 4 | All, median of 6 |
+|---|---|---|---|---|---|
+| `base` | 3.91 s | 1.42 | 0.57 | 0.44 | 6.36 s (6.00 to 6.67) |
+| `live` | 4.92 s | 0.48 | 0.32 | | 5.77 s (5.63 to 6.29) |
+| `pre` | 3.80 s | 1.43 | 0.56 | 0.42 | 6.36 s (6.20 to 6.67) |
+
+- **The upper limit is known by this:** a check in one round would save at most the 2.4 s after the first, 38 %. `live` saves 0.6 s of them, 9 %.
+- The times leave out the trial's reading and applying. With them `live` is slower than `base` (7.7 s against 7.0 s for the whole check), since it reads unoptimised frames in the middle of inference and I did not make that fast.
+- **A build gains more than the check:** its later rounds infer again every instance with a split, and all their callers, whatever set grew. In the target's build rounds 3 and 4 find no new member and are 5.8 of 14.1 s. `keep` knows which sets an answer read. Inferring again only what read a set that grew was not measured.
+- **Do not take `+nm` alone.** On the base it makes a wrong binary of `late1` (`logs/late1-hints.log`): a set's count is overwritten by the last split of a round, so a member found between two splits is not seen to have grown. The fourth round hides it today (finding 948). The new count must keep the smallest number a set was split with. `live` does, and is right.
+
+## 7. d: is the rule right?
+
+**Yes: count from inferred code, held with the answer.** Under it 0 of 960 generated programs differ, and every case that the optimiser broke is right.
+
+**Why it is enough.** Let S be the members at the end. Each statement that can run is in the inferred code of an answer that its caller took, and that code was inferred under S. Each value that such a statement forgets is noted, and the notes add nothing to S. So by induction over the run no value of another type reaches a split. The argument needs that every place is noted; §3 is where it breaks.
+
+**Three changes to the rule as decided:**
+1. **Read the note when a frame is finished, not at each statement.** Inference works on slots, where the origin of a value is not known, so everything typed `Any` would flow together. The finished frame in SSA form, before inlining, names the origins. A constant's frame has such code too, so the plan's objection to (a) does not hold; it is (a)'s code with (b)'s carrying. Semi-concrete interpretation needs no note of its own: the general answer's notes cover it. Of a compile-time evaluation only the result counts, as a constant.
+2. **A branch that inference proves dead by the count need not count.** If its condition can become true, the count has grown, and the branch is inferred again (`dead1` to `dead3`).
+3. **A union that flows into a union flows part by part.** Without it the error hints' set had 46 members in place of 3.
+
+**(c), the assertion, works,** where it asks: is this a value of a known type, of a set that was split, and not a counted member of it? Asked only whether a method exists, it raises false alarms, since a split's `isa` is not always folded.
+- On the base it names all 20 generated programs that differ, and 3 more that do not differ at the arguments run (`logs/differs-base-2000.log`; I did not look at the 3). It names each of the 12 cases that the optimiser broke.
+- Under the new rule it names none, in 960 programs.
+- It sees none of the ten cases of §3's second table: there the type is lost before the split. So it cannot replace the list. For those the split's last branch should say, when it runs, that the build missed a member, and not raise a `MethodError` that looks like the program's.
+
+**What was asked about:**
+
+| | |
+|---|---|
+| a branch dead by the count so far | right (`dead1` to `dead3`) |
+| code inferred at constants | right (`const1` to `const3`) |
+| a value forgotten in Base's code | right (`base1` to `base4`, `base6`, `base7`; `base5` is refused on both) |
+| a member only in a global or a constant of the image | **wrong until 944 and 945 are repaired** (`image2` to `image4`, `image6`); `image1`, `image5` right |
+| kept code of other packages' images | not met: in all builds every answer reached had its notes, so all of it was inferred in the build's process. Only `keep`'s kept checks bring code from elsewhere, and they need the note stored with the answer |
+| `invoke`, `invokelatest`, finalizers, `@cfunction`, opaque closures, generated functions | right |
+| tasks | a value stored in a task is right (`task2`); its **result is wrong until 946** (`task1`) |
+
+**What would break it:** an answer that reaches the program without its notes; a place not on the list; a value made by C code. The first is `keep`'s one function. For the other two the count must saturate, as §3 says.
+
+**Also found:** the comment in `typeinf_ext_toplevel` says that none of a build's code is inferred before its rounds. 5555 frames are, for a small program, by the closed rules and with no member counted. Their notes are needed (`all` and `live` made wrong binaries of every accepted probe without them, `logs/kept-probes.log` at commit d189d218). I found no wrong binary by it today (`early1`).
+
+## 8. What I recommend for part 2
+
+1. The rule as in §7, its notes on the `InferenceResult` beside `keep`'s.
+2. The five missing places, 943 to 947, in the same stage: they are the same promise, and cost nothing.
+3. Saturation in place of every silent limit, and a gate that lists the storing builtins and fails at one that no place reads.
+4. The assertion, as an error of the build.
+5. The smallest count per set and round (948).
+6. `live`, and inferring again only what read a set that grew: to the architecture review, with §6.
+
+## 9. What I did not look at
+
+- comp's other programs (`pnb1` to `pnb9`), the quick build, the corpus' rows as binaries.
+- The build time, but for the note in §4.
+- Values that C code makes, other than a task's result; `WeakRef` is right in one case (`weak1`).
+- b1 and b3 (finding 952) die under `pre` as on the base: they are `keep`'s repair. Under `live` they are right.
+- `live` over the corpus: its list of frames grows with every check of a session, and I stopped it.
+
+## 10. How to run
+
+Each script says its own command in its head; `MEM` as in §1, `+nm` and `+places` as above.
+
+| | |
+|---|---|
+| `demo.sh`, `target.sh`, `comp.sh`, then `summary.py` | the six programs |
+| `rounds.sh`, `rounds.py` | the check's rounds, timed |
+| `probes.sh`, then `verdicts.sh` | small programs, session against binary |
+| `differs.sh <seed> 12 40` | the review's generator |
+| `corpus.sh` | the must-refuse corpus |
+
+The logs of `demo-all`, `demo-live*`, `target-all`, `target-live*` and `rounds.log` are from commit d189d218, the others from d03b1f74, which adds `MEM_PLACES` and the assertion's condition; for the modes both have, the rounds and members are the same. `differs-base.log` and `differs-pre.log` (seeds 1000) are from the first commits.
