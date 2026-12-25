@@ -16,8 +16,11 @@ setname(sig) = (x = pair(sig)[1]; one(x isa TypeVar ? x.ub : x, 60))
 wide(sig) = (s = pair(sig)[2]; s isa TypeVar && s.ub === Any)
 member(sig) = (s = pair(sig)[2]; one(s isa TypeVar ? "<:" * string(s.ub) : s, 120))
 # the methods a recorded lookup finds now that it did not record, and those it no longer finds
-function changed(sig, es, i, n)
-    now = Base._methods_by_ftype(sig, -1, Base.get_world_counter()); now === nothing && return "?"
+const KEPT = applicable(RU.verify_invokesig, Any, first(methods(sin)), UInt(0), Any[], nothing)      # (since stage keep: a check's kept code, owned by the build's table)
+kept(c) = c.owner isa Core.MethodTable ? c.owner : nothing; more(c) = KEPT ? (kept(c),) : ()
+function changed(sig, es, i, n, k = nothing)
+    now = k === nothing || C.is_absence_sig(sig) ? Base._methods_by_ftype(sig, -1, Base.get_world_counter()) : C.findall(sig, C.BuildMethodTable(Base.get_world_counter(), k)); now === nothing && return "?"
+    now isa C.MethodLookupResult && (now = now.matches)
     old = Any[RU.get_method_from_edge(es[i+j-1]) for j in 1:n]; ms = Any[m.method for m in now]
     if C.is_absence_sig(sig); ms = Any[m.method for m in now if ccall(:jl_absence_met_at_bottom, Cint, (Any,), m.spec_types) == 0]; end
     new = setdiff(ms, old); gone = setdiff(old, ms)
@@ -42,21 +45,21 @@ function cause(c, seen = IdSet{Any}())
     while j <= length(es)
         e = es[j]
         if e isa Int
-            n = abs(e); s = es[j+1]; d = changed(s, es, j + 2, n)
+            n = abs(e); s = es[j+1]; d = changed(s, es, j + 2, n, kept(c))
             if d !== nothing
                 C.is_absence_sig(s) && return wide(s) ? "every membership of " * setname(s) * (n == 0 ? "" : ": " * d) : "a membership of $(setname(s)) at $(member(s)): " * d
                 return "call " * one(s, 160) * ": " * d
             end
             j += 2 + n
         elseif e isa Union{Core.CodeInstance,Core.MethodInstance}
-            RU.verify_call(mi_of(e).specTypes, es, j, 1, Base.get_world_counter(), true, Any[])[2] == 0 && return "call " * one(mi_of(e).specTypes, 160) * ": another method"
+            RU.verify_call(mi_of(e).specTypes, es, j, 1, Base.get_world_counter(), true, Any[], more(c)...)[2] == 0 && return "call " * one(mi_of(e).specTypes, 160) * ": another method"
             e isa Core.CodeInstance && !holds(e) && rest === nothing && (rest = e); j += 1
         elseif e isa Core.Binding; RU.binding_was_invalidated(e) && return "binding " * string(e.globalref); j += 1
         elseif e isa Method; j += 1
         else
             x = es[j+1]
             if !(x isa Core.MethodTable) && e isa Type
-                m = x isa Method ? x : mi_of(x).def; w = RU.verify_invokesig(e, m, Base.get_world_counter(), Any[])
+                m = x isa Method ? x : mi_of(x).def; w = RU.verify_invokesig(e, m, Base.get_world_counter(), Any[], more(c)...)
                 w[2] == 0 && return "invoke " * one(e, 160)
                 x isa Core.CodeInstance && !holds(x) && rest === nothing && (rest = x)
             end
