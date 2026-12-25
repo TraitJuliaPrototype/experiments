@@ -58,6 +58,26 @@ right("a struct's family, and the variables another argument fixes", ["R" => ENT
 wrong("a method that fixes no variable by the other argument", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec) where {U,V} = (push!(e.own, r.u); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
 wrong("the struct's own type asked for more than it states", "R", r"\+|length|no method", ["R" => ENTER * "export g\nsz(x::Wrap) = length(x.x)\nsz(x) = 0\ng(x) = sz(x)"])
 wrong("one variable of two fixed", "R", r"convert", ["R" => ENTER * "export g\nbad!(e::En{U,V}, r::Rec{U}) where {U,V} = (push!(e.at, r.v); nothing)\nbad!(e::En, r) = nothing\ng(e::En, r) = bad!(e, r)"])
+# Every method that may take an open value is read, also beside one whose part of the call the other argument fixes (`Rc{U}` in an `En{U}`), a
+# part that Julia's inference does not record what it leaves out of.
+const PARTS = """
+export Sh, Tr, Rc, Sq, E1, R1, h, seen
+@trait Sh begin; ar(x::Sh)::Float64; end
+@trait Tr{U} begin; at(x::Tr{U})::U; end
+struct Sq; end
+@implement Sh Sq begin; ar(x) = 1.0; end
+struct Rc{U, C <: Sh}; u::U; c::C; end
+struct E1{U}; u::U; end
+struct R1; c::Any; end
+three(x::Int) = x + 3
+seen(e::E1, r) = h(e, r)
+h(e::E1, r) = 0
+"""
+right("a method at a family the other argument fixes, one with the struct's bound unwritten", ["P" => PARTS * "h(e::E1{U}, r::Rc{U}) where {U} = 1\nh(e::E1, r::Rc) = 2\nh(e::E1, r::R1) = 3"],
+    "seen(E1(1), Rc(1, Sq())) == 1 && seen(E1(1), Rc(1.0, Sq())) == 2 && seen(E1(1), R1(\"a\")) == 3 && seen(E1(1), 1) == 0")
+wrong("a fault in a method beside one at a family the other argument fixes", "P", r"three", ["P" => PARTS * "h(e::E1{U}, r::Rc{U}) where {U} = 1\nh(e::E1, r::R1) = three(r.c)"])
+wrong("the same beside one at a trait the other argument fixes", "P", r"three", ["P" => PARTS * "h(e::E1{U}, r::Tr{U}) where {U} = 1\nh(e::E1, r::R1) = three(r.c)"])
+wrong("the struct's bound asked for more", "P", r"radius", ["P" => PARTS * "h(e::E1{U}, r::Rc{U,C}) where {U,C} = r.c.radius"])
 # A value of open type that may be a tuple: a method for `Tuple` or `NTuple{N,T}` is read at one element, as an entry's own tuple argument is.
 const ALL = """
 export Bag, all!, keep!
@@ -72,6 +92,18 @@ keep!(b::Bag, x) = all!(b, x)
 right("a value that may be a tuple", ["T" => ALL], "(b = Bag(Int[]); keep!(b, (1, 2)); keep!(b, 3); keep!(b, [4]); keep!(b, ()); b.xs == [1, 2, 3, 4])")
 wrong("the tuple's elements asked for a sum", "T", r"\+", ["T" => ALL * "export g\nsm(x::Tuple) = x[1] + x[1]\nsm(x) = 0\ng(x) = sm(x)"])
 wrong("the elements given to a function that takes numbers", "T", r"fl|no method", ["T" => ALL * "export g\nfl(x::Float64) = x\nsm(x::NTuple{N,T}) where {N,T} = fl(x[1])\nsm(x) = 0.0\ng(x) = sm(x)"])
+# A field read by its name in a function that takes a tuple, or any number of arguments: the field's own type.
+const PART = """
+export Part, amount, first_amount
+struct Part; label::String; n::Int; end
+three(x::Int) = x + 3
+amount(ps::Part...) = (s = 0; for p in ps; s += three(p.n); end; s)
+of(p::Part) = three(p.n)
+first_amount(ps::Tuple, p::Part) = of(p)
+"""
+right("a field beside a tuple", ["Q" => PART], "amount(Part(\"a\", 1), Part(\"b\", 2)) == 9 && first_amount((1, 2), Part(\"a\", 1)) == 4")
+wrong("another field there", "Q", r"three", ["Q" => PART * "export g\ng(ps::Part...) = three(ps[1].label)"])
+wrong("a field whose name the count decides", "Q", r"three", ["Q" => PART * "export g\ng(p::Part, xs::Tuple) = three(getproperty(p, length(xs) == 1 ? :n : :label))"])
 # A family written bare (`x::Holder`), its variable bounded by a trait with an operation on two of the same type: read as `Holder{T} where T` is.
 const HOLD = """
 export Num, Holder, twice, sum2
