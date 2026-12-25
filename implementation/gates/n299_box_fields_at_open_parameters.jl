@@ -133,4 +133,50 @@ right("asserted at a trait", ["P" => ASSERT * "e(x) = a(x::A)"], "e(M()) == 1")
 right("asserted at a union with nothing", ["P" => ASSERT * "e(x) = (y = x::Union{Nothing,A}; y === nothing ? 0 : a(y))"], "e(M()) == 1 && e(nothing) == 0")
 wrong("asserted at a trait, asked for more", "P", r"length|no method", ["P" => ASSERT * "e(x) = length(x::A)"])
 wrong("the nothing of a union not asked for", "P", r"Nothing|no method", ["P" => ASSERT * "e(x) = a(x::Union{Nothing,A})"])
+# A test of an open value against a trait at the method's variable: what passes is a member of it, for the module's own functions too
+const TESTED = """
+export e, C, D, M, H, R
+@trait C{U} begin; c(x::C{U}, u::U)::Bool; end
+@trait D{U} begin; d(x::D{U}, u::U)::Int; end
+struct M; end
+struct H{U}; cs::Vector{C{U}}; ds::Vector{D{U}}; end
+c(::M, u::Int) = u > 1
+@implement C{Int} M
+"""
+const KEEPS = """
+keep!(v::Vector{C{U}}, x::C{U}) where {U} = (push!(v, x); nothing)
+keep!(v::Vector{D{U}}, x::D{U}) where {U} = (push!(v, x); nothing)
+"""
+right("a value tested against a trait at the method's variable, given to the module's own function",
+      ["P" => TESTED * KEEPS * "function e(h::H{U}, x)::Nothing where {U}; x isa D{U} && return keep!(h.ds, x); x isa C{U} && return keep!(h.cs, x); throw(MethodError(keep!, (h.cs, x))); end"],
+      "(h = H{Int}(C{Int}[], D{Int}[]); e(h, M()); length(h.cs) == 1 && length(h.ds) == 0)")
+right("its operation called there", ["P" => TESTED * "e(h::H{U}, x, u::U) where {U} = x isa C{U} ? c(x, u) : false"], "e(H{Int}(C{Int}[], D{Int}[]), M(), 2)")
+wrong("the other branch given to the function", "P", r"no method", ["P" => TESTED * KEEPS * "e(h::H{U}, x) where {U} = x isa C{U} ? nothing : keep!(h.cs, x)"])
+wrong("the member of one trait given as another's", "P", r"no method", ["P" => TESTED * KEEPS * "e(h::H{U}, x) where {U} = x isa C{U} ? keep!(h.ds, x) : nothing"])
+wrong("the trait at another variable", "P", r"no method|undeclared", ["P" => TESTED * "e(h::H{U}, x, u::V) where {U,V} = x isa C{U} ? c(x, u) : false"])
+# A member of one trait tested against another: it is a member of both
+const BOTH = """
+export e, C, D, M, N, H
+@trait C{U} begin; c(x::C{U}, u::U)::Bool; end
+@trait D{U} begin; d(x::D{U}, u::U)::Int; end
+struct M; end
+struct N; end
+struct H{U}; cs::Vector{C{U}}; ds::Vector{D{U}}; end
+c(::Union{M,N}, u::Int) = u > 1
+d(::M, u::Int) = u
+@implement C{Int} M
+@implement D{Int} M
+@implement C{Int} N
+"""
+right("a member of one trait tested against another", ["P" => BOTH * "e(x::C{Int}) = x isa D{Int} ? (c(x, 1) ? 0 : d(x, 2)) : 7"], "e(M()) == 2 && e(N()) == 7")
+right("a member of one trait asserted at another", ["P" => BOTH * "e(x::C{Int}) = (y = x::D{Int}; c(y, 1) ? 0 : d(y, 2))"], "e(M()) == 2")
+right("the same at a variable", ["P" => BOTH * "e(x::C{U}, u::U) where {U} = x isa D{U} ? (c(x, u) ? 0 : d(x, u)) : 7"], "e(M(), 1) == 1 && e(N(), 1) == 7")
+right("the items of one vector sorted by another trait", ["P" => BOTH * "keep!(v::Vector{D{U}}, x::D{U}) where {U} = (push!(v, x); nothing)\ne(h::H{U}) where {U} = (for x in h.cs; x isa D{U} && keep!(h.ds, x); end; nothing)"],
+      "(h = H{Int}(C{Int}[M(), N()], D{Int}[]); e(h); length(h.ds) == 1)")
+right("one with a method for both", ["P" => BOTH * "h(x::C) = 1\nh(x::D) = 2\nh(x::All{C,D}) = 3\ne(x::C{Int}) = x isa D{Int} ? h(x) : 0"], "e(M()) == 3 && e(N()) == 0")
+right("the items of one vector at another trait's type", ["P" => BOTH * "k(x::D{Int}) = d(x, 3)\ne(h::H{U}) where {U} = (n = 0; for x in h.cs; x isa D{Int} && (n += k(x)); end; n)"], "e(H{Int}(C{Int}[M(), N()], D{Int}[])) == 3")
+wrong("a function tied at the two", "P", r"ambigu|dispatch", ["P" => BOTH * "h(x::C) = 1\nh(x::D) = 2\ne(x::C{Int}) = x isa D{Int} ? h(x) : 0"])
+wrong("the same after an assertion", "P", r"ambigu|dispatch", ["P" => BOTH * "h(x::C) = 1\nh(x::D) = 2\ne(x::C{Int}) = h(x::D{Int})"])
+wrong("the same at a variable", "P", r"ambigu|dispatch", ["P" => BOTH * "h(x::C) = 1\nh(x::D) = 2\ne(x::C{U}, u::U) where {U} = x isa D{U} ? h(x) : 0"])
+wrong("the other branch", "P", r"no method", ["P" => BOTH * "e(x::C{Int}) = x isa D{Int} ? 0 : d(x, 2)"])
 done("n299_box_fields_at_open_parameters")

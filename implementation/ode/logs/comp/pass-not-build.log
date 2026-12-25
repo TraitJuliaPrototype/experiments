@@ -1,0 +1,32 @@
+== typed -
+[ Info: Main.P: fully typed; 4 calls rest on undeclared code
+┌ Warning: `f6(::Int64)` is an entry that the check of P passed, at types it is declared for, and the compiler leaves a call in it to run time. The call runs; a build refuses it. This is a fault of the check, not of the call (please report it):
+│ NotFullyTypedError: not fully typed: f6(::Int64)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-tw/src/fullytyped.jl:1532
+CASE	f1	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f2	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f3	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{All{Callable{Tuple{}, Any}, Function}}}, f3(f::Union{Compiled{<:All{Callable{Tuple{}, Any}, Function}}, Dynamic{<:All{Callable{Tuple{}, Any}, Function}}}) @ Main.P /p/projects/coen/julia-trait-bound/experiments/implementation/comp/pass-not-build.jl:10)
+   session	"1.0"
+CASE	f4	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f4(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/experiments/implementation/comp/pass-not-build.jl:11)
+   session	"1.0"
+CASE	f5	pass	builds_ahead: builds
+   session	"1.0"
+CASE	f6	pass	builds_ahead: builds
+   obligation	TraitWorld.Bounds.Obligation(Tuple{typeof(>), Int64, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/experiments/implementation/comp/pass-not-build.jl:13)
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Type{DomainError}, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/experiments/implementation/comp/pass-not-build.jl:13)
+   session	"DomainError with 0:\n"
+CASE	f7	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f8	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   session	[2.0, 1.0]
+CASE	f9	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f9(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/experiments/implementation/comp/pass-not-build.jl:17)
+   session	"1.0"

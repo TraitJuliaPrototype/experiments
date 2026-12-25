@@ -160,4 +160,36 @@ wrong("another family's type", "P", r"no method", ["P" => FAM * "mk(::Type{Vecto
 right("a family of arrays given", ["P" => FAM * "n(x, v::Vector) = length(v)\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"], "f(1, W([1, 2])) == 2")
 wrong("a method that takes a part of the family", "P", r"part|left to dispatch|no method", ["P" => FAM * "n(x, v::Vector{Int}) = 1\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
 wrong("its element asked for more", "P", r"three", ["P" => FAM * "three(x::Int) = 3\nn(x, v::Vector) = three(v[1])\nf(x, w::W) = n(x, w.v::Vector{T} where {T <: Real})"])
+# An exception keeps the function it names and never calls it
+const NAMES = """
+export e, A, M, N
+@trait A begin; a(x::A)::Int; end
+struct M; end
+struct N; end
+a(::M) = 1
+@implement A M
+g(x::A) = a(x)
+"""
+right("an exception that names a function", ["P" => NAMES * "e(x) = x isa A ? g(x) : throw(MethodError(g, (x,)))"], "e(M()) == 1")
+wrong("the function read there and called", "P", r"left to dispatch|undeclared", ["P" => NAMES * "e(x) = MethodError(g, (x,)).f(x)"])
+wrong("an exception of the module's own that calls it", "P", r"no method", ["P" => NAMES * "struct Er{F} <: Exception; f::F; Er(f::F, x) where {F} = (f(x); new{F}(f)); end\ne(x) = Er(g, x)"])
+# A family bounded by a family: each open type at its bound; a struct bounded by an intersection of traits, one with an open parameter
+const NEST = "export e\n"
+right("a vector of vectors", ["P" => NEST * "n(u::AbstractVector{<:Integer}) = length(u)\ne(u::AbstractVector{<:AbstractVector{<:Integer}}) = length(u) == 0 ? 0 : n(u[1])"], "e([[1, 2]]) == 2")
+wrong("its inner element taken for one type", "P", r"th|no method|part", ["P" => NEST * "th(x::Int) = 3\ne(u::Vector{<:Vector{<:Integer}}) = th(u[1][1])"])
+wrong("an inner vector taken for a number", "P", r"\+", ["P" => NEST * "e(u::Vector{<:Vector{<:Integer}}) = u[1] + 1"])
+const TWO = """
+export e, V, A, B2, M
+@trait A{U} begin; a(x::A{U})::U; end
+@trait B2 begin; b(x::B2)::Int; end
+struct V{S <: All{A,B2}}; s::S; end
+struct M{U}; u::U; end
+a(m::M) = m.u
+b(::M) = 1
+@implement A{U} M{U} where {U}
+@implement B2 M{U} where {U}
+"""
+right("a struct bounded by an intersection with an open parameter", ["P" => TWO * "e(v::V) = b(v.s)"], "e(V(M(2.0))) == 1")
+wrong("its value asked for more", "P", r"length|no method", ["P" => TWO * "e(v::V) = length(v.s)"])
+wrong("two of them added", "P", r"\+|no method", ["P" => TWO * "e(v::V, w::V) = v.s + w.s"])
 done("n298_variable_within_the_structs_bound")
