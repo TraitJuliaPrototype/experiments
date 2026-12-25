@@ -3,7 +3,7 @@
 # another type are refused.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n299_box_fields_at_open_parameters.jl
-include("ode_programs.jl")
+include(joinpath(@__DIR__, "..", "ode", "programs.jl"))
 const VIEW = """
 export View, state_of, at, stop!, late!, half!, keep!
 @trait View{U, T} begin

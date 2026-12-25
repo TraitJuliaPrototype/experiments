@@ -2,7 +2,7 @@
 # check. Code that asks more of `L` is refused as where the method writes the bound itself.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n298_variable_within_the_structs_bound.jl
-include("ode_programs.jl")
+include(joinpath(@__DIR__, "..", "ode", "programs.jl"))
 const SHAPES = "S" => """
 export Shape, area, Sq, N, total, first_of, P2, pick, Two, both, U3, u3
 @trait Shape begin; area(s::Shape)::Float64; end

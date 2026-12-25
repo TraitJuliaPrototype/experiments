@@ -1,8 +1,8 @@
-node csp14c02, load 75.18 81.24 83.84, 2026-12-25T09:16:29+01:00, arm stage, engine on, julia fcec20aeef, TraitWorld 33cae8b+dirty, TraitDifferentialEquations b76156a
+node csp14c03, load 75.02 78.12 77.72, 2026-12-25T11:04:53+01:00, arm stage, engine on, julia fcec20aeef, TraitWorld 8d58552, TraitDifferentialEquations ee63f2c
 TraitTables 7b849fd
 TraitCSV 266e15d
 TraitMakie a133867
-MODULE	TableCore	entries 26 pass 22 refused 3 notyet 1	6.3 s
+MODULE	TableCore	entries 26 pass 22 refused 3 notyet 1	8.1 s
 V	TableCore	TableCore.jl:31	pass	nrows	Vector{TraitWorld.Opaque{1}}	returns Int64
 V	TableCore	TableCore.jl:32	pass	cell	Vector{TraitWorld.Opaque{1}}, Int64	returns TraitWorld.Opaque{1}
 V	TableCore	TableCore.jl:47	pass	Table	Vector{String}, Vector{Column}	returns Table{Any}
@@ -58,7 +58,7 @@ V	TableCore	TableCore.jl:289	refused	celltypetext	Dynamic{Column{TraitWorld.Opaq
 F	dispatch	TableCore.jl:284	left to dispatch at the module's own function: Tuple{typeof(TraitTables.TableCore.typetext), Any} (one method that covers each split of its unions settles it)
 F	dispatch	TableCore.jl:284	left to dispatch: Tuple{typeof(convert), Type{String}, AbstractString}
 V	TableCore	TableCore.jl:292	pass	cellstring	Dynamic{Column{TraitWorld.Opaque{2}}}, Int64	returns String
-MODULE	CSVCore	entries 18 pass 16 refused 0 notyet 2	0.6 s
+MODULE	CSVCore	entries 18 pass 16 refused 0 notyet 2	0.7 s
 V	CSVCore	CSVCore.jl:22	pass	cellat	String, Int64, Int64	returns SubString{String}
 V	CSVCore	CSVCore.jl:39	pass	parsecell!	Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}, String, Int64, Int64	returns Bool
 V	CSVCore	CSVCore.jl:40	pass	emptylike	Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}	returns Vector{TraitWorld.StandIns.Opaque_1_under_CSVCell}
@@ -79,7 +79,7 @@ V	CSVCore	CSVCore.jl:191	pass	Fields	String	returns TraitCSV.CSVCore.Fields
 V	CSVCore	CSVCore.jl:193	pass	addfield!	TraitCSV.CSVCore.Fields, String, String, Dynamic{CSVColumn{TraitWorld.Opaque{2}}}	returns Nothing
 V	CSVCore	CSVCore.jl:211	notyet	readschema	String, UInt8, TraitCSV.CSVCore.Fields, String	returns Vector{Column}
 F	notyet	CSVCore.jl:216	not yet: an obligation on another package's code that no check discharged: Tuple{typeof(TraitTables.TableCore.samename), String, String}
-MODULE	PlotCore	entries 108 pass 95 refused 0 notyet 13	1.0 s
+MODULE	PlotCore	entries 108 pass 95 refused 0 notyet 13	1.4 s
 V	PlotCore	PlotCore.jl:39	pass	npoints	Matrix{Float64}	returns Int64
 V	PlotCore	PlotCore.jl:40	pass	pointx	Matrix{Float64}, Int64	returns Float64
 V	PlotCore	PlotCore.jl:41	pass	pointy	Matrix{Float64}, Int64	returns Float64
@@ -316,7 +316,7 @@ F	notyet	PlotCore.jl:241	not yet: an obligation on another package's code that n
 F	notyet	PlotCore.jl:242	not yet: an obligation on another package's code that no check discharged: Tuple{Type{Cairo.CairoContext}, Cairo.CairoSurfaceBase{UInt32}}
 V	PlotCore	PlotCore.jl:326	pass	plotlabel	TraitWorld.StandIns.Opaque_2_under_Plot	returns String
 V	PlotCore	PlotCore.jl:326	pass	drawsample!	TraitWorld.StandIns.Opaque_6_under_Plot, TraitMakie.PlotCore.Canvas, Float64, Float64, Float64	returns Nothing
-MODULE	ODECore	entries 173 pass 170 refused 2 notyet 1	36.8 s
+MODULE	ODECore	entries 173 pass 170 refused 2 notyet 1	49.0 s
 V	ODECore	core.jl:88	pass	primal	Float16	returns Float64
 V	ODECore	core.jl:89	pass	primal	Float32	returns Float64
 V	ODECore	core.jl:90	pass	primal	Float64	returns Float64
@@ -452,13 +452,13 @@ V	ODECore	core.jl:1543	pass	step!	ODECore.ParamIntegrator{TraitWorld.Opaque{1}, 
 V	ODECore	core.jl:1581	pass	solve_core	Tsit5, ODECore.CoreProblem{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{TraitWorld.StandIn	returns ODECore.CoreSolution{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}
 V	ODECore	core.jl:1583	pass	init_core	Tsit5, ODECore.CoreProblem{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{TraitWorld.StandIn	returns ODECore.Tsit5Integrator{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber, ODECore.CoreProblem{TraitWorld.StandIns.O
 V	ODECore	frontend.jl:19	pass	ODEFunction	TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}, TraitWorld.Opaque{4}, TraitWorld.Opaque{5}	returns ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}
-V	ODECore	frontend.jl:25	pass	ODEFunction	TraitWorld.Opaque{1}	returns ODEFunction{T, Nothing} where T
-V	ODECore	frontend.jl:33	pass	mass_matrix	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns TraitWorld.Opaque{3}
-V	ODECore	frontend.jl:36	pass	system	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns Any
-V	ODECore	frontend.jl:39	pass	jac_prototype	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns Any
-V	ODECore	frontend.jl:69	pass	ODEProblem	Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}, TraitWorld.Opaque{2}	returns Any
-V	ODECore	frontend.jl:73	pass	ODEProblem	Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{4}	returns Any
-V	ODECore	frontend.jl:147	pass	remake	ODEProblem{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{TraitWorld.S	returns Any
+V	ODECore	frontend.jl:25	pass	ODEFunction	TraitWorld.Opaque{1}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{TraitWorld.StandIns.Opaque_100945_under_CallableTupleTraitWor
+V	ODECore	frontend.jl:41	pass	mass_matrix	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns TraitWorld.Opaque{3}
+V	ODECore	frontend.jl:44	pass	system	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns Any
+V	ODECore	frontend.jl:47	pass	jac_prototype	ODEFunction{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}	returns Any
+V	ODECore	frontend.jl:77	pass	ODEProblem	Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}, TraitWorld.Opaque{2}	returns Any
+V	ODECore	frontend.jl:81	pass	ODEProblem	Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{4}	returns Any
+V	ODECore	frontend.jl:161	pass	remake	ODEProblem{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber, TraitWorld.Opaque{2}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Float64}, Nothing}}, Dynamic{Callable{Tuple{Matrix{TraitWorld.S	returns Any
 V	ODECore	core.jl:109	pass	jacobian!	TraitWorld.StandIns.Opaque_7_under_ODEProblemTraitTraitWorldStandInsOpaque1, Matrix{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Vector{TraitWorld.StandIns.Opaque_1_under_ODECoreStateNumber}, Float64	returns Nothing
 V	ODECore	core.jl:109	pass	rhs_function	TraitWorld.StandIns.Opaque_4_under_ODEProblemTraitTraitWorldStandInsOpaque1	returns Nothing
 V	ODECore	core.jl:173	pass	initialize!	TraitWorld.StandIns.Opaque_8_under_CallbackTraitWorldOpaque1TraitWorldOpaqu, TraitWorld.Opaque{5}, TraitWorld.Opaque{6}, Dynamic{IntegratorView{TraitWorld.Opaque{1}, TraitWorld.Opaque{2}, TraitWorld.Opaque{3}}}	returns Nothing
@@ -480,29 +480,18 @@ V	ODECore	core.jl:1233	pass	Newton	@NamedTuple{linsolve::Dynamic{LinearSolver}, 
 V	ODECore	core.jl:1233	pass	Newton	@NamedTuple{maxiters::Dynamic{IntegerLike}, tol::Dynamic{Floatable}}, Type{ODECore.Newton}	returns ODECore.Newton{DenseLU}
 V	ODECore	core.jl:1233	pass	Newton	@NamedTuple{linsolve::Dynamic{LinearSolver}, tol::Dynamic{Floatable}}, Type{ODECore.Newton}	returns ODECore.Newton{Dynamic{LinearSolver}}
 V	ODECore	core.jl:1233	pass	Newton	@NamedTuple{linsolve::Dynamic{LinearSolver}, maxiters::Dynamic{IntegerLike}}, Type{ODECore.Newton}	returns ODECore.Newton{Dynamic{LinearSolver}}
-V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, sys::TraitWorld.Opaque{3}, jac_prototype::TraitWorld.Opaque{4}}, Type{ODEFunction}, TraitWorld.Opaque{5}	returns ODEFunction
-V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{mass_matrix::TraitWorld.Opaque{1}, sys::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns ODEFunction{T, Nothing} where T
-V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, sys::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns ODEFunction
-V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns ODEFunction
-V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, sys::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns ODEFunction
-V	ODECore	frontend.jl:69	pass	ODEProblem	@NamedTuple{}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}, TraitWorld.Opaque{2}	returns Any
-V	ODECore	frontend.jl:69	pass	ODEProblem	@NamedTuple{callback::TraitWorld.Opaque{3}}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_5_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{6}, TraitWorld.Opaque{2}	returns Any
-V	ODECore	frontend.jl:73	pass	ODEProblem	@NamedTuple{}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{4}	returns Any
-V	ODECore	frontend.jl:73	pass	ODEProblem	@NamedTuple{callback::TraitWorld.Opaque{2}}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}	returns Any
-V	ODECore	frontend.jl:147	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, p::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_	returns Any
-V	ODECore	frontend.jl:147	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, p::TraitWorld.Opaque{4}, callback::TraitWorld.Opaque{5}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_6_under_ODECoreStateNumber, TraitWorld.Opaque{7}, Dynamic{Callable{Tuple{Ve	returns Any
-V	ODECore	frontend.jl:147	pass	remake	@NamedTuple{tspan::TraitWorld.Opaque{1}, p::TraitWorld.Opaque{2}, callback::TraitWorld.Opaque{3}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_4_under_ODECoreStateNumber, TraitWorld.Opaque{5}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_4_under_ODECoreStateNumber}, Vector{Trai	returns Any
-V	ODECore	frontend.jl:147	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, p::TraitWorld.Opaque{3}, callback::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaq	returns Any
-V	ODECore	frontend.jl:147	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, callback::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.	returns Any
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.ColorSpec}, x)` at /p/projects/coen/julia-trait-bound/wt/ode-root/TraitMakie/src/TraitMakie.jl:93 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.ColorSpec, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.ColorSpec (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-root/TraitWorld/src/declared.jl:700
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.MarkerShape}, x)` at /p/projects/coen/julia-trait-bound/wt/ode-root/TraitMakie/src/TraitMakie.jl:94 (TraitMakie) returns arg 2, outside TraitMakie.PlotCore.MarkerShape, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.MarkerShape (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-root/TraitWorld/src/declared.jl:700
-┌ Warning: `convert(::Type{TraitMakie.PlotCore.Sample}, x::AbstractVector{<:Real})` at /p/projects/coen/julia-trait-bound/wt/ode-root/TraitMakie/src/TraitMakie.jl:99 (TraitMakie) returns Vector{#s42 of arg 2} (where arg 2 is Vector{TraitWorld.StandIns.Opaque_1_under_Real}), outside TraitMakie.PlotCore.Sample, the declared result of `convert(T, x)`, a `T` (what a conversion means). Return within TraitMakie.PlotCore.Sample (traits §6.8)
-└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/ode-root/TraitWorld/src/declared.jl:700
-
-  1 dependency had output during precompilation:
-┌ TraitMakie
-│  [Output was shown above]
-└  
+V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, sys::TraitWorld.Opaque{3}, jac_prototype::TraitWorld.Opaque{4}}, Type{ODEFunction}, TraitWorld.Opaque{5}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{ODECore.Called, ODECore.Called, T}, ODEFunction{ODECore.Calle
+V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{mass_matrix::TraitWorld.Opaque{1}, sys::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{TraitWorld.StandIns.Opaque_100945_under_CallableTupleTraitWor
+V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, sys::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{ODECore.Called, ODECore.Called, T}, ODEFunction{ODECore.Calle
+V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, jac_prototype::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{ODECore.Called, ODECore.Called, T}, ODEFunction{ODECore.Calle
+V	ODECore	frontend.jl:25	pass	ODEFunction	@NamedTuple{jac::TraitWorld.Opaque{1}, mass_matrix::TraitWorld.Opaque{2}, sys::TraitWorld.Opaque{3}}, Type{ODEFunction}, TraitWorld.Opaque{4}	returns Union{ODEFunction{ODECore.Called, Nothing, T}, ODEFunction{ODECore.Called, ODECore.Called, T}, ODEFunction{ODECore.Calle
+V	ODECore	frontend.jl:77	pass	ODEProblem	@NamedTuple{}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}, TraitWorld.Opaque{2}	returns Any
+V	ODECore	frontend.jl:77	pass	ODEProblem	@NamedTuple{callback::TraitWorld.Opaque{3}}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{2}, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_5_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{6}, TraitWorld.Opaque{2}	returns Any
+V	ODECore	frontend.jl:81	pass	ODEProblem	@NamedTuple{}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_3_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{4}	returns Any
+V	ODECore	frontend.jl:81	pass	ODEProblem	@NamedTuple{callback::TraitWorld.Opaque{2}}, Type{ODEProblem}, Dynamic{Callable{Tuple{Vector{TraitWorld.Opaque{1}}, Vector{TraitWorld.Opaque{1}}, Nothing, Float64}, Nothing}}, TraitWorld.StandIns.Opaque_4_under_AbstractVectorTraitWorldOpaque1, TraitWorld.Opaque{5}	returns Any
+V	ODECore	frontend.jl:161	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, p::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_	returns Any
+V	ODECore	frontend.jl:161	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, p::TraitWorld.Opaque{4}, callback::TraitWorld.Opaque{5}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_6_under_ODECoreStateNumber, TraitWorld.Opaque{7}, Dynamic{Callable{Tuple{Ve	returns Any
+V	ODECore	frontend.jl:161	pass	remake	@NamedTuple{tspan::TraitWorld.Opaque{1}, p::TraitWorld.Opaque{2}, callback::TraitWorld.Opaque{3}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_4_under_ODECoreStateNumber, TraitWorld.Opaque{5}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaque_4_under_ODECoreStateNumber}, Vector{Trai	returns Any
+V	ODECore	frontend.jl:161	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, p::TraitWorld.Opaque{3}, callback::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.Opaq	returns Any
+V	ODECore	frontend.jl:161	pass	remake	@NamedTuple{u0::TraitWorld.StandIns.Opaque_2_under_AbstractVectorTraitWorldOpaque1, tspan::TraitWorld.Opaque{3}, callback::TraitWorld.Opaque{4}}, typeof(remake), ODEProblem{TraitWorld.StandIns.Opaque_5_under_ODECoreStateNumber, TraitWorld.Opaque{6}, Dynamic{Callable{Tuple{Vector{TraitWorld.StandIns.	returns Any
 exit 0

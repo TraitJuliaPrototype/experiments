@@ -3,7 +3,7 @@
 # own check holds the member to. 920: an operation whose result names the member beside another type, `::Union{Self, Float64}`.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n301_contracts_words_at_open_values.jl
-include("ode_programs.jl")
+include(joinpath(@__DIR__, "..", "ode", "programs.jl"))
 const SERIES = "A" => """
 export Series, stamps, value
 @trait Series{T} begin

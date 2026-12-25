@@ -2,7 +2,7 @@
 # parameters too: `jac!(m::Model{T}, J::Matrix{T}) = …`. A default that asks more of `T` than the trait states is refused.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n300_defaults_at_the_operations_types.jl
-include("ode_programs.jl")
+include(joinpath(@__DIR__, "..", "ode", "programs.jl"))
 right("arguments at the parameters", ["W" => """
 export Model, fill_all!, put!, rate, View, told, tell
 @trait View{T} begin; tell(v::View{T})::T; end

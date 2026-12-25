@@ -50,5 +50,5 @@ function wrong(name, at, why::Regex, mods)
     occursin(why, r[2]) || return fail(name, "refused for another reason: $(r[2])")
     return nothing
 end
-as_script(f) = dirname(abspath(f)) == (@__DIR__)      # (run as a script; in a session of ../ode/serve.sh it goes on)
+as_script(f) = dirname(abspath(f)) == normpath(joinpath(@__DIR__, "..", "gates"))      # (run as a script; in a session of ../ode/serve.sh it goes on)
 done(gate) = (println(gate, FAILS[] == 0 ? ": OK ($(COUNT[]) programs)" : ": FAILED ($(FAILS[]) of $(COUNT[]))"); as_script(PROGRAM_FILE) ? exit(FAILS[] == 0 ? 0 : 1) : (FAILS[] = COUNT[] = 0))
