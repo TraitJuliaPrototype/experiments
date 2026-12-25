@@ -3,9 +3,9 @@
 # (the `InferenceResult`, or the code instance made of it), with the answers the frame's calls took. After a round the notes of every answer that the
 # program's code reaches are applied. A note: (1, T, P) a type forgotten at a place, (2, S, P) a flow, (3, global, place) a read, (4, global, _) a store,
 # (5, value, P) a constant at a place, (6, value, _) a constant the code holds.
-let mode = QuoteNode(Symbol(get(ENV, "MEM", "base"))), names = get(ENV, "MEM_NAMES", "0") == "1"
+let mode = QuoteNode(Symbol(get(ENV, "MEM", "base"))), names = get(ENV, "MEM_NAMES", "0") == "1", nm = get(ENV, "MEM_NM", "0") == "1"
 Core.eval(Core.Compiler, quote
-    const MEM = $mode; const MEM_NAMES = $names
+    const MEM = $mode; const MEM_NAMES = $names; const MEM_NM = $nm      # (MEM_NM=1: "a split with no member was met" is asked of the last round, not of every round so far)
     mutable struct MemState
         buf::Union{Nothing,Vector{Any}}      # where the notes go while a frame is read; `nothing`: to the tables
         cur::Any                             # the answer whose code the optimizer has in hand
@@ -404,6 +404,29 @@ Core.eval(Core.Compiler, quote
                     mem_store!(args[2], args[3], args[4], ir, r)
                 elseif f === Core.replaceglobal! && length(args) >= 5
                     mem_store!(args[2], args[3], args[5], ir, r)
+                elseif contains_is((modifyfield!, Core.modifyglobal!, Core.memoryrefmodify!), f) && length(args) >= (f === Core.memoryrefmodify! ? 4 : 5)
+                    # (`modifyfield!(x, name, op, y)`: the result of `op(old, y)` goes to the place, the old value and `y` to `op`)
+                    P = nothing
+                    if f === Core.memoryrefmodify!
+                        R = mem_type(args[2], ir)
+                        R isa DataType && R <: GenericMemoryRef && isconcretetype(R) && (P = closed_site(R, 0, R.parameters[2]))
+                    elseif f === modifyfield!
+                        O = mem_type(args[2], ir); nm = argextype(args[3], ir)
+                        O isa DataType && isconcretetype(O) && nm isa Const && (P = mem_field(O, nm, nothing))
+                    else
+                        P = mem_global(argextype(args[2], ir), argextype(args[3], ir))
+                        P === nothing || push!(MEMS.buf::Vector{Any}, 4, (closed_global_place(argextype(args[2], ir).val, argextype(args[3], ir).val)::Pair).first, nothing)
+                    end
+                    (P isa ClosedSite || P isa Type) || continue
+                    for a in as
+                        a = a::SimpleVector
+                        note_used_type!(a[3], P)
+                        closed_keeps_type(a[3]) || note_closed_flow!(closed_site(a[4] === nothing ? a[2] : a[4], 0, a[3]), P)
+                        mi = a[2]::MethodInstance; spec = unwrap_unionall(mi.specTypes)
+                        spec isa DataType && length(spec.parameters) == 3 || continue
+                        closed_keeps_type(spec.parameters[2]) || (note_used_type!(closed_place_type(P), closed_site(mi, 2, spec.parameters[2])); note_closed_flow!(P, closed_site(mi, 2, spec.parameters[2])))
+                        closed_keeps_type(spec.parameters[3]) || mem_value!(args[f === Core.memoryrefmodify! ? 4 : 5], closed_site(mi, 3, spec.parameters[3]), ir, r)
+                    end
                 elseif contains_is((setfield!, Core.swapfield!, Core.setfieldonce!, Core.replacefield!), f)
                     k = f === Core.replacefield! ? 5 : 4
                     length(args) >= k || continue
@@ -551,9 +574,19 @@ Core.eval(Core.Compiler, quote
     mem_why(@nospecialize(C)) = length(get(() -> Any[], closed_tables().used_at, C))
     # --- the rounds' ends
     function closed_note_runtime!()
-        MEMS.round = 0; MEMS.ntotal = 0; MEMS.nopt = 0; MEMS.tread = UInt64(0); MEMS.tapply = UInt64(0); MEMS.last = Any[]; MEMS.all = Any[]
+        MEMS.round = 0; MEMS.ntotal = 0; MEMS.nopt = 0; MEMS.tread = UInt64(0); MEMS.tapply = UInt64(0); MEMS.last = Any[]
         MEMS.first = IdDict{Any,Int}(); MEMS.infer = true; empty!(MEM_SEEN); MEMS.t0 = MEMS.tstart = _time_ns()
-        return mem0_closed_note_runtime!()
+        mem0_closed_note_runtime!()
+        # (frames that the build's process inferred by the closed rules before the rounds: their code is used, so their notes count)
+        length(MEMS.all) == 0 || Core.println(Core.stderr, "MEM|", MEM, "|before the rounds|frames ", length(MEMS.all))
+        if MEM_NAMES
+            for k in 1:length(MEMS.all); Core.println(Core.stderr, "EARLY|", k, "|", (MEMS.all[k]::SimpleVector)[3]); end
+        end
+        if MEM === :live
+            for fr in MEMS.all; mem_put!(fr::SimpleVector, false, MEM_SEEN); end
+            closed_memo_reset!()
+        end
+        return nothing
     end
     closed_note_result!(@nospecialize(rt), @nospecialize(P), @nospecialize(interp = nothing), @nospecialize(sv = nothing), @nospecialize(info = nothing)) =
         MEM === :pre || MEM === :all ? nothing : mem0_closed_note_result!(rt, P, interp, sv, info)
@@ -574,13 +607,14 @@ Core.eval(Core.Compiler, quote
     end
     function closed_build_reinfer!(world::UInt, stale::Union{Nothing,IdSet{Any}} = nothing, @nospecialize(owner = nothing))
         MEMS.first = IdDict{Any,Int}(); MEMS.infer = true
+        MEM_NM && (closed_tables().no_member_met = false)       # (every instance that met a split is inferred again, and says it again)
         return mem0_closed_build_reinfer!(world, stale, owner)
     end
     function closed_used_reset!(t::ClosedTables = closed_tables())
         MEMS.last === nothing || mem_report()
         return mem0_closed_used_reset!(t)
     end
-    closed_report_saturated() = (mem_report(); mem0_closed_report_saturated())
+    closed_report_saturated() = (mem_report(); MEMS.all = Any[]; mem0_closed_report_saturated())
 end)
 unsafe_store!(cglobal(:jl_require_world, UInt), Base.get_world_counter())
 unsafe_store!(cglobal(:jl_typeinf_world, UInt), Base.get_world_counter())
