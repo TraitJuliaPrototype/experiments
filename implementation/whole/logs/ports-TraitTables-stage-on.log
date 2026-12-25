@@ -1,0 +1,41 @@
+node csp14c06, load 6.84 5.91 6.37, 2026-12-25T01:32:52+01:00, julia 42bb66d562, arm stage-on, sources 4b654055
+TraitWorld 03550a7 TraitTables 483867f TraitCSV 05013ee TraitMakie 0c9cc30 TraitDifferentialEquations 3618806 
+== TraitTables 483867f
+ERROR: LoadError: Some tests did not pass: 5 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/test/runtests.jl:33
+Test Summary: | Pass  Total  Time
+TraitTables   |   14     14  2.5s
+
+TraitTables: missing cells: Error During Test at /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/test/runtests.jl:33
+  Got exception outside of a @test
+  NotFullyTypedError: not fully typed: summarize(::Compiled{Vector{Any}}, ::String)
+    a build refuses 1 call it cannot resolve:
+    /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:217  `push!(seen, x)` reaches code whose types are not known: `oldk[i]` is `Any` in `rehash!` (dict.jl:167)
+        → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+        1 call is refused because of it: `push!(::Set{Any}, ::Any)`
+    each refused call: `fully_typed(summarize, (Compiled{Vector{Any}}, String)).sites`; not refused: 3 dispatched in a session only (`session_sites`)
+  Stacktrace:
+    [1] _fully_typed_hook(site::Core.SimpleVector)
+      @ TraitWorld /p/projects/coen/julia-trait-bound/wt/whole-root/TraitWorld/src/fullytyped.jl:1370
+    [2] nrows
+      @ /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:25 [inlined]
+    [3] summarize(c::Compiled{Vector{Any}}, name::String)
+      @ TraitTables.TableCore /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:227
+    [4] describe(t::Table)
+      @ TraitTables.TableCore /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/src/TableCore.jl:252
+    [5] top-level scope
+      @ /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/test/runtests.jl:34
+    [6] macro expansion
+      @ /p/projects/coen/julia-trait-bound/wt/decl-julia/usr/share/julia/stdlib/v1.13/Test/src/Test.jl:1967 [inlined]
+    [7] macro expansion
+      @ /p/projects/coen/julia-trait-bound/wt/whole-root/TraitTables/test/runtests.jl:43 [inlined]
+    [8] include(mod::Module, _path::String)
+      @ Base ./Base.jl:322
+    [9] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:344
+   [10] _start()
+      @ Base ./client.jl:577
+Test Summary:              | Pass  Error  Total  Time
+TraitTables: missing cells |    5      1      6  2.8s
+RNG of the outermost testset: Random.Xoshiro(0xb63436fdf5991449, 0x3e8771cf9a8494f0, 0x386f7497615fb8bf, 0x6193e9775e614172, 0x370335a540ae38f2)
+TraitTables: exit 1
