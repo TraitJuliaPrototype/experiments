@@ -1,0 +1,17 @@
+node csp14c10, load 9.78 3.87 1.47, 2026-12-25T11:47:33+01:00, arm base, engine on, julia fcec20aeef, TraitWorld f665c26, TraitDifferentialEquations 3618806
+CASE 922: a helper that makes R{typeof(s)}(s, n) of a value known by its trait
+   check: passes
+   runs:  3
+   build: fails convert( fieldtype( #ctor-self#::Type{Main.K1.Twice{var"#s190"}} where var"#s190"<:Main.K1.Src, 1::Int64 )::Type{<:Main.K1.Src}, s::Main.K1.Src )::Any in Twice at string:9
+CASE 929: a number of arguments makes a type
+   check: passes
+   runs:  raises MethodError: no method matching total(::Matrix{Float64}) The function `total` exists, but no method is defined for this combination of argument types. Closest candidates are: total(!Matched::Vector{Float64}) @ Main.K2 string:5 
+   build: builds 
+CASE 927: a callable struct made of a function kept without a signature
+   check: refused: BoundsCheckError: the bounds check of Main.K3 refused 1 of 1 methods e: notyet: not yet: a method of the module's own, no entry of its check, run by another owner's code (call it from the module's own code, a loop in place of `map`): Tuple{Main.K3.Pf, Any}, at Tuple{Main.K3.Pf{F, Int64} where F<:Callable{Tuple{Int64, Int64}, Int64}, Int64} (string:12) e: nomethod: no method for some type of the call: Tuple{typeof(unw
+   runs:  5
+   build: unbacked it splits over the members of Callable, Callable{Tuple{Int64, Int64}, Int64}
+CASE 928: a value of which nothing is declared, called at a stated signature
+   check: refused: BoundsCheckError: the bounds check of Main.K4 refused 1 of 1 methods e: openvalue: a callee that holds a stand-in has no known owner (under the bound: more than 60 methods): Tuple{TraitWorld.Opaque{1}, Int64} (string:6)
+   runs:  5
+   build: builds 
