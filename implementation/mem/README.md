@@ -228,3 +228,72 @@ pass. It is not built into the stage.
   instance again.
 - **How:** `rounds.sh`, three runs by turns against the build as it is, on one node.
 - **Refuted if** the later rounds fall by less than a third, or if `late1` or a probe of `kept-probes` gives a wrong binary.
+
+## 13. The two later parts of the rule, attacked
+
+**The parts.**
+- *An object made at a type that is not concrete belongs to the frame that makes it.* `(x, n)` with `x` known as `Animal` alone is such an object. What is put in it is not
+  a value of every `Tuple`: it is read back only where the object itself arrives. A varargs method's tail is one too.
+- *A call that no answer resolves gives no value.* The build refuses every program that holds such a call, so nothing it gives is counted.
+
+**How the first is attacked:** `escape.jl` makes 37 ways by which such an object leaves its frame, each with 7 readings of it where its type is not known.
+- The ways: a global, a `Ref{Any}`, a field of type `Any`, `setfield!` through a value of another static type, a field of one of two types, a vector, a dictionary, an `IdDict`,
+  a captured variable, a closure's field, a task, a channel, a finalizer, an address and back, an exception's field, the raised value itself, keywords, a conversion, splats,
+  tails, `Base.setindex`, `map`, `ntuple`, `merge`, a `Pair`, an object in an object, one place that two frames reach, a φ-node, `compilerbarrier`, `invokelatest`.
+- `HIDE=1`: `hide` gives its argument at the set, as inference knows it. `HIDE=2`: through a place that forgets it. Only `HIDE=1` can fail a build: with the other the type is at the set already.
+- Gate n308 runs all 259 programs. `widen.jl` with `WIDE=2` puts the ways between the generator's others, up to three in a row.
+
+**What it found, each repaired at the rule:**
+- *A field of one of two types* (`either`): an object made at a union of concrete types is stored to at each of them.
+- *An exception's field* (`raised`): the build infers a cached answer again when it needs its source, and keeps the new code with the old answer. The second inference knows less of
+  what is raised, so the new code forgets more. Its evidence was not counted. Now the code in the output counts, whichever inference made it (`ClosedTables.made_again`; probe `raise1`).
+- *A field that is read where its type is known* (`made3`, `made4`): what is put in an object made at a family is in the fields of the family's concrete types too.
+
+**The controls:**
+
+| Build | Ways that differ, of 37 (`HIDE=1`) | Log |
+|---|---|---|
+| the base with `drops` | 19 (132 programs) | `logs/escape-drops.log` |
+| this stage with the first part cut out (`tools/cut/`) | 15 (15 programs: the reading by `(a, b) = t::Tuple{Any,Any}`) | `logs/escape-cut.log` |
+| this stage | 0 | `logs/n308.log` |
+
+**How the second is attacked:** `open1` to `open8` hold a call that no answer resolves, in code that only `invokelatest`, a task, an `atexit` hook, a finalizer, a C callback, a
+`Threads.@threads` loop or a splat reaches, and in a branch that inference does not ask. All are refused, with `Error #1: unresolved …` and the line (gate n309).
+- The verifier reads every code instance of the output, whatever reaches it. A call it lets through without an answer is one that raises always, so it gives no value.
+
+## 14. A crash of plain Julia, found by a probe (finding 972)
+
+`plain/pointer.jl` crashes in a plain session of v1.13.2 (`julia-vanilla`), and on `next` before this stage.
+- It makes a mutable object, keeps it with `GC.@preserve`, passes `pointer_from_objref` of it to a function, and reads it back there with `unsafe_pointer_to_objref(p)::Animal`.
+- The program is allowed by the documentation of both functions, so it is worth a line in the findings.
+- It is not repaired here: plain Julia has it, and nothing of this stage makes it worse. The probe `ptr3` has a form that does not meet it.
+- Run it with `ulimit -c 0`: it leaves a core file otherwise. The one it left in the workspace's root is removed.
+
+## 15. The rule as built
+
+**A build counts a member where code forgets its type, and reads that code once: when its inference has finished, before the optimiser changes it.**
+- The reading (`Compiler/src/forgotten.jl`, `read_forgotten!`) notes each value that goes to a place that does not keep its type, and each flow from one such place to another. It holds
+  the notes with the answer, and with them the answers that the code's calls took.
+- After each round the build counts the notes of the code in its output, and of every answer that code took, inlined, evaluated or compiled (`closed_note_used!`).
+- One table says for each builtin what it stores where, one for each function of the runtime (`CLOSED_STORES`, `CLOSED_RUNTIME_STORES`). Gate n310 goes through all builtins.
+- A constant's objects are walked to the end, each once. There is no limit of depth or length (finding 945): the 603 constants of the target's session take 41 ms together, the largest,
+  of 12,871 objects, 12 ms (`logs/walk.log`).
+- **A set whose members cannot be listed is saturated:** calls at it stay dynamic, and the build refuses the program with the set, the place and who makes the value. Three causes: a value
+  that C code makes, a set that still grows after round 16, more than 1024 members.
+- **A member that was missed all the same ends the build or the program with an error that says so.** The verifier refuses a call that a member not counted reaches. A split's last branch
+  raises an error that names the set and the value's type (`Core._split_rest`), in place of a `MethodError` that looks like the program's own.
+- 948: the smallest number of candidates is kept for each set and round.
+
+**What it does not see, by assumption.** Code that the program evaluates when it runs (`eval`, `include`). The check's answer lists each line of the program, or of a package outside Julia
+and TraitWorld, that evaluates code (`eval1`: the binary ends with the message above, never with a wrong value).
+
+**Choices, marked mine:**
+- The evidence is no kind of `keep`'s notes and is not taken by `take_notes!`. `keep` hands notes over while it infers, when this evidence does not exist yet. The reading links each
+  statement to the answers it took in the end, so an answer thrown away on the way counts nothing.
+- An object made at a type that is not concrete belongs to the frame that makes it (§13). Before that rule every such tuple shared one place, and the target's second round met every type at
+  every set (`logs/carry-before.log`, `logs/carry-after.log`).
+- A call that no answer resolves gives no value (§13).
+- A field read or stored to where the object's type is not known joins the fields of the objects that arrive there, by name.
+- The fields of Julia's own errors that hold a value (`TypeError.got`, `BoundsError.a`, `MethodError.f` and `args`) are places.
+- A finished task in a global or a constant is not walked: no image can hold one (`task5` to `task7`: refused, "Task cannot be serialized").
+- A C function of a library keeps only what it is given as `Any`; a pointer stores objects only as `Ptr{Any}`; `jl_call_in_typeinf_world` gives no value of the program.

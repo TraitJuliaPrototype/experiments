@@ -1,5 +1,5 @@
-csp14c06 2026-12-25T15:43:03+01:00 load 52.37 51.92 55.26 | julia 5018aa49d9 TraitWorld d766124 TraitCSV 266e15d TraitTables 7b849fd TraitMakie a133867 TraitDifferentialEquations 3618806 | mem ba49cfdc MEM=built
-must-refuse corpus: julia 5018aa49d9*, TraitWorld d766124, 484 rows
+csp14c02 2026-12-25T19:32:18+01:00 load 79.55 81.49 81.55 | julia 90a3fed47d TraitWorld 3b4400d TraitCSV 266e15d TraitTables 7b849fd TraitMakie a133867 TraitDifferentialEquations 3618806 | mem 0a80e8c9+edits MEM=built
+must-refuse corpus: julia 90a3fed47d*, TraitWorld 3b4400d, 484 rows
 A1    dispatch: an owner-only helper's second method, at Int                     must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA1), mode 
 A2    dispatch: an owner-only helper's second method, at AbstractString          must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA2), mode 
 A3    dispatch: an owner-only function at Type{T}, a second method at Type{Int}  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PA3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PA3), mode 
@@ -175,7 +175,7 @@ CF23  a method at one member's wrapper alone                                    
 CF24  two values of type `Any` taken for one type                                must refuse PASS  refused at its package: PackageCheckError: the module Main.N_CF24 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CF24), mode 
 CF25  code given to Julia's code, one of its answers no method there takes       must refuse XFAIL (T-247)  defines; program: try; Core.eval(N_CF25, :(g(Dict(1 => 1), 2))); true; catch; false; end is false
 CF26  a method that names one variable at two places, wrong there                must refuse PASS  refused at its package: PackageCheckError: the module Main.N_CF26 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CF26), mode 
-CF27  `@info` in a checked package                                               must pass   FAIL  defines; program: try; Core.eval(N_CF27, :(g(1))); true; catch; false; end is false
+CF27  `@info` in a checked package                                               must pass   PASS  defines; program: the declaration holds
 C-ok  rule 10: a callee defined below the method, its result within              must pass   PASS  defines; program: the declaration holds
 D1    rule 10: a narrowed branch returns its field                               must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD1
 D2    rule 10: a narrowed branch returns another type                            must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_UnitsD2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_UnitsD2
@@ -415,7 +415,7 @@ RV7B  R7's control: the own function called directly                            
 RV7C  an obligation at concrete types that Julia types Union{} (push! of a String to Vector{Int}) in a branch must refuse PASS  refused at its package: PackageCheckError: the module Main.R5_P7C is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7C), mode 
 RV7D  an own function given to Core.finalizer: its frame's fault not reached by an edge must refuse PASS  refused at its package: PackageCheckError: the module Main.R5_P7D is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7D), mode 
 RV7E  R7D's control: the own function called directly                            must refuse PASS  refused at its package: PackageCheckError: the module Main.R5_P7E is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.R5_P7E), mode 
-RW1   ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode warn: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
+RW1   the same module checked again in a later world (an arm's fresh stand-in kept across worlds) must refuse PASS  ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode warn: 0 surface faults; 2 entries checked at their check signatures, 1 not fully typed there
 │   rule 7: bad(::K) where {K}
 │       K (open): fault
 │       refusal: unresolved call: (nosuch::Any)(x::TraitWorld.Opaque{1})::Any at string:10 below bad (string:10)
@@ -429,6 +429,8 @@ RW1   ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode 
 │       existential: rule 16: convert(::Type{Opaque{1}}, ::Any) lies in no declared signature of `convert`, in bad (string:10)
 │       unfollowed: (::Any)(::Opaque{1}) may take more than 32 methods, in bad (string:9)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/package.jl:1026
+┌ Info: x
+└   x = 1
 ┌ Warning: Main.MR_PN13 sees only the fully typed surface; its package check entered 1 frame of Julia's code no declaration settled (traits §13):
 │   `Tuple{typeof(typemax), Dynamic{All{Bounded, IntegerLike}}}` from room (string:5)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/traitbase.jl:411
@@ -477,7 +479,7 @@ RW1   ┌ Warning: @warn_not_fully_typed: check_fully_typed(Main.N_CB87B), mode 
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/package.jl:1026
 ┌ Warning: `hash(t::Main.MR_PZ4P.T4, h::UInt64)` at string:4 (Main.MR_PZ4P) returns String, outside UInt64, the declared result of `hash(::Any, ::UInt64)::UInt64` (Base, declared.jl:169). Return within UInt64 (traits §6.8)
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/declared.jl:700
-the same module checked again in a later world (an arm's fresh stand-in kept across worlds) must refuse PASS  defines; program: the declaration holds
+defines; program: the declaration holds
 RX3   push! of a Union{Int, String} to a Vector{Int}: one split raises a MethodError in Julia's code must refuse XFAIL (T-208)  defines; program: try R6_P3.v3(1) == 1 catch; false end is false
 RX3B  v[1] = y at Vector{Int}, y a Union{Int, String}: one split raises a MethodError in Julia's code must refuse XFAIL (T-208)  defines; program: try R6_P3B.v3b(1) == 0 catch; false end is false
 T1    X14 restricted to the surface: something(x) is outside TraitBase           must refuse PASS  refused at its package: SurfaceError: the module Main.MR_PT1 sees only the fully typed surface `TraitWorld.TraitBase` (traits §13), and uses 1 name outside it: `something` is not in th
@@ -546,4 +548,4 @@ Z7n   Z7 without the cache primed (the verdict must not depend on the cache)    
 Z8    a checked package's non-public declared function, reached from no entry    must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8B is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8B), mod
 Z8b   a checked package's non-public @declare'd function, reached from no entry  must refuse PASS  refused at its package: PackageCheckError: the module Main.MR_PZ8bA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PZ8bA), m
 Z9    a later method within the declaration, outside the narrowed result (owner's edit) must refuse XFAIL (T-195)  defines; program: false is false
-rows: 365 of 484 pass; 118 expected failures of a deviation row
+rows: 366 of 484 pass; 118 expected failures of a deviation row

@@ -37,6 +37,22 @@ const LEAVES = Any[
     r -> :(loud(inner($(Symbol(:DEEP, rand(r, 1:3)))))),
     r -> :(try; throw($(tagged(r))); catch e; loud(e::Animal); end)]
 const PLAIN = leaf
+# WIDE=2: the ways by which an object made at a type that is not concrete leaves its frame (escape.jl), each with a reading, between the others; a value goes through
+# up to three ways, each made in a function of its own or in this one
+if get(ENV, "WIDE", "1") == "2"
+    include(joinpath(@__DIR__, "escape.jl"))
+    push!(WIDE, ESCAPE)
+    const REFUSED = (:keywords, :pairs, :merge)          # (refused where the value is known only by the set, on the base too)
+    filter!(w -> !(w[1] in REFUSED), WAYS)
+    # each way's local variables have names of their own: one assigned twice in a function and captured is a `Box`, which types no task it holds
+    const COUNT = Ref(0)
+    renamed(x, names, i) = x isa Symbol ? (x in names ? Symbol(x, i) : x) : x isa Expr ? Expr(x.head, Any[renamed(a, names, i) for a in x.args]...) : x
+    way(r, x) = (COUNT[] += 1; renamed(pick(r, WAYS)[2](x), (:t, :g_, :h_, :s, :o, :c, :w, :y), COUNT[]))
+    chained(r) = (x = beast(r); for _ in 1:rand(r, 0:2); x = :(part($(way(r, x)))); end; way(r, x))
+    empty!(LEAVES)
+    append!(LEAVES, [r -> pick(r, READS)(chained(r)), r -> pick(r, READS)(chained(r)), r -> :(begin; OUT[] = $(chained(r)); 1; end), r -> :(begin; o_ = OUT[]; o_ isa Tuple{Animal,Int} ? $(pick(r, READS)(:o_)) : 0; end),
+                     r -> :(begin; push!(MANY, $(chained(r))); 1; end), r -> :(sum(x -> x isa Tuple{Animal,Int} ? legs(x[1]) : 0, MANY; init = 0)), r -> :(begin; global zoo; zoo = $(beast(r)); 1; end), r -> :(loud(zoo))])
+end
 wideleaf(r) = rand(r) < 0.75 ? pick(r, LEAVES)(r) : PLAIN(r)
 function widebody(r, i, d)
     c = rand(r, 1:8)
@@ -46,7 +62,8 @@ function widebody(r, i, d)
     return :($(widebody(r, i, d - 1)) + $(widebody(r, i, d - 1)))
 end
 function wideprogram(seed)
-    r = Xoshiro(seed); nf = rand(r, 3:8); q = Any[HEAD.args..., WIDE[1].args...]
+    r = Xoshiro(seed); nf = rand(r, 3:8); q = Any[HEAD.args...; (w.args for w in WIDE)...]
+    length(WIDE) > 1 && push!(q, pick(r, HIDES))
     for i in 1:3
         push!(q, :(const $(Symbol(:DEEP, i)) = nest(Pet(Tag{$(rand(r, 1:12))}($i)), $(rand(r, 1:9)))))
     end
