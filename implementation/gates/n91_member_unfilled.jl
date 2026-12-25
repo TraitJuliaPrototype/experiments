@@ -30,17 +30,18 @@ w = Base.get_world_counter()
 a = newci(mi_of(u91, Int))               # not filled: the placeholder's worlds
 b = newci(mi_of(u92, Int)); fillci!(b, w)  # filled, not yet updated
 c = newci(mi_of(u93, Int))               # noted with a member whose check passes
+# (the last argument, the compiler's measure of a recursion: none here)
 # the three notes in one compiled call, nothing else run between: a task about to run code answers the notes that wait
 # (`member_wait_queue`), so the next statement's calls may answer them, before the drain below
-note3(s1, s2, m, a, b, c) = (ccall(:jl_member_note_use, Cint, (Any, Any, Any), s1, m, a),
-                             ccall(:jl_member_note_use, Cint, (Any, Any, Any), s1, m, b),
-                             ccall(:jl_member_note_use, Cint, (Any, Any, Any), s2, m, c))
+note3(s1, s2, m, a, b, c) = (ccall(:jl_member_note_use, Cint, (Any, Any, Any, Any), s1, m, a, nothing),
+                             ccall(:jl_member_note_use, Cint, (Any, Any, Any, Any), s1, m, b, nothing),
+                             ccall(:jl_member_note_use, Cint, (Any, Any, Any, Any), s2, m, c, nothing))
 const s1, s2, m91 = Tuple{typeof(twice91), W91{Float64}}, Tuple{typeof(twice91), W91{Int}}, which(twice91, (W91{Float64},))
 @assert which(twice91, (W91{Int},)) === m91
 const noted = note3(s1, s2, m91, a, b, c)
-@assert noted === (Cint(0), Cint(0), Cint(0))
+@assert noted === (Cint(3), Cint(3), Cint(3)) "each is noted for the queue: $noted"
 ccall(:jl_member_queue_drain, Cint, ())   # (an outermost inference since the notes may have drained them already)
-@assert ccall(:jl_member_note_use, Cint, (Any, Any, Any), Tuple{typeof(twice91), W91{Float64}}, which(twice91, (W91{Float64},)), nothing) == 1 "the check failed"
+@assert ccall(:jl_member_note_use, Cint, (Any, Any, Any, Any), Tuple{typeof(twice91), W91{Float64}}, which(twice91, (W91{Float64},)), nothing, nothing) == 1 "the check failed"
 @assert ended(b) "code filled before the failure is ended: $(b.min_world):$(b.max_world)"
 fillci!(a, w)
 @assert ended(a) "code filled after the failure is ended: $(a.min_world):$(a.max_world)"

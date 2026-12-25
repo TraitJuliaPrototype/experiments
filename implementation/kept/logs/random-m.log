@@ -1,0 +1,31 @@
+csp14c10
+2026-12-25T14:18:22+01:00
+8.98 23.46 18.55 5/3550 3778270
+julia version 1.13.2
+keep-tw 5df2936
+keep-julia 580bb7066a
+edits offered: 7181
+within: questions 99, refused 30; VERDICTS THAT DIFFER 1, other refused calls 1, another text alone 1; not asked 5, asked on one side only 0; kept 226.5 s, from nothing 490.0 s
+VERDICT 14 Tuple{typeof(Base.__unsafe_string!), String, SubString{String}, Int64} 
+---- kept: accepted 
+fully typed: second(::Vector{String})
+  12 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  REPL[2]:9  TraitMakie.lines!(::Any, ::Vector{Float64}, ::Vector{Float64})
+  coreio.jl:9  Core._apply_iterate(::typeof(iterate), ::typeof(print), ::Tuple{IO}, ::Tuple{String, String, Float64}, ::Tuple{String})
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:687  Axis(::Vector{Plot}, ::String, ::String, ::String, ::Scale, ::Scale, ::Int64, ::Int64)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:688  push!(::Vector{Axis}, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:762  TraitMakie.PlotCore.Transform2D(::Float64, ::Float64, ::Float64, ::Float64, ::Float64, ::Float64, ::Scale, ::Scale)
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitMakie/src/PlotCore.jl:784  TraitMakie.PlotCore.draw!(::Plot, ::Canvas, ::Any)
+  … 6 more 
+---- from nothing: refused 
+not fully typed: second(::Vector{String})
+  a build refuses 1 call it cannot resolve:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitWorld/src/build_errors.jl:25  `ps[1]` is `Any`: its type is not known when compiled
+      → write `ps[1]::T`, with `T` the type it must have
+      1 call is refused because of it: `_apply_iterate(iterate::typeof(iterate), print_to_string::typeof(Base.print_to_string), (…)::Core…`
+
+  each refused call: `fully_typed(second, (Vector{String},)).sites`; not refused: 12 dispatched in a session only (`session_sites`)
+CALLS 21 Tuple{typeof(>>), UInt32, UInt64}
+across: questions 32, refused 13; VERDICTS THAT DIFFER 0, other refused calls 0, another text alone 1; not asked 0, asked on one side only 0; kept 192.2 s, from nothing 254.6 s
+sessions that loaded an image: 32 of 32; ERRORS 0

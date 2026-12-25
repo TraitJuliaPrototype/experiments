@@ -1,0 +1,62 @@
+# finding 959: one edit, asked by the smaller program. random.jl these (after a question, then the edit); fresh.jl (the edit before the session's first question)
+== stage 580bb7066a, 5df2936, after a question: kept | from nothing
+keep.out:accepted   888 ms  1 Tuple{typeof(Base.__unsafe_string!), String, SubString{String}, Int64}
+keep.out:accepted  1103 ms  no edit, at the end
+never.out:refused  3210 ms  1 Tuple{typeof(Base.__unsafe_string!), String, SubString{String}, Int64}
+never.out:accepted  3023 ms  no edit, at the end
+== base f62ad2edb9, 1a8859d, after a question: kept | from nothing
+keep:accepted   677 ms  1 Tuple{typeof(Base.__unsafe_string!), String, SubString{String}, Int64}
+keep:accepted   960 ms  no edit, at the end
+never:refused  3385 ms  1 Tuple{typeof(Base.__unsafe_string!), String, SubString{String}, Int64}
+never:accepted  3226 ms  no edit, at the end
+== stage, a new session's first question: no image | with the image
+fresh-0.log:refused  3673 ms  fresh
+fresh-0.log:refused   746 ms  again
+fresh-1.log:accepted  2071 ms  fresh
+fresh-1.log:accepted    89 ms  again
+== where inference limits the call, from nothing (the frames, the nearest first)
+LIMIT Tuple{typeof(Base.string), String, Int64, String} to Tuple{typeof(Base.string), String, Vararg{Any}} hard false
+   Tuple{typeof(Core.kwcall), NamedTuple{(:bold, :italic, :underline, :blink, :reverse, :hidden), NTuple{6, Bool}}, typeof(Base.with_output_color), Function, Symbol, Base.IOContext{Base.GenericIOBuffe
+   Tuple{Base.var"##with_output_color#877", Bool, Bool, Bool, Bool, Bool, Bool, typeof(Base.with_output_color), Function, Symbol, Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String}
+   Tuple{Base.var"##with_output_color#877", Bool, Bool, Bool, Bool, Bool, Bool, typeof(Base.with_output_color), typeof(Base.print), Symbol, Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String}
+   Tuple{typeof(Core.kwcall), NamedTuple{(:bold, :italic, :underline, :blink, :reverse, :hidden), NTuple{6, Bool}}, typeof(Base.with_output_color), typeof(Base.print), Symbol, Base.IOContext{Base.Gene
+   Tuple{Base.var"##printstyled#878", Bool, Bool, Bool, Bool, Bool, Bool, Symbol, typeof(Base.printstyled), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String}
+   Tuple{typeof(Core.kwcall), NamedTuple{(:color,), Tuple{Symbol}}, typeof(Base.printstyled), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String}
+   Tuple{typeof(Base.show_circular), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Array{Any, 1}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_vector), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String, Array{String, 1}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_vector), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String, Array{Float64, 1}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_vector), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, String, Array{Int64, 1}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_float), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Float16, Bool}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_float), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Float16}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_float), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Float32, Bool}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_float), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Float32}
+   Tuple{typeof(Base.get), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Symbol, Type}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_property), Symbol, Any, Type}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_no_property), Symbol, Any, Type{Type}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_property), Symbol, Any, Type{Any}}
+   Tuple{typeof(Base.get), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}, Symbol, Type{Any}}
+   Tuple{typeof(Base.io_typeinfo), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}}
+   Tuple{typeof(Base.nonnothing_nonmissing_typeinfo), Base.IOContext{Base.GenericIOBuffer{Memory{UInt8}}}}
+   Tuple{typeof(TraitWorld.BuildBase_Base._built_no_property), Symbol, Any, Any}
+   Tuple{typeof(Base.string), Type}  TOPMOST
+== what _hidden_recursion sees with the image
+QUESTION mine 845
+kept2 calls it: Tuple{Base.var"#throw_need_pos_int#fieldname##2", Int64} several false in the cycle false made false
+     above it: Tuple{typeof(string), String, DataType} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Type{Task}} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Int64} made false called by a caller of the caller's method: false
+kept2 calls it: Tuple{typeof(Base.show_circular), IOContext{IOBuffer}, Vector{Any}} several false in the cycle true made false
+     above it: Tuple{typeof(string), String, DataType} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Type{Task}} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Int64} made false called by a caller of the caller's method: false
+kept2 calls it: Tuple{Base.GMP.var"#throw1#bigint_pow##0", Int64} several false in the cycle false made false
+     above it: Tuple{typeof(string), String, DataType} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Type{Task}} made true called by a caller of the caller's method: false
+     above it: Tuple{typeof(string), String, Int64} made false called by a caller of the caller's method: false
+  a question's string: Tuple{typeof(string), String} made false
+  a question's string: Tuple{typeof(string), String, Type{Task}} made true
+  a question's string: Tuple{typeof(string), UInt64} made false
+  a question's string: Tuple{typeof(string), String, Int64} made false
+  a question's string: Tuple{typeof(string), String, DataType} made true
+  a question's string: Tuple{typeof(string), String, Int64, String, Int64, String} made false
+  a question's string: Tuple{typeof(string), String, Symbol} made false
