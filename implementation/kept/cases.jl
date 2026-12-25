@@ -26,6 +26,16 @@ function other(args::Vector{String})
     println(Keeps.paint(Colour[Tint("b"), Red(2)]))
     return 0
 end
+# a function handed on from a field that says only `Function`: a member that a later round finds. The method that boxes it is inlined in its caller, and
+# its own callee is inferred at a constant: nothing but its edges names the code that the round before inferred
+const Floats = Callable{Tuple{Float64}, Float64}; const Ints = Callable{Tuple{Int}, Int}
+at_floats(f::Floats, x::Float64) = compiled_for(f)(x)
+at_ints(f::Ints, x::Int) = compiled_for(f)(x)
+twice(x::Float64) = 2x
+thrice(x::Int) = 3x
+mutable struct Held; f::Function; end
+@noinline held(h::Held) = h
+handed(n::Int) = at_floats(Floats[twice][1], Float64(n)) + at_ints(held(Held(thrice)).f::Ints, n)
 # a replacement, laid as the library lays those of a standard library that is loaded after it
 lay(mod, ex) = (TW._define!(mod, ex); TW._make_methods!())
 # (name, what the session evaluates, whether the program is then refused)
@@ -79,6 +89,8 @@ const breaks = Dict(
     end),
     # (a check's code rests on the last pass of inference alone)
     "passes" => :(closed_check_infers(interp::AbstractInterpreter) = false),
+    # (the callers of what a round infers again are not sought)
+    "callers" => :(closed_end_callers!(codes::Vector{Any}, stale::IdSet{Any}, world::UInt, owner::ClosedCheck) = nothing),
     "missing" => :(add_missing_edge!(edges::Vector{Any}, @nospecialize(atype)) = nothing),
 )
 function break_rule!(name)
@@ -121,6 +133,28 @@ function leaks()
         end
         println(when, ": kept ", get(n, :kept, 0) > 0, ", a check's ", get(n, :check, 0) > 0, ", mixed ", collect(mixed), ", kept that read the members ", read)
     end
+end
+# The code of checks that still holds and rests on code of theirs that has ended: by its edges, through the callees inferred with constants, which are
+# in no cache, or by a call of its tree
+function rests_on_ended()
+    live = Core.CodeInstance[]; found = String[]
+    each_code(ci -> ci.owner isa CC.ClosedCheck && ci.max_world == typemax(UInt) && push!(live, ci))
+    cached(ci) = ccall(:jl_mi_cache_has_ci, Cint, (Any, Any), CC.get_ci_mi(ci), ci) != 0
+    for ci in live
+        seen = Base.IdSet{Any}(); work = Any[ci]
+        while !isempty(work)
+            c = pop!(work); c in seen && continue; push!(seen, c)
+            named = Any[e for e in c.edges if e isa Core.CodeInstance && e.owner === ci.owner]
+            src = c.inferred; src isa Core.CodeInfo && for st in src.code
+                Meta.isexpr(st, :(=)) && (st = st.args[2]); Meta.isexpr(st, :invoke) && st.args[1] isa Core.CodeInstance && push!(named, st.args[1])
+            end
+            for e in named
+                if e.max_world != typemax(UInt); push!(found, string(CC.get_ci_mi(ci).specTypes, " on ", CC.get_ci_mi(e).specTypes))
+                elseif !cached(e); push!(work, e); end
+            end
+        end
+    end
+    return length(live), found
 end
 if abspath(PROGRAM_FILE) == @__FILE__
     mode, name = ARGS
@@ -167,6 +201,11 @@ if abspath(PROGRAM_FILE) == @__FILE__
         same || println(kept[1] ? "accepted" : "refused", "\n", kept[2], "\n---- from nothing\n", none[2])
     elseif mode == "leaks"
         leaks()
+    elseif mode == "rounds"
+        for (f, T) in ((handed, (Int,)), (main, (Vector{String},)), (other, (Vector{String},)))
+            v = verdict(f, T); (n, found) = rests_on_ended()
+            println(f, ": ", v[1] ? "accepted" : "refused", ", a check's code there ", n > 0, ", resting on ended code ", length(found)); foreach(println, found)
+        end
     else
         (_, code, _) = only(e for e in edits if e[1] == name)
         mode == "within" && verdict(main)
