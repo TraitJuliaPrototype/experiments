@@ -73,6 +73,7 @@ Node load is in each log's header. "By turns" is as above. Engine off unless sai
 - **comp: nothing of verdicts, tests, builds or outputs differs** from `ode`'s and `whole`'s runs.
   - One warning about `f6(::Int64)` is gone, by `whole`.
   - A later load of FillArrays ends 176 pieces of Julia's code, not 149. The 27 more are code that prints matrices. Before 981's repair it was already dead by then, so more is left to end. The packages' own code that ends is the same: 0.
+  - What builds ahead: the same counts for the six packages and two programs as `ode`'s. The lists print some entries in another order.
   - `builds_ahead` for the six packages and two programs takes 20 minutes, on every build tried (`logs/ahead-*.log`). Finding 1005.
 
 # Finding 980: a prompt leaves nothing for the next session
