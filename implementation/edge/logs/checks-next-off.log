@@ -1,0 +1,50 @@
+node csp14c02, load 91.02 90.14 88.95, 2026-12-25T20:32:14+01:00, julia next 569d9b62df, TraitWorld 4e093c2, engine off, sources 8ae24137
+PASS a field      good to bad, a more specific method: "fully typed: main()" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a field      good to bad, the method replaced: "fully typed: main()" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a field      bad to good, a more specific method: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+PASS a field      bad to good, the method replaced: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+FAIL a vector     good to bad, a more specific method: "fully typed: main()" then "fully typed: main()"
+   before:
+fully typed: main()
+   after:
+fully typed: main()
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`
+PASS a vector     good to bad, the method replaced: "fully typed: main()" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a vector     bad to good, a more specific method: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+PASS a vector     bad to good, the method replaced: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+FAIL a parameter  good to bad, a more specific method: "fully typed: main()\n  2 calls a build resolves are dispatche" then "fully typed: main()\n  2 calls a build resolves are dispatche"
+   before:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `M.p(::Grow)`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+PASS a parameter  good to bad, the method replaced: "fully typed: main()\n  2 calls a build resolves are dispatche" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a parameter  bad to good, a more specific method: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()\n  2 calls a build resolves are dispatche"
+PASS a parameter  bad to good, the method replaced: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()\n  2 calls a build resolves are dispatche"
+PASS a function   good to bad, a more specific method: "fully typed: main()" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a function   good to bad, the method replaced: "fully typed: main()" then "not fully typed: main()\n  a build refuses 1 call it cannot r"
+PASS a function   bad to good, a more specific method: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+PASS a function   bad to good, the method replaced: "not fully typed: main()\n  a build refuses 1 call it cannot r" then "fully typed: main()"
+n324_a_check_after_an_edit: FAILED: 2
