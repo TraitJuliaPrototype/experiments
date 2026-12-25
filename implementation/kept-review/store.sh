@@ -26,8 +26,8 @@ done
 printf '[KrA]\nchoice = "other"\n' > $W/e/LocalPreferences.toml; fresh d1; echo "a preference:       $(go $W/d1 across nothing | cut -c1-120)"; rm $W/e/LocalPreferences.toml; echo "   and back:        $(go $W/d1 across nothing | cut -c1-120)"
 # two sessions write at once
 fresh d2; rm -rf $W/d2/$C; for k in 1 2 3 4; do go $W/d2 write nothing > /dev/null & done; wait; waits $W/d2; echo "four at once:       $(go $W/d2 across nothing) $(ls $W/d2/$C | tr '\n' ' ')"
-# a writer killed
-fresh d3; rm -rf $W/d3/$C; go $W/d3 write nothing > /dev/null; for t in $(seq 40); do pgrep -f "write_left.*d3" > /dev/null && break; sleep 0.1; done; sleep 1.5; pkill -9 -f "write_left.*store-$$/d3" && echo "the writer is killed: $(ls $W/d3/$C | tr '\n' ' ')"; echo "after it:           $(go $W/d3 across nothing)"; go $W/d3 write nothing > /dev/null; waits $W/d3; echo "a session later:    $(go $W/d3 across nothing) $(ls $W/d3/$C | tr '\n' ' ')"
+# a writer killed (its lock is taken after a minute, finding 956)
+fresh d3; rm -rf $W/d3/$C; go $W/d3 write nothing > /dev/null; for t in $(seq 40); do pgrep -f "write_left.*d3" > /dev/null && break; sleep 0.1; done; sleep 1.5; pkill -9 -f "write_left.*store-$$/d3" && echo "the writer is killed: $(ls $W/d3/$C | tr '\n' ' ')"; echo "after it:           $(go $W/d3 across nothing)"; sleep 65; go $W/d3 write nothing > /dev/null; waits $W/d3; echo "a session later:    $(go $W/d3 across nothing) $(ls $W/d3/$C | tr '\n' ' ')"
 # an image cut short; one of another build (its name for this one's)
 fresh d4; so=$(ls $W/d4/$C/*.so); truncate -s 100000 $so; echo "cut short:          $(go $W/d4 across nothing)"
 fresh d5; ji=$(ls $W/d5/$C/*.ji); truncate -s 5000 $ji; echo "its list cut short: $(go $W/d5 across nothing)"

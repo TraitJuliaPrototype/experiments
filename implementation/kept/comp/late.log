@@ -1,4 +1,4 @@
-node csp14c10, load 4.17 5.66 9.47, 2026-12-25T09:09:02+01:00, sources 40b72d37, julia 711aa2ec6f, vanilla 1.13.2, TraitWorld keep-tw 56ea5ba
+node csp14c07, load 35.21 35.28 36.87, 2026-12-25T14:53:09+01:00, sources 19c16ad7, julia 580bb7066a, vanilla 1.13.2, TraitWorld keep-tw 5df2936
 ┌ Warning: an ambiguity between two packages loaded together (rule 17): method Fixed(::Any) of LateMember (LateMember.jl:11) is ambiguous with T<:Real(::Complex) where {T<:Real} of Base (complex.jl:44) at Fixed(::Complex); a method at Fixed(::Complex) would resolve it
 │   method Fixed(::Any) of LateMember (LateMember.jl:11) is ambiguous with T<:Number(::TwicePrecision) where {T<:Number} of Base (twiceprecision.jl:265) at Fixed(::TwicePrecision); a method at Fixed(::TwicePrecision) would resolve it
 │   method Fixed(::Any) of LateMember (LateMember.jl:11) is ambiguous with T<:Number(::T<:Number) where {T<:Number} of Core (boot.jl:1103) at Fixed(::Fixed); a method at Fixed(::Fixed) would resolve it
@@ -6,15 +6,15 @@ node csp14c10, load 4.17 5.66 9.47, 2026-12-25T09:09:02+01:00, sources 40b72d37,
 │   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
 └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/keep-tw/src/composing.jl:502
 == typed 1: Lab | LateMember
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.771 s, compiled 69
-LATE	LateMember	load 0.18 s	ended own 0 of 462, other 3 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 4.023 s, compiled 69
+LATE	LateMember	load 0.19 s	ended own 0 of 462, other 3 of 95027	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == typed 2: Lab | LateBase
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.892 s, compiled 69
-LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 4.023 s, compiled 69
+LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95027	the program again: compiled 0, 0.0 s, same output
    of	32	Base
    of	21	Compiler
    of	9	TraitWorld
@@ -27,50 +27,50 @@ LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95191	the program agai
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
 == typed 3: Lab | InlineStrings
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.773 s, compiled 69
-LATE	InlineStrings	load 0.01 s	ended own 0 of 462, other 152 of 95191	the program again: compiled 2, 0.021 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 3.883 s, compiled 69
+LATE	InlineStrings	load 0.01 s	ended own 0 of 462, other 152 of 95027	the program again: compiled 2, 0.022 s, same output
    of	152	Base
-   cause	192 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
+   cause	169 (own 0)	jl_method_table_insert <- MethodInstance for nextind(::AbstractString, ::Int64)
    cause	53 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOBuffer, ::AbstractString)
    cause	39 (own 0)	jl_method_table_insert <- MethodInstance for show(::IOBuffer, ::AbstractString)
+   cause	23 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
    cause	6 (own 0)	jl_method_table_insert <- MethodInstance for Base.cconvert(::Type{Cstring}, ::AbstractString)
-   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{UInt8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:256
+   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{Int8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:257
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for startswith(::AbstractString, ::String)
    cause	2 (own 0)	jl_method_table_insert <- chopsuffix(s::InlineStrings.InlineString, suffix::AbstractString) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:587
-   cause	2 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOContext{IOBuffer}, ::AbstractString)
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), ArgumentError}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == typed 4: Lab | OffsetArrays
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.772 s, compiled 69
-LATE	OffsetArrays	load 0.02 s	ended own 0 of 462, other 10 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 3.883 s, compiled 69
+LATE	OffsetArrays	load 0.02 s	ended own 0 of 462, other 10 of 95027	the program again: compiled 0, 0.0 s, same output
    of	10	Base
    cause	9 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray)
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for axes(::AbstractRange{UInt8})
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray{Module})
 == typed 5: Lab | DataStructures
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.9 s, compiled 69
-LATE	DataStructures	load 0.04 s	ended own 0 of 462, other 14 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 3.883 s, compiled 69
+LATE	DataStructures	load 0.04 s	ended own 0 of 462, other 14 of 95027	the program again: compiled 0, 0.0 s, same output
    of	11	Base
    of	2	Compiler
    of	1	TraitWorld
    cause	14 (own 0)	jl_method_table_insert <- MethodInstance for iterate(::Base.KeySet{K, T} where {K, T<:Dict{K, Nothing}}, ::Int64)
    cause	2 (own 0)	jl_method_table_insert <- kwcall(::NamedTuple, ::typeof(sort!), d::OrderedCollections.LittleDict{K, V, <:AbstractVector{K}, <:AbstractVector{V}} where {K, V}) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/
-   cause	1 (own 0)	jl_method_table_insert <- sort!(s::OrderedCollections.LittleSet{T, <:AbstractVector{T}} where T; ks...) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/sd1va/src/little_set.jl:142
+   cause	1 (own 0)	jl_method_table_insert <- sort!(d::OrderedCollections.OrderedDict; byvalue, args...) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/sd1va/src/dict_sorting.jl:4
 == typed 6: Lab | IntervalSets
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.768 s, compiled 69
-LATE	IntervalSets	load 0.01 s	ended own 0 of 462, other 0 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 3.784 s, compiled 69
+LATE	IntervalSets	load 0.01 s	ended own 0 of 462, other 0 of 95027	the program again: compiled 0, 0.0 s, same output
 == typed 7: Lab | FillArrays
-LOADED	Lab	own instances 476, dead after loading 15	all 104432, dead 8966
-FIRST	the program's first run 3.831 s, compiled 69
-LATE	FillArrays	load 0.07 s	ended own 0 of 462, other 129 of 95191	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 476, dead after loading 15	all 104529, dead 9227
+FIRST	the program's first run 4.023 s, compiled 69
+LATE	FillArrays	load 0.07 s	ended own 0 of 462, other 129 of 95027	the program again: compiled 0, 0.0 s, same output
    of	80	Base
    of	38	Compiler
    of	11	TraitWorld
-   cause	44 (own 0)	jl_method_table_insert <- Array{T, N}(F::FillArrays.AbstractFill{V, N}) where {T, V, N} @ FillArrays /p/projects/coen/julia-trait-bound/.julia-depot/packages/FillArrays/ZgmTq/src/FillArrays.jl:553
+   cause	44 (own 0)	jl_method_table_insert <- Array{T, N}(F::FillArrays.AbstractZeros{V, N}) where {T, V, N} @ FillArrays /p/projects/coen/julia-trait-bound/.julia-depot/packages/FillArrays/ZgmTq/src/FillArrays.jl:559
    cause	33 (own 0)	jl_method_table_insert <- MethodInstance for Base.reduce_first(::typeof(+), ::Any)
    cause	22 (own 0)	jl_method_table_insert <- MethodInstance for Base.IteratorSize(::Type{<:AbstractArray{T, N}} where {T, N})
    cause	19 (own 0)	jl_method_table_insert <- MethodInstance for any(::Compiler.var"#find_simple_method_matches##0#find_simple_method_matches##1", ::AbstractArray)
@@ -79,12 +79,12 @@ LATE	FillArrays	load 0.07 s	ended own 0 of 462, other 129 of 95191	the program a
    cause	9 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray)
    cause	5 (own 0)	jl_method_table_insert <- MethodInstance for any(::Compiler.var"#merge_cells##2#merge_cells##3", ::AbstractArray)
 == typed 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
-LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 476, dead after loading 15	all 104430, dead 8966
-FIRST	the program's first run 3.899 s, compiled 69
-LATE	LateMember	load 0.18 s	ended own 0 of 462, other 3 of 95189	the program again: compiled 0, 0.0 s, same output
+LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 476, dead after loading 15	all 104527, dead 9227
+FIRST	the program's first run 3.741 s, compiled 69
+LATE	LateMember	load 0.18 s	ended own 0 of 462, other 3 of 95025	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
-LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95186	the program again: compiled 0, 0.0 s, same output
+LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95022	the program again: compiled 0, 0.0 s, same output
    of	32	Base
    of	21	Compiler
    of	9	TraitWorld
@@ -97,9 +97,9 @@ LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95186	the program agai
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
 == typed 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
-LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 476, dead after loading 15	all 104430, dead 8966
-FIRST	the program's first run 3.846 s, compiled 68
-LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95171	the program again: compiled 0, 0.0 s, same output
+LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 476, dead after loading 15	all 104527, dead 9227
+FIRST	the program's first run 3.74 s, compiled 68
+LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95007	the program again: compiled 0, 0.0 s, same output
    of	32	Base
    of	21	Compiler
    of	9	TraitWorld
@@ -111,40 +111,40 @@ LATE	LateBase	load 0.01 s	ended own 0 of 462, other 62 of 95171	the program agai
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for any(::Compiler.var"#find_union_split_method_matches##0#find_union_split_method_matches##1", ::AbstractArray)
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
-LATE	LateMember	load 0.35 s	ended own 0 of 462, other 3 of 95109	the program again: compiled 0, 0.0 s, same output
+LATE	LateMember	load 0.35 s	ended own 0 of 462, other 3 of 94945	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == typed 10: LateBase LateMember Lab | InlineStrings
-LOADED	LateBase LateMember Lab	own instances 517, dead after loading 15	all 105708, dead 9006
-FIRST	the program's first run 3.818 s, compiled 63
-LATE	InlineStrings	load 0.01 s	ended own 0 of 503, other 152 of 96381	the program again: compiled 2, 0.019 s, same output
+LOADED	LateBase LateMember Lab	own instances 517, dead after loading 15	all 105805, dead 9267
+FIRST	the program's first run 3.785 s, compiled 63
+LATE	InlineStrings	load 0.01 s	ended own 0 of 503, other 152 of 96217	the program again: compiled 2, 0.021 s, same output
    of	152	Base
-   cause	192 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
+   cause	169 (own 0)	jl_method_table_insert <- MethodInstance for nextind(::AbstractString, ::Int64)
    cause	53 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOBuffer, ::AbstractString)
    cause	39 (own 0)	jl_method_table_insert <- MethodInstance for show(::IOBuffer, ::AbstractString)
+   cause	23 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
    cause	6 (own 0)	jl_method_table_insert <- MethodInstance for Base.cconvert(::Type{Cstring}, ::AbstractString)
-   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{UInt8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:256
+   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{Int8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:257
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for startswith(::AbstractString, ::String)
    cause	2 (own 0)	jl_method_table_insert <- chopsuffix(s::InlineStrings.InlineString, suffix::AbstractString) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:587
-   cause	2 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOContext{IOBuffer}, ::AbstractString)
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), ArgumentError}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == typed 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
-LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 476, dead after loading 15	all 104604, dead 9245
-FIRST	the program's first run 4.103 s, compiled 72
-LATE	LateMember	load 0.17 s	ended own 0 of 462, other 3 of 95207	the program again: compiled 0, 0.0 s, same output
+LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 476, dead after loading 15	all 104701, dead 9506
+FIRST	the program's first run 4.021 s, compiled 72
+LATE	LateMember	load 0.18 s	ended own 0 of 462, other 3 of 95043	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	6 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == plain 1: Lab | LateMember
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.105 s, compiled 9
-LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.113 s, compiled 9
+LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 75827	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == plain 2: Lab | LateBase
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.108 s, compiled 9
-LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.109 s, compiled 9
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75827	the program again: compiled 0, 0.0 s, same output
    of	29	Base
    of	3	TextTables
    of	2	Compiler
@@ -157,52 +157,52 @@ LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75809	the program again
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
 == plain 3: Lab | InlineStrings
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
 FIRST	the program's first run 0.106 s, compiled 9
-LATE	InlineStrings	load 0.01 s	ended own 2 of 292, other 155 of 75809	the program again: compiled 3, 0.169 s, same output
+LATE	InlineStrings	load 0.01 s	ended own 2 of 292, other 155 of 75827	the program again: compiled 3, 0.171 s, same output
    of	155	Base
    of	1	TextTables
    of	1	Lab
    own	Tuple{typeof(Lab.report), String}
    own	Tuple{typeof(show), IOBuffer, TextTables.Report}
    cause	58 (own 2)	jl_method_table_insert <- MethodInstance for print(::IOBuffer, ::AbstractString)
-   cause	192 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
+   cause	169 (own 0)	jl_method_table_insert <- MethodInstance for nextind(::AbstractString, ::Int64)
    cause	39 (own 0)	jl_method_table_insert <- MethodInstance for show(::IOBuffer, ::AbstractString)
+   cause	23 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
    cause	6 (own 0)	jl_method_table_insert <- MethodInstance for Base.cconvert(::Type{Cstring}, ::AbstractString)
-   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{UInt8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:256
+   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{Int8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:257
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for startswith(::AbstractString, ::String)
    cause	2 (own 0)	jl_method_table_insert <- chopsuffix(s::InlineStrings.InlineString, suffix::AbstractString) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:587
-   cause	2 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOContext{IOBuffer}, ::AbstractString)
    again	precompile(Tuple{typeof(Lab.report), String}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), ArgumentError}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == plain 4: Lab | OffsetArrays
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.105 s, compiled 9
-LATE	OffsetArrays	load 0.01 s	ended own 0 of 292, other 10 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.106 s, compiled 9
+LATE	OffsetArrays	load 0.01 s	ended own 0 of 292, other 10 of 75827	the program again: compiled 0, 0.0 s, same output
    of	10	Base
    cause	9 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray)
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for axes(::AbstractRange{UInt8})
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray{Module})
 == plain 5: Lab | DataStructures
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.106 s, compiled 9
-LATE	DataStructures	load 0.02 s	ended own 0 of 292, other 3 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.104 s, compiled 9
+LATE	DataStructures	load 0.02 s	ended own 0 of 292, other 3 of 75827	the program again: compiled 0, 0.0 s, same output
    of	2	Compiler
    of	1	Base
    cause	2 (own 0)	jl_method_table_insert <- kwcall(::NamedTuple, ::typeof(sort!), d::OrderedCollections.LittleDict{K, V, <:AbstractVector{K}, <:AbstractVector{V}} where {K, V}) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/
    cause	1 (own 0)	jl_method_table_insert <- sort!(s::OrderedCollections.LittleSet{T, <:AbstractVector{T}} where T; ks...) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/sd1va/src/little_set.jl:142
 == plain 6: Lab | IntervalSets
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.104 s, compiled 9
-LATE	IntervalSets	load 0.01 s	ended own 0 of 292, other 0 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.105 s, compiled 9
+LATE	IntervalSets	load 0.01 s	ended own 0 of 292, other 0 of 75827	the program again: compiled 0, 0.0 s, same output
 == plain 7: Lab | FillArrays
-LOADED	Lab	own instances 287, dead after loading 0	all 83949, dead 7936
+LOADED	Lab	own instances 287, dead after loading 0	all 83972, dead 7941
 FIRST	the program's first run 0.108 s, compiled 9
-LATE	FillArrays	load 0.04 s	ended own 0 of 292, other 124 of 75809	the program again: compiled 0, 0.0 s, same output
+LATE	FillArrays	load 0.04 s	ended own 0 of 292, other 124 of 75827	the program again: compiled 0, 0.0 s, same output
    of	96	Base
    of	28	Compiler
-   cause	32 (own 0)	jl_method_table_insert <- Array{T, N}(F::FillArrays.AbstractOnes{V, N}) where {T, V, N} @ FillArrays /p/projects/coen/julia-trait-bound/.julia-depot/packages/FillArrays/ZgmTq/src/FillArrays.jl:559
+   cause	32 (own 0)	jl_method_table_insert <- Array{T, N}(F::FillArrays.AbstractZeros{V, N}) where {T, V, N} @ FillArrays /p/projects/coen/julia-trait-bound/.julia-depot/packages/FillArrays/ZgmTq/src/FillArrays.jl:559
    cause	28 (own 0)	jl_method_table_insert <- MethodInstance for Base.reduce_first(::typeof(+), ::Any)
    cause	25 (own 0)	jl_method_table_insert <- MethodInstance for Base.print_matrix_row(::IOContext{IO}, ::AbstractVecOrMat, ::Vector{Tuple{Int64, Int64}}, ::Int64, ::Vector{Int64}, ::String, ::Int64)
    cause	21 (own 0)	jl_method_table_insert <- MethodInstance for Base.IteratorSize(::Type{<:AbstractArray{T, N}} where {T, N})
@@ -211,12 +211,12 @@ LATE	FillArrays	load 0.04 s	ended own 0 of 292, other 124 of 75809	the program a
    cause	5 (own 0)	jl_method_table_insert <- MethodInstance for any(::Compiler.var"#merge_cells##2#merge_cells##3", ::AbstractArray)
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for Core.kwcall(::NamedTuple{(:by,), <:Tuple{Base.Compiler.IRShow.var"#_new_nodes_iter##2#_new_nodes_iter##3"}}, ::typeof(sort!), ::AbstractArray{T}) where T
 == plain 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
-LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.105 s, compiled 9
-LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.108 s, compiled 9
+LATE	LateMember	load 0.01 s	ended own 0 of 292, other 3 of 75827	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
-LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75806	the program again: compiled 0, 0.0 s, same output
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75824	the program again: compiled 0, 0.0 s, same output
    of	29	Base
    of	3	TextTables
    of	2	Compiler
@@ -229,9 +229,9 @@ LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75806	the program again
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
 == plain 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
-LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 287, dead after loading 0	all 83949, dead 7936
-FIRST	the program's first run 0.106 s, compiled 9
-LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75809	the program again: compiled 0, 0.0 s, same output
+LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 287, dead after loading 0	all 83972, dead 7941
+FIRST	the program's first run 0.107 s, compiled 9
+LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75827	the program again: compiled 0, 0.0 s, same output
    of	29	Base
    of	3	TextTables
    of	2	Compiler
@@ -243,45 +243,45 @@ LATE	LateBase	load 0.0 s	ended own 3 of 292, other 31 of 75809	the program again
    cause	5 (own 0)	jl_method_table_insert <- MethodInstance for join(::IOBuffer, ::Any, ::String)
    cause	2 (own 0)	jl_method_table_insert <- MethodInstance for floor(::Type{Int64}, ::Any)
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for join(::Base.AnnotatedIOBuffer, ::Any, ::String)
-LATE	LateMember	load 0.01 s	ended own 0 of 289, other 3 of 75778	the program again: compiled 0, 0.0 s, same output
+LATE	LateMember	load 0.01 s	ended own 0 of 289, other 3 of 75796	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == plain 10: LateBase LateMember Lab | InlineStrings
-LOADED	LateBase LateMember Lab	own instances 314, dead after loading 2	all 84644, dead 7971
-FIRST	the program's first run 0.11 s, compiled 9
-LATE	InlineStrings	load 0.01 s	ended own 2 of 317, other 154 of 76444	the program again: compiled 3, 0.177 s, same output
+LOADED	LateBase LateMember Lab	own instances 314, dead after loading 2	all 84667, dead 7976
+FIRST	the program's first run 0.106 s, compiled 9
+LATE	InlineStrings	load 0.01 s	ended own 2 of 317, other 154 of 76462	the program again: compiled 3, 0.175 s, same output
    of	154	Base
    of	1	TextTables
    of	1	Lab
    own	Tuple{typeof(Lab.report), String}
    own	Tuple{typeof(show), IOBuffer, TextTables.Report}
    cause	58 (own 2)	jl_method_table_insert <- MethodInstance for print(::IOBuffer, ::AbstractString)
-   cause	192 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
+   cause	169 (own 0)	jl_method_table_insert <- MethodInstance for nextind(::AbstractString, ::Int64)
    cause	39 (own 0)	jl_method_table_insert <- MethodInstance for show(::IOBuffer, ::AbstractString)
+   cause	23 (own 0)	jl_method_table_insert <- MethodInstance for thisind(::AbstractString, ::Int64)
    cause	6 (own 0)	jl_method_table_insert <- MethodInstance for Base.cconvert(::Type{Cstring}, ::AbstractString)
-   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{UInt8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:256
+   cause	5 (own 0)	jl_method_table_insert <- unsafe_convert(::Type{Ptr{Int8}}, r::Base.RefValue{<:InlineStrings.InlineString}) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:257
    cause	3 (own 0)	jl_method_table_insert <- MethodInstance for startswith(::AbstractString, ::String)
    cause	2 (own 0)	jl_method_table_insert <- chopsuffix(s::InlineStrings.InlineString, suffix::AbstractString) @ InlineStrings /p/projects/coen/julia-trait-bound/.julia-depot/packages/InlineStrings/uyj8e/src/InlineStrings.jl:587
-   cause	2 (own 0)	jl_method_table_insert <- MethodInstance for print(::IOContext{IOBuffer}, ::AbstractString)
    again	precompile(Tuple{typeof(Lab.report), String}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), ArgumentError}) # recompile
    again	precompile(Tuple{Base.var"##sprint#431", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == plain 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
-LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 286, dead after loading 4	all 84164, dead 8238
-FIRST	the program's first run 0.272 s, compiled 11
-LATE	LateMember	load 0.01 s	ended own 0 of 301, other 2 of 75777	the program again: compiled 0, 0.0 s, same output
+LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 286, dead after loading 4	all 84187, dead 8243
+FIRST	the program's first run 0.269 s, compiled 11
+LATE	LateMember	load 0.01 s	ended own 0 of 301, other 2 of 75795	the program again: compiled 0, 0.0 s, same output
    of	2	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == vanilla 1: Lab | LateMember
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.121 s, compiled 12
+FIRST	the program's first run 0.124 s, compiled 12
 LATE	LateMember	load 0.01 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == vanilla 2: Lab | LateBase
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.122 s, compiled 12
-LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.191 s, same output
+FIRST	the program's first run 0.124 s, compiled 12
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.196 s, same output
    of	39	Base
    of	6	TextTables
    of	4	Compiler
@@ -301,8 +301,8 @@ LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again
    again	precompile(Tuple{typeof(Lab.report), String}) # recompile
 == vanilla 3: Lab | InlineStrings
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.124 s, compiled 12
-LATE	InlineStrings	load 0.01 s	ended own 2 of 293, other 154 of 70066	the program again: compiled 3, 0.167 s, same output
+FIRST	the program's first run 0.125 s, compiled 12
+LATE	InlineStrings	load 0.01 s	ended own 2 of 293, other 154 of 70066	the program again: compiled 3, 0.169 s, same output
    of	154	Base
    of	1	TextTables
    of	1	Lab
@@ -321,7 +321,7 @@ LATE	InlineStrings	load 0.01 s	ended own 2 of 293, other 154 of 70066	the progra
    again	precompile(Tuple{Base.var"##sprint#429", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == vanilla 4: Lab | OffsetArrays
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.132 s, compiled 12
+FIRST	the program's first run 0.124 s, compiled 12
 LATE	OffsetArrays	load 0.01 s	ended own 0 of 293, other 10 of 70066	the program again: compiled 0, 0.001 s, same output
    of	10	Base
    cause	9 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray)
@@ -329,7 +329,7 @@ LATE	OffsetArrays	load 0.01 s	ended own 0 of 293, other 10 of 70066	the program 
    cause	1 (own 0)	jl_method_table_insert <- MethodInstance for in(::Module, ::AbstractArray{Module})
 == vanilla 5: Lab | DataStructures
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.124 s, compiled 12
+FIRST	the program's first run 0.126 s, compiled 12
 LATE	DataStructures	load 0.02 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.001 s, same output
    of	2	Compiler
    of	1	Base
@@ -337,11 +337,11 @@ LATE	DataStructures	load 0.02 s	ended own 0 of 293, other 3 of 70066	the program
    cause	1 (own 0)	jl_method_table_insert <- sort!(d::OrderedCollections.OrderedDict; byvalue, args...) @ OrderedCollections /p/projects/coen/julia-trait-bound/.julia-depot/packages/OrderedCollections/sd1va/src/dict_sorting.jl:4
 == vanilla 6: Lab | IntervalSets
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.123 s, compiled 12
+FIRST	the program's first run 0.126 s, compiled 12
 LATE	IntervalSets	load 0.0 s	ended own 0 of 293, other 0 of 70066	the program again: compiled 0, 0.001 s, same output
 == vanilla 7: Lab | FillArrays
 LOADED	Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.126 s, compiled 12
+FIRST	the program's first run 0.129 s, compiled 12
 LATE	FillArrays	load 0.04 s	ended own 0 of 293, other 113 of 70066	the program again: compiled 0, 0.001 s, same output
    of	106	Base
    of	7	Compiler
@@ -355,11 +355,11 @@ LATE	FillArrays	load 0.04 s	ended own 0 of 293, other 113 of 70066	the program a
    cause	1 (own 0)	jl_method_table_insert <- kwcall(::NamedTuple, ::typeof(sort!), a::FillArrays.AbstractFill) @ FillArrays /p/projects/coen/julia-trait-bound/.julia-depot/packages/FillArrays/ZgmTq/src/FillArrays.jl:252
 == vanilla 8: Uncertain RingBuffers SortedMaps Numerics TextTables Lab | LateMember LateBase
 LOADED	Uncertain RingBuffers SortedMaps Numerics TextTables Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.121 s, compiled 12
+FIRST	the program's first run 0.126 s, compiled 12
 LATE	LateMember	load 0.01 s	ended own 0 of 293, other 3 of 70066	the program again: compiled 0, 0.0 s, same output
    of	3	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
-LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70063	the program again: compiled 1, 0.174 s, same output
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70063	the program again: compiled 1, 0.179 s, same output
    of	39	Base
    of	6	TextTables
    of	4	Compiler
@@ -379,8 +379,8 @@ LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70063	the program again
    again	precompile(Tuple{typeof(Lab.report), String}) # recompile
 == vanilla 9: TextTables Numerics SortedMaps RingBuffers Uncertain Lab | LateBase LateMember
 LOADED	TextTables Numerics SortedMaps RingBuffers Uncertain Lab	own instances 288, dead after loading 0	all 74223, dead 3965
-FIRST	the program's first run 0.122 s, compiled 12
-LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.189 s, same output
+FIRST	the program's first run 0.125 s, compiled 12
+LATE	LateBase	load 0.0 s	ended own 7 of 293, other 43 of 70066	the program again: compiled 1, 0.192 s, same output
    of	39	Base
    of	6	TextTables
    of	4	Compiler
@@ -403,8 +403,8 @@ LATE	LateMember	load 0.01 s	ended own 0 of 286, other 3 of 70023	the program aga
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)
 == vanilla 10: LateBase LateMember Lab | InlineStrings
 LOADED	LateBase LateMember Lab	own instances 312, dead after loading 5	all 74921, dead 4016
-FIRST	the program's first run 0.296 s, compiled 13
-LATE	InlineStrings	load 0.01 s	ended own 2 of 325, other 150 of 70707	the program again: compiled 3, 0.147 s, same output
+FIRST	the program's first run 0.304 s, compiled 13
+LATE	InlineStrings	load 0.01 s	ended own 2 of 325, other 150 of 70707	the program again: compiled 3, 0.153 s, same output
    of	150	Base
    of	1	TextTables
    of	1	Lab
@@ -423,7 +423,7 @@ LATE	InlineStrings	load 0.01 s	ended own 2 of 325, other 150 of 70707	the progra
    again	precompile(Tuple{Base.var"##sprint#429", Nothing, Int64, typeof(Base.sprint), typeof(Base.showerror), DomainError}) # recompile
 == vanilla 11: InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab | LateMember
 LOADED	InlineStrings OffsetArrays DataStructures IntervalSets FillArrays LateBase Lab	own instances 286, dead after loading 6	all 74420, dead 4267
-FIRST	the program's first run 0.346 s, compiled 17
+FIRST	the program's first run 0.345 s, compiled 17
 LATE	LateMember	load 0.01 s	ended own 0 of 299, other 2 of 69985	the program again: compiled 0, 0.0 s, same output
    of	2	Base
    cause	4 (own 0)	jl_method_table_insert <- MethodInstance for convert(::Type{T} where T<:Real, ::Real)

@@ -2,25 +2,27 @@
 
 The plan, its rule and its criteria: `writeup/plans/2026-12-24-kept-check.md`; it names this the most important target. The measurement before it: [E-982](../keep/README.md). It closes findings 796, 797 and 798.
 
-**Build:** julia `keep` 711aa2ec6f, TraitWorld `keep` 56ea5ba; the base: julia `next` fcec20aeef, TraitWorld `unified` f665c26 (stage `rec` merged). A log of an earlier head says so in its first lines.
+**Build:** julia `keep` 580bb7066a, TraitWorld `keep` 5df2936; the base: julia `next` f62ad2edb9, TraitWorld `unified` 1a8859d (stages `rec` and `ends` merged). A log of an earlier head says so in its first lines.
+
+**After the review** (`writeup/reviews/2026-12-25-keep.md`, `../kept-review/`): findings 950, 951, 952 and 956 are repaired (section 2, "Repaired after the review"), and every comparison is run again with two processes (section 6).
 
 **The question.** 90 % of the inference of a session's first check rests on nothing of the program. Can it be kept as Julia keeps code, in an image and ended by its edges, with the verdict of a check from nothing? **What would show it wrong:** a "yes" that is out of date; a list of functions; a verdict that differs.
 
-**The answer.** Yes, by the plan's rule, with one addition: code whose content depends on the way a question came to it is kept for none (section 2). One criterion is missed: the first check takes 2.0 s, not 1.5 s. What is left is the program's own code, inferred in four rounds.
+**The answer.** Yes, by the plan's rule, with one addition: code whose content depends on the way a question came to it is kept for none (section 2). One criterion is missed: the first check takes 2.0 s, not 1.5 s. What is left is the program's own code, inferred in four rounds. One verdict of 494 random edits differed, on the base too (959, section 6).
 
 ## 1. The criteria
 
 | Criterion | Base | Stage | |
 |---|---|---|---|
-| First check of the target program in a new session ≤ 1.5 s | 6.15 to 6.20 s | 1.98 to 2.15 s | **Missed** |
-| First quick binary ≤ 5 s | 7.67 to 7.79 s | 3.70 to 3.77 s | Met |
-| Verdicts equal to a check from nothing | | section 6: no verdict differs | Met |
-| The packages' precompilation ≤ 10 % longer | library 20.2 s; TraitCSV 16.0, TraitMakie 18.1, TraitDifferentialEquations 21.9 s | library 21.5 s (+6 %); 15.6, 17.8, 21.6 s | Met |
-| Loading them no slower than noise | library 229 to 235 ms, the packages 526 to 544 ms | library 232 to 235 ms, the packages 519 to 526 ms | Met |
-| A second program's check in the session (no criterion) | 1.10 to 1.12 s | 0.72 to 0.74 s | |
-| The target asked again after six other programs (no criterion) | 2.02 to 2.11 s | 1.57 to 1.63 s | |
+| First check of the target program in a new session ≤ 1.5 s | 6.15 to 6.26 s | 1.95 to 2.13 s | **Missed** |
+| First quick binary ≤ 5 s | 7.63 to 7.72 s | 3.40 to 3.51 s | Met |
+| Verdicts equal to a check from nothing | | section 6 | Met but for one edit (959), which the base has within a session |
+| The packages' precompilation ≤ 10 % longer | library 19.5 s; TraitCSV 15.8, TraitMakie 17.7, TraitDifferentialEquations 20.6 s | library 20.6 s (+6 %); 15.5, 17.4, 20.3 s | Met |
+| Loading them no slower than noise | library 200 to 203 ms, the packages 518 to 521 ms | library 202 to 205 ms, the packages 510 to 515 ms | Met |
+| A second program's check in the session (no criterion) | 1.04 to 1.11 s | 0.72 to 0.76 s | |
+| The target asked again after six other programs (no criterion) | 1.98 to 2.07 s | 1.59 to 1.64 s | |
 
-- Times: `logs/turns-k.log` (base and stage by turns, 3 rounds, with the streams files and a terminal), `logs/loads-k.log` (3 rounds of precompilation, 5 loads each), `logs/turnabout-k.log`. All on one node with no other work, on the final heads.
+- Times: `logs/turns-m.log` (base and stage by turns, 3 rounds, with the streams files and a terminal), `logs/loads-m.log` (3 rounds of precompilation, 5 loads each), `logs/turnabout-m.log`. All on one node with no other work, on the final heads.
 - The library's image is 26.5 MB, 1.3 MB more. The packages' images are as large as before.
 - On nodes three quarters full with others' work, one library commit and one Julia commit earlier: 2.09 to 2.28 s for the first check and 3.65 to 4.08 s for the binary (`logs/turns-g.log`); the library's precompilation +9 to +10 %, and loads too scattered to read (`logs/loads-g.log`).
 - The very first session, with no image yet, takes 4.9 s for the target (`logs/again-k.log`). The image is written in the background at its end, in 7 s; it has 38 MB.
@@ -49,6 +51,17 @@ The plan, its rule and its criteria: `writeup/plans/2026-12-24-kept-check.md`; i
   - In both cases the caller is kept for no program from then on. The image names these instances too.
 - **A package's kept verdict that rests on the package being checked waits** for the next check (finding 907, from stage `whole`). It was asked too early, refused for want of the other's verdict, and that answer was kept for the world.
 - **A no is counted from nothing.** The one check's own code is also kept between two questions of a session. What it holds of members may be too much. A yes that counts too many members is still right. Anything else is asked again without that code.
+
+**Repaired after the review:**
+- **The notes belong to the answer** (951, 952). What inference read of the program and no edge names is a note (`AnswerNote`), of one of five kinds:
+  - an operation's call; a set's members as read; a split with no member; a result that an operation's branches forget; a fact of this program alone.
+  - `closed_note!` gives a note to the frame that read and to every frame above it, up to the one whose code holds the answer. A frame whose answer gets no code keeps the note on its `InferenceResult`.
+  - `take_notes!` hands an answer's notes to whoever takes it from inference's cache. `closed_hold_note!` alone tells the kinds apart: another kind is one branch there.
+  - Before, only the last kind went with an answer. A second caller of a call at a constant was not ended where the set had a new member: a stale yes of the check, and a trimmed binary without the member's method.
+- **Who takes an answer** (the review's section 3): from inference's cache at constants, `take_notes!`. The optimiser inlines a constant result only where inference took it so. Code from the global cache is named by an edge, and its instance holds the notes. A cycle shares its frames, which note to their callers themselves. Evaluation at compile time notes and leaves an edge. Interpretation at constants leaves the edge to the general code; what it adds is part of 955.
+- **The walk over the reached code ends** (950). It infers again only an instance whose answer the reached code took, and that no recursion limited (`ClosedCheck.limited`, kept in the image with the calls). An instance that is only named gave no answer and has no code from nothing either. It was inferred alone, with no frame above to limit its types, and its calls after it.
+  - "Only what ended" is not enough as it stands: in a session that loads an image, an instance whose code was another program's has no ended code to show, but a check from nothing gives it code.
+- **A killed writer's lock** (956) is taken after 60 s on its own host, where its process is asked for, and after 300 s on another host. A live writer touches the file every 30 s; on its own host its lock is never taken while the process lives, for an hour at most (after that the number may be another process's).
 
 **What the rule does not cover:** the program's own code and all that rests on its members is inferred in each session, and again in each round that finds a member. The walks over the reached code (`closed_note_used!`, the verifier) read all of it, kept or not.
 
@@ -95,7 +108,7 @@ Left out of the key, and why that is safe:
 
 ## 5. Where the time goes that is left
 
-The first check of the target, 2.0 to 2.1 s (`logs/own-f.log`, `logs/rounds-f.log`, of an earlier commit; `logs/rounds-k.log`, of the final heads, has the same number of instances in each round):
+The first check of the target, 2.0 to 2.1 s (`logs/own-f.log`, `logs/rounds-f.log`, of an earlier commit; `logs/rounds-k.log`, of the heads before the review, has the same number of instances in each round):
 
 - 0.16 s: loading the image and validating it.
 - **1.2 s: inference in four rounds** (576, 349, 217 and 76 ms; each times in a session whose code is compiled). A round that finds a new member ends the code that read the set, and what rests on it.
@@ -108,24 +121,37 @@ Findings 797 and 798, Julia compiling the check's own code: it is now in Julia's
 
 ## 6. What the comparisons found
 
-No verdict differs, in any of these:
+**Each comparison is of two processes** (`sides.jl`): one asks as a session does, the other keeps nothing from its first question on. The first round of this stage turned the keeping off and on within one process. A question asked so disturbs the later ones (954), so its "no verdict differs" was not shown. All of it is run again here.
 
 | Compared | Result | Log |
 |---|---|---|
-| 150 entries of the ports in random order, in three sessions one after another; each then from nothing | 450 the same, texts too; 148 of 150 accepted. With what is kept 8.7 to 8.8 s in the later sessions, from nothing 25.0 s | `many-k.log` |
-| comp's 30 calls, the same | 90 the same, texts too; 1.4 s against 3.5 s | `many-k.log` |
-| The programs of the ports, seven | the same, texts too | `entries-k.log` |
-| Random edits within a session (97) and between two (30); five more could not be made | 124 the same, 38 of them refused; one of the 124 with another text. **3 are refused on both sides with other refused calls** | `random-k.log` |
-| 200 random edits, from nothing, base against stage | the same, 51 refused; 20 more could not be made | `base-k.log` |
-| The must-refuse corpus, with and without kept code | the same, line by line: 366 of 484 pass, 118 expected failures | `corpus-k.log` |
-| 36 pairs of questions whose recursions grow | the base has 2 wrong, the stage none | `hidden-k.log` |
+| The review's generated programs, seeds 1 to 300, a process each, no edits | 258 compared, 1290 questions, 78 refused: **0 verdicts differ** | `sides-stage-plain-m.log` |
+| The same, four edits a seed, some undone | 258 compared, 2912 questions, 455 refused: **0 verdicts differ** | `sides-stage-edits-m.log` |
+| The base, no edits; with edits | 259 and 258 compared: 0 differ; 1 differs (seed 94, a no where nothing gives a yes, after an edit is undone) | `sides-base-plain-m.log`, `sides-base-edits-m.log` |
+| 150 entries of the ports in random order, in three sessions one after another | 450 the same, texts too; 148 of 150 accepted. In the later sessions 8.4 to 8.6 s, from nothing 25.5 s | `many-m.log` |
+| comp's 30 calls, the same | 90 the same, texts too; 1.4 to 1.5 s against 4.1 s | `many-m.log` |
+| The programs of the ports, seven, each twice | the same, texts too | `entries-m.log` |
+| Random edits, within a session and before a session's first question | 367 within, 127 between two sessions, four seeds; 145 refused; 34 more could not be made. **One verdict differs** (959, below). 7 are refused on both sides with other refused calls (863), 4 have another text | `random-m.log`, `random2-m.log` |
+| 200 random edits, from nothing, base against stage | the same verdicts: 199 alike, 35 of them refused, 18 that could not be made; one refused on both sides lists an error by name more (863) | `base-m.log` |
+| The review's packages A, B and a user: 29 edits within a session, 29 before a session's first question | as from nothing | `cross-m.log` |
+| The store (`../kept-review/store.sh`): four writers at once, a killed one, images cut short or of another build | as from nothing; a session a minute after the kill has its image written, and the next loads it | `store-m.log` |
+| The must-refuse corpus, with and without kept code | the same, line by line: 366 of 484 pass, 118 expected failures | `corpus-m.log` |
+| 36 pairs of questions whose recursions grow | the base has 2 wrong, the stage none | `hidden-m.log` |
 
-**The three are the order of inference, as far as I can show** (finding 863). `order.jl` asks the same edited program from nothing, with other instances inferred first (`logs/order-k.log`).
-- Two of them (`promote`, `divrem`): the base's own refused calls go from 143 to 117 or 212, and from 142 to 80, by the order alone. The kept answer is among such values.
-- The third (`Base.tail` of three tuples): kept code gives 51 refused calls, nothing gives 46. The base gave 46 in all six orders. The stage with nothing kept gave 50 in one of its orders, with calls of the same form. So the order alone moves it on the stage; on the base I did not see it for this edit. I saw it there for another edit of `Base.tail` (`logs/order-c.log`).
-- No verdict followed the order in any run.
+**The one that differs** (959): `Base.__unsafe_string!(::String, ::SubString{String}, ::Int)` is given a method whose result is `Any`; the smaller program is asked. With what an earlier question left the answer is yes, from nothing no.
+- The refused call is `string("…", n, "…")` in `show_circular`. From nothing, a frame of `string` is open above it, in the same cycle, and inference limits the call to `string(::String, ::Any...)`. In kept code the call has its own types, and is resolved. So the yes is sound, but a build from nothing would refuse the program.
+- It is the order of inference (863): with nothing kept, one of six other orders gives the yes too (`order.jl`, `logs/order-m.log`). **So a verdict can follow the order.** The first round said that it was not seen.
+- The base says yes too where it asked before in the session. **What the stage adds:** a new session that loads the image says yes, and a new session of the base says no.
+- `_hidden_recursion` (section 2) does not see it. It looks for a frame of the method with a caller of the caller's method. Inference asks that of every frame in the open cycle.
+- Not repaired: the answer from nothing is itself one of several. The rule to look for is one answer for a cycle, wherever inference enters it (954 asks the same).
 
-**These comparisons could not see finding 871.** Both sides use the same rounds. The library's own test `verify.jl` saw it, in the full checks. n284 now asks the property itself.
+**The seeds that do not end** in 150 s: 42 of 300 on the stage, with and without edits, the same seeds with nothing kept. On the base 41 (with edits, seed 72 besides, with nothing kept), the same but seed 99, where its check raises an error first (957); asked by itself, that seed does not end there either.
+- The review counted about 60 with two seeds a process: the seed after an endless one was lost with it.
+- Looked at: seeds 4, 26 and 99 (`endless.jl`, `logs/endless-m.log`). A session's inference of the same entries ends in 0.1 s. In the check no instance is added in 30 s (`logs/watch-m.log`): one inference goes on, over a result's type that grows.
+- The smallest such program (958, `results.jl`, `logs/results-m.log`): `two(n) = n == 0 ? 1.0 : (two(n - 1), two(n - 1))`. The check has no answer in 60 s, on the stage and on the base. `nest(n) = n == 0 ? 1.0 : (nest(n - 1),)` is accepted.
+- So 950 is repaired, and these are another matter, older than this stage.
+
+**These comparisons cannot see a fault of the rounds** (871, 952): both sides use the same rounds. The library's `verify.jl` saw 871. n284 asks the property itself, n307 runs the binaries.
 
 What earlier runs of these comparisons found, each repaired before the final heads:
 - a fault that was repaired stayed refused for the rest of the session. The base has it too (`logs/basecases.log`);
@@ -142,8 +168,11 @@ What earlier runs of these comparisons found, each repaired before the final hea
 | n285 | the build's Base: a replacement laid late, one of a replaced method, a method over either | ending what a replacement replaces (`replaced`): four stale yes; the edge on the session's table (`missing`) |
 | n286 | no code of the session's names a check's or kept code, and no kept code names other code | `reads` |
 | n287 | the same texts, lines and raising calls from kept code; a recursion that kept code would hide, across two sessions, and what hid it kept no more; a package's verdict that waits (907) | the records of kept code (`records`); the test for a hidden recursion (`hidden`) |
+| n305 | a check of a recursion that grows its types ends (950), four programs | the walk's old rule (`walk`): no answer in 300 s |
+| n306 | an answer with its notes (951): a member new to the second caller of a call at a constant; a member that only an operation makes | the notes of an answer (`notes`): the first case is a stale yes; the second holds without them |
+| n307 | trimmed binaries of `b1`, `b2`, `b3` print what the session prints (952) | on the base `b1` and `b3` die with a `MethodError` |
 
-`BREAK=<rule>` takes a rule out of the running compiler (`cases.jl`). Logs: `logs/gates-k.log`; `logs/brk-k.log`, twelve breaks and twelve failures. n267, n279 to n282 and n293 hold too (`logs/gates-k.log`).
+n283 also holds the killed writer's lock (956). `BREAK=<rule>` takes a rule out of the running compiler (`cases.jl`). Logs: `logs/gates-m.log`; `logs/brk-m.log`, fourteen breaks and fourteen failures, and n307 on the base. n261, n267, n279 to n282 and n293 hold too (`logs/gates2-m.log`). The review's `hang.jl` answers in 0.5 s (`logs/hang-m.log`), its `local.jl` says no after the edit (`logs/local-m.log`).
 
 ## 8. The full checks
 
@@ -151,16 +180,16 @@ On the heads named at the top (`../oracle-runs/keep/`). "Known" is what the base
 
 | Check | Result |
 |---|---|
-| gates | 283 pass, 3 fail: n75 and n130, known; n155, the rare loss of a process's output (872). Its rate alone is the base's |
+| gates | 290 pass, 2 fail: n75 and n130, known |
 | must-refuse corpus, engine off | 366 of 484 pass, 118 known |
-| must-refuse corpus, engine on, a process per row | 470 of 484 pass, 13 known, P1 fails; the same rows as on the base; 0 hits of the tripwire (`logs/rows-keep-j.log`, `logs/rows-base.log`) |
+| must-refuse corpus, engine on, a process per row | 470 of 484 pass, 13 known, P1 fails; the same rows as on the base of the first round; 0 hits of the tripwire (`logs/rows-keep-j.log`, `logs/rows-base.log`) |
 | the library's tests | 28 of 29 files, the other known (309) |
 | base, scan, record | known failures only: 2 (304), 2 (E-615), 785 |
 | trimmed builds of the ports | 4 programs, 0 errors, outputs and pictures equal |
 | the C analyzer | 12 files, 0 findings |
 | the ports' suites | 2 known failures (E-373) |
 | the Compiler's own tests | three failures, `invalidation.jl` 108, 211 and 273, the same as on the base (`logs/ctests.log`) |
-| comp's whole test (`comp/`) | the verdict of every module as in `rec`'s logs; one program more is accepted, `f6` (861). All trimmed binaries run with equal output but `pnb6`, which has 16 verifier errors on the base too. |
+| comp's whole test (`comp/`) | the verdict of every module as in `rec`'s logs; one program more than there is accepted, `f6` (861). All trimmed binaries run with equal output but `pnb6`, which has 16 verifier errors on the base too. |
 
 ## 9. Choices (mine)
 
@@ -176,12 +205,12 @@ On the heads named at the top (`../oracle-runs/keep/`). "Known" is what the base
 
 ## 10. Findings
 
-796, 797, 798 and 907 are closed. New:
+796, 797, 798 and 907 are closed; so are the review's 950, 951, 952 and 956 (section 2). Its 953, 954, 955 and 957 are not this stage's, and stand. New:
 
 - **860** Code that a question makes beside other code hides a recursion from a later question, so a verdict depends on what was asked before. The base too, after `rec`: 2 of 36 pairs of `hidden.jl`. Repaired; n287.
 - **861** A program that catches an exception whose fields inference knows (`throw(DomainError(n)) catch e`) crashes the check and both builds with a `TypeError`. The base too. Repaired; n261 holds it. That gate and comp's `f6` had taken the crash for a call left to run time.
 - **862** A fault that is repaired in a session stays refused there, where it widened a loop's variable or swapped a member. The base too. Repaired; n284.
-- **863** Open. In a program that is refused, the number and the text of the refused calls follow the order of inference (143, 117 or 212 for one edit), and so do the errors that it lists by name. The base too. No verdict was seen to follow it.
+- **863** Open. In a program that is refused, the number and the text of the refused calls follow the order of inference (143, 117 or 212 for one edit), and so do the errors that it lists by name. The base too. A verdict can follow it too: 959.
 - **864** A method added to an overlay table does not end what that table's own cache holds, so a lookup finds the old one. Plain Julia v1.13.2 too. Repaired, since the replacements rest on it; n285.
 - **865** Open. A refusal's text says "the type it had in this session" of a call that inference evaluated while compiling, which no run made. It reads the session's own code only now, not a check's.
 - **866** Open. How a text writes a call that follows from a refused one differs at the first question of a session. The base too.
@@ -189,8 +218,10 @@ On the heads named at the top (`../oracle-runs/keep/`). "Known" is what the base
 - **868** Open. 11 to 26 signatures of a list cannot be written as source and are inferred again in each session.
 - **869** Gate n91 called a runtime function with three of its four arguments and passed by luck. Repaired; it also expects the new answer, 3: a member was noted.
 - **870** Open. A session's change of a module's inference settings ends no kept code (section 4). Plain Julia's package images too.
-- **871** Between two rounds of a check, a caller that is only inlined kept what it had inferred with fewer members. On the stage a member was then missed (`passed9m` in the library's `verify.jl`), and the program was refused with 5 calls, not 1; on the base with 3. **I could not make a wrong yes of it, in three tries, but the rule allowed one.** Repaired for checks; n284. **Open for a build under `--trim`:** `closed_invalidate_callers!` still seeks callers only in the code reached. Not probed.
+- **871** Between two rounds of a check, a caller that is only inlined kept what it had inferred with fewer members. On the stage a member was then missed (`passed9m` in the library's `verify.jl`), and the program was refused with 5 calls, not 1; on the base with 3. **I could not make a wrong yes of it, in three tries, but the rule allowed one.** Repaired for checks; n284. For a build under `--trim` the review probed it: 952, repaired, and 953, open.
 - **872** Open. A process whose tasks raise in a loop as it ends sometimes loses its output and exits with 0. Gate n155 failed by it once in the full checks. Run alone, the process loses its output in 5 of 2500 runs on the stage and in 5 of 2500 on the base (`logs/n155.log`).
+- **958** Open. The check does not end on `two(n) = n == 0 ? 1.0 : (two(n - 1), two(n - 1))`: a recursion whose result's type holds itself twice. A session's inference ends at once. The base too. It is what keeps 42 of the review's 300 seeds from an answer (section 6; `results.jl`).
+- **959** Open. A verdict that follows the order of inference: one edit of the 494 random ones is accepted with what an earlier question left, and refused from nothing. The base too, within a session; on the stage also across sessions. The yes is sound, but a build from nothing would refuse (section 6; `logs/one-edit-m.log`).
 - **C-259** `jl_member_note_use` answers 3 and 4 where a resolved call rests on a member's check. A caller that tests for 0 must follow.
 
 ## 11. To run
@@ -198,6 +229,8 @@ On the heads named at the top (`../oracle-runs/keep/`). "Known" is what the base
 - `tools-local/onnode.sh -c 8 -- env -u JULIA_SESSION_STORE bash experiments/implementation/kept/again.sh 3`: the first check in new sessions, one after the other, from an empty store.
 - `turns.sh 3`: base and stage by turns, with files and a terminal, and the first quick binary. `loads.sh 2`: precompilation, loads, sizes.
 - `turnabout.jl`: eight programs by turns in one session. `limiting.jl`: which kept call hid which recursion. `many.sh`: many entries across sessions.
-- `random.sh 20 16`: random edits, within a session and between two. `entries.jl`: the programs of the ports. `corpus.sh`: the must-refuse corpus with and without kept code.
-- `why.jl`, `own.jl`, `cutoff.jl`, `firstprof.jl`: what a check still infers itself, and why. `reached.jl`, `undone.jl`: where two checks part. `patch.jl`: a change of the check tried without a build.
-- Logs named `-k` are of the final heads. The logs that no section cites are of earlier commits of the stage; each names its commit.
+- `random.sh 20 16`: random edits, within a session and between two. `entries.sh`: the programs of the ports. `corpus.sh`: the must-refuse corpus with and without kept code.
+- `why.jl`, `own.jl`, `cutoff.jl`, `firstprof.jl`: what a check still infers itself, and why. `patch.jl`: a change of the check tried without a build.
+- `sides.jl`, `sides.py`: the two processes of every comparison, by `SIDE=keep|never`, and what compares their answers. **Never set `_KEEP_CHECKS[] = false` between two questions of one process** (954). `order.jl`: one edit from nothing in several orders (`SIDE=never`).
+- The review's sweep: `RV=keep-rv ARM=stage bash ../kept-review/sides.sh 1 300 1 40 [edits]`; must print `VERDICT 0`. `endless.sh <seed>...`, `results.jl`: the programs that do not end.
+- Logs named `-m` are of the final heads. `-k` is of the heads before the review. The logs that no section cites are of earlier commits of the stage; each names its commit.

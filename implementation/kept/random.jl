@@ -3,6 +3,7 @@
 # does not.
 #     random.jl list <file>             the edits that the target program's code offers, written to the file, one a line
 #     random.jl within <seed> <n> <file> n of the file's edits in one session, each between two checks and taken back after
+#     random.jl these 0 0 <file>        all of the file's edits, in their order, as `within`
 #     random.jl across <seed> <file>    one of the file's edits before the session's first check, which loads the image
 # One line per edit: the verdict. TARGET=second: the smaller program.
 using Random
@@ -48,10 +49,10 @@ if mode == "list"
     ask(M)
     open(ARGS[2], "w") do io; for mi in offers(); println(io, mi.specTypes); end; end
     exit()                                                 # (its end writes the image)
-elseif mode == "within"
+elseif mode == "within" || mode == "these"
     rng = Xoshiro(parse(Int, ARGS[2])); all = readlines(ARGS[4]); before_question(); ask(M)
-    for i in 1:parse(Int, ARGS[3])
-        line = rand(rng, all); id = string(i, " ", line)
+    for i in (mode == "these" ? eachindex(all) : 1:parse(Int, ARGS[3]))
+        line = mode == "these" ? all[i] : rand(rng, all); id = string(i, " ", line)
         try
             T = Core.eval(Main, Meta.parse(line)); m = Base._which(T); mi = CC.specialize_method(m.method, m.spec_types, m.sparams)
             old = Set(methods_of(mi)); Core.eval(Main, edit(mi))
