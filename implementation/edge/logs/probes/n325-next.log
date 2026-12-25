@@ -1,0 +1,143 @@
+node csp14c05, load 38.71 45.75 39.26, 2026-12-25T23:54:00+01:00, julia next 0b4faef7e2, TraitWorld 4e093c2, engine off, sources cf375c872
+FAIL a constant between, good to bad               "fully typed: main()\n  2 call" then "fully typed: main()\n  2 call"
+   before:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow, ::Int64)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow, ::Int64)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `M.p(::Grow, ::Int64)`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+PASS a constant between, bad to good               "not fully typed: main()\n  a " then "fully typed: main()\n  2 call"
+FAIL no operation, good to bad                     "fully typed: main()\n  2 call" then "fully typed: main()\n  2 call"
+   before:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  2 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 2 dispatched in a session only (`session_sites`)
+PASS no operation, bad to good                     "not fully typed: main()\n  a " then "fully typed: main()\n  2 call"
+FAIL its result's type, good to bad                "fully typed: main()\n  3 call" then "fully typed: main()\n  3 call"
+   before:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 3 dispatched in a session only (`session_sites`)
+PASS its result's type, bad to good                "not fully typed: main()\n  a " then "fully typed: main()\n  3 call"
+FAIL a result not used, good to bad                "fully typed: main()" then "fully typed: main()"
+   before:
+fully typed: main()
+   after:
+fully typed: main()
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`
+FAIL a constant result, then another               "fully typed: main()\n  3 call" then "fully typed: main()\n  3 call"
+   before:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.o(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 3 dispatched in a session only (`session_sites`)
+FAIL a constant result through a function          "fully typed: main()\n  3 call" then "fully typed: main()\n  3 call"
+   before:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   after:
+fully typed: main()
+  3 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  none  M.p(::Grow)
+  none  M.q(::Any)
+  none  println(::Core.CoreSTDOUT, ::Any)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 3 dispatched in a session only (`session_sites`)
+PASS the forwarder's wrapper                       "fully typed: main()\n  3 call" then "not fully typed: main()\n  a "
+PASS a function, no signature                      "fully typed: main()" then "not fully typed: main()\n  a "
+FAIL a member that no method takes, a function     "fully typed: main()" then "fully typed: main()\n  1 call"
+   before:
+fully typed: main()
+   after:
+fully typed: main()
+  1 call a build resolves is dispatched when it runs in a session (not fully typed in a session):
+  none  (::Callable)(::Int64)
+   new:
+not fully typed: main()
+  a build refuses 1 call it cannot resolve:
+
+  none  `Base.inferencebarrier(1)` is `Any`: its type is not known when compiled
+      → write `Base.inferencebarrier(1)::T`, with `T` the type it must have
+      1 call is refused because of it: `abs( compilerbarrier(:type::Symbol, 1::Int64)::Any )::Any`
+
+  each refused call: `fully_typed(main, ()).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+n325_a_check_rests_on_its_lookups: FAILED: 7
