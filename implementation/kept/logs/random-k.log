@@ -1,0 +1,138 @@
+csp14c10
+2026-12-25T08:26:50+01:00
+7.07 5.75 3.52 3/3576 3413266
+julia version 1.13.2
+keep-tw 56ea5ba
+keep-julia 711aa2ec6f
+edits offered: 7205
+within: same 96, of them refused 25, another text 1; different 1; not asked 3; loaded 0
+across: same 28, of them refused 13, another text 0; different 2; not asked 0; loaded 31
+DIFFERENT refused 13063 ms  Tuple{typeof(promote), UInt64, UInt8}
+---- kept
+not fully typed: second(::Vector{String})
+  a build refuses 49 calls it cannot resolve, for 15 causes:
+
+  strings/search.jl:36  `ncodeunits(c)` is `Any`: its type is not known when compiled
+      → write `ncodeunits(c)::T`, with `T` the type it must have
+      9 calls are refused because of it, as `-( 4::Int64, ncodeunits(c::Char)::Any )::Any`
+
+  ryu/shortest.jl:134  `b_lastdigit >= 5` is `Any`: its type is not known when compiled
+      → write `b_lastdigit >= 5::T`, with `T` the type it must have
+      7 calls are refused because of it, as `+(::UInt64, ::Any)`
+
+  int.jl:565  `unsigned(x) < y` is `Any`: its type is not known when compiled
+      → assert its type, `unsigned(x) < y::T`; in this session its calls were compiled for `Missing`, `Bool` or `UInt32`
+      5 calls are refused because of it, as `promote_type( Bool::Type{Bool}, typeof( b::Integer )::Type{<:Integer} )::Any`
+
+  intfuncs.jl:1007  `x >= 0` is `Any`: its type is not known when compiled
+      → write `x >= 0::T`, with `T` the type it must have
+      5 calls are refused because of it, as `promote_type( typeof( a::Integer )::Type{<:Integer}, Bool::Type{Bool} )::Any`
+
+  REPL[2]:10  `save("second.png", fig)` reaches a call that cannot be resolved, `+(::Any, ::Int64)`, from `loglabel` (TraitMakie/src/PlotCore.jl:200): argument 1 is Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+      5 calls are refused because of it, as 
+---- from nothing
+not fully typed: second(::Vector{String})
+  a build refuses 64 calls it cannot resolve, for 17 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitWorld/src/build_errors.jl:25  `ps[1]` is `Any`: its type is not known when compiled
+      → write `ps[1]::T`, with `T` the type it must have
+      18 calls are refused because of it, as `+( neg::Bool, kwcall((…)::@NamedTuple{base::Int64, pad::Int64}, ndigits::typeof(ndigits), x::UInt…`
+
+  strings/search.jl:36  `ncodeunits(c)` is `Any`: its type is not known when compiled
+      → write `ncodeunits(c)::T`, with `T` the type it must have
+      9 calls are refused because of it, as `-( 4::Int64, ncodeunits(c::Char)::Any )::Any`
+
+  ryu/shortest.jl:134  `b_lastdigit >= 5` is `Any`: its type is not known when compiled
+      → write `b_lastdigit >= 5::T`, with `T` the type it must have
+      7 calls are refused because of it, as `+(::UInt64, ::Any)`
+
+  intfuncs.jl:1007  `x >= 0` is `Any`: its type is not known when compiled
+--
+DIFFERENT refused  3594 ms  Tuple{typeof(Base.tail), Tuple{Tuple{Int64}, Tuple{Int64}, Tuple{Int64}}}
+---- kept
+not fully typed: main(::Vector{String})
+  a build refuses 4 calls it cannot resolve, for 4 causes:
+
+  REPL[1]:8  `getproperty(::Any, ::Symbol)` cannot be resolved: argument 1 is Any ← a field of Any, read by a name not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:8  `Core.kwcall(::@NamedTuple{digits::Int64}, ::typeof(round), ::Any)` cannot be resolved: argument 3 is Any ← field `c0` of a value of type Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:9  `iterate(zip(unique(d.group), fits, sol.u[lastindex(sol.u)]), getfield(…, 2))` reaches a call that cannot be resolved, `iterate(::Any, ::Any)`: argument 1 is Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:8  `stdout` is a global that is not constant: another type may be assigned to it
+      → pass it as an argument, or write `const stdout = …`, or `stdout::IOStream = …` where it is assigned
+      1 call is refused because of it: `println(::Any, ::String, ::Any, ::String, ::Any, ::String, ::Any)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 47 dispatched in a session only (`session_sites`), 3 at a pirate's method (`pirates`)
+---- from nothing
+not fully typed: main(::Vector{String})
+  a build refuses 4 calls it cannot resolve, for 4 causes:
+
+  REPL[1]:8  `getproperty(::Any, ::Symbol)` cannot be resolved: argument 1 is Any ← a field of Any, read by a name not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:8  `Core.kwcall(::@NamedTuple{digits::Int64}, ::typeof(round), ::Any)` cannot be resolved: argument 3 is Any ← field `c0` of a value of type Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:9  `iterate(zip(unique(d.group), fits, sol.u[lastindex(sol.u)]), getfield(…, 2))` reaches a call that cannot be resolved, `iterate(::Any, ::Any)`: argument 1 is Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  REPL[1]:8  `stdout` is a global that is not constant: another type may be assigned to it
+      → pass it as an argument, or write `const stdout = …`, or `stdout::IOStream = …` where it is assigned
+      1 call is refused because of it: `println(::Any, ::String, ::Any, ::String, ::Any, ::String, ::Any)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 47 dispatched in a session only (`session_sites`), 3 at a pirate's method (`pirates`)
+loaded true
+same accepted  2059 ms  Tuple{typeof(setproperty!), Dict{Symbol, Symbol}, Symbol, UInt64}
+loaded true
+same accepted  2242 ms  Tuple{typeof(copyto!), SubArray{Int64, 1, Vector{Int64}, Tuple{Base.Slice{Base.OneTo{Int64}}}, true}, Base.Broadcast.Broadcasted{Base.Broadcast.DefaultArrayStyle{1}, Tuple{Base.OneTo{Int64}}, typeof(identity), Tuple{UnitRange{Int64}}}}
+--
+DIFFERENT refused 15651 ms  Tuple{typeof(divrem), UInt64, UInt64, RoundingMode{:ToZero}}
+---- kept
+not fully typed: main(::Vector{String})
+  a build refuses 24 calls it cannot resolve, for 16 causes:
+
+  int.jl:281  `divrem(x, unsigned(abs(y)))` is `Any`: its type is not known when compiled
+      → write `divrem(x, unsigned(abs(y)))::T`, with `T` the type it must have
+      5 calls are refused because of it, as `Base.indexed_iterate(::Any, ::Int64)`
+
+  intfuncs.jl:745  `fld(x, -(b))` is `Any`: its type is not known when compiled
+      → write `fld(x, -(b))::T`, with `T` the type it must have
+      4 calls are refused because of it, as `signed(::Any)`
+
+  div.jl:300  `divrem(x, y)` is a `Tuple{Any, Any}`, not a concrete type
+      → write `divrem(x, y)::T`, with `T` the type it must have
+      2 calls are refused because of it, as `-(::Any, ::Any)`
+
+  intfuncs.jl:1016  `rem(::Any, ::Int64)` cannot be resolved: argument 1 is Any ← a variable whose type differs between paths: UInt64, Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  intfuncs.jl:1016  `rem(::Any, ::Type{Int64})` cannot be resolved: argument 1 is Any ← the result of a call dispatched when it runs: `rem(…)` is Any
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  intfuncs.jl:1017  `div(::Any, ::Int64)` cannot be resolved: argument 1 is Any ← a variable whose type differs between paths: UInt64, Any
+      → give the values concrete t
+---- from nothing
+not fully typed: main(::Vector{String})
+  a build refuses 50 calls it cannot resolve, for 23 causes:
+
+  /p/projects/coen/julia-trait-bound/wt/keep-root/TraitWorld/src/build_errors.jl:25  `ps[1]` is `Any`: its type is not known when compiled
+      → write `ps[1]::T`, with `T` the type it must have
+      20 calls are refused because of it, as `+( neg::Bool, kwcall((…)::@NamedTuple{base::Int64, pad::Int64}, ndigits::typeof(ndigits), x::UInt…`
+
+  int.jl:281  `divrem(x, unsigned(abs(y)))` is `Any`: its type is not known when compiled
+      → write `divrem(x, unsigned(abs(y)))::T`, with `T` the type it must have
+      5 calls are refused because of it, as `Base.indexed_iterate(::Any, ::Int64)`
+
+  intfuncs.jl:745  `fld(x, -(b))` is `Any`: its type is not known when compiled
+      → write `fld(x, -(b))::T`, with `T` the type it must have
+      4 calls are refused because of it, as `signed(::Any)`
+
+not asked: Tuple{typeof(size), Vector{CSVColumn}}: ImplementError: a method is refused: Vector{CSVColumn} is a member of Column, and the method would break its check
+not asked: Tuple{typeof(+), Int64, Bool}: ImplementError: a method is refused: typeof(log10) is a member of Scale, and the method would break its check
+not asked: Tuple{typeof(TraitMakie.PlotCore.drawsample!), Labels, TraitMakie.PlotCore.Canvas, Float64, Float64, Float64}: ImplementError: a method is refused: Labels is a member of Plot, and the method would break its check
+ERROR: LoadError: StackOverflowError:
