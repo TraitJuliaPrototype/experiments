@@ -47,4 +47,3 @@ Written before any repair. "First" is the first cause in the entry's own code; m
 | check | 1 | `sol[:x]` | an operation of another package's trait at the module's own member |
 | check | 1 | `enter_callbacks!` of callbacks entered at other types | a method's variables fixed by another argument |
 
-65 of the 66 name no missing declaration of Base first.
