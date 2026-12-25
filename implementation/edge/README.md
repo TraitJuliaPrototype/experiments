@@ -44,12 +44,15 @@ Builds: `next` is julia 569d9b62df, or 0b4faef7e2 where the log's first line say
 | 4. Instructions: loads, inference of Base's functions, 300 callers of a split; sizes of six images | within 2 % | | −0.63 % to 0.00 % | `logs/cost.log` (846cabf6b4) |
 | 5. n322, n323, n324, n325 | fail, pass | 24, 25, 2, 7 rows fail | pass | above |
 | 5. The oracles | only what is known | | base 2, corpus 118 (366 of 484 pass), gates n75 and n130 (307 of 309 pass), lib 1 of 29, suites 2, scan 2, record 694 lines: all known; mbuilds 4 programs, 0 errors. `.fails` of all but `record` identical to `join`'s and `price`'s | `../oracle-runs/edge/` |
-| 5. `comp`, engine on | `join`'s verdicts | | COMP | `logs/comp/` |
+| 5. `comp`, engine on | `join`'s verdicts | | equal: Uncertain 81/81, RingBuffers 23/23, SortedMaps 31/33, Numerics 61/61, TextTables 47/49, Lab 35/36; tests, pairs, outputs, trimmed builds, what builds ahead (counts) equal | `logs/comp/` |
 | The random tests of `drops`, `ends`, `m510` and its review | as `next` | | the same line for line | `logs/older/` (846cabf6b4) |
 
 - **The numbers of 57b50450b8 and 57fa4a5fbe stand for the final build.** The commits after them change only code that runs in a closed check or a closed build, and `price`'s merge, which has its own measurements.
 - **−10.6 % of the target session is no gain and must not be quoted.** `logs/times-prompt.txt` says 6,052 → 5,413 ms "without its builds". The difference is the line `start`, the start of the process: 1,224 → 656 ms. On `next` single starts took 0.67 to 1.66 s, here 0.64 to 0.78 s. In `join`'s own runs the start takes 609 and 607 ms. The instructions of a load are the same (`logs/cost.log`). Most likely `next`'s files were not in the file cache; that is not proven.
 - **The six wrong seeds of `m510-review`'s test** are finding 934's, the same six as on `next` and in stage `ends`.
+
+- **`comp`, later packages: one number differs, and it is not this stage's.** The load of FillArrays ends 612 pieces of Julia's own code in the plain arm, 124 in `join`; 178 for 176 in the typed arm. `price`'s build alone gives the same 612 and 178 (`logs/late-price.log`), 57fa4a5fbe gave 124 and 176. 516 of the 612 are the compiler's code. Finding 1015.
+- In `comp`'s list of what builds ahead, some entries show another of their reasons first. The counts are equal.
 
 # The rule, and what each commit is for
 
@@ -102,6 +105,7 @@ Four files of the compiler, +55 −17.
 - **1012** The library's bounds check keeps a verdict after `@implement` brings back a method its lookup had dropped: "fully typed" stays, a new check says no (1 of 6 rows of the probe). `next` too; the engine is on. Proposal: the lookup's cells as edges (`jl_matching_methods_cells`), as the compiler's own lookups have them.
 - **1013** A package's check of one function (`fully_typed(f, types; package = true)`) keeps its verdict after the callee changed, at a function barrier and where it stops at a declaration. `next` too. Plain Julia has no such check. The simple repair, the callee's code among the edges, breaks gate n82. Proposal: the library's reach is recorded apart from the edges; then both places name their lookup and its code.
 - **1014** The oracle `record` reads 2.6 times less when it shares a depot with `scan`. It needs a depot of its own.
+- **1015** Since stage `price` (julia 0b4faef7e2) a package that adds `Array{T,N}(::ItsType)` ends 516 pieces of the compiler's code instead of 28 (FillArrays, plain packages). Seen on `price` alone. Likely, not checked: `facts_return_type` calls inference from inside a type function, so the compiler's functions are one larger cycle, and one weak call in it reaches them all. The compiler runs in a world of its own, so a session's inference should not be slower; not measured.
 
 # What I chose
 
