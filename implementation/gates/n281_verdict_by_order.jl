@@ -1,4 +1,4 @@
-# n281 (E-981, findings 733, 739, 759; traits §14; compiler, `ClosedCheck.limited`)
+# n281 (E-981, findings 733, 739, 759; traits §14; `_recursion_grows`; compiler, `ClosedCheck.uncached`)
 # project: TraitWorld
 # The verdict of `fully_typed` does not depend on what was asked before in the session: neither where a function handed over calls the function it is
 # handed to, nor where a recursion's types grow, so that Julia's limit applies: there the check for another entry starts empty. Fails on julia 308e704cce.

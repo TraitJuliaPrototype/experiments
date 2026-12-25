@@ -18,7 +18,9 @@ two(g, h) = STOP[] ? 1 : two(x -> h(x), x -> g(x)); nest(f, x) = STOP[] ? 1 : ne
 mapmap(g, xs) = STOP[] ? sum(g, xs) : sum(x -> mapmap(y -> g(y) + x, xs), xs)
 end)
 # trees: a function that hands itself on with k functions of its own: a continuation wraps the one before it (cps), or holds a value that grows (held)
+Core.eval(M, :(@noinline through(f, xs...) = f(xs...)))
 for k in 1:10
+    Core.eval(M, :($(Symbol(:thru, k))(g, x, n) = n == 0 ? 1 : $(Expr(:call, :+, 0, [:(through($(Symbol(:thru, k)), () -> (x, $i), (x,), n - 1)) for i in 1:k]...))))     # `held`, but each call through another function
     Core.eval(M, Expr(:block, [:(struct $(Symbol(:W, k, :_, i)){T}; x::T; end) for i in 1:k]...))      # the same by types: k wrappers of a value that grows
     Core.eval(M, :($(Symbol(:data, k))(w, x, n) = n == 0 ? 1 : $(Expr(:call, :+, 0, [:($(Symbol(:data, k))($(Symbol(:W, k, :_, i))(x), (x,), n - 1)) for i in 1:k]...))))
     Core.eval(M, :($(Symbol(:cps, k))(g, n) = n == 0 ? g(1) : $(Expr(:call, :+, 0, [:($(Symbol(:cps, k))(x -> g(x + $i), n - 1)) for i in 1:k]...))))
@@ -27,7 +29,7 @@ for k in 1:10
 end
 c = Symbol(ARGS[2]); f = latest(c); s = string(c); tf = typeof(latest(:a))
 T = s == "gen" || s == "genc" ? (Vector{Int},) : startswith(s, "mut") ? (tf, Int) : s == "tup" ? (Tuple{},) : s in ("va", "kw", "kwf") ? () : s == "typ" ? (Type{Int},) :
-    s == "two" ? (tf, typeof(latest(:b))) : s == "nest" ? (tf, Int) : s == "mapmap" ? (tf, Vector{Int}) : startswith(s, "cps") ? (tf, Int) : startswith(s, "held") || startswith(s, "data") || startswith(s, "flat") ? (tf, Int, Int) : (tf,)
+    s == "two" ? (tf, typeof(latest(:b))) : s == "nest" ? (tf, Int) : s == "mapmap" ? (tf, Vector{Int}) : startswith(s, "cps") ? (tf, Int) : startswith(s, "held") || startswith(s, "thru") || startswith(s, "data") || startswith(s, "flat") ? (tf, Int, Int) : (tf,)
 ask(f, T) = ARGS[1] == "verdict" ? (isfullytyped(fully_typed(f, T)) ? "fully typed" : "no") : rt(f, T)
 Base.invokelatest(ask, latest(:a), (Int,)); t = @elapsed r = Base.invokelatest(ask, f, T)
 n = sum(m -> count(!isnothing, Base.specializations(m)), Base.invokelatest(methods, f))
