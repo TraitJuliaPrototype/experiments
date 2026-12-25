@@ -76,9 +76,11 @@ codes(f) = (out = Core.CodeInstance[]; for m in methods(f), mi in Base.specializ
 const GROUND = ["D1", "D2", "D3", "N1", "Int", "Nothing", "V{D1}", "V{D2}", "V{D3}", "V{V{D1}}", "V{V{D2}}", "V{V{V{D1}}}", "Ph{D1}", "Ph{D2}", "Ph{D3}", "Ph{V{D1}}", "Qh{D1,D2}", "Qh{D1,D1}", "Qh{D2,D1}", "Qh{V{D1},D1}", "Bd{D1}", "Bd{D2}", "Bd{V{D1}}", "Bv{V{D1}}", "V{Int}", "V{X}", "V{Union{D1,D2}}",
     "Tuple{D1,Int}", "Tuple{V{D1},Int}", "Tuple{D1,D2}", "Tuple{D1,D1}", "Tuple{D2,D2}", "Tuple{D1}", "Tuple{D3}", "Tuple{D2}", "Tuple{V{D1}}", "Tuple{}", "Tuple{Int,V{D1}}", "Tuple{Int,D1}", "Tuple{D1,D2,D2}", "Tuple{D1,D1,D1}", "Tuple{Int,Int}", "Tuple{V{D1},V{D1}}", "Tuple{V{D1},D1}", "Tuple{D3,Int}", "Tuple{D1,V{D1}}",
     "Type{D1}", "Type{D2}", "Type{AD}", "Type{V{D1}}", "Type{V}", "Type{V{V{D1}}}", "Type{Int}", "Type{Union{D1,D2}}", "Type{Ph{D1}}", "Type{X}"]
-function witness(sig, msig, ground, callees)
+# The method must be the one called there, or make the call ambiguous.
+function witness(sig, m, ground, callees)
+    msig = m.sig
     ps = Base.unwrap_unionall(sig).parameters; n = length(ps)
     cand = Any[Any[t for t in (i == 1 ? callees : ground) if t <: Base.rewrap_unionall(ps[i], sig)] for i in 1:n]
-    for x in Iterators.product(cand...); t = Tuple{x...}; t <: msig && t <: sig && return t; end
+    for x in Iterators.product(cand...); t = Tuple{x...}; t <: msig && t <: sig || continue; w = Base._which(t; raise = false); (w === nothing || w.method === m) && return t; end
     nothing
 end

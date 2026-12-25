@@ -3,6 +3,8 @@
 # an upper bound, or a method that others now cover whole): the old code answers as the new. EARLY: code ended though its lookup finds the same methods (no fault; the fewer the better). Ended code is made again.
 using TraitWorld; Base.CoreLogging.disable_logging(Base.CoreLogging.Warn); include("gen.jl")
 seed, nl, ne = parse.(Int, ARGS); rng = Xoshiro(seed); const M = Module(:R); Core.eval(M, :(using TraitWorld; eval(x) = Core.eval(@__MODULE__, x))); ev(s) = Core.eval(M, Meta.parseall(s))
+haskey(ENV, "NOWALK") && ccall(:jl_set_membership_walk_invalidates, Cint, (Cint,), 0)   # (a test of the records: a membership's walk ends no code; it still lowers the dispatch caches)
+haskey(ENV, "WALKEDTOO") && ccall(:jl_set_drops_walked_too, Cvoid, (Cint,), 1)   # (a test build only, README: the drops left to the walk are recorded as well)
 ev(TYPES); ls = Any[]; hist = String[]
 for e in shuffle(rng, EVENTS)[1:4]; try ev("@implement $e"); push!(hist, e); catch; end; end
 for i in 1:nl
@@ -25,7 +27,7 @@ for e in shuffle(rng, EVENTS)[1:ne]
             if holds(c) && d !== nothing
                 x = Base.invokelatest(diff, c); g = Any[]; for t in GROUND; try push!(g, ev(t)); catch; end; end
                 cs = Any[]; for t in ("typeof(g$(l.name))", "Fn$(l.name){D1}", "Fn$(l.name){D2}", "Fn$(l.name){Int}", "Type{W$(l.name)}", "Type{W$(l.name){D1}}", "Type{D1}"); try push!(cs, ev(t)); catch; end; end
-                w = nothing; for m in x[2]; w === nothing && (w = Base.invokelatest(witness, x[1], m.sig, g, cs)); end
+                w = nothing; for m in x[2]; w === nothing && (w = Base.invokelatest(witness, x[1], m, g, cs)); end
                 w === nothing && (global loose += 1; push!(dead, c); redo = true; haskey(ENV, "LOOSE") && println("LOOSE lookup $(l.name) at ", l.types, " after `", e, "` methods ", l.methods); continue)
                 d = string(w, " | ", d)
             end

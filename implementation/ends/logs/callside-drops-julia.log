@@ -1,0 +1,28 @@
+node csp14c11, load 12.80 2.93 0.96, 2026-12-25T14:37:51+01:00, julia drops-julia f62ad2edb9+dirty, TraitWorld 1a8859d
+1 f(::D) = 1; f(::Any) = 0                                                          f(C[]::X)                   TypeError M 0 -> 1, new 1
+2 f(::D) = 1                                                                        f(C[]::X)                   TypeError M MethodError -> 1, new 1
+3 f(::D) = 1                                                                        f(C[]::Union{Nothing,X})    TypeError M MethodError -> 1, new 1
+4 f(::D) = 1                                                                        f(C[]::P)                   TypeError M MethodError -> 1, new 1
+5 f(::Vector{D}) = 1; f(::Any) = 0                                                  f(C[]::Vector{<:X})         TypeError M 0 -> 1, new 1
+6 f(::Vector{D}) = 1                                                                f(C[]::Vector{<:X})         TypeError M MethodError -> 1, new 1
+7 f(::Vector{D}) = 1                                                                f(C[]::Vector{<:P})         TypeError M MethodError -> 1, new 1
+8 f(::AbstractVector{D}) = 1; f(::Any) = 0                                          f(C[]::Vector{<:X})         TypeError M 0 -> 1, new 1
+9 f(::AS{D}) = 1; f(::Any) = 0                                                      f(C[]::Su)                  TypeError M 0 -> 1, new 1
+10 f(::AS{D}) = 1                                                                   f(C[]::Su)                  TypeError M MethodError -> 1, new 1
+11 f(::AbstractVector{D}) = 1; f(::Any) = 0                                         f(C[]::Ve)                  TypeError M 0 -> 1, new 1
+12 f(::Type{D}) = 1; f(::Any) = 0                                                   f(C[]::Type{<:X})           TypeError M 0 -> 1, new 1
+13 f(::Fi{<:D}) = 1; f(::Any) = 0                                                   f(C[]::Fi)                  TypeError M 0 -> 1, new 1
+14 f(::Fp{<:D}) = 1; f(::Any) = 0                                                   f(C[]::Fp)                  TypeError M 0 -> 1, new 1
+15 f(::Type{T}, ::AS{T}) where T = 1; f(a, b) = 0                                   f(D, C[]::Su)               TypeError M 0 -> 1, new 1
+16 f(::Type{Vector{T}}, ::AS{T}) where T = 1                                        f(Vector{D}, C[]::Su)       TypeError M MethodError -> 1, new 1
+17 f(::T, ::AS{T}) where T = 1; f(a, b) = 0                                         f(D(1), C[]::Su)            TypeError M 0 -> 1, new 1
+18 f(::AS{T}, ::Vector{T}) where T = 1; f(a, b) = 0                                 f(C[]::Su, D[])             TypeError M 0 -> 1, new 1
+19 f(::Vector{T}, ::Vector{T}) where T = 1; f(a, b) = 0                             f(C[]::Vector{<:X}, D[])    TypeError M 0 -> 1, new 1
+20 f(::AbstractVector{T}, ::Type{T}) where T = 1; f(a, b) = 0                       f(C[]::Ve, D)               TypeError M 0 -> 1, new 1
+21 f(::X) = 1; f(::X) = 2                                                           f(D(1))                     MethodError M MethodError -> 2, new 2
+22 f(::X) = 1; f(::X) = 2; f(::Any) = 0                                             f(D(1))                     0 M 0 -> 2, new 2
+23 f(::Type{T}) where {T<:X} = 1; f(::Type{T}) where {T<:X} = 2                     f(D)                        MethodError M MethodError -> 2, new 2
+24 f(::Type{T}, ::T) where T = 1; f(::Type{T}, ::T) where T = 2; f(a, b) = 0        f(X, D(1))                  0 M 0 -> 2, new 2
+25 f(::P) = 1; f(::P) = 2                                                           f(D(1))                     MethodError M MethodError -> 2, new 2
+26 f(::X) = 1; f(::X) = 2; f(::X) = 3                                               f(C[])                      MethodError M 3 -> 3, new 3
+rows 26, wrong 0
