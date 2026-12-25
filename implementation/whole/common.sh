@@ -1,10 +1,10 @@
-# whole: the trees and the setting. STAGE=base: the ports and the library of the merged heads; STAGE=px: the stage with probes/mode-ends.patch; ENGINE=on: the bounds check compiled in.
+# whole: the trees and the setting. STAGE=base: the ports and the library of the merged heads; STAGE=px: the stage with probes/mode-ends.patch; ENGINE=on: the bounds check compiled in. STAGE=next: the merged heads with stage keep (read only).
 AH=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait-bound; W=$R/wt; I=$AH/..
 source $R/env.sh > /dev/null 2>&1; ulimit -c 0
 export STAGE=${STAGE:-stage} ENGINE=${ENGINE:-off} JULIA_PKG_OFFLINE=true TMPDIR=$W/whole-tmp; mkdir -p $TMPDIR $AH/logs
 # (the stage's julia: finding 908's bit; base and px have the merged one)
-case $STAGE in stage) JT=$W/whole-julia ;; *) JT=$W/decl-julia ;; esac; export JT
-case $STAGE in base) ROOT=$W/whole-base-root ;; px) ROOT=$W/whole-px-root ;; *) ROOT=$W/whole-root ;; esac; export ROOT WORK=$ROOT/work ARM=$STAGE-$ENGINE
+case $STAGE in stage) JT=$W/whole-julia ;; next) JT=$W/keep-julia ;; *) JT=$W/decl-julia ;; esac; export JT
+case $STAGE in base) ROOT=$W/whole-base-root ;; next) ROOT=$W/keep-root ;; px) ROOT=$W/whole-px-root ;; *) ROOT=$W/whole-root ;; esac; export ROOT WORK=$ROOT/work ARM=$STAGE-$ENGINE
 export JULIA_DEPOT_PATH=${DEPOT:-$W/whole-depot/$ARM}:$R/.julia-depot: JULIA_LOAD_PATH="@:@stdlib"; mkdir -p ${DEPOT:-$W/whole-depot/$ARM}
 [ $ENGINE = on ] && export JULIA_LOAD_PATH="@:$I/ne8b/prefs-on:@stdlib"
 J="$JT/julia --startup-file=no"

@@ -2,6 +2,8 @@
 using TraitWorld, TraitTables, TraitCSV, TraitMakie
 const MODS = Any[TraitTables.TableCore, TraitCSV.CSVCore, TraitMakie.PlotCore]
 isdefined(TraitMakie, :Backend) && push!(MODS, TraitMakie.Backend)
+# ALSO=<package>: TraitArrayTools too, which that package loads
+haskey(ENV, "ALSO") && (Base.require(Main, Symbol(ENV["ALSO"])); push!(MODS, only(m for m in Base.loaded_modules_array() if nameof(m) === :TraitArrayTools)))
 one(s, n) = first(replace(string(s), r"\s+" => " "), n)
 sg(v) = v.sig === nothing ? "" : join(string.(Base.unwrap_unionall(v.sig).parameters[2:end]), ", ")
 for M in MODS
