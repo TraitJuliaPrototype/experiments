@@ -13,7 +13,7 @@ end
 # the names a case's module defines, for the modules that take them from A
 function names_(c)
     ns = ["AD", "D", "M", "N"]
-    for s in c.pre, m in eachmatch(r"(?:@trait|struct|function)\s+(\w+)|(?:^|; )(g|t|h)\(", s); push!(ns, something(m[1], m[2])); end
+    for s in c.pre, m in eachmatch(r"(?:@trait|struct|type|function|const)\s+(\w+)|(?:^|; |@noinline )(g|t|h|seth|setg)\(", s); push!(ns, something(m[1], m[2])); end
     unique(ns)
 end
 asks = "\n" * join(["$s" for (_, s) in OLDASKS], "; ") * "\n"
