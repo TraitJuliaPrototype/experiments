@@ -145,14 +145,25 @@ if abspath(PROGRAM_FILE) == @__FILE__
         kept = [verdict(Keeps.start), verdict(Keeps.start)]; none = from_nothing(Keeps.start)
         println(all(==(none), kept) ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED")
         print(none[2]); all(==(none), kept) || println("\n---- kept\n", kept[1][2])
-    elseif mode == "hide"                                  # (the end of a recursion whose types grow asked, beside its beginning and by itself)
-        verdict(Keeps.both, (NTuple{2,Float64}, Tuple{Float64})); verdict(Keeps.again, (NTuple{3,Float64},))
+    elseif mode == "hide" || mode == "hide both"           # (the end of a recursion whose types grow asked by itself; after it, its beginning and its end)
+        verdict(Keeps.again, (NTuple{3,Float64},)); mode == "hide" || verdict(Keeps.both, (NTuple{2,Float64}, Tuple{Float64}))
         exit()
     elseif mode == "hidden"
-        kept = verdict(Keeps.grown, (Tuple{Float64},)); there = Set{Symbol}()
-        each_code(ci -> ci.owner === TW._BUILD_BASE && ci.max_world == typemax(UInt) && CC.get_ci_mi(ci).def.module === Keeps && push!(there, CC.get_ci_mi(ci).def.name))
+        # (each as its name and its tuple's length, where that is known)
+        kept_of() = (there = Set{String}(); each_code(function (ci)
+            ci.owner === TW._BUILD_BASE && ci.max_world == typemax(UInt) || return
+            mi = CC.get_ci_mi(ci); T = Base.unwrap_unionall(mi.specTypes).parameters[end]
+            mi.def.module === Keeps && T isa DataType && T <: Tuple && isdispatchtuple(T) && push!(there, string(mi.def.name, fieldcount(T)))
+        end); join(sort!(collect(there)), " "))
+        TW._build_base(); TW._load_left!(); before = kept_of()
+        kept = verdict(Keeps.grown, (Tuple{Float64},)); hid = kept_of()
+        # (what hid the recursion is kept for no later question: not by one that makes it first)
+        verdict(Keeps.again, (NTuple{3,Float64},)); after = kept_of(); twice = verdict(Keeps.grown, (Tuple{Float64},))
         none = from_nothing(Keeps.grown, (Tuple{Float64},))
-        println(kept == none ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED", " ", join(sort!(collect(there)), " "))
+        # (how a refusal's text writes a call that follows from it depends on what was asked before, on the base too)
+        texts(v) = (v[1], replace(v[2], r"because of it: .*" => "")); same = texts(kept) == texts(twice) == texts(none)
+        println(same ? "same" : "DIFFERENT", " ", none[1] ? "accepted" : "refused", " ", TW._LIST_LOADED[] !== nothing ? "loaded" : "NOT LOADED", "; kept before: ", before, "; then: ", hid, "; then: ", after)
+        same || println(kept[1] ? "accepted" : "refused", "\n", kept[2], "\n---- from nothing\n", none[2])
     elseif mode == "leaks"
         leaks()
     else
