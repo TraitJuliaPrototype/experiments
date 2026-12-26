@@ -246,3 +246,16 @@ them).
 | Date | julia `next` | reads | guarded | open (each looked at) |
 |---|---|---|---|---|
 | 2026-12-05 | cb2b43514a | 26 | 23 | 3: `rtsite_target`'s list it builds itself; `early_consteval_world_sensitive` skips all but a `Const`; `names_open_set` takes a `Vararg` |
+
+## The chain-walks report (E-1017)
+
+`python3 chain_walks.py <julia tree> [--all]` lists every place in `base/`, `Compiler/`, `stdlib/` and `src/` that steps along a type's declared supertypes, or takes a subtype question asked both ways for "the same type". Seconds, on the login node.
+
+- **The pattern:** code that takes `a <: B` to mean "`B` is on `a`'s declared chain". A membership is an answer to `<:` and puts nothing on a chain: such a walk does not end, or such an equality merges two types.
+- **The verdicts** are in `chain_walks.tsv`, by file and text of the line: *by the declared types*, *ends* (it stops at the name or at `Any`), *precision only*. A new or changed line has no verdict: it is printed, and the exit status is 1.
+- **What it does not see:** a walk through a function of its own, and a caller that relies on `<:` with no loop. `../tjoin/README.md` lists those that were read by hand.
+
+| Date | Julia | places | no verdict |
+|---|---|---|---|
+| 2026-12-26 | the base 6ae09a5637 | 64 | 2: `typejoin`'s walk and its parameters |
+| 2026-12-26 | `tjoin` | 65 | 0 |

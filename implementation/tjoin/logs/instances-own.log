@@ -1,0 +1,45 @@
+node csp14c05, load 67.95 53.98 40.59, 2026-12-26T23:08:19+01:00, own: julia 6ae09a5637, TraitWorld 4a29fc0, sources 02f52b669
+typejoin(S, D)                 => DOES NOT END (60 s)
+typejoin(D, S)                 => Any
+typejoin(S, S2)                => Any
+typejoin(D, E)                 => X
+typejoin(S, X)                 => (X, X)
+typejoin(F, D), Y <: X         => DOES NOT END (60 s)
+typejoin(D, F), Y <: X         => Any
+typejoin(All{X,Z}, D)          => DOES NOT END (60 s)
+typejoin(D, All{X,Z})          => Any
+typejoin(Dynamic{X}, D)        => DOES NOT END (60 s)
+typejoin(P{S}, P{D})           => P
+typejoin(P{U}, P{X})           => (P{U}, true, false)
+typejoin(Tuple{S}, Tuple{D})   => DOES NOT END (60 s)
+promote_typejoin(S, D)         => DOES NOT END (60 s)
+promote_typejoin_union         => Any
+eltype(Tuple{S,D})             => Any
+[S(), D()]                     => DOES NOT END (60 s)
+[D(), S()]                     => Vector{Any}
+[D(), E()]                     => Vector{X}
+[D(), E(), S()]                => Vector{X}
+map(identity, Any[...])        => DOES NOT END (60 s)
+collect of a generator         => DOES NOT END (60 s)
+a comprehension                => DOES NOT END (60 s)
+... D, E, then S               => Vector{X}
+a broadcast                    => DOES NOT END (60 s)
+Dict(a => S(), b => D())       => DOES NOT END (60 s)
+vcat                           => DOES NOT END (60 s)
+unique, Set                    => DOES NOT END (60 s)
+keywords                       => @NamedTuple{a::S, b::D}
+a ternary, inferred            => Union{D, S}
+a literal, inferred            => DOES NOT END (60 s)
+a join of five, inferred       => X
+a loop, inferred               => Union{D, E, F, P{D}, S}
+a growing loop, inferred       => Union{D, S, P}
+U == X, hash                   => (true, false, true)
+Tuple{U} == Tuple{X}           => (true, false, 0)
+Union{X,D} == X                => (true, false)
+a field's type redeclared      => (U, X)
+supertypes(S), (D)             => ((S, Any), (D, X, Any))
+subtypes(X)                    => Any[D, E]
+Base.show_supertypes           => "S <: Any"
+types printed                  => "Vector{S} U Union{D, S} P{<:X} Vector{X}"
+methodswith                    => (1, 1)
+an error's hint at a trait     => ("", "HINT")
