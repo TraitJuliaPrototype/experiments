@@ -1,0 +1,36 @@
+csp14c03, load 89.12 87.15 86.77 of 128, 2026-12-25T23:34:55+01:00, stage: julia 0b4faef7e2
+scalar, 30,243 steps: as it is              	8.7225 ms	1.6388272707071228
+in place, 84 steps: as it is                	0.0729 ms	1.3919047837348072e-11
+PROFILE in place, 84 steps (1987 samples)
+  5.1   #ODEProblem#444 ode_problems.jl:266  <- jl_has_bound_typevars
+  3.3   #ODEProblem#444 ode_problems.jl:266  <- inst_type_w_
+  2.2   getindex essentials.jl:979
+  2.1   GenericMemory boot.jl:671  <- jl_gc_alloc_
+  2.1   setproperty! Base_compiler.jl:66  <- ijl_field_index
+  1.9   GenericMemory boot.jl:671
+  1.5   _setindex! array.jl:1025
+  1.4   - float.jl:493
+  1.4   GenericMemory boot.jl:671  <- jl_gc_small_alloc_inner
+  1.3   setproperty! Base_compiler.jl:64  <- ijl_field_index
+  1.3   macro expansion FunctionWrappers.jl:137  <- 
+  1.3   setproperty! Base_compiler.jl:66
+  1.2   GenericMemory boot.jl:671  <- gc_page_data
+  1.2   set_EEst! controllers.jl:184
+  1.1   GenericMemory boot.jl:671  <- jl_gc_szclass
+  1.1   muladd float.jl:497
+  1.0   handle_callbacks! integrator_utils.jl:1180  <- jl_lookup_generic_
+  1.0   memmove cmem.jl:28
+  0.9   #ODEProblem#444 ode_problems.jl:266  <- check_datatype_parameters
+  0.8   * float.jl:494
+  0.7   _promote_typesubtract promotion.jl:190  <- obvious_subtype
+  0.7   max math.jl:857
+  0.7   memmove cmem.jl:28  <- __memmove_avx512_unaligned_erms
+  0.7   copy array.jl:386  <- gc_page_data
+  0.7   GenericMemory boot.jl:671  <- jl_alloc_genericmemory_unchecked
+callbacks: CallbackSet{Vector{Any}, Vector{Any}}
+scalar: setfield                            	6.2147 ms	1.6388272707071228
+in place: setfield                          	0.0652 ms	1.3919047837348072e-11
+scalar: guess                               	5.9571 ms	1.6388272707071228
+in place: guess                             	0.0641 ms	1.3919047837348072e-11
+scalar: typed (the bound)                   	6.2586 ms	1.6388272707071228
+in place: typed (the bound)                 	0.0663 ms	1.3919047837348072e-11

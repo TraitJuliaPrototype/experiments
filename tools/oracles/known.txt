@@ -219,3 +219,7 @@ record T-248 ^b corpus package unresolved argtail at (subarray|multidimensional)
 # split the engine refuses (`reduce(+, ::Tuple{String, String}; init = 0)`), makes a generic call (experiments
 # implementation/ne7/README.md, T-208)
 record T-208 ^a corpus below Main\.E7_A3\.e7a3 pc [0-9]+: a generic call of mapfoldl_impl 
+# stage mem compiles the functions a task may run (finding 970): Julia's `wait_forever` and what it prints are in the build's check, and no caller's record names them
+# (1032). The oracle asks the check without the library's replacements for a build; built, such programs are accepted and right (experiments implementation/mem/README.md)
+record 1032 ^b (c192-q3|fc1-p2|fc1-p10|fc1-p12) program unresolved kwcall at errorshow\.jl:1183 in MethodInstance for Base\.show_exception_stack\(::IOContext\{IOBuffer\}, ::Base\.ExceptionStack\) pc [0-9]+: the frame is not in the record's reach
+record 1032 ^b (c192-q3|fc1-p10) program (unresolved|nomethod) (\+|convert) at io\.jl:339 in MethodInstance for unsafe_write\(::Main\.(Disj3\.S|TwoMembers\.T), ::Ptr\{UInt8\}, ::UInt64\) pc [0-9]+: the frame is not in the record's reach

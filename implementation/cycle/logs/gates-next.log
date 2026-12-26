@@ -1,0 +1,52 @@
+node csp14c02, load 85.50 83.35 83.24, 2026-12-26T01:39:40+01:00, julia next fb7cd8f45d, TraitWorld 4e093c2, engine off, sources cca0b77b8
+== n314_return_type_fold.jl
+PASS c1 gives plain code's answer: Union{Nothing, Tuple{Char, Int64}}
+PASS c1, iterate at String: a dispatch tuple, facts at any depth: folded
+PASS c2 gives plain code's answer: Union{Nothing, Int64}
+PASS c2, a callee's callee: folded
+PASS c3 gives plain code's answer: Union{Float64, Int64}
+PASS c3, two concrete splits: folded
+PASS c4 gives plain code's answer: Union{Nothing, Bool, Char, Float64, String}
+PASS c4, two unions of three, past Julia's cost of splitting: asked at run time
+PASS c5 gives plain code's answer: Union{Char, Float64, Int64}
+PASS c5, an abstract argument: asked at run time
+PASS c6 gives plain code's answer: Union{Nothing, Float64, Int64}
+PASS c6, plain inference speculates below: asked at run time
+PASS c7 gives plain code's answer: Union{}
+PASS c7, no method: `Union{}`: folded
+PASS c8 gives plain code's answer: Union{Nothing, Tuple{Char, Int64}}
+PASS c8, through promote_op: folded
+PASS a callee's callee redefined: Union{Int64, String}
+PASS a split's method redefined: Union{Float64, String}
+PASS a method added where there was none: Symbol
+PASS an image keeps the answer through an unrelated load and follows a related one: 1; Union{Nothing, Tuple{Int64, Int64}}; 1; Union{Nothing, Tuple{Int64, Int64}}; 0; Union{Nothing, Tuple{Float64, Int64}}
+n314_return_type_fold: OK
+== n337_load_ends_no_compiler.jl
+the compiler's boxed captures: #abstract_call_gf_by_type#181 1, #findall#15 1, abstract_apply 14, abstract_call_known_impl 3, abstract_invoke 1, abstract_modifyop! 3, operation_entries! 1, record_origin 1, return_type_tfunc 3, typeinf_edge 2
+pieces of the compiler's code that ended: 515 of 7049
+FAIL: more than 60
+== n338_cycle_by_code.jl
+ok    both members have code by facts (2 of 4 pieces)
+WRONG each names the other's code, not its instance
+ok    the plain code ends
+WRONG the code by facts holds: 0 of 2
+ok    a method that one member's fact call finds ends every member: 0 hold
+ok    and the new code answers
+FAIL: 2
+== n339_recursion_not_deep.jl
+ok    same at Tuple{Any}: rests on facts only: false, right: false
+ok    walk at Tuple{Any}: rests on facts only: false, right: false
+ok    atfact at Tuple{Int64}: rests on facts only: true, right: true
+WRONG isdir at Tuple{Any}: rests on facts only: true, right: false
+FAIL: 1
+== n340_cycle_ends_together.jl
+WRONG a session, the leaf defined again: code that says the result is an Int still holds: 1, right: 0
+      its answers: Any["new", "new", "new"]
+WRONG an image, the leaf's method loaded first, `--compile-by-facts=no`: 2 of 36 answers differ from those without an image
+WRONG an image, the leaf's method loaded first, `--compile-by-facts=all`: 5 of 36 answers differ from those without an image
+FAIL: 3
+== n341_build_from_facts_session.jl
+[ Info: the build has no images of this session's packages in its own setting yet: they are made first, once
+[ Info: prog runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/price-lab/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+ran 0.6
+PASS

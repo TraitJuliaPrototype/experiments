@@ -1,0 +1,34 @@
+csp14c02, load 85.05 85.57 85.34 of 128, 2026-12-25T23:45:04+01:00, stage: julia 0b4faef7e2
+function tailjoin(A::SimpleVector, i::Int)
+    @_foldable_meta
+    if i > length(A)
+        return invoke(unwrapva, Tuple{Any}, A[end])
+    end
+    t = Bottom
+    for j = i:length(A)
+        t = invoke(typejoin, Tuple{Any, Any}, t, invoke(unwrapva, Tuple{Any}, A[j]))
+    end
+    return t
+end
+
+6 writes at the method's own signature
+typejoin: (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+joina: (!c,!e,!n,!t,!s,!m,!u,!o,!r)
+joinb: (+c,+e,+n,+t,+s,+m,+u,+o,+r)
+joinc: (+c,+e,+n,+t,+s,+m,+u,+o,+r)
+k1 (Int64, Float64) → Base.Pairs{Symbol, T, Nothing, @NamedTuple{x::Int64, y::Float64}} where T
+k2 (Int64, Float64) → Any
+k2 (Int64, Int64) → @NamedTuple{x::Int64, y::Int64}
+k3 (Int64,) → @NamedTuple{x::Int64, y::Int64}
+left in joina
+   749: Base.setindex!(%687, %748, %704)
+   763: Core._apply_iterate(Base.iterate, Core.apply_type, %762, %687)
+left in joinb
+   780: Core._apply_iterate(Base.iterate, Core.apply_type, %779, %687)
+tailjoin (Core.SimpleVector, Int64): (!c,!e,!n,!t,!s,!m,!u,!o,!r)  site-free false
+full_va_len (Core.SimpleVector,): (+c,+e,!n,+t,+s,?m,+u,+o,+r)  site-free true
+unwrapva (Any,): (+c,+e,+n,+t,+s,+m,+u,+o,+r)  site-free true
+UnionAll (TypeVar, Any): (!c,!e,!n,!t,!s,!m,!u,+o,!r)  site-free true
+getindex (Core.SimpleVector, Int64): (+c,+e,!n,+t,+s,+m,+u,+o,+r)  site-free true
+setindex! (Vector{Any}, Any, Int64): (!c,?e,!n,+t,+s,?m,?u,+o,+r)  site-free true
+_growbeg! (Vector{Any}, Int64): (!c,!e,!n,+t,+s,!m,+u,+o,!r)  site-free true

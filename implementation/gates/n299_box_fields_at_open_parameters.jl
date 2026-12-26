@@ -49,7 +49,7 @@ take(s::Twice{U}, i::Int) where {U} = take(s.s, i * s.n)
 wrap!(out::Vector{Src{U}}, xs::Vector{Src{U}}) where {U} = (for x in xs; push!(out, Twice(x, 2)); push!(out, Twice(x, 3)); end; nothing)
 """
 right("each item wrapped", ["S" => WRAP, "V" => "import ..S: take\nexport Idx\nstruct Idx; end\ntake(s::Idx, i::Int) = i\n@implement Src{Int} Idx"],
-    "(out = Src{Int}[]; wrap!(out, Src{Int}[Con(7), Idx()]); sum(x -> take(x, 5), out) == 39)")
+    "(out = Src{Int}[]; wrap!(out, Src{Int}[Con(7), Idx()]); sum(x -> take(x, 5), out) == 39)"; grows = true)     # (`wrap!` could wrap what it made: ../mem/probes/nest2.jl)
 wrong("two items taken for one type", "S", r"same|no method", ["S" => WRAP * "export g\nsame(a::T, b::T) where {T} = 1\ng(xs::Vector{Src{U}}) where {U} = same(xs[1], xs[2])"])
 wrong("an item asked for more than the trait states", "S", r"length|no method", ["S" => WRAP * "export g\nsz(a) = length(a)\ng(xs::Vector{Src{U}}) where {U} = sz(xs[1])"])
 wrong("what is made of one item given for another's", "S", r"put|no method|convert", ["S" => WRAP * "export g\nput(a::Vector{T}, b::T) where {T} = (a[1] = b; nothing)\ng(xs::Vector{Src{U}}) where {U} = put([Twice(xs[1], 2)], Twice(xs[2], 2))"])
