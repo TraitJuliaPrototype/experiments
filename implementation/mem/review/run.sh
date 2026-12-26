@@ -4,6 +4,6 @@
 R=/p/projects/coen/julia-trait-bound; HERE=$R/wt/memrev-exp/implementation/mem/review
 case ${SIDE:-mem} in mem) T=$R/wt/mem-julia; L=$R/wt/mem-tw;; next) T=$R/wt/price-lab; L=$R/wt/price-tw;; esac
 export MEM_HERE=$HERE/.. JULIA_TREE=$T LIBRARY=$L DEPOT=$R/wt/memrev-depot-${SIDE:-mem} MEM=built
-source $HERE/../env.sh; export TMPDIR=$R/wt/memrev-tmp; label=$1; shift; F=(); for f in "$@"; do F+=("$(realpath $f)"); done
+source $HERE/../env.sh; export BLOCKS=${BLOCKS:-}; export TMPDIR=$R/wt/memrev-tmp; label=$1; shift; F=(); for f in "$@"; do F+=("$(realpath $f)"); done
 { head_of; echo "DRIVER=${DRIVER:-} REPAIR=${REPAIR:-}"; $J --startup-file=no --project=$TWP -e 'using TraitWorld' 2>&1 | tail -2; $J --startup-file=no --project=$TWP $HERE/../trim.jl "${F[@]}" 2>&1; } > $HERE/logs/$label-${SIDE:-mem}${SUFFIX:-}.log
 echo DONE >> $HERE/logs/$label-${SIDE:-mem}${SUFFIX:-}.log
