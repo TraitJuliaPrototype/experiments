@@ -26,7 +26,7 @@ function RingBuffer(items::All{Iterable{T},HasTLength{Int}}; capacity::Int = max
     return append!(RingBuffer{T}(capacity), items)
 end
 
-capacity(rb::RingBuffer) = length(rb.data)
+capacity(rb::RingBuffer)::Int = length(rb.data)
 Base.isfull(rb::RingBuffer) = rb.len == capacity(rb)
 position(rb::RingBuffer, i::Int) = mod1(rb.start + i - 1, capacity(rb))
 
@@ -111,7 +111,7 @@ end
 
 `f` of each window of `n` items, as a vector. With `partial`, also of the first windows, which are shorter.
 """
-function rolling(f::Callable{Tuple{RingBuffer{T}},R}, items::Iterable{T}, n::Int; partial::Bool = false) where {T,R}
+function rolling(f::Callable{Tuple{RingBuffer{T}},R}, items::Iterable{T}, n::Int; partial::Bool = false)::Vector where {T,R}
     window = RingBuffer{T}(n)
     return [f(window) for x in items if (push!(window, x); partial || isfull(window))]
 end

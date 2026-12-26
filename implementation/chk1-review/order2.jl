@@ -3,7 +3,7 @@ using TraitWorld; const TW = TraitWorld
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e
 function verdict(M, T, body)
     try Base.with_logger(() -> include_string(Main, "module $M\nusing TraitWorld\n@enforce_fully_typed @trait_module\n@trait $T begin\nvc(x::$T)::Int = 1\nend\n@implement $T Int64 begin end\nexport $T, vc, g\n$body\nend"), Base.CoreLogging.NullLogger()); "pass"
-    catch e; e = unwrap(e); e isa TW.BoundsCheckError ? "refused" : "ERROR " * first(sprint(showerror, e), 150) end
+    catch e; e = unwrap(e); e isa TW.PackageCheckError ? "refused" : "ERROR " * first(sprint(showerror, e), 150) end
 end
 for (i, T) in enumerate(["Va", "Vb", "Vc", "Vc", "Vd"])
     v = verdict("Y$i", T, ARGS[1] == "nothing" ? "g(x::Int)::$T = nothing" : ARGS[1] == "string" ? "g(x::Int)::$T = \"a\"" : "f() = 1\ng(x::Int)::Int = f(x)")

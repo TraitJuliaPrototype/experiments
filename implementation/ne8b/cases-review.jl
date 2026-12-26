@@ -80,5 +80,5 @@ for n in split("VAs VAspkg VGb VGe VMs VMspkg VNn VNnpkg VPj VPjpkg VRa VRg VRh 
     delete!(C, n)
 end
 # --- ne8b: one kind of question decides alone (mutants.sh)
-c("meet", "WMt, RPl", own("WMt"), IMP("HT"), "WMt, RPl", "d(x::Int)::Int = (e(mk(x)); 1)"); c("none-WMt", "WMt, RPl", own("WMt"), ["", ""], "WMt, RPl", "d(x::Int)::Int = (e(mk(x)); 1)")
+c("meet", "WMt, RPl", own("WMt"), IMP("HT"), "WMt, RPl", "d(x::Int)::Int = (WMt.e(mk(x)); 1)"); c("none-WMt", "WMt, RPl", own("WMt"), ["", ""], "WMt, RPl", "d(x::Int)::Int = (WMt.e(mk(x)); 1)")
 c("passed", "WPa, WPb, WPc", [:WPa, :WPb, :WPc], "@eval WPa hh(x::Int) = \"s\"", "WPc", E); c("none-WPc", "WPa, WPb, WPc", [:WPa, :WPb, :WPc], ["", ""], "WPc", E)

@@ -3,6 +3,7 @@
 # m(name, orders, "W" => body, …; plain = names): a body whose first line starts with `using` states what it uses; U last, always.
 using TraitWorld
 const TW = TraitWorld; const B = TW.Bounds
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 const PS = Any[]
 long(l) = (m = match(r"^((?:@inline )?[\w.!:+*\-<=()]+?\(.*?\)::.*? where \{.*?\}+) = (.*)$", l); m === nothing ? l : "function $(m[1])\nreturn $(m[2])\nend")
 longs(s) = join(long.(split(s, '\n')), "\n")
@@ -18,7 +19,7 @@ const q = PS[findfirst(x -> x.n == ARGS[2], PS)]
 head(b) = startswith(b, "using") ? split(b, '\n'; limit = 2) : ("", b)
 load(n, body, using_ = "") = try
     (u, b) = head(body)
-    quiet(() -> include_string(Main, "module $n\nusing TraitWorld\n$using_\n$u\n$(n in q.plain ? "" : "@enforce_fully_typed @trait_module")\n$(longs(b))\nend")); "loads"
+    quiet(() -> include_stated(Main, "module $n\nusing TraitWorld\n$using_\n$u\n$(n in q.plain ? "" : "@enforce_fully_typed @trait_module")\n$(longs(b))\nend")); "loads"
 catch e; "REFUSED " * short(sprint(showerror, unwrap(e)), 700) end
 rep(n) = try r = quiet(() -> Base.invokelatest(check_bounds, getglobal(Main, n)))
     join([string(v.method.name, ":", v.verdict, isempty(v.faults) ? "" : " " * short(first(v.faults).what, 160)) for v in r.verdicts if v.verdict !== :pass], " | ") |> x -> isempty(x) ? "all pass" : x

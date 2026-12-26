@@ -46,7 +46,7 @@ for (fn, sig, t, call, wh) in F, (wn, own, body) in W
         try Base.invokelatest(include_string, Main, "$(M)r." * replace(call(xs), "M.S" => "$(M)r.S")); "ok" catch err; one(err) isa MethodError ? "MethodError" : string(nameof(typeof(one(err)))) end
     end
     v, why = try include_string(Main, src("")); "pass", "" catch err
-        err = one(err); err isa TraitWorld.BoundsCheckError ? (string(only(unique(x.verdict for x in err.report.verdicts if x.verdict !== :pass)[1:1])), replace(sprint(showerror, err), r"\s+" => " ")) : ("ERROR", sprint(showerror, err)) end
+        err = one(err); err isa TraitWorld.PackageCheckError ? (string(only(unique(x.verdict for x in err.report.verdicts if x.verdict !== :pass)[1:1])), replace(sprint(showerror, err), r"\s+" => " ")) : ("ERROR", sprint(showerror, err)) end
     wrong = any(==("MethodError"), runs)
     s = v == "pass" ? (wrong ? "WRONG ACCEPTANCE" : "right") : wrong ? "refused rightly" : v == "notyet" ? "not yet" : "WRONG REFUSAL"
     n += 1; nw += s == "WRONG ACCEPTANCE"; nr += s == "WRONG REFUSAL"; ny += s == "not yet"; nok += s in ("right", "refused rightly")

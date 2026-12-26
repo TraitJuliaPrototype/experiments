@@ -9,8 +9,8 @@ module P
 using TraitWorld
 @enforce_fully_typed @trait_module
 export shown, same, double
-shown(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (the caught error is a `DomainError`, or what `>` raises: a program's errors are known)
-same(v::Vector{T}) where {T} = isequal(v[1], v[2])
+shown(n::Int)::String = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end      # (the caught error is a `DomainError`, or what `>` raises: a program's errors are known)
+(same(v::Vector{T})::Bool) where {T} = isequal(v[1], v[2])
 function double(x::T)::T where {T<:FloatLike}; return x + x; end
 end
 module Own

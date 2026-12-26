@@ -1,0 +1,31 @@
+PASS g(::D1, String) at (X, Int): nothing
+PASS g(::D1, D2) at (X): nothing
+PASS g(::D1, D2) at (X, Vararg{X}): X: D1
+PASS g(::Tuple{D1,String}) at (Tuple{X,Int}): nothing
+PASS g(::Ph{D1}) at (V{<:X}): nothing
+PASS g(::Qh{D1,D2}) at (AP{<:X}): X: Vector{D1}
+PASS g(::Qh{D1,D2}) at (AP{<:AP{<:X}}): nothing
+PASS g(::V{D1}) at (V{X}): nothing
+PASS g(::Type{D1}) at (Type{X}): nothing
+PASS g(::Y) at (D1): nothing
+PASS g(::V{<:Y}) at (D1): nothing
+PASS g(::V{<:Y}) at (V{D1}): nothing
+PASS g(::D1) at (X): X: D1
+PASS g(::V{D1}) at (V{<:X}): X: D1
+PASS g(::Union{D1,V{D1}}) at (Union{Int,X}): X: Union{D1, Vector{D1}}
+PASS g(::Tuple{D1,Int}) at (Tuple{X,Int}): X: D1
+PASS g(::AP{D1}) at (Ph{<:X}): X: D1
+PASS g(::Y, D2) at (D1, X): X: D2
+PASS g(::Type{D1}) at (X): X: Type{D1}
+PASS g(::DataType) at (X): X: DataType
+PASS g(::V{<:Y}) at (X): X: Vector
+PASS g(::Tuple{Int,Y}) at (X) with X Tuple{Int,D3}: X: Tuple{Int64, Any}; Y: D3
+PASS g(::V{<:V{<:Y}}) at (X): X: Vector{<:Vector}
+PASS g(::Tuple{Int,Y}) at (X): X: Tuple{Int64, Any}
+PASS g(::Y) at (V{<:X}): Y: Vector
+PASS g(::Y) at (All{V,X}) with X V{D1}: Y: Vector
+PASS g(::D2) at (All{D1,X}) with X D1: nothing
+PASS g(::Type{T}, V{T} where T) at (Type{D1}, X): X: Vector{D1}
+PASS g(::Union{Nothing,T}, V{<:T} where T) at (AP{<:X}, X): X: Vector{<:T} where T
+n313_what_a_drop_records: OK
+LIMIT: peak 273 MB, 2 s

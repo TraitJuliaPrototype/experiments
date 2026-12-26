@@ -36,9 +36,12 @@ Measurement(x::Measurement{T}) where {T<:FloatLike} = x
 const ± = Measurement
 
 (value(x::Measurement{T})::T) where {T<:FloatLike} = x.val
-value(x::Real) = x
 (uncertainty(x::Measurement{T})::T) where {T<:FloatLike} = x.err
-uncertainty(x::T) where {T<:Arithmetic} = zero(x)
+# a number without an uncertainty (a method at `T<:Arithmetic` would promise a `Measurement` for a `Measurement`)
+for T in (Bool, Int, Float16, Float32, Float64, BigInt, BigFloat)
+    @eval value(x::$T)::$T = x
+    @eval uncertainty(x::$T)::$T = zero(x)
+end
 
 "The uncertainty as a fraction of the value."
 (relative(x::Measurement{T})::T) where {T<:FloatLike} = abs(x.err / x.val)
@@ -109,18 +112,18 @@ Base.isfinite(a::Measurement{T}) where {T<:FloatLike} = (@assume isfinite(a.val)
 @implement FloatLike Measurement{T} where {T<:FloatLike}
 
 "Whether two measurements agree within `sigmas` standard uncertainties of their difference."
-function compatible(a::Measurement{T}, b::Measurement{T}; sigmas::Union{Int,Float64} = 2) where {T<:FloatLike}
+function compatible(a::Measurement{T}, b::Measurement{T}; sigmas::Union{Int,Float64} = 2)::Bool where {T<:FloatLike}
     d = a - b
     return abs(d.val) <= oftype(d.err, sigmas) * d.err        # F: sigmas * d.err
 end
-compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64} = 2) where {T<:FloatLike} = compatible(a, Measurement{T}(b, zero(T)); sigmas)
+(compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64} = 2)::Bool) where {T<:FloatLike} = compatible(a, Measurement{T}(b, zero(T)); sigmas)
 
 """
     weightedmean(xs)
 
 The mean of measurements of one quantity, each weighted by the inverse square of its uncertainty.
 """
-function weightedmean(xs::Reiterable{Measurement{T}}) where {T<:FloatLike}
+function weightedmean(xs::Reiterable{Measurement{T}})::Measurement{T} where {T<:FloatLike}
     isempty(xs) && throw(ArgumentError("the weighted mean of nothing"))
     (@assume any(x -> uncertainty(x) == zero(T), xs)::Bool) && throw(DomainError(xs, "a measurement without uncertainty has no weight"))
     # F: w = sum(x -> inv(abs2(uncertainty(x))), xs)

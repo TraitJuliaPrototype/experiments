@@ -110,5 +110,6 @@ lower11(F::LinearAlgebra.LU{Float64, Matrix{Float64}, Vector{Int}})::Float64 = F
 end
 """)
 calls = TW.surface_calls(Tier1LU)
-@test any(c -> callee(c[2]) === typeof(getproperty), calls)
+# (`surface_calls` is the present check's record: the bounds engine writes none)
+@test (isdefined(TW, :Bounds) && TW.Bounds.use_bounds()) ? isempty(calls) : any(c -> callee(c[2]) === typeof(getproperty), calls)
 println("n103_surface_first_tier: OK")

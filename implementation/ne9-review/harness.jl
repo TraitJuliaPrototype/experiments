@@ -2,6 +2,7 @@
 #     julia --project=<TraitWorld> harness.jl <cases file> [names…]      (run.sh)
 # c(name, :refuse | :pass, body, call[, other owner's module]): the module exports `e` and what the body exports.
 using TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))      # (a public function states its result, rule 5: written from the check's own proposals)
 const C = Any[]
 const A = Ref("")
 c(n, want, body, call; dep = A[]) = push!(C, (n, want, body, call, dep))
@@ -14,13 +15,13 @@ for (n, exp, body, call, dep) in C
     M = "X_" * replace(n, "-" => "_")
     t0 = time()
     verdict, msg = try
-        isempty(dep) || include_string(Main, "module $(M)A\nusing TraitWorld\n@enforce_fully_typed @trait_module\n$dep\nend")
-        include_string(Main, "module $M\nusing TraitWorld\n$(isempty(dep) ? "" : "using ..$(M)A")\n@enforce_fully_typed @trait_module\nexport e\n$body\nend")
+        isempty(dep) || include_stated(Main, "module $(M)A\nusing TraitWorld\n@enforce_fully_typed @trait_module\n$dep\nend")
+        include_stated(Main, "module $M\nusing TraitWorld\n$(isempty(dep) ? "" : "using ..$(M)A")\n@enforce_fully_typed @trait_module\nexport e\n$body\nend")
         "pass", ""
     catch err
         err = unwrap(err)
         s = sprint(showerror, err)
-        (err isa TraitWorld.BoundsCheckError ? "refused" : "ERROR"), replace(join(split(s, '\n')[(err isa TraitWorld.BoundsCheckError ? 2 : 1):end], " / "), r"\s+" => " ")
+        (err isa TraitWorld.PackageCheckError ? "refused" : "ERROR"), replace(join(split(s, '\n')[(err isa TraitWorld.PackageCheckError ? 2 : 1):end], " / "), r"\s+" => " ")
     end
     dt = time() - t0
     run = verdict == "pass" ? (try Base.invokelatest(include_string, Main, "$M.$call"); "returns" catch err; string("raises ", nameof(typeof(unwrap(err)))) end) : "-"

@@ -4,6 +4,7 @@
 # package it uses (module D); `plain`: a plain one (module P); `after`: code run after the module's end. `calls` run each in the module.
 using TraitWorld
 const TW = TraitWorld; const B = TW.Bounds
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 const C = Any[]
 # (a short definition with a declared result and a `where` is written long, as Julia reads it so)
 long(l) = (m = match(r"^((?:@inline )?[\w.!]+\(.*?\)::.*? where \{.*?\}+) = (.*)$", l); m === nothing ? l : "function $(m[1])\nreturn $(m[2])\nend")
@@ -33,14 +34,14 @@ for (k, q) in enumerate(C)
     verdict, msg = try
         quiet() do
             isempty(q.plain) || include_string(Main, "module P$k\n$(q.plain)\nend")
-            isempty(q.dep) || include_string(Main, "module D$k\nusing TraitWorld\n$(q.mode) @trait_module\n$(longs(q.dep))\nend")
-            include_string(Main, "module $M\nusing TraitWorld\n$(isempty(q.dep) ? "" : "using ..D$k; const D = D$k")\n$(isempty(q.plain) ? "" : "using ..P$k; const P = P$k")\n@enforce_fully_typed @trait_module\n$(longs(q.body))\nend")
+            isempty(q.dep) || include_stated(Main, "module D$k\nusing TraitWorld\n$(q.mode) @trait_module\n$(longs(q.dep))\nend")
+            include_stated(Main, "module $M\nusing TraitWorld\n$(isempty(q.dep) ? "" : "using ..D$k; const D = D$k")\n$(isempty(q.plain) ? "" : "using ..P$k; const P = P$k")\n@enforce_fully_typed @trait_module\n$(longs(q.body))\nend")
             isempty(q.after) || include_string(Main, replace(q.after, "X." => "$M."))
         end
         "pass", ""
     catch e
         e = unwrap(e)
-        (e isa TW.BoundsCheckError ? "refused" : "ERROR"), short(join(split(sprint(showerror, e), '\n')[(e isa TW.BoundsCheckError ? 2 : 1):end], " / "))
+        (e isa TW.PackageCheckError ? "refused" : "ERROR"), short(join(split(sprint(showerror, e), '\n')[(e isa TW.PackageCheckError ? 2 : 1):end], " / "))
     end
     dt = time() - t0
     runs = String[]; bad = false
