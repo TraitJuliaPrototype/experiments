@@ -1,0 +1,4 @@
+#!/bin/bash
+# which calls of the compiler a package's methods meet (probes/roots.jl) when REPL and when CEnum is loaded, and how many of the compiler's pieces end: logs/roots.log.   tools-local/onnode.sh -c 4 -m 30G -t 30:00 -- bash <this>
+H=$(cd "$(dirname "$0")" && pwd); L=$H/logs/roots.log; : > $L
+for p in REPL CEnum; do for a in next cycle plain; do ( export A=$a; source $H/common.sh; echo "== $p"; header; E=$W/edge-comp-work/env-real; [ $p = CEnum ] && { E=; mkdir -p $TMPDIR/env-cenum; ln -sfn $R/.julia-depot/packages/CEnum/B6ahP $TMPDIR/env-cenum/CEnum; export JULIA_LOAD_PATH=$TMPDIR/env-cenum:@stdlib; }; $J ${E:+--project=$E} $H/probes/ends.jl $p 2>&1 | grep -a "ENDED\|   of\|ERROR" | cut -c1-200; [ $a = cycle ] && $J ${E:+--project=$E} $H/probes/roots.jl $p 2>&1 | cut -c1-300 | head -40 ) >> $L; done; done; cat $L
