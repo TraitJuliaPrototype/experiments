@@ -6,6 +6,9 @@ const SH, OF = parse.(Int, ARGS2[1:2])
 # `sigs <file>`: only write the calls that A's check asks, at P9 (engine on); `with <file>`: take them from there (the present check, which keeps no list)
 worst(r) = (ss = [e.state for e in r.entries]; :fails in ss ? "C ahead: fails" : :unbacked in ss ? "C ahead: unbacked" : "C ahead: builds")
 const MODE, SF = length(ARGS2) > 2 ? (ARGS2[3], ARGS2[4]) : ("", "")
+# `ahead <any>`: only the holes of logs/override-on again, with what `builds_ahead` says of C
+const HOLES = Set{String}(); norm(w) = replace(w, r"A\d+" => "A", r"B\d+_\d+_\d+" => "B")
+MODE == "ahead" && for f in readdir(joinpath(@__DIR__, "logs/override-on"); join = true), l in eachline(f); a = split(l, '\t'); length(a) > 6 && a[4] in ("WRONG", "NOBUILD") && a[7] == "C passes" && push!(HOLES, norm(join(a[[1, 2, 3, 5]], '|'))); end
 const GIVEN = Dict{Int,Vector{Tuple{Int,String}}}(); MODE == "with" && for l in eachline(SF); a = split(l, '\t'); push!(get!(Vector{Tuple{Int,String}}, GIVEN, parse(Int, a[1])), (parse(Int, a[2]), a[3])); end
 const LF = Dict(:T => "x", :VT => "v", :I => "i", :F => "0.5", :S => "s", :B => "(i > 1)", :UT => "u", :VI => "w", :DT => "d", :DI => "di", :CT => "c", :PT => "(x, i)", :FT => "f")
 fill_(s) = replace(s, r"\{([A-Zifvs]+)\}" => m -> (k = m[2:end-1]; get(LF, Symbol(k), k)))
@@ -68,6 +71,7 @@ for (k, (t, s, b)) in enumerate(rows)
     call = [(; f = "g", T = "P9", ret = t, args = [al[a] for (a, q) in zip(args, used) if q])]
     mem = PTEXT * (b === :Arithmetic ? ATEXT : "") * "op1(p::P9)::Int = 1\nop2(p::P9)::P9 = P9(p.a + 1)\n@implement Tr P9\n"
     for (j, sg) in enumerate(sigs), (q, (T1, v1)) in enumerate(((String, "zz"), (Any, true), (Any, "s")))
+        MODE == "ahead" && !(norm(join((t, b, body, string(T1, " ", short(sg, 200))), '|')) in HOLES) && continue
         MODE == "with" || (FN[] = Base.unwrap_unionall(sg).parameters[1]; SIG[] = sg); WR[] = T1; WV[] = v1
         jj = MODE == "with" ? sg[1] : j; n = "B$(k)_$(jj)_$q"
         ps = MODE == "with" ? split(sg[2], ";;") : []

@@ -1,0 +1,115 @@
+node csp14c03, 2026-12-26T11:53:59+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+
+======== heap2
+Heap: REFUSED PackageCheckError: PackageCheckError: the module Main.Heap is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.Heap), mode enforce: 0 surface faults; 15 entries checked at their check signatures, 6 not fully typed there
+  rule 7: heap(::Type{T<:Comparable}) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 14: Heap{Opaque_1_under_Comparable}(::Vector{Opaque_1_under_Comparable}) passes a value whose type holds an open variable to `Main.Heap.Heap{S1_Comparable}`, whose result is not declared in terms of it; in heap (string:10)
+      rests on: rests on Base's `getindex` at getindex(::Type{Opaque_1_under_Comparable}) in heap (string:10)
+  rule 7: heap(::Array{T<:Comparable, 1}) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 13: setindex!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable, ::Int64) passes a value known by its trait to `setindex!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, 
+      boundary: rule 14: Heap{Opaque_1_under_Comparable}(::Vector{Opaque_1_under_Comparable}) passes a value whose type holds an open variable to `Main.Heap.Heap{S1_Comparable}`, whose result is not declared in terms of it; in heap (string:13)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_down! (string:31)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_down! (string:34)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_down! (string:34)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_down! (string:37)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_down! (string:37)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_down! (string:38)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_down! (string:38)
+  rule 7: enqueue!(::Heap{T<:Comparable}, ::T<:Comparable) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 13: push!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable) passes a value known by its trait to `push!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, declare it, or ke
+      boundary: rule 13: setindex!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable, ::Int64) passes a value known by its trait to `setindex!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, 
+      boundary: rule 13: setindex!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable, ::Int64) passes a value known by its trait to `setindex!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, 
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in enqueue! (string:44)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in enqueue! (string:45)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_up! (string:20)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_up! (string:20)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_up! (string:23)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_up! (string:23)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_up! (string:24)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in sift_up! (string:24)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in sift_up! (string:27)
+      rests on: a test of layout, isbitstype at Type{S1_Comparable} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: top(::Heap{T<:Comparable}) where {T<:Comparable}
+      T (member): bounded
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in top (string:49)
+      rests on: rests on Base's `first` at first(::Vector{Opaque_1_under_Comparable}) in top (string:49)
+  rule 7: dequeue!(::Heap{T<:Comparable}) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 13: setindex!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable, ::Int64) passes a value known by its trait to `setindex!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, 
+      boundary: rule 13: setindex!(::Vector{Opaque_1_under_Comparable}, ::Opaque_1_under_Comparable, ::Int64) passes a value known by its trait to `setindex!`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a method of it that this check cannot see. Make it an operation, 
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in dequeue! (string:52)
+      rests on: rests on Base's `getproperty` at getproperty(::Heap{Opaque_1_under_Comparable}, ::Symbol) in dequeue! (string:53)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque_1_under_Comparable}, ::Int64) in dequeue! (string:
+
+======== parser2
+Parser: REFUSED PackageCheckError: PackageCheckError: the module Main.Parser is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.Parser), mode enforce: 1 surface fault; 16 entries checked at their check signatures, 1 not fully typed there
+  rule 5: evaluate(::String) (string:84): no declared signature contains it: its result is not written
+      write `evaluate(s::String)::Float64` (proposed, not applied)
+  rule 7: evaluate(::String, ::Dict{String, Float64})
+      rests on: rests on Base's `!==` at !==(::Any, ::Any) in atom (string:78)
+  rule 7: evaluate(::String)
+      rests on: rests on Base's `!==` at !==(::Any, ::Any) in atom (string:78)
+  rule 7: field(::Dict{String, String}, ::String, ::T<:FromText) where {T<:Main.Parser.FromText}
+      T (member): bounded
+      existential: rule 16: fromtext(::Type{Opaque_1_under_MainParserFromText}, ::String) lies in no declared signature of `fromtext`, in field (string:112)
+      needs_method: fromtext(::Type{Opaque_1_under_MainParserFromText}, ::String) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in field (string:110)
+  exempt from rule 5, checked at their callers: ParseFault(::Any, ::Any) at string:7; Token(::Any, ::Any, ::Any) at string:13
+
+======== fixed2
+Fixed: REFUSED PackageCheckError: PackageCheckError: the module Main.Fixed is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.Fixed), mode enforce: 0 surface faults; 29 entries checked at their check signatures, 4 not fully typed there
+  rule 7: hull(::Interval{T<:Comparable}, ::Interval{T<:Comparable}) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 13: Interval{Opaque_1_under_Comparable}(::Opaque_1_under_Comparable, ::Opaque_1_under_Comparable) passes a value known by its trait to `Main.Fixed.Interval{S1_Comparable}`: no operation of its trait, no declared signature, not owner-only. A member's owner may add
+      rests on: rests on Base's `getproperty` at getproperty(::Interval{Opaque_1_under_Comparable}, ::Symbol) in hull (string:38)
+  rule 7: in(::T<:Comparable, ::Interval{T<:Comparable}) where {T<:Comparable}
+      T (member): bounded
+      rests on: rests on Base's `getproperty` at getproperty(::Interval{Opaque_1_under_Comparable}, ::Symbol) in in (string:40)
+  rule 7: hull(::Array{T<:Comparable, 1}) where {T<:Comparable}
+      T (member): bounded
+      boundary: rule 13: Interval{Opaque_1_under_Comparable}(::Opaque_1_under_Comparable, ::Opaque_1_under_Comparable) passes a value known by its trait to `Main.Fixed.Interval{S1_Comparable}`: no operation of its trait, no declared signature, not owner-only. A member's owner may add
+      rests on: rests on Base's `minimum` at minimum(::Vector{Opaque_1_under_Comparable}) in hull (string:42)
+      rests on: rests on Base's `maximum` at maximum(::Vector{Opaque_1_under_Comparable}) in hull (string:42)
+  rule 7: +(::Interval{T<:FloatLike}, ::Interval{T<:FloatLike}) where {T<:FloatLike}
+      T (member): bounded
+      boundary: rule 13: Interval{Opaque_1_under_FloatLike}(::Opaque_1_under_FloatLike, ::Opaque_1_under_FloatLike) passes a value known by its trait to `Main.Fixed.Interval{S1_FloatLike}`: no operation of its trait, no declared signature, not owner-only. A member's owner may add a m
+      rests on: rests on Base's `getproperty` at getproperty(::Interval{Opaque_1_under_FloatLike}, ::Symbol) in + (string:45)
+  rule 7: width(::Interval{T<:FloatLike}) where {T<:FloatLike}
+      T (member): bounded
+      rests on: rests on Base's `getproperty` at getproperty(::Interval{Opaque_1_under_FloatLike}, ::Symbol) in width (string:48)
+  rule 7: midpoint(::Interval{T<:FloatLike}) where {T<:FloatLike}
+      T (member): bounded
+      rests on: rests on Base's `getproperty` at getproperty(::Interval{Opaque_1_under_FloatLike}, ::Symbol) in midpoint (string:51)
+  rule 7: total(::Array{T<:Arithmetic, 1}) where {T<:Arithmetic}
+      T (member): bounded
+      rests on: rests on Base's `zero` at zero(::Type{Opaque_1_under_Arithmetic}) in total (string:54)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Opaque_1_under_Arithmetic}) in total (string:55)
+      rests on: rests on Base's `iterate` at iterate(::Vector{Opaque_1_under_Arithmetic}, ::Union{Int64, Tuple{OneTo{Int64}, Int64}}) in total (string:57)
+  rule 7: mean_(::Array{T<:FloatLike, 1}) where {T<:FloatLike}
+      T (member): bounded
+      refusal: unresolved call: /(
+  :(φ (%5 => %4, %8 => %7))::Any,
+  (…)::Int64
+)::Any at string:61 below mean_ (string:61)
+      existential: rule 16: convert(::Type{Opaque_1_under_FloatLike}, ::Any) lies in no declared signature of `convert`, in mean_ (string:61)
+      rests on: rests on Base's `sum` at sum(::Vector{Opaque_1_under_FloatLike}) in mean_ (string:61)
+  rule 7: polyval(::Array{T<:Arithmetic, 1}, ::T<:Arithmetic) where {T<:Arithmetic}
+      T (member): bounded
+      rests on: rests on Base's `zero` at zero(::Type{Opaque_1_under_Arithmetic}) in polyval (string:64)
+      rests on: rests on Base's `reverse` at reverse(::Vector{Opaque_1_under_Arithmetic}) in polyval (string:65)
+      rests on: rests on Base's `iterate` at iterate(::Reverse{Vector{Opaque_1_under_Arithmetic}}) in polyval (string:65)
+      rests on: rests on Base's `iterate` at iterate(::Reverse{Vector{Opaque_1_under_Arithmetic}}, ::Tuple{StepRange{Int64, Int64}, Int64}) in polyval (string:67)
+  rule 7: dot_(::Array{T<:Arithmetic, 1}, ::Array{T<:Arithmetic, 1}) where {T<:Arithmetic}
+      T (member): bounded
+      rests on: rests on Base's `zero` at zero(::Type{Opaque_1_under_Arithmetic}) in dot_ (string:72)
+      rests on: rests on Base's `zip` at zip(::Vector{Opaque_1_under_Arithmetic}, ::Vector{Opaque_1_under_Arithmetic}) in dot_ (string:73)
+      rests on: rests on Base's `iterate` at iterate(::Zip{Tuple{Vector{Opaque_1_under_Arithmetic}, Vector{Opaque_1_under_Arithmetic}}}) in dot_ (string:73)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::Tuple{Opaque_1_under_Arithmetic, Opaque_1_under_Arithmetic}, ::Int64) in dot_ (string:73)
+      rests on: rests on Base's `indexed_iterate` at indexed_iterate(::Tuple{Opaque_1_under_Arithmetic, Opaque_1_under_Arithmetic}, ::Int64, ::Int64) in dot_ (string:73)
+      rests on: rests on Base's `iterate` at iterate(::Zip{Tuple{Vector{Opaque_1_under_Arithmetic}, Vector{Opaque_1_under_Arithmetic}}}, ::Union{Tuple{Union{Int64, Tuple{OneTo{Int64}, Int64}}, Int64}, Tuple{Union{Int
+  exempt from rule 5, checked at their callers: Fixed(::Any) at string:7

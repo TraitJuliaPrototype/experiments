@@ -1,6 +1,6 @@
 # small sessions: `mod(name, text)` loads a fully typed module and says whether it passes; `run(expr)` runs a call
 using TraitWorld
-const TW = TraitWorld; const ENG = isdefined(TW, :Bounds)
+const TW = TraitWorld; const ENG = isdefined(TW, :Bounds); include(joinpath(@__DIR__, "../variant.jl"))
 unwrap_(e) = e isa LoadError ? unwrap_(e.error) : e isa TaskFailedException ? unwrap_(e.task.result) : e
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
 clean(s) = replace(s, r"TraitWorld\.StandIns\.Opaque_(\d+)_under_([A-Za-z]{1,10})[A-Za-z0-9]*" => s"S\1_\2", r"TraitWorld\.Opaque\{(\d+)\}" => s"S\1")

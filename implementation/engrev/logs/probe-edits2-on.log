@@ -1,0 +1,51 @@
+node csp14c03, 2026-12-26T11:55:15+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+Z: PASSES
+## a: a refused edit of a function by the same signature
+A2: PASSES
+    A2.twice(1)  =>  4
+  edit in A2: helper(x::Int)::Int = Any[x][1] + 100  => RAISES PackageCheckError: the check of Main.A2 refused 2 of 2 methods
+  helper: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1)
+  helper: dispatch: left to dispatch: Tuple{typeof(convert)
+    A2.twice(1)  =>  4
+    methods of helper: 1
+    passed(A2) = true
+    check_bounds(A2): the check of Main.A2 refused 1 of 3 methods /   helper: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1) /   helper: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:1)
+    passed(A2) = true
+C2b: PASSES
+    C2b.h(1)  =>  4
+## b: a refused edit that brings a new method (a new signature)
+  edit in A2: helper(x::Float64)::Int = Any[1][1] + 100  => RAISES PackageCheckError: the check of Main.A2 refused 1 of 1 methods
+  helper: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1)
+  helper: dispatch: left to dispatch: Tuple{typeof(convert)
+    methods of helper: 1
+    passed(A2) = true
+    check_bounds(A2): the check of Main.A2 refused 2 of 4 methods /   helper: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1) /   helper: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:1) /   helper: di
+C2c: REFUSED PackageCheckError: PackageCheckError: the check of Main.C2c refused 1 of 1 methods
+  h: nomethod: no method: Tuple{typeof(Main.A2.helper), Float64} (string:7)
+    A2.helper(1.5)  =>  RAISES MethodError: MethodError: no method matching helper(::Float64)
+The function `helper` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  helper(!Matched::Int64)
+
+    C2c.h(1)  =>  RAISES MethodError: MethodError: no method matching helper(::Float64)
+The function `helper` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  helper(!Matched::Int64)
+
+## c: the same through a trait's operation of another package
+A5: PASSES
+B5: PASSES
+  edit in B5: act(w::W)::Int = Any[w.a][1] + 100  => RAISES PackageCheckError: the check of Main.B5 refused 1 of 1 methods
+  act: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1)
+  act: dispatch: left to dispatch: Tuple{typeof(convert), Type
+    methods of act: 3
+    passed(B5) = true
+    check_bounds(B5): the check of Main.B5 refused 1 of 4 methods /   act: dispatch: left to dispatch: Tuple{typeof(+), Any, Int64} (string:1) /   act: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:1)
+    passed(B5) = true
+    B5.go(1)  =>  2
+C5: PASSES
+    C5.h(1)  =>  2
+    fully_typed C5.h(1): true
+    ask_build: builds 

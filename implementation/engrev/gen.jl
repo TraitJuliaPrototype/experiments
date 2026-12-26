@@ -4,7 +4,7 @@
 # WRONG: a call of a passed entry raises a MethodError/TypeError/… or returns another type than declared. NOBUILD: it does not build ahead.
 using TraitWorld, Random
 const TW = TraitWorld
-const ENG = isdefined(TW, :Bounds)
+const ENG = isdefined(TW, :Bounds); include(joinpath(@__DIR__, "variant.jl"))
 unwrap_(e) = e isa LoadError ? unwrap_(e.error) : e isa TaskFailedException ? unwrap_(e.task.result) : e
 short(x, n = 300) = first(replace(string(x), r"\s+" => " ", r"TraitWorld\.StandIns\.Opaque_(\d+)_under_([A-Za-z]{1,10})[A-Za-z0-9]*" => s"S\1_\2", r"TraitWorld\.Opaque\{(\d+)\}" => s"S\1"), n)
 

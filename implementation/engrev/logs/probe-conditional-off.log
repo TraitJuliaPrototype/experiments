@@ -1,0 +1,100 @@
+node csp14c03, 2026-12-26T11:50:23+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+P0: PASSES
+-- isless((x, 1), (y, 2))
+K1: PASSES
+L1: REFUSED PackageCheckError: PackageCheckError: the module Main.L1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.L1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      nomethod: isless(::Tuple{Q,
+    L1.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K1.g(Q(3), Q(2)): false  not fully typed: g(::Q, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 isless(::Tuple{Q, Int64}, ::Tuple{Q, Int64}) the call can only raise `MethodE
+-- isless([x], [y])
+K2: PASSES
+L2: PASSES
+    L2.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K2.g(Q(3), Q(2)): true
+-- [x] < [y]
+K3: PASSES
+L3: PASSES
+    L3.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K3.g(Q(3), Q(2)): true
+-- cmp([x], [y])
+K4: PASSES
+L4: PASSES
+    L4.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K4.g(Q(3), Q(2)): true
+-- cmp((x, 1), (y, 2))
+K5: PASSES
+L5: PASSES
+    L5.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K5.g(Q(3), Q(2)): false  not fully typed: g(::Q, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 cmp(::Tuple{Q, Int64}, ::Tuple{Q, Int64}) the call can only raise `MethodErro
+-- sort([(x, 1), (y, 2)])
+K6: REFUSED PackageCheckError: PackageCheckError: the module Main.K6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::
+-- max((x, 1), (y, 2))
+K7: PASSES
+L7: PASSES
+    L7.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K7.g(Q(3), Q(2)): false  not fully typed: g(::Q, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 max(::Tuple{Q, Int64}, ::Tuple{Q, Int64}) the call can only raise `MethodErro
+-- minimum([(x, 1), (y, 2)])
+K8: PASSES
+L8: PASSES
+    L8.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K8.g(Q(3), Q(2)): true
+-- isless(x => 1, y => 2)
+K9: PASSES
+L9: REFUSED PackageCheckError: PackageCheckError: the module Main.L9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.L9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      nomethod: isless(::Pair{Q, 
+    L9.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K9.g(Q(3), Q(2)): false  not fully typed: g(::Q, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 isless(::Pair{Q, Int64}, ::Pair{Q, Int64}) the call can only raise `MethodErr
+-- isless((a = x,), (a = y,))
+K10: PASSES
+L10: PASSES
+    L10.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K10.g(Q(3), Q(2)): false  not fully typed: g(::Q, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 isless(::@NamedTuple{a::Q}, ::@NamedTuple{a::Q}) the call can only raise `Met
+-- isless(Some(x), Some(y))
+K11: REFUSED PackageCheckError: PackageCheckError: the module Main.K11 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K11), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- [x] + [y]
+K12: REFUSED PackageCheckError: PackageCheckError: the module Main.K12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- zero([x])
+K13: REFUSED PackageCheckError: PackageCheckError: the module Main.K13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K13), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- zero((x, y))
+K14: REFUSED PackageCheckError: PackageCheckError: the module Main.K14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- -[x]
+K15: REFUSED PackageCheckError: PackageCheckError: the module Main.K15 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K15), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- 2 * [x]
+K16: REFUSED PackageCheckError: PackageCheckError: the module Main.K16 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K16), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- iszero([x])
+K17: REFUSED PackageCheckError: PackageCheckError: the module Main.K17 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.K17), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(
+-- issorted([(x, 1), (y, 2)])
+K18: PASSES
+L18: PASSES
+    L18.h(1)  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of ar
+    fully_typed K18.g(Q(3), Q(2)): true

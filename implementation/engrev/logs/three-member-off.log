@@ -1,0 +1,47 @@
+node csp14c03, 2026-12-26T12:00:21+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+== load MemberA
+== load MemberB
+== load MemberC
+== session
+program fully typed: false
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 1 cause:
+  /p/projects/coen/julia-trait-bound/wt/engrev-tmp/member-off/prog.jl:3  `first_id(3 + length(args))` reaches a call that cannot be resolved, `MemberA.box(::Tagged{Float64})`: its argument types are not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+      3 calls are refused because of it, as `MemberA.box(::Tagged{Float64})`
+  each refused call: `fully_typed(main, (Vector{String},)).sites`
+ERROR: NotFullyTypedError: not fully typed: first_id(::Int64)
+  a build refuses 3 calls it cannot resolve, for 2 causes:
+  /p/projects/coen/julia-trait-bound/wt/engrev-tmp/member-off/MemberC/src/MemberC.jl:6  `box(Tagged(n, 2.5))` is `Any`: its type is not known when compiled
+      → write `box(Tagged(n, 2.5))::T`, with `T` the type it must have
+      2 calls are refused because of it, as `getproperty(::Any, ::Symbol)`
+  /p/projects/coen/julia-trait-bound/wt/engrev-tmp/member-off/MemberC/src/MemberC.jl:6  `MemberA.box(::Tagged{Float64})` cannot be resolved: its argument types are not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+  each refused call: `fully_typed(first_id, (Int64,)).sites`
+Stacktrace:
+== trimmed build: exit 1, errors 8, warnings 0
+Error #1: unresolved call: the member MemberB.Tagged{Float64} of Base.Equatable failed its check (ImplementError: MemberB.Tagged{Float64} cannot be a member of Base.Equatable   - `box` at Tuple{Tagged{Float64}} infers Box{Tagged{Float64}}, outside Box{T}, the declared result of `box(::T)::Box{T} whe
+
+Stacktrace:
+ [1] first_id(n::Int64)
+   @ MemberC /p/projects/coen/julia-trait-bound/wt/engrev-tmp/member-off/MemberC/src/MemberC.jl:6
+ [2] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/engrev-tmp/member-off/prog.jl:3 [inlined]
+--
+Error #2: unresolved call from statement getproperty(
+  box((…)::MemberB.Tagged{Float64})::Any,
+  :v::Symbol
+)::Any
+
+Stacktrace:
+ [1] first_id(n::Int64)
+--
+Error #3: unresolved call from statement getproperty(
+  getproperty(
+    box((…)::MemberB.Tagged{Float64})::Any,
+    :v::Symbol
+
+Stacktrace:
+
+Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+Trim verify finished with 8 errors, 0 warnings.
