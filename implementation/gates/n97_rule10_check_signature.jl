@@ -6,7 +6,7 @@
 #   `@enforce_fully_typed` with every kept form within (`Vector{S}` against `Vector{S}`);
 # - not too lax: `conv(::Type{T}, ::Mine) = 1` under `conv(::Type{T}, x)::T` and `wrapv(::Type{T}, ::Mine) = Any[1]` under
 #   `wrapv(::Type{T}, x)::Vector{T}` are disjoint; `pick(::Type{T}, ::Mine) = T <: Integer ? 1 : error()` is disjoint;
-# - a fault at an erasing method's kept forms is reported once at its definition;
+# - a fault of a method at a `Callable` is reported once at its definition, at the method as written;
 # - `conv` at `Yours` rests on a conversion that no method states: wider, not within.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n97_rule10_check_signature.jl
@@ -44,7 +44,7 @@ D.pick(::Type{T}, ::Mine) where {T} = T <: Integer ? 1 : error("no")
 end
 @test G.mapt(x -> x + 1, Int, [1, 2]) == [2, 3] && G.mapd!(zeros(Int, 2), x -> x + 1, [1, 2]) == [2, 3]
 r = check_declared(G)
-@test r.within >= 6 && isempty(r.faults)
+@test r.within >= 2 && isempty(r.faults)
 r = check_declared(H)
 foreach(v -> println(v.kind, "  ", TraitWorld._verdict_message(v)), r.faults)
 @test r.within == 0

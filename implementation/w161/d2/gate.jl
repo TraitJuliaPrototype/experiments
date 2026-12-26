@@ -43,15 +43,15 @@ end
     @test !(Int <: Callable{Tuple{Float64}, Float64})
     @test !(G.Doubler <: Callable{Tuple{Float64}, Float64})              # a callable struct: not before its declaration
     @test G.Halver <: Callable{Tuple{Float64}, Float64}                  # declared
-    # the box: the signature checked where the function is boxed, at the call that passes it
+    # the signature checked where the function enters, at the call that passes it
     @test latest(G.colmap, sin, 1.0) == sin(1.0)
-    @test latest(G.form, sin) === :box
+    @test latest(G.form, sin) === :plain
     e = thrown(G.colmap, uppercase, 1.0)
     @test e isa MethodError && e.f === G.colmap
     m = sprint(showerror, e)
     println(m)
     @test occursin("none of its methods takes", m)
-    # the result asserted on every call of a box
+    # its result inferred outside `S`: refused there
     @test thrown(G.colmap, x -> "s", 1.0) isa TypeError
     # the wrapper: checked where it enters, its calls the function's own
     @test latest(G.colmap, compiled_for(sin), 1.0) == sin(1.0)
@@ -68,7 +68,7 @@ end
     @test Dynamic{Callable{Tuple{Float64}, Float64}}(sin) isa Dynamic
     @test thrown(Dynamic{Callable{Tuple{Float64}, Float64}}, uppercase) isa MethodError
     # a method definition begins and ends no membership of Callable; code rests on the function's dispatch at `A`
-    # only through the box's test, a fact with its edge: a method at another signature ends nothing
+    # only through the entry's test, a fact with its edge: a method at another signature ends nothing
     @test latest(G.hh) == 1
     ci = code_of(G.hh, Tuple{})
     @test ci !== nothing

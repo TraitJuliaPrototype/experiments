@@ -1,7 +1,8 @@
 # Gate (finding 545; stage chk1): Julia's code read at an open value (`any(p, v)`, `iterate(v)`, a pair taken apart) in packages with images.
 # With nothing changed a caller passes on the kept verdicts, none checked again. A later package's method of the function handed on that
-# keeps its declaration ends nothing; a plain package's that breaks it is an error where it runs; a later method of Base's `iterate` for the
-# package's own type that breaks what was read ends the verdicts that rest on it, and no other.
+# keeps its declaration ends nothing; a plain package's that breaks it is an error where it runs; a later method for the package's own
+# type of a function of Base's that was read (`isassigned`) ends the verdicts that rest on it, and no other; one of a function Base declares
+# (`iterate`) that breaks the declaration ends none: the later package answers for it.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n252_read_code_images.jl      (packages and program: ../chk1/pkgs, ../chk1/n252.jl)
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "chk1")
