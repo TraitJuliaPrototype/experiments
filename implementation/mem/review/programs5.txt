@@ -1,0 +1,70 @@
+#= ctask: a task's result that is a constant
+run_(n::Int) = (t = Threads.@spawn Pet(Int8(3)); both(fetch(t)))
+#= ctask2: a constant of the program, given by a task
+const FIRST = Cat(Int8(1), 2.0)
+@noinline load()::Animal = FIRST
+run_(n::Int) = (t = Threads.@spawn load(); both(fetch(t)::Animal))
+#= cbranch: what a constant holds, that one of two methods gives
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
+table(::Dog) = W1; table(::Int) = W2
+run_(n::Int) = (x = n > 0 ? 1 : Dog(n); w = table(x); both(w.v))
+#= cbranch2: chosen by a value known by its trait
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
+table(::Dog) = W1; table(::Rat) = W2
+struct Rat{T}; x::T; end
+legs(::Rat{T}) where {T} = 1
+@implement Animal Rat{T} where {T}
+loud(::Rat) = 1
+run_(n::Int) = (x = forget(n > 0 ? Rat(n) : Dog(n))::Animal; w = table(x)::Wrap; both(w.v))
+#= cbranch3: the default member of each kind, by the set's operation (fully typed)
+struct Kit; first::Animal; k::Int; end
+const DOGKIT = Kit(Pet(Int8(1)), 1); const CATKIT = Kit(Cat(Int8(1), 2.0), 2)
+@trait Shop begin
+    kit(::Self)::Kit
+end
+struct A1{T}; x::T; end
+kit(::A1{T}) where {T} = DOGKIT
+@implement Shop A1{T} where {T}
+struct B1{T}; x::T; end
+kit(::B1{T}) where {T} = CATKIT
+@implement Shop B1{T} where {T}
+run_(n::Int) = (v = Shop[A1(n), B1(n)]; s = 0; for x in v; s += loud(kit(x).first); end; s)
+#= ccond: a constant chosen by a flag, in a function whose result is a constant at each flag
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
+@noinline sel(b::Bool) = b ? W1 : W2
+run_(n::Int) = both(sel(n > 0).v)
+#= cval: a constant by a type's parameter
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
+sel(::Val{true}) = W1; sel(::Val{false}) = W2
+run_(n::Int) = both((n > 0 ? sel(Val(true)) : sel(Val(false))).v)
+#= cdispatch: a default given by a type (Rust's Default)
+struct Conf; best::Animal; end
+const CI = Conf(Pet(Int8(1))); const CS = Conf(Cat(Int8(1), 2.0))
+conf(::Type{Int}) = CI; conf(::Type{String}) = CS
+run_(n::Int) = (T = n > 0 ? Int : String; loud(conf(T).best))
+#= cexc: a constant exception's content
+struct Bad <: Exception; v::Any; end
+const B0 = Bad(Pet(Int8(1)))
+@noinline fails(n) = n > 5 ? 1 : throw(B0)
+run_(n::Int) = try; fails(n); catch e; both((e::Bad).v); end
+#= cfinal: a finalizer's constant, a task function known only by a constant
+const JOB = () -> Pet(Int8(3))
+run_(n::Int) = (t = Task(JOB); schedule(t); both(fetch(t)))
+#= conce: a constant made once
+const ONCE = Base.OncePerProcess{Any}(() -> Pet(Int8(3)))
+run_(n::Int) = both(ONCE())
+#= cclo: a function in a table whose result is a constant
+const FS = Callable{Tuple{},Any}[() -> Pet(Int8(3)), () -> 1]
+run_(n::Int) = both(FS[1]())
+#= cclo2: a constant's content, by a function in a table
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
+run_(n::Int) = (fs = Callable{Tuple{},Wrap}[() -> W1, () -> W2]; both(fs[n + 1]().v))
+#= cscope: a constant scope
+struct Wrap; v::Any; end
+const W1 = Wrap(Pet(Int8(1)))
+run_(n::Int) = (HOLD[] = n > 5 ? 1 : W1; both((HOLD[]::Wrap).v))
