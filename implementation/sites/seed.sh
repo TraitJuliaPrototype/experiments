@@ -1,6 +1,6 @@
 #!/bin/bash
-# seed the tree R/wt/${TREE:-sites-julia} from the built tree R/wt/cycle-julia (playbook §9).   tools-local/onnode.sh -c 4 -m 8G -t 40:00 -- bash <this>
-set -e; R=/p/projects/coen/julia-trait-bound; A=$R/wt/cycle-julia; B=$R/wt/${TREE:-sites-julia}
+# seed the tree R/wt/${TREE:-sites-julia} from the built tree R/wt/${SRC:-cycle-julia} (playbook §9).   tools-local/onnode.sh -c 4 -m 8G -t 40:00 -- bash <this>
+set -e; R=/p/projects/coen/julia-trait-bound; A=$R/wt/${SRC:-cycle-julia}; B=$R/wt/${TREE:-sites-julia}
 cp -a $A/usr $B/; mkdir -p $B/deps; cp -a $A/deps/scratch $A/deps/srccache $B/deps/ ; [ -d $A/deps/jlutilities/depot ] && cp -a $A/deps/jlutilities/depot $B/deps/jlutilities/ || true
 cp -a $A/stdlib/srccache $B/stdlib/; for d in $A/stdlib/*/; do n=$(basename $d); [ -e $B/stdlib/$n ] || cp -a $d $B/stdlib/; done
 for f in $A/stdlib/*_jll/StdlibArtifacts.toml; do cp -a $f $B/stdlib/$(basename $(dirname $f))/; done
