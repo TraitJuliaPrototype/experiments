@@ -1,0 +1,148 @@
+node csp14c03, 2026-12-26T11:45:23+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+P0: PASSES
+-- sortperm(v)
+S1: REFUSED PackageCheckError: PackageCheckError: the module Main.S1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S1), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      nomethod: sub_with_overflow(::Opaque{1}, ::Opaque{1}) has no method (sort.jl:1992)
+ 
+-- sort(v)
+S2: REFUSED PackageCheckError: PackageCheckError: the module Main.S2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S2), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.ap
+-- sort!(v)
+S3: REFUSED PackageCheckError: PackageCheckError: the module Main.S3 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S3), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.ap
+-- maximum(v)
+S4: PASSES
+    S4.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S4.g([Q(3), Q(2)], Q(1)): true
+-- issorted(v)
+S5: PASSES
+    S5.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S5.g([Q(3), Q(2)], Q(1)): true
+-- searchsortedfirst(v, x)
+S6: PASSES
+    S6.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S6.g([Q(3), Q(2)], Q(1)): true
+-- sortperm(v; rev = true)
+S7: REFUSED PackageCheckError: PackageCheckError: the module Main.S7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: Perm(
+  Base.Order.ReverseOrdering{Base.Order.ForwardOrder
+-- sort(v; rev = true)
+S8: REFUSED PackageCheckError: PackageCheckError: the module Main.S8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.ap
+-- partialsort!(copy(v), 1:2)
+S9: REFUSED PackageCheckError: PackageCheckError: the module Main.S9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: unaliascopy(
+  A::SubArray{T, 1, Vector{S1}, Tuple{UnitRan
+-- argmax(v)
+S10: REFUSED PackageCheckError: PackageCheckError: the module Main.S10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S10), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: Generator(
+  f::Base.var"#_findmax##0#_findmax##1"{typeo
+-- extrema(v)
+S11: PASSES
+    S11.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S11.g([Q(3), Q(2)], Q(1)): true
+-- isless(x, x)
+S12: REFUSED PackageCheckError: PackageCheckError: the module Main.S12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S12), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      needs_method: isless(::Opaque{1}, ::Opaque{1}) has no method at the open value: it
+-- sortperm(v; by = identity)
+S13: REFUSED PackageCheckError: PackageCheckError: the module Main.S13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S13), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      nomethod: sub_with_overflow(::Opaque{1}, ::Opaque{1}) has no method (sort.jl:1992)
+-- partialsortperm(v, 1:1)[1:1]
+S14: REFUSED PackageCheckError: PackageCheckError: the module Main.S14 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S14), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: Perm(
+  Base.Order.ForwardOrdering()::Base.Order.Forward
+-- sort(v; alg = InsertionSort)
+S15: REFUSED PackageCheckError: PackageCheckError: the module Main.S15 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S15), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.
+-- isless((x, 1), (x, 2))
+S16: PASSES
+    S16.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S16.g([Q(3), Q(2)], Q(1)): false  not fully typed: g(::Vector{Q}, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 isless(::Tuple{Q, Int64}, ::Tuple{Q, Int64}) the call can only raise `MethodError`: below it, isless(::Q, ::Q) has no m
+-- (x, 1) < (x, 2)
+S17: REFUSED PackageCheckError: PackageCheckError: the module Main.S17 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.S17), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: g(::Array{T, 1}, ::T) where {T}
+      T (open): parametric
+      nomethod: convert(::Type{Bool}, ::Missing) has no method (string:6)
+      res
+-- v < v
+S18: PASSES
+    S18.g([Q(3), Q(2)], Q(1))  =>  false
+    fully_typed S18.g([Q(3), Q(2)], Q(1)): true
+-- isless(v, v)
+S19: PASSES
+    S19.g([Q(3), Q(2)], Q(1))  =>  false
+    fully_typed S19.g([Q(3), Q(2)], Q(1)): true
+-- cmp(v, v)
+S20: PASSES
+    S20.g([Q(3), Q(2)], Q(1))  =>  0
+    fully_typed S20.g([Q(3), Q(2)], Q(1)): true
+-- cmp((x, 1), (x, 2))
+S21: PASSES
+    S21.g([Q(3), Q(2)], Q(1))  =>  RAISES MethodError: MethodError: no method matching isless(::Q, ::Q)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!M
+    fully_typed S21.g([Q(3), Q(2)], Q(1)): false  not fully typed: g(::Vector{Q}, ::Q) 1 call has no method at the types known, and can only raise `MethodError` (refused): string:6 cmp(::Tuple{Q, Int64}, ::Tuple{Q, Int64}) the call can only raise `MethodError`: below it, isless(::Q, ::Q) has no meth

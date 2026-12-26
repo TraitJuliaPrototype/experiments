@@ -1,0 +1,31 @@
+node csp14c03, 2026-12-26T11:26:07+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+[ Info: Main.A: fully typed; 18 calls rest on undeclared code
+A passes: true
+firstcell at Vector{Union{Missing,Float64}}: MethodError: Cannot `convert` an object of type 
+   Float64: Cell{Float64}(1.0)
+   fully_typed: false
+not fully typed: firstcell(::Vector{Union{Missing, Float64}})
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  /p/projects/coen/julia-trait-bound/wt/engrev-exp/implementation/engrev/cases/union.jl:9  convert(::Type{Cell{Union{Missing, Float64}}}, ::Union{Cell{Missing}, Cell{Float64}})
+      no method: no method of the call applies at the types it knows (in `@enforce_fully_typed`)
+      (the owners of the call's function and argument types: Base, Main.A, Core)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+
+  each refused call: `fully_typed(firstcell, (Vector{Union{Missing, Float64}},)).sites`
+lastseen at Vector{Union{Missing,Float64}}: MethodError: Cannot `convert` an object of type Missing to an object of type Float64
+   Float64: Last{Float64}(2.0, 2)
+   fully_typed: false
+not fully typed: lastseen(::Vector{Union{Missing, Float64}})
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  /p/projects/coen/julia-trait-bound/wt/engrev-exp/implementation/engrev/cases/union.jl:19  convert(::Type{Last{Union{Missing, Float64}}}, ::Union{Last{Missing}, Last{Float64}})
+      no method: no method of the call applies at the types it knows (in `@enforce_fully_typed`)
+      (the owners of the call's function and argument types: Base, Main.A, Core)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+
+  each refused call: `fully_typed(lastseen, (Vector{Union{Missing, Float64}},)).sites`; not refused: 1 without a method in other code (`nomethods_elsewhere`)
+pairup at Vector{Union{Missing,Float64}}: Tuple{Union{Missing, Float64}, Union{Missing, Float64}}[(1.0, missing), (missing, 2.0)]
+   Float64: [(1.0, 2.0)]
+   fully_typed: true
+tally at Vector{Union{Missing,Float64}}: MethodError: Cannot `convert` an object of type Missing to an object of type Float64
+   Float64: Dict(2.0 => 1, 1.0 => 1)
+   fully_typed: true

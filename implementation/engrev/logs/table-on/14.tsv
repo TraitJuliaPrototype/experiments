@@ -1,0 +1,26 @@
+B	none	!(i > 1)	pass	runs	0	1.7		
+B	Equatable	x != x	pass	runs	0	0.1		
+B	Comparable	any(==(x), v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	IntegerLike	issorted(v)	pass	runs	0	0.2		
+B	FloatLike	x == 1	pass	runs	0	0.1		
+DT	none	filter(p -> p.second > 1, d)	pass	runs	0	0.5		
+I	none	length(v)	pass	runs	0	0.1		
+I	none	sum(w; init = 0)	pass	runs	0	0.1		
+I	IntegerLike	Int(x)	pass	runs	0	0.1		
+I	IntegerLike	sortperm(v)[1]	pass	runs	0	2.0		
+PT	none	tuple(x, 3)	pass	runs	0	0.1		
+S	none	join(string.(v), "-")	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(join), Any, String} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Union{Nothing, Base.AnnotatedString{String}}} (string:19) / g: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(convert), Type{String}, Nothing}: Tuple{typeof(convert), Type{String}, Union{Nothing, Base.AnnotatedString{String}}} (string:19)	
+T	none	[x, x][1]	pass	runs	0	0.1		
+T	none	ifelse((i > 1), x, x)	pass	runs	0	0.1		
+T	none	get(di, i, x)	pass	runs	0	0.1		
+T	none	[x][i]	pass	runs	0	0.2		
+T	FloatLike	x * x	pass	runs	0	0.1		
+T	IntegerLike	convert(T, i)	pass	runs	0	0.1		
+T	FloatLike	2 * x	pass	runs	0	0.3		
+T	IntegerLike	gcd(x, x)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(gcd), T, T} (string:19) / g: notyet: not yet: narrowing to Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8} (gcd) (string:19) / g: notyet: not yet: the variables of a method at Tuple{typeof(gcd), T, T} (gcd) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, BigInt}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(convert), Type{T}, BigInt} (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert	
+T	Comparable	reduce(max, v)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+UT	none	(z = iterate(v); z === nothing ? nothing : z[1])	pass	runs	0	0.2		
+VT	none	copy(v)	pass	runs	0	0.1		
+VT	none	collect(T, v)	pass	runs	0	0.2		
+VT	none	collect(skipmissing(v))	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	Arithmetic	zeros(T, 2)	refused	runs	0	0.7	PackageCheckError g: nomethod: no method: `zeros` calls `convert(::Type{Int32}, ::_S1<:Arithmetic)` where {_S1<:Arithmetic}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

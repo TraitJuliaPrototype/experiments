@@ -1,0 +1,10 @@
+include("lib.jl")
+C = "const WX = Any[1, 2.0]\n"
+mod("P1", C*"export g\nfunction g(v::Vector{T}, x::T)::Vector{T} where {T}\n    return push!(v, WX[1])\nend"); run("P1.g([1,2], 3)"); typed("P1.g([1,2], 3)")
+mod("P2", C*"export g\nfunction g(v::Vector{Int}, x::Int)::Vector{Int}\n    return push!(v, WX[1])\nend"); run("P2.g([1,2], 3)"); typed("P2.g([1,2], 3)")
+mod("P3", C*"export g\nfunction g(v::Vector{T}, x::T)::Bool where {T}\n    return isequal(x, WX[1])\nend"); run("P3.g([1,2], 3)"); typed("P3.g([1,2], 3)")
+mod("P4", C*"export g\nfunction g(v::Vector{T}, x::T)::Vector{T} where {T}\n    v[WX[1]] = x\n    return v\nend"); run("P4.g([1,2], 3)"); typed("P4.g([1,2], 3)")
+mod("P5", C*"export g\nfunction g(d::Dict{T,Int}, x::T)::Int where {T}\n    return get(d, x, WX[1])\nend"); run("P5.g(Dict(1=>1), 3)"); typed("P5.g(Dict(1=>1), 3)")
+mod("P6", C*"export g\nfunction g(v::Vector{T}, x::T)::Vector{T} where {T}\n    return fill!(v, WX[2])\nend"); run("P6.g([1,2], 3)"); typed("P6.g([1,2], 3)")
+mod("P7", C*"export g\nfunction g(v::Vector{T}, x::T)::Vector{T} where {T}\n    return T[WX[1]]\nend"); run("P7.g([1,2], 3)"); typed("P7.g([1,2], 3)")
+mod("P8", C*"export g\nfunction g(v::Vector{T}, x::T)::String where {T}\n    return string(x, WX[1])\nend"); run("P8.g([1,2], 3)"); typed("P8.g([1,2], 3)")

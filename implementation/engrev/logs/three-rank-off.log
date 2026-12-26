@@ -1,0 +1,33 @@
+node csp14c03, 2026-12-26T11:47:36+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+== load RankA
+ERROR: LoadError: PackageCheckError: the module RankA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(RankA), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: best(::Array{T, 1}, ::Int64) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below best (RankA.jl:7)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+== load RankB
+== load RankC
+ERROR: LoadError: PackageCheckError: the module RankA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(RankA), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: best(::Array{T, 1}, ::Int64) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below best (RankA.jl:7)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+== session

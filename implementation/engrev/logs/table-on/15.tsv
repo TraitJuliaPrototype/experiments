@@ -1,0 +1,26 @@
+B	none	(i > 1) && (i > 1)	pass	runs	0	1.7		
+B	Comparable	x != x	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, Base.BoolLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+B	IntegerLike	any(==(x), v)	pass	runs	0	0.2		
+B	FloatLike	issorted(v)	pass	runs	0	0.2		
+B	Arithmetic	x == 1	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, Base.BoolLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+F	none	1.5	pass	runs	0	0.1		
+I	none	length(s)	pass	runs	0	0.1		
+I	none	tag(c)	pass	runs	0	0.1		
+I	IntegerLike	x % Int	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(rem), T, Type{Int64}} (string:19) / g: notyet: not yet: Julia's undeclared typeof(rem) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+I	FloatLike	sortperm(v)[1]	pass	runs	0	3.0		
+PT	none	reverse((i, x))	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Tuple{T, Int64}}, Tuple{Int64, Int64}} converts each item, Tuple{typeof(convert), Type{T}, Int64}; `T <: Arithmetic` states that a `T` takes an `Int` (string:19)	
+S	none	join([string(z) for z in v])	refused	runs	0	0.3	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A191.var"#g##0#g##1" at an open value: Tuple{typeof(collect), Base.Generator{Vector{T}, Main.A191.var"#g##0#g##1"}}; read, left to dispatch: Tuple{typeof(setindex!), Vector, AbstractString, Int64} (array.jl:890) (string:19)	
+T	Tr	[x, x][1]	pass	runs	0	0.2		
+T	Tr	ifelse((i > 1), x, x)	pass	runs	0	0.2		
+T	Tr	get(di, i, x)	pass	runs	0	0.2		
+T	Tr	[x][i]	pass	runs	0	0.2		
+T	Arithmetic	x * x	pass	runs	0	0.1		
+T	FloatLike	convert(T, i)	pass	runs	0	0.1		
+T	Arithmetic	2 * x	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(*), Int64, T}; a number trait (`T <: IntegerLike`, `T <: FloatLike`) states it beside an `Int` (string:19) / g: notyet: not yet: Julia's undeclared typeof(*) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) 	
+T	Comparable	max(x, x)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: the variables of a method at Tuple{typeof(max), T, T} (max) (string:19)	
+T	IntegerLike	reduce(max, v)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+UT	none	u	pass	runs	0	0.2		
+VT	none	push!(copy(v), x)	pass	runs	0	0.2		
+VT	none	collect(keys(d))	pass	runs	0	0.2		
+VT	none	map(first, [(x, 1)])	refused	raises 1/11	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	g(1) @Union{Int,String} RAISES ErrorException RESULT Vector{Int64}
+VT	IntegerLike	x .* v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

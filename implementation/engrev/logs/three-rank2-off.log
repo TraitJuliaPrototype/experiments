@@ -1,0 +1,54 @@
+node csp14c03, 2026-12-26T11:47:36+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+== load Rank2A
+ERROR: LoadError: PackageCheckError: the module Rank2A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Rank2A), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: best(::Array{T, 1}, ::Int64) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below best (Rank2A.jl:7)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+== load Rank2B
+== session
+ERROR: LoadError: PackageCheckError: the module Rank2A is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Rank2A), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: best(::Array{T, 1}, ::Int64) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below best (Rank2A.jl:7)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+  )::Tuple{Vararg{Bool}}
+)::Tuple{Vararg{Bool}} at essentials.jl:539 belo
+      nomethod: uint_map(::Opaque{1}, ::ForwardOrdering) has no method (sort.jl:2294)
+      nomethod: isnan(::Opaque{1}) has no method (operators.jl:1111)
+      nomethod: -(::Opaque{1}, ::Opaque{1}) has no method (sort.jl:932)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt64) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt64}, ::Opaque{1}) has no method (refvalue.jl:8)
+      nomethod: convert(::Type{UInt64}, ::Opaque{1}) has no method (pointer.jl:178)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt32) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt32}, ::Opaque{1}) has no method (refvalue.jl:8)
+      nomethod: convert(::Type{UInt32}, ::Opaque{1}) has no method (pointer.jl:178)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt16) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt16}, ::Opaque{1}) has no method (refvalue.jl:8)
+      nomethod: convert(::Type{UInt16}, ::Opaque{1}) has no method (pointer.jl:178)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt128) has no method (array.jl:1019)
+      nomethod: +(::Opaque{1}, ::UInt64) has no method (sort.jl:2314)
+== trimmed build: exit 1, errors 0, warnings 0
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::UnitRange{Int64}) in best (Rank2A.jl:7)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+      rests on: a type test, isa(Opaque{1}, Missing), in Base.Sort.getindex (sort.jl:605)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.reinterpret (reinterpretarray.jl:68)
+Stacktrace:

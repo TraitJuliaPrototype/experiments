@@ -1,0 +1,46 @@
+node csp14c03, 2026-12-26T11:43:20+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+body | check | session | closed check | 
+parse(Int, s) | pass | runs | typed | 
+string(Meta.parse(s)) | REFUSED PackageCheckError: the module Main.M2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M2), mod | runs | NOT typed | 
+String[string(m.match) for m in eachmatch(r"a+", s)] | pass | runs | typed | 
+read(`echo $s`, String) | REFUSED PackageCheckError: the module Main.M4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M4), mod | runs | NOT typed | 
+replace(s, r"a" => uppercase) | pass | runs | typed | 
+repr(Dict(n => "a")) | pass | runs | typed | 
+sprint(show, MIME"text/plain"(), [n]) | pass | runs | typed | 
+repr(Any[n, "a"]) | pass | runs | typed | 
+length(methods(sin)) | pass | RAISES NotFullyTypedError | NOT typed | 
+sum(Any[n, 2.0]) isa Int ? 1 : 2 | REFUSED PackageCheckError: the module Main.M10 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M10), m | runs | NOT typed | 
+Any[n, 2.0] == Any[n, 2.0] | REFUSED PackageCheckError: the module Main.M11 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M11), m | runs | NOT typed | 
+count(iszero, Any[n, 2.0]) | REFUSED PackageCheckError: the module Main.M12 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M12), m | runs | NOT typed | 
+sort(Vector{Int}(Any[n, 2])) | REFUSED PackageCheckError: the module Main.M13 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M13), m | runs | NOT typed | 
+join(Any[n, "a"], ",") | pass | runs | typed | 
+string(Symbol("a", n)) | pass | runs | typed | 
+string(typeof(n)) | pass | runs | typed | 
+string(big(n)) | pass | runs | typed | 
+sum(Real[n, 2.0]) isa Float64 ? 1.0 : 2.0 | REFUSED PackageCheckError: the module Main.M18 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M18), m | runs | NOT typed | 
+maximum(Real[n, 2.0]) > 1 | REFUSED PackageCheckError: the module Main.M19 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M19), m | runs | NOT typed | 
+length(sort(Real[n, 2.0])) | pass | RAISES NotFullyTypedError | NOT typed | 
+Real[n, 2.0][1] < 4 | REFUSED PackageCheckError: the module Main.M21 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M21), m | runs | NOT typed | 
+hash(Real[n, 2.0][1]) > 1 | pass | RAISES NotFullyTypedError | NOT typed | 
+Int(Real[n, 2.0][1]) | REFUSED PackageCheckError: the module Main.M23 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M23), m | runs | NOT typed | 
+push!(Int[], Real[n, 2.0][1]) | REFUSED PackageCheckError: the module Main.M24 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M24), m | runs | NOT typed | 
+isequal(n, Real[n, 2.0][1]) | pass | RAISES NotFullyTypedError | NOT typed | 
+n in Real[n, 2.0] | REFUSED PackageCheckError: the module Main.M26 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M26), m | runs | NOT typed | 
+length(Set(Any[n, 2.0])) | pass | RAISES NotFullyTypedError | NOT typed | 
+haskey(Dict{Any,Int}(n => 1), 2) | pass | RAISES NotFullyTypedError | NOT typed | 
+get(Dict{Any,Int}(n => 1), n, 0) | pass | RAISES NotFullyTypedError | NOT typed | 
+isempty(Any[n]) | pass | runs | typed | 
+isnothing(Any[n][1]) | pass | runs | typed | 
+(z = Any[n][1]; z isa Int ? z : 0) | pass | runs | typed | 
+Any[n][1]::Int | pass | runs | typed | 
+@sprintf("%d %s", n, "a") | pass | runs | typed | 
+try; error("a", n); catch e; sprint(showerror, e); end | pass | runs | typed | 
+(c = Channel{Any}(1); put!(c, n); push!(Int[], take!(c)); 1) | REFUSED PackageCheckError: the module Main.M36 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M36), m | runs | NOT typed | 
+foldl(+, Real[n, 2]; init = 0) isa Int ? 1 : 2 | REFUSED PackageCheckError: the module Main.M37 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M37), m | runs | NOT typed | 
+length(string(Date(2020, 1, n))) | pass | runs | typed | 
+length(filter(iseven, Any[n, 2])) | REFUSED PackageCheckError: the module Main.M39 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M39), m | runs | NOT typed | 
+length(map(string, Any[n, 2])) | REFUSED PackageCheckError: the module Main.M40 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.M40), m | runs | NOT typed | 
+length(string(ntuple(i -> i, n))) | pass | RAISES NotFullyTypedError | NOT typed | 
+length(vcat(Any[n], [1])) | pass | runs | typed | 
+length(copy(Any[n])) | pass | runs | typed | 
+length(unique(Any[n])) | pass | RAISES NotFullyTypedError | NOT typed | 

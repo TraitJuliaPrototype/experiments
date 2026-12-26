@@ -1,0 +1,46 @@
+node csp14c03, 2026-12-26T11:43:20+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+body | check | session | closed check | build
+parse(Int, s) | pass | runs | typed | builds
+string(Meta.parse(s)) | REFUSED dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, AbstractString} (string:6) | runs | NOT typed | fails
+String[string(m.match) for m in eachmatch(r"a+", s)] | pass | runs | typed | builds
+read(`echo $s`, String) | pass | runs | NOT typed | fails
+replace(s, r"a" => uppercase) | pass | runs | typed | builds
+repr(Dict(n => "a")) | pass | runs | typed | builds
+sprint(show, MIME"text/plain"(), [n]) | pass | runs | typed | builds
+repr(Any[n, "a"]) | pass | runs | typed | builds
+length(methods(sin)) | pass | runs | NOT typed | fails
+sum(Any[n, 2.0]) isa Int ? 1 : 2 | pass | runs | NOT typed | fails
+Any[n, 2.0] == Any[n, 2.0] | REFUSED nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:6) | runs | NOT typed | fails
+count(iszero, Any[n, 2.0]) | pass | runs | NOT typed | fails
+sort(Vector{Int}(Any[n, 2])) | pass | runs | NOT typed | fails
+join(Any[n, "a"], ",") | pass | runs | typed | builds
+string(Symbol("a", n)) | pass | runs | typed | builds
+string(typeof(n)) | pass | runs | typed | builds
+string(big(n)) | pass | runs | typed | builds
+sum(Real[n, 2.0]) isa Float64 ? 1.0 : 2.0 | pass | runs | NOT typed | fails
+maximum(Real[n, 2.0]) > 1 | REFUSED dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:6) | runs | NOT typed | fails
+length(sort(Real[n, 2.0])) | pass | runs | NOT typed | fails
+Real[n, 2.0][1] < 4 | REFUSED dispatch: left to dispatch: Tuple{typeof(<), Real, Int64} (string:6) g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:6) | runs | NOT typed | fails
+hash(Real[n, 2.0][1]) > 1 | pass | runs | NOT typed | fails
+Int(Real[n, 2.0][1]) | REFUSED dispatch: left to dispatch: Tuple{Type{Int64}, Real} (string:6) g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:6) | runs | NOT typed | fails
+push!(Int[], Real[n, 2.0][1]) | pass | runs | NOT typed | fails
+isequal(n, Real[n, 2.0][1]) | pass | runs | NOT typed | fails
+n in Real[n, 2.0] | REFUSED nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:6) | runs | NOT typed | fails
+length(Set(Any[n, 2.0])) | pass | runs | NOT typed | fails
+haskey(Dict{Any,Int}(n => 1), 2) | pass | runs | NOT typed | fails
+get(Dict{Any,Int}(n => 1), n, 0) | pass | runs | NOT typed | fails
+isempty(Any[n]) | pass | runs | typed | builds
+isnothing(Any[n][1]) | pass | runs | typed | builds
+(z = Any[n][1]; z isa Int ? z : 0) | pass | runs | typed | builds
+Any[n][1]::Int | pass | runs | typed | builds
+@sprintf("%d %s", n, "a") | pass | runs | typed | builds
+try; error("a", n); catch e; sprint(showerror, e); end | pass | runs | typed | builds
+(c = Channel{Any}(1); put!(c, n); push!(Int[], take!(c)); 1) | pass | runs | NOT typed | fails
+foldl(+, Real[n, 2]; init = 0) isa Int ? 1 : 2 | pass | runs | NOT typed | fails
+length(string(Date(2020, 1, n))) | pass | runs | typed | builds
+length(filter(iseven, Any[n, 2])) | pass | runs | NOT typed | fails
+length(map(string, Any[n, 2])) | pass | runs | NOT typed | fails
+length(string(ntuple(i -> i, n))) | pass | runs | NOT typed | fails
+length(vcat(Any[n], [1])) | pass | runs | typed | builds
+length(copy(Any[n])) | pass | runs | typed | builds
+length(unique(Any[n])) | pass | runs | NOT typed | fails

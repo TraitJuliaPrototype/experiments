@@ -1,0 +1,27 @@
+B	none	x === x	pass	runs	0	1.7		
+B	none	T === Int	pass	runs	0	0.1		
+B	Arithmetic	x != x	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, Base.BoolLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+B	Equatable	(x, 1) == (x, 1)	pass	runs	0	0.2		
+B	FloatLike	x <= x	pass	runs	0	0.1		
+CT	none	rebox(c)	pass	raises 1/11	0	0.1		g(1, Box1{Union{Int,String}}(1, 1)) @Union{Int,String} RAISES MethodError MethodError: Cannot `convert` an object of type Main.A82.Box1{Int64} to an object of type Main.A82.Box1{Union{Int64, String}} The function `convert` exists, but no method is defined for this combination of argument types
+F	none	sqrt(abs(0.5))	pass	runs	0	0.1		
+I	none	Int(hash(x) % 7)	pass	runs	0	0.1		
+I	none	let z = x; z isa Number ? 1 : 0 end	pass	runs	0	0.2		
+I	IntegerLike	count(==(x), v)	pass	runs	0	0.3		
+I	FloatLike	argmax(v)	pass	runs	0	0.3		
+S	none	"a"	pass	runs	0	0.1		
+S	none	string(0.5)	pass	runs	0	0.1		
+T	none	first(v)	pass	runs	0	0.1		
+T	none	c.v	pass	runs	0	0.1		
+T	none	let z = u; z === nothing ? x : z end	pass	runs	0	0.2		
+T	none	argmax(z -> hash(z), v)	pass	runs	0	0.3		
+T	Arithmetic	x - x	pass	runs	0	0.1		
+T	FloatLike	sum(v)	pass	runs	0	0.4		
+T	Arithmetic	x^2	refused	runs	0	0.2	PackageCheckError g: notyet: not yet: narrowing to Union{Float16, Float32, Float64, Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8, Complex{<:Union{Float16, Float32, Float64, Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8}}, Rational{<:Union{Float16, Float32, Float64, Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8}}} (literal_pow) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states i	
+T	Comparable	min(x, x)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: the variables of a method at Tuple{typeof(min), T, T} (min) (string:19)	
+T	IntegerLike	minimum(z -> z, v)	refused	runs	0	0.2	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A338.var"#g##0#g##1" at an open value: Tuple{typeof(minimum), Main.A338.var"#g##0#g##1", Vector{T}}; read, not yet: the variables of a method at Tuple{typeof(min), T, T} (min) (reduce.jl:440) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+VI	none	collect(1:i)	pass	runs	0	0.1		
+VT	none	filter(z -> isequal(z, x), v)	pass	runs	0	0.2		
+VT	none	setindex!(copy(v), x, 1)	pass	runs	0	0.2		
+VT	FloatLike	sort(v)	pass	runs	0	15.9		
+VT	IntegerLike	cumsum(v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

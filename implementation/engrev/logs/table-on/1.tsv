@@ -1,0 +1,27 @@
+B	none	isequal(x, x)	pass	runs	0	1.7		
+B	none	isequal(v, v)	pass	runs	0	0.1		
+B	FloatLike	x != x	pass	runs	0	0.2		
+B	Arithmetic	any(==(x), v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	IntegerLike	x <= x	pass	runs	0	0.1		
+CT	none	Box1{(T)}(x, i)	pass	raises 1/11	0	0.1		g(1, 2) @Union{Int,String} RAISES ErrorException RESULT Main.A81.Box1{Int64}
+F	none	0.5 * 0.5	pass	runs	0	0.1		
+I	none	(x, i)[2]	pass	runs	0	0.1		
+I	none	nfields(x)	refused	runs	0	0.1	PackageCheckError g: builtin: nfields at Tuple{T}: its fields, layout and size are the stand-in's own, not the same at every type under the bound (string:19)	
+I	Comparable	count(==(x), v)	pass	runs	0	0.2		
+I	IntegerLike	argmax(v)	pass	runs	0	0.3		
+S	none	s	pass	runs	0	0.1		
+S	none	string(u)	refused	runs	0	0.1	PackageCheckError g: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, AbstractString} (string:19)	
+T	Tr	(x, i)[1]	pass	runs	0	0.2		
+T	Tr	((i > 1) ? x : x)	pass	runs	0	0.1		
+T	Tr	only([x])	refused	runs	0	0.9	PackageCheckError g: nomethod: no method for a part of the call's type, Tuple{typeof(convert), Type{T}, Int64}: Tuple{typeof(convert), Type{T}, Union{Int64, Main.A241.Tr}}; `T <: Arithmetic` states that a `T` takes an `Int` (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	Tr	maximum(z -> hash(z), v) > 0x01 ? x : x	pass	runs	0	0.3		
+T	FloatLike	x - x	pass	runs	0	0.1		
+T	IntegerLike	sum(v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	FloatLike	x^2	pass	runs	0	0.2		
+T	FloatLike	max(x, x)	pass	runs	0	0.1		
+T	Comparable	minimum(z -> z, v)	refused	runs	0	0.3	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A337.var"#g##0#g##1" at an open value: Tuple{typeof(minimum), Main.A337.var"#g##0#g##1", Vector{T}}; read, not yet: the variables of a method at Tuple{typeof(min), T, T} (min) (reduce.jl:440) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+VI	none	[i, i]	pass	runs	0	0.1		
+VT	none	reverse(v)	pass	runs	0	0.2		
+VT	none	repeat(v, 2)	pass	runs	0	0.2		
+VT	IntegerLike	sort(v)	pass	runs	0	11.8		
+VT	Arithmetic	x .* v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

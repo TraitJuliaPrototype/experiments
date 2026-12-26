@@ -1,0 +1,27 @@
+B	none	x isa Int	pass	runs	0	1.7		
+B	none	in(x, Set(v))	pass	runs	0	0.5		
+B	IntegerLike	x in v	pass	runs	0	0.2		
+B	FloatLike	(x, 1) == (x, 1)	pass	runs	0	0.2		
+B	IntegerLike	iseven(x)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(iseven), T} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:19)	
+DI	none	Dict(i => z for (i, z) in enumerate(v))	refused	runs	0	4.6	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A85.var"#g##0#g##1" at an open value: Tuple{Type{Dict}, Base.Generator{Base.Iterators.Enumerate{Vector{T}}, Main.A85.var"#g##0#g##1"}}; read, left to dispatch: Tuple{typeof(Base.dict_with_eltype), Base.var"#Dict##0#Dict##1", Type} (abstractdict.jl:647) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Dict{Int64, T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+F	none	sum(Float64[1.0, 0.5])	pass	runs	0	0.2		
+I	none	i + i	pass	runs	0	0.1		
+I	none	length(collect(enumerate(v)))	pass	runs	0	0.2		
+I	Equatable	something(findfirst(==(x), v), 0)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, Nothing} (string:19)	
+I	FloatLike	cmp(x, x)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: Julia's undeclared typeof(cmp) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+S	none	"<$(x)>"	pass	runs	0	0.2		
+S	none	string(nameof(T))	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(nameof), Type{T}} (string:19)	
+T	Tr	v[1]	pass	runs	0	0.1		
+T	Tr	unbox(c)	pass	runs	0	0.1		
+T	Tr	convert(T, x)	pass	runs	0	0.1		
+T	Tr	first(sort(v; by = hash))	pass	runs	0	1.4		
+T	IntegerLike	zero(x)	pass	runs	0	0.1		
+T	FloatLike	oftype(x, 1)	pass	runs	0	0.1		
+T	Arithmetic	prod(v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	Comparable	maximum(v)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	IntegerLike	partialsort(v, 1)	pass	runs	0	2.0		
+VI	none	f.(v)	refused	runs	0	0.9	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Vector{Int64}}, Any} (string:19)	
+VT	none	fill(x, 2)	pass	raises 1/11	0	0.2		g(1) @Union{Int,String} RAISES ErrorException RESULT Vector{Int64}
+VT	none	insert!(copy(v), 1, x)	pass	runs	0	0.2		
+VT	FloatLike	sort!(copy(v); rev = true)	pass	runs	0	15.7		
+VT	IntegerLike	[z + z for z in v]	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
