@@ -33,14 +33,29 @@ run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)])
     return s
 end
 run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)], [1, 2])
-#= settled: before the members are counted, code at the wrapper of a set makes a vector whose type nothing lists, and the set has vectors among its members. The program does not have that code
-legs(p::Vector{T}) where {T} = 90 + length(p)
-@implement Animal Vector{T} where {T}
-loud(p::Vector{T}) where {T} = 91 + length(p)
-grow(c::Animal, n::Int)::Int = (v = Vector{typeof(c)}(undef, n); length(v) + loud(c))
-@noinline function total(v::Vector{Animal}, n::Int)::Int
-    s = 0
-    for a in v; s += grow(compiled_for(a), n); end
-    return s
+#= settled: before the members are counted, code at the wrapper of a set makes a vector whose type nothing lists, and the set has vectors as members. The program does not have that code (corpus row CF20)
+module Columns
+using TraitWorld
+@trait_module
+@trait Column{T} begin
+    T = eltype(Self)
+    nrows(c::Column{T})::Int
+    cell(c::Column{T}, i::Int)::T
 end
-run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0), [n, 2]], 3)
+@implement Column{T} Vector{T} where {T} begin
+    nrows(c) = length(c)
+    cell(c, i) = c[i]
+end
+function take(c::Column, idx::Vector{Int})
+    v = Vector{eltype(c)}(undef, length(idx))
+    for k in eachindex(idx); v[k] = cell(c, idx[k]); end
+    return v
+end
+function g(cols::Vector{Column}, idx::Vector{Int})::Vector{Column}
+    out = Column[]
+    for c in cols; push!(out, take(compiled_for(c), idx)); end
+    return out
+end
+total(cols::Vector{Column}, idx::Vector{Int})::Int = (s = 0; for c in g(cols, idx); s += nrows(c); end; s)
+end
+run_(n::Int) = Columns.total(Columns.Column[[1, 2, n], [1.0, 2.0]], [2, 1])
