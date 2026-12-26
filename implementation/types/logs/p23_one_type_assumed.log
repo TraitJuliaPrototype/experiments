@@ -1,0 +1,52 @@
+Gen3: the generic package                      => ENDED, no refusal   (1.7 s)
+   keep @11               pass  rt=Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+        residual residual: rests on Base's undeclared typeof(Base.vect) at Tuple{typeof(Base.vect), TraitWorld.StandIns.Opaque_1_under_Arithmetic}
+        residual residual: rests on Base's undeclared typeof(length) at Tuple{typeof(length), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}}
+        residual residual: rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, TraitWorld.StandIns.Opaque_1_under_Arithmetic}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}}, Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}}
+   pick @12               pass  rt=TraitWorld.StandIns.Opaque_1_under_Arithmetic
+   viapick @13            pass  rt=TraitWorld.StandIns.Opaque_1_under_Arithmetic
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+   same @14               pass  rt=Bool
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+   dict1 @15              pass  rt=Dict{TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+        residual residual: rests on Core's undeclared Type{Pair} at Tuple{Type{Pair}, TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}
+        residual residual: rests on Base's undeclared Type{Dict} at Tuple{Type{Dict}, Pair{TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}}
+        residual residual: rests on Base's undeclared typeof(setindex!) at Tuple{typeof(setindex!), Dict{TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}, Int64, TraitWorld.StandIns.Opaque_1_under_Arithmetic}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Dict{TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}}, Dict{TraitWorld.StandIns.Opaque_1_under_Arithmetic, Int64}}
+   acc @16                pass  rt=TraitWorld.StandIns.Opaque_1_under_Arithmetic
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}}
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+--- at one type
+keep([1, 2])                                   => [1, 2]
+viapick, same, dict1, acc at Vector{Int}       => (3, true, Dict(2 => 2, 1 => 1), 3)
+--- at Vector{Union{Int,Float64}}
+keep(U[1, 2.0])                                => Union{Float64, Int64}[1, 2]
+   the elements' types                         => DataType[Int64, Int64]
+keep(U[1, 2.5])                                => RAISES InexactError: InexactError: Int64(2.5)
+keep(U[0.5, 2^60+1])[2], == 2^60+1             => (1.152921504606847e18, false)
+viapick(U[1, 2.0])                             => RAISES MethodError: MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T<:Arithmetic |    @ Main.Gen3 /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p23_one_type_assumed.jl:12 | 
+same(U[1, 2.0])                                => false
+dict1(U[1, 2.0])                               => Dict{Union{Float64, Int64}, Int64}(2 => 2, 1 => 1)
+dict1(U[1, 2.5])                               => RAISES InexactError: InexactError: Int64(2.5)
+acc(U[1, 2.0])                                 => 3.0
+--- the build's own check at the union
+fully_typed(keep, (Vector{U},))                => FullyTypedReport(fully typed, given 5 calls read from Julia's code)
+fully_typed(viapick, (Vector{U},))             => FullyTypedReport(fully typed, given 2 calls read from Julia's code)
+fully_typed(same, (Vector{U},))                => FullyTypedReport(fully typed, given 1 call read from Julia's code)
+fully_typed(dict1, (Vector{U},))               => FullyTypedReport(fully typed, given 5 calls read from Julia's code)
+fully_typed(acc, (Vector{U},))                 => FullyTypedReport(fully typed, given 2 calls read from Julia's code)
+Q3: a checked caller at the union              => ENDED, no refusal   (0.5 s)
+   k1 @45                 pass  rt=Vector{Union{Float64, Int64}}
+   k2 @46                 pass  rt=Union{Float64, Int64}
+   k3 @47                 pass  rt=Dict{Union{Float64, Int64}, Int64}
+   k4 @48                 pass  rt=Bool
+--- the checked callers, run
+Q3.k1(U[1, 2.0])                               => Union{Float64, Int64}[1, 2]
+Q3.k2(U[1, 2.0])                               => RAISES MethodError: MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T<:Arithmetic |    @ Main.Gen3 /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p23_one_type_assumed.jl:12 | 
+Q3.k3(U[1, 2.5])                               => RAISES InexactError: InexactError: Int64(2.5)
+Q3.k4(U[1, 2.0])                               => false
+[ Info: Main.Gen3: fully typed, given 15 calls read from Julia's code
+[ Info: Main.Q3: fully typed, given 15 calls read from Julia's code (15 of the packages it uses)

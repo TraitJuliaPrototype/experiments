@@ -1,0 +1,27 @@
+keep(U[1, 2.0])                          => [1, 2]
+keep(U[1, 2.5])                          => RAISES InexactError: Int64(2.5)
+keep(U[0.5, 2^60+1])[2] == 2^60+1        => false
+keep(Real[1, 2.5])                       => RAISES InexactError: Int64(2.5)
+viapick(U[1, 2.0])                       => RAISES MethodError: no method matching pick(::Int64, ::Float64)
+The function `pick` exists, but no method is defined for this c
+same(U[1, 2.0])                          => false
+dict1(U[1, 2.0])                         => Dict(2 => 2, 1 => 1)
+zero(Union{Float64, Int64})              => 0
+one(Union{Float64, Int64})               => 1
+zero(Union{Float32, Float64})            => RAISES MethodError: no method matching Union{Float32, Float64}(::Int64)
+The type `Union{Float32, Float64}` exists, but no metho
+one(Union{Float32, Float64})             => RAISES MethodError: no method matching Union{Float32, Float64}(::Int64)
+The type `Union{Float32, Float64}` exists, but no metho
+zero(Union{Int16, Int8})                 => RAISES MethodError: no method matching Union{Int16, Int8}(::Int64)
+The type `Union{Int16, Int8}` exists, but no method is defin
+one(Union{Int16, Int8})                  => RAISES MethodError: no method matching Union{Int16, Int8}(::Int64)
+The type `Union{Int16, Int8}` exists, but no method is defin
+zero(Union{Float64, Int8})               => RAISES MethodError: no method matching Union{Float64, Int8}(::Int64)
+The type `Union{Float64, Int8}` exists, but no method is d
+one(Union{Float64, Int8})                => RAISES MethodError: no method matching Union{Float64, Int8}(::Int64)
+The type `Union{Float64, Int8}` exists, but no method is d
+zero(Union{Bool, Int64})                 => 0
+one(Union{Bool, Int64})                  => 1
+zero(Union{Int64, BigInt})               => 0
+one(Union{Int64, BigInt})                => 1
+eltype(Union{Vector{Int},Vector{Float64}}) => Any

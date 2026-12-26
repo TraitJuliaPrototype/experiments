@@ -1,0 +1,32 @@
+--- a union with a member
+Union{X,S} <: X, X <: Union{X,S}               => (true, true)
+Union{X,S} == X, === X                         => (true, false)
+Union{X,D} == X, === X                         => (true, true)
+Vector{Union{X,S}} <: , == Vector{X}           => (false, false)
+Tuple{Union{X,S}} vs Tuple{X}                  => (true, true, true)
+--- transitivity through a variable with both bounds
+A = Vector{T} where X<:T<:X ; vs Vector{X}     => (true, true, true)
+Vector{U} <: A ; Vector{U} <: Vector{X}        => (true, false)
+g(::A) at Vector{U}                            => RAISES MethodError: MethodError: no method matching g(::Vector{U}) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(!Matched::Vector{X}) |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p02_equality.jl:20 | 
+f(::Vector{X}) at Vector{U}                    => RAISES MethodError: MethodError: no method matching f(::Vector{U}) | The function `f` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   f(!Matched::Vector{X}) |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p02_equality.jl:19 | 
+Ref{U} <: Ref{>:X}, Ref{<:X}                   => (true, true)
+--- joins
+typeof([S(), D()])                             => (never returns: P22, step g)
+typeof([D(), D()])                             => Vector{D}
+typeof([D(), D2()])                            => Vector{X}
+typejoin(S, D)                                 => (never returns: P22, step c)
+typejoin(D, D2)                                => X
+typeintersect(Union{X,S}, X)                   => U
+typeintersect(Vector{U}, Vector{X})            => Union{}
+typeintersect(Vector{<:X}, Vector{S})          => Vector{S}
+--- what inference joins
+return_types(c ? S() : D())                    => Any[Union{D, S}]
+return_types(c ? D() : D2())                   => Any[Union{D, D2}]
+--- type identity in a Dict
+Dict key Tuple{U}, asked Tuple{X}              => false
+hash(Tuple{U}) == hash(Tuple{X})               => false
+--- All
+S <: All{X,Y}; All{X,Y} <: X; order            => (true, true, true)
+All{X,Z} with Z a subtrait                     => (false, false)
+All{X,W} with W a member trait                 => (true, false, false, true, true)
+Vector{All{X,W}} <: Vector{W}                  => false

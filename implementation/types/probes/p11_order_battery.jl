@@ -89,7 +89,7 @@ bad("a strict subtype is never the less specific", sp2)
 dv = Any[]
 for i in 1:n, j in i+1:n
     (TS[i] === Union{} || TS[j] === Union{}) && continue
-    vs = [v for v in VALS if v isa TS[i] && v isa TS[j]]
+    vs = filter(v -> v isa TS[i] && v isa TS[j], VALS)   # a comprehension joins the element types, and typejoin(S, D) never returns (P22)
     isempty(vs) && continue
     fn = gensym(:d)
     f = Core.eval(Main, :(function $fn end))

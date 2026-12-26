@@ -1,0 +1,62 @@
+Gen: the generic package                       => ENDED, no refusal   (1.0 s)
+   add2 @28               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+CBox: a checked caller at Vector{Dynamic{Additive}} => ENDED, no refusal   (0.2 s)
+WARNING: Detected access to binding `Main.CBox` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   call @40               pass  rt=Union{}
+        residual residual: rests on what Main.Gen's check rests on, at Tuple{typeof(add2), Vector{Dynamic{Additive}}}
+CTrait: a checked caller at Vector{Additive}   => REFUSED PackageCheckError: PackageCheckError: the check of Main.CTrait refused 1 of 1 methods |   call: dispatch: `add2(::Vector{Additive})` does not build: _promote( x::BigFloat, y::All{Additive, Number} )::Tuple{Any, Any} in promote at promotion.jl:417 (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p27_one_rule_of_four.jl:40)   (5.6 s)
+WARNING: Detected access to binding `Main.CTrait` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   call @40               refused  rt=Additive
+        fault    dispatch: `add2(::Vector{Additive})` does not build: _promote( x::BigFloat, y::All{Additive, Number} )::Tuple{Any, Any} in promote at promotion.jl:417
+        residual residual: rests on what Main.Gen's check rests on, at Tuple{typeof(add2), Vector{Additive}}
+CUnion: a checked caller at Vector{Union{Meters, Seconds}} => ENDED, no refusal   (0.2 s)
+WARNING: Detected access to binding `Main.CUnion` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   call @40               pass  rt=Union{Meters, Seconds}
+COne: a checked caller at Vector{Meters}       => ENDED, no refusal   (0.1 s)
+WARNING: Detected access to binding `Main.COne` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   call @40               pass  rt=Meters
+CNum: a checked caller at Vector{Union{Int, Float64}} => ENDED, no refusal   (0.1 s)
+WARNING: Detected access to binding `Main.CNum` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   call @40               pass  rt=Union{Float64, Int64}
+--- the session's check of the generic method at each binding
+fully_typed(add2, (Vector{Dynamic{Additive}},)) => FullyTypedReport(0 run-time sites, 1 no method refused)
+fully_typed(add2, (Vector{Additive},))         => FullyTypedReport(1 run-time sites, 11 no method refused)
+fully_typed(add2, (Vector{Union{Meters, Seconds}},)) => FullyTypedReport(fully typed, given 2 calls read from Julia's code)
+fully_typed(add2, (Vector{Meters},))           => FullyTypedReport(fully typed, given 2 calls read from Julia's code)
+fully_typed(add2, (Vector{Union{Float64, Int64}},)) => FullyTypedReport(fully typed, given 2 calls read from Julia's code)
+--- run
+add2 at two boxes of Meters                    => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+add2(Additive[Meters, Meters])                 => Meters(3.0)
+add2(Additive[Meters, Seconds])                => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+add2(Union[Meters, Seconds])                   => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+[ Info: Main.Gen: fully typed, given 2 calls read from Julia's code
+[ Info: Main.CBox: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.CUnion: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.COne: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.CNum: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)

@@ -1,0 +1,54 @@
+m1: Vector{Additive}, v[1] + v[2]              => REFUSED PackageCheckError: PackageCheckError: the check of Main.M1 refused 1 of 1 methods |   m1: nomethod: no method for some type of the call: Tuple{typeof(+), Additive, Additive} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:28) |   m1: dispatch: left to dispatch: Tuple{typeof(convert), Type{Additive}, Any} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mix   (0.6 s)
+m2: Vector{Dynamic{Additive}}, v[1] + v[2]     => REFUSED PackageCheckError: PackageCheckError: the check of Main.M2 refused 1 of 1 methods |   m2: nomethod: no method: Tuple{typeof(+), Dynamic{Additive}, Dynamic{Additive}} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:36)   (0.0 s)
+m3: Vector{Union{Missing,T}}, v[1] + v[2]      => REFUSED PackageCheckError: PackageCheckError: the check of Main.M3 refused 1 of 1 methods |   m3: nomethod: no method for a part of the call's type, Tuple{typeof(+), T, Missing}: Tuple{typeof(+), Union{Missing, T}, Union{Missing, T}} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:44) |   m3: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declarat   (0.2 s)
+m4: Vector{Union{Int,Float64}}, v[1] + v[2]    => REFUSED PackageCheckError: PackageCheckError: the check of Main.M4 refused 1 of 1 methods |   m4: dispatch: left to dispatch: Tuple{typeof(convert), Type{Union{Float64, Int64}}, Any} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:52)   (0.0 s)
+m5: Vector{Union{Meters,Seconds}}, v[1] + v[2] => REFUSED PackageCheckError: PackageCheckError: the check of Main.M5 refused 1 of 1 methods |   m5: dispatch: left to dispatch: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:61) |   m5: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}}   (0.0 s)
+m6: Vector{<:Additive}, v[1] + v[2]            => ENDED, no refusal   (0.3 s)
+m7: Vector{T}, -v[1] (one value)               => ENDED, no refusal   (0.1 s)
+m8: Vector{Additive}, -v[1] (one value)        => ENDED, no refusal   (0.5 s)
+m9: two arguments at the trait, a + b          => REFUSED PackageCheckError: PackageCheckError: the check of Main.M9 refused 1 of 1 methods |   m9: nomethod: no method: Tuple{typeof(+), arg 1, arg 1} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:93)   (0.0 s)
+-- M1
+   m1 @28                 refused  rt=Additive
+        fault    nomethod: no method for some type of the call: Tuple{typeof(+), Additive, Additive}
+        fault    dispatch: left to dispatch: Tuple{typeof(convert), Type{Additive}, Any}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Additive}, Any}
+-- M2
+   m2 @36                 refused  rt=Union{}
+        fault    nomethod: no method: Tuple{typeof(+), Dynamic{Additive}, Dynamic{Additive}}
+-- M3
+   m3 @44                 notyet  rt=Any
+        fault    nomethod: no method for a part of the call's type, Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Additive, Missing}: Tuple{typeof(+), Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}, Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}}
+        fault    notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        fault    dispatch: an ambiguity for some type under the bound: Tuple{typeof(convert), Type{Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}}, Any}
+        fault    result: returns Any, outside the declared Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}}, Int64}
+        residual residual: rests on Base's undeclared typeof(+) at Tuple{typeof(+), Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}, Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}}
+        residual residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{Union{Missing, TraitWorld.StandIns.Opaque_1_under_Additive}}, Any}
+-- M4
+   m4 @52                 refused  rt=Union{Float64, Int64}
+        fault    dispatch: left to dispatch: Tuple{typeof(convert), Type{Union{Float64, Int64}}, Any}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Union{Float64, Int64}}, Any}
+-- M5
+   m5 @61                 notyet  rt=Union{Meters, Seconds}
+        fault    dispatch: left to dispatch: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}}
+        fault    notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}}
+        fault    nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), Seconds, Meters}: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}}
+        fault    nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(+), Meters, Seconds}: Tuple{typeof(+), Union{Meters, Seconds}, Union{Meters, Seconds}}
+-- M6
+   m6 @69                 pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+-- M7
+   m7 @77                 pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+-- M8
+   m8 @85                 pass  rt=Additive
+-- M9
+   m9 @93                 refused  rt=Union{}
+        fault    nomethod: no method: Tuple{typeof(+), Dynamic{Additive}, Dynamic{Additive}}
+m5(MS[Meters, Seconds])                        => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Seconds, ::Seconds) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/ty
+m1(Additive[Meters, Seconds])                  => RAISES NotFullyTypedError: NotFullyTypedError: not fully typed: m1(::Vector{Additive}) |   a build refuses 1 call it cannot resolve: |  |   /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p25_mixed_stated.jl:28  `v[2]` is an `Additive`, known only by its trait |       → write `v[2]::T`, with `T` the type it must have |       1 call is refused because of it: `+(::Additive, ::Additive)` |   11 calls have no method at 
+m9(Meters, Seconds)                            => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Seconds, ::Seconds) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/ty
+m7(MS[Meters, Seconds])                        => Meters(-1.0)
+m8(Additive[Meters, Seconds])                  => Meters(-1.0)
+[ Info: Main.M6: fully typed, given 2 calls read from Julia's code
+[ Info: Main.M7: fully typed, given 1 call read from Julia's code
