@@ -7,6 +7,10 @@
 # a method annotated with its result leaves the list.
 # (A gensym'd variable's name in a signature is written `var"#s"`: it differs between sessions.)
 Set{Tuple{String,String,Symbol}}([
+    # at the engine's reading of a declared result that names a variable
+    ("convert", "Tuple{typeof(convert), Type{T}, NTuple{N, Any}} where {N, T<:Tuple}", :wider),
+    ("convert", "Tuple{typeof(convert), Type{Base.AnnotatedChar{C}}, C} where C<:AbstractChar", :wider),
+    ("copy", "Tuple{typeof(copy), AbstractArray}", :wider),
     # &: 1
     ("&", "Tuple{typeof(&), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
     # ==: 86
@@ -305,40 +309,10 @@ Set{Tuple{String,String,Symbol}}([
     # (The five of `Symmetric`, `Hermitian`, CHOLMOD's `Sparse` and `Dense` and `Broadcasted`: their variables stand under the bounds
     # their structs state (finding 781), so they have a stand-in, which their constructors do not take. At a concrete type each
     # gives a value of the type: the gate's samples.)
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.Hermitian, LinearAlgebra.Symmetric}} where T<:LinearAlgebra.Symmetric", :vacuous),   # Union{}, LinearAlgebra, symmetric.jl:225
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.Hermitian, LinearAlgebra.Symmetric}} where T<:LinearAlgebra.Hermitian", :vacuous),   # Union{}, LinearAlgebra, symmetric.jl:226
     ("convert", "Tuple{typeof(convert), Type{SparseArrays.CHOLMOD.Sparse{Tnew, Inew}}, SparseArrays.CHOLMOD.Sparse{Tv, Ti}} where {Tnew, Inew, Tv, Ti}", :vacuous),   # Union{}, SparseArrays, cholmod.jl:1044
     ("convert", "Tuple{typeof(convert), Type{SparseArrays.CHOLMOD.Dense{Tnew}}, SparseArrays.CHOLMOD.Dense{T}} where {Tnew, T}", :vacuous),   # Union{}, SparseArrays, cholmod.jl:848
-    ("convert", "Tuple{typeof(convert), Type{Base.Broadcast.Broadcasted{NewStyle}}, Base.Broadcast.Broadcasted{<:Any, Axes, F, Args}} where {NewStyle, Axes, F, Args}", :vacuous),   # Union{}, Base, broadcast.jl:219
-    ("convert", "Tuple{typeof(convert), Type{T}, Number} where T<:Number", :vacuous),   # Union{}, Base, number.jl:7
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Bidiagonal", :vacuous),   # Union{}, LinearAlgebra, bidiag.jl:250
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractArray} where T<:BitArray", :vacuous),   # Union{}, Base, bitarray.jl:570
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.SymTridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, special.jl:65
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.SymTridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, tridiag.jl:134
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.Tridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, special.jl:67
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Tridiagonal", :vacuous),   # "Union{} (where T of T is Opaque{2}, T of T is Opaque{2})", LinearAlgebra, tridiag.jl:643
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal, LinearAlgebra.SymTridiagonal, LinearAlgebra.Tridiagonal}} where T<:LinearAlgebra.Diagonal", :vacuous),   # Union{}, LinearAlgebra, special.jl:63
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractMatrix} where T<:LinearAlgebra.Diagonal", :vacuous),   # Union{}, LinearAlgebra, diagonal.jl:105
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.LowerTriangular, LinearAlgebra.UnitLowerTriangular}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:70
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.UnitUpperTriangular, LinearAlgebra.UpperTriangular}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:71
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.LowerTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:73
-    ("convert", "Tuple{typeof(convert), Type{T}, Union{LinearAlgebra.AbstractTriangular, LinearAlgebra.Bidiagonal, LinearAlgebra.Diagonal}} where T<:LinearAlgebra.UpperTriangular", :vacuous),   # Union{}, LinearAlgebra, special.jl:75
-    ("convert", "Tuple{typeof(convert), Type{<:SparseArrays.SparseVector}, AbstractVector}", :vacuous),   # "Union{} (where Tv of T is an immutable value with a field)", SparseArrays, sparsevector.jl:578
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractString} where T<:AbstractString", :vacuous),   # Union{}, Base, basic.jl:228
-    ("convert", "Tuple{typeof(convert), Type{T}, Any} where T<:VecElement", :vacuous),   # Union{}, Base, baseext.jl:19
     # a variable bounded by a family written bare, or from below: read at a stand-in like the ones above (finding 498)
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractSet} where T<:AbstractSet", :vacuous),   # Union{}, Base, set.jl:680
-    ("convert", "Tuple{typeof(convert), Type{T}, Any} where T>:Union{Missing, Nothing}", :vacuous),   # Union{}, Base, missing.jl:71
-    ("convert", "Tuple{typeof(convert), Type{T}, Any} where T>:Nothing", :vacuous),   # Union{}, Base, some.jl:35
-    ("convert", "Tuple{typeof(convert), Type{T}, NTuple{N, Any}} where {N, T<:Tuple}", :vacuous),   # Union{}, Base, essentials.jl:655
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractRange} where T<:AbstractRange", :vacuous),   # Union{}, Base, range.jl:278
-    ("convert", "Tuple{typeof(convert), Type{<:SparseArrays.AbstractSparseMatrixCSC}, AbstractMatrix}", :vacuous),   # Union{}, SparseArrays, sparsematrix.jl:982
-    ("convert", "Tuple{typeof(convert), Type{T}, AbstractDict} where T<:AbstractDict", :vacuous),   # Union{}, Base, abstractdict.jl:575
-    ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.Factorization} where T<:LinearAlgebra.Factorization", :vacuous),   # Union{}, LinearAlgebra, factorization.jl:102
-    ("convert", "Tuple{typeof(convert), Type{T}, LinearAlgebra.AbstractRotation} where T<:LinearAlgebra.AbstractRotation", :vacuous),   # Union{}, LinearAlgebra, givens.jl:48
-    ("convert", "Tuple{typeof(convert), Type{T}, Any} where T>:Missing", :vacuous),   # Union{}, Base, missing.jl:70
     # `copy` of an `Array`: the method meets the declaration at a signature no value has at the stand-in
-    ("copy", "Tuple{typeof(copy), Array}", :vacuous),   # Union{}, Base, array.jl:379
     # a stream's property: an `IOContext` holds any value for a key; the check of the declared result is the net (a wrong one is a TypeError, n291)
     ("get", "Tuple{typeof(get), Base.Terminals.TTYTerminal, Any, Any}", :wider),   # Any, Base.Terminals, Terminals.jl:166
     ("get", "Tuple{typeof(get), Base.TTY, Symbol, Any}", :wider),   # Union{Bool, Type}, Base, terminfo.jl:396
