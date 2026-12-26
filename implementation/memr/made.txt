@@ -1,0 +1,61 @@
+#= vecmixed: as `vecmember`, with members of two kinds in one vector: its element type is `Any`, and `sizeof` raises. So the check is right to refuse `vecmember`
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+@noinline pick(i::Int, n::Int)::Animal = i > 1 ? Cat(i, 2.0) : Pet(i)
+run_(n::Int) = (v = map(i -> pick(i, n), 1:3); both(v))
+#= vecmixed2: the same, made by a comprehension
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+@noinline pick(i::Int, n::Int)::Animal = i > 1 ? Cat(i, 2.0) : Pet(i)
+run_(n::Int) = both([pick(i, n) for i in 1:3])
+#= eachparts: a function for each element of a tuple's part, whose other part is no member
+@noinline function rules(v::Vector{Tuple{Int,Animal}})::Vector{Callable{Tuple{Int},Int}}
+    fs = Callable{Tuple{Int},Int}[]
+    for (i, a) in v
+        push!(fs, u::Int -> u + i * loud(a))
+    end
+    return fs
+end
+run_(n::Int) = (u = 1; for f in rules(Tuple{Int,Animal}[(1, Pet(n)), (2, Cat(n, 1.0))]); u = f(u); end; u)
+#= eachpair_: the loop alone: the part that is a member is known as one
+@noinline function total(v::Vector{Animal})::Int
+    s = 0
+    for (i, a) in enumerate(v); s += i * loud(a); end
+    return s
+end
+run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)])
+#= zipped: two vectors side by side
+@noinline function total(v::Vector{Animal}, w::Vector{Int})::Int
+    s = 0
+    for (a, k) in zip(v, w); s += k * loud(a); end
+    return s
+end
+run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)], [1, 2])
+#= settled: before the members are counted, code at the wrapper of a set makes a vector whose type nothing lists, and the set has vectors as members. The program does not have that code (corpus row CF20)
+module Columns
+using TraitWorld
+@trait_module
+@trait Column{T} begin
+    T = eltype(Self)
+    nrows(c::Column{T})::Int
+    cell(c::Column{T}, i::Int)::T
+end
+@implement Column{T} Vector{T} where {T} begin
+    nrows(c) = length(c)
+    cell(c, i) = c[i]
+end
+function take(c::Column, idx::Vector{Int})
+    v = Vector{eltype(c)}(undef, length(idx))
+    for k in eachindex(idx); v[k] = cell(c, idx[k]); end
+    return v
+end
+function g(cols::Vector{Column}, idx::Vector{Int})::Vector{Column}
+    out = Column[]
+    for c in cols; push!(out, take(compiled_for(c), idx)); end
+    return out
+end
+total(cols::Vector{Column}, idx::Vector{Int})::Int = (s = 0; for c in g(cols, idx); s += nrows(c); end; s)
+end
+run_(n::Int) = Columns.total(Columns.Column[[1, 2, n], [1.0, 2.0]], [2, 1])

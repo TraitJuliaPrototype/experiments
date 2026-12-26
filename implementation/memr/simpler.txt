@@ -7,3 +7,11 @@ run_(n::Int) = (pick(:keep, Pet(n)); both(HOLD[]))
 mutable struct Two; a::Any; b::Any; end
 @noinline part(t::Two, s::Symbol) = getfield(t, s)
 run_(n::Int) = (t = Two(Pet(n), n); both(part(t, :a)))
+#= constcall2: the same, and the function is inlined, so no code of the program names it
+@inline keep(@nospecialize(x)) = (HOLD[] = x; nothing)
+@inline pick(s::Symbol, @nospecialize(x)) = getfield(Main, s)(x)
+run_(n::Int) = (pick(:keep, Pet(n)); both(HOLD[]))
+#= constcall3: what the inlined function returns
+@inline make(n::Int) = (HOLD[] = Pet(n))
+@inline call(s::Symbol, n::Int) = getfield(Main, s)(n)
+run_(n::Int) = both(call(:make, n))
