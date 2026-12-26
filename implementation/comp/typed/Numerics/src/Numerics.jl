@@ -24,11 +24,11 @@ end
 # statistics
 
 "The mean of `items`, any iterator of numbers."
-mean(items::Iterable{T}) where {T<:FloatLike} = average(items)
+(mean(items::Iterable{T})::T) where {T<:FloatLike} = average(items)
 average(items::Iterable{T}) where {T<:FloatLike} = mean(identity, items)::T        # F: called where the package calls `mean`
-mean(items::Iterable{Int}) = mean(x -> Float64(x), items)::Float64
+mean(items::Iterable{Int})::Float64 = mean(x -> Float64(x), items)::Float64
 # F: mean(f, items) = mean(f(x) for x in items)
-function mean(f::Callable{Tuple{X},T}, items::Iterable{X}) where {X,T<:FloatLike}
+function mean(f::Callable{Tuple{X},T}, items::Iterable{X})::FloatLike where {X,T<:FloatLike}
     y = iterate(items)
     y === nothing && throw(ArgumentError("the mean of nothing"))
     x, state = y
@@ -46,7 +46,7 @@ end
 floats(items::Iterable{Int}) = Float64.(vector(items))
 
 "The variance of `items`, by Welford's algorithm."
-var(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = variance(items, corrected)
+(var(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = variance(items, corrected)
 function variance(items::Iterable{T}, corrected::Bool)::T where {T<:FloatLike}
     n = 0
     m = s = zero(T)        # F: zero(eltype(items)) / 1
@@ -59,9 +59,9 @@ function variance(items::Iterable{T}, corrected::Bool)::T where {T<:FloatLike}
     n > corrected || throw(ArgumentError("the variance of $n items"))
     return s / oftype(s, n - corrected)        # F: s / (n - corrected)
 end
-var(items::Iterable{Int}; corrected::Bool = true) = var(floats(items); corrected)
-std(items::Iterable{Int}; corrected::Bool = true) = std(floats(items); corrected)
-std(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = sqrt(variance(items, corrected))        # F: std(items; kws...) = sqrt(var(items; kws...))
+var(items::Iterable{Int}; corrected::Bool = true)::Float64 = var(floats(items); corrected)
+std(items::Iterable{Int}; corrected::Bool = true)::Float64 = std(floats(items); corrected)
+(std(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = sqrt(variance(items, corrected))        # F: std(items; kws...) = sqrt(var(items; kws...))
 
 """
     quantile(items, p)
@@ -77,12 +77,12 @@ function quantile(items::Iterable{T}, p::Union{Int,Float64})::T where {T<:FloatL
     i == length(v) && return v[end]        # F: v[end] / 1
     return v[i] + oftype(v[i], h - i) * (v[i+1] - v[i])        # F: (h - i) * …
 end
-quantile(items::Iterable{Int}, p::Union{Int,Float64}) = quantile(floats(items), p)
-median(items::Iterable{T}) where {T<:FloatLike} = quantile(items, 0.5)
-median(items::Iterable{Int}) = quantile(items, 0.5)
+quantile(items::Iterable{Int}, p::Union{Int,Float64})::Float64 = quantile(floats(items), p)
+(median(items::Iterable{T})::T) where {T<:FloatLike} = quantile(items, 0.5)
+median(items::Iterable{Int})::Float64 = quantile(items, 0.5)
 
 "Shift and scale `v` in place to mean 0 and standard deviation 1."
-function standardize!(v::MutableIndexable{T}) where {T<:FloatLike}
+function standardize!(v::MutableIndexable{T})::MutableIndexable{T} where {T<:FloatLike}
     m, s = average(v), sqrt(variance(v, true))        # F: std(v)
     # F: v .= (v .- m) ./ s
     for i in firstindex(v):firstindex(v)+length(v)-1
@@ -91,9 +91,9 @@ function standardize!(v::MutableIndexable{T}) where {T<:FloatLike}
     return v
 end
 
-rollingmean(items::Iterable{T}, n::Int) where {T<:FloatLike} = @assume rolling(mean, items, n)::Vector{T}
+(rollingmean(items::Iterable{T}, n::Int)::Vector{T}) where {T<:FloatLike} = @assume rolling(mean, items, n)::Vector{T}
 
-rollingmean(items::Iterable{Int}, n::Int) = rollingmean(floats(items), n)
+rollingmean(items::Iterable{Int}, n::Int)::Vector{Float64} = rollingmean(floats(items), n)
 
 # a line through points
 
@@ -103,13 +103,13 @@ struct LineFit{T<:FloatLike}
     slope::T
     residual::T
 end
-predict(fit::LineFit{T}, x::T) where {T<:FloatLike} = fit.intercept + fit.slope * x
-predict(fit::LineFit{T}, x::Float64) where {T<:FloatLike} = fit.intercept + fit.slope * oftype(fit.slope, x)        # (by the method above it never ends at T = Float64; the check passes that)
+(predict(fit::LineFit{T}, x::T)::T) where {T<:FloatLike} = fit.intercept + fit.slope * x
+(predict(fit::LineFit{T}, x::Float64)::T) where {T<:FloatLike} = fit.intercept + fit.slope * oftype(fit.slope, x)        # (by the method above it never ends at T = Float64; the check passes that)
 
 # F: one method; two for positions of the values' type and for floats
-linefit(xs::Indexable{T}, ys::Indexable{T}) where {T<:FloatLike} = fitted(vector(xs), vector(ys))
-linefit(xs::Indexable{Float64}, ys::Indexable{T}) where {T<:FloatLike} = fitted(T[oftype(zero(T), x) for x in vector(xs)], vector(ys))
-linefit(xs::Indexable{Int}, ys::Indexable{T}) where {T<:FloatLike} = linefit(floats(xs), ys)
+(linefit(xs::Indexable{T}, ys::Indexable{T})::LineFit{T}) where {T<:FloatLike} = fitted(vector(xs), vector(ys))
+(linefit(xs::Indexable{Float64}, ys::Indexable{T})::LineFit{T}) where {T<:FloatLike} = fitted(T[oftype(zero(T), x) for x in vector(xs)], vector(ys))
+(linefit(xs::Indexable{Int}, ys::Indexable{T})::LineFit{T}) where {T<:FloatLike} = linefit(floats(xs), ys)
 function fitted(xs::Vector{T}, ys::Vector{T})::LineFit{T} where {T<:FloatLike}
     length(xs) == length(ys) || throw(DimensionMismatch("$(length(xs)) positions and $(length(ys)) values"))
     mx, my = average(xs), average(ys)
@@ -159,7 +159,7 @@ function trapezoid(xs::Indexable{Float64}, ys::Indexable{T})::T where {T<:FloatL
     return sum(oftype(ys[i], xs[i+1] - xs[i]) * (ys[i] + ys[i+1]) / oftype(ys[i], 2) for i in 1:length(xs)-1)
 end
 "The integral of `f` from `a` to `b` in `n` steps."
-function trapezoid(f::Callable{Tuple{Float64},T}, a::Float64, b::Float64; n::Int = 100) where {T<:FloatLike}
+function trapezoid(f::Callable{Tuple{Float64},T}, a::Float64, b::Float64; n::Int = 100)::FloatLike where {T<:FloatLike}
     xs = range(a, b; length = n + 1)
     # F: trapezoid(xs, map(f, xs))
     y = f(xs[1])
@@ -203,8 +203,8 @@ end
 
 # F: one method, `u .+ dt / 2 .* k1`, for a number and for a vector
 "One step of the classical Runge-Kutta method for `u' = f(u, t)`."
-rk4step(f::Callable{Tuple{T,Float64},T}, u::T, t::Float64, dt::Float64) where {T<:FloatLike} = rk4number(f, u, t, dt)
-rk4step(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u::Vector{T}, t::Float64, dt::Float64) where {T<:FloatLike} = rk4vector(f, u, t, dt)
+(rk4step(f::Callable{Tuple{T,Float64},T}, u::T, t::Float64, dt::Float64)::T) where {T<:FloatLike} = rk4number(f, u, t, dt)
+(rk4step(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u::Vector{T}, t::Float64, dt::Float64)::Vector{T}) where {T<:FloatLike} = rk4vector(f, u, t, dt)
 function rk4number(f::Callable{Tuple{T,Float64},T}, u::T, t::Float64, dt::Float64)::T where {T<:FloatLike}
     half, two = oftype(u, dt / 2), oftype(u, 2)
     k1 = f(u, t)
@@ -239,11 +239,11 @@ Base.last(tr::Trajectory) = (last(tr.t), last(tr.u))
 Solve `u' = f(u, t)` with `steps` equal steps, and keep every `saveat`-th state. `stop(u, t)` ends it early.
 """
 function integrate(f::Callable{Tuple{T,Float64},T}, u0::T, tspan::Tuple{Float64,Float64}; steps::Int = 100, saveat::Int = 1,
-                   stop::Callable{Tuple{T,Float64},Bool} = (u, t) -> false) where {T<:FloatLike}
+                   stop::Callable{Tuple{T,Float64},Bool} = (u, t) -> false)::Trajectory{Float64,T} where {T<:FloatLike}
     return march((u, t, dt) -> rk4number(f, u, t, dt), u0, tspan, steps, saveat, stop)
 end
 function integrate(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u0::Vector{T}, tspan::Tuple{Float64,Float64}; steps::Int = 100, saveat::Int = 1,
-                   stop::Callable{Tuple{Vector{T},Float64},Bool} = (u, t) -> false) where {T<:FloatLike}
+                   stop::Callable{Tuple{Vector{T},Float64},Bool} = (u, t) -> false)::Trajectory{Float64,Vector{T}} where {T<:FloatLike}
     return march((u, t, dt) -> rk4vector(f, u, t, dt), u0, tspan, steps, saveat, stop)
 end
 function march(step::Callable{Tuple{U,Float64,Float64},U}, u0::U, tspan::Tuple{Float64,Float64}, steps::Int, saveat::Int,

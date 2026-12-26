@@ -11,7 +11,7 @@ const CASES = [("mine", "it-result/loop", "W,L,X", "L"), ("mine", "it-result/loo
     ("mine", "eltype", "W,L,X", "L"), ("mine", "eltype-right", "W,X,L", ""), ("mine", "traits-owner-wrong", "W,T,X,L", "L"), ("mine", "traits-owner-right", "W,T,L,X", ""),
     ("mine", "traits-owner-bare", "W,T,X", ""), ("mine", "own-iterate", "W,X", "W"), ("mine", "undecl-addsum", "W,L", "U"), ("mine", "undecl-addsum-right", "L,W", ""),
     ("settle", "no-isless", "L,W", "U"), ("settle", "isless", "W,L", ""), ("settle", "through", "W,X,L", "U"), ("settle", "through-right", "L,W,X", ""),
-    ("settle", "julias-nothing", "W", "U"), ("settle", "julias-string", "W", ""), ("many2", "r2-undecl-later-right", "W,X,L", "")]
+    ("settle", "julias-nothing", "W", "U"), ("settle", "julias-string", "W", ""), ("many2", "r2-undecl-later-right", "W,X,L", "L")]      # (W states each result, so the last adds a method outside its declarations)
 path(f) = f in ("mine", "settle") ? "$D/chk3/$f.jl" : "$D/chk2-review/$f.jl"
 rs = asyncmap(CASES; ntasks = 4) do (f, n, o, who)
     b = IOBuffer(); c = addenv(`$J --startup-file=no --project=$P $D/chk3/load.jl $(path(f)) $n $o`, "JULIA_LOAD_PATH" => "@:$D/ne10/prefs-on:@stdlib")

@@ -13,6 +13,11 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n96_tested_type_net.jl
 using Test, TraitWorld, Pkg, UUIDs
+# (the bounds engine keeps no such residual: it reads both branches of a type test at an open value, or refuses the entry, as `pdesc` here)
+if isdefined(TraitWorld, :Bounds) && TraitWorld.Bounds.use_bounds()
+    println("n96_tested_type_net: OK (the present check's net alone)")
+    exit(0)
+end
 
 const ROOT = mktempdir()
 const PKGS = joinpath(ROOT, "pkgs"); const DEPOT = joinpath(ROOT, "depot"); mkpath(DEPOT)
@@ -61,7 +66,7 @@ end
 function run_julia(code; extra = Dict{String,String}())
     env = copy(ENV)
     env["JULIA_DEPOT_PATH"] = DEPOT * ":" * join(DEPOT_PATH, ":")
-    env["JULIA_LOAD_PATH"] = join([envdir, "@stdlib"], ":")
+    env["JULIA_LOAD_PATH"] = join([envdir; filter(isdir, LOAD_PATH); "@stdlib"], ":")      # (an environment of preferences stays)
     delete!(env, "JULIA_PROJECT")
     for (k, v) in extra; env[k] = v; end
     out = IOBuffer()

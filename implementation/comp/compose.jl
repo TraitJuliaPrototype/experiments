@@ -9,7 +9,7 @@ function main(P, late)
     K = B.kept_of(P)
     K === nothing && return println("NOTKEPT\t", P)
     world = Base.get_world_counter()
-    ended = B.ended_entries(K)
+    ended = B.ended_entries(K)[1]
     why = Dict{String,Int}()
     for e in ended
         e.sure || (why["not sure"] = get(why, "not sure", 0) + 1; continue)

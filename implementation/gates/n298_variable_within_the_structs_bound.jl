@@ -45,13 +45,13 @@ export Rec, enter!, add!, val, wrapped
 struct Wrap{T}; x::T; end
 val(x::Float64) = x
 val(x::Wrap) = 2.0
-val(x) = throw(ArgumentError("no number"))
+val(x)::Float64 = throw(ArgumentError("no number"))
 wrapped(x) = val(x)
 struct En{U,V}; other::Vector{Any}; own::Vector{U}; at::Vector{V}; end
 struct Rec{U,V,C}; c::C; u::U; v::V; end
 enter!(e::En{U,V}, r::Rec{U,V}) where {U,V} = (push!(e.own, r.u); push!(e.at, r.v); nothing)
 enter!(e::En, r::Rec) = (push!(e.other, 1); nothing)
-enter!(e::En, r) = throw(ArgumentError("no record"))
+enter!(e::En, r)::Nothing = throw(ArgumentError("no record"))
 add!(e::En, r) = enter!(e, r)
 """
 right("a struct's family, and the variables another argument fixes", ["R" => ENTER, "V" => "export Own\nstruct Own; k::Int; end"],
@@ -176,7 +176,7 @@ wrong("the function read there and called", "P", r"left to dispatch|undeclared",
 wrong("an exception of the module's own that calls it", "P", r"no method", ["P" => NAMES * "struct Er{F} <: Exception; f::F; Er(f::F, x) where {F} = (f(x); new{F}(f)); end\ne(x) = Er(g, x)"])
 # A family bounded by a family: each open type at its bound; a struct bounded by an intersection of traits, one with an open parameter
 const NEST = "export e\n"
-right("a vector of vectors", ["P" => NEST * "n(u::AbstractVector{<:Integer}) = length(u)\ne(u::AbstractVector{<:AbstractVector{<:Integer}}) = length(u) == 0 ? 0 : n(u[1])"], "e([[1, 2]]) == 2")
+right("a vector of vectors", ["P" => NEST * "n(u::Vector{<:Integer}) = length(u)\ne(u::Vector{<:Vector{<:Integer}}) = length(u) == 0 ? 0 : n(u[1])"], "e([[1, 2]]) == 2")
 wrong("its inner element taken for one type", "P", r"th|no method|part", ["P" => NEST * "th(x::Int) = 3\ne(u::Vector{<:Vector{<:Integer}}) = th(u[1][1])"])
 wrong("an inner vector taken for a number", "P", r"\+", ["P" => NEST * "e(u::Vector{<:Vector{<:Integer}}) = u[1] + 1"])
 const TWO = """

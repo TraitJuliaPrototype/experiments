@@ -45,11 +45,11 @@ function verdicts(l)
 end
 function ended()
     K = B.kept_of(P); w = Base.get_world_counter()
-    return Any[(e.method, [q for q in K.asks[e.rests] if !B.same_answer(q.answer, B.answer_of(q.kind, q.a, q.b, w))]) for e in B.ended_entries(K)]
+    return Any[(e.method, [q for q in K.asks[e.rests] if !B.same_answer(q.answer, B.answer_of(q.kind, q.a, q.b, w))]) for e in B.ended_entries(K)[1]]
 end
-B.take_kept!(P); e0 = Base.invokelatest(ended); a = verdicts("before")
+e0 = Base.invokelatest(ended); a = verdicts("before")
 include_string(Main, src)
-B.take_kept!(P); e1 = filter(e -> !any(x -> x[1] === e[1], e0), Base.invokelatest(ended))
+e1 = filter(e -> !any(x -> x[1] === e[1], e0), Base.invokelatest(ended))
 for (m, qs) in e0; println("  NOT HELD ", m.name, ":", m.line, isempty(qs) ? " (it rests on what no kept question names: checked again in each session)" : ""); foreach(q -> println("     ", q.kind, " ", one(q.a, 300)), first(qs, 4)); end
 println("LATER\t", P, "\tkept verdicts of ", length(B.kept_of(P).entries), ": ended by the load of its dependencies ", length(e0), ", by the later module ", length(e1))
 for (m, qs) in e1; println("  ENDED ", m.name, ":", m.line); foreach(q -> println("     ", q.kind, " ", one(q.a, 300)), first(qs, 4)); end

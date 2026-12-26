@@ -7,7 +7,7 @@ const N = Ref(0)
 function down(call)     # does a checked module that makes the call pass?
     M = string("D", N[] += 1)
     try include_string(Main, "module $M\nusing TraitWorld, GA, GB\n@enforce_fully_typed @trait_module\nexport d\nd(x::Int)::Int = x > 9 ? $call : 1\nend\n"); true
-    catch e; e = inner(e); e isa TraitWorld.BoundsCheckError || rethrow(); println("    ", first(replace(sprint(showerror, e), r"\s+" => " "), 300)); false end
+    catch e; e = inner(e); e isa TraitWorld.PackageCheckError || rethrow(); println("    ", first(replace(sprint(showerror, e), r"\s+" => " "), 300)); false end
 end
 const CHANGE = Dict("none" => "", "kw" => "@eval GA helper(k::Int) = \"s\"", "map" => "@eval GA step1(x::Int) = \"s\"", "in" => "@eval GA same(a::Int, b::Int) = \"s\"", "opt" => "@eval GB up(k::Int) = \"s\"")
 c = ARGS[1]

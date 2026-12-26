@@ -2,7 +2,8 @@
 # reached from everything but the present check's own entries CUT.     julia serves.jl <TraitWorld>
 # A name two files define is one node (so a count is a lower bound); lines run from the end of the definition before (its comments are its own).
 const SRC = joinpath(ARGS[1], "src")
-const CUT = Set([:check_fully_typed, :_check_methods, :check_method, :PackageCheckError, :_surface_calls_report, :_RESIDUALS_PRESENT, :_checked_declared])
+# (a refusal by either engine is a `PackageCheckError` since stage turn: it stays)
+const CUT = Set([:check_fully_typed, :_check_methods, :check_method, :_surface_calls_report, :_RESIDUALS_PRESENT, :_checked_declared])
 # (what the two hooks of the check keep once the present check's half is out of them)
 const HOOK = Dict(:_package_check_at_end => Set([:_module_mode, :use_bounds, :check_at_end]),
                   :_package_check_edit => Set([:_edit_keys, :_PACKAGE_CHECKED, :_REACHED_KEYS, :_ENTRY_REACH, :_method_in_table, :check_edit, :bounds_entries, :_module_mode]))

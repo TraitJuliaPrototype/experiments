@@ -274,7 +274,7 @@ end
 function session(code)
     env = copy(ENV)
     env["JULIA_DEPOT_PATH"] = DEPOT * ":" * join(DEPOT_PATH, ":")
-    env["JULIA_LOAD_PATH"] = join([envdir, "@stdlib"], ":")
+    env["JULIA_LOAD_PATH"] = join([envdir; filter(isdir, LOAD_PATH); "@stdlib"], ":")      # (an environment of preferences stays)
     delete!(env, "JULIA_PROJECT")
     out = IOBuffer(); err = IOBuffer()
     ok = success(pipeline(setenv(`$(Base.julia_cmd()) --startup-file=no -e $code`, env); stdout = out, stderr = err))

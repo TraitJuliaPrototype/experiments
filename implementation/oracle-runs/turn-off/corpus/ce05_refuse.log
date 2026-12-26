@@ -1,0 +1,8 @@
+CE5   `length` at `Vector{My}` with another result                               must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CE5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CE5), mode en
+        check_fully_typed(Main.N_CE5), mode enforce: 0 surface faults; 3 entries checked at their check signatures, 1 not fully typed there
+        rule 7: g(::Array{T, 1}) where {T}
+        T (open): fault
+        nomethod [dispatch: length(::Vector{My}) takes length(::Vector{Opaque{1}}) where the open type is Main.N_CE5.My, in g (string:8) → My]: convert(::Type{Int64}, ::String) has no method (string:9)
+        narrowed: dispatch: length(::Vector{My}) takes length(::Vector{Opaque{1}}) where the open type is Main.N_CE5.My, in g (string:8) → My: 1 fault
+        exempt from rule 5, checked at their callers: My(::Any) at string:5
+LIMIT: peak 416 MB, 22 s

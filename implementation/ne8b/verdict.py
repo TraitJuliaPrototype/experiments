@@ -27,7 +27,7 @@ for l in text.split('\n'):
 for c, rs in said.items():
     if ex.get(c, ('',))[0] == 'noanswer':
         p, t = ex[c][1].split(' | ', 1)
-        if not (any('the bounds check of ' + p + ' refused' in x for x in rs) and any(t in x for x in rs)): bad.append(c + '(not-its-refusal)')
+        if not (any('the check of ' + p + ' refused' in x for x in rs) and any(t in x for x in rs)): bad.append(c + '(not-its-refusal)')
 for k, t in (('wrong', 'wrong acceptances'), ('held', 'passes held wrongly'), ('known', 'the same, of a recorded finding'), ('stricter', 'stricter than a fresh check'),
              ('noanswer', 'no answer'), ('again', 'checked again with no change'), ('unsure', 'an entry not sure')):
     print(f'{t}: {len(n[k])} {" ".join(n[k])}')

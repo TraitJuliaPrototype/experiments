@@ -88,7 +88,9 @@ right("a number of A's trait, B's member", [WEIGHT, GRAMS], "let y = [Gram(1.0)]
     y[1].x == 6.0 && z[1] == 6.0 && spread(Gram(2.0)) == 3.0
 end")
 wrong("a member whose product is a text", "B", r"\*|Weight", [WEIGHT, "B" => replace(GRAMS[2], "Gram(x * a.x)" => "\"a\"")])
-wrong("the wider result taken for the member's", "W", r".", [WEIGHT, "W" => "export half\nhalf(x::T)::T where {T <: Weight} = 0.5 * x"])
+# (the contract says how a `Float64` is made a member, and not how a member is made a `Float64`)
+right("the wider result made the member's by the contract's `convert`", [WEIGHT, "W" => "export half\n(half(x::T)::T) where {T <: Weight} = 0.5 * x"], "half(2.0) == 1.0")
+wrong("the wider result taken for a number", "W", r"convert", [WEIGHT, "W" => "export half\n(half(x::T)::Float64) where {T <: Weight} = 0.5 * x"])
 wrong("the same stored in a vector of texts", "W", r"convert|setindex!", [WEIGHT, "W" => "export half!\nhalf!(v::Vector{String}, x::T) where {T <: Weight} = (v[1] = 0.5 * x; nothing)"])
 # (the only member in the session answers a `Float64`; another package's need not)
 const STEPS = """
@@ -105,7 +107,7 @@ following(d::Day) = d.n > 6 ? nothing : Day(d.n + 1)
 @implement Step Day
 """], "after(Day(1)) === Day(2) && after(Day(7)) === nothing")
 wrong("a box's result taken for the one member's", "A", r".", ["A" => STEPS * "after(s::Step)::Float64 = (x = following(s); x === nothing ? 0.0 : x)"])
-wrong("a variable's the same", "A", r".", ["A" => STEPS * "after(s::S)::Float64 where {S <: Step} = (x = following(s); x === nothing ? 0.0 : x)"])
+wrong("a variable's the same", "A", r".", ["A" => STEPS * "(after(s::S)::Float64) where {S <: Step} = (x = following(s); x === nothing ? 0.0 : x)"])
 # A `Callable`'s signature is a contract too (finding 925): a value known by its `Callable` alone, a field's or an asserted one, is held to its
 # signature where it is called, as an argument's box is; at the code's variables as at known types.
 const KEPT = """
@@ -236,7 +238,7 @@ export St, half, T3
     Base.:+(h::Float64, a::St)::Union{Self, Float64}
     Base.:/(a::St, h::Float64)::Union{Self, Float64}
 end
-half(x::T) where {T <: St} = x / 2.0
+(half(x::T)::Union{T, Float64}) where {T <: St} = x / 2.0
 """
 const LOOP = raw"""
 for K in (Dynamic, Compiled)

@@ -19,7 +19,7 @@ wrong = "public first_of\nfirst_of(v::Vector{Int})::Int = (w = Any[v[1]]; w[1] +
     @test Base.invokelatest(() -> Main.Right.halved(3.0) === 1.5 && Main.Right.total([1.0, 2.0]) === 3.0)
     @test length(Base.invokelatest(assumptions, Main.Right; own = true)) == 1
     e = load(:Wrong, wrong)
-    ENGINE ? (@test e isa TraitWorld.BoundsCheckError) : (@test e === nothing && Base.invokelatest(() -> Main.Wrong.first_of([1])) === 2)
+    ENGINE ? (@test e isa TraitWorld.PackageCheckError) : (@test e === nothing && Base.invokelatest(() -> Main.Wrong.first_of([1])) === 2)
     # settled, or not
     asks(m) = ccall(:jl_method_asks_at_run, Cint, (Any,), m); mode(M) = ccall(:jl_get_module_trait_options, Cint, (Any,), M) & 48
     reached = Ref(0); hook(site) = (reached[] += 1; TraitWorld._fully_typed_hook(site)); ccall(:jl_set_fully_typed_hook, Cvoid, (Any,), hook)
@@ -33,10 +33,10 @@ wrong = "public first_of\nfirst_of(v::Vector{Int})::Int = (w = Any[v[1]]; w[1] +
         @test asks(only(methods(g))) == 2
         @test_throws TraitWorld.NotFullyTypedError Base.invokelatest(g, Any[1, "a", 1])
         @test reached[] == 1
-        Core.eval(S, :(module Sub; own(x::Int)::Int = x; const BEFORE = ccall(:jl_method_asks_at_run, Cint, (Any,), only(methods(own))); end))
+        Core.eval(S, :(module Sub; public own; own(x::Int)::Int = x; const BEFORE = ccall(:jl_method_asks_at_run, Cint, (Any,), only(methods(own))); end))
         @test Base.invokelatest(() -> (Main.Settled.Sub.BEFORE, asks(only(methods(Main.Settled.Sub.own))))) == (2, 0)      # a submodule's check is its own
         Core.eval(Main, :(module Own; using TraitWorld; @enforce_fully_typed @trait_module check = bounds; public both, one
-            one(x::Int)::Int = x; @enforce_fully_typed both(v::Vector{T}) where {T} = isequal(v[1], v[2]); end))
+            one(x::Int)::Int = x; @enforce_fully_typed (both(v::Vector{T})::Bool) where {T} = isequal(v[1], v[2]); end))
         @test Base.invokelatest(() -> (asks(only(methods(Main.Own.one))), asks(only(methods(Main.Own.both))))) == (0, 2)
         # a module whose check did not pass
         Base.with_logger(() -> Core.eval(Main, :(module Warned; using TraitWorld; @warn_not_fully_typed @trait_module check = bounds; public first_of
