@@ -9,11 +9,11 @@ Finding 1018 repaired, with a second hole in the same rule. Finding 1060: the pa
 | What | Wanted | Here | Log |
 |---|---|---|---|
 | `late_method.jl` | right in all orders | right in the three orders, product and `all` | `late_method.log` |
-| Gate n363 (1018) | fails on `base`, passes | passes, product and `all`; `base` fails 68 rows, 4 under `all` | `gates-late.log`, `gates-base.log`, `late_method.log`, `gates-base-all.log` |
+| Gate n363 (1018) | fails on `base`, passes | passes, product and `all`; `base` fails 68 rows, under `all` 4 | `gates-late.log`, `gates-base.log`, `late_method.log`, `gates-base-all.log` |
 | Gate n364 (1060) | the same | passes at 277 instructions, bound 292; `base` 316 | `gates-late.log`, `gates-base.log` |
 | Random programs | 1,000, 0 stale | 2,200 programs on the final build, 2,283,000 answers, 0 stale | `late-late-final.log` |
 | The nine oracles, engine off | nothing new against `turn-off` | nothing new in eight. `record` read 295,546 calls: 646 rows, all known, 22 more than `turn-off` (below) | `../oracle-runs/late/` |
-| The nine oracles, engine on | nothing new against `turn-on` | @ON@ | `../oracle-runs/late-on/` |
+| The nine oracles, engine on | nothing new against `turn-on` | nothing new in eight (corpus 479 of 484, gates 330 of 333, `lib` 29 of 29). **`record` gives 2 rows that `known.txt` has not**; `turn-on` has no run of it (below) | `../oracle-runs/late-on/` |
 | Plain code, product, 13 programs, instructions | within 1 % of `base` | −13.7 to +0.2 %. The three programs whose spread is wider than 1 % (`small_union`, `collect_generic`, `typed_kernel`) are read at 4,000 calls: −0.01, −1.02, +0.01 % | `plaincount-long.log` (10 programs, 400 calls), `plaincount.log` (3 programs, 20 calls), `plaincount-noise.log` |
 | Images sys, sysfacts; the ports' | within 1 % | +0.08, +0.07 %; at most +0.10 % | `cost.log` |
 | Making packages' images, instructions; their sizes | | −0.83 to +0.01 %; at most +0.02 % | `cost.log` |
@@ -27,6 +27,7 @@ Finding 1018 repaired, with a second hole in the same rule. Finding 1060: the pa
 | Julia's own tests: worlds, precompile, reflection, `Compiler/invalidation` | as `base` | as `base`: 161, 457, 615 pass; `Compiler/invalidation` 3 fail of 109, the same three lines | `jltests-late.log`, `jltests-base.log` |
 
 - **`record`'s 22 rows that `turn-off` has not.** 13 are the assertion `_declared_wider` in ODECore's `getproperty`, which the reference before it (`memrA`) had too. 9 are generic calls of `widenconst` in the compiler's own code. All match rows of `known.txt`. A second run on a new depot gives 647. Which of them come from this stage was not found out: a run of this stage before `turn` had 624.
+- **`record`, engine on,** read 394,361 calls: 509 rows. `next` a15ed941b3, run for this, has 495 (`record-next-on/`). The 13 of ODECore are more here too. The 2 unknown rows are generic calls of `mapfoldl_impl` below `reduce` and `mapfoldl` in the corpus: the code dispatches where its bits say it does not, the kind of 308. `next` has other rows of the kind in the corpus. They were not looked into. "case corpus: no scan" is on `next` too.
 - **`drops`' programs end more code early than needed:** 7,687 of 12,000 against 7,543, and 3,494 of 43,200 against 3,304 (the second on `next` too: `random-turn-julia/`). These are the pairs an insertion records and the compared meets of a replay. The programs are made of such cases; upstream's session ends nothing more.
 
 # 1. 1018: every "no" ends when a membership makes it a "yes"
@@ -76,7 +77,7 @@ The one in bold is over the 2 % the brief allows. It is the repair's own work, a
 | Images, product | 28 of 96 | 0 of 600 |
 | Sessions; images, `all` | 0 of 200; 0 of 96 | 0 of 500; 0 of 600 |
 
-Under `all` the random programs do not show the fault. Gate n363 does, in 5 rows, 4 of them over images (`gates-base-all.log`; 68 rows in the product setting, `gates-base.log`).
+Under `all` the random programs do not show the fault. Gate n363 does, in 4 rows, all over images (`gates-base-all.log`; 68 rows in the product setting, `gates-base.log`).
 
 **What they also found, older and not repaired.**
 - 968: a set does not meet a tuple type that is not concrete. The lookup itself answers wrong, new code as well as old: a `MethodError` or the fallback. In 104 of 1,100 product programs; none under `all`.
@@ -133,10 +134,10 @@ Times to v1.13.2, geometric means (`final-geo.log`, `final-sum.log`, `progs.sh`)
 
 The advice "put it in a function" must go on working: one dynamic call from code that does not know the type into a function that then runs specialised costs one dispatch, and the function runs as in v1.13.2. 20 functions behind a barrier (`barrier.sh`, `probes/barrier.jl`, `barrier-final.log`): loops over vectors, matrices, `Dict`s, strings, structs, a type of the session's own, columns, `Union{Missing,Float64}`; `sum`, `sort`, `map`, broadcast, comprehensions; a closure, a type and a keyword passed through.
 
-- **It holds, product and `all`.** Each round has 1 dynamic call, or 3 where the caller itself takes two values out of an `Any` first.
+- **It holds, product and `all`.** Each round has 1 dynamic call, or 3 where the caller itself takes two values out of an `Any` first. `map` and `sum` called with a function that the caller does not know have 5 and 4, in v1.13.2 not counted.
 - **The function's code** takes v1.13.2's instructions an element: −0.09 to +0.12 of an instruction in the product setting, −0.14 to +0.37 under `all`, where `sort` takes 103 and `strings` 54.
 - **The call** costs v1.13.2's instructions in the product setting (0 to 15 more), and 2 to 38 more under `all`. Where the caller takes two values out first, it costs less than half of v1.13.2's.
-- **One case has more dispatches under `all`:** a function that is only passed on. `k(f, v) = sum(f, v)` behind a barrier makes 6 dynamic calls a round, 4 in the product setting: `sum` and `mapreduce` are dispatched, which the product setting inlines. The cost is per round (1,815 against 1,213 instructions; v1.13.2 5,349), not per element. This is 1045's case, and `k(f::F, v) where {F}` is its known answer.
+- **One case has more dispatches under `all`:** a function that is only passed on. `k(f, v) = sum(f, v)` behind a barrier makes 6 dynamic calls a round, 4 in the product setting: `sum` and `mapreduce` are dispatched, which the product setting inlines. The cost is per round (1,817 against 1,227 instructions; v1.13.2 5,346), not per element. This is 1045's case, and `k(f::F, v) where {F}` is its known answer.
 
 # Choices (mine)
 
