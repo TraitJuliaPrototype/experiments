@@ -4,7 +4,13 @@ Two rules of the design, with what follows from them.
 - **Part 1.** A value is compiled for its own type unless someone writes that it is dynamic. A library writes it at its entry, `default_dynamic(X, m)`. The caller's `compiled_for(m)` has the last word. No annotation changes what a method is compiled for.
 - **Part 2.** A function's owner declares which of its arguments make a method somebody's own. Owner-only is the case with none. Base declares it for its container functions, and with it states what they return at its own containers. A package's check then needs Julia's code at far fewer calls.
 
-**Base of the comparison:** julia `next` b0e918e1c4, TraitWorld `unified` 26920e2 (before stage `sole`) for the runs of cost, 6abfa9a (after it) for the diffs. **Built:** @HEADS@
+**Base of the comparison:** julia `next` b0e918e1c4, TraitWorld `unified` 26920e2 (before stage `sole`) for the runs of cost, 6abfa9a (after it) for the diffs. **Built:** julia `own` 6ae09a5637, TraitWorld `own` 73b55a7, TraitDifferentialEquations aecc5dc, TraitTables 0d513fd, TraitCSV 932bb3f, TraitMakie 4afcfe0.
+
+The runs of cost were made on julia df4db61daa and earlier library heads (each log names its own). What came after:
+- *Julia, two commits:* two rows of Base taken out, and a declared result read more precisely in fully typed code.
+- *The library, three commits:* all in the check, none in what runs.
+
+Plain code, the entries and the oracles were run on the built heads.
 
 All times are of one compute node, base and own by turns, unless a row says otherwise. "Product" is the setting users have; "`all`" is `--compile-by-facts=all`.
 
@@ -61,16 +67,17 @@ Milliseconds, new instances in brackets (`logs/costs-merged.log`, product settin
 
 | | source | tests and all |
 |---|---|---|
-| TraitDifferentialEquations | +2 -1 | +154 -85 in 11 files |
-| TraitTables | | +1 -1 |
-| TraitCSV | | +1 -1 |
+| TraitDifferentialEquations | +88 -83 in 8 files: ODECore's entries, `TraitNonlinearSolve`'s problems | +154 -85 in 11 files |
+| TraitTables | +1 -1 | +2 -2 |
+| TraitCSV | +1 -1 | +1 -1 |
 | TraitMakie, TraitReport | 0 | 0 |
-| NetworkDynamics | the entries that take a function | branch `own` 0f40381 |
+| NetworkDynamics | +6 -10 in 3 files | +49 -10 in 4 files |
 
-(Against the packages as merged by `sole`.)
+(Against the packages as merged by `sole`. NetworkDynamics' port has no branch to push to: its change is `NetworkDynamics-0f40381.patch`.)
 
 ## What is gone
 
+- **In all:** Julia +261 -258 lines in 19 files. The library's `src/` +1,046 -815: 28,470 to 28,701 lines. Part 1 takes lines away; part 2's `rows.jl` (446 lines) is more than that.
 - **Library:** `src/erasing.jl`, 547 lines (`erases`, `@default_dynamic`, `_erasing_trait`, `_expand_definition`, `_wrapper_entry`, `_forwarder_code`, `_is_forwarder`, `_kept_forms`, `_member_fixes_open`, `_input_positions`, `_box_formable`, `_limits_below`, `_box_end`, `_above_plain`, `_replace_var!`). In its place `entering.jl`, 233 lines. In `bounds.jl`: `is_forwarder`, `at_kept`, `kept_of`.
 - **Julia:** the hook that expanded a method's definition (`jl_method_expansion_hook`, its setter and caller, the expansion in `method_def`), the bit `erases`, and the compiler's rules for forwarders (`closed_is_forwarder`, `CLOSED_FORWARDERS`, `closed_forwarder`, `closed_forwarder_call`, `:no_forwarder`).
 
@@ -172,3 +179,6 @@ Mine, part 2:
 5. A later package's method within a row that breaks it ends no verdict of others: that package answers for it, as at any declared function (gate n252).
 6. No row for a tuple nor for `T[a, b]`: a row's result is wider than what Julia knows there.
 7. The operations `@implement` writes are entries of the package's check.
+8. A declared result at arguments that do not fix its variables is bounded by what the call says of them: `identity(x::T)::T` at an abstract `Shape` gives `Shape`, not `Any`. Where the arguments are of a few types, each is read by itself.
+9. `default_dynamic(X, m)` at an `m::Any` is refused by the check. A `Callable` of no known signature may be taken at one: it is checked there, and raises where it has another.
+10. The function that drops a result gives `nothing`, also to the check: a package that uses the result is refused (must-refuse CF4).

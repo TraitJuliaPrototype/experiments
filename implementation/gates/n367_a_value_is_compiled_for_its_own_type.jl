@@ -54,6 +54,8 @@ end
 
 app(f::F, x::Float64)::Float64 = f(x)
 eff(f::Callable{Tuple{Float64}, Nothing}, x::Float64)::Nothing = f(x)
+struct M3 <: Function; n::Ref{Int}; end; rate(m::M3, x::Float64)::Float64 = 2x; (m::M3)(x::Float64) = (m.n[] += 1); @implement Model M3
+both(m::All{Model, Callable{Tuple{Float64}, Nothing}}, x::Float64) = (m(x); m.n[] == 1 ? rate(m, x) : 0.0)
 par(f::Callable{Tuple{T}, T}, v::Vector{T}) where {T} = f(v[1])
 free(f::Callable{Tuple{T}, S}, v::Vector{T}) where {T, S} = f(v[1])
 @testset "a function at Callable is taken as it is, and checked where it enters" begin
@@ -62,6 +64,7 @@ free(f::Callable{Tuple{T}, S}, v::Vector{T}) where {T, S} = f(v[1])
     @test_throws TypeError app(x -> "text", 1.0)                                  # (its result as inferred is outside `S`)
     @test app(Dynamic{F}(g), 2.0) == 6.0 && app(compiled_for(g), 2.0) == 6.0
     n = Ref(0); @test eff(x -> (n[] += 1), 1.0) === nothing && n[] == 1            # (called for its effect)
+    @test both(M3(Ref(0)), 1.0) == 2.0                                            # (a `Model` too: it enters as itself, no function that drops its result)
     @test par(x -> x + 1, [1, 2]) == 2; @test_throws TypeError par(x -> "a", [1]); @test_throws MethodError par((x, y) -> x, [1])
     @test free(x -> "a", [1]) == "a"                                               # (`S` is bound by nothing: not asked)
     # nothing is left of the check where the function's type is known
@@ -69,3 +72,17 @@ free(f::Callable{Tuple{T}, S}, v::Vector{T}) where {T, S} = f(v[1])
     @test !any(s -> Meta.isexpr(s, :call) && occursin("hasmethod", string(s)), ci.code)
 end
 println("n367_a_value_is_compiled_for_its_own_type: OK")
+# a package's check at a function known by its trait only (read from a field), kept at its own type in a struct whose bound asks for the signature
+@testset "a function called for its effect, known by its trait only, passes the check where it is kept" begin
+    @eval module Keeps
+        using TraitWorld
+        @enforce_fully_typed @trait_module
+        export enter
+        struct Keep{C <: Callable{Tuple{Float64}, Nothing}}; f::C; end
+        Keep(c::Callable{Tuple{Float64}, Nothing}) = Keep{typeof(c)}(c)
+        struct Raw; f::Callable; end
+        run(k::Keep, x::Float64)::Nothing = k.f(x)
+        enter(f::Callable{Tuple{Float64}, Nothing}, x::Float64)::Nothing = (r = Raw(f); run(Keep(r.f::Callable{Tuple{Float64}, Nothing}), x))
+    end
+    n = Ref(0); @test Base.invokelatest(Keeps.enter, x -> (n[] += 1), 1.0) === nothing && n[] == 1
+end
