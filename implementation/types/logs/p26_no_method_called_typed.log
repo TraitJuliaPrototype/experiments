@@ -1,0 +1,5 @@
+hasmethod(f1, Tuple{String})                   => false
+fully_typed(f1, (String,))                     => FullyTypedReport(fully typed)
+fully_typed(f1, (Int,))                        => FullyTypedReport(fully typed)
+fully_typed(g1, (String,)): g1 calls f1(::String) => FullyTypedReport(0 run-time sites, 1 no method refused)
+g1("a")                                        => RAISES MethodError: MethodError: no method matching f1(::String) | The function `f1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   f1(!Matched::Int64) |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p26_no_method_called_typed.jl:3 | 

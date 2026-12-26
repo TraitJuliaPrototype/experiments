@@ -1,0 +1,17 @@
+@implement Iterable{Float64} Bag               => nothing
+total(b) before                                => (Float64, 3.0)
+Bag <: Iterable{Float64}, eltype               => (true, Float64)
+eltype of the box                              => (Float64, Float64)
+--- the equation's function gets a new method
+Base.eltype(::Type{Bag}) = Float32             => nothing
+<: Iterable{Float64}, {Float32}, eltype        => (true, false, Float32)
+total(b) after                                 => (Float64, 3.0)
+eltype(box), eltype(object)                    => (Float64, Float32)
+a new box at Iterable{Float64}                 => Dynamic{Iterable{Float64}}(Bag([3.0]))
+(T, eltype(xs)) in one method                  => (Float64, Float32)
+--- a family: the parameter stated as a type expression, the equation checked at first use
+@implement Iterable{T} W{T} where T            => nothing
+total(W{Int})                                  => (Int64, 3)
+eltype(::Type{W{Int8}}) = Int, before its first use => nothing
+W{Int8} <: Iterable{Int8}, {Int}               => (true, false)
+total(W{Int8})                                 => RAISES ImplementError: ImplementError: W{Int8} cannot be a member of Iterable{Int8} |   - the parameter T is Int8 (stated) but its equation T = eltype(Self) gives Int64

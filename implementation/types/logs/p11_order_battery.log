@@ -1,0 +1,64 @@
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#275(::X) (p11_order_battery.jl:96) takes S before ##d#275(::Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#275(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#286(::Y) (p11_order_battery.jl:96) is ambiguous with ##d#286(::Union{S, X}) (p11_order_battery.jl:96), which names S, at ##d#286(::S); a method at ##d#286(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#358(::Union{D, S}) (p11_order_battery.jl:96) takes S before ##d#358(::Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#358(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#363(::X) (p11_order_battery.jl:96) takes S before ##d#363(::Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#363(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#365(::Union{S, Int64}) (p11_order_battery.jl:96) takes S before ##d#365(::Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#365(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#366(::All{X, Y}) (p11_order_battery.jl:96) takes S before ##d#366(::Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#366(::S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+┌ Warning: a type that a method names loses its calls to another method (traits §6.3):
+│   ##d#400(::Vector{<:X}) (p11_order_battery.jl:96) takes Vector{T} where T<:S before ##d#400(::Vector{T} where T<:Union{S, X}) (p11_order_battery.jl:96), which names it; a method at ##d#400(::Vector{T} where T<:S) would decide it
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/TraitWorld/src/namedparts.jl:295
+reflexive: T <: T                                          violations: 0
+transitive: A <: B, B <: C, not A <: C                     violations: 2
+      (Vector{Union{S, X}}, Vector{T} where X<:T<:X, Vector{X})
+      (Vector{Union{S, X}}, Vector{T} where X<:T<:X, Vector{X})
+== is mutual subtyping                                     violations: 2
+      (Z, All{X, Z}, "mutual <: ", true, " == ", false)
+      (W, All{W, X}, "mutual <: ", true, " == ", false)
+Vector{A} <: Vector{B} exactly where A == B                violations: 3
+      (X, Union{S, X}, "Vector{A}<:Vector{B} ", false, " A==B ", true)
+      (Union{S, X}, X, "Vector{A}<:Vector{B} ", false, " A==B ", true)
+      (Vector{<:X}, Vector{T} where T<:Union{S, X}, "Vector{A}<:Vector{B} ", false, " A==B ", true)
+Vector{A} <: Vector{B} exactly where A, B are mutual subtypes violations: 5
+      (X, Union{S, X}, "Vector{A}<:Vector{B} ", false, " mutual <: ", true)
+      (Z, All{X, Z}, "Vector{A}<:Vector{B} ", false, " mutual <: ", true)
+      (W, All{W, X}, "Vector{A}<:Vector{B} ", false, " mutual <: ", true)
+      (Union{S, X}, X, "Vector{A}<:Vector{B} ", false, " mutual <: ", true)
+      (Vector{<:X}, Vector{T} where T<:Union{S, X}, "Vector{A}<:Vector{B} ", false, " mutual <: ", true)
+the meet is below both                                     violations: 25
+      (P, F, F)
+      (P{Int64}, F, F)
+      (P{Float64}, F, F)
+      (P{<:Real}, F, F)
+      (P{Real}, F, F)
+      (Q{Int64}, Vector, Vector)
+      (Q{Int64}, Vector{<:X}, Vector{<:X})
+      (Q{Int64}, Vector{>:S}, Vector{>:S})
+      (Q{Int64}, Vector{T} where X<:T<:X, Vector{X})
+      (Q{Int64}, Vector{T} where T<:Union{S, X}, Vector{T} where T<:Union{S, X})
+      (Q{<:Real}, Vector, Vector)
+      (Q{<:Real}, Vector{<:X}, Vector{<:X})
+the meet is above every common lower bound                 violations: 0
+the meet does not depend on the order                      violations: 0
+Union{A,B} <: C exactly where A <: C and B <: C            violations: 0
+x isa T exactly where typeof(x) <: T (no type values)      violations: 0
+morespecific never both ways                               violations: 0
+a strict subtype is never the less specific                violations: 0
+dispatch takes the method at the strict subtype            violations: 6
+      (Any, Vector{T} where X<:T<:X, "at ", Vector{Union{S, X}}, " ran ", 1, " strict subtype is ", 2)
+      (Q, Vector{T} where X<:T<:X, "at ", Vector{Union{S, X}}, " ran ", 1, " strict subtype is ", 2)
+      (Vector, Vector{T} where X<:T<:X, "at ", Vector{Union{S, X}}, " ran ", 1, " strict subtype is ", 2)
+      (Vector{<:X}, Vector{T} where X<:T<:X, "at ", Vector{Union{S, X}}, " ran ", 1, " strict subtype is ", 2)
+      (Vector{>:S}, Vector{T} where X<:T<:X, "at ", Vector{Union{S, X}}, " ran ", 1, " strict subtype is ", 2)
+      (Vector{T} where X<:T<:X, Vector{T} where T<:Union{S, X}, "at ", Vector{Union{S, X}}, " ran ", 2, " strict subtype is ", 1)

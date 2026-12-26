@@ -1,0 +1,57 @@
+--- zero and one of a union: Base's fallback convert(T, 0)
+zero(Union{Float64, Int64})                    => 0
+one(Union{Float64, Int64})                     => 1
+zero(Union{Float32, Float64})                  => RAISES MethodError: MethodError: no method matching Union{Float32, Float64}(::Int64) | The type `Union{Float32, Float64}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::Real, !Matched::RoundingMode) where T<:AbstractFloat |    @ Base rounding.jl:265 |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::B
+one(Union{Float32, Float64})                   => RAISES MethodError: MethodError: no method matching Union{Float32, Float64}(::Int64) | The type `Union{Float32, Float64}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::Real, !Matched::RoundingMode) where T<:AbstractFloat |    @ Base rounding.jl:265 |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::B
+zero(Union{Int16, Int8})                       => RAISES MethodError: MethodError: no method matching Union{Int16, Int8}(::Int64) | The type `Union{Int16, Int8}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::BigInt) where T<:Union{Int128, Int16, Int32, Int64, Int8} |    @ Base gmp.jl:378 |   (::Type{T})(!Matched::Abs
+one(Union{Int16, Int8})                        => RAISES MethodError: MethodError: no method matching Union{Int16, Int8}(::Int64) | The type `Union{Int16, Int8}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::BigInt) where T<:Union{Int128, Int16, Int32, Int64, Int8} |    @ Base gmp.jl:378 |   (::Type{T})(!Matched::Abs
+zero(Union{Float64, Int8})                     => RAISES MethodError: MethodError: no method matching Union{Float64, Int8}(::Int64) | The type `Union{Float64, Int8}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::AbstractChar) where T<:Union{AbstractChar, Number} |    @ Base char.jl:52 |   (::Type{T})(!Matched::Comple
+one(Union{Float64, Int8})                      => RAISES MethodError: MethodError: no method matching Union{Float64, Int8}(::Int64) | The type `Union{Float64, Int8}` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   (::Type{T})(::T) where T<:Number |    @ Core boot.jl:1106 |   (::Type{T})(!Matched::AbstractChar) where T<:Union{AbstractChar, Number} |    @ Base char.jl:52 |   (::Type{T})(!Matched::Comple
+zero(Union{Int64, UInt8})                      => 0
+one(Union{Int64, UInt8})                       => 1
+zero(Union{Bool, Int64})                       => 0
+one(Union{Bool, Int64})                        => 1
+zero(Union{Int64, BigInt})                     => 0
+one(Union{Int64, BigInt})                      => 1
+--- + of two parts: is the result one of the union's
+Union{Float64, Int64}                        + gives Int64, Float64;  all inside: true;  parts <: Arithmetic: true
+Union{Int16, Int8}                           + gives Int8, Int16;  all inside: true;  parts <: Arithmetic: true
+Union{Int8, UInt8}                           + gives Int8, UInt8;  all inside: true;  parts <: Arithmetic: true
+Union{Bool, Int64}                           + gives Int64;  all inside: true;  parts <: Arithmetic: false
+Union{Int64, BigInt}                         + gives Int64, BigInt;  all inside: true;  parts <: Arithmetic: true
+Union{Float64, BigInt}                       + gives BigInt, BigFloat, Float64;  all inside: false;  parts <: Arithmetic: true
+Union{Rational{Int64}, Int64}                + gives Int64, Rational{Int64};  all inside: true;  parts <: Arithmetic: true
+Union{Rational{Int64}, Float64}              + gives Rational{Int64}, Float64;  all inside: true;  parts <: Arithmetic: true
+Union{Complex{Int64}, Float64}               + gives Float64, ComplexF64, Complex{Int64};  all inside: false;  parts <: Arithmetic: true
+Union{Float16, Int64}                        + gives Float16, Int64;  all inside: true;  parts <: Arithmetic: true
+Bool <: Additive, typeof(true + true)          => (false, Int64)
+--- an associated type at a union of members
+VU <: Iterable, {Int}, {<:Real}, {Union}, {Any} => (true, false, true, false, false)
+eltype(VU)                                     => Any
+el(Vector{Vector{Int}})                        => Int64
+Vector{VU} <: Vector{C} where {T, C<:Iterable{T}} => false
+el(Vector{VU})                                 => RAISES MethodError: MethodError: no method matching el(::Vector{Union{Vector{Float64}, Vector{Int64}}}) | The function `el` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   el(!Matched::Vector{C}) where {T, C<:Iterable{T}} |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p24_type_positions.jl:19 | 
+el2(Vector{VU})                                => Any
+el3 at each part                               => (Int64, Float64)
+SU = Union{Vector{Int},UnitRange{Int}}: <: Iterable{Int}, eltype => (true, Int64)
+el(Vector{SU})                                 => Int64
+el2(Vector{SU})                                => Int64
+G4: a package that uses the equation           => REFUSED PackageCheckError: PackageCheckError: the check of Main.G4 refused 1 of 2 methods |   elt: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Type{T}}, Type}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p24_type_positions.jl:36) |   elt: result: returns Type, outside t   (0.8 s)
+   elt @36                refused  rt=Type
+        fault    nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Type{TraitWorld.Opaque{1}}}, Type}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+        fault    result: returns Type, outside the declared Type{TraitWorld.Opaque{1}}
+        residual residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{Type{TraitWorld.Opaque{1}}}, Type}
+   firsts @37             pass  rt=Vector{TraitWorld.Opaque{1}}
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Type{TraitWorld.Opaque{1}}}
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_2_under_IterableTraitWorldOpaque1}}
+        residual residual: rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_2_under_IterableTraitWorldOpaque1}, Int64}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+elt(Vector{Vector{Int}})                       => Int64
+elt(Vector{VU})                                => RAISES MethodError: MethodError: no method matching elt(::Vector{Union{Vector{Float64}, Vector{Int64}}}) | The function `elt` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   elt(!Matched::Vector{C}) where {T, C<:Iterable{T}} |    @ Main.G4 /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p24_type_positions.jl:36 | 
+firsts(Vector{VU})                             => RAISES MethodError: MethodError: no method matching firsts(::Vector{Union{Vector{Float64}, Vector{Int64}}}) | The function `firsts` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   firsts(!Matched::Vector{C}) where {T, C<:Iterable{T}} |    @ Main.G4 /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p24_type_positions.jl:37 | 
+elt(Vector{SU})                                => Int64
+firsts(Vector{SU})                             => [1, 1]
+fully_typed(elt, (Vector{VU},))                => FullyTypedReport(fully typed)
+fully_typed(elt, (Vector{SU},))                => FullyTypedReport(fully typed)
+fully_typed(firsts, (Vector{SU},))             => FullyTypedReport(fully typed)
