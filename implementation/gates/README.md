@@ -231,10 +231,6 @@ gates in its header comment.
 - `n31_isa_narrows.jl` — compiler §4.8 (E-373): a test `x isa X` at a set narrows the true branch to the
   set and folds no negative; a result annotation at a trait is inferred as the trait; a membership
   declared later is followed
-- `n93_added_behaviour_checked.jl` — W-192 FT-5, rule 19 (the second net): a fully typed package keeps rule 14's
-  residuals in its image; a package that adds `Base.similar(::Vector{Cell})` returning `nothing`, and a membership in
-  its trait, is reported at its precompile, naming the fully typed package's `double` and `dup` and its own method and
-  membership; refused in enforce mode (`AddedBehaviourError`); a correct method and `JULIA_TW_SECOND_NET=0` report nothing
 - `n94_ambiguity_loaded_together.jl` — W-192 FT-5, rule 17: two packages that know nothing of each other, loaded
   together, are reported at the second load: the review's P5 (a method at each one's trait, `Vector{Float64}` in both:
   the runtime's report at the membership's activation) and two methods of a third package's function (the library's
@@ -257,11 +253,6 @@ gates in its header comment.
   neither hangs the process (one thread) nor faults after a migration (two threads); a failed check raises and the
   generated code never runs. Each case in a child process with a timeout. On `next` 5698a45a0c the expansion's cases hang
   and fault; the constant case passes there too (`ft6d/logs/n92b-julia-next-3.log`)
-- `n95_abstract_residual.jl` — W-192, open issue 278 (TraitWorld; traits §14.3, §14.4): a fully typed package's call of
-  Base's `identity` at a place typed by its own abstract type (no set) is a residual with no variable, kept in its image;
-  a package that adds six methods under the type (the call then stays dynamic) is reported by its precompile (rule 19);
-  one added method is not; another package's undeclared function at the abstract type is a fault.
-  Its `bump` case, at a closed place, is compiler C-180's interim; `bump2`, at a foreign call's result, keeps the point
 - `n98_member_check_tasks.jl` — compiler §10.4 (a check in progress is the task's; TraitWorld): four tasks on four threads
 - `n99_closed_build_names_members.jl` — compiler §7.6 (W-192 FT-S2; the Fable review of 2026-12-11, §4): a plain trimmed build names each member by use whose result it cannot show within an operation's declared result: a stream whose `write` is `Any` is asserted and named ("Trim verify asserted …"), one whose `write` returns a `UInt` is named as disjoint and not asserted (`../fts2/prog/`)
   reach the first use of the same 40 members together; each gets every answer, none reads another's check as a
@@ -459,5 +450,8 @@ gates in its header comment.
 - `n364_a_dynamic_call_is_as_v1132s.jl` — E-1007, finding 1060 (stage late): the instructions of a dynamic call that its site answers, over 600 sites, near v1.13.2's; and the ways out of that path answer right: a site whose code ended, an older world, a module that changes its option, the profiler. Fails on julia 52cd2771f3 (316 instructions; v1.13.2 275, bound 292)
 - `n373_a_known_type_asks_the_builds_question.jl` — E-1011, findings 1115, 1120 (stage sole; `../sole/`; TraitWorld): at known types a package's check asks what a build asks: `config` and `wide`, which no program can build from, are refused at their own end. Fails on TraitWorld bf7c70a (stage turn)
 - `n375_a_result_that_names_a_variable_at_a_member.jl` — E-1011, finding 1117 (stage sole; TraitWorld): `box(x::T)::Box{T} where {T<:Equatable}` at a member with a parameter of its own passes, runs and builds. Fails on TraitWorld bf7c70a
-- `n376_a_pass_says_what_it_rests_on.jl` — E-1011, finding 1080 (stage sole; TraitWorld): a pass that read types from Julia's code says how many calls, at the package's end, in its report and in the program's. Fails on TraitWorld bf7c70a
 - `n377_a_recursion_meets_itself.jl` — E-1011, finding 1090 (stage sole; TraitWorld): a recursion that passes on a value of an abstract type is read in a few frames, whatever the images hold; two values of one abstract type stay two. Does not end on TraitWorld bf7c70a
+- `n395_julias_code_is_no_contract.jl` — E-1016, finding 1160 (stage noread; `../noread/`; TraitWorld): a package's check answers a call of Julia's function at an open value by a declaration, a builtin's meaning or the module's own code; another is refused at its line with one thing to write, and passes with it; an `@assume` is asked at run time. In place of `n93`, `n95` and `n376`, whose subject (a pass that rests on Julia's code, and a later package's change of it) is gone. Fails on TraitWorld 4a29fc0
+- `n396_what_base_makes_of_items.jl` — E-1016 (stage noread; TraitWorld, and Base's rows): what Base's functions make of a container's items is stated: `collect`, `map`, `sort`, `sum` and others pass and return the type said, at four types each
+- `n397_a_passed_package_is_not_the_one_that_raises.jl` — E-1016, findings 1080, 1090 to 1093 (stage noread; TraitWorld): the reviewer's packages (`../engrev/cases/`): the wrong ones are refused at the line at fault, the right ones pass and run. Fails on TraitWorld 4a29fc0
+- `n398_a_row_holds_every_method.jl` — E-1016 (stage noread; TraitWorld, and Base's rows): another package's `maximum` or `max` is held to Base's row, the order is asked whoever has a method, and a refusal names the bound that states the call. Fails on julia 6ae09a5637

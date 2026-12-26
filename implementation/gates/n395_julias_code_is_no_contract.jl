@@ -4,6 +4,8 @@
 # names the call and one thing to write; with it written the package passes.
 # - at a variable's type; at a variable that is read at its trait's box (`x::T` alone, `T <: Equatable`), where Julia's code took the box for the value;
 # - at an abstract type of the module's own, that others may add types and methods to;
+# - what an `@assume` says holds at run time: a later package's method that returns something else raises at the package's line;
+# - another package's undeclared function at an abstract type is refused as Julia's is;
 # - one fault for one cause: what follows from a call that nothing answers is not said again.
 #     julia --project=<TraitWorld> n395_julias_code_is_no_contract.jl
 using Test, TraitWorld
@@ -34,5 +36,19 @@ end
 @testset "at an abstract type of the module's own" begin
     s = said("abstract type Shape end\nstruct Square <: Shape; s::Float64; end\nconst LAST = Ref{Shape}(Square(0.0))\nfunction f(x::Float64)::String\n    LAST[] = Square(x)\n    return summary(LAST[])\nend")
     @test occursin("undeclared: nothing states what `summary(", s) && occursin(ASSUME, s)
+end
+@testset "an assumption is asked at run time" begin
+    M = N[] + 1
+    @test said("function f(v::Vector{T})::Vector{T} where {T}\n    return @assume reverse!(v)::Vector{T}\nend") == ""
+    f = Base.invokelatest(getglobal, getglobal(Main, Symbol("M", M)), :f)
+    @test Base.invokelatest(f, [1, 2]) == [2, 1]
+    @eval struct Cell; x::Int; end
+    @eval Base.reverse!(v::Vector{Cell}) = nothing
+    @test_throws TraitWorld.AssumptionError Base.invokelatest(f, [Base.invokelatest(Cell, 1)])
+end
+@testset "another package's undeclared function at an abstract type" begin
+    @eval module PM; export measure, Shape, Square; abstract type Shape end; struct Square <: Shape end; measure(x::Shape) = 1.0; end
+    s = said("using Main.PM\nconst L = Ref{Shape}(Square())\nfunction f(x::Float64)::Float64\n    return measure(L[])\nend")
+    @test occursin("undeclared", s) && occursin("measure", s)
 end
 println("n395_julias_code_is_no_contract: OK")

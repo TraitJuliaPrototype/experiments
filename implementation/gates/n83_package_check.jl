@@ -93,7 +93,7 @@ r = check_fully_typed(Main.Good)
 show(stdout, MIME"text/plain"(), r); println()
 @test isfullytyped(r)
 @test length(r.check.verdicts) >= 8
-@test occursin("read from Julia's code", sprint(show, MIME"text/plain"(), r))      # what a pass rests on, listed (rule 14)
+@test !occursin("read from", sprint(show, MIME"text/plain"(), r))
 
 # an edit after the module's end, checked alone: refused, and the method does not exist
 Core.eval(Main.Good, :(export total_bad2))
