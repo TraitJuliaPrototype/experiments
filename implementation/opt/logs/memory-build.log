@@ -1,0 +1,13 @@
+node csp14c03, load 96.47 95.26 94.04, 2026-12-26T20:51:06+01:00, julia b0e918e1c4, TraitWorld 6abfa9a, TraitTables 181e6f4, TraitCSV 17e2bbf, TraitMakie 4afcfe0
+run on /p/projects/coen/julia-trait-bound/wt/memr-juliab
+ms, least of 5 (read: of 2)    bytes/cell     read      sum sum simd    there     drop sum(skipm.)  sortperm
+Union{Missing,Float64}                9.0    604.1     12.2      2.1     47.5     51.8        10.8    1406.7
+Option: one union field              16.0    644.0     10.9      4.2     43.2     44.2        10.8    2052.7
+Option: flag, value                  16.0    642.3     11.4      8.8     44.2     52.3         NaN       NaN
+Option: values, flags apart           9.0    609.8     12.5      2.3     43.3     44.3        13.3       NaN
+a Vector{Float64} without gaps: sum 1.6 ms
+inline in an array, bytes: Option{Float64} true 16; Option{String} true 8; Main.F.OptF{Float64} true 16; Main.F.OptF{String} false 16; Option{Bool} true 2
+Union{Missing,String}             10^6 cells: fill 85.6 ms, 92 bytes a cell; read all 3.1 ms
+Option{String}, one union field   10^6 cells: fill 91.6 ms, 106 bytes a cell; read all 3.5 ms
+Option{String}, flag, value       10^6 cells: fill 89.7 ms, 124 bytes a cell; read all 5.7 ms
+conversions, ms: Option to union 18.4, union to Option 26.9, coalesce.(v, 0) 16.2 (union: 12.2), coalesce.(v, 0) .> 1 8.6 (union: coalesce.(v .> 1, false) 3.6), map.(log, v) 71.0 (union: log.(v) 68.6)

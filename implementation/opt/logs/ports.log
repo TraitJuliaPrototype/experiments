@@ -1,0 +1,23 @@
+node csp14c02, load 99.64 99.63 99.82, 2026-12-26T20:56:24+01:00, julia b0e918e1c4, TraitWorld 6abfa9a, TraitTables 181e6f4, TraitCSV 17e2bbf, TraitMakie 4afcfe0
+STEP	show	works	4×3 Table{Visit} group hour conc String Int Option{Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	describe	works	3-element Vector{ColSummary}: group: 4 of String, 2 distinct hour: 4 of Int64, mean 2.5, std 1.291, min 1.0, max 4.0 conc: 4 of Option{Float64}, 4 distinct
+STEP	numericnames	works	1-element Vector{String}: "hour"
+STEP	t.conc	works	4-element Vector{Option{Float64}}: 0.5 missing 2.5 1.5
+STEP	t[2]	works	Visit("high", 2, Option{Float64}(missing))
+STEP	filter by another column	works	2×3 Table{Visit} group hour conc String Int Option{Float64} low 1 0.5 low 3 2.5 
+STEP	t[t.conc .> 1, :]	RAISES	MethodError: no method matching taken_out(::typeof(<), ::Int64, ::Option{Float64}) The function `taken_out` exists, but no method is defined for this combination of argument types. A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `
+STEP	t[coalesce.(t.conc, 0) .> 1, :]	works	2×3 Table{Visit} group hour conc String Int Option{Float64} low 3 2.5 high 4 1.5 
+STEP	t[.!ismissing.(t.conc), :]	works	3×3 Table{Visit} group hour conc String Int Option{Float64} low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	t[map.(x -> x > 1, t.conc), :]	RAISES	MethodError: no method matching _rownumbers(::Vector{Option{Bool}}, ::Int64) The function `_rownumbers` exists, but no method is defined for this combination of argument types. A value of `Option{Bool}` may be missing, so it is no `Bool`. A column: `dropmissin
+STEP	sortby(t, :conc)	works	4×3 Table{Visit} group hour conc String Int Option{Float64} low 1 0.5 high 4 1.5 low 3 2.5 high 2 missing 
+STEP	floats(t, :conc)	RAISES	ArgumentError: cell 1 is no number with a Float64
+STEP	floats(…; skipmissing = true)	RAISES	ArgumentError: cell 1 is no number with a Float64
+STEP	hist(t.conc)	RAISES	MethodError: no method matching add_hist!(::Axis, ::Vector{Option{Float64}}, ::Int64, ::TraitMakie.PlotCore.ColorName) The function `add_hist!` exists, but no method is defined for this combination of argument types. Hint: `Vector{Option{Float64}}` is not a me
+STEP	hist(skipmissing(t.conc))	works	"a figure"
+STEP	scatter(t.hour, t.conc)	RAISES	MethodError: Cannot `convert` an object of type Option{Float64} to an object of type Float64 The function `convert` exists, but no method is defined for this combination of argument types. Hint: `Option{Float64}` is not a member of `MarkerShape` (its declared 
+STEP	mean(skipmissing(t.conc))	works	1.5
+STEP	count(ismissing, t.conc)	works	1
+STEP	dropmissing(t, :conc)	works	4×3 Table{Visit} group hour conc String Int Option{Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	then .conc	works	4-element Vector{Option{Float64}}: 0.5 missing 2.5 1.5
+STEP	schema(t, :Visit)	works	struct Visit group::String hour::Int conc::Option{Float64} end
+STEP	sum(r.conc[] for r in t if !ismissing(r.conc))	works	4.5
