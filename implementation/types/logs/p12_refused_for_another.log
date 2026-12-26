@@ -1,0 +1,8 @@
+A.sz(Box(1)) before B                          => 1
+module B: its own type, its own method of F.weight => REFUSED ImplementError: ImplementError: a method is refused: Main.A.Box is a member of Main.A.Sized, and the method would break its check |   - the method weight(::Main.B.Mine) @ Main.B /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p12_refused_for_another.jl:25 |     was found after its definition to change the member Main.A.Box's call of Main.A.Sized's sz(x::Sized)::Int: |     it infers its result as Any, outs   (0.1 s)
+methods of F.weight                            => 3
+A.sz(Box(1)) after B                           => 1
+F.weight(B.Mine())                             => RAISES MethodError: MethodError: no method matching weight(::Main.B.Mine) | The function `weight` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   weight(!Matched::String) |    @ Main.F /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p12_refused_for_another.jl:8 |   weight(!Matched::Float64) |    @ Main.F /p/projects/coen/julia-trait-bound/wt/types-exp/
+--- the same with A's serving method annotated ::Int
+module B2: a fifth method                      => ENDED, no refusal   (0.1 s)
+methods of F.weight                            => 4

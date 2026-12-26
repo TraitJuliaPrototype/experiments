@@ -1,0 +1,39 @@
+P15 the package                                => ENDED, no refusal   (1.5 s)
+   q1 @9                  pass  rt=Bool
+        residual residual: rests on Base's undeclared typeof(isconcretetype) at Tuple{typeof(isconcretetype), Type{TraitWorld.Opaque{1}}}
+   q2 @10                 pass  rt=Bool
+   q3 @11                 pass  rt=Bool
+   q4 @12                 pass  rt=Bool
+   q5 @13                 pass  rt=Type
+        residual residual: rests on Base's undeclared typeof(nonmissingtype) at Tuple{typeof(nonmissingtype), Type{TraitWorld.Opaque{1}}}
+   q6 @14                 pass  rt=Bool
+        residual residual: rests on Base's undeclared typeof(isbitstype) at Tuple{typeof(isbitstype), Type{TraitWorld.Opaque{1}}}
+   q7 @15                 pass  rt=Vector{Union{Missing, TraitWorld.Opaque{1}}}
+        residual residual: rests on Base's undeclared typeof(length) at Tuple{typeof(length), Vector{TraitWorld.Opaque{1}}}
+        residual residual: rests on Core's undeclared Type{Vector{Union{Missing, TraitWorld.Opaque{1}}}} at Tuple{Type{Vector{Union{Missing, TraitWorld.Opaque{1}}}}, UndefInitializer, Int64}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{Union{Missing, TraitWorld.Opaque{1}}}}, Vector{Union{Missing, TraitWorld.Opaque{1}}}}
+   q8 @16                 pass  rt=Vector{TraitWorld.Opaque{1}}
+        residual residual: rests on Base.Iterators's undeclared Type{Base.Iterators.Filter} at Tuple{Type{Base.Iterators.Filter}, Main.See.var"#q8##0#q8##1", Vector{Union{Missing, TraitWorld.Opaque{1}}}}
+        residual residual: rests on Base's undeclared Type{Base.Generator} at Tuple{Type{Base.Generator}, typeof(identity), Base.Iterators.Filter{Main.See.var"#q8##0#q8##1", Vector{Union{Missing, TraitWorld.Opaque{1}}}}}
+        residual residual: rests on Base's undeclared typeof(collect) at Tuple{typeof(collect), Type{TraitWorld.Opaque{1}}, Base.Generator{Base.Iterators.Filter{Main.See.var"#q8##0#q8##1", Vector{Union{Missing, TraitWorld.Opaqu
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+   q9 @17                 pass  rt=Int64
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.Opaque{1}}}
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.Opaque{1}}, Int64}
+   q10 @18                pass  rt=Bool
+   q11 @19                pass  rt=Bool
+   q12 @20                pass  rt=TraitWorld.Opaque{1}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Union{Missing, TraitWorld.Opaque{1}}}, TraitWorld.Opaque{1}}
+q1 at Int | at Union{Int,Missing}              => (true, false)
+q2 at Int | at Union{Int,Missing}              => (false, true)
+q3 at Int | at Union{Int,Missing}              => (false, true)
+q4 at Int | at Union{Int,Missing}              => (false, true)
+q5 at Int | at Union{Int,Missing}              => (Int64, Int64)
+q6 at Int | at Union{Int,Missing}              => (true, false)
+q9 at Int | at Union{Int,Missing}              => (0, 1)
+q10 at Int | at Union{Int,Missing}             => (false, false)
+q7: Vector{Union{T,Missing}} at T = Union{Int,Missing} => Vector{Union{Missing, Int64}}
+q8(Vector{Union{Int,Missing}}): T is           => Vector{Int64}
+q8(Vector{Missing}): T is                      => RAISES UndefVarError: UndefVarError: `T` not defined in static parameter matching | Suggestion: run Test.detect_unbound_args to detect method arguments that do not fully constrain a type parameter.
+q8(Vector{Int})                                => RAISES MethodError: MethodError: no method matching q8(::Vector{Int64}) | The function `q8` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   q8(!Matched::Array{Union{Missing, T}, 1}) where T |    @ Main.See /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p15_what_code_sees_of_T.jl:16 | 
+[ Info: Main.See: fully typed, given 10 calls read from Julia's code

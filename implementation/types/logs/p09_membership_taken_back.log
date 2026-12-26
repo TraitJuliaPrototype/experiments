@@ -1,0 +1,10 @@
+before: chk(v), tot(v)                         => (true, 1.0)
+delete_membership(Sh, C)                       => nothing
+v[1] isa Sh; typeof(v[1]) <: eltype(v)         => (false, false)
+chk(v) compiled: v[1] isa Sh                   => true
+tot(v)                                         => 1.0
+push!(v, C(2.0))                               => RAISES MethodError: MethodError: Cannot `convert` an object of type C to an object of type Sh | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+v[1]::Sh at the top level                      => RAISES TypeError: TypeError: in typeassert, expected Sh, got a value of type C
+x::Sh in compiled code                         => true
+copy(v)                                        => Sh[C(1.0)]
+Sh[x for x in v]                               => RAISES MethodError: MethodError: Cannot `convert` an object of type C to an object of type Sh | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 

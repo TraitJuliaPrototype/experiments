@@ -1,0 +1,31 @@
+WARNING: method f7 at f7(Main.Sh, Any) is ambiguous for Main.Sh2, a member of Main.Sh, with the method at f7(Any, Real); a method at f7(Main.Sh, Real) would resolve it
+WARNING: method f7 at f7(Main.Sh, Any) is ambiguous for Main.E, a member of Main.Sh, with the method at f7(Any, Real); a method at f7(Main.Sh, Real) would resolve it
+f1(::Sh) | f1(::Real)                          => :closed
+f2(::Vector{<:Sh}) | (::Vector{<:Real})        => :closed
+f3(::Type{<:Sh}) | (::Type{<:Real})            => :closed
+f4(::T<:Sh) | (::T<:Real)                      => :closed
+f5(::Tuple{Sh}) | (::Tuple{Real})              => :closed
+f6(::Ref{<:Sh}) | (::Ref{<:Real})              => :closed
+f7(::Sh,::Any) | (::Any,::Real)                => RAISES MethodError: MethodError: f7(::C, ::C) is ambiguous. |  | Candidates: |   f7(::Any, ::Real) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p03_specificity.jl:14 |   f7(::Sh, ::Any) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p03_specificity.jl:14 |  | Possible fix, define |   f7(::Sh, ::Real) | 
+f8(::Union{Sh,Nothing}) | (::Real)             => :closed
+f9(::AbstractVector{<:Sh}) | (::Vector)        => :closed
+f10(::Sh...) | (::Real...)                     => :closed
+f11(::Pair{<:Sh,Int}) | (::Pair{<:Real,<:Any}) => RAISES MethodError: MethodError: f11(::Pair{C, Int64}) is ambiguous. |  | Candidates: |   f11(::Pair{<:Real}) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p03_specificity.jl:18 |   f11(::Pair{<:Sh, Int64}) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p03_specificity.jl:18 |  | Possible fix, define |   f11(::Pair{<:All{Real, Sh}, Int64}) | 
+--- morespecific, both ways (true,true) or (false,false) at types that meet is a tie
+Sh vs Real                                     => (false, true)
+Vector{<:Sh} vs Vector{<:Real}                 => (false, true)
+Type{<:Sh} vs Type{<:Real}                     => (false, true)
+Tuple{Sh} vs Tuple{Real}                       => (false, true)
+Ref{<:Sh} vs Ref{<:Real}                       => (false, true)
+Union{Nothing, Sh} vs Real                     => (false, true)
+Union{Int64, Sh} vs Integer                    => (false, true)
+Sh vs Any                                      => (true, false)
+Sh vs Union{}                                  => (false, true)
+All{Real, Sh} vs Real                          => (true, false)
+All{Real, Sh} vs Sh                            => (true, false)
+Vector{Sh} vs Vector{<:Real}                   => (false, false)
+Vector{<:Sh} vs Vector{C}                      => (false, true)
+--- three methods: is the order of types a consistent one?
+p(::Sh)|p(::Sh2) at a member of Sh2            => :Sh2
+q(::Sh2)|q(::Real)|q(::Any) at E<:Real         => :Real
+r(::Vector{<:Sh2}|{<:Sh}|Vector)               => :Sh2

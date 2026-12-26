@@ -1,0 +1,52 @@
+Meters, Seconds <: Additive                    => (true, true)
+Union{Meters,Seconds} <: Additive              => true
+Gen: the generic package                       => ENDED, no refusal   (1.0 s)
+   add2 @31               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+   zero_of @32            pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+   add3 @33               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+   addt @34               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Tuple{TraitWorld.StandIns.Opaque_1_under_Additive, TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+   addv @35               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+Q: calls Gen at the union, declared            => REFUSED PackageCheckError: PackageCheckError: the check of Main.Q refused 1 of 2 methods |   mixzero: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(zero_of), Type{Union{Meters, Seconds}}} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p21_union_composes.jl:46)   (0.4 s)
+Q2: generic, passes the variable on            => ENDED, no refusal   (0.2 s)
+   mixsum @45             pass  rt=Union{Meters, Seconds}
+   mixzero @46            refused  rt=Union{}
+        fault    nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(zero_of), Type{Union{Meters, Seconds}}}
+   relay @54              pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on what Main.Gen's check rests on, at Tuple{typeof(add2), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}}
+--- in a session
+add2(Vector{Union{Meters,Seconds}})            => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+the same, two Meters in it                     => Meters(3.0)
+zero_of(Union{Meters,Seconds})                 => RAISES MethodError: MethodError: no method matching zero(::Type{Union{Meters, Seconds}}) | The function `zero` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   zero(!Matched::Type{Union{}}, Any...) |    @ Base number.jl:359 |   zero(!Matched::Type{Missing}) |    @ Base missing.jl:107 |   zero(!Matched::Type{Dates.Date}) |    @ Dates /p/projects/coen/julia-trait-bound/wt/memr-julia
+add3(x::T, y::T, ::Vector{T}) at T the union   => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+addt(::Tuple{T,T}) at (Meters, Seconds)        => RAISES MethodError: MethodError: no method matching addt(::Tuple{Meters, Seconds}) | The function `addt` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   addt(!Matched::Tuple{T, T}) where T<:Additive |    @ Main.Gen /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p21_union_composes.jl:34 | 
+addv(x::T, ys::T...) at Meters, Seconds        => RAISES MethodError: MethodError: no method matching addv(::Meters, ::Seconds) | The function `addv` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   addv(::T, !Matched::T...) where T<:Additive |    @ Main.Gen /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p21_union_composes.jl:35 | 
+add2(Vector{Additive})                         => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+add2(Vector{Dynamic{Additive}})                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+Q.mixsum(v)                                    => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+Q2.relay(v)                                    => RAISES MethodError: MethodError: no method matching +(::Meters, ::Seconds) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(::Meters, !Matched::Meters) |    @ Main.Units /p/projects/coen/julia-trait-bound/wt/type
+--- the build's own check
+fully_typed(add2, (Vector{Meters},))           => true
+fully_typed(add2, (Vector{Union{Meters, Seconds}},)) => true
+fully_typed(zero_of, (Type{Union{Meters, Seconds}},))not fully typed: zero_of(::Type{Union{Meters, Seconds}})
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p21_union_composes.jl:32  zero(::Type{Union{Meters, Seconds}})
+      no method: no method of the call applies at the types it knows (in `@enforce_fully_typed`)
+      (the owners of the call's function and argument types: Base, Main.Units)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+
+  each refused call: `fully_typed(zero_of, (Type{Union{Meters, Seconds}},)).sites` => false
+fully_typed(add3, (Meters, Seconds, Vector{Union{Meters, Seconds}}))not fully typed: add3(::Meters, ::Seconds, ::Vector{Union{Meters, Seconds}})
+  1 call has no method at the types known, and can only raise `MethodError` (refused):
+  /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p21_union_composes.jl:33  +(::Meters, ::Seconds)
+      no method: no method of the call applies at the types it knows (in `@enforce_fully_typed`)
+      (the owners of the call's function and argument types: Base, Main.Units)
+      (no method takes the call here: define the method, give the values the types it takes, or bound them by a trait whose contract has it)
+
+  each refused call: `fully_typed(add3, (Meters, Seconds, Vector{Union{Meters, Seconds}})).sites` => false
+fully_typed(mixsum, (Vector{Union{Meters, Seconds}},)) => true
+fully_typed(relay, (Vector{Union{Meters, Seconds}},)) => true
+fully_typed(main1, (Vector{Union{Meters, Seconds}},)) => true
+[ Info: Main.Gen: fully typed, given 4 calls read from Julia's code
+[ Info: Main.Q2: fully typed, given 4 calls read from Julia's code (4 of the packages it uses)

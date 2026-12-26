@@ -1,0 +1,45 @@
+┌ Warning: PackageCheckError: the check of Main.Nb refused 4 of 10 methods, and 2 of its surface's declarations
+│   rule 6: addn(::T<:Number, ::T<:Number) where {T<:Number} (p16_abstract_bound.jl:8): the variable T <: Number is bounded by a type that is no trait
+│   rule 6: ltn(::T<:Real, ::T<:Real) where {T<:Real} (p16_abstract_bound.jl:9): the variable T <: Real is bounded by a type that is no trait
+│   addn: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:8)
+│   addn: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:8)
+│   addn: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:8)
+│   ltn: notyet: not yet: Julia's undeclared typeof(<) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:9)
+│   ltn: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:9)
+│   inc: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, IntegerLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:12)
+│   inc: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:12)
+│   mixed: nomethod: no method for some type of the call: Tuple{typeof(+), T, S} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:16)
+│   mixed: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:16)
+│   mixed: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:16)
+│   mixed: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p16_abstract_bound.jl:16)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:7109
+P16 the package                                => ENDED, no refusal   (1.2 s)
+   addn @8                notyet  rt=TraitWorld.StandIns.Opaque_1_under_Number
+        fault    notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        fault    nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_Number}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+        fault    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        residual residual: rests on Base's undeclared typeof(+) at Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Number, TraitWorld.StandIns.Opaque_1_under_Number}
+        residual residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_Number}, Any}
+   ltn @9                 notyet  rt=Bool
+        fault    notyet: not yet: Julia's undeclared typeof(<) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        fault    dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any}
+        residual residual: rests on Base's undeclared typeof(<) at Tuple{typeof(<), TraitWorld.StandIns.Opaque_1_under_Real, TraitWorld.StandIns.Opaque_1_under_Real}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Bool}, Any}
+   half @10               pass  rt=TraitWorld.StandIns.Opaque_1_under_FloatLike
+   twice @11              pass  rt=TraitWorld.StandIns.Opaque_1_under_FloatLike
+   inc @12                notyet  rt=TraitWorld.StandIns.Opaque_1_under_IntegerLike
+        fault    nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_IntegerLike}, IntegerLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+        fault    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        residual residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_IntegerLike}, IntegerLike}
+   incf @13               pass  rt=TraitWorld.StandIns.Opaque_1_under_FloatLike
+   mean2 @14              pass  rt=TraitWorld.StandIns.Opaque_1_under_FloatLike
+   lit @15                pass  rt=TraitWorld.StandIns.Opaque_1_under_FloatLike
+   mixed @16              notyet  rt=TraitWorld.StandIns.Opaque_1_under_Arithmetic
+        fault    nomethod: no method for some type of the call: Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Arithmetic, TraitWorld.StandIns.Opaque_2_under_Arithmetic}
+        fault    notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        fault    nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+        fault    notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+        residual residual: rests on Base's undeclared typeof(+) at Tuple{typeof(+), TraitWorld.StandIns.Opaque_1_under_Arithmetic, TraitWorld.StandIns.Opaque_2_under_Arithmetic}
+        residual residual: rests on Base's undeclared typeof(convert) at Tuple{typeof(convert), Type{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Any}
+   cmp0 @17               pass  rt=Bool
+inc(Int8(1)); typeof(Int8(1)+1)                => (2, Int64)

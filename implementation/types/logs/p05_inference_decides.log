@@ -1,0 +1,14 @@
+return_types(sz, (S3,)) with 3 methods         => Any[Int64]
+@implement Sized S3                            => nothing
+S3 <: Sized                                    => true
+--- a fourth method of the helper, which also returns an Int
+helper(x::Symbol) = 4                          => RAISES ImplementError: ImplementError: a method is refused: S3 is a member of Sized, and the method would break its check |   - the method helper(x::Symbol) @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p05_inference_decides.jl:17 |     was found after its definition to change the member S3's call of Sized's sz(x::Sized)::Int: |     it infers its result as Any, outside the declared Int64 |     fix: retu
+methods of helper now                          => 3
+return_types(sz, (S3,)) now                    => Any[Any]
+sz(S3(:a))                                     => RAISES MethodError: MethodError: no method matching helper(::Symbol) | The function `helper` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   helper(!Matched::String) |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p05_inference_decides.jl:10 |   helper(!Matched::Float64) |    @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementa
+--- the same type and four methods from the start
+return_types(sz, (S4,)) with 4 methods         => Any[Any]
+@implement Sized S4                            => RAISES ImplementError: ImplementError: S4 cannot be a member of Sized |   - sz's method at S4 infers its result as Any, wider than the declared Int = Int64
+--- a recursion that inference limits
+return_types(sz, (Nest,))                      => Any[Int64]
+@implement Sized Nest                          => nothing

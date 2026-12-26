@@ -1,0 +1,18 @@
+┌ Warning: PackageCheckError: the check of Main.K refused 1 of 5 methods
+│   nd: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (/p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p06_kinds.jl:9)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/TraitWorld/src/bounds.jl:7109
+P06 the package                                => ENDED, no refusal   (1.2 s)
+   nd @9                  refused  rt=Int64
+        fault    dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any}
+        residual residual: rests on Base's undeclared convert at Tuple{typeof(convert), Type{Int64}, Any}
+   tl @10                 pass  rt=Int64
+   firstn @11             pass  rt=Int64
+   pv @12                 pass  rt=Int64
+        residual residual: rests on Core's undeclared Type{Vector{TraitWorld.Opaque{1}}} at Tuple{Type{Vector{TraitWorld.Opaque{1}}}}
+        residual residual: rests on Base's undeclared typeof(length) at Tuple{typeof(length), Vector{TraitWorld.Opaque{1}}}
+   vlen @13               pass  rt=Union{}
+nd(Matrix)                                     => 2
+tl((1,2))                                      => 3
+pv(Val(Int))                                   => 0
+pv(Val(1)): T bound to the value 1             => RAISES TypeError: TypeError: in GenericMemory, in element type, expected Type, got a value of type Int64
+Val{1} <: Val{T}, Val{T<:Number}               => (true, false)

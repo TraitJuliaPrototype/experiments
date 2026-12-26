@@ -1,0 +1,46 @@
+[ Info: Main.Gen: fully typed, given 4 calls read from Julia's code
+P01 the package                                => ENDED, no refusal   (1.2 s)
+   add2 @10               pass  rt=TraitWorld.StandIns.Opaque_1_under_Arithmetic
+        residual residual: rests on Base's undeclared typeof(getindex) at Tuple{typeof(getindex), Vector{TraitWorld.StandIns.Opaque_1_under_Arithmetic}, Int64}
+   zero_of @11            pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+   sum0 @12               pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}}
+        residual residual: rests on Base's undeclared typeof(iterate) at Tuple{typeof(iterate), Vector{TraitWorld.StandIns.Opaque_1_under_Additive}, Int64}
+   Pair2 @17              pass  rt=Pair2{TraitWorld.StandIns.Opaque_1_under_Additive}
+   tot @18                pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+   itsum @19              pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+--- the bound as a subset test
+Union{Int,Float64} <: Arithmetic               => true
+Arithmetic <: Arithmetic                       => true
+Union{} <: Arithmetic                          => true
+Union{Int,Missing} <: Arithmetic               => false
+Dynamic{Arithmetic} <: Arithmetic              => true
+--- calls in a session
+add2(Vector{Int})                              => 3
+add2(Vector{Union{Int,Float64}})               => 3.0
+add2(Vector{Union}) two Ints                   => 3
+add2(Vector{Arithmetic})                       => 3.0
+add2(Vector{Arithmetic}) Int, Rational         => 3//1
+add2(Vector{Union{Int8,Int}})                  => 3
+zero_of(Int)                                   => 0
+zero_of(Union{Int,Float64})                    => 0
+zero_of(Additive)                              => RAISES MethodError: MethodError: no method matching zero(::Type{Additive}) | The function `zero` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   zero(!Matched::Type{Union{}}, Any...) |    @ Base number.jl:359 |   zero(!Matched::Type{Missing}) |    @ Base missing.jl:107 |   zero(!Matched::Type{Dates.Date}) |    @ Dates /p/projects/coen/julia-trait-bound/wt/memr-juliab/usr/share/ju
+zero_of(Union{})                               => RAISES ArgumentError: ArgumentError: cannot construct a value of type Union{} for return result
+sum0(empty Vector{Union})                      => 0
+sum0(Vector{Union})                            => 3.0
+sum0(Vector{Union{}})                          => RAISES ArgumentError: ArgumentError: cannot construct a value of type Union{} for return result
+tot(Pair2{Int})                                => 3
+tot(Pair2{Union})                              => 3.0
+tot(Pair2{Additive})                           => 3.0
+itsum(Vector{Union})                           => 3.0
+itsum(empty Vector{Union})                     => 0
+--- the build's own check at these types (fully_typed)
+fully_typed(add2, (Vector{Int64},))            => (true, true)
+fully_typed(add2, (Vector{Union{Float64, Int64}},)) => (true, true)
+fully_typed(add2, (Vector{Arithmetic},))       => (false, false)
+fully_typed(zero_of, (Type{Union{Float64, Int64}},)) => (true, true)
+fully_typed(sum0, (Vector{Union{Float64, Int64}},)) => (true, true)
+fully_typed(tot, (Pair2{Union{Float64, Int64}},)) => (true, true)
+fully_typed(itsum, (Vector{Union{Float64, Int64}},)) => (true, true)
+fully typed, given 2 calls read from Julia's code: prog(::Vector{Union{Float64, Int64}})
+  read from Julia's code, which declares nothing there: add2 (p01_nonconcrete_var.jl:10), add2 (p01_nonconcrete_var.jl:10)fully_typed(prog)                              => true

@@ -1,0 +1,8 @@
+dbl over a Vector{Union{Float64,Missing}}      => Union{Missing, Float64}[2.0, missing]
+hasmethod(dbl, Tuple{Union{Float64,Missing}})  => false
+box dbl at (Union)->Union                      => RAISES MethodError: MethodError: dbl(::Union{Missing, Float64}) is ambiguous. |  | Candidates: |   dbl(::Missing) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p13_callable_union.jl:6 |   dbl(x::Float64) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p13_callable_union.jl:5 | 
+box x->x at (Union)->Union, called             => missing
+mapcol(box of dbl, column)                     => RAISES MethodError: MethodError: dbl(::Union{Missing, Float64}) is ambiguous. |  | Candidates: |   dbl(::Missing) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p13_callable_union.jl:6 |   dbl(x::Float64) |     @ Main /p/projects/coen/julia-trait-bound/wt/types-exp/implementation/types/probes/p13_callable_union.jl:5 | 
+box dbl at (Float64)->Float64, called          => 2.0
+box dbl at both signatures (All)               => (2.0, missing)
+mapcol given that box                          => RAISES MethodError: MethodError: no method matching mapcol(::Dynamic{All{Callable{Tuple{Missing}, Missing}, Callable{Tuple{Float64}, Float64}}}, ::Vector{Union{Missing, Float64}}) | The function `mapcol` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   mapcol(!Matched::Dynamic{Callable{Tuple{T}, S}}, ::Vector{T}) where {T, S} |    @ Main /p/projects/coen/julia-trait-bound/wt/types

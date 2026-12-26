@@ -1,0 +1,16 @@
+Union{X,S} === X                         => true
+Vector{Union{X,S}} === Vector{X}         => true
+typeof([S(), D()])                       => Vector{X}
+A = Vector{T} where X<:T<:X; A == Vector{X} => true; Vector{Union{X,S}} <: A => true
+zero(Union{Int,Float64})                 => 0
+f(x::T,y::T) at (1, 2.0)                 => MethodError
+g(x::T,y::T,::Vector{T}) at (1,2.0,Real[]) => Real
+h(xs::T...) at (1, 2.0)                  => MethodError
+k(::Tuple{Vararg{T}}) at (1, 2.0)        => MethodError
+Tuple{Int,Float64} <: NTuple{2,T} where T => false
+pv(Val(1))                               => TypeError
+return_types(sz,(S3,)) 3 methods         => Any[Int64]
+after a fourth: return_types             => Any[Any]; sz(S3(:a)) => 4
+hasmethod(dbl, Tuple{Union{Float64,Missing}}) => false
+Val{1} <: Val{T} where T<:Number          => false
+m(Vector{Union{Int,Missing}})            => (false, true, Int64)
