@@ -1,5 +1,5 @@
 # M17 (ne10): a `@ccallable` method
-(id = "M17", way = "a `@ccallable` method", finding = "ne10", expect = :refuse, deviation = "T-246",
+(id = "M17", way = "a `@ccallable` method", finding = "ne10", expect = :refuse,
  package = raw"""
 module N10_M17
 using TraitWorld

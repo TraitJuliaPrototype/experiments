@@ -1,5 +1,5 @@
 # K34 (finding 451): K33 at a constant: a field's name
-(id = "K34", way = "K33 at a constant: a field's name", finding = "ne9, 451", expect = :refuse, deviation = "T-215",
+(id = "K34", way = "K33 at a constant: a field's name", finding = "ne9, 451", expect = :refuse,
  package = raw"""
 module N9_K34
 using TraitWorld

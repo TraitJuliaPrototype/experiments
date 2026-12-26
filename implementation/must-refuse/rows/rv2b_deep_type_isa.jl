@@ -14,5 +14,4 @@ end
  program = raw"""
 module R5_ProgR2B; using ..R5_P2B; main(args::Vector{String}) = r2b(D13B{Int}()); end
 """,
- check = (:holds, "try R5_P2B.r2b(R5_P2B.D13B{Int}()) == 1 catch; false end"),
- deviation = "T-205")
+ check = (:holds, "try R5_P2B.r2b(R5_P2B.D13B{Int}()) == 1 catch; false end"))

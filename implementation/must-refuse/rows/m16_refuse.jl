@@ -1,5 +1,5 @@
 # M16 (ne10): a module's `__init__`
-(id = "M16", way = "a module's `__init__`", finding = "ne10", expect = :refuse, deviation = "T-246",
+(id = "M16", way = "a module's `__init__`", finding = "ne10", expect = :refuse,
  package = raw"""
 module N10_M16
 using TraitWorld

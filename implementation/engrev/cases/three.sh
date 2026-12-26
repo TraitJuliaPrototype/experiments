@@ -1,7 +1,7 @@
 #!/bin/bash
 # real packages A, B (which do not know each other) and C (which uses both), each in the fully typed mode, precompiled; then a program: in a session, and trimmed.
 #     onnode.sh … -- bash cases/three.sh <case dir under cases/>      The case dir holds A.jl, B.jl, C.jl, prog.jl (main(args)::Cint)
-source "$(dirname "$0")/../common.sh"; c=$1; n=$(basename $c); D=$W/engrev-tmp/$n-$ENGINE; rm -rf $D; mkdir -p $D/env; H=$AH/cases/$c
+source "$(dirname "$0")/../common.sh"; c=$1; n=$(basename $c); D=$TMPDIR/three-$n-$ARM; rm -rf $D; mkdir -p $D/env; H=$AH/cases/$c
 uuid() { printf '%08x-0000-4000-8000-%012x' $((0x$(echo -n "$n$1" | md5sum | cut -c1-7))) 7; }
 TWU=7a3c1e52-9b4d-4f6e-8a21-5d0c3b9e7f14
 { echo 'julia_version = "1.13.0"'; echo 'manifest_format = "2.0"'; echo; } > $D/env/Manifest.toml
@@ -61,7 +61,7 @@ M
 sed "s/\bA\b/${n^}A/g; s/\bB\b/${n^}B/g; s/\bC\b/${n^}C/g" $H/prog.jl > $D/prog.jl
 header; X="$JT/julia -t 1 --startup-file=no --history-file=no --project=$D/env"
 for p in A B C; do [ -e $H/$p.jl ] && { echo "== load ${n^}$p"; $X -e "using ${n^}$p" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|Stacktrace\|^in expression\|Precompiling\|^$\|LoadError: The\|dependency had\|^[┌│└]' | cut -c1-700 | head -${LINES_:-14}; }; done
-echo "== session"; $X -e "using TraitWorld; include(\"$D/prog.jl\"); r = fully_typed(main, (Vector{String},)); println(\"program fully typed: \", isfullytyped(r)); isfullytyped(r) || println(first(sprint(show, MIME\"text/plain\"(), r), 1500)); println(\"main returns \", main(String[]))" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|^in expression\|^$\|^[┌│└]' | cut -c1-400 | head -30
+echo "== session"; $X -e "using TraitWorld; include(\"$D/prog.jl\"); r = fully_typed(main, (Vector{String},)); println(\"program fully typed: \", isfullytyped(r)); println(first(sprint(show, MIME\"text/plain\"(), r), 1500)); println(\"main returns \", main(String[]))" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|^in expression\|^$\|^[┌│└]' | cut -c1-400 | head -30
 [ -n "$NOTRIM" ] && exit
 T=$JT; L=$T/usr/lib; [ -e $L/julia/sys.so ] || L=$T/lib; S=$T/test/trimming/juliac-buildscript.jl; [ -e $S ] || S=$T/contrib/juliac/juliac-buildscript.jl
 $X -J $L/julia/sys.so --output-o $D/o.a --output-incremental=no --strip-ir --strip-metadata --experimental --trim=safe $S $D/prog.jl --output-exe true > $D/build 2>&1; echo "== trimmed build: exit $?, errors $(grep -c '^Error #' $D/build), warnings $(grep -c '^Warning #' $D/build)"; grep -A6 '^Error #' $D/build | head -20 | cut -c1-300

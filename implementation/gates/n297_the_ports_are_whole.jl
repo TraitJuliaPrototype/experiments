@@ -15,7 +15,7 @@ if get(ENV, "N297_CHILD", "") != "1"
         write(joinpath(env, f), replace(s, "path = \"../" => "path = \"$R/"))
     end
     ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$env $(@__FILE__)`, "N297_CHILD" => "1",
-        "JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib")); stdout, stderr))
+        "JULIA_LOAD_PATH" => "@:@stdlib"); stdout, stderr))
     @test ok
     ok && println("n297_the_ports_are_whole: OK")
     exit(ok ? 0 : 1)

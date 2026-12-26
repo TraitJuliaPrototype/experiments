@@ -1,5 +1,5 @@
 # M12 (ne10, 489): `Core.eval` of an expression
-(id = "M12", way = "`Core.eval` of an expression", finding = "ne10, 489", expect = :refuse, deviation = "T-246",
+(id = "M12", way = "`Core.eval` of an expression", finding = "ne10, 489", expect = :refuse,
  package = raw"""
 module N10_M12
 using TraitWorld

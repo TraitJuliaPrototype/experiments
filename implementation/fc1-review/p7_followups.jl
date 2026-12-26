@@ -2,7 +2,7 @@
 # (a) p1 (b) again with a mixed cycle inference forms (a global function, not a module's property, open issue 293):
 #     fully typed `fm2` <-> plain `gm2`, fm2's only fault a call on a path that raises; `fs2` the same body alone.
 # (b) p2's case kinds: the kind of result inference makes for the member's write with the constant byte.
-# (c) p4: `isfullytyped(::MethodCheck)`'s optimized code by facts; whether `Core.:!==` is a builtin.
+# (c) p4: `isfullytyped(::FullyTypedModuleReport)`'s optimized code by facts; whether `Core.:!==` is a builtin.
 #     julia --project=<TraitWorld> p7_followups.jl
 using TraitWorld
 const CC = Base.Compiler
@@ -81,12 +81,12 @@ for (n, S) in (("Semi", PSemi.S), ("Prop", PProp.S))
     println(n, ": ", join(ks, ", "), "; the call's type ", rt)
 end
 
-println("## (c) isfullytyped(::MethodCheck) by facts, optimized")
+println("## (c) isfullytyped(::FullyTypedModuleReport) by facts, optimized")
 println("Core.:!== isa Core.Builtin: ", Core.:!== isa Core.Builtin, "; parentmodule ", parentmodule(Core.:!==))
-src, rt = only(Base.code_typed_by_type(Tuple{typeof(TraitWorld.isfullytyped), TraitWorld.MethodCheck}; optimize = true,
+src, rt = only(Base.code_typed_by_type(Tuple{typeof(TraitWorld.isfullytyped), TraitWorld.FullyTypedModuleReport}; optimize = true,
                                        interp = CC.NativeInterpreter(Base.get_world_counter(); facts = true)))
 for (i, st) in enumerate(src.code); println("  ", i, ": ", st, " :: ", src.ssavaluetypes[i]); end
-src, rt = only(Base.code_typed_by_type(Tuple{typeof(TraitWorld.isfullytyped), TraitWorld.MethodCheck}; optimize = false,
+src, rt = only(Base.code_typed_by_type(Tuple{typeof(TraitWorld.isfullytyped), TraitWorld.FullyTypedModuleReport}; optimize = false,
                                        interp = CC.NativeInterpreter(Base.get_world_counter(); facts = false)))
 println("plainly, unoptimized: ", join([string(i, ": ", st, " :: ", src.ssavaluetypes[i]) for (i, st) in enumerate(src.code)], " ; "))
 println("p7: done")

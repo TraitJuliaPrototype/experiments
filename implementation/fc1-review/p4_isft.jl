@@ -1,11 +1,11 @@
 # fc1-review p4 (E-613): the two lines of reader 1 the stage left unnamed (s2, `JULIA_RECORD_SESSION`):
-# TraitWorld's `isfullytyped(::MethodCheck)`, whose code clears both `nortsite` and `nodyncall` (inference's half) while
+# TraitWorld's `isfullytyped(::FullyTypedModuleReport)`, whose code clears both `nortsite` and `nodyncall` (inference's half) while
 # its record names no site and no call. Which callee does inference merge, and what does each row's target read?
 #     JULIA_RECORD_SESSION=1 julia --project=<TraitWorld> p4_isft.jl
 using TraitWorld
 const CC = Base.Compiler
 println("# p4: julia ", Base.GIT_VERSION_INFO.commit_short, " JULIA_RECORD_SESSION ", get(ENV, "JULIA_RECORD_SESSION", "-"))
-const MC = TraitWorld.MethodCheck
+const MC = TraitWorld.FullyTypedModuleReport
 mi = CC.specialize_method(only(Base._methods_by_ftype(Tuple{typeof(TraitWorld.isfullytyped), MC}, 1, Base.get_world_counter()))::Core.MethodMatch)
 println("the method: ", mi.def, " fully typed mode ", CC.method_fully_typed(mi.def))
 # a session's run of it, as the corpus' programs reach it

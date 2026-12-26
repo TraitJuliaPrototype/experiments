@@ -9,7 +9,7 @@
 # Restartable: an oracle with <out>/<oracle>.done that records the heads now current (julia, TraitWorld, experiments, with
 # +dirty) is not run again (FORCE=1 runs it again; another head runs it again); a preempted job is run again with the
 # same arguments.
-# Environment: ENGINE (off, default, or on: the bounds engine), OUT (default <experiments>/implementation/oracle-runs/<label>), LIB (the library tree, default the
+# Environment: OUT (default <experiments>/implementation/oracle-runs/<label>), LIB (the library tree, default the
 # workspace's TraitWorld), VANILLA (default julia-vanilla), DEPOT (default wt/oracles-depot-<tree's basename>), PAR
 # (parallel gates: default 8 in a job of 16 cores or more, else 4), SAGC_BASE, SAGC_TOOL and the limits below.
 set -u
@@ -36,7 +36,6 @@ V=$(cd "$R" && cd "${VANILLA:-julia-vanilla}" && pwd)
 DEP=${DEPOT:-wt/oracles-depot-$(basename "$T")}; case $DEP in /*) ;; *) DEP=$R/$DEP ;; esac; mkdir -p "$DEP" # (a path from the root stands as it is: /p/tmp)
 export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot:
 J=$T/julia; LIM=$H/lim.sh
-[ "${ENGINE:-off}" = on ] && export JULIA_LOAD_PATH="@:$EXP/implementation/ne8b/prefs-on:@stdlib"      # (the bounds engine: the library's preference)
 NC=${SLURM_CPUS_PER_TASK:-$(nproc)}; [ "$NC" -ge 16 ] && PAR=${PAR:-8} || PAR=${PAR:-4}
 U=$EXP/implementation; source "$H/envs.sh"
 rev() { git -C "$1" log -1 --format=%h 2>/dev/null; }

@@ -1,5 +1,5 @@
 # CE16 (chk3): the four, right
-(id = "CE16", way = "the four, right", finding = "chk3", expect = :pass, deviation = "T-247",
+(id = "CE16", way = "the four, right", finding = "chk3", expect = :pass,
  package = raw"""
 module N_CE16W
 using TraitWorld

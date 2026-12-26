@@ -18,5 +18,4 @@ end
  program = raw"""
 module E7_ProgA6; using ..E7_A6; main(args::Vector{String}) = e7a6(HoldA6(string(length(args)))); end
 """,
- check = (:holds, "try E7_A6.e7a6(E7_A6.HoldA6(\"one\")) == 1 catch; false end"),
- deviation = "T-208")
+ check = (:holds, "try E7_A6.e7a6(E7_A6.HoldA6(\"one\")) == 1 catch; false end"))

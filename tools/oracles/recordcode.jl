@@ -104,7 +104,9 @@ setsig!(mi::Core.MethodInstance) = (SIG[] = Base.unwrap_unionall(mi.specTypes); 
 # the oracle's own code (this file, session.jl), which a session records too
 const HERE = @__DIR__
 # (and Base's code specialized for it: a closure or a type of this module in the instance's signature)
-own(mi::Core.MethodInstance) = mi.def isa Method && (startswith(string(mi.def.file), HERE) || occursin("RecordCode", string(mi.specTypes)))
+own(mi::Core.MethodInstance) = mi.def isa Method && (startswith(string(mi.def.file), HERE) || occursin("RecordCode", typetext(mi.specTypes)))
+# (Base prints no `NamedTuple` type whose field names a variable of the engine's: `eltype`'s parameter is unbound there)
+typetext(@nospecialize(T)) = try string(T) catch; "" end
 const DYN_BUILTINS = (Core.invoke, Core._call_latest, Core.invoke_in_world)
 
 # what a statement of optimized code is: (:dynamic, why), (:invoke, code instance), or nothing
@@ -177,7 +179,7 @@ function targetstr(rows, t::Core.CodeInstance)
     return string("the invoked code is a row's target: ", named, "; its method has @nospecialize: ", ns, "; its bits nortsite ",
                   CC.is_nortsite(e), " nodyncall ", CC.is_nodyncall(e))
 end
-instr(@nospecialize(mi)) = mi isa Core.MethodInstance ? first(replace(string(mi), "\n" => " ", "\t" => " "), 220) : string(mi)
+instr(@nospecialize(mi)) = mi isa Core.MethodInstance ? first(replace(typetext(mi), "\n" => " ", "\t" => " "), 220) : string(mi)
 methname(@nospecialize(mi)) = (mi isa Core.MethodInstance && mi.def isa Method) ? string(mi.def.module, ".", mi.def.name) : "?"
 
 rowstr(r) = string(r.pc, ":", get(KIND, r.kind, string(r.kind)), "/", string(r.flags; base = 16), "/", r.below,

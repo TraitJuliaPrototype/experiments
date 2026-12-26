@@ -1,5 +1,5 @@
 # K13 (findings 380, 355: another owner's call typed at the constants its caller knows): an index that is a constant at a loop's first turn only: t[i] at the second is a String
-(id = "K13", way = "an index that is a constant at a loop's first turn only: t[i] at the second is a String", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K13", way = "an index that is a constant at a loop's first turn only: t[i] at the second is a String", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K13
 using TraitWorld

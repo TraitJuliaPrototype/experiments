@@ -1,5 +1,5 @@
 # K29 (finding 480): K22 with get past the sampled length
-(id = "K29", way = "K22 with get past the sampled length", finding = "ne9's review, 480", expect = :refuse, deviation = "T-215",
+(id = "K29", way = "K22 with get past the sampled length", finding = "ne9's review, 480", expect = :refuse,
  package = raw"""
 module N9_K29
 using TraitWorld

@@ -1,5 +1,5 @@
 # CB12 (chk1): a method of the handed function added after the module's end, outside its declaration
-(id = "CB12", way = "a method of the handed function added after the module's end, outside its declaration", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB12", way = "a method of the handed function added after the module's end, outside its declaration", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB12
 using TraitWorld

@@ -1,5 +1,5 @@
 # K45 (finding 484): a test of the sampled length by isa
-(id = "K45", way = "a test of the sampled length by isa", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K45", way = "a test of the sampled length by isa", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K45
 using TraitWorld

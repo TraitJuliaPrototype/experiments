@@ -4,9 +4,9 @@
 const ARGS2 = copy(ARGS); empty!(ARGS); append!(ARGS, ["1", "0"]); include(joinpath(@__DIR__, "gen.jl"))
 const SH, OF = parse.(Int, ARGS2[1:2])
 # `sigs <file>`: only write the calls that A's check asks, at P9 (engine on); `with <file>`: take them from there (the present check, which keeps no list)
-worst(r) = (ss = [e.state for e in r.entries]; :fails in ss ? "C ahead: fails" : :unbacked in ss ? "C ahead: unbacked" : "C ahead: builds")
+worst(r) = (ss = [e.state for e in r.entries]; :unbacked in ss ? "C ahead: unbacked" : "C ahead: builds")
 const MODE, SF = length(ARGS2) > 2 ? (ARGS2[3], ARGS2[4]) : ("", "")
-# `ahead <any>`: only the holes of logs/override-on again, with what `builds_ahead` says of C
+# `ahead <any>`: only the holes of logs/override-on again, with what `check_fully_typed` says of C's build
 const HOLES = Set{String}(); norm(w) = replace(w, r"A\d+" => "A", r"B\d+_\d+_\d+" => "B")
 MODE == "ahead" && for f in readdir(joinpath(@__DIR__, "logs/override-on"); join = true), l in eachline(f); a = split(l, '\t'); length(a) > 6 && a[4] in ("WRONG", "NOBUILD") && a[7] == "C passes" && push!(HOLES, norm(join(a[[1, 2, 3, 5]], '|'))); end
 const GIVEN = Dict{Int,Vector{Tuple{Int,String}}}(); MODE == "with" && for l in eachline(SF); a = split(l, '\t'); push!(get!(Vector{Tuple{Int,String}}, GIVEN, parse(Int, a[1])), (parse(Int, a[2]), a[3])); end
@@ -55,7 +55,7 @@ for (k, (t, s, b)) in enumerate(rows)
     if MODE == "with"; append!(sigs, get(GIVEN, k, [])); else
     rep = Base.invokelatest(check_bounds, A)
     for v in rep.verdicts, c in v.record
-        v.method.name in (:g, :unbox, :rebox) || continue
+        v.method.name in (:g, :unbox, :rebox) && c.kind !== :store || continue      # (a field's conversion is asked beside the store)
         u = Base.unwrap_unionall(c.sig); u isa DataType || continue
         F = u.parameters[1]; F isa DataType && isdefined(F, :instance) && F <: Function && !(F.instance isa Core.Builtin) && F.name.module !== A || continue
         TW.Bounds.CC.has_standin(c.sig) || occursin("Dynamic", string(c.sig)) || continue
@@ -87,6 +87,6 @@ for (k, (t, s, b)) in enumerate(rows)
         ats = Dict(:T => "P9", (k2 => replace(v2, r"\bT\b" => "P9") for (k2, v2) in JT)...)
         pr = [string(nm, "::", ats[a]) for (nm, a, z) in zip(names, args, used) if z]
         rc = load(Main, "C$(k)_$(jj)_$q", "@enforce_fully_typed @trait_module\nusing ..A$k, ..$n\nexport h\nfunction h($(join(pr, ", ")))::$(ats[t])\n    return g($(join([nm for (nm, z) in zip(names, used) if z], ", ")))\nend\n")
-        println(join((t, b, body, bad > 0 ? "WRONG" : nob > 0 ? "NOBUILD" : "ok", what, isempty(net) ? "net silent" : "net refuses", isempty(rc) ? "C passes" : "C refused", !isempty(rc) || !ENG ? "" : string(worst(Base.invokelatest(builds_ahead, Base.invokelatest(getglobal, Main, Symbol("C$(k)_$(jj)_$q"))))), short(join(out, " ;; "), 500), short(rc, 300)), '\t')); flush(stdout)
+        println(join((t, b, body, bad > 0 ? "WRONG" : nob > 0 ? "NOBUILD" : "ok", what, isempty(net) ? "net silent" : "net refuses", isempty(rc) ? "C passes" : "C refused", !isempty(rc) || !ENG ? "" : string(worst(Base.invokelatest(check_fully_typed, Base.invokelatest(getglobal, Main, Symbol("C$(k)_$(jj)_$q"))))), short(join(out, " ;; "), 500), short(rc, 300)), '\t')); flush(stdout)
     end
 end

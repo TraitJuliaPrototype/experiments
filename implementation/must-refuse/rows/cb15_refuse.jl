@@ -1,5 +1,5 @@
 # CB15 (chk1): a function handed to another package's `Callable` has no method at its argument
-(id = "CB15", way = "a function handed to another package's `Callable` has no method at its argument", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB15", way = "a function handed to another package's `Callable` has no method at its argument", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB15C
 using TraitWorld

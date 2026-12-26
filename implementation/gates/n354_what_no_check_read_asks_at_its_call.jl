@@ -1,12 +1,7 @@
-# n354 (finding 1025; stage turn; traits §14, compiler §2.7): with the bounds engine on, a method that is not public is no entry of its module's check. One that an entry reaches is read there; one that
+# n354 (finding 1025; stage turn; traits §14, compiler §2.7): a method that is not public is no entry of its module's check. One that an entry reaches is read there; one that
 # none reaches is asked at its call, from the module or outside it, as the code of any method in the mode that no check read. In a session and in a process that loads the module's image.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n354_what_no_check_read_asks_at_its_call.jl
-if get(ENV, "N354", "") == ""
-    p = "@:$(abspath(joinpath(@__DIR__, "..", "ne10", "prefs-on"))):@stdlib"
-    ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__)`, "N354" => "1", "JULIA_LOAD_PATH" => p); stdout, stderr))
-    exit(ok ? 0 : 1)
-end
 using Test, TraitWorld
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e

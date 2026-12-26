@@ -1,5 +1,5 @@
 # K17 (findings 380, 355: another owner's call typed at the constants its caller knows): the constant is the result of a call of Julia's at a constant
-(id = "K17", way = "the constant is the result of a call of Julia's at a constant", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K17", way = "the constant is the result of a call of Julia's at a constant", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K17
 using TraitWorld

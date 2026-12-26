@@ -1,5 +1,5 @@
 # CD11 (chk2): the module's own function given to another package's undeclared function, under an assumption
-(id = "CD11", way = "the module's own function given to another package's undeclared function, under an assumption", finding = "chk2", expect = :pass, deviation = "T-247",
+(id = "CD11", way = "the module's own function given to another package's undeclared function, under an assumption", finding = "chk2", expect = :pass,
  package = raw"""
 module N_CD11C
 using TraitWorld

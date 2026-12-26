@@ -1,0 +1,60 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 7 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n376_a_pass_says_what_it_rests_on.jl:10
+## rank2: using A
+[ Info: Rank2A: fully typed; 2 calls rest on undeclared code, 1 of them lacks a method at some type
+
+  1 dependency had output during precompilation:
+┌ Rank2A
+│  [Output was shown above]
+└  
+
+
+
+a pass says what it rests on: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n376_a_pass_says_what_it_rests_on.jl:12
+  Expression: ok && occursin(GIVEN, s)
+## rank2: using TraitWorld, A; show(stdout, MIME"text/plain"(), check_fully_typed(A))
+check_fully_typed(Rank2A), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: best(::Array{T, 1}, ::Int64) where {T}
+      T (open): fault
+      refusal: unresolved call: ntuple(
+  Returns{Bool}(true)::Returns{Bool},
+  (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+)::Tuple{Vararg{Bool}} at subarray.jl:217 below best (Rank2A.jl:6)
+      refusal: unresolved call to function: _apply_iterate(
+  iterate::typeof(iterate),
+  argtail::typeof(Base.argtail),
+  ntuple(
+    Returns{Bool}(true)::Returns{Bool},
+    (:(Core.apply_type(Base.Val, %43))::Type{Val{_A}} where _A)()::Val
+  )::Tuple{Vararg{Bool}}
+)::Tuple{Vararg{Bool}} at essentials.jl:539 belo
+      nomethod: uint_map(::Opaque{1}, ::ForwardOrdering) has no method (sort.jl:2294)
+      nomethod: isnan(::Opaque{1}) has no method (operators.jl:1111)
+      nomethod: -(::Opaque{1}, ::Opaque{1}) has no method (sort.jl:932)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt64) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt64}, ::Opaque{1}) has no method (refvalue.jl:8)
+      nomethod: convert(::Type{UInt64}, ::Opaque{1}) has no method (pointer.jl:178)
+      nomethod: convert(::Type{Opaque{1}}, ::UInt32) has no method (array.jl:1019)
+      nomethod: convert(::Type{UInt32}, ::Opaque{1}) has no method (refvalue.jl:8)
+      nomethod: convert(::Type{UInt32}, ::Opaque{1}) has no method (pointer.jl:178)
+      nomethod: convert(::Type{Opaque{1}}, ::U
+
+
+a pass says what it rests on: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n376_a_pass_says_what_it_rests_on.jl:14
+  Expression: ok && (occursin("given", s) && (occursin("read from Julia's code", s) && occursin(name, s)))
+## rank2: using TraitWorld; include(PROG); r = fully_typed(main, (Vector{String},)); println(isfullytyped(r)); show(stdout, MIME"text/plain"(), r); println(); main(String[])
+true
+fully typed: main(::Vector{String})
+  1 call has no method at the types known in code of no mode that is not the program's, and raises `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): Base 1
+ERROR: MethodError: no method matching isless(::Player, ::Player)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!Matched::Missing, ::Any)
+  isless(::Any, !Matched::Missing)
+  isless(!Matched::Missing, !Matched::Missing)
+  ...
+
+
+
+a pass says what it rests on: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n376_a_pass_says_what_it_rests_on.jl:16

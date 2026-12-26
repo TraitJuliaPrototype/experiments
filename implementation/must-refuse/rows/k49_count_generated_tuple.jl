@@ -1,5 +1,5 @@
 # K49 (finding 484): K48 at a tuple argument
-(id = "K49", way = "K48 at a tuple argument", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K49", way = "K48 at a tuple argument", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K49
 using TraitWorld

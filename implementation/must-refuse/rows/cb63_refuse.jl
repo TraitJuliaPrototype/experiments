@@ -1,5 +1,5 @@
 # CB63 (chk1): a default body raises at one member, called by nobody in its package
-(id = "CB63", way = "a default body raises at one member, called by nobody in its package", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB63", way = "a default body raises at one member, called by nobody in its package", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB63
 using TraitWorld

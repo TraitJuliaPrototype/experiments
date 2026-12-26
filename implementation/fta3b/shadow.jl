@@ -59,7 +59,7 @@ function run_core(pkg::Symbol, sub::Union{Nothing,Symbol})
     @eval Main using $pkg
     M = Base.invokelatest(getglobal, Main, pkg)
     sub === nothing || (M = Base.invokelatest(getglobal, M, sub))
-    t = @elapsed rep = Base.invokelatest(TW.check_fully_typed, M; own = true)
+    t = @elapsed rep = Base.invokelatest(TW.check_fully_typed, M)
     say("  check_fully_typed(", M, "): fully typed ", Base.invokelatest(isfullytyped, rep), " (", round(t; digits = 1), " s)")
 end
 

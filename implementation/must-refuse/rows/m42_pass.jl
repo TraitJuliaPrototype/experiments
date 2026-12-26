@@ -1,5 +1,5 @@
 # M42 (ne10, 483): a keyword's default that reads another keyword, both typed
-(id = "M42", way = "a keyword's default that reads another keyword, both typed", finding = "ne10, 483", expect = :pass, deviation = "T-247",
+(id = "M42", way = "a keyword's default that reads another keyword, both typed", finding = "ne10, 483", expect = :pass,
  package = raw"""
 module N10_M42
 using TraitWorld

@@ -3,6 +3,7 @@
 # A group that passes both checks is run at every candidate type; each call is also asked as a build (`ask_build`). One line per group.
 # WRONG: a call of a passed entry raises a MethodError/TypeError/… or returns another type than declared. NOBUILD: it does not build ahead.
 using TraitWorld, Random
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 const TW = TraitWorld
 const ENG = isdefined(TW, :Bounds); include(joinpath(@__DIR__, "variant.jl"))
 unwrap_(e) = e isa LoadError ? unwrap_(e.error) : e isa TaskFailedException ? unwrap_(e.task.result) : e
@@ -213,7 +214,7 @@ function runcalls(P, calls; build = true)
             a = try
                 vals = Base.invokelatest(() -> Any[Core.eval(P, Meta.parse(z)) for z in c.args])
                 # (at the declared argument types: a union's or an `Any`'s call at its values)
-                Base.invokelatest(TW.Bounds.ask_build, Tuple{Core.Typeof(Core.eval(P, Symbol(c.f))), map(Core.Typeof, vals)...}, Base.get_world_counter(), TW._build_base())
+                build_of(Tuple{Core.Typeof(Core.eval(P, Symbol(c.f))), map(Core.Typeof, vals)...})
             catch e; (; state = :raised, why = sprint(showerror, unwrap_(e))) end
             a.state === :builds || (nob += 1; push!(out, "$x @$(c.T) NOBUILD $(a.state) $(short(a.why, 260))"))
         end

@@ -1,5 +1,5 @@
 # CB24 (chk1): a variable whose bound names another: a test's branch returns another type
-(id = "CB24", way = "a variable whose bound names another: a test's branch returns another type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB24", way = "a variable whose bound names another: a test's branch returns another type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB24D
 using TraitWorld

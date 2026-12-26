@@ -1,5 +1,5 @@
 # CB54 (chk1): `sort` and `sort!` by an order that is given
-(id = "CB54", way = "`sort` and `sort!` by an order that is given", finding = "chk1", expect = :pass, deviation = "T-247",
+(id = "CB54", way = "`sort` and `sort!` by an order that is given", finding = "chk1", expect = :pass,
  package = raw"""
 module N_CB54
 using TraitWorld

@@ -1,5 +1,5 @@
 # K19 (findings 380, 355: another owner's call typed at the constants its caller knows): the constant in a splatted tuple
-(id = "K19", way = "the constant in a splatted tuple", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K19", way = "the constant in a splatted tuple", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K19
 using TraitWorld

@@ -1,5 +1,5 @@
 # CD4 (chk2): another package's declared function at a type of its trait, the argument of two types
-(id = "CD4", way = "another package's declared function at a type of its trait, the argument of two types", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD4", way = "another package's declared function at a type of its trait, the argument of two types", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD4T
 using TraitWorld

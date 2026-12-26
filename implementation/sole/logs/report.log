@@ -1,0 +1,54 @@
+┌ Warning: PackageCheckError: the check of Main.Bad refused 1 of 2 methods, and 2 of its surface's declarations
+│   rule 5: least(::Array{T, 1}) where {T} (report.jl:8): no declared signature contains it: its result is not written
+│       write `(least(v::Vector{T})::T) where {T}` (proposed, not applied)
+│   rule 5: f(::T<:Real) where {T<:Real} (report.jl:9): no declared signature contains it: its result is not written; the variable T <: Real is bounded by a type that is no trait
+│       no proposal: its signature is no declaration's (rule 6)
+│   f: notyet: not yet: narrowing to Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8} (+) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+│   f: narrow: a method takes the call at Rational, a type no stand-in stands under: its arm cannot be read (+) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+│   f: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, not yet: the variables of a method at Tuple{typeof(promote), T, Int64} (promote) (promotion.jl:446) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/sole-root/TraitWorld/src/bounds.jl:7071
+check_fully_typed, mode enforce: TraitTables.TableCore: fully typed, given 10 calls read from Julia's code, 2 of them with no method at some type; 26 entries
+  lacks: `setindex!` calls `convert(::Any, ::_S1)` where {_S1}, which the bound does not state (/p/projects/coen/julia-trait-bound/wt/sole-root/TraitTables/src/TableCore.jl:100)
+  lacks: `setindex!` calls `convert(::Any, ::_S1)` where {_S1}, which the bound does not state (/p/projects/coen/julia-trait-bound/wt/sole-root/TraitTables/src/TableCore.jl:144)
+  read from Julia's code, which declares nothing there: take (TableCore.jl:100; it calls what some type has no method for), typetext (TableCore.jl:260), sortperm_col (TableCore.jl:144; it calls what some type has no method for), othersummary (TableCore.jl:217), othersummary (TableCore.jl:219), othersummary (TableCore.jl:214), and 4 more
+  15 passes and builds (2 of them call an operation or a declared function at an open value: the member's method answers for itself)
+  11 passes, rests on what only a program's build answers
+    nrows at TableCore.jl:31
+      length(::Vector{Opaque{1}}): at a type the entry leaves open
+    cell at TableCore.jl:32
+      getindex(::Vector{Opaque{1}}, ::Int64): at a type the entry leaves open
+    nrow at TableCore.jl:54
+      length(::Vector{Opaque{100008}}): at a type the entry leaves open; and 1 more
+    addcolumn! at TableCore.jl:77
+      length(::Vector{Opaque{100016}}): at a type the entry leaves open; and 2 more
+    rows at TableCore.jl:114
+      push!(::Vector{Column}, ::Vector): at a type the entry leaves open; and 3 more
+    head at TableCore.jl:115
+      convert(::Type{Table{Opaque{1}}}, ::Table{Opaque{1}}): at a type the entry leaves open
+    takecomplete at TableCore.jl:127
+      (::Type{Vector{T}} where T)(::UndefInitializer, ::Int64): it splits over the members of Column; and 6 more
+    sortby at TableCore.jl:149
+      (::Type{Vector{T}} where T)(::UndefInitializer, ::Int64): at a type the entry leaves open; and 4 more
+    summarize at TableCore.jl:226
+      Set{Opaque{2}}(): at a type the entry leaves open; and 2 more
+    typetext at TableCore.jl:258
+      nonmissingtype(::Union{Type{Opaque{1}}, Union}): at a type the entry leaves open; and 4 more
+    cellstring at TableCore.jl:268
+      String(::AbstractString): at a type the entry leaves open
+  exempt from rule 5, checked at their callers: ColSummary(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/sole-root/TraitTables/src/TableCore.jl:179
+
+check_fully_typed, mode warn: the check of Main.Bad refused 1 of 2 methods, and 2 of its surface's declarations
+  rule 5: least(::Array{T, 1}) where {T} (report.jl:8): no declared signature contains it: its result is not written
+      write `(least(v::Vector{T})::T) where {T}` (proposed, not applied)
+  rule 5: f(::T<:Real) where {T<:Real} (report.jl:9): no declared signature contains it: its result is not written; the variable T <: Real is bounded by a type that is no trait
+      no proposal: its signature is no declaration's (rule 6)
+  f: notyet: not yet: narrowing to Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8} (+) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+  f: narrow: a method takes the call at Rational, a type no stand-in stands under: its arm cannot be read (+) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+  f: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, not yet: the variables of a method at Tuple{typeof(promote), T, Int64} (promote) (promotion.jl:446) (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:9)
+  beside these, given 3 calls read from Julia's code, 1 of them with no method at some type
+  lacks: `sort` calls `iterate(::_S1)` where {_S1}, `size(::_S1)` where {_S1}, `length(::_S1)` where {_S1}, `isless(::_S1, ::_S1)` where {_S1}, `signbit(::_S1)` where {_S1}, `isnan(::_S1)` where {_S1} and 11 more, which the bound does not state (/p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/report.jl:8)
+  read from Julia's code, which declares nothing there: least (report.jl:8), f (report.jl:9), least (report.jl:8; it calls what some type has no method for)
+  1 passes, rests on what only a program's build answers
+    least at report.jl:8
+      sort(::Vector{Opaque{1}}): at a type the entry leaves open; and 1 more
+false

@@ -1,5 +1,5 @@
 # K26 (finding 480): K22 with an alias of the tuple type
-(id = "K26", way = "K22 with an alias of the tuple type", finding = "ne9's review, 480", expect = :refuse, deviation = "T-215",
+(id = "K26", way = "K22 with an alias of the tuple type", finding = "ne9's review, 480", expect = :refuse,
  package = raw"""
 module N9_K26
 using TraitWorld

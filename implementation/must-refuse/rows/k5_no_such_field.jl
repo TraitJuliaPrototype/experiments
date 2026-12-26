@@ -1,5 +1,5 @@
 # K5 (findings 380, 355: another owner's call typed at the constants its caller knows; from ../../ne8-locate/rows): a field that is not there: every run raises a FieldError
-(id = "K5", way = "a field that is not there: every run raises a FieldError", finding = "ne8-locate, the review of ne6's V5", expect = :refuse, deviation = "T-215",
+(id = "K5", way = "a field that is not there: every run raises a FieldError", finding = "ne8-locate, the review of ne6's V5", expect = :refuse,
  package = raw"""
 module N8_K5
 using TraitWorld

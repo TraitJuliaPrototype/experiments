@@ -1,23 +1,9 @@
-# n355 (finding 1021; stage turn; traits §6.8, §14): with the bounds engine on, nothing asks the present check. Its four doors are made to raise; then a module's end, an edit, a definition
-# after a checked module's end under a declared signature (rule 10), a proposal of a result (rule 5) and a refusal each give their answer. Fails where rule 10's judge after a definition is
-# the present check's.
+# n355 (finding 1021; stage turn; traits §6.8, §14): one check judges. A module's end, an edit, a definition after a checked module's end under a declared signature (rule 10), a proposal of
+# a result (rule 5) and a refusal each give their answer.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n355_the_engine_alone_judges.jl
-if get(ENV, "N355", "") == ""
-    p = "@:$(abspath(joinpath(@__DIR__, "..", "ne10", "prefs-on"))):@stdlib"
-    ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__)`, "N355" => "1", "JULIA_LOAD_PATH" => p); stdout, stderr))
-    exit(ok ? 0 : 1)
-end
 using Test, TraitWorld
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
-quiet() do
-    @eval TraitWorld begin
-        _check_methods(ms::Vector{Method}; kw...) = error("the present check: _check_methods")
-        check_method(m::Method; kw...) = error("the present check: check_method")
-        check_fully_typed(M::Module; kw...) = error("the present check: check_fully_typed")
-        _walk_interp(world::UInt) = error("the present check: _walk_interp")
-    end
-end
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e
 run_(src) = try quiet(() -> include_string(Main, src)); nothing catch e; unwrap(e) end
 mod(n, body, opts = "@enforce_fully_typed @trait_module") = run_("module $n\nusing TraitWorld\n$opts\n$body\nend")
