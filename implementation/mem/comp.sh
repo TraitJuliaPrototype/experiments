@@ -2,7 +2,7 @@
 # comp.sh <MEM>...: comp's typed program (PROG: closed, the one that builds; or prog, refused also before: comp's finding 662) (../comp, five packages and `main`) as a trimmed binary with the trial; the session is unpatched
 #   tools-local/onnode.sh -c 6 -m 40G -t 40:00 -- bash <here>/comp.sh base pre
 M=$(cd "$(dirname "$0")" && pwd); source $M/env.sh; C=$M/../comp; TW=$TWP
-export JT=$T LIB=$TW WORK=$W/comp${ARM:+-$ARM} DB=$R/wt/mem-depot/comp${ARM:+-$ARM} LOGS=$M/logs; mkdir -p $WORK; hd=$(head_of); source $C/common.sh; python3 $C/setup.py $WORK $LIB; arm typed; export MEM_TREE=$JT
+export JT=$T LIB=$TW WORK=$W/comp${ARM:+-$ARM} DB=${MEM_DB:-$R/wt/mem-depot}/comp${ARM:+-$ARM} LOGS=$M/logs; mkdir -p $WORK; hd=$(head_of); source $C/common.sh; python3 $C/setup.py $WORK $LIB; arm typed; export MEM_TREE=$JT
 echo "$hd"; L=$JT/usr/lib; N=${PROG:-closed}; PROG=$C/plain/$N.jl
 $J --project=$PROJ -e 'using Lab' > $WORK/pre.log 2>&1
 $J --project=$PROJ -e 'include(ARGS[1]); exit(main(String[]))' $PROG > $WORK/session-$N 2> $WORK/session-$N.err

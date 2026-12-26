@@ -1,0 +1,75 @@
+#= rec1: a recursive function that itself stores
+mutable struct Slot; a::Any; end
+@noinline put(s::Slot, x, k::Int)::Int = k == 0 ? (setfield!(s, :a, x); 0) : put(s, x, k - 1)
+run_(n::Int) = (s = Slot(1); put(s, Pet(n), n + 2); both(s.a))
+#= rec2: two functions of a cycle, the second stores
+mutable struct Slot; a::Any; end
+@noinline put(s::Slot, x, k::Int)::Int = k == 0 ? 0 : put2(s, x, k - 1)
+@noinline put2(s::Slot, x, k::Int)::Int = (setfield!(s, :a, x); k <= 0 ? 0 : put(s, x, k - 1))
+run_(n::Int) = (s = Slot(1); put(s, Pet(n), n + 2); both(s.a))
+#= rec3: a global assigned in a recursive function
+global LAST::Any = nothing
+@noinline walk(x, k::Int)::Int = (global LAST = x; k == 0 ? 0 : walk(x, k - 1))
+run_(n::Int) = (walk(Cat(n, 1.0), n + 2); both(LAST))
+#= rec4: a tree built by recursion, its leaves typed by the set (fully typed)
+abstract type Tree end
+struct Leaf <: Tree; a::Animal; end
+struct Fork <: Tree; l::Union{Leaf,Fork}; r::Union{Leaf,Fork}; end
+@noinline grow(k::Int, n::Int)::Union{Leaf,Fork} = k == 0 ? Leaf(Pet(n)) : k == 1 ? Leaf(Cat(n, 1.0)) : Fork(grow(k - 1, n), grow(k - 2, n))
+@noinline total(t::Union{Leaf,Fork})::Int = t isa Leaf ? loud(t.a) : total(t.l) + total(t.r)
+run_(n::Int) = total(grow(n + 3, n))
+#= rec5: a result of a recursive function
+@noinline down(x, k::Int) = k == 0 ? x : down(k > 5 ? x : (x,), k - 1)
+@noinline res(k::Int, n::Int)::Any = k == 0 ? Pet(n) : k == 1 ? Cat(n, 1.0) : res(k - 2, n)
+run_(n::Int) = both(res(n + 2, n))
+#= rec6: a recursive function that throws
+struct Bad <: Exception; v::Any; end
+@noinline dive(x, k::Int)::Int = k == 0 ? throw(Bad(x)) : dive(x, k - 1)
+run_(n::Int) = try; dive(Pet(n), 3); catch e; both((e::Bad).v); end
+#= rec7: a recursive closure, and one that keeps a captured variable
+run_(n::Int) = (kept = nothing; f(x, k) = k == 0 ? (kept = x; 0) : f(x, k - 1); f(Pet(n), 3); both(kept))
+#= rec8: a cycle through a function passed on
+mutable struct Slot; a::Any; end
+@noinline vis(f, s::Slot, x, k::Int)::Int = k == 0 ? 0 : f(s, x, k - 1)
+@noinline act(s::Slot, x, k::Int)::Int = (setfield!(s, :a, (x, k)); vis(act, s, x, k))
+run_(n::Int) = (s = Slot(1); act(s, Pet(n), n + 2); both((s.a::Tuple)[1]))
+#= rec9: a cycle whose first call is made at the set
+mutable struct Slot; a::Any; end
+@noinline put(s::Slot, @nospecialize(x), k::Int)::Int = k == 0 ? (setfield!(s, :a, x); 0) : put(s, x isa Animal ? Cat(k, 1.0) : 1, k - 1)
+run_(n::Int) = (s = Slot(1); put(s, forget(Pet(n)), n + 2); both(s.a))
+#= rec10: a varargs recursion
+mutable struct Slot; a::Any; end
+@noinline va(s::Slot) = 0
+@noinline va(s::Slot, x, xs...) = (setfield!(s, :a, x); va(s, xs...))
+run_(n::Int) = (s = Slot(1); va(s, 1, 2.0, Pet(n)); both(s.a))
+#= phi1: a constant chosen by a branch, in a field typed by the set (fully typed)
+struct Conf; best::Animal; k::Int; end
+const SMALL = Conf(Pet(Int8(1)), 1); const LARGE = Conf(Cat(Int8(1), 2.0), 2)
+@noinline choose(n::Int)::Conf = n > 0 ? LARGE : SMALL
+run_(n::Int) = (c = choose(n); loud(c.best) + c.k)
+#= phi2: the same, inline
+struct Conf; best::Animal; k::Int; end
+const SMALL = Conf(Pet(Int8(1)), 1); const LARGE = Conf(Cat(Int8(1), 2.0), 2)
+run_(n::Int) = (c = n > 0 ? LARGE : SMALL; loud(c.best) + c.k)
+#= phi3: a default where nothing is given
+struct Conf; best::Animal; k::Int; end
+const DEFAULT = Conf(Pet(Int8(1)), 1)
+@noinline solve(c::Union{Nothing,Conf})::Int = (d = c === nothing ? DEFAULT : c; loud(d.best) + d.k)
+run_(n::Int) = solve(n > 5 ? Conf(Cat(n, 1.0), n) : nothing)
+#= phi4: a table chosen by a flag
+const T1 = Any[Pet(Int8(1))]; const T2 = Any[Cat(Int8(1), 2.0)]
+run_(n::Int) = (t = n > 0 ? T2 : T1; both(t[1]))
+#= phi5: a value of a try
+struct Conf; best::Animal; k::Int; end
+const DEFAULT = Conf(Pet(Int8(1)), 1)
+@noinline reads(n::Int)::Conf = n > 5 ? Conf(Cat(n, 1.0), 1) : error("none")
+run_(n::Int) = (c = try; reads(n); catch; DEFAULT; end; loud(c.best) + c.k)
+#= phi6: a keyword's default
+struct Conf; best::Animal; k::Int; end
+const DEFAULT = Conf(Pet(Int8(1)), 1)
+@noinline solve(n::Int; conf::Conf = DEFAULT)::Int = n + loud(conf.best) + conf.k
+run_(n::Int) = n > 5 ? solve(n; conf = Conf(Cat(n, 1.0), n)) : solve(n)
+#= phi7: get with a default
+struct Conf; best::Animal; k::Int; end
+const DEFAULT = Conf(Pet(Int8(1)), 1)
+run_(n::Int) = (d = Dict{Int,Conf}(7 => Conf(Cat(n, 1.0), n)); c = get(d, n, DEFAULT); loud(c.best) + c.k)

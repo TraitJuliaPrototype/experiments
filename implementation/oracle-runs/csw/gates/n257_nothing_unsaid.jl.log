@@ -1,0 +1,29 @@
+right the first trait's default body is held to its declared trait: BoundsCheckError: the bounds check of Main.First refused 1 of 1 methods
+  va: nomethod: no method: Tuple{typeof(convert), Type{Main.First.Va}, Nothing} (string:5)
+right and the second's
+right a module after one that was refused is not blamed for its faults: 
+right said at the module's end: Main.Sorts: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type
+WRONG and named in the report: Main.Sorts: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type; 1 entries
+  lacks: `sort` calls `iterate(::_S1)` where {_S1}, `size(::_S1)` where {_S1}, `length(::_S1)` where {_S1} and 14 more, which the bound does not state (string:6)
+right a calling package carries them from the image: Main.Uses: fully typed; given 1 assumption (1 of the packages it uses); 1 call rests on undeclared code (1 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)
+right a module that rests on nothing prints nothing: 
+right at the module's own type it is a fault, through the other package: BoundsCheckError: the bounds check of Main.Own refused 1 of 2 methods
+  g: nomethod: no method: `so` calls `isless(::Main.Own.No, ::Main.Own.No)` (string:8)
+right and none where the type has the method: 
+right an assumption about such a call is needed: Main.Assumes: fully typed, given 1 assumption; 1 entries
+  assumed: sort(v)::Vector{T} (string:6)
+right the marks: (true, false, nothing)
+right a declared function: BoundsCheckError: the bounds check of Main.CallsBad refused 1 of 1 methods
+  g: obligation: a declaration of a package whose check refused it: Tuple{typeof(fine), TraitWorld.Opaque{1}} (string:6)
+right an operation of its trait: BoundsCheckError: the bounds check of Main.OpBad refused 1 of 1 methods
+  g: obligation: a declaration of a package whose check refused it: Tuple{typeof(vb), Dynamic{Vb}} (string:6)
+right one that no check read is a residual that says so: 
+right and its function under no trait's bound declares nothing that a check could hold: BoundsCheckError: the bounds check of Main.CallsPlain refused 1 of 1 methods
+  g: openvalue: another package's undeclared function at an open value: Tuple{typeof(some), TraitWorld.Opaque{1}} (string:6)
+  g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:6)
+  g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:6)
+right a call that breaks it raises there: TypeError: in Callable, expected Int64, got a value of type String
+  The function was given where `Callable{A, Int64}` is declared: its result must be a Int64, the bound's `S`; it returned String.
+
+n257: FAILED (15 of 16)
+LIMIT: peak 1881 MB, 177 s

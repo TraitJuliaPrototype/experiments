@@ -1,0 +1,13 @@
+#= pkg1: values that a package's image holds
+run_(n::Int) = MP.warm()
+#= pkg2: a value of the program through a package's code
+run_(n::Int) = both(MP.stored(Pet(UInt16(n)), n))
+#= pkg3: what the package's `__init__` puts in a global
+run_(n::Int) = both(MP.registry[1])
+#= pkg4: a global of the package assigned by the program
+run_(n::Int) = (setglobal!(MP, :current, Cat(UInt8(n), 1.0)); both(MP.current))
+#= pkg5: the package's table, filled by the program while it is loaded
+MP.TABLE[:c] = Dog(0x01)
+run_(n::Int) = both(MP.TABLE[n > 5 ? :a : :c])
+#= pkg6: a default of the package
+run_(n::Int) = loud(MP.defaults(n).best)

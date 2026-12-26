@@ -1,0 +1,53 @@
+Finding 1054, p6/oc1.jl: the build's report (JULIA_CLOSED_BUILD_REPORT=1) on the stage (e846fe6e54), on next (fb7cd8f45d), and on the stage with the trial repair OPAQUE (repaired-driver.jl).
+## stage
+  Main.Animal: split with 0 candidates; it has 0, members of its type 0
+  Core.Callable{A, S} where S where A<:Tuple: split with 1 candidates; it has 1, members of its type 1
+  flow: the result of `forget(Main.Pet{Int64}) from forget(Any)` -> Anynothing)
+Error #1: unresolved opaque closure from statement :($(Expr(:new_opaque_closure, Tuple{Int64}, Union{}, Union{}, true, (::Any)(k) @ Main /p/projects/c
+Error #2: unresolved opaque closure from statement :($(Expr(:new_opaque_closure, Tuple{Int64}, Union{}, Union{}, true, (::Any)(k) @ Main /p/projects/c
+## next
+  Main.Animal: split with 1 candidates; it has 1, members of its type 1
+    Main.Pet{Int64}
+## stage+OPAQUE
+  Main.Animal: split with 0 candidates; it has 0, members of its type 0
+  Core.Callable{A, S} where S where A<:Tuple: split with 1 candidates; it has 1, members of its type 1
+  flow: the result of `forget(Main.Pet{Int64}) from forget(Any)` -> Anynothing)
+  flow: the result of `forget(Main.Pet{Int64}) from forget(Any)` -> a field of a value typed `Tuple{Any}`   (in run_(Int64) from run_(Int64))
+Error #1: unresolved opaque closure from statement :($(Expr(:new_opaque_closure, Tuple{Int64}, Union{}, Union{}, true, (::Any)(k) @ Main /p/projects/c
+Error #2: unresolved opaque closure from statement :($(Expr(:new_opaque_closure, Tuple{Int64}, Union{}, Union{}, true, (::Any)(k) @ Main /p/projects/c
+## the five programs with OPAQUE: session ; binary
+oc3-oc build 0 in 272 s: session 49041 | 49041 ; binary Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu | Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu
+opq2-oc build 0 in 274 s: session 49041 | 49041 ; binary Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Any)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tuple{Mai | Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Any)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tuple{Mai
+oc2-oc build 0 in 276 s: session 98083 | 98083 ; binary Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu | Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu
+oc1-oc build 0 in 277 s: session 49041 | 49041 ; binary Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu | Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu
+opaque-oc build 0 in 277 s: session 49041 | 49041 ; binary Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu | Internal error: during type inference of
+(::Tuple{Main.Pet{Core.Int64}})(Core.Int64)
+Encountered unexpected error in runtime:
+Core.MethodError(f=Base.Compiler.var"#typeinf_ext_toplevel"(), args=((::Tu

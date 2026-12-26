@@ -1,0 +1,95 @@
+#= loopfs: a function for each element of a vector of the set (fully typed)
+@noinline function rules(v::Vector{Animal})::Vector{Callable{Tuple{Int},Int}}
+    fs = Callable{Tuple{Int},Int}[]
+    for a in v
+        push!(fs, u::Int -> u + loud(a))
+    end
+    return fs
+end
+run_(n::Int) = (u = 1; for f in rules(Animal[Pet(n), Cat(n, 1.0)]); u = f(u); end; u)
+#= loopspawn: a task for each element
+@noinline function total(v::Vector{Animal})::Int
+    ts = Task[]
+    for a in v
+        push!(ts, Threads.@spawn loud(a))
+    end
+    s = 0
+    for t in ts; s += fetch(t)::Int; end
+    return s
+end
+run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)])
+#= loopspawn2: the same, a result by a vector, no error looked at
+@noinline function total(v::Vector{Animal})::Int
+    out = zeros(Int, length(v))
+    @sync for (i, a) in enumerate(v)
+        Threads.@spawn (out[i] = loud(a); nothing)
+    end
+    return sum(out)
+end
+run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)])
+#= fieldrhs: a model's part captured in its step
+struct World; a::Animal; k::Int; end
+struct Problem; rhs::Callable{Tuple{Int},Int}; u0::Int; end
+@noinline problem(w::World)::Problem = (a = w.a; Problem(u -> u + loud(a) * w.k, 1))
+@noinline solve(p::Problem)::Int = (u = p.u0; for _ in 1:3; u = p.rhs(u); end; u)
+run_(n::Int) = solve(problem(World(Pet(n), 2)))
+#= fieldrhs1: the control, the whole object captured
+struct World; a::Animal; k::Int; end
+struct Problem; rhs::Callable{Tuple{Int},Int}; u0::Int; end
+@noinline problem(w::World)::Problem = Problem(u -> u + loud(w.a) * w.k, 1)
+@noinline solve(p::Problem)::Int = (u = p.u0; for _ in 1:3; u = p.rhs(u); end; u)
+run_(n::Int) = solve(problem(World(Pet(n), 2)))
+#= fieldlegs: as fieldrhs, with the set's operation alone
+struct World; a::Animal; k::Int; end
+struct Problem; rhs::Callable{Tuple{Int},Int}; u0::Int; end
+@noinline problem(w::World)::Problem = (a = w.a; Problem(u -> u + legs(a) * w.k, 1))
+@noinline solve(p::Problem)::Int = (u = p.u0; for _ in 1:3; u = p.rhs(u); end; u)
+run_(n::Int) = solve(problem(World(Pet(n), 2)))
+#= fieldmap: map over a closure of a field's value
+struct World; a::Animal; k::Int; end
+@noinline work(w::World)::Vector{Int} = (a = w.a; map(k -> loud(a) + k, [1, 2, 3]))
+run_(n::Int) = sum(work(World(Pet(n), 2)))
+#= fieldthreads: Threads.@threads over one
+struct World; a::Animal; k::Int; end
+@noinline work(w::World)::Int = (a = w.a; v = zeros(Int, 4); Threads.@threads for i in 1:4; v[i] = loud(a) + i; end; sum(v))
+run_(n::Int) = work(World(Pet(n), 2))
+#= fieldtimer: a timer that updates a value; nothing is asserted
+struct World; a::Animal; k::Int; end
+@noinline work(w::World, r::Ref{Int}) = (a = w.a; Timer(_ -> (r[] = loud(a); nothing), 0.01))
+run_(n::Int) = (r = Ref(0); work(World(Pet(n), 2), r); wait(Timer(0.4)); r[])
+#= fieldexit: what is written at exit
+struct World; a::Animal; k::Int; end
+@noinline work(w::World) = (a = w.a; atexit(() -> println(Core.stdout, loud(a))); nothing)
+run_(n::Int) = (work(World(Pet(n), 2)); 1)
+#= fieldlock: lock(f, l), open(f) take functions
+struct World; a::Animal; k::Int; end
+@noinline work(w::World)::Int = (a = w.a; l = ReentrantLock(); lock(() -> loud(a), l)::Int)
+run_(n::Int) = work(World(Pet(n), 2))
+#= fieldfix: Base.Fix1 of a field's value, at a signature
+struct World; a::Animal; k::Int; end
+plus(a::Animal, k::Int)::Int = loud(a) + k
+@noinline work(w::World)::Callable{Tuple{Int},Int} = Base.Fix1(plus, w.a)
+run_(n::Int) = work(World(Pet(n), 2))(1)
+#= fieldcomp: a composition with a function of a field
+struct World; f::Callable{Tuple{Int},Int}; end
+@noinline work(w::World)::Callable{Tuple{Int},Int} = abs ∘ w.f
+run_(n::Int) = work(World(k -> k - n - 5))(1)
+#= fielddict: a table of functions
+@noinline function table(v::Vector{Animal})::Dict{Int,Callable{Tuple{Int},Int}}
+    d = Dict{Int,Callable{Tuple{Int},Int}}()
+    for (i, a) in enumerate(v); d[i] = u::Int -> u + loud(a); end
+    return d
+end
+run_(n::Int) = (d = table(Animal[Pet(n), Cat(n, 1.0)]); d[1](1) + d[2](2))
+#= inittyped: a typed global that `__init__` sets from the environment
+module M
+    using TraitWorld
+    global mode::Int = 0
+    global CUR::Any = nothing
+    function __init__()
+        haskey(ENV, "SOME_SETTING") && (global CUR = ENV["SOME_SETTING"])
+        nothing
+    end
+end
+M.CUR = Pet(Int8(3))
+run_(n::Int) = both(M.CUR)
