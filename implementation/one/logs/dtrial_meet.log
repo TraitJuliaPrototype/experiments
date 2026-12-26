@@ -1,0 +1,9 @@
+ERROR: LoadError: ImplementError: Vector cannot be a member of TraitTables.TableCore.Column{T¹}
+  - a member of Array is a member of Column at another instance already
+(the meet of `Vector{T¹}` and `Vector{Union{Missing, X¹}}` taken as the second whole, which is sound; with it the package does not load)
+46,47c46,47
+< marked and Vector{Union{Missing,X}}, X plain                                                     Union{}
+< marked and Vector{Union{Missing,X¹}}                                                             Union{}
+---
+> marked and Vector{Union{Missing,X}}, X plain                                                     Tuple{typeof(f), Array{Union{Missing, X}, 1}} where X
+> marked and Vector{Union{Missing,X¹}}                                                             Tuple{typeof(f), Array{Union{Missing, X¹}, 1}} where X¹

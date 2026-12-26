@@ -1,0 +1,10 @@
+--- a/src/ownership.jl
++++ b/src/ownership.jl
+@@ -676,6 +676,7 @@
+         Rb = Base.unwrap_unionall(R)
+         (Rb isa DataType && Rb.name === Zb.name) || continue
+         R <: Z && return true
++        M <: Z && return true      # TRIAL: `_instance_at` loses the bound inside `Union{Missing, T}` (the meet does, in plain Julia too)
+     end
+     return false
+ end

@@ -1,0 +1,422 @@
+node csp14c02, load 85.14 83.68 82.48, 2026-12-26T22:07:06+01:00, julia b0e918e1c4, TraitWorld cec1e8c, sources d5887518a, TraitTables 181e6f4 TraitCSV 17e2bbf TraitMakie 4afcfe0 TraitDifferentialEquations c6bc275 
+
+=== keep, Self in the receiver alone
+    function keep(v::Vector{T})::Vector{T} where {T <: Speaks}; w = [v[1]]; for i in 2:length(v); push!(w, v[i]); end; w; end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (1.6 s)
+   keep       pass  rt=Vector{TraitWorld.StandIns.Opaque_1_under_Speaks}
+a checked caller at the box                    => ENDED, no refusal   (0.2 s)
+   call       pass  rt=Vector{Dynamic{Speaks}}
+run at boxes of Cat, Cat                       => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Cat(1))]
+   the same through the checked caller         => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Cat(1))]
+run at boxes of Cat, Dog                       => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Dog("x"))]
+   the same through the checked caller         => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Dog("x"))]
+
+=== viapick, Self in the receiver alone
+    function pick(a::T, b::T)::T where {T <: Speaks}; speak(a) == speak(b) ? a : b; end
+    function viapick(v::Vector{T})::T where {T <: Speaks}; pick(v[1], v[2]); end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   viapick    pass  rt=TraitWorld.StandIns.Opaque_1_under_Speaks
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Dynamic{Speaks}
+run at boxes of Cat, Cat                       => Dynamic{Speaks}(Cat(1))
+   the same through the checked caller         => Dynamic{Speaks}(Cat(1))
+run at boxes of Cat, Dog                       => Dynamic{Speaks}(Dog("x"))
+   the same through the checked caller         => Dynamic{Speaks}(Dog("x"))
+
+=== typeof(v[1]) === T
+    function same(v::Vector{T})::Bool where {T <: Speaks}; typeof(v[1]) === T; end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   same       pass  rt=Bool
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Bool
+run at boxes of Cat, Cat                       => true
+   the same through the checked caller         => true
+run at boxes of Cat, Dog                       => true
+   the same through the checked caller         => true
+
+=== the operation, twice
+    function two(v::Vector{T})::String where {T <: Speaks}; string(speak(v[1]), speak(v[2])); end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   two        pass  rt=String
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=String
+run at boxes of Cat, Cat                       => "catcat"
+   the same through the checked caller         => "catcat"
+run at boxes of Cat, Dog                       => "catdog"
+   the same through the checked caller         => "catdog"
+
+=== keep, an unbounded variable
+    function keep0(v::Vector{T})::Vector{T} where {T}; w = [v[1]]; for i in 2:length(v); push!(w, v[i]); end; w; end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   keep0      pass  rt=Vector{TraitWorld.Opaque{1}}
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Vector{Dynamic{Speaks}}
+run at boxes of Cat, Cat                       => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Cat(1))]
+   the same through the checked caller         => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Cat(1))]
+run at boxes of Cat, Dog                       => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Dog("x"))]
+   the same through the checked caller         => Dynamic{Speaks}[Dynamic{Speaks}(Cat(1)), Dynamic{Speaks}(Dog("x"))]
+
+=== Equatable: Self twice, and forwarded by the box
+    function eqs(v::Vector{T})::Bool where {T <: Base.Equatable}; v[1] == v[2]; end
+    called at Vector{Dynamic{Base.Equatable}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   eqs        pass  rt=Bool
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Bool
+run at boxes of Int64, Int64                   => true
+   the same through the checked caller         => true
+run at boxes of Int64, String                  => false
+   the same through the checked caller         => false
+
+=== Comparable: Self twice, isless forwarded
+    function les(v::Vector{T})::Bool where {T <: Base.Comparable}; isless(v[1], v[2]); end
+    called at Vector{Dynamic{Base.Comparable}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   les        pass  rt=Bool
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Int64, Int64                   => false
+   the same through the checked caller         => false
+run at boxes of Int64, String                  => RAISES MethodError: MethodError: no method matching isless(::Int64, ::String) | The function `isless` exists, but no method is defined for this combination of argument types. | Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` by Comparable |  | Closest candidates are: |   isless(!Matched::Missing, ::Any) |    @ Base missing.jl:87 |   isless(::Real, !Matched::AbstractFloat) |    @ Base operators.jl:223 |   isless(::Real,
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching isless(::Int64, ::String) | The function `isless` exists, but no method is defined for this combination of argument types. | Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` by Comparable |  | Closest candidates are: |   isless(!Matched::Missing, ::Any) |    @ Base missing.jl:87 |   isless(::Real, !Matched::AbstractFloat) |    @ Base operators.jl:223 |   isless(::Real,
+
+=== a second argument Self
+    function mg(v::Vector{T})::String where {T <: Merges}; merge2(v[1], v[2]); end
+    called at Vector{Dynamic{Merges}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   mg         pass  rt=String
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Cat, Cat                       => RAISES MethodError: MethodError: no method matching merge2(::Cat, ::Dynamic{Merges}) | The function `merge2` exists, but no method is defined for this combination of argument types. | Hint: `merge2` is declared `merge2(x::Merges, y::Self)::String` by Merges |  | Closest candidates are: |   merge2(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:30 |   merge2(!Matched::Co
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching merge2(::Cat, ::Dynamic{Merges}) | The function `merge2` exists, but no method is defined for this combination of argument types. | Hint: `merge2` is declared `merge2(x::Merges, y::Self)::String` by Merges |  | Closest candidates are: |   merge2(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:30 |   merge2(!Matched::Co
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching merge2(::Cat, ::Dynamic{Merges}) | The function `merge2` exists, but no method is defined for this combination of argument types. | Hint: `merge2` is declared `merge2(x::Merges, y::Self)::String` by Merges |  | Closest candidates are: |   merge2(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:30 |   merge2(!Matched::Co
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching merge2(::Cat, ::Dynamic{Merges}) | The function `merge2` exists, but no method is defined for this combination of argument types. | Hint: `merge2` is declared `merge2(x::Merges, y::Self)::String` by Merges |  | Closest candidates are: |   merge2(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:30 |   merge2(!Matched::Co
+
+=== a result Self alone
+    function ag(v::Vector{T})::Vector{T} where {T <: Again}; [again(v[1]), again(v[2])]; end
+    called at Vector{Dynamic{Again}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   ag         pass  rt=Vector{TraitWorld.StandIns.Opaque_1_under_Again}
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Cat, Cat                       => Dynamic{Again}[Dynamic{Again}(Cat(2)), Dynamic{Again}(Cat(2))]
+   the same through the checked caller         => Dynamic{Again}[Dynamic{Again}(Cat(2)), Dynamic{Again}(Cat(2))]
+run at boxes of Cat, Dog                       => Dynamic{Again}[Dynamic{Again}(Cat(2)), Dynamic{Again}(Dog("x!"))]
+   the same through the checked caller         => Dynamic{Again}[Dynamic{Again}(Cat(2)), Dynamic{Again}(Dog("x!"))]
+
+=== an operation at the type
+    function nt(v::Vector{T})::String where {T <: Named}; named(T); end
+    called at Vector{Dynamic{Named}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   nt         pass  rt=String
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Cat, Cat                       => RAISES MethodError: MethodError: no method matching named(::Type{Dynamic{Named}}) | The function `named` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   named(!Matched::Type{Dog}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:28 |   named(!Matched::Type{Cat}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementatio
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching named(::Type{Dynamic{Named}}) | The function `named` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   named(!Matched::Type{Dog}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:28 |   named(!Matched::Type{Cat}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementatio
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching named(::Type{Dynamic{Named}}) | The function `named` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   named(!Matched::Type{Dog}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:28 |   named(!Matched::Type{Cat}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementatio
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching named(::Type{Dynamic{Named}}) | The function `named` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   named(!Matched::Type{Dog}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:28 |   named(!Matched::Type{Cat}) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementatio
+
+=== an associated type left open: two keys are of one type
+    function same1(a::K, b::K)::Bool where {K}; typeof(a) === typeof(b); end
+    function keys2(v::Vector{T})::Bool where {T <: Tagged}; same1(key(v[1]), key(v[2])); end
+    called at Vector{Dynamic{Tagged}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   keys2      pass  rt=Bool
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C11 refused 1 of 1 methods |   call: nomethod: no method for some type of the call: Tuple{Main.G11.var"#keys2", Vector{Dynamic{Tagged}}} (none:5)   (0.1 s)
+   call       refused  rt=Union{}
+        fault nomethod: no method for some type of the call: Tuple{typeof(Main.G11.keys2), Vector{Dynamic{Tagged}}}
+run at boxes of Cat, Cat                       => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+   the same through the checked caller         => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+run at boxes of Cat, Dog                       => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+   the same through the checked caller         => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+
+=== an associated type left open: a vector of the first key
+    function keyv(v::Vector{T})::Int where {T <: Tagged}; w = [key(v[1])]; push!(w, key(v[2])); length(w); end
+    called at Vector{Dynamic{Tagged}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   keyv       pass  rt=Int64
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C12 refused 1 of 1 methods |   call: nomethod: no method for some type of the call: Tuple{Main.G12.var"#keyv", Vector{Dynamic{Tagged}}} (none:5)   (0.0 s)
+   call       refused  rt=Union{}
+        fault nomethod: no method for some type of the call: Tuple{typeof(Main.G12.keyv), Vector{Dynamic{Tagged}}}
+run at boxes of Cat, Cat                       => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+   the same through the checked caller         => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+run at boxes of Cat, Dog                       => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+   the same through the checked caller         => RAISES ArgumentError: ArgumentError: Dynamic{X} needs the trait's parameters
+
+=== an associated type stated
+    function keyw(v::Vector{T})::Vector{K} where {K, T <: Tagged{K}}; [key(v[1]), key(v[2])]; end
+    called at Vector{Dynamic{Tagged{Int}}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   keyw       pass  rt=Vector{TraitWorld.Opaque{1}}
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Vector{Int64}
+run at boxes of Cat, Cat                       => [1, 1]
+   the same through the checked caller         => [1, 1]
+run at boxes of Cat, Cat                       => [1, 2]
+   the same through the checked caller         => [1, 2]
+
+=== a default the member overrides
+    function gr(v::Vector{T})::String where {T <: Greets}; string(greet(v[1]), greet(v[2])); end
+    called at Vector{Dynamic{Greets}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   gr         pass  rt=String
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=String
+run at boxes of Cat, Cat                       => "a cata cat"
+   the same through the checked caller         => "a cata cat"
+run at boxes of Cat, Dog                       => "a catTHE dog"
+   the same through the checked caller         => "a catTHE dog"
+
+=== no bound, a test narrows to a trait that speaks of Self twice
+    function nar(v::Vector{T})::Int where {T}; a = v[1]; b = v[2]; if a isa Additive; a + b; return 1; end; 0; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => REFUSED PackageCheckError: PackageCheckError: the check of Main.G15 refused 1 of 1 methods |   nar: nomethod: no method for some type of the call: Tuple{typeof(+), TraitWorld.StandIns.Opaque_100001_under_Additive, T} (none:5) |   nar: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (none:5)   (0.2 s)
+   nar        notyet  rt=Int64
+        fault nomethod: no method for some type of the call: Tuple{typeof(+), TraitWorld.StandIns.Opaque_100001_under_Additive, TraitWorld.Opaque{1}}
+        fault notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C15 refused 1 of 1 methods |   call: obligation: a declaration of a package whose check refused it: Tuple{Main.G15.var"#nar", Vector{Dynamic{Additive}}} (none:5)   (0.0 s)
+   call       refused  rt=Union{}
+        fault obligation: a declaration of a package whose check refused it: Tuple{typeof(Main.G15.nar), Vector{Dynamic{Additive}}}
+run at boxes of Meters, Meters                 => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+run at boxes of Meters, Seconds                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+
+=== a bound with Self in the receiver alone, a test narrows to its subtrait
+    function nar2(v::Vector{T})::String where {T <: Speaks}; a = v[1]; b = v[2]; a isa Loud ? plus(a, b) : speak(a); end
+    called at Vector{Dynamic{Loud}}
+the generic method                             => REFUSED PackageCheckError: PackageCheckError: the check of Main.G16 refused 1 of 1 methods |   nar2: openvalue: another package's undeclared function at an open value: Tuple{typeof(plus), TraitWorld.StandIns.Opaque_100002_under_Loud, T} (none:5) |   nar2: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (none:5)   (0.1 s)
+   nar2       refused  rt=String
+        fault openvalue: another package's undeclared function at an open value: Tuple{typeof(plus), TraitWorld.StandIns.Opaque_100002_under_Loud, TraitWorld.StandIns.Opaque_1_under_Speaks}
+        fault dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any}
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C16 refused 1 of 1 methods |   call: obligation: a declaration of a package whose check refused it: Tuple{Main.G16.var"#nar2", Vector{Dynamic{Loud}}} (none:5)   (0.2 s)
+   call       refused  rt=Union{}
+        fault obligation: a declaration of a package whose check refused it: Tuple{typeof(Main.G16.nar2), Vector{Dynamic{Loud}}}
+run at boxes of Cat, Cat                       => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+
+=== the test on the variable
+    function nar3(v::Vector{T})::Int where {T}; if T <: Additive; v[1] + v[2]; return 1; end; 0; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => REFUSED PackageCheckError: PackageCheckError: the check of Main.G17 refused 1 of 1 methods |   nar3: nomethod: no method for some type of the call: Tuple{typeof(+), T, T} (none:5) |   nar3: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (none:5)   (0.1 s)
+   nar3       notyet  rt=Int64
+        fault nomethod: no method for some type of the call: Tuple{typeof(+), TraitWorld.Opaque{1}, TraitWorld.Opaque{1}}
+        fault notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C17 refused 1 of 1 methods |   call: obligation: a declaration of a package whose check refused it: Tuple{Main.G17.var"#nar3", Vector{Dynamic{Additive}}} (none:5)   (0.0 s)
+   call       refused  rt=Union{}
+        fault obligation: a declaration of a package whose check refused it: Tuple{typeof(Main.G17.nar3), Vector{Dynamic{Additive}}}
+run at boxes of Meters, Meters                 => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+run at boxes of Meters, Seconds                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+
+=== the same, at a box whose own trait has Self in the receiver alone
+    function nar4(v::Vector{T})::String where {T}; a = v[1]; b = v[2]; a isa Loud ? plus(a, b) : "no"; end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => REFUSED PackageCheckError: PackageCheckError: the check of Main.G18 refused 1 of 1 methods |   nar4: openvalue: another package's undeclared function at an open value: Tuple{typeof(plus), TraitWorld.StandIns.Opaque_100003_under_Loud, T} (none:5) |   nar4: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (none:5)   (0.0 s)
+   nar4       refused  rt=String
+        fault openvalue: another package's undeclared function at an open value: Tuple{typeof(plus), TraitWorld.StandIns.Opaque_100003_under_Loud, TraitWorld.Opaque{1}}
+        fault dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any}
+a checked caller at the box                    => REFUSED PackageCheckError: PackageCheckError: the check of Main.C18 refused 1 of 1 methods |   call: obligation: a declaration of a package whose check refused it: Tuple{Main.G18.var"#nar4", Vector{Dynamic{Speaks}}} (none:5)   (0.0 s)
+   call       refused  rt=String
+        fault obligation: a declaration of a package whose check refused it: Tuple{typeof(Main.G18.nar4), Vector{Dynamic{Speaks}}}
+run at boxes of Cat, Cat                       => "no"
+   the same through the checked caller         => "no"
+run at boxes of Cat, Dog                       => "no"
+   the same through the checked caller         => "no"
+
+=== a result Self, beside a value of the variable
+    function pk(a::T, b::T)::T where {T <: Again}; b; end
+    function ag2(v::Vector{T})::T where {T <: Again}; pk(v[1], again(v[1])); end
+    called at Vector{Dynamic{Again}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   ag2        pass  rt=TraitWorld.StandIns.Opaque_1_under_Again
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Cat, Cat                      WARNING: Detected access to binding `G19.pk` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+ => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Again}, ::Cat) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Again |    @ Main.G19 none:5 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Again}, ::Cat) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Again |    @ Main.G19 none:5 | 
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Again}, ::Cat) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Again |    @ Main.G19 none:5 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Again}, ::Cat) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Again |    @ Main.G19 none:5 | 
+
+=== a result that holds Self
+    function ps(v::Vector{T})::Vector{T} where {T <: Splits}; pieces(v[1]); end
+    called at Vector{Dynamic{Splits}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   ps         pass  rt=Vector{TraitWorld.StandIns.Opaque_1_under_Splits}
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Vector{Dynamic{Splits}}
+run at boxes of Cat, Cat                       => Dynamic{Splits}[Dynamic{Splits}(Cat(1)), Dynamic{Splits}(Cat(1))]
+   the same through the checked caller         => Dynamic{Splits}[Dynamic{Splits}(Cat(1)), Dynamic{Splits}(Cat(1))]
+run at boxes of Cat, Dog                       => Dynamic{Splits}[Dynamic{Splits}(Cat(1)), Dynamic{Splits}(Cat(1))]
+   the same through the checked caller         => Dynamic{Splits}[Dynamic{Splits}(Cat(1)), Dynamic{Splits}(Cat(1))]
+
+=== a result that holds Self, beside a value of the variable
+    function pk2(a::T, b::T)::T where {T <: Splits}; b; end
+    function ps2(v::Vector{T})::T where {T <: Splits}; pk2(v[1], pieces(v[1])[1]); end
+    called at Vector{Dynamic{Splits}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   ps2        pass  rt=TraitWorld.StandIns.Opaque_1_under_Splits
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Dynamic{Splits}
+run at boxes of Cat, Cat                      WARNING: Detected access to binding `G21.pk2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+ => RAISES MethodError: MethodError: no method matching pk2(::Dynamic{Splits}, ::Cat) | The function `pk2` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk2(::T, !Matched::T) where T<:Splits |    @ Main.G21 none:5 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching pk2(::Dynamic{Splits}, ::Cat) | The function `pk2` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk2(::T, !Matched::T) where T<:Splits |    @ Main.G21 none:5 | 
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching pk2(::Dynamic{Splits}, ::Cat) | The function `pk2` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk2(::T, !Matched::T) where T<:Splits |    @ Main.G21 none:5 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching pk2(::Dynamic{Splits}, ::Cat) | The function `pk2` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk2(::T, !Matched::T) where T<:Splits |    @ Main.G21 none:5 | 
+
+=== no bound, one value tested and used twice
+    function nar5(v::Vector{T})::Int where {T}; a = v[1]; if a isa Additive; a + a; return 1; end; 0; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   nar5       pass  rt=Int64
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Meters, Meters                 => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+run at boxes of Meters, Seconds                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+
+=== no bound, both values tested
+    function nar6(v::Vector{T})::Int where {T}; a = v[1]; b = v[2]; if a isa Additive && b isa Additive; a + b; return 1; end; 0; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   nar6       pass  rt=Int64
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Meters, Meters                 => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+run at boxes of Meters, Seconds                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+
+=== no bound, a barrier behind the test
+    function dbl(x::S)::S where {S <: Additive}; x + x; end
+    function nar7(v::Vector{T})::Int where {T}; a = v[1]; if a isa Additive; dbl(a); return 1; end; 0; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   nar7       pass  rt=Int64
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Meters, Meters                 => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+run at boxes of Meters, Seconds                => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching +(::Dynamic{Additive}, ::Dynamic{Additive}) | The function `+` exists, but no method is defined for this combination of argument types. | Hint: `+` is declared `+(a::Additive, b::Self)::Self` by Additive |  | Closest candidates are: |   +(::Any, ::Any, !Matched::Any, !Matched::Any...) |    @ Base operators.jl:653 |   +(!Matched::Missing, !Matched::Missing) |    @ Base missing.jl:119 | 
+
+=== a bound with Self in the receiver alone, one value tested against its subtrait
+    function nar8(v::Vector{T})::String where {T <: Speaks}; a = v[1]; a isa Loud ? plus(a, a) : speak(a); end
+    called at Vector{Dynamic{Loud}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   nar8       pass  rt=String
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Union{}
+run at boxes of Cat, Cat                       => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+run at boxes of Cat, Dog                       => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+   the same through the checked caller         => RAISES MethodError: MethodError: no method matching plus(::Cat, ::Dynamic{Loud}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Loud, y::Self)::String` by Loud |  | Closest candidates are: |   plus(::Cat, !Matched::Cat) |    @ Main.Ob /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/box.jl:35 |   plus(!Matched::Compiled{<:Loud}, ::
+
+=== no bound and no test, at a box whose trait speaks of Self twice
+    function keepa(v::Vector{T})::Vector{T} where {T}; w = [v[1]]; push!(w, v[2]); w; end
+    called at Vector{Dynamic{Additive}}
+the generic method                             => ENDED, no refusal   (0.1 s)
+   keepa      pass  rt=Vector{TraitWorld.Opaque{1}}
+a checked caller at the box                    => ENDED, no refusal   (0.1 s)
+   call       pass  rt=Vector{Dynamic{Additive}}
+run at boxes of Meters, Meters                 => Dynamic{Additive}[Dynamic{Additive}(Meters(1.0)), Dynamic{Additive}(Meters(1.0))]
+   the same through the checked caller         => Dynamic{Additive}[Dynamic{Additive}(Meters(1.0)), Dynamic{Additive}(Meters(1.0))]
+run at boxes of Meters, Seconds                => Dynamic{Additive}[Dynamic{Additive}(Meters(1.0)), Dynamic{Additive}(Seconds(2.0))]
+   the same through the checked caller         => Dynamic{Additive}[Dynamic{Additive}(Meters(1.0)), Dynamic{Additive}(Seconds(2.0))]
+
+=== no bound, a set: a box whose trait does not name equality
+    function nset(v::Vector{T})::Int where {T}; d = Dict(v[1] => 1); d[v[2]] = 2; length(d); end
+    called at Vector{Dynamic{Speaks}}
+the generic method                             => ENDED, no refusal   (0.4 s)
+   nset       pass  rt=Int64
+a checked caller at the box                    => ENDED, no refusal   (0.2 s)
+   call       pass  rt=Int64
+run at boxes of Dog, Dog                       => 1
+   the same through the checked caller         => 1
+run at boxes of Dog, Cat                       => 2
+   the same through the checked caller         => 2
+
+=== what Julia infers at the box, beside what a run gives
+   again at Dynamic{Again}: Again
+   merge2 at Dynamic{Merges}: Union{}
+code after again(box)                          => (Cat(2), "reached")
+   Base.infer_return_type of it: Tuple{Again, String}
+   the checked caller C9.call at Vector{Dynamic{Again}}, which returns: Vector{Dynamic{Again}}
+code after it, compiled                             reached, 2
+ => 3
+[ Info: Main.G1: fully typed, given 5 calls read from Julia's code
+[ Info: Main.C1: fully typed, given 5 calls read from Julia's code (5 of the packages it uses)
+[ Info: Main.G2: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G3: fully typed, given 1 call read from Julia's code
+[ Info: Main.C3: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.G4: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C4: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G5: fully typed, given 5 calls read from Julia's code
+[ Info: Main.C5: fully typed, given 5 calls read from Julia's code (5 of the packages it uses)
+[ Info: Main.G6: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C6: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G7: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C7: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G8: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C8: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G9: fully typed, given 3 calls read from Julia's code
+[ Info: Main.C9: fully typed, given 3 calls read from Julia's code (3 of the packages it uses)
+[ Info: Main.G11: fully typed, given 2 calls read from Julia's code
+[ Info: Main.G12: fully typed, given 5 calls read from Julia's code
+[ Info: Main.G13: fully typed, given 3 calls read from Julia's code
+[ Info: Main.C13: fully typed, given 3 calls read from Julia's code (3 of the packages it uses)
+[ Info: Main.G14: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C14: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G19: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C19: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G20: fully typed, given 1 call read from Julia's code
+[ Info: Main.C20: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.G21: fully typed, given 3 calls read from Julia's code
+[ Info: Main.C21: fully typed, given 3 calls read from Julia's code (3 of the packages it uses)
+[ Info: Main.G22: fully typed, given 1 call read from Julia's code
+[ Info: Main.C22: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.G23: fully typed, given 2 calls read from Julia's code
+[ Info: Main.C23: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.G24: fully typed, given 1 call read from Julia's code
+[ Info: Main.C24: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.G25: fully typed, given 1 call read from Julia's code
+[ Info: Main.C25: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.G26: fully typed, given 4 calls read from Julia's code
+[ Info: Main.C26: fully typed, given 4 calls read from Julia's code (4 of the packages it uses)
+[ Info: Main.G27: fully typed, given 6 calls read from Julia's code
+[ Info: Main.C27: fully typed, given 6 calls read from Julia's code (6 of the packages it uses)
+
+=== which traits have a same-type operation, or one at the type (`_same_type_trait`)
+   Speaks                      false
+   Named                       true
+   Again                       true
+   Merges                      true
+   Splits                      false
+   Loud                        true
+   Greets                      false
+   Additive                    true
+   Floatable                   false
+   Base.Equatable              false
+   Comparable                  true
+   Callable{Tuple{Int64}, Int64}false
+   Iterable{Int64}             false
