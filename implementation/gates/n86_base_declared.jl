@@ -27,6 +27,13 @@ end
 # a result Julia's own method gives (noted). Kept by `n86_base_declared.jl`; a declaration whose list holds a disjoint
 # method of Julia's waits for a decision (the plan's §5.4).
 const LISTED = include(joinpath(@__DIR__, "n86_base_declared.list"))
+# (the bounds engine reads the 30 others that the present check finds `vacuous` as within; three it reads as wider)
+if isdefined(TW, :Bounds) && TW.Bounds.use_bounds()
+    filter!(k -> k[3] !== :vacuous || occursin("CHOLMOD", k[2]), LISTED)
+    union!(LISTED, [("convert", "Tuple{typeof(convert), Type{T}, NTuple{N, Any}} where {N, T<:Tuple}", :wider),
+                    ("convert", "Tuple{typeof(convert), Type{Base.AnnotatedChar{C}}, C} where C<:AbstractChar", :wider),
+                    ("copy", "Tuple{typeof(copy), AbstractArray}", :wider)])
+end
 struct NumLike <: Real; x::Float64; end
 mutable struct Fresh end
 

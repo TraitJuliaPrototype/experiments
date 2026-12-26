@@ -28,9 +28,11 @@ call(M, f, xs...; kw...) = Base.invokelatest(() -> get_(M, f)(xs...; kw...))
     @test call(:K4, :f, 1; k = 2) == [1]
 end
 @testset "the proposal can be written as it stands" begin
-    for (n, sig, body) in ((:Q1, "f(x::Int, y::Int = 1)", "x + y"), (:Q2, "f(x::Vector{T}) where {T}", "x[1]"), (:Q3, "f(x::Vector{T}, y::T) where {T <: FloatLike}", "x[1] + y"))
+    for (n, sig, body) in ((:Q1, "f(x::Int, y::Int = 1)", "x + y"), (:Q2, "f(x::Vector{T}) where {T}", "x[1]"), (:Q3, "f(x::Vector{T}, y::T) where {T <: FloatLike}", "x[1] + y"),
+                           (:Q4, "f(g::Callable{Tuple{},T}, v::Vector{T}) where {T}", "push!(v, g())"))      # (at the trait, not at its two kept forms)
         e = load(n, "export f\n$sig = $body"); @test e isa TraitWorld.PackageCheckError
         m = match(r"`(?:@declare )?(\(?f\([^`]*)`", text(e)); @test m !== nothing
+        m === nothing || @test !occursin("Compiled", m[1])
         m === nothing || @test load(Symbol(n, :b), "export f\n$(m[1]) = $body") === nothing
     end
 end

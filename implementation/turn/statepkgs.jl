@@ -4,7 +4,8 @@ include(joinpath(@__DIR__, "stated.jl"))
 f = ARGS[1]; text = read(f, String)
 for _ in 1:4
     global text
-    e = try Base.with_logger(() -> include_string(Main, text), Base.CoreLogging.NullLogger()); break catch e; _root(e) end
+    e = try (Base.with_logger(() -> include_string(Main, text), Base.CoreLogging.NullLogger()); nothing) catch e; _root(e) end
+    e === nothing && break
     new, n = write_stated(text, _faults(e))
     n == 0 && break
     text = new

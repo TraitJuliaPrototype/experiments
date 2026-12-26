@@ -26,7 +26,7 @@ function fresh(roots)
         for M in ms
             ms1 = filter(m -> TraitWorld._method_in_table(m, Base.get_world_counter()), Base.invokelatest(TraitWorld.package_entries, M))   # (no deleted method)
             K = again ? B.Kept() : nothing
-            x = Base.invokelatest(B.check_bounds, M; ms = ms1, root = P, (NE8 ? (; take = false) : (;))..., (again ? (; keep = K) : (;))...)
+            x = Base.invokelatest(B.check_bounds, M; ms = ms1, root = P, (:take in Base.kwarg_decl(only(methods(B.check_bounds))) ? (; take = false) : (;))..., (again ? (; keep = K) : (;))...)
             again && Base.invokelatest(B.keep_verdict!, M, x, K)
             ok &= B.passes(x); for v in x.verdicts, m in v.read; push!(rd, m); end
             for v in x.verdicts, f in v.faults; push!(out, string(M, ".", v.method.name, ": ", f.kind, " ", first(string(f.what), 160))); end

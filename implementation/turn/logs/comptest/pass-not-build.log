@@ -1,40 +1,33 @@
 == typed -
-ERROR: LoadError: PackageCheckError: the check of Main.P refused 0 of 9 methods, and 9 of its surface's declarations
-  rule 5: f1(::Union{Compiled{<:All{Callable{Tuple{}, V}, Function}}, Dynamic{<:All{Callable{Tuple{}, V}, Function}}}, ::Array{V, 1}) where {V} (pass-not-build.jl:8): no declared signature contains it: its result is not written
-      write `f1(f::Union{Compiled{<:All{Callable{Tuple{}, V}, Function}}, Dynamic{<:All{Callable{Tuple{}, V}, Function}}}, v::Vector{V})::Vector{V} where {V}` (proposed, not applied)
-  rule 5: f2(::Union{Compiled{<:Callable{Tuple{}, V}}, Dynamic{<:Callable{Tuple{}, V}}}, ::Array{V, 1}) where {V} (pass-not-build.jl:9): no declared signature contains it: its result is not written
-      write `f2(f::Union{Compiled{<:Callable{Tuple{}, V}}, Dynamic{<:Callable{Tuple{}, V}}}, v::Vector{V})::Vector{V} where {V}` (proposed, not applied)
-  rule 5: f3(::Union{Compiled{<:All{Callable{Tuple{}, Any}, Function}}, Dynamic{<:All{Callable{Tuple{}, Any}, Function}}}) (pass-not-build.jl:10): no declared signature contains it: its result is not written
-      write `f3(f::Union{Compiled{<:All{Callable{Tuple{}, Any}, Function}}, Dynamic{<:All{Callable{Tuple{}, Any}, Function}}})::String` (proposed, not applied)
-  rule 5: f4(::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) (pass-not-build.jl:11): no declared signature contains it: its result is not written
-      write `f4(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}})::String` (proposed, not applied)
-  rule 5: f5(::Any) (pass-not-build.jl:12): no declared signature contains it: its result is not written
-      write `f5(x)::String` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
-  rule 5: f6(::Int64) (pass-not-build.jl:13): no declared signature contains it: its result is not written
-      write `f6(n::Int64)::String` (proposed, not applied)
-  rule 5: f7(::Union{Compiled{<:All{Callable{Tuple{}, V}, Function}}, Dynamic{<:All{Callable{Tuple{}, V}, Function}}}, ::Array{V, 1}) where {V} (pass-not-build.jl:15): no declared signature contains it: its result is not written
-      write `f7(f::Union{Compiled{<:All{Callable{Tuple{}, V}, Function}}, Dynamic{<:All{Callable{Tuple{}, V}, Function}}}, v::Vector{V})::Vector{V} where {V}` (proposed, not applied)
-  rule 5: f8(::Union{Compiled{<:Callable{Tuple{}, V}}, Dynamic{<:Callable{Tuple{}, V}}}, ::Array{V, 1}) where {V} (pass-not-build.jl:16): no declared signature contains it: its result is not written
-      write `f8(f::Union{Compiled{<:Callable{Tuple{}, V}}, Dynamic{<:Callable{Tuple{}, V}}}, v::Vector{V})::Vector{V} where {V}` (proposed, not applied)
-  rule 5: f9(::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) (pass-not-build.jl:17): no declared signature contains it: its result is not written
-      write `f9(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}})::String` (proposed, not applied)
-Stacktrace:
- [1] check_at_end(M::Module, mode::Int64)
-   @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/turn-tw/src/bounds.jl:7104
- [2] _package_check_at_end(M::Module)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/package.jl:998
- [3] _runtime_site
-   @ /p/projects/coen/julia-trait-bound/wt/turn-tw/src/runtime.jl:16 [inlined]
- [4] (::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module, Vector{Any}})()
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/implement.jl:0
- [5] _outside_the_image(f::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module, Vector{Any}})
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/package.jl:1118
- [6] _module_end_hook(m::Module)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/implement.jl:791
- [7] include(mod::Module, _path::String)
-   @ Base ./Base.jl:322
- [8] exec_options(opts::Base.JLOptions)
-   @ Base ./client.jl:344
- [9] _start()
-   @ Base ./client.jl:577
-in expression starting at /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:4
+[ Info: Main.P: fully typed; 4 calls rest on undeclared code
+CASE	f1	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   residual	residual	rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+   session	[2.0, 1.0]
+CASE	f2	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   residual	residual	rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+   session	[2.0, 1.0]
+CASE	f3	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{All{Callable{Tuple{}, Any}, Function}}}, f3(f::Union{Compiled{<:All{Callable{Tuple{}, Any}, Function}}, Dynamic{<:All{Callable{Tuple{}, Any}, Function}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:10)
+   session	"1.0"
+CASE	f4	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f4(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:11)
+   session	"1.0"
+CASE	f5	pass	builds_ahead: builds
+   session	"1.0"
+CASE	f6	pass	builds_ahead: builds
+   obligation	TraitWorld.Bounds.Obligation(Tuple{typeof(>), Int64, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:13)
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Type{DomainError}, Int64}, f6(n::Int64) @ Main.P /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:13)
+   session	"DomainError with 0:\n"
+CASE	f7	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   residual	residual	rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+   session	[2.0, 1.0]
+CASE	f8	pass	builds_ahead: unbacked
+   residual	residual	rests on Base's undeclared typeof(push!) at Tuple{typeof(push!), Vector{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}
+   residual	residual	rests on Base's undeclared convert at Tuple{typeof(convert), Type{Vector{TraitWorld.Opaque{1}}}, Vector{TraitWorld.Opaque{1}}}
+   session	[2.0, 1.0]
+CASE	f9	pass	builds_ahead: unbacked
+   obligation	TraitWorld.Bounds.Obligation(Tuple{Dynamic{Callable{Tuple{}, Any}}}, f9(f::Union{Compiled{<:Callable{Tuple{}, Any}}, Dynamic{<:Callable{Tuple{}, Any}}}) @ Main.P /p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/pass-not-build.jl:17)
+   session	"1.0"

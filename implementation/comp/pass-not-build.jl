@@ -5,16 +5,16 @@ module P
 using TraitWorld
 @enforce_fully_typed @trait_module
 export f1, f2, f3, f4, f5, f6, f7, f8, f9
-f1(f::All{Function,Callable{Tuple{},V}}, v::Vector{V}) where {V} = push!(v, f())      # get!(f, m, k)
-f2(f::Callable{Tuple{},V}, v::Vector{V}) where {V} = push!(v, f())                    # the same without `Function`
-f3(f::All{Function,Callable{Tuple{},Any}}) = sprint(show, f())                        # section!(f, r, name)
-f4(f::Callable{Tuple{},Any}) = sprint(show, f())
-f5(x) = sprint(show, x)                                                               # section!(r, name, x)
-f6(n::Int) = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end
+(f1(f::All{Function,Callable{Tuple{},V}}, v::Vector{V})::Vector{V}) where {V} = push!(v, f())      # get!(f, m, k)
+(f2(f::Callable{Tuple{},V}, v::Vector{V})::Vector{V}) where {V} = push!(v, f())                    # the same without `Function`
+f3(f::All{Function,Callable{Tuple{},Any}})::String = sprint(show, f())                        # section!(f, r, name)
+f4(f::Callable{Tuple{},Any})::String = sprint(show, f())
+f5(x)::String = sprint(show, x)                                                               # section!(r, name, x)
+f6(n::Int)::String = try n > 0 ? "right" : throw(DomainError(n)) catch e; sprint(showerror, e) end
 # f1 to f3 in a function too long to be inlined, as those of the packages are (Julia then compiles the body once, for the box)
-@noinline f7(f::All{Function,Callable{Tuple{},V}}, v::Vector{V}) where {V} = push!(v, f())
-@noinline f8(f::Callable{Tuple{},V}, v::Vector{V}) where {V} = push!(v, f())
-@noinline f9(f::Callable{Tuple{},Any}) = sprint(show, f())
+@noinline (f7(f::All{Function,Callable{Tuple{},V}}, v::Vector{V})::Vector{V}) where {V} = push!(v, f())
+@noinline (f8(f::Callable{Tuple{},V}, v::Vector{V})::Vector{V}) where {V} = push!(v, f())
+@noinline f9(f::Callable{Tuple{},Any})::String = sprint(show, f())
 end
 using .P
 const CALLS = (f1 = () -> f1(() -> 1.0, [2.0]), f2 = () -> f2(() -> 1.0, [2.0]), f3 = () -> f3(() -> 1.0), f4 = () -> f4(() -> 1.0), f5 = () -> f5(1.0), f6 = () -> f6(0), f7 = () -> f7(() -> 1.0, [2.0]), f8 = () -> f8(() -> 1.0, [2.0]), f9 = () -> f9(() -> 1.0))
