@@ -56,3 +56,14 @@ So the second solver was the lost folding's. The long solve is unchanged, as exp
 The rule for writes (`setproperty!`, `setindex!`) and the rule for reading tuples (995) each say that no package adds such a method, or that one which does ends code compiled before it. That narrows what plain code may define, so both are the user's to decide.
 - Of 69,891 methods of upstream's packages 287 write; 13 write into a type that is not the definer's; **none does so because of a value of its own type**. In the library and the ports (13,197 methods) none either. Three planted methods are found (the control).
 - One case is near: ImageCore writes an `AbstractRGB`, which is ColorTypes', into Base's `ReinterpretArray`.
+
+## The two sessions, before and after (`sessions.sh`; 0b4faef7e2 against fb7cd8f45d, `all`, five runs by turns)
+
+| | before | after | the runs |
+|---|---|---|---|
+| upstream's session | 26.9 s | 24.8 | 22.6 to 34.1; 24.1 to 30.1 |
+| the target session | 3.8 s | 3.6 | 2.9 to 4.2; 3.0 to 4.5 |
+
+**No gain is shown at the length of a session:** the runs differ by more than the medians. Two session jobs shared the node, so these times are no reference for E-998's. Upstream's session compiles 975 instances for 999, the target session 180 for 180.
+- Neither session gives `solve` tolerances, which is where the repair counts: `solve` takes 0.45 s for 0.48, and 0.11 for 0.11.
+- What is left of upstream's session is `using` (12 s, 43 instances), the first plot saved (5.7 s, 429 instances) and the second plot (2.6 s). The 975 instances take 12.4 s together, the twelve dearest 2.8: no single cause.
