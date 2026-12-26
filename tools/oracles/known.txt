@@ -48,13 +48,13 @@ record 308 ^a corpus below Base\.#with_output_color#[0-9]+ pc [0-9]+: a generic 
 # the record names a fault at the line, keyed apart (implementation/join/logs/record-969.log: the same rows from ode's library and port on c6ebde54d0)
 record 969 ^b odecore package asserted _declared_wider at dynamic\.jl:[0-9]+ in MethodInstance for getproperty\(::Dynamic\{ODEProblemTrait\{.*: (the frame's record calls the call settled|keyed apart: the record names a fault at the line)
 # the record reads settled what the inliner does not make: Core.typename at a kind (a union of Type{…} constants, Type)
-record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(Core\.typename\), ::(Type|Union\{Type\{[^|]*\})\) \|
+record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(Core\.typename\), ::(DataType|Type|Union\{Type\{[^|]*\})\) \|
 # ... a constant the inliner does not put in place (firstindex at AbstractString, read as a constant)
 record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of firstindex \(::typeof\(firstindex\), ::AbstractString\) \| .*\| rows [0-9]+:constant/
 # ... a splat of a known length the inliner does not splat (Base.tail at NTuple{39}, and three more)
 record 308 ^a \S+ settled \S+ pc [0-9]+: _apply_iterate of \S+ \(.*\| rows [0-9]+:fact/1/0 [0-9]+:fact/1[89]1/0 \|
-# ... Core.invoke left a builtin call (Base.datatype_pointerfree)
-record 308 ^a \S+ settled Base\.datatype_pointerfree pc 8: invoke \(
+# ... Core.invoke left a builtin call (Base.datatype_pointerfree; Base.padding at `Type{T} where T<:Integer`, declared `DataType`)
+record 308 ^a \S+ settled Base\.(datatype_pointerfree|padding) pc [0-9]+: invoke \(
 # ... a declared function's call and a Callable's call in a session: the code dispatches with its result checked
 record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a corpus settled Main\.N_CF20\.take pc 3: a generic call of (eltype|_declared_result) .*\| rows [0-9]+:declared/
