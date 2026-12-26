@@ -1,0 +1,54 @@
+node csp14c03, 2026-12-26T11:41:20+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+P1: PASSES
+    P1.g([1,2], 3)  =>  [1, 2, 1]
+    fully_typed P1.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::Tuple{Symbol, Symbol}`, the type it had in this session 1 call is refused because of it: `push!(::Vector{Int64}, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails convert( Int64::Type{Int64}, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in push! at array.jl:1344
+P2: PASSES
+    P2.g([1,2], 3)  =>  [1, 2, 1]
+    fully_typed P2.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::Tuple{Symbol, Symbol}`, the type it had in this session 1 call is refused because of it: `push!(::Vector{Int64}, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails convert( Int64::Type{Int64}, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in push! at array.jl:1344
+P3: PASSES
+    P3.g([1,2], 3)  =>  false
+    fully_typed P3.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 2 calls it cannot resolve, for 1 cause: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::T`, with `T` the type it must have 2 calls are refused because of it, as `isequal(::Int64, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`
+    ask_build: fails isequal( x::Int64, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in g at string:7
+P4: REFUSED PackageCheckError: PackageCheckError: the check of Main.P4 refused 1 of 1 methods
+  g: narrow: a method takes the call at Array, a type no stand-in stands under: its arm cannot be read (setindex!) (string:7)
+  g: notyet: not yet: Julia's undeclared typeof(setindex!) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, not yet: a vararg call (_setindex!) (abstractarray.jl:1464) (string:7)
+    P4.g([1,2], 3)  =>  RAISES NotFullyTypedError: NotFullyTypedError: not fully typed: g(::Vector{Int64}, ::Int64)
+  a build refuses 1 call it cannot resolve:
+
+  string:7  `WX[1]` is `Any`: its container may hold any
+      → write `WX[1]::Int64`, the type it had in this session
+      1 call is refused because of it: `seti
+    fully_typed P4.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::Int64`, the type it had in this session 1 call is refused because of it: `setindex!(::Vector{Int64}, ::Int64, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`
+    ask_build: fails to_indices( v::Vector{Int64}, ()::Tuple{}, tuple( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Union{Integer, CartesianIndex} )::Tuple{Union{Integer, CartesianIndex}} )::Tuple in to_indices at multidimensional.jl:927
+P5: REFUSED PackageCheckError: PackageCheckError: the check of Main.P5 refused 1 of 1 methods
+  g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:7)
+    P5.g(Dict(1=>1), 3)  =>  RAISES NotFullyTypedError: NotFullyTypedError: not fully typed: g(::Dict{Int64, Int64}, ::Int64)
+  a build refuses 1 call it cannot resolve:
+
+  string:7  `WX[1]` is `Any`: its container may hold any
+      → write `WX[1]::T`, with `T` the type it must have
+      1 call is refused because of it: `conv
+    fully_typed P5.g(Dict(1=>1), 3): false  not fully typed: g(::Dict{Int64, Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::T`, with `T` the type it must have 1 call is refused because of it: `convert(::Type{Int64}, ::Any)` each refused call: `fully_typed(g, (Dict{Int64, Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails convert( Int::Type{Int64}, :(φ (%121 => %17, %139 => %137))::Any )::Any in g at string:7
+P6: PASSES
+    P6.g([1,2], 3)  =>  [2, 2]
+    fully_typed P6.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[2]` is `Any`: its container may hold any → write `WX[2]::Float64`, the type it had in this session 1 call is refused because of it: `fill!(::Vector{Int64}, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails convert( Int64::Type{Int64}, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in fill! at array.jl:358
+P7: PASSES
+    P7.g([1,2], 3)  =>  [1]
+    fully_typed P7.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → write `WX[1]::Int64`, the type it had in this session 1 call is refused because of it: `getindex(::Type{Int64}, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails convert( Int64::Type{Int64}, memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in __safe_setindex! at array.jl:1046
+P8: REFUSED PackageCheckError: PackageCheckError: the check of Main.P8 refused 1 of 1 methods
+  g: dispatch: at Tuple{typeof(string), Char, Any} dispatch does not choose Tuple{typeof(string), Vararg{Union{Char, SubString{String}, String, Symbol}}} (an ambiguity or another method) (string:7)
+  g: dispatch: at Tuple{typeof(string), String, Any} dispatch does not choose Tuple{typeof(string), Vararg{Union{Char, SubString{String}, String, Symbol}}} (an ambiguity or another method) (string:7)
+  g: dispatch: at Tuple{typeof(string), Symbol, Any} dispatch does not choose Tuple{typeof(string), Vararg{Union{Char, SubString{String}, String, Symbol}}} (an ambiguity or another method) (string:7)
+    P8.g([1,2], 3)  =>  RAISES NotFullyTypedError: NotFullyTypedError: not fully typed: g(::Vector{Int64}, ::Int64)
+  a build refuses 1 call it cannot resolve:
+
+  string:7  `WX[1]` is `Any`: its container may hold any
+      → assert its type, `WX[1]::T`; in this session its calls were compiled for `Char` or `String`
+      
+    fully_typed P8.g([1,2], 3): false  not fully typed: g(::Vector{Int64}, ::Int64) a build refuses 1 call it cannot resolve: string:7 `WX[1]` is `Any`: its container may hold any → assert its type, `WX[1]::T`; in this session its calls were compiled for `Char` or `String` 1 call is refused because of it: `string(::Int64, ::Any)` each refused call: `fully_typed(g, (Vector{Int64}, Int64)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+    ask_build: fails print( (…)::IOBuffer, getfield( xs::Tuple{Int64, Any}, :(φ (%42 => 1, %58 => %53))::Int64, :($(Expr(:boundscheck, true)))::Bool )::Any )::Any in print_to_string at strings/io.jl:145

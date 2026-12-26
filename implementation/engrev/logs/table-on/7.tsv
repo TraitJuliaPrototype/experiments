@@ -1,0 +1,27 @@
+B	none	isnothing(x)	pass	runs	0	1.7		
+B	none	isequal((x, 1), (x, 1))	pass	runs	0	0.1		
+B	Arithmetic	x in v	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	Comparable	x < x	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: Julia's undeclared typeof(<) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Bool}, Any} (string:19)	
+B	Tr	op1(x) > 0	pass	runs	0	0.1		
+DT	none	Dict{T,Int}()	pass	raises 1/11	0	0.2		g(1) @Union{Int,String} RAISES ErrorException RESULT Dict{Int64, Int64}
+F	none	parse(Float64, "1.5")	pass	runs	0	0.1		
+I	none	something(findfirst(z -> isequal(z, x), v), 0)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, Nothing} (string:19)	
+I	none	size(v, 1)	pass	runs	0	0.1		
+I	IntegerLike	something(findfirst(==(x), v), 0)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, Nothing} (string:19)	
+I	FloatLike	round(Int, x)	refused	runs	0	0.3	PackageCheckError g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+S	none	sprint(show, x)	pass	runs	0	0.1		
+S	none	lpad(string(x), 4)	refused	runs	0	0.1	PackageCheckError g: dispatch: left to dispatch: Tuple{typeof(convert), Type{String}, Any} (string:19)	
+T	Tr	v[end]	pass	runs	0	0.2		
+T	Tr	deepcopy(x)	pass	runs	0	0.2		
+T	Tr	get!(() -> x, di, i)	pass	runs	0	0.4		
+T	Tr	copy(x)	refused	never	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(copy), T} (string:19) / g: notyet: not yet: Julia's undeclared typeof(copy) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	g(P9(1)) @P9 RAISES MethodError MethodError: no method matching copy(::Main.P263.P9) The function `copy` exists, but no method is defined for this combination of argument types. Closest candidates are: copy(!Matched::Compiler.IRCode) @ Base ../usr/shar
+T	Arithmetic	zero(x)	pass	runs	0	0.1		
+T	IntegerLike	foldl(+, v; init = zero(T))	pass	runs	0	0.2		
+T	FloatLike	abs(x)	pass	runs	0	0.1		
+T	FloatLike	maximum(v)	pass	runs	0	0.2		
+T	Tr	op2(x)	pass	runs	0	0.1		
+VI	none	findall(z -> isequal(z, x), v)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A359.var"#g##0#g##1"{T} at an open value: Tuple{typeof(findall), Main.A359.var"#g##0#g##1"{T}, Vector{T}}; read, not yet: typeof(Base.Broadcast.broadcasted) at an open value (array.jl:2770) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Vector{Int64}}, Any} (string:19)	
+VT	none	map(z -> z, v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	none	[v; x]	refused	raises 1/11	0	1.0	PackageCheckError g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(vcat), Vector{T}, T} (string:19) / g: notyet: not yet: Julia's undeclared typeof(vcat) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	g([1], Vector{Int}[[1], [2, 3]]) @Vector{Int} RAISES MethodError MethodError: Cannot `convert` an object of type Int64 to an object of type Vector{Int64} The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is declared `conver
+VT	FloatLike	v .+ v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	Arithmetic	[z + z for z in v]	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

@@ -1,0 +1,33 @@
+node csp14c03, 2026-12-26T11:53:59+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+
+======== heap2
+Heap: PASSES
+    drain!(heap([3, 1, 2]))  =>  [1, 2, 3]
+    topk([3.0, 1.0, 2.0], 2)  =>  [1.0, 2.0]
+    string(heap(["b", "a"]))  =>  "Heap(2 items, least a)"
+    sum(collect(heap([1, 2])))  =>  3
+    drain!(merge_heaps(heap([3]), heap([1])))  =>  [1, 3]
+
+======== parser2
+Parser: PASSES
+    evaluate("1 + 2*(x - 3)^2", Dict("x" => 5.0))  =>  9.0
+    parse_settings("a = 1 # c\nb = x")  =>  Dict("a" => "1", "b" => "x")
+    field(parse_settings("a = 1"), "a", 2.5)  =>  1.0
+    field(parse_settings("a = 1"), "b", 7)  =>  7
+    evaluate("1 + ?")  =>  RAISES ParseFault: Main.Parser.ParseFault("unexpected '?'", 5)
+
+======== fixed2
+Fixed: PASSES
+    polyval([Fixed(1.5), Fixed(2.0)], Fixed(3.0))  =>  RAISES MethodError: MethodError: objects of type Module are not callable.
+In case you did not try calling it explicitly, check if a Module has been passed as an argument to a method that expects a callable instead.
+The object of type `Module` exists, but no method is defined for this combination of 
+    total([Fixed(1.5), Fixed(2.0)])  =>  RAISES MethodError: MethodError: objects of type Module are not callable.
+In case you did not try calling it explicitly, check if a Module has been passed as an argument to a method that expects a callable instead.
+The object of type `Module` exists, but no method is defined for this combination of 
+    dot_([1.0, 2.0], [3.0, 4.0])  =>  11.0
+    midpoint(hull([1.0, 4.0]))  =>  2.5
+    1.0 in hull([1.0, 4.0])  =>  true
+    mean_([1.0, 2.0])  =>  1.5
+    hull([Fixed(1.5), Fixed(2.0)])  =>  RAISES MethodError: MethodError: objects of type Module are not callable.
+In case you did not try calling it explicitly, check if a Module has been passed as an argument to a method that expects a callable instead.
+The object of type `Module` exists, but no method is defined for this combination of 

@@ -1,0 +1,60 @@
+--- a/src/gf.c	2026-12-26 04:22:33.762655113 +0100
++++ b/src/gf.c	2026-12-26 04:22:33.776023573 +0100
+@@ -11255,6 +11255,48 @@
+     JL_GC_POP();
+ }
+ 
++// (a check, not part of the build: JULIA_SITE_VERIFY=<file>, each hit of a non-leaf entry at a site against the lookup)
++static _Atomic(size_t) site_nverified = 0, site_nwrong = 0;
++static void site_verify_end(void)
++{
++    FILE *f = fopen(getenv("JULIA_SITE_VERIFY"), "a");
++    if (f) {
++        fprintf(f, "%zu hits verified, %zu wrong\n", jl_atomic_load(&site_nverified), jl_atomic_load(&site_nwrong));
++        fclose(f);
++    }
++}
++static NOINLINE void site_verify(jl_value_t *F, jl_value_t **args, size_t nargs, jl_typemap_entry_t *entry, size_t world)
++{
++    static int on = -1;
++    if (on < 0 && (on = getenv("JULIA_SITE_VERIFY") != NULL))
++        atexit(site_verify_end);
++    // (a builtin has one method. `svec(X)` is called in `@trait X` before the set is open: the type `Type{X}` formed here, then, would keep that X is no set)
++    if (!on || jl_typetagis(F, jl_builtin_type) || jl_isa(F, (jl_value_t*)jl_builtin_type))
++        return;
++    jl_tupletype_t *vt = arg_type_tuple(F, args, nargs);
++    JL_GC_PUSH2(&vt, &entry);
++    if (jl_member_hook != NULL && !jl_mt_find_cache_entry(jl_method_table->cache, vt, world)) // (as the lookup's own miss)
++        member_hook_at_dispatch(vt, world);
++    jl_method_instance_t *want = jl_mt_assoc_by_type(jl_method_table, jl_method_table->cache, vt, world);
++    jl_atomic_fetch_add_relaxed(&site_nverified, 1);
++    if (want == NULL || want->def.method != entry->func.linfo->def.method) {
++        jl_atomic_fetch_add_relaxed(&site_nwrong, 1);
++        ios_t o;
++        if (ios_file(&o, getenv("JULIA_SITE_VERIFY"), 0, 1, 1, 0)) {
++            ios_seek_end(&o);
++            jl_printf((JL_STREAM*)&o, "MISMATCH at world %zu: call ", world);
++            jl_static_show((JL_STREAM*)&o, (jl_value_t*)vt);
++            jl_printf((JL_STREAM*)&o, "\n  held ");
++            jl_static_show((JL_STREAM*)&o, (jl_value_t*)entry->sig);
++            jl_printf((JL_STREAM*)&o, "\n  lookup gives ");
++            jl_static_show((JL_STREAM*)&o, want ? want->specTypes : jl_nothing);
++            jl_printf((JL_STREAM*)&o, "\n");
++            ios_close(&o);
++        }
++    }
++    JL_GC_POP();
++}
++
+ STATIC_INLINE jl_method_instance_t *jl_lookup_generic_(jl_value_t *F, jl_value_t **args, uint32_t nargs,
+                                                        uint32_t callsite, size_t world)
+ {
+@@ -11363,6 +11405,8 @@
+     jl_method_instance_t *mfunc;
+     if (entry) {
+ have_entry:
++        if (i < 4 && !entry->isleafsig)
++            site_verify(F, args, nargs, entry, world);
+         mfunc = entry->func.linfo;
+     }
+     else {

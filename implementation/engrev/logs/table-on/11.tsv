@@ -1,0 +1,27 @@
+B	none	any(z -> isequal(z, x), v)	pass	runs	0	1.9		
+B	IntegerLike	x == x	pass	runs	0	0.1		
+B	FloatLike	v == v	pass	runs	0	0.2		
+B	IntegerLike	isless(x, x)	pass	runs	0	0.1		
+B	IntegerLike	x > 0	pass	runs	0	0.1		
+DT	none	copy(d)	pass	runs	0	0.2		
+I	none	i	pass	runs	0	0.1		
+I	none	let z = x; z isa AbstractString ? length(z) : 0 end	pass	runs	0	0.2		
+I	none	foldl((a, z) -> a + f(z), v; init = 0)	pass	runs	1	1.1		g(1, Union{Int,String}[1, "b"], (z -> 1)) @Union{Int,String} NOBUILD unbacked it splits over the members of Callable{Tuple{Union{Int64, String}}, Int64}
+I	IntegerLike	searchsortedfirst(v, x)	pass	runs	0	0.2		
+I	Tr	op1(op2(x))	pass	runs	0	0.1		
+S	none	string(x, i)	pass	runs	0	0.2		
+S	Tr	join(map(op3, v))	pass	runs	0	0.2		
+T	Tr	Ref(x)[]	pass	runs	0	0.2		
+T	Tr	pop!(v)	pass	runs	0	0.3		
+T	Tr	first(Iterators.reverse(v))	pass	runs	0	0.2		
+T	FloatLike	x + x	pass	runs	0	0.1		
+T	IntegerLike	one(T)	pass	runs	0	0.1		
+T	FloatLike	x + 1	pass	runs	0	0.1		
+T	FloatLike	exp(x)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(exp), T} (string:19) / g: notyet: not yet: Julia's undeclared typeof(exp) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	Comparable	clamp(x, x, x)	pass	runs	0	0.2		
+UT	none	((i > 1) ? x : nothing)	pass	runs	0	0.2		
+VI	Tr	op1.(v)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Vector{Int64}}, Any} (string:19)	
+VT	none	T[]	pass	raises 1/11	0	0.2		g(1) @Union{Int,String} RAISES ErrorException RESULT Vector{Int64}
+VT	none	copyto!(similar(v), v)	pass	runs	0	0.2		
+VT	Arithmetic	map(+, v, v)	refused	runs	0	0.5	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	Tr	map(op2, v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

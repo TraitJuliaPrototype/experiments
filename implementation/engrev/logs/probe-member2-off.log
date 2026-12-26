@@ -1,0 +1,58 @@
+node csp14c03, 2026-12-26T11:59:59+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+-- g(x::T)::Box1{T}
+A1: PASSES
+B1: PASSES
+D1: PASSES
+    D1.h(1) => RAISES NotFullyTypedError: not fully typed: h(::Int64) a build refuses 1 call it cannot resolve: string:8 `Main.A1.g(::P1{Float64})` cannot be resolved: its argument types are not known when compiled → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result each 
+-- g(x::T, v::Vector{T})::Box1{T}
+A2: PASSES
+B2: PASSES
+D2: PASSES
+    D2.h(1) => RAISES NotFullyTypedError: not fully typed: h(::Int64) a build refuses 1 call it cannot resolve: string:8 `Main.A2.g(::P1{Float64}, ::Vector{Main.B2.P1{Float64}})` cannot be resolved: its argument types are not known when compiled → give the values concrete types (a typed field or container, a function barrier), or type them by a trait
+-- g(x::T, u::Union{Nothing,T})::Box1{T}
+A3: PASSES
+B3: PASSES
+D3: PASSES
+    D3.h(1) => RAISES NotFullyTypedError: not fully typed: h(::Int64) a build refuses 1 call it cannot resolve: string:8 `Main.A3.g(::P1{Float64}, ::Nothing)` cannot be resolved: its argument types are not known when compiled → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the r
+-- g(x::T, f::Callable{Tuple{T},Int})::Box1{T}
+A4: PASSES
+B4: PASSES
+D4: REFUSED PackageCheckError: PackageCheckError: the module Main.D4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D4), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t
+-- g(x::T, f::Callable{Tuple{T},Int})::Vector{T}
+A5: PASSES
+B5: PASSES
+D5: REFUSED PackageCheckError: PackageCheckError: the module Main.D5 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D5), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t
+-- g(x::T, f::Callable{Tuple{T},Int})::T
+A6: PASSES
+B6: PASSES
+D6: REFUSED PackageCheckError: PackageCheckError: the module Main.D6 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D6), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t
+-- g(x::T, f::Callable{Tuple{T},Int})::Union{Nothing,T}
+A7: PASSES
+B7: PASSES
+D7: REFUSED PackageCheckError: PackageCheckError: the module Main.D7 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D7), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t
+-- g(x::Vector{T}, f::Callable{Tuple{T},Int})::Vector{T}
+A8: PASSES
+B8: PASSES
+D8: REFUSED PackageCheckError: PackageCheckError: the module Main.D8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D8), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t
+-- g(x::T, f::Callable{Tuple{T},T})::T
+A9: PASSES
+B9: PASSES
+D9: REFUSED PackageCheckError: PackageCheckError: the module Main.D9 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.D9), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: h(::Int64)
+      refusal: unresolved call: t

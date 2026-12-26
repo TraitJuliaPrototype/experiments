@@ -1,0 +1,69 @@
+node csp14c03, 2026-12-26T11:35:25+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+== load UniqA
+ERROR: LoadError: PackageCheckError: the module UniqA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(UniqA), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: entries(::Array{T, 1}, ::Bool) where {T}
+      T (open): fault
+      refusal: unresolved call: OrderStyle(
+  _declared_result(
+    eltype(A::Vector{TraitWorld.Opaque{1}})::Any,
+    Type::Type{Type},
+    eltype::typeof(eltype),
+    A::Vector{TraitWorld.Opaque{1}}
+  )::Type
+)::Any at set.jl:551 below entries (UniqA.jl:7)
+      refusal [at the immutable stand-in OpaqueBits{1}]: unresolved call: OrderStyle(
+  _declared_result(
+== load UniqB
+== load UniqC
+ERROR: LoadError: PackageCheckError: the module UniqA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(UniqA), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: entries(::Array{T, 1}, ::Bool) where {T}
+      T (open): fault
+      refusal: unresolved call: OrderStyle(
+  _declared_result(
+    eltype(A::Vector{TraitWorld.Opaque{1}})::Any,
+    Type::Type{Type},
+    eltype::typeof(eltype),
+    A::Vector{TraitWorld.Opaque{1}}
+  )::Type
+)::Any at set.jl:551 below entries (UniqA.jl:7)
+      refusal [at the immutable stand-in OpaqueBits{1}]: unresolved call: OrderStyle(
+  _declared_result(
+== session
+ERROR: LoadError: PackageCheckError: the module UniqA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(UniqA), mode enforce: 0 surface faults; 1 entry checked at their check signatures, 1 not fully typed there
+  rule 7: entries(::Array{T, 1}, ::Bool) where {T}
+      T (open): fault
+      refusal: unresolved call: OrderStyle(
+  _declared_result(
+    eltype(A::Vector{TraitWorld.Opaque{1}})::Any,
+    Type::Type{Type},
+    eltype::typeof(eltype),
+    A::Vector{TraitWorld.Opaque{1}}
+  )::Type
+)::Any at set.jl:551 below entries (UniqA.jl:7)
+      refusal [at the immutable stand-in OpaqueBits{1}]: unresolved call: OrderStyle(
+  _declared_result(
+    eltype(A::Vector{TraitWorld.OpaqueBits{1}})::Any,
+    Type::Type{Type},
+    eltype::typeof(eltype),
+    A::Vector{TraitWorld.OpaqueBits{1}}
+  )::Type
+)::Any at set.jl:551 below entries (UniqA.jl:7)
+      narrowed: a test of layout of T → OpaqueBits{1}: 1 fault
+      rests on: rests on Base's `allunique` at allunique(::Vector{Opaque{1}}) in entries (UniqA.jl:7)
+      rests on: a type test, typeof(x) === Union{}, in Base.promote_typejoin_union (promotion.jl:198)
+      rests on: a type test, isa(Type{TraitWorld.Opaque{1}}, UnionAll), in Base.promote_typejoin_union (promotion.jl:198)
+      rests on: a type test, isa(Type{TraitWorld.Opaque{1}}, Union), in Base.promote_typejoin_union (promotion.jl:198)
+      rests on: a type test, isa(Type{TraitWorld.Opaque{1}}, DataType), in Base.promote_typejoin_union (promotion.jl:198)
+      rests on: a type test, Opaque{1} <: Tuple, in Base.promote_typejoin_union (promotion.jl:198)
+      rests on: a type test, isa(Memory{TraitWorld.Opaque{1}}, Memory{Nothing}), in Base.convert (genericmemory.jl:226)
+      rests on: a type test, isa(Memory{TraitWorld.Opaque{1}}, Memory{UInt8}), in Base.convert (genericmemory.jl:226)
+      rests on: a type test, isa(Opaque{1}, Nothing), in Base.setindex! (genericmemory.jl:264)
+== trimmed build: exit 1, errors 0, warnings 0
+      rests on: a type test, isa(Opaque{1}, Nothing), in Base.setindex! (genericmemory.jl:264)
+      rests on: a type test, isa(Opaque{1}, UInt8), in Base.setindex! (genericmemory.jl:264)
+      rests on: a type test, isa(Type{TraitWorld.Opaque{1}}, Union), in Base.aligned_sizeof (runtime_internals.jl:611)
+      rests on: a test of layout, allocatedinline at Type{TraitWorld.Opaque{1}} in Base.aligned_sizeof (runtime_internals.jl:611)
+Stacktrace:

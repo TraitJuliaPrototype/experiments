@@ -1,0 +1,42 @@
+node csp14c06, 2026-12-26T11:42:13+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+== load ConfigA
+== session
+program fully typed: false
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 2 causes:
+  /p/projects/coen/julia-trait-bound/wt/engrev-tmp/config-on/prog.jl:3  `verbose()` reaches code whose types are not known: `SETTINGS[:verbose]` is `Any` in `verbose` (ConfigA/src/ConfigA.jl:9)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      2 calls are refused because of it, as `isequal(::Bool, ::Any)`
+  /p/projects/coen/julia-trait-bound/wt/engrev-tmp/config-on/prog.jl:3  `columns!([1, 2, 3 + length(args)])` reaches code whose types are not known: `SETTINGS[:width]` is `Any` in `columns!` (ConfigA/src/ConfigA.jl:13)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `push!(::Vector{Int64}, ::Any)`
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+86 true
+main returns 0
+86 true
+== trimmed build: exit 1, errors 6, warnings 0
+Error #1: unresolved call from statement isequal(
+  true::Bool,
+  getindex(SETTINGS::Dict{Symbol, Any}, :verbose::Symbol)::Any
+)::Any
+
+Stacktrace:
+ [1] verbose()
+--
+Error #2: unresolved call from statement convert(
+  Bool::Type{Bool},
+  isequal(
+    true::Bool,
+    getindex(SETTINGS::Dict{Symbol, Any}, :verbose::Symbol)::Any
+  )::Any
+)::Any
+--
+Error #3: unresolved call from statement convert(
+  Int64::Type{Int64},
+  getindex(SETTINGS::Dict{Symbol, Any}, :width::Symbol)::Any
+)::Any
+
+Stacktrace:
+
+Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+Trim verify finished with 6 errors, 0 warnings.

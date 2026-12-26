@@ -1,0 +1,27 @@
+B	none	haskey(d, x)	pass	runs	0	1.7		
+B	none	isbitstype(T)	pass	runs	0	0.1		
+B	Comparable	x in v	refused	runs	0	0.2	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	IntegerLike	(x, 1) == (x, 1)	pass	runs	0	0.1		
+B	FloatLike	iszero(x)	pass	runs	0	0.1		
+DI	none	Dict(1 => x)	pass	raises 1/11	0	0.5		g(1) @Union{Int,String} RAISES ErrorException RESULT Dict{Int64, Int64}
+F	IntegerLike	Float64(x)	pass	runs	0	0.1		
+I	none	length(Set(v))	pass	runs	0	0.3		
+I	none	mapreduce(f, +, v; init = 0)	pass	runs	1	1.0		g(1, Union{Int,String}[1, "b"], (z -> 1)) @Union{Int,String} NOBUILD unbacked it splits over the members of Callable{Tuple{Union{Int64, String}}, Int64}
+I	Arithmetic	count(==(x), v)	pass	runs	0	0.2		
+I	IntegerLike	cmp(x, x)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: Julia's undeclared typeof(cmp) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+S	none	repr(x)	pass	runs	0	0.1		
+S	none	string(c)	pass	runs	0	0.2		
+T	none	v[1]	pass	runs	0	0.1		
+T	none	unbox(c)	pass	runs	0	0.1		
+T	none	convert(T, x)	pass	runs	0	0.1		
+T	none	first(sort(v; by = hash))	pass	runs	0	1.9		
+T	FloatLike	-x	pass	runs	0	0.1		
+T	IntegerLike	oftype(x, 1)	pass	runs	0	0.1		
+T	FloatLike	prod(v)	refused	runs	0	0.7	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, AbstractString}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(convert), Type{T}, AbstractString} (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	FloatLike	min(x, x)	pass	runs	0	0.1		
+T	Comparable	partialsort(v, 1)	pass	runs	0	5.3		
+VI	none	[f(z) for z in v]	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{Int64}}, Vector} converts each item, Tuple{typeof(convert), Type{Int64}, Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19)	
+VT	none	[z for z in v]	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	none	vcat(x, v)	refused	raises 1/11	0	1.1	PackageCheckError g: dispatch: an ambiguity for some type under the bound: Tuple{typeof(vcat), T, Vector{T}} (string:19) / g: notyet: not yet: Julia's undeclared typeof(vcat) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	g([1], Vector{Int}[[1], [2, 3]]) @Vector{Int} RAISES MethodError MethodError: Cannot `convert` an object of type Int64 to an object of type Vector{Int64} The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is declared `conver
+VT	IntegerLike	sort!(copy(v); rev = true)	pass	runs	0	12.7		
+VT	Arithmetic	cumsum(v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

@@ -1,0 +1,23 @@
+node csp14c03, 2026-12-26T12:03:51+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine on
+A1: PASSES
+P1m: PASSES
+P0m: PASSES
+D1: PASSES
+D0: PASSES
+    D1.h(1) => RAISES ImplementError: Main.P1m.P1{Float64} cannot be a member of Base.Equatable - `g` at Tuple{Main.P1m.P1{Float64}} infers Main.A1.Box1{Main.P1m.P1{Float64}}, outside Main.A1.Box1{T<:Base.Equatable}, the declared result of `g(::T)::Main.A1.Box1{T<:Base.Equatable} where {T <: Base.Equatable}` (Main.A1, string:9)
+    sprint(show, MIME"text/plain"(), TraitWorld.builds_ahead(D1)) => "builds_ahead: Main.D1, 1 entries\n 1 passes and builds"
+    D0.h(1) => 2
+    sprint(show, MIME"text/plain"(), TraitWorld.builds_ahead(D0)) => "builds_ahead: Main.D0, 1 entries\n 1 passes and builds"
+    TraitWorld._declared_set_problems(Base.Equatable, P0m.P0) => ["`g` at Tuple{Main.P0m.P0} infers Main.A1.Box1{Main.P0m.P0}, outside Main.A1.Box1{T<:Base.Equatable}, the declared result of `g(::T)::Main.A1.Box1{T<:Base.Equatable} where {T <: Base.Equatable}` (Main.A1, string:9)"]
+    TraitWorld._declared_set_problems(Base.Equatable, P1m.P1{Float64}) => ["`g` at Tuple{Main.P1m.P1{Float64}} infers Main.A1.Box1{Main.P1m.P1{Float64}}, outside Main.A1.Box1{T<:Base.Equatable}, the declared result of `g(::T)::Main.A1.Box1{T<:Base.Equatable} where {T <: Base.Equatable}` (Main.A1, string:9)"]
+    TraitWorld._declared_set_problems(Base.Equatable, Int) => ["`g` at Tuple{Int64} infers Main.A1.Box1{Int64}, outside Main.A1.Box1{T<:Base.Equatable}, the declared result of `g(::T)::Main.A1.Box1{T<:Base.Equatable} where {T <: Base.Equatable}` (Main.A1, string:9)"]
+    P1m.P1(1, 2.5) == P1m.P1(1, 2.5) => true
+-- a package that declares its member after A's function is there, and another's function not its own business
+    (struct Q0; a::Int; end; Base.:(==)(p::Q0, q::Q0)::Bool = p.a == q.a; @implement Base.Equatable Q0; A1.g(Q0(1)).n) => 2
+-- the same function with the variable of the declared result bound at the member (in this process only)
+    TraitWorld._declared_set_problems(Base.Equatable, P1m.P1{Float64}) => String[]
+    TraitWorld._declared_set_problems(Base.Equatable, Int) => String[]
+    D1.h(1) => 2
+P2m: PASSES
+D2: PASSES
+    D2.h(1) => 2

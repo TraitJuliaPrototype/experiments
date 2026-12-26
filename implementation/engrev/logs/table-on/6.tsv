@@ -1,0 +1,27 @@
+B	none	x isa AbstractString	pass	runs	0	1.7		
+B	none	isassigned(v, 1)	pass	runs	0	0.1		
+B	FloatLike	x in v	pass	runs	0	0.2		
+B	Arithmetic	(x, 1) == (x, 1)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	FloatLike	isnan(x)	pass	runs	0	0.1		
+DI	none	Dict(pairs(v))	pass	runs	0	0.5		
+F	none	let z = x; z isa Float64 ? z : 0.0 end	pass	runs	0	0.1		
+I	none	count(z -> isequal(z, x), v)	pass	runs	0	0.3		
+I	none	length(collect(zip(v, w)))	pass	runs	0	0.2		
+I	Comparable	something(findfirst(==(x), v), 0)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, Nothing} (string:19)	
+I	FloatLike	trunc(Int, x)	refused	runs	0	0.2	PackageCheckError g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+S	none	string(v)	pass	runs	0	0.2		
+S	none	string(d)	pass	runs	0	0.2		
+T	none	v[end]	pass	runs	0	0.1		
+T	none	deepcopy(x)	pass	runs	0	0.1		
+T	none	get!(() -> x, di, i)	pass	runs	0	0.2		
+T	none	copy(x)	refused	raises 6/11	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(copy), T} (string:19) / g: notyet: not yet: Julia's undeclared typeof(copy) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	g("1") @String RAISES MethodError MethodError: no method matching copy(::String) The function `copy` exists, but no method is defined for this combination of argument types. Closest candidates are: copy(!Matched::Compiler.IRCode) @ Base ../usr/share/juli ;; g(:a) @Symbol RAISES MethodError MethodError: no method matching copy(::Symbol) The function `copy` exists, but no method is defined for this combination of argument types. Closest candidates are: copy(!Matched::Compiler.IRCode) @ Base ../usr/share/juli ;; g(missing) @Missing RAISES MethodError MethodError: no method matching copy(::Missing) The function `copy` exists, but no method is defined for this combination of argument types. Closest candidates are: copy(!Matched::Compiler.IRCode) @ Base ../usr/share/jul ;; g(nothing) @Nothing RAISES MethodError MethodError: no method matching copy(::Nothing) The function `copy` exists, but no 
+T	FloatLike	zero(x)	pass	runs	0	0.1		
+T	Arithmetic	oftype(x, 1)	pass	runs	0	0.1		
+T	IntegerLike	abs(x)	pass	runs	0	0.1		
+T	IntegerLike	maximum(v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	FloatLike	partialsort(v, 1)	pass	runs	0	5.1		
+VI	none	collect(eachindex(v))	pass	runs	0	0.2		
+VT	none	map(identity, v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	none	collect(Set(v))	pass	runs	0	0.3		
+VT	IntegerLike	v .+ v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	FloatLike	[z + z for z in v]	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

@@ -1,0 +1,41 @@
+node csp14c05, 2026-12-26T11:42:13+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+== load ConfigA
+ERROR: LoadError: PackageCheckError: the module ConfigA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(ConfigA), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 2 not fully typed there
+  rule 7: verbose()
+      refusal: unresolved call: isequal(
+  true::Bool,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at ConfigA.jl:9 below verbose (ConfigA.jl:9)
+  rule 7: columns!(::Vector{Int64})
+      refusal: unresolved call: convert(
+  Int64::Type{Int64},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at array.jl:1344 below columns! (ConfigA.jl:13)
+      rests on: rests on Base's `push!` at push!(::Vector{Int64}, ::Any) in columns! (ConfigA.jl:13)
+ERROR: The following 1 package failed to precompile:
+== session
+ERROR: LoadError: PackageCheckError: the module ConfigA is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(ConfigA), mode enforce: 0 surface faults; 2 entries checked at their check signatures, 2 not fully typed there
+  rule 7: verbose()
+      refusal: unresolved call: isequal(
+  true::Bool,
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at ConfigA.jl:9 below verbose (ConfigA.jl:9)
+  rule 7: columns!(::Vector{Int64})
+      refusal: unresolved call: convert(
+  Int64::Type{Int64},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at array.jl:1344 below columns! (ConfigA.jl:13)
+      rests on: rests on Base's `push!` at push!(::Vector{Int64}, ::Any) in columns! (ConfigA.jl:13)
+Stacktrace:
+  1 dependency had output during precompilation:
+ERROR: LoadError: The following 1 package failed to precompile:
+ConfigA 
+Failed to precompile ConfigA [0f6effac-0000-4000-8000-000000000007] to "/p/projects/coen/julia-trait-bound/wt/engrev-depot/off/compiled/v1.13/ConfigA/jl_fpw4gG" (ProcessExited(1)).
+== trimmed build: exit 1, errors 0, warnings 0
+  Int64::Type{Int64},
+  memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+)::Any at array.jl:1344 below columns! (ConfigA.jl:13)
+      rests on: rests on Base's `push!` at push!(::Vector{Int64}, ::Any) in columns! (ConfigA.jl:13)
+Stacktrace:

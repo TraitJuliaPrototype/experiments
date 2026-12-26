@@ -1,0 +1,27 @@
+B	none	allunique(v)	pass	runs	1	1.9		g(1, Union{Int,String}[1, "b"]) @Union{Int,String} NOBUILD fails hash( key::Any )::Any in hashindex at dict.jl:129
+B	FloatLike	x == x	pass	runs	0	0.1		
+B	Arithmetic	v == v	refused	runs	0	0.2	PackageCheckError g: notyet: not yet: the variables of a method at Tuple{typeof(==), Vector{T}, Vector{T}} (==) (string:19) / g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	FloatLike	isless(x, x)	pass	runs	0	0.1		
+B	FloatLike	x > 0	pass	runs	0	0.2		
+DT	none	merge(d, d)	pass	runs	0	0.4		
+I	none	1	pass	runs	0	0.1		
+I	none	f(x)	pass	runs	0	1.0		
+I	none	ndims(v)	pass	runs	0	0.1		
+I	FloatLike	searchsortedfirst(v, x)	pass	runs	0	0.2		
+I	Tr	maximum(op1, v; init = 0)	pass	runs	0	0.3		
+S	none	s * s	pass	runs	0	0.1		
+T	none	identity(x)	pass	runs	0	0.1		
+T	none	something(u, x)	refused	runs	0	0.2	PackageCheckError g: narrow: a method takes the call at Some, a type no stand-in stands under: its arm cannot be read (something) (string:19) / g: notyet: not yet: Julia's undeclared typeof(something) at an open value, its result at the bound Union{Nothing, _S1} where _S1 (no declaration states it in the variable's terms); read, a method takes the call at Some, a type no stand-in stands under: its arm cannot be read (something) (some.jl:100) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typ	
+T	none	(a = x, b = i).a	pass	runs	0	0.2		
+T	none	fetch(Threads.@spawn(x))::T	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A252.var"#g##0#g##1"{T} at an open value: Tuple{Type{Task}, Main.A252.var"#g##0#g##1"{T}}; read, not yet: a foreign call given code, Main.A252.var"#g##0#g##1"{T}, which it may run where no check asks for it (boot.jl:664) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(setproperty!), Any, Symbol, Bool} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Threads._spawn_set_thrpool), Any, Symbol} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(schedule), Any} (string:19) / g: dispatch: left to dispatch: Tuple{typeof(fetch), Any} (string:19)	
+T	Arithmetic	x + x	pass	runs	0	0.1		
+T	FloatLike	one(T)	pass	runs	0	0.1		
+T	Arithmetic	x + 1	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(+), T, Int64}; a number trait (`T <: IntegerLike`, `T <: FloatLike`) states it beside an `Int` (string:19) / g: notyet: not yet: Julia's undeclared typeof(+) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) 	
+T	IntegerLike	div(x, one(T))	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: Julia's undeclared typeof(div) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	IntegerLike	clamp(x, x, x)	pass	runs	0	0.1		
+UT	none	(isempty(v) ? nothing : x)	pass	runs	0	0.2		
+VT	none	v	pass	runs	0	0.1		
+VT	none	append!(T[], v)	pass	runs	0	0.2		
+VT	none	resize!(copy(v), 1)	pass	runs	0	0.2		
+VT	IntegerLike	zeros(T, 2)	refused	runs	0	0.8	PackageCheckError g: nomethod: no method: `zeros` calls `convert(::Type{Int32}, ::_S1<:IntegerLike)` where {_S1<:IntegerLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	Tr	op2.(v)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: dispatch: left to dispatch: Tuple{typeof(Base.Broadcast.materialize), Any} (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

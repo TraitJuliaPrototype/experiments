@@ -1,0 +1,5 @@
+#!/bin/bash
+# what a definition and a membership cost (probes/deftime.jl): instructions, the difference to the same program without them.   tools-local/onnode.sh -c 4 -m 20G -t 1:00:00 -- bash <this> [definitions] [callers]     logs/deftime<-LABEL>.log
+H=$(cd "$(dirname "$0")" && pwd); L=$H/logs/deftime${LABEL:+-$LABEL}.log; : > $L; n=${1:-2000}; c=${2:-2}
+for f in "" --compile-by-facts=all; do for a in base late; do ( export A=$a; source $H/common.sh; header >> $L; for w in none plain sets joins members; do perf stat -r 5 -x, -e instructions:u -o $TMPDIR/dt $J $f --project=$LIB $H/probes/deftime.jl $w $n $c > $TMPDIR/dt.out 2>&1; echo "$a	${f:-product}	$w	$(grep instr $TMPDIR/dt | cut -d, -f1)	$(tail -1 $TMPDIR/dt.out)" >> $L; done ); done; done
+awk -F'\t' -v n=$n '$3 != "" {v[$1, $2, $3] = $4} END {for (f in v) {split(f, k, SUBSEP); if (k[1] == "base" && k[3] != "none") {p = k[3] == "members" ? "sets" : "none"; b = (v[f] - v["base", k[2], p]) / n; l = (v["late", k[2], k[3]] - v["late", k[2], p]) / n; printf "SUM\t%s\t%s\tbase %.3f M\tlate %.3f M\t%+.2f %%\n", k[2], k[3], b / 1e6, l / 1e6, 100 * (l / b - 1)}}}' $L | sort >> $L; cat $L

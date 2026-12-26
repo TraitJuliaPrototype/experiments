@@ -1,0 +1,66 @@
+# A
+export Tr, op1, op2, op3, Box1, unbox, tag, rebox, g1
+@trait Tr begin
+    op1(t::Tr)::Int
+    op2(t::Tr)::Self
+    op3(t::Tr)::String = "d"
+end
+struct Box1{T}
+    v::T
+    n::Int
+end
+function unbox(b::Box1{T})::T where {T}
+    return b.v
+end
+tag(b::Box1)::Int = b.n
+function rebox(b::Box1{T})::Box1{T} where {T}
+    return Box1(b.v, b.n + 1)
+end
+function g1(a1::T, a2::Union{Nothing,T}, a3::Callable{Tuple{T},Int}, a4::Vector{T})::Box1{T} where {T<:Base.Equatable}
+    x = a1
+    y = a1
+    v = a4
+    i = 2
+    s = "st"
+    u = a2
+    w2 = length(s)
+    for w1 in collect(keys(Dict{T,Int}()))
+        w2 = let z = a1; z isa Tr ? op1(z) : 0 end
+    end
+    return Box1(x, i)
+end
+# B
+export P1
+struct P1{E}
+    a::Int
+    e::E
+end
+function Base.:(==)(p::P1{E}, q::P1{E})::Bool where {E}
+    return p.a == q.a
+end
+@implement Base.Equatable P1{E} where {E}
+function Base.isequal(p::P1{E}, q::P1{E})::Bool where {E}
+    return isequal(p.a, q.a)
+end
+function Base.isless(p::P1{E}, q::P1{E})::Bool where {E}
+    return isless(p.a, q.a)
+end
+function Base.show(io::IO, p::P1{E})::Nothing where {E}
+    return print(io, "P", p.a)
+end
+function Base.string(p::P1{E})::Any where {E}
+    return "q"
+end
+function op1(p::P1{E})::Int where {E}
+    return p.a
+end
+function op2(p::P1{E})::P1{E} where {E}
+    return P1(p.a + 1, p.e)
+end
+@implement Tr P1{E} where {E}
+# calls
+g1(P1(1, 2.5), nothing, (z -> 1), P1{Float64}[P1(1, 2.5), P1(7, 0.5)])
+g1(3, nothing, (z -> 1), Int[1, 3])
+g1(1.5, nothing, (z -> 1), Float64[1.5, 2.5])
+g1("q", "q", (z -> 1), String["1", "q"])
+34004	pass	NOBUILD 1	5.0		g1(P1(1, 2.5), nothing, (z -> 1), P1{Float64}[P1(1, 2.5), P1(7, 0.5)]) @P1{Float64} NOBUILD fails (#self#::typeof(Main.A34004.g1))(a1::Main.B34004.P1{Float64}, a2::Nothing, Dynamic{Callable{Tuple{Main.B34004.P1{Float64}}, Int64}}(Main.Prog34004.var"#5#6"())::Dynamic{Callable{Tuple{Main.B34004.P1{F in g1 at string:21

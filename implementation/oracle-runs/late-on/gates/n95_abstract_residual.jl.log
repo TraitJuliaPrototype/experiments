@@ -1,0 +1,30 @@
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} nothing
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} nothing
+
+--- QAbs's precompile ---
+┌ Warning: the second net (rule 19): QAbs changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump(::Float64) (bump at PAbs.jl:11)
+│     which rests on Julia's `identity` at identity(::Shape): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - unresolved call from statement identity(
+│   getfield(LAST::Base.RefValue{PAbs.Shape}, :x::Symbol)::PAbs.Shape
+│ )::Any
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump2(::Float64) (bump2 at PAbs.jl:15)
+│     which rests on Julia's `identity` at identity(::Shape): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - unresolved call from statement identity(
+│   ccall(:((:jl_get_nth_field_checked,)))::PAbs.Shape
+│ )::Any
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/late-root/TraitWorld/src/composing.jl:342
+---
+┌ Warning: PackageCheckError: the check of Main.M4 refused 2 of 2 methods
+│   f4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(measure), PAbs.Shape} (none:7)
+│   g4: dispatch: left to dispatch: Tuple{typeof(identity), PAbs.Shape} (none:8)
+│   g4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(identity), PAbs.Shape} (none:8)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/late-root/TraitWorld/src/bounds.jl:7096
+FAULT rule 14: measure(::Shape) calls `measure`, QGood's undeclared function, at PAbs.Shape, an abstract type that is no set: its methods there are not final (another package adds one at its own type). Declare it, or call it at concrete types; in f4 (none:7)
+RESTS rests on Base's `identity` at identity(::Shape) in g4 (none:8)
+
+n95_abstract_residual: OK
+LIMIT: peak 824 MB, 16 s

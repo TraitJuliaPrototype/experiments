@@ -1,0 +1,88 @@
+# A
+export Tr, op1, op2, op3, Box1, unbox, tag, rebox, g1, g2
+@trait Tr begin
+    op1(t::Tr)::Int
+    op2(t::Tr)::Self
+    op3(t::Tr)::String = "d"
+end
+struct Box1{T}
+    v::T
+    n::Int
+end
+function unbox(b::Box1{T})::T where {T}
+    return b.v
+end
+tag(b::Box1)::Int = b.n
+function rebox(b::Box1{T})::Box1{T} where {T}
+    return Box1(b.v, b.n + 1)
+end
+function g1(a1::T, a2::Union{Nothing,T}, a3::Vector{T})::Bool where {T<:Tr}
+    x = a1
+    y = a1
+    v = a3
+    i = 2
+    s = "st"
+    u = a2
+    if (i > 1)
+        push!(v, x)
+    end
+    w1 = Ref(first(Iterators.reverse(v)))[]
+    w2 = 0.5
+    w3 = try
+        sizeof(T)
+    catch
+        (x, 1)[2]
+    end
+    return (i > 1)
+end
+function g2(a1::T, a2::Vector{T}, a3::T)::Union{Nothing,T} where {T}
+    x = a1
+    y = a3
+    v = a2
+    i = 2
+    s = "st"
+    u = (i > 1 ? x : nothing)
+    w2 = sortperm(v)[1]
+    for w1 in v
+        w2 = get(Dict{T,Int}(), w1, 0)
+    end
+    return u
+end
+# B
+export P1
+struct P1
+    a::Int
+end
+function Base.copy(p::P1)::Int
+    return p
+end
+function Base.iterate(p::P1)::Union{Nothing,Tuple{Int,Int}}
+    return (p.a, 1)
+end
+function Base.iterate(p::P1, s::Int)::Union{Nothing,Tuple{Int,Int}}
+    return nothing
+end
+function op1(p::P1)::Int
+    return p.a
+end
+function op2(p::P1)::P1
+    return P1(p.a + 1)
+end
+function op3(p::P1)::String
+    return string(p.a)
+end
+@implement Tr P1
+# calls
+g1(P1(1), nothing, P1[P1(1), P1(7)])
+g2(P1(7), P1[P1(1), P1(7)], P1(1))
+g2(1, Int[1, 3], 1)
+g2(0x01, UInt8[0x01, 0x03], 0x01)
+g2(1.5, Float64[1.5, 2.5], 2.5)
+g2("q", String["1", "q"], "1")
+g2(:a, Symbol[:a, :b], :b)
+g2([1], Vector{Int}[[1], [2, 3]], [2, 3])
+g2(missing, Missing[missing, missing], missing)
+g2(nothing, Nothing[nothing, nothing], nothing)
+g2((1, "a"), Tuple{Int,String}[(1, "a"), (2, "b")], (2, "b"))
+g2("b", Union{Int,String}[1, "b"], 1)
+38022	B refused	WRONG 2	9.9	DeclarationError DeclarationError: `op3(p::Main.B38022.P1)` at string:25 (Main.B38022) lies in no declared signature of `op3` (`op3(::Main.A38022.Tr)::String`): only Main.A38022, its owner, adds a form of call (traits §6.8)	g2(nothing, Nothing[nothing, nothing], nothing) @Nothing RAISES MethodError MethodError: no method matching isless(::Nothing, ::Nothing) The function `isless` exists, but no method is defined for this combination of argument types. Closest candidates are: isless(!Matched::Missing, ::Any) @ Base  ;; g2("b", Union{Int,String}[1, "b"], 1) @Union{Int,String} RAISES MethodError MethodError: no method matching isless(::String, ::Int64) The function `isless` exists, but no method is defined for this combination of argument types. Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` b

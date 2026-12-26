@@ -1,0 +1,27 @@
+B	none	i > i	pass	runs	0	1.7		
+B	Equatable	x == x	pass	runs	0	0.1		
+B	Comparable	v == v	refused	runs	0	0.2	PackageCheckError g: notyet: not yet: the variables of a method at Tuple{typeof(==), Vector{T}, Vector{T}} (==) (string:19) / g: nomethod: no method: Tuple{typeof(convert), Type{Bool}, Missing} (string:19)	
+B	FloatLike	x < x	pass	runs	0	0.1		
+B	IntegerLike	isless((x, 1), (x, 2))	pass	runs	0	0.1		
+DT	none	Dict(zip(v, 1:length(v)))	refused	runs	0	1.5	PackageCheckError g: nomethod: no method: `Dict` calls `convert(::Type{Int64}, ::_S1)` where {_S1}, `convert(::Type{_S1}, ::Int64)` where {_S1}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19) / g: notyet: not yet: the pass raised MethodError: no method matching keytype(::Type{Dict}) / The function `keytype` exists, but no method is defined for this combination of argument types. / / Closest candidates are: / keytype(!Matched::Type{ (string:18) / g: result: returns Any, outside the declared Dict{T, Int64} (string:18)	
+FT	Tr	op1	pass	runs	0	0.2		
+I	none	let z = x; z isa Int ? z : 0 end	pass	runs	0	0.1		
+I	none	sizeof(T)	pass	runs	0	0.2		
+I	Arithmetic	something(findfirst(==(x), v), 0)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method: Tuple{typeof(convert), Type{Int64}, Nothing} (string:19)	
+I	Tr	sum(op1, v; init = 0)	pass	runs	0	0.3		
+S	none	lowercase(s)	pass	runs	0	0.1		
+S	Tr	op3(x)	pass	runs	0	0.1		
+T	Tr	last(v)	pass	runs	0	0.2		
+T	Tr	(x, i)[1]	pass	runs	0	0.2		
+T	Tr	foldl((a, b) -> b, v)	pass	runs	0	0.2		
+T	Tr	x isa Int ? x : x	pass	runs	0	0.1		
+T	FloatLike	zero(T)	pass	runs	0	0.1		
+T	Arithmetic	foldl(+, v; init = zero(T))	pass	runs	0	0.2		
+T	FloatLike	sqrt(abs(x))	pass	runs	0	0.1		
+T	IntegerLike	sort(v)[1]	pass	runs	0	12.2		
+T	Tr	foldl((a, b) -> op1(a) > op1(b) ? a : b, v)	pass	runs	0	0.2		
+VI	Tr	map(op1, v)	pass	runs	0	0.2		
+VT	none	unique(v)	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	none	sort(v; lt = (a, b) -> hash(a) < hash(b))	refused	runs	0	1.7	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A393.var"#g##0#g##1" at an open value: Tuple{typeof(Core.kwcall), @NamedTuple{lt::Main.A393.var"#g##0#g##1"}, typeof(sort), Vector{T}}; read, left to dispatch: Tuple{typeof(merge), @NamedTuple{}, NamedTuple} (sort.jl:1159) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	IntegerLike	map(+, v, v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	FloatLike	accumulate(+, v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	

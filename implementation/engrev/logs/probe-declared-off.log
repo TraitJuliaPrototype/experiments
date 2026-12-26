@@ -1,0 +1,27 @@
+node csp14c03, 2026-12-26T12:05:49+01:00, julia a15ed941b3, TraitWorld bf7c70a, engine off
+-- Base.:(==)(a::Cond, b::Cond)::Cond = a
+B1: REFUSED PackageCheckError: PackageCheckError: the module Main.B1 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.B1), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+  rule 10: ==(::Cond, ::Cond) (string:7): `==(a::Main.B1.Cond, b::Main.B1.Cond)` at s
+-- Base.isless(a::Cond, b::Cond)::Cond = a
+B2: REFUSED PackageCheckError: PackageCheckError: the module Main.B2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.B2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+  rule 10: isless(::Cond, ::Cond) (string:7): `isless(a::Main.B2.Cond, b::Main.B2.Con
+-- Base.length(a::Cond)::Cond = a
+B3: PASSES
+-- Base.isempty(a::Vector{Cond})::Cond = a[1]
+B4: REFUSED PackageCheckError: PackageCheckError: the module Main.B4 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.B4), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+  rule 10: isempty(::Vector{Cond}) (string:7): `isempty(a::Vector{Main.B4.Cond})` at 
+-- Base.in(a::Cond, v::Vector{Cond})::Cond = a
+B5: PASSES
+-- Base.any(f::Function, v::Vector{Cond})::Cond = v[1]
+B6: PASSES
+-- Base.allunique(v::Vector{Cond})::Cond = v[1]
+B7: PASSES
+-- Base.hash(a::Cond, h::UInt)::Cond = a
+B8: REFUSED PackageCheckError: PackageCheckError: the module Main.B8 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3):
+check_fully_typed(Main.B8), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 0 not fully typed there
+  rule 10: hash(::Cond, ::UInt64) (string:7): `hash(a::Main.B8.Cond, h::UInt64)` at s
+declared functions: 32
+== isempty haskey string isless ncodeunits copy IteratorSize isequal write showerror print read println hash show IndexStyle ndims & length eltype | sprint String displaysize get unsafe_read convert IteratorEltype unsafe_write repr !

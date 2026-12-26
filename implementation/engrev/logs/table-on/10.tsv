@@ -1,0 +1,27 @@
+B	none	any(isnothing, v)	pass	runs	0	1.7		
+B	Comparable	x == x	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, Base.BoolLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+B	IntegerLike	v == v	refused	runs	0	0.2	PackageCheckError g: notyet: not yet: the variables of a method at Tuple{typeof(==), Vector{T}, Vector{T}} (==) (string:19)	
+B	Comparable	isless(x, x)	pass	runs	0	0.1		
+B	FloatLike	isless((x, 1), (x, 2))	pass	runs	0	0.1		
+DT	none	Dict(z => 1 for z in v)	refused	runs	0	4.6	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A90.var"#g##0#g##1" at an open value: Tuple{Type{Dict}, Base.Generator{Vector{T}, Main.A90.var"#g##0#g##1"}}; read, left to dispatch: Tuple{typeof(Base.dict_with_eltype), Base.var"#Dict##0#Dict##1", Type} (abstractdict.jl:647) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Dict{T, Int64}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+FT	none	(z -> i)	pass	runs	0	0.2		
+I	none	get(d, x, 0)	pass	runs	0	0.2		
+I	none	length([z for z in v if isequal(z, x)])	pass	runs	0	0.2		
+I	Comparable	searchsortedfirst(v, x)	pass	runs	0	0.2		
+I	Tr	sum(op1(z) for z in v; init = 0)	pass	runs	0	0.3		
+S	none	string(i)	pass	runs	0	0.1		
+S	Tr	join((op3(z) for z in v), ",")	pass	runs	0	0.2		
+T	none	Ref(x)[]	pass	runs	0	0.1		
+T	none	pop!(v)	pass	runs	0	0.2		
+T	none	first(Iterators.reverse(v))	pass	runs	0	0.2		
+T	IntegerLike	x + x	pass	runs	0	0.1		
+T	Arithmetic	zero(T)	pass	runs	0	0.1		
+T	IntegerLike	x + 1	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, IntegerLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19) / g: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19)	
+T	FloatLike	convert(T, 0.5)	pass	runs	0	0.1		
+T	FloatLike	sort(v)[1]	pass	runs	0	16.1		
+T	Tr	argmax(op1, v)	pass	runs	0	0.2		
+VI	Tr	[op1(z) for z in v]	pass	runs	0	0.2		
+VT	none	v[1:1]	pass	runs	0	0.2		
+VT	none	[x for _ in 1:2]	refused	raises 1/11	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	g(1) @Union{Int,String} RAISES ErrorException RESULT Vector{Int64}
+VT	FloatLike	map(+, v, v)	refused	runs	0	0.3	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+VT	Arithmetic	accumulate(+, v)	refused	runs	0	0.2	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector} converts each item, Tuple{typeof(convert), Type{T}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
