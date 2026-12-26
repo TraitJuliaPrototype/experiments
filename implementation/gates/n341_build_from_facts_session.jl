@@ -1,3 +1,4 @@
+# project: TraitWorld
 # n341 (finding 1039; TraitWorld): a trimmed build from a session under --compile-by-facts=all, on a new depot. The session's system image is `sysfacts`, which fits no image without the setting; and a
 # process that writes a whole image makes no package images and does not initialize what it loads from source, so a package that calls LAPACK while it loads ended the build with signal 11 (v1.13.2's
 # process does the same, ../cycle/logs/noinit-plain.log). The build starts from the default image and makes the images first.
