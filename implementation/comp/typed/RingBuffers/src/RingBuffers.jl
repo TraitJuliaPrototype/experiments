@@ -118,7 +118,7 @@ end
 
 function Base.show(io::IO, rb::RingBuffer)
     print(io, "RingBuffer(")
-    @assume join(io, rb, ", ")::Nothing
+    join(io, rb, ", ")
     print(io, "; capacity = ", capacity(rb), ")")
 end
 function Base.show(io::IO, ::MIME"text/plain", rb::RingBuffer)

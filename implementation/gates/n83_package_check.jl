@@ -149,7 +149,7 @@ refused("rule9", quote module R9
     @enforce_fully_typed @trait_module
     export f9
     f9(x::Int)::Int = Base.inferencebarrier(x) + 1
-end end, "f9", "left to dispatch")
+end end, "f9", "no method for some type of the call: Tuple{typeof(+), <:Any, Int64}")
 
 Core.eval(Main, :(module Own10; using TraitWorld; export g10; @declare g10(x::Int)::Int; g10(x::Int) = x; end))
 e = refused("rule10", quote module R10
@@ -170,7 +170,7 @@ refused("rule14", quote module R14
     @enforce_fully_typed @trait_module
     export h14
     function h14(v::Vector{T})::T where {T}; Main.Dep14.first14(v); end
-end end, "undeclared function at an open value", "first14")
+end end, "undeclared: nothing states what", "first14")
 
 refused("rule15", quote module R15
     using TraitWorld
@@ -207,7 +207,7 @@ refused("rule16", quote module R16
         cols::Vector{Col16}
     end
     mix16!(t::Tab16)::Nothing = put16!(t.cols[1], get16(t.cols[2], 1))
-end end, "left to dispatch", "put16!")
+end end, "nomethod", "put16!")
 
 # --- the review's P1 to P6 --------------------------------------------------------------------------------------------
 # P1: a trait with no member; the operation's call is typed by its declared result, so the code after it is checked
@@ -220,7 +220,7 @@ refused("P1", quote module P1
     end
     hole(v) = Base.inferencebarrier(v) + 1
     use1(x::X1)::Float64 = hole(val1(x))
-end end, "use1", "left to dispatch")
+end end, "use1", "no method for some type of the call: Tuple{typeof(+), <:Any, Int64}")
 
 refused("P2", quote module P2
     using TraitWorld

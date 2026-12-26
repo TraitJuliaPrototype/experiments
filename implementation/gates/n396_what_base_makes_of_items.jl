@@ -28,7 +28,7 @@ const PASS = [("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(
     ("<:Comparable", "(v::Vector{T})::T", ANY, "maximum(v)"), ("<:Comparable", "(v::Vector{T})::T", ANY, "max(v[1], v[2])"),
     ("<:Comparable", "(v::Vector{T})::Vector{Int}", ANY, "sortperm(v)"), ("<:Base.Equatable", "(v::Vector{T})::Bool", ANY, "v == reverse(v)"),
     ("<:Base.Equatable", "(v::Vector{T})::Int", ANY, "something(findfirst(==(v[1]), v), 0)"),
-    ("<:Arithmetic", "(v::Vector{T})::T", NUMBERS, "sum(z -> z * z, v)"), ("<:Arithmetic", "(v::Vector{T})::T", NUMBERS, "foldl(+, v; init = zero(T))"),
+    ("<:FloatLike", "(v::Vector{T})::T", Any[[2.5, 0.5]], "sum(z -> z * z, v)"), ("<:Arithmetic", "(v::Vector{T})::T", NUMBERS, "foldl(+, v; init = zero(T))"),
     ("<:Arithmetic", "(v::Vector{T})::Vector{T}", NUMBERS, "map(+, v, v)")]
 @testset "$body" for (bound, sig, vs, body) in PASS
     M = load("function f$sig where {T$bound}\n    return $body\nend")
@@ -40,7 +40,8 @@ const PASS = [("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(
     end
 end
 @testset "refused: $body" for (sig, body, call) in [("(v::Vector{T})::Vector{T} where {T}", "sort(v)", "isless"), ("(v::Vector{T})::T where {T}", "maximum(v)", "isless"),
-        ("(v::Vector{T})::T where {T}", "sum(v)", "+"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless")]
+        ("(v::Vector{T})::T where {T}", "sum(v)", "+"), ("(v::Vector{T})::T where {T<:Arithmetic}", "sum(v)", "write `foldl(+, …)`"),
+        ("(v::Vector{T})::T where {T<:IntegerLike}", "prod(v)", "write `foldl(*, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "cumsum(v)", "write `accumulate(+, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless")]
     s = load("function f$sig\n    return $body\nend")
     @test s isa String && occursin(call, s) && occursin("(string:6)", s)
 end

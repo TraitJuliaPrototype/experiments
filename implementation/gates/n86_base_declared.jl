@@ -69,11 +69,11 @@ end
         ps = Any[u.parameters[2:end]...]
         any(p -> p === Any || (Base.isvarargtype(p) && Base.unwrapva(p) === Any), ps) || continue
         any(p -> p isa TypeVar, ps) && continue
-        args = Any[p === Any || Base.isvarargtype(p) ? Fresh : p for p in ps]
+        args = Any[(q = Base.unwrapva(p); q === Any ? Fresh : q) for p in ps]
         hasmethod(f, Tuple{args...}) || (nameof(f) in partial || push!(partial, nameof(f)))
     end
     println("Base's partial declarations (no method at a fresh type): ", sort(partial))
-    @test sort(partial) == [:get, :isless, :ndims, :show, :sprint]   # `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
+    @test sort(partial) == [:delete!, :get, :isless, :ndims, :show, :sprint]   # `delete!`: a dictionary type with no method of its own has none; `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
@@ -154,7 +154,17 @@ println("n86_base_declared: OK")
         (iterate, d()), (iterate, D0()), (iterate, d(), last(iterate(d()))), (push!, st(), 3), (iterate, st()), (iterate, st(), last(iterate(st()))),
         (in, 1, [1, 2]), (in, 1.0, [1, 2]), (in, missing, [1]), (in, 1, Any[missing]), (in, "a", ["a"]), (in, 1, st()), (in, v(), st()), (in, :a, keys(d())), (in, 1, (1, 2)), (in, 3, 1:2),
         (any, isodd, [1, 2]), (all, isodd, Int[]), (any, [true, false]), (all, Union{Missing,Bool}[true, missing]), (any, isodd, (1, 2)), (all, isodd, 1:2),
-        (sum, v()), (sum, m()), (sum, Float32[1]), (sum, F64[]), (sort, v()), (sort!, v())]
+        (sum, v()), (sum, m()), (sum, Float32[1]), (sum, F64[]), (sort, v()), (sort!, v()), (sort, w()), (partialsort, v(), 2),
+        (LinearIndices, v()), (LinearIndices, m()), (eachindex, v(), v()), (firstindex, m()), (isassigned, v(), 9), (isassigned, m(), 1, 2), (checkbounds, v(), 1), (checkbounds, Bool, m(), 7, 1),
+        (only, [1.0]), (only, fill(1.0)), (maximum, v()), (maximum, m()), (minimum, Int8[1, 2]), (maximum, u()), (repeat, v(), 2), (unique, v()), (unique, u()), (collect, v()), (collect, m()), (collect, Int, v()), (collect, Float32, m()),
+        (pairs, v()), (iterate, pairs(v())), (iterate, pairs(v()), last(iterate(pairs(v())))), (first, Iterators.reverse(v())), (last, Iterators.reverse(v())),
+        (copy, d()), (merge, d()), (merge, d(), d()), (Dict, :a => 1.0), (Dict, :a => 1.0, :b => 2.0), (Dict, pairs(v())), (Dict, D0()), (collect, d()), (keys, d()), (values, d()), (collect, keys(d())), (collect, values(d())),
+        (iterate, keys(d())), (iterate, values(d())), (iterate, keys(D0())), (Set, v()), (Set, m()), (copy, st()), (collect, st()), (allunique, v()), (allequal, v()),
+        (getindex, IdDict(1 => 2), 1), (get, IdDict(1 => 2), 3, nothing), (haskey, IdDict(1 => 2), 1), (delete!, IdDict(1 => 2), 1),
+        (max, 1, 2), (min, "a", "b"), (clamp, 1.0, 2.0, 3.0), (cmp, "a", "b"), (cmp, 1.0, NaN), (isnothing, 1), (ismissing, missing), (==, 1), (isequal, missing), (<, 1.0), (in, v()),
+        (string, 1), (string, :a), (string, Int), (string, SubString("ab", 1, 1)), (string, "a", 1), (string, 1, "a", :b), (string, 1, 2), (*, "a", 'b'), (*, 'a', 'b', "c"), (lpad, 1, 4), (rpad, "a", 4, '.'),
+        (convert, String, SubString("ab", 1, 1)), (join, v(), ","), (join, (1, "a")), (join, devnull, v()), (parse, Int, "1"), (parse, F64, "1"), (tryparse, Int, "a"), (sizeof, Int), (isbitstype, Int), (nonmissingtype, Union{Int,Missing}),
+        (ifelse, true, 1, "a")]
     # (a row that names a function's signature holds where the function keeps it: inference asks the function)
     unsure(v) = any(x -> missing, v)
     @test unsure([1]) === missing && Base.infer_return_type(unsure, (Vector{Int},)) === Union{Missing,Bool}
