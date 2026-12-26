@@ -1,0 +1,22 @@
+node csp14c03, load 72.76 74.03 74.45, 2026-12-26T20:02:50+01:00, julia b0e918e1c4, TraitWorld d61cb28, TraitTables 181e6f4, TraitCSV 17e2bbf, TraitMakie 4afcfe0, TraitDifferentialEquations c6bc275
+== entry, union, same or not, typed, the other rule, why, plain where it differs
+CALL	Numerics.mean	Union{Float32, Float64}	as plain	Float64 2.75	builds	
+CALL	Numerics.mean(f, items)	Union{Float32, Float64}	as plain	Float64 2.75	builds	
+CALL	Numerics.var	Union{Float32, Float64}	as plain	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`Union{Float32, Float64}(::Int64)` [ends]
+CALL	Numerics.std	Union{Float32, Float64}	as plain	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`Union{Float32, Float64}(::Int64)` [ends]
+CALL	Numerics.quantile	Union{Float32, Float64}	as plain	Float64 2.4	builds	
+CALL	Numerics.median	Union{Float32, Float64}	DIFFERS	Float32 2.75	builds		plain: Float64 2.75
+CALL	Numerics.standardize!	Union{Float32, Float64}	as plain	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`Union{Float32, Float64}(::Int64)` [ends]
+CALL	Numerics.rollingmean	Union{Float32, Float64}	DIFFERS	RAISES TraitWorld.AssumptionError AssumptionError: the assumption `rolling(mean, items, n)::Vector{T}` (Numerics, 	builds		plain: Vector{Float64} [2.0, 3.25, 3.5]
+CALL	Numerics.linefit(T, T)	Union{Float32, Float64}	DIFFERS	RAISES MethodError convert Tuple{DataType, LineFit{Float64}}	lacks	`convert(::Type{LineFit{Union{Float32, Float64}}}, ::Union{LineFit{Float32}, LineFit{Float64}})` [checked]	plain: LineFit{Float64} 0.2692307692307694 + 0.5384615384615384 x
+CALL	Numerics.linefit(Float64, T)	Union{Float32, Float64}	DIFFERS	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`convert(::Type{LineFit{Union{Float32, Float64}}}, ::Union{LineFit{Float32}, LineFit{Float64}})` [checked]; `Union{Float32, Float64}(::Int64)` [ends]	plain: LineFit{Float64} 2.05 + -0.2 x
+CALL	Numerics.linefit(Int, T)	Union{Float32, Float64}	DIFFERS	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`convert(::Type{LineFit{Union{Float32, Float64}}}, ::Union{LineFit{Float32}, LineFit{Float64}})` [checked]; `Union{Float32, Float64}(::Int64)` [ends]	plain: LineFit{Float64} 2.05 + -0.2 x
+CALL	Numerics.trapezoid	Union{Float32, Float64}	as plain	Float64 8.75	builds	
+CALL	Numerics.rk4step	Union{Float32, Float64}	DIFFERS	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`Union{Float32, Float64}(::Int64)` [ends]	plain: Vector{Float64} [1.35725625, 2.26209375, 3.61935, 2.7145125]
+CALL	Numerics.integrate	Union{Float32, Float64}	DIFFERS	RAISES MethodError Union{Float32, Float64} Tuple{Int64}	lacks	`Union{Float32, Float64}(::Int64)` [ends]	plain: Int64 4.0
+CALL	RingBuffers.rolling	Union{Missing, Float64}	as plain	Vector{Union{Missing, Float64}} Union{Missing, Float64}[1.5, missing]	lacks	`convert(::Type{Float64}, ::Missing)` [maybe]
+CALL	SortedMaps.get!(m, k, d)	Union{Missing, Float64}	as plain	Vector{Union{Missing, Float64}} Union{Missing, Float64}[1.5, missing, 2.5, missing]	builds	
+CALL	SortedMaps.show	Union{Missing, Float64}	as plain	String "SortedMap(1 => 1.5, 2 => missing, 3 => 2.5)"	builds	
+CALL	RingBuffers.rolling	Union{Int64, String}	as plain	Vector{Any} Any[1, "x"]	lacks	`convert(::Type{String}, ::Int64)` [maybe]; `convert(::Type{Int64}, ::String)` [maybe]
+CALL	SortedMaps.get!(m, k, d)	Union{Int64, String}	as plain	Vector{Union{Int64, String}} Union{Int64, String}[1, "x", 2, "x"]	builds	
+CALL	SortedMaps.show	Union{Int64, String}	as plain	String "SortedMap(1 => 1, 2 => \"x\", 3 => 2)"	builds	

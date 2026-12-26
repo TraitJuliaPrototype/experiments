@@ -1,0 +1,359 @@
+node csp14c02, load 99.58 99.99 99.95, 2026-12-26T20:04:41+01:00, julia b0e918e1c4, TraitWorld d61cb28, TraitTables 181e6f4, TraitCSV 17e2bbf, TraitMakie 4afcfe0, TraitDifferentialEquations c6bc275
+== finding 1118: a dictionary made from a value
+     (f(v::Vector{T})::Int) where {T} = (d = Dict(v[1] => 0); for x in v; d[x] = 1; end; length(d))
+   second	refused	nomethod no method: `setindex!` calls `convert(::Type{_S1}, ::_S2)` where {_S1, _S2}; no declaration states this conversion: convert the value where both types are known, or take 
+   read at Vector{Union{Missing,T}}, T open	notyet	notyet not yet: the variables of a method at Tuple{typeof(setindex!), Dict{S, Int64}, Int64, Missing} (setindex!)
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	REFUSED	 g: nomethod: no method: `f` calls `convert(::Type{Float64}, ::Missing)`; write `Float64(x)`, which `x::T where {T <: Floatable}` states (none:5)
+     program	fully typed, counted elsewhere: 1
+     read	refused	dispatch left to dispatch: Tuple{typeof(setindex!), Dict{_A, Int64} where _A, Int64, Union{Missing, Float64}}	0.07 s
+     asked	lacks	`convert(::Type{Float64}, ::Missing)` [ends]	0.28 s
+     runs	RAISES MethodError: Cannot `convert` an object of type Missing to an object of type Float64 The function `convert` exists, but 
+   at (Union{Int,String}[1, "b", 2],)
+     caller	REFUSED	 g: nomethod: no method: `f` calls `convert(::Type{Int64}, ::String)`, `convert(::Type{String}, ::Int64)`; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (none:5)
+     program	fully typed, counted elsewhere: 2
+     read	refused	dispatch left to dispatch: Tuple{typeof(setindex!), Dict{_A, Int64} where _A, Int64, Union{Int64, String}}	0.07 s
+     asked	lacks	`convert(::Type{Int64}, ::String)` [ends]; `convert(::Type{String}, ::Int64)` [ends]	0.17 s
+     runs	RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no 
+== the same, its type written
+     (f(v::Vector{T})::Int) where {T} = (d = Dict{T,Int}(v[1] => 0); for x in v; d[x] = 1; end; length(d))
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.01 s
+     asked	builds		0.2 s
+     runs	3
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.01 s
+     asked	builds		0.17 s
+     runs	3
+== a vector made from a value
+     (f(v::Vector{T})::Int) where {T} = (w = [v[1]]; for x in v; push!(w, x); end; length(w))
+   second	refused	nomethod no method: `push!` calls `convert(::Type{_S1}, ::_S2)` where {_S1, _S2}; no declaration states this conversion: convert the value where both types are known, or take a va
+   read at Vector{Union{Missing,T}}, T open	refused	nomethod no method: `push!` calls `convert(::Type{_S1}, ::Missing)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a val
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 1
+     read	pass	0.03 s
+     asked	lacks	`convert(::Type{Float64}, ::Missing)` [maybe]	0.03 s
+     runs	RAISES MethodError: Cannot `convert` an object of type Missing to an object of type Float64 The function `convert` exists, but 
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 2
+     read	pass	0.03 s
+     asked	lacks	`convert(::Type{String}, ::Int64)` [maybe]; `convert(::Type{Int64}, ::String)` [maybe]	0.05 s
+     runs	RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no 
+== the same, typed
+     (f(v::Vector{T})::Int) where {T} = (w = T[v[1]]; for x in v; push!(w, x); end; length(w))
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.02 s
+     runs	4
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.02 s
+     runs	4
+== count, show, copy, reverse
+     (f(v::Vector{T})::Int) where {T} = (string(v[1]); push!(copy(v), v[1]); Int(v[end] === v[1]) + count(x -> x === missing, v))
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.03 s
+     asked	builds		0.13 s
+     runs	1
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.01 s
+     asked	builds		0.06 s
+     runs	0
+   at (Union{Int,Missing,String}[1, missing, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.09 s
+     runs	1
+   at (Union{Int,Missing,String,Symbol}[1, missing, "b", :c],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.12 s
+     runs	1
+== equality of two values
+     (f(v::Vector{T})::Bool) where {T} = isequal(v[1], v[2])
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+   at (Union{Int,Missing,String}[1, missing, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+   at (Union{Int,Missing,String,Symbol}[1, missing, "b", :c],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+== equality, a bound
+     (f(v::Vector{T})::Bool) where {T <: Base.Equatable} = v[1] == v[2]
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	refused	nomethod no method for a part of the call's type, Tuple{typeof(convert), Type{Bool}, Missing}: Tuple{typeof(convert), Type{Bool}, Union{Missing, Bool, Base.BoolLike}}; no declarat
+   at (Union{Int,Float64}[1, 2.5],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+   at (Union{Int,String}[1, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	false
+== order
+     (f(v::Vector{T})::Bool) where {T <: Comparable} = isless(v[1], v[2])
+   second	refused	nomethod no method for a part of the call's type, Tuple{typeof(isless), SComparabl, SComparabl}: Tuple{typeof(isless), Union{SComparabl, SComparabl}, Union{SComparabl, SComparabl}
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Int,Float64}[1, 2.5],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.01 s
+     runs	true
+   at (Union{Int,String}[1, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	nomethod no method for a part of the call's type, Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}}	0.11 s
+     asked	builds		0.01 s
+     runs	RAISES MethodError: no method matching isless(::Int64, ::String) The function `isless` exists, but no method is defined for thi
+== order, by sort
+     (f(v::Vector{T})::Vector{T}) where {T} = sort(v)
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.3 s
+     runs	Union{Missing, Float64}[1.0, 2.0, missing]
+   at (Union{Int,String}[1, "b", 2],)
+     caller	REFUSED	 g: nomethod: no method: `f` calls `isless(::Int64, ::String)`, `isless(::String, ::Int64)` (none:5)
+     program	fully typed, counted elsewhere: 2
+     read	pass	0.0 s
+     asked	lacks	`isless(::Int64, ::String)` [ends]; `isless(::String, ::Int64)` [ends]	0.06 s
+     runs	RAISES MethodError: no method matching isless(::String, ::Int64) The function `isless` exists, but no method is defined for thi
+   at (Union{Int,Float64}[1, 2.5],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.06 s
+     runs	Union{Float64, Int64}[1, 2.5]
+   at ([1im, 2im],)
+     caller	REFUSED	 g: nomethod: no method: `f` calls `isless(::Complex{Int64}, ::Complex{Int64})` (none:5)
+     program	fully typed, counted elsewhere: 1
+     read	pass	0.0 s
+     asked	lacks	`isless(::Complex{Int64}, ::Complex{Int64})` [ends]	0.04 s
+     runs	RAISES MethodError: no method matching isless(::Complex{Int64}, ::Complex{Int64}) The function `isless` exists, but no method i
+== sum
+     (f(v::Vector{T})::T) where {T <: FloatLike} = (s = zero(v[1]); for x in v; s = s + x; end; s)
+   second	notyet	nomethod no method for a part of the call's type, Tuple{typeof(+), SFloatLike, SFloatLike}: Tuple{typeof(+), Union{SFloatLike, SFloatLike}, Union{SFloatLike, SFloatLike}}
+   read at Vector{Union{Missing,T}}, T open	notyet	nomethod no method for a part of the call's type, Tuple{typeof(+), SFloatLike, Missing}: Tuple{typeof(+), Union{Missing, SFloatLike}, Union{Missing, SFloatLike}}
+   at (Union{Float64,Float32}[1.0, 2f0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.01 s
+     asked	builds		0.01 s
+     runs	3.0
+== sum, from zero(T)
+     (f(v::Vector{T})::T) where {T <: FloatLike} = (s = zero(T); for x in v; s = s + x; end; s)
+   second	notyet	nomethod no method for some type of the call: Tuple{typeof(zero), Type{Union{SFloatLike, SFloatLike}}}
+   read at Vector{Union{Missing,T}}, T open	notyet	nomethod no method for some type of the call: Tuple{typeof(zero), Type{T} where T<:FloatLike}
+   at (Union{Float64,Float32}[1.0, 2f0],)
+     caller	REFUSED	 g: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(f), Vector{Union{Float32, Float64}}} (none:5)
+     program	not fully typed, counted elsewhere: 0
+     read	refused	nomethod every run raises a MethodError (no method takes a call inside it): Tuple{typeof(zero), Type{Union{Float32, Float64}}}	0.0 s
+     asked	lacks	`Union{Float32, Float64}(::Int64)` [ends]	0.0 s
+     runs	RAISES MethodError: no method matching Union{Float32, Float64}(::Int64) The type `Union{Float32, Float64}` exists, but no metho
+== two values to one variable
+     g(a::T, b::T) where {T} = 1
+     (f(v::Vector{T})::Int) where {T} = g(v[1], v[2])
+   second	notyet	nomethod no method for some type under the bound: Tuple{typeof(g), S, S}
+   read at Vector{Union{Missing,T}}, T open	notyet	nomethod no method for some type under the bound: Tuple{typeof(g), S, Missing}
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch at the module's own function: Tuple{typeof(g), Union{Missing, Float64}, Union{Missing, Float64}} (one method that covers each split of its unions settles	0.02 s
+     asked	builds		0.0 s
+     runs	RAISES MethodError: no method matching g(::Float64, ::Missing) The function `g` exists, but no method is defined for this combi
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch at the module's own function: Tuple{typeof(g), Union{Int64, String}, Union{Int64, String}} (one method that covers each split of its unions settles it)	0.0 s
+     asked	builds		0.0 s
+     runs	RAISES MethodError: no method matching g(::Int64, ::String) The function `g` exists, but no method is defined for this combinat
+== two values as written types
+     g(a, b) = 1
+     (f(v::Vector{T})::Int) where {T} = g(v[1], v[2])
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.15 s
+     asked	builds		0.0 s
+     runs	1
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	1
+   at (Union{Int,Missing,String}[1, missing, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	1
+   at (Union{Int,Missing,String,Symbol}[1, missing, "b", :c],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	1
+== a test narrows
+     (f(v::Vector{T})::Float64) where {T} = (s = 0.0; for x in v; x isa Floatable && (s += Float64(x)); end; s)
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch: Tuple{Type{Float64}, Union{Missing, Float64}}	0.0 s
+     asked	builds		0.01 s
+     runs	3.0
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch: Tuple{Type{Float64}, Union{Int64, String}}	0.0 s
+     asked	builds		0.01 s
+     runs	3.0
+   at (Union{Int,Missing,String}[1, missing, "b"],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch: Tuple{Type{Float64}, Union{Missing, Int64, String}}	0.0 s
+     asked	builds		0.01 s
+     runs	1.0
+   at (Union{Int,Missing,String,Symbol}[1, missing, "b", :c],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	refused	dispatch left to dispatch: Tuple{Type{Float64}, Union{Missing, Int64, String, Symbol}}	0.0 s
+     asked	builds		0.01 s
+     runs	1.0
+== a callee's body raises
+     g(v::Vector{T}) where {T} = (w = [v[1]]; push!(w, v[2]); 1)::Int
+     (f(v::Vector{T})::Int) where {T} = g(v)
+   second	refused	nomethod no method: `push!` calls `convert(::Type{_S1}, ::_S2)` where {_S1, _S2}; no declaration states this conversion: convert the value where both types are known, or take a va
+   read at Vector{Union{Missing,T}}, T open	refused	nomethod no method: `push!` calls `convert(::Type{_S1}, ::Missing)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a val
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 1
+     read	pass	0.0 s
+     asked	lacks	`convert(::Type{Float64}, ::Missing)` [maybe]	0.03 s
+     runs	RAISES MethodError: Cannot `convert` an object of type Missing to an object of type Float64 The function `convert` exists, but 
+   at (Union{Int,String}[1, "b", 2],)
+     caller	passes
+     program	fully typed, counted elsewhere: 2
+     read	pass	0.0 s
+     asked	lacks	`convert(::Type{String}, ::Int64)` [maybe]; `convert(::Type{Int64}, ::String)` [maybe]	0.03 s
+     runs	RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no 
+== nothing read
+     (f(v::Vector{T})::Int) where {T} = length(v)
+   second	pass
+   read at Vector{Union{Missing,T}}, T open	pass
+   at (Union{Missing,Float64}[1.0, missing, 2.0],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	3
+   at (Union{Int,Missing,String,Symbol}[1, missing, "b", :c],)
+     caller	passes
+     program	fully typed, counted elsewhere: 0
+     read	pass	0.0 s
+     asked	builds		0.0 s
+     runs	4
+[ Info: Main.A1: fully typed, given 7 calls read from Julia's code
+[ Info: Main.A2: fully typed, given 7 calls read from Julia's code
+[ Info: Main.B2_1: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.B2_2: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.A3: fully typed, given 6 calls read from Julia's code
+[ Info: Main.B3_1: fully typed, given 6 calls read from Julia's code (6 of the packages it uses)
+[ Info: Main.B3_2: fully typed, given 6 calls read from Julia's code (6 of the packages it uses)
+[ Info: Main.A4: fully typed, given 6 calls read from Julia's code
+[ Info: Main.B4_1: fully typed, given 6 calls read from Julia's code (6 of the packages it uses)
+[ Info: Main.B4_2: fully typed, given 6 calls read from Julia's code (6 of the packages it uses)
+[ Info: Main.A5: fully typed, given 7 calls read from Julia's code
+[ Info: Main.B5_1: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.B5_2: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.B5_3: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.B5_4: fully typed, given 7 calls read from Julia's code (7 of the packages it uses)
+[ Info: Main.A6: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B6_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B6_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B6_3: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B6_4: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A7: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B7_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B7_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A8: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B8_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B8_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A9: fully typed, given 1 call read from Julia's code, 1 of them with no method at some type
+[ Info: Main.B9_1: fully typed, given 1 call read from Julia's code (1 of the packages it uses), 1 of them with no method at some type (1 of the packages it uses)
+[ Info: Main.B9_3: fully typed, given 1 call read from Julia's code (1 of the packages it uses), 1 of them with no method at some type (1 of the packages it uses)
+[ Info: Main.A10: fully typed, given 3 calls read from Julia's code
+[ Info: Main.B10_1: fully typed, given 3 calls read from Julia's code (3 of the packages it uses)
+[ Info: Main.A11: fully typed, given 2 calls read from Julia's code
+[ Info: Main.A12: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B12_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B12_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A13: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B13_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B13_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B13_3: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B13_4: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A14: fully typed, given 2 calls read from Julia's code
+[ Info: Main.B14_1: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B14_2: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B14_3: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.B14_4: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+[ Info: Main.A15: fully typed, given 4 calls read from Julia's code
+[ Info: Main.B15_1: fully typed, given 4 calls read from Julia's code (4 of the packages it uses)
+[ Info: Main.B15_2: fully typed, given 4 calls read from Julia's code (4 of the packages it uses)
+[ Info: Main.A16: fully typed, given 1 call read from Julia's code
+[ Info: Main.B16_1: fully typed, given 1 call read from Julia's code (1 of the packages it uses)
+[ Info: Main.B16_2: fully typed, given 1 call read from Julia's code (1 of the packages it uses)

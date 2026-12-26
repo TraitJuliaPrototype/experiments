@@ -1,0 +1,282 @@
+node csp14c03, load 73.43 73.95 74.38, 2026-12-26T20:04:41+01:00, julia b0e918e1c4, TraitWorld d61cb28, TraitTables 181e6f4, TraitCSV 17e2bbf, TraitMakie 4afcfe0, TraitDifferentialEquations c6bc275
+STEP	read to look	works	4×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	read at a schema	works	4×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	look: show	works	4×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	look: describe	works	3-element Vector{ColSummary}: group: 4 of String, 2 distinct hour: 4 of Int64, mean 2.5, std 1.291, min 1.0, max 4.0 conc: 3 of Union{Missing, Float64}, 1 missing, mean 1.5, std 1.0, min 0.5, max 2.5
+STEP	look: summary_text	works	"group String, 2 distinct of 4\nhour mean 2.5 std 1.291 min 1.0 max 4.0 sum 10.0\nconc mean 1.5 std 1.0 min 0.5 max 2.5 sum 4.5 missing 1\n"
+STEP	look: numericnames	works	2-element Vector{String}: "hour" "conc"
+STEP	look: t.conc	works	4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+STEP	look: row t[2]	works	(group = "high", hour = 2, conc = missing)
+STEP	look: for row in t	works	4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+STEP	look: select	works	4×2 Table conc hour Union{Missing, Float64} Int 0.5 1 missing 2 2.5 3 1.5 4 
+STEP	look: head	works	2×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing 
+STEP	look: count rows	works	4
+STEP	look: count(ismissing, t.conc)	works	1
+STEP	look: filter by another column	works	2×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 low 3 2.5 
+STEP	look: filter t.conc .> 1	RAISES	ArgumentError: the mask has missing values: drop the rows first (dropmissing), or say what a missing value means (coalesce.(mask, false))
+STEP	look: filter coalesce.(t.conc .> 1, false)	works	2×3 Table group hour conc String Int Union{Missing, Float64} low 3 2.5 high 4 1.5 
+STEP	look: filter .!ismissing	works	3×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	look: sortby(t, :conc)	works	4×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 high 4 1.5 low 3 2.5 high 2 missing 
+STEP	look: sortby(t, :hour)	works	4×3 Table group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	look: floats(t, :conc)	RAISES	ArgumentError: cell 2 is missing: pass skipmissing = true to leave missing cells out
+STEP	look: floats(…; skipmissing = true)	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	look: hist(t.conc)	RAISES	ArgumentError: the data has missing values: plot the rows that have one, as `dropmissing` or `skipmissing` gives them
+STEP	look: hist(skipmissing(t.conc))	works	"a figure"
+STEP	look: scatter(t.hour, t.conc)	RAISES	ArgumentError: the data has missing values: plot the rows that have one, as `dropmissing` or `skipmissing` gives them
+STEP	look: sum(t.conc)	works	missing
+STEP	look: sum(skipmissing(t.conc))	works	4.5
+STEP	look: dropmissing(t, :conc)	works	3×3 Table group hour conc String Int Float64 low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	look: then d.conc	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	look: then hist(d.conc)	works	"a figure"
+STEP	look: then describe(d)	works	3-element Vector{ColSummary}: group: 3 of String, 2 distinct hour: 3 of Int64, mean 2.667, std 1.528, min 1.0, max 4.0 conc: 3 of Float64, mean 1.5, std 1.0, min 0.5, max 2.5
+STEP	look: then floats	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	look: dropmissing(t)	works	3×3 Table group hour conc String Int Float64 low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	look: a table with a column of Union{Int, String}	works	4×2 Table a b Union{Missing, Float64} Union{Int64, String} 0.5 1 missing x 2.5 2 1.5 3 
+STEP	look: Int|String: describe	works	2-element Vector{ColSummary}: a: 3 of Union{Missing, Float64}, 1 missing, mean 1.5, std 1.0, min 0.5, max 2.5 b: 4 of Int64, 4 distinct
+STEP	look: Int|String: floats	RAISES	ArgumentError: cell 2 is no number with a Float64
+STEP	look: Int|String: sortby	RAISES	MethodError: no method matching isless(::String, ::Int64) The function `isless` exists, but no method is defined for this combination of argument types. Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` b
+STEP	schema: show	works	4×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	schema: describe	works	3-element Vector{ColSummary}: group: 4 of String, 2 distinct hour: 4 of Int64, mean 2.5, std 1.291, min 1.0, max 4.0 conc: 3 of Union{Missing, Float64}, 1 missing, mean 1.5, std 1.0, min 0.5, max 2.5
+STEP	schema: summary_text	works	"group String, 2 distinct of 4\nhour mean 2.5 std 1.291 min 1.0 max 4.0 sum 10.0\nconc mean 1.5 std 1.0 min 0.5 max 2.5 sum 4.5 missing 1\n"
+STEP	schema: numericnames	works	2-element Vector{String}: "hour" "conc"
+STEP	schema: t.conc	works	4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+STEP	schema: row t[2]	works	Visit("high", 2, missing)
+STEP	schema: for row in t	works	4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+STEP	schema: select	works	4×2 Table conc hour Union{Missing, Float64} Int 0.5 1 missing 2 2.5 3 1.5 4 
+STEP	schema: head	works	2×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing 
+STEP	schema: count rows	works	4
+STEP	schema: count(ismissing, t.conc)	works	1
+STEP	schema: filter by another column	works	2×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 low 3 2.5 
+STEP	schema: filter t.conc .> 1	RAISES	ArgumentError: the mask has missing values: drop the rows first (dropmissing), or say what a missing value means (coalesce.(mask, false))
+STEP	schema: filter coalesce.(t.conc .> 1, false)	works	2×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 3 2.5 high 4 1.5 
+STEP	schema: filter .!ismissing	works	3×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	schema: sortby(t, :conc)	works	4×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 high 4 1.5 low 3 2.5 high 2 missing 
+STEP	schema: sortby(t, :hour)	works	4×3 Table{Visit} group hour conc String Int Union{Missing, Float64} low 1 0.5 high 2 missing low 3 2.5 high 4 1.5 
+STEP	schema: floats(t, :conc)	RAISES	ArgumentError: cell 2 is missing: pass skipmissing = true to leave missing cells out
+STEP	schema: floats(…; skipmissing = true)	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	schema: hist(t.conc)	RAISES	ArgumentError: the data has missing values: plot the rows that have one, as `dropmissing` or `skipmissing` gives them
+STEP	schema: hist(skipmissing(t.conc))	works	"a figure"
+STEP	schema: scatter(t.hour, t.conc)	RAISES	ArgumentError: the data has missing values: plot the rows that have one, as `dropmissing` or `skipmissing` gives them
+STEP	schema: sum(t.conc)	works	missing
+STEP	schema: sum(skipmissing(t.conc))	works	4.5
+STEP	schema: dropmissing(t, :conc)	works	3×3 Table group hour conc String Int Float64 low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	schema: then d.conc	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	schema: then hist(d.conc)	works	"a figure"
+STEP	schema: then describe(d)	works	3-element Vector{ColSummary}: group: 3 of String, 2 distinct hour: 3 of Int64, mean 2.667, std 1.528, min 1.0, max 4.0 conc: 3 of Float64, mean 1.5, std 1.0, min 0.5, max 2.5
+STEP	schema: then floats	works	3-element Vector{Float64}: 0.5 2.5 1.5
+STEP	schema: dropmissing(t)	works	3×3 Table group hour conc String Int Float64 low 1 0.5 low 3 2.5 high 4 1.5 
+STEP	schema: a table with a column of Union{Int, String}	works	4×2 Table a b Union{Missing, Float64} Union{Int64, String} 0.5 1 missing x 2.5 2 1.5 3 
+STEP	schema: Int|String: describe	works	2-element Vector{ColSummary}: a: 3 of Union{Missing, Float64}, 1 missing, mean 1.5, std 1.0, min 0.5, max 2.5 b: 4 of Int64, 4 distinct
+STEP	schema: Int|String: floats	RAISES	ArgumentError: cell 2 is no number with a Float64
+STEP	schema: Int|String: sortby	RAISES	MethodError: no method matching isless(::String, ::Int64) The function `isless` exists, but no method is defined for this combination of argument types. Hint: `isless` is declared `isless(a::Comparable, b::Self)::Bool` b
+STEP	read at a schema without Missing	RAISES	/p/tmp/hellmann/tw/uni/tmp/jl_fIBz8x/visit.csv, line 3, column conc: the cell is empty, and Strict allows no missing cell here (conc::Union{Missing, Float64} does)
+STEP	read, types given	works	4×3 Table group hour conc String Union{Missing, Float64} Union{Missing, Float64} low 1.0 0.5 high 2.0 missing low 3.0 2.5 high 4.0 1.5 
+STEP	parsecell! at Vector{Union{Int, Float64}}	RAISES	MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::SubString{String}) The function `tryparse` exists, but no method is defined for this combination of argument types. Closest candidates are: trypar
+STEP	read, types = [Union{Int, Float64}[], String[]]	RAISES	MethodError: no method matching tryparse(::Type{Union{Float64, Int64}}, ::SubString{String}) The function `tryparse` exists, but no method is defined for this combination of argument types. Closest candidates are: trypar
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Missing, Float64}}}	
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Missing, Int64}}}	
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Missing, String}}}	
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Missing, Bool}}}	
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Int64, String}}}	
+ASKED	TableCore	nrows at TableCore.jl:31	builds	Tuple{typeof(nrows), Vector{Union{Float64, Int64}}}	
+RULE	TableCore	nrows at TableCore.jl:31:31	pass	run at a union		Tuple{typeof(nrows), Vector{Union{Missing, Float64}}}
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Missing, Float64}}, Int64}	
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Missing, Int64}}, Int64}	
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Missing, String}}, Int64}	
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Missing, Bool}}, Int64}	
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Int64, String}}, Int64}	
+ASKED	TableCore	cell at TableCore.jl:32	builds	Tuple{typeof(cell), Vector{Union{Float64, Int64}}, Int64}	
+RULE	TableCore	cell at TableCore.jl:32:32	pass	run at a union		Tuple{typeof(cell), Vector{Union{Missing, Float64}}, Int64}
+RULE	TableCore	Table at TableCore.jl:47:47	pass	not run at a union here		
+RULE	TableCore	emptytable at TableCore.jl:49:49	pass	not run at a union here		
+RULE	TableCore	columnsof at TableCore.jl:51:51	pass	not run at a union here		
+RULE	TableCore	ncol at TableCore.jl:53:53	pass	not run at a union here		
+RULE	TableCore	nrow at TableCore.jl:54:54	pass	not run at a union here		
+RULE	TableCore	colnames at TableCore.jl:58:58	pass	not run at a union here		
+RULE	TableCore	samename at TableCore.jl:64:64	pass	not run at a union here		
+RULE	TableCore	colindex at TableCore.jl:68:68	pass	not run at a union here		
+RULE	TableCore	colindex at TableCore.jl:73:73	pass	not run at a union here		
+RULE	TableCore	column at TableCore.jl:74:74	pass	not run at a union here		
+ASKED	TableCore	addcolumn! at TableCore.jl:77	builds	Tuple{typeof(addcolumn!), Table{Any}, String, Vector{Union{Missing, Float64}}}	
+ASKED	TableCore	addcolumn! at TableCore.jl:77	builds	Tuple{typeof(addcolumn!), Table{Any}, String, Vector{Union{Missing, Int64}}}	
+ASKED	TableCore	addcolumn! at TableCore.jl:77	builds	Tuple{typeof(addcolumn!), Table{Any}, String, Vector{Union{Missing, String}}}	
+ASKED	TableCore	addcolumn! at TableCore.jl:77	builds	Tuple{typeof(addcolumn!), Table{Any}, String, Vector{Union{Int64, String}}}	
+RULE	TableCore	addcolumn! at TableCore.jl:77:77	pass	run at a union		Tuple{typeof(addcolumn!), Table{Any}, String, Vector{Union{Missing, Float64}}}
+RULE	TableCore	pick at TableCore.jl:90:90	pass	not run at a union here		
+RULE	TableCore	rows at TableCore.jl:114:114	pass	not run at a union here		
+RULE	TableCore	head at TableCore.jl:115:115	pass	not run at a union here		
+RULE	TableCore	takecomplete at TableCore.jl:127:127	pass	not run at a union here		
+RULE	TableCore	sortby at TableCore.jl:149:149	pass	not run at a union here		
+ASKED	TableCore	floats at TableCore.jl:157	builds	Tuple{typeof(floats), Compiled{Vector{Union{Missing, Float64}}}, Bool}	
+ASKED	TableCore	floats at TableCore.jl:157	builds	Tuple{typeof(floats), Vector{Union{Missing, String}}, Bool}	
+ASKED	TableCore	floats at TableCore.jl:157	builds	Tuple{typeof(floats), Compiled{Vector{Union{Int64, String}}}, Bool}	
+RULE	TableCore	floats at TableCore.jl:157:157	pass	run at a union		Tuple{typeof(floats), Compiled{Vector{Union{Missing, Float64}}}, Bool}
+ASKED	TableCore	floats at TableCore.jl:172	builds	Tuple{typeof(floats), Vector{Union{Missing, String}}}	
+RULE	TableCore	floats at TableCore.jl:172:172	pass	run at a union		Tuple{typeof(floats), Vector{Union{Missing, String}}}
+RULE	TableCore	ColSummary at TableCore.jl:179:179	pass	not run at a union here		
+ASKED	TableCore	summarize at TableCore.jl:226	builds	Tuple{typeof(TraitTables.TableCore.summarize), Compiled{Vector{Union{Missing, Float64}}}, String}	
+ASKED	TableCore	summarize at TableCore.jl:226	builds	Tuple{typeof(TraitTables.TableCore.summarize), Compiled{Vector{Union{Missing, Int64}}}, String}	
+ASKED	TableCore	summarize at TableCore.jl:226	builds	Tuple{typeof(TraitTables.TableCore.summarize), Compiled{Vector{Union{Missing, String}}}, String}	
+ASKED	TableCore	summarize at TableCore.jl:226	builds	Tuple{typeof(TraitTables.TableCore.summarize), Vector{Union{Missing, String}}, String}	
+ASKED	TableCore	summarize at TableCore.jl:226	builds	Tuple{typeof(TraitTables.TableCore.summarize), Compiled{Vector{Union{Int64, String}}}, String}	
+RULE	TableCore	summarize at TableCore.jl:226:226	pass	run at a union		Tuple{typeof(TraitTables.TableCore.summarize), Compiled{Vector{Union{Missing, Float64}}}, String}
+RULE	TableCore	describe at TableCore.jl:248:248	pass	not run at a union here		
+ASKED	TableCore	typetext at TableCore.jl:258	builds	Tuple{typeof(TraitTables.TableCore.typetext), Type{Union{Int64, String}}}	
+ASKED	TableCore	typetext at TableCore.jl:258	builds	Tuple{typeof(TraitTables.TableCore.typetext), Type{Union{Missing, Float64}}}	
+ASKED	TableCore	typetext at TableCore.jl:258	builds	Tuple{typeof(TraitTables.TableCore.typetext), Type{Union{Missing, Int64}}}	
+ASKED	TableCore	typetext at TableCore.jl:258	builds	Tuple{typeof(TraitTables.TableCore.typetext), Type{Union{Missing, String}}}	
+RULE	TableCore	typetext at TableCore.jl:258:258	pass	run at a union		Tuple{typeof(TraitTables.TableCore.typetext), Type{Union{Int64, String}}}
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Compiled{Vector{Union{Missing, Float64}}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Compiled{Vector{Union{Missing, Int64}}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Compiled{Vector{Union{Missing, String}}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Vector{Union{Missing, Float64}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Vector{Union{Missing, Int64}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Vector{Union{Missing, String}}}	
+ASKED	TableCore	celltypetext at TableCore.jl:265	builds	Tuple{typeof(TraitTables.TableCore.celltypetext), Compiled{Vector{Union{Int64, String}}}}	
+RULE	TableCore	celltypetext at TableCore.jl:265:265	pass	run at a union		Tuple{typeof(TraitTables.TableCore.celltypetext), Compiled{Vector{Union{Missing, Float64}}}}
+ASKED	TableCore	cellstring at TableCore.jl:268	builds	Tuple{typeof(TraitTables.TableCore.cellstring), Compiled{Vector{Union{Missing, Float64}}}, Int64}	
+ASKED	TableCore	cellstring at TableCore.jl:268	builds	Tuple{typeof(TraitTables.TableCore.cellstring), Compiled{Vector{Union{Missing, Int64}}}, Int64}	
+ASKED	TableCore	cellstring at TableCore.jl:268	builds	Tuple{typeof(TraitTables.TableCore.cellstring), Compiled{Vector{Union{Missing, String}}}, Int64}	
+ASKED	TableCore	cellstring at TableCore.jl:268	builds	Tuple{typeof(TraitTables.TableCore.cellstring), Vector{Union{Missing, String}}, Int64}	
+ASKED	TableCore	cellstring at TableCore.jl:268	builds	Tuple{typeof(TraitTables.TableCore.cellstring), Compiled{Vector{Union{Int64, String}}}, Int64}	
+RULE	TableCore	cellstring at TableCore.jl:268:268	pass	run at a union		Tuple{typeof(TraitTables.TableCore.cellstring), Compiled{Vector{Union{Missing, Float64}}}, Int64}
+RULE	CSVCore	cellat at CSVCore.jl:22:22	pass	not run at a union here		
+ASKED	CSVCore	parsecell! at CSVCore.jl:39	lacks	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Float64, Int64}}, String, Int64, Int64}	`tryparse(::Type{Union{Float64, Int64}}, ::SubString{String})` [checked]
+RULE	CSVCore	parsecell! at CSVCore.jl:39:39	notyet	run at a union	CSVCore.jl:39 no method for some type of the call: Tuple{typeof(tryparse), Type{Union{TraitWorld.StandIns.Opaque_100089_under_CSVCell, TraitWorld.StandIns.Opaque_100090_under_CSVCell}}, SubString{String}}	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Float64, Int64}}, String, Int64, Int64}
+ASKED	CSVCore	emptylike at CSVCore.jl:40	builds	Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Float64, Int64}}}	
+RULE	CSVCore	emptylike at CSVCore.jl:40:40	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Float64, Int64}}}
+ASKED	CSVCore	parsecell! at CSVCore.jl:44	builds	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, Int64}}, String, Int64, Int64}	
+ASKED	CSVCore	parsecell! at CSVCore.jl:44	builds	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, Float64}}, String, Int64, Int64}	
+ASKED	CSVCore	parsecell! at CSVCore.jl:44	builds	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, Bool}}, String, Int64, Int64}	
+RULE	CSVCore	parsecell! at CSVCore.jl:44:44	notyet	run at a union	CSVCore.jl:44 no method for some type of the call: Tuple{typeof(tryparse), Type{Union{TraitWorld.StandIns.Opaque_100097_under_CSVCell, TraitWorld.StandIns.Opaque_100098_under_CSVCell}}, SubString{String}}	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, Int64}}, String, Int64, Int64}
+ASKED	CSVCore	emptylike at CSVCore.jl:46	builds	Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, Int64}}}	
+ASKED	CSVCore	emptylike at CSVCore.jl:46	builds	Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, Float64}}}	
+ASKED	CSVCore	emptylike at CSVCore.jl:46	builds	Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, Bool}}}	
+RULE	CSVCore	emptylike at CSVCore.jl:46:46	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, Int64}}}
+RULE	CSVCore	parsecell! at CSVCore.jl:49:49	pass	not run at a union here		
+RULE	CSVCore	emptylike at CSVCore.jl:50:50	pass	not run at a union here		
+ASKED	CSVCore	parsecell! at CSVCore.jl:53	builds	Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, String}}, String, Int64, Int64}	
+RULE	CSVCore	parsecell! at CSVCore.jl:53:53	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.parsecell!), Vector{Union{Missing, String}}, String, Int64, Int64}
+ASKED	CSVCore	emptylike at CSVCore.jl:54	builds	Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, String}}}	
+RULE	CSVCore	emptylike at CSVCore.jl:54:54	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.emptylike), Vector{Union{Missing, String}}}
+RULE	CSVCore	defaulttypes at CSVCore.jl:58:58	pass	not run at a union here		
+ASKED	CSVCore	addtype! at CSVCore.jl:60	builds	Tuple{typeof(TraitCSV.CSVCore.addtype!), Vector{CSVColumn}, Vector{Union{Missing, String}}}	
+ASKED	CSVCore	addtype! at CSVCore.jl:60	builds	Tuple{typeof(TraitCSV.CSVCore.addtype!), Vector{CSVColumn}, Vector{Union{Missing, Float64}}}	
+ASKED	CSVCore	addtype! at CSVCore.jl:60	builds	Tuple{typeof(TraitCSV.CSVCore.addtype!), Vector{CSVColumn}, Vector{Union{Float64, Int64}}}	
+RULE	CSVCore	addtype! at CSVCore.jl:60:60	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.addtype!), Vector{CSVColumn}, Vector{Union{Missing, String}}}
+RULE	CSVCore	CSVError at CSVCore.jl:71:71	pass	not run at a union here		
+RULE	CSVCore	showerror at CSVCore.jl:77:77	pass	not run at a union here		
+RULE	CSVCore	readtable at CSVCore.jl:165:165	pass	not run at a union here		
+RULE	CSVCore	Fields at CSVCore.jl:186:186	pass	not run at a union here		
+RULE	CSVCore	Fields at CSVCore.jl:191:191	pass	not run at a union here		
+ASKED	CSVCore	addfield! at CSVCore.jl:193	builds	Tuple{typeof(TraitCSV.CSVCore.addfield!), TraitCSV.CSVCore.Fields, String, String, Vector{Union{Missing, String}}}	
+RULE	CSVCore	addfield! at CSVCore.jl:193:193	pass	run at a union		Tuple{typeof(TraitCSV.CSVCore.addfield!), TraitCSV.CSVCore.Fields, String, String, Vector{Union{Missing, String}}}
+RULE	CSVCore	readschema at CSVCore.jl:211:211	pass	not run at a union here		
+RULE	PlotCore	npoints at PlotCore.jl:37:37	pass	not run at a union here		
+RULE	PlotCore	pointx at PlotCore.jl:38:38	pass	not run at a union here		
+RULE	PlotCore	pointy at PlotCore.jl:39:39	pass	not run at a union here		
+RULE	PlotCore	npoints at PlotCore.jl:42:42	pass	not run at a union here		
+RULE	PlotCore	pointx at PlotCore.jl:43:43	pass	not run at a union here		
+RULE	PlotCore	pointy at PlotCore.jl:44:44	pass	not run at a union here		
+RULE	PlotCore	npoints at PlotCore.jl:50:50	pass	not run at a union here		
+RULE	PlotCore	pointx at PlotCore.jl:51:51	pass	not run at a union here		
+RULE	PlotCore	pointy at PlotCore.jl:52:52	pass	not run at a union here		
+RULE	PlotCore	nvalues at PlotCore.jl:61:61	pass	not run at a union here		
+RULE	PlotCore	value at PlotCore.jl:62:62	pass	not run at a union here		
+RULE	PlotCore	rgba at PlotCore.jl:86:86	pass	not run at a union here		
+RULE	PlotCore	rgba at PlotCore.jl:89:89	pass	not run at a union here		
+RULE	PlotCore	rgba at PlotCore.jl:92:92	pass	not run at a union here		
+RULE	PlotCore	rgba at PlotCore.jl:95:95	pass	not run at a union here		
+RULE	PlotCore	cmapcolor at PlotCore.jl:122:122	pass	not run at a union here		
+RULE	PlotCore	cmapcolor at PlotCore.jl:125:125	pass	not run at a union here		
+RULE	PlotCore	MappedColors at PlotCore.jl:132:132	pass	not run at a union here		
+RULE	PlotCore	rgba at PlotCore.jl:142:142	pass	not run at a union here		
+RULE	PlotCore	outline at PlotCore.jl:165:165	pass	not run at a union here		
+RULE	PlotCore	outline at PlotCore.jl:168:168	pass	not run at a union here		
+RULE	PlotCore	scaled at PlotCore.jl:200:200	pass	not run at a union here		
+RULE	PlotCore	scaleticks at PlotCore.jl:201:201	pass	not run at a union here		
+RULE	PlotCore	ticklabel at PlotCore.jl:202:202	pass	not run at a union here		
+RULE	PlotCore	scaled at PlotCore.jl:205:205	pass	not run at a union here		
+RULE	PlotCore	scaleticks at PlotCore.jl:206:206	pass	not run at a union here		
+RULE	PlotCore	ticklabel at PlotCore.jl:207:207	pass	not run at a union here		
+RULE	PlotCore	Canvas at PlotCore.jl:214:214	pass	not run at a union here		
+RULE	PlotCore	Transform2D at PlotCore.jl:225:225	pass	not run at a union here		
+RULE	PlotCore	Lines at PlotCore.jl:365:365	pass	not run at a union here		
+RULE	PlotCore	Lines at PlotCore.jl:370:370	pass	not run at a union here		
+RULE	PlotCore	Scatter at PlotCore.jl:373:373	pass	not run at a union here		
+RULE	PlotCore	Scatter at PlotCore.jl:379:379	pass	not run at a union here		
+RULE	PlotCore	Bars at PlotCore.jl:382:382	pass	not run at a union here		
+RULE	PlotCore	VLines at PlotCore.jl:388:388	pass	not run at a union here		
+RULE	PlotCore	Poly at PlotCore.jl:394:394	pass	not run at a union here		
+RULE	PlotCore	Labels at PlotCore.jl:399:399	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:457:457	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:458:458	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:459:459	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:460:460	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:461:461	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:462:462	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:463:463	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:473:473	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:478:478	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:479:479	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:480:480	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:485:485	pass	not run at a union here		
+RULE	PlotCore	plotlabel at PlotCore.jl:486:486	pass	not run at a union here		
+RULE	PlotCore	plotlabel at PlotCore.jl:487:487	pass	not run at a union here		
+RULE	PlotCore	drawsample! at PlotCore.jl:488:488	pass	not run at a union here		
+RULE	PlotCore	drawsample! at PlotCore.jl:490:490	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:492:492	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:493:493	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:494:494	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:495:495	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:496:496	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:497:497	pass	not run at a union here		
+RULE	PlotCore	Stairs at PlotCore.jl:511:511	pass	not run at a union here		
+RULE	PlotCore	Hist at PlotCore.jl:519:519	pass	not run at a union here		
+RULE	PlotCore	Band at PlotCore.jl:526:526	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:613:613	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:614:614	pass	not run at a union here		
+RULE	PlotCore	datalimits at PlotCore.jl:615:615	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:616:616	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:617:617	pass	not run at a union here		
+RULE	PlotCore	draw! at PlotCore.jl:618:618	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:619:619	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:620:620	pass	not run at a union here		
+RULE	PlotCore	setcolor! at PlotCore.jl:621:621	pass	not run at a union here		
+RULE	PlotCore	Axis at PlotCore.jl:634:634	pass	not run at a union here		
+RULE	PlotCore	Axis at PlotCore.jl:648:648	pass	not run at a union here		
+RULE	PlotCore	addlegend! at PlotCore.jl:652:652	pass	not run at a union here		
+RULE	PlotCore	hidedecorations! at PlotCore.jl:660:660	pass	not run at a union here		
+RULE	PlotCore	setlimits! at PlotCore.jl:662:662	pass	not run at a union here		
+RULE	PlotCore	Figure at PlotCore.jl:665:665	pass	not run at a union here		
+RULE	PlotCore	nextcolor! at PlotCore.jl:674:674	pass	not run at a union here		
+RULE	PlotCore	recolor! at PlotCore.jl:676:676	pass	not run at a union here		
+RULE	PlotCore	newfigure at PlotCore.jl:679:679	pass	not run at a union here		
+RULE	PlotCore	newfigure at PlotCore.jl:681:681	pass	not run at a union here		
+RULE	PlotCore	add_axis! at PlotCore.jl:683:683	pass	not run at a union here		
+RULE	PlotCore	add_plot! at PlotCore.jl:691:691	pass	not run at a union here		
+RULE	PlotCore	add_lines! at PlotCore.jl:694:694	pass	not run at a union here		
+RULE	PlotCore	add_scatter! at PlotCore.jl:699:699	pass	not run at a union here		
+RULE	PlotCore	add_bars! at PlotCore.jl:704:704	pass	not run at a union here		
+RULE	PlotCore	add_vlines! at PlotCore.jl:709:709	pass	not run at a union here		
+RULE	PlotCore	add_poly! at PlotCore.jl:714:714	pass	not run at a union here		
+RULE	PlotCore	add_labels! at PlotCore.jl:719:719	pass	not run at a union here		
+RULE	PlotCore	add_stairs! at PlotCore.jl:725:725	pass	not run at a union here		
+RULE	PlotCore	add_hist! at PlotCore.jl:731:731	pass	not run at a union here		
+RULE	PlotCore	add_band! at PlotCore.jl:737:737	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:822:822	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:823:823	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:824:824	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:825:825	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:826:826	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:827:827	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:828:828	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:829:829	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:830:830	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:832:832	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:833:833	pass	not run at a union here		
+RULE	PlotCore	show at PlotCore.jl:835:835	pass	not run at a union here		
+RULE	PlotCore	render_png at PlotCore.jl:843:843	pass	not run at a union here		
+RULE	PlotCore	render_png at PlotCore.jl:859:859	pass	not run at a union here		
+RULE	PlotCore	plotlabel at PlotCore.jl:324:324	pass	not run at a union here		
+RULE	PlotCore	drawsample! at PlotCore.jl:324:324	pass	not run at a union here		
