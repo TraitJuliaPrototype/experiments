@@ -4,11 +4,11 @@ Two rules of the design, with what follows from them.
 - **Part 1.** A value is compiled for its own type unless someone writes that it is dynamic. A library writes it at its entry, `default_dynamic(X, m)`. The caller's `compiled_for(m)` has the last word. No annotation changes what a method is compiled for.
 - **Part 2.** A function's owner declares which of its arguments make a method somebody's own. Owner-only is the case with none. Base declares it for its container functions, and with it states what they return at its own containers. A package's check then needs Julia's code at far fewer calls.
 
-**Base of the comparison:** julia `next` b0e918e1c4, TraitWorld `unified` 26920e2 (before stage `sole`) for the runs of cost, 6abfa9a (after it) for the diffs. **Built:** julia `own` 6ae09a5637, TraitWorld `own` 73b55a7, TraitDifferentialEquations aecc5dc, TraitTables 0d513fd, TraitCSV 932bb3f, TraitMakie 4afcfe0.
+**Base of the comparison:** julia `next` b0e918e1c4, TraitWorld `unified` 26920e2 (before stage `sole`) for the runs of cost, 6abfa9a (after it) for the diffs. **Built:** julia `own` 6ae09a5637, TraitWorld `own` 4a29fc0, TraitDifferentialEquations aecc5dc, TraitTables 0d513fd, TraitCSV 932bb3f, TraitMakie 4afcfe0.
 
 The runs of cost were made on julia df4db61daa and earlier library heads (each log names its own). What came after:
 - *Julia, two commits:* two rows of Base taken out, and a declared result read more precisely in fully typed code.
-- *The library, three commits:* all in the check, none in what runs.
+- *The library, four commits:* the check; in what runs, only that a value of two traits enters as itself.
 
 Plain code, the entries and the oracles were run on the built heads.
 
@@ -22,13 +22,14 @@ All times are of one compute node, base and own by turns, unless a row says othe
 | No method of an upstream package lies within a row and breaks it | **Met for the new rows.** 184 rows, 1,641 methods within. 18 return certainly another type: all are of `show` and `showerror`, older rows. None is at a row of `Vector`, `Array` or `Dict` | `logs/census-base.log` |
 | Nobody upstream is refused by what counts as ownership | **Met.** Each function's mask leaves every package the owner of the methods it has. 69,901 methods read, 4,769 of these functions | `logs/census-args.log` |
 | Upstream's packages load and run as before | **Met.** CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5, with the library loaded first and without it: each small program prints the same. 1,012 methods by nobody's right in both | `logs/upstream.log` |
-| Plain code within 1 % in the product setting | **Met.** -13.8 to +0.67 % instructions, and `w_sort_by` +1.21 %. Counted again that one is -1.40 %, `w_map_any` -2.08 and `w_collect_generic` +1.40: these three spread more between two runs of one build than between the builds | `logs/plaincount.log`, `logs/plaincount-again.log` |
+| Plain code within 1 % in the product setting | **Met.** 13 programs, instructions a call. The six steady ones -2.4 to +0.2 %. The other seven spread by up to a third between runs of one build at 20 calls, so they were counted again at 100: -3.9 to +0.5 % (`w_small_union`, 0.16 million instructions, -11 %) | `logs/plaincount-final.log`, `logs/plaincount-long.log`; earlier heads: `logs/plaincount.log`, `-again.log` |
 | The advice given today keeps working (`tips.sh`) | **Met.** Every tip within 0.93 to 1.07 of plain Julia. (Dispatch over an abstract vector, advised against, is 34 times slower under `all`, as before) | `logs/advice-tips.log` |
 | ... and with traits (`traits.sh`) | **Better.** `f::Callable{Tuple{Float64},Float64}` in a loop of 1,000: 20,154 to 818 ns, against 787 for `f::F` | `logs/advice-traits.log` |
 | A box of a `Callable` costs what another trait's does | **Nearer.** 17.3 to 8.1 ns a call, 32 to 0 bytes. Another trait's: 5.8 | `logs/box.log` |
 | No stale code (the random programs of earlier reviews) | **Met.** `edge-rand` 0 of 22,152 calls, with images 0 of 47,856; `drops-rand` 0 of 12,000, with images 0 of 43,200; `late` 0 of 394,621 in the product setting and 0 of 397,140 under `all`. Program 25's images crash in `late`, as in stage `late`'s own final log | `logs/random/`; `random.sh` |
-| The nine oracles without a new failure | @ORACLES@ | `../oracle-runs/own/summary.md` |
-| Binaries | Slightly larger, see "Costs" | `../oracle-runs/own/mbuilds.txt` |
+| The nine oracles without a new failure | **Met.** Corpus 479 of 484 and 5 known; gates 338 of 340 (n75, n130 known); the library's tests 29 of 29; binaries, `sagc`: pass; suites, base, scan, record: known items only. ("+dirty" there: logs and this file) | `../oracle-runs/own/summary.md` |
+| The packages' own tests | **Met.** TraitDifferentialEquations, TraitTables, TraitCSV, TraitMakie, NetworkDynamics' port: all pass on the built heads | `logs/ports/` |
+| Binaries | Built with no error, equal output. +0.1 to +1.0 % in size, see "Costs" | `../oracle-runs/own/mbuilds.txt` |
 
 # Part 1: what a library and its caller write
 
@@ -57,7 +58,7 @@ Milliseconds, new instances in brackets (`logs/costs-merged.log`, product settin
 | the same by functions | 299 (25); 234 (23) | 302 (26); 235 (24) |
 | the one-session program, all inputs, median of 3 | 4.12 s, 114 instances | 4.09 s, 115 |
 | the same under `all` | 3.30 s, 186 | 3.25 s, 172 |
-| binaries: table; report; plot; ode, bytes | 4,775,624; 7,261,472; 6,766,272; 6,781,360 | @SIZES@ |
+| binaries: table; report; plot; ode, bytes | 4,775,624; 7,261,472; 6,766,272; 6,781,360 | 4,825,200; 7,300,544; 6,818,840; 6,787,648 (+1.0, +0.5, +0.8, +0.1 %) |
 
 **The rises and their causes** (traces of the compiles):
 - *7 to 9 ms for each right-hand side:* `ODEProblem`'s constructor is compiled for each function, 7.2 to 14.5 ms. It holds the check of the function's signature, which stood in a forwarding method before. No entry lacks `default_dynamic`.
@@ -77,8 +78,8 @@ Milliseconds, new instances in brackets (`logs/costs-merged.log`, product settin
 
 ## What is gone
 
-- **In all:** Julia +261 -258 lines in 19 files. The library's `src/` +1,046 -815: 28,470 to 28,701 lines. Part 1 takes lines away; part 2's `rows.jl` (446 lines) is more than that.
-- **Library:** `src/erasing.jl`, 547 lines (`erases`, `@default_dynamic`, `_erasing_trait`, `_expand_definition`, `_wrapper_entry`, `_forwarder_code`, `_is_forwarder`, `_kept_forms`, `_member_fixes_open`, `_input_positions`, `_box_formable`, `_limits_below`, `_box_end`, `_above_plain`, `_replace_var!`). In its place `entering.jl`, 233 lines. In `bounds.jl`: `is_forwarder`, `at_kept`, `kept_of`.
+- **In all:** Julia +261 -258 lines in 19 files. The library's `src/` +1,059 -816: 28,470 to 28,713 lines. Part 1 takes lines away; part 2's `rows.jl` (446 lines) is more than that.
+- **Library:** `src/erasing.jl`, 547 lines (`erases`, `@default_dynamic`, `_erasing_trait`, `_expand_definition`, `_wrapper_entry`, `_forwarder_code`, `_is_forwarder`, `_kept_forms`, `_member_fixes_open`, `_input_positions`, `_box_formable`, `_limits_below`, `_box_end`, `_above_plain`, `_replace_var!`). In its place `entering.jl`, 234 lines. In `bounds.jl`: `is_forwarder`, `at_kept`, `kept_of`.
 - **Julia:** the hook that expanded a method's definition (`jl_method_expansion_hook`, its setter and caller, the expansion in `method_def`), the bit `erases`, and the compiler's rules for forwarders (`closed_is_forwarder`, `CLOSED_FORWARDERS`, `closed_forwarder`, `closed_forwarder_call`, `:no_forwarder`).
 
 # Part 2: whose a method is
@@ -126,6 +127,13 @@ Milliseconds, new instances in brackets (`logs/costs-merged.log`, product settin
 
 With the `::Bool`, own under `all` is as fast as the product setting. Without it, a third of the time is still lost: the rule settles the write (0.4 ms of 2.5), and the rest is `|` of two values of no known type.
 
+# Gates
+
+- **New:** n367 (a value is compiled for its own type; `default_dynamic`; a function where it enters), n368 (whose a method is, by argument), n369 (Base states its containers), n370 (a written operation is an entry), and a test of Base's rows at values in n86.
+- **n86's list** has 64 new lines, one is out: methods of Julia's own that inference, at an abstract signature, gives a wider result than the row. Each is of a kind the list had; the values at Julia's containers are tested.
+- **Changed since Base now declares the function they used as undeclared:** n83, n93, n95, n101, n251, n252, n253, n239, n376. Each takes another function.
+- **Changed since a function at `Callable` is taken as it is:** n8, n13, n14, n97, n213, n221, n250, n263, n298 and the effect cases (`chk4/`). `w161/merge/delete_forwarder.jl` is gone with the forwarders. The rows U1 and `A:handed-on` were right programs that were refused, and pass.
+
 # Findings
 
 | ID | Finding |
@@ -166,10 +174,11 @@ Mine, part 1:
 2. A function at `Callable{A, S}` is checked once, where it enters. Its calls are not asserted (T-281).
 3. At `Callable{A, Nothing}` a function with another result enters too; its result is dropped.
 4. Arguments under `@nospecialize`, varargs and those bound to no variable are not checked at the entry (T-282).
-5. `default_dynamic` is owner-only: a library cannot change what it means for its trait.
-6. `erases` is no longer exported: nothing erases by itself.
-7. What a caller chose for an `ODEProblem` holds for the `SteadyStateProblem` made of it.
-8. A value at an intersection that no box is a member of is read as its own type.
+5. A value of two traits, `All{Model, Callable{A, Nothing}}`, enters as itself also where its result is not `nothing`: the function that drops a result is no `Model`.
+6. `default_dynamic` is owner-only: a library cannot change what it means for its trait.
+7. `erases` is no longer exported: nothing erases by itself.
+8. What a caller chose for an `ODEProblem` holds for the `SteadyStateProblem` made of it.
+9. A value at an intersection that no box is a member of is read as its own type.
 
 Mine, part 2:
 1. One mask on the binding replaces the owner-only bit. The eighth bit stands for every later argument.
@@ -179,6 +188,6 @@ Mine, part 2:
 5. A later package's method within a row that breaks it ends no verdict of others: that package answers for it, as at any declared function (gate n252).
 6. No row for a tuple nor for `T[a, b]`: a row's result is wider than what Julia knows there.
 7. The operations `@implement` writes are entries of the package's check.
-8. A declared result at arguments that do not fix its variables is bounded by what the call says of them: `identity(x::T)::T` at an abstract `Shape` gives `Shape`, not `Any`. Where the arguments are of a few types, each is read by itself.
+8. A declared result at arguments that do not fix its variables is bounded by what the call says of them: `identity(x::T)::T` at an abstract `Shape` gives `Shape`, not `Any`. Where the arguments are of a few types, each is read by itself. So `k(0.5 * x)` with `k(x::T)::T`, right and refused before, passes (gate n289; finding 894).
 9. `default_dynamic(X, m)` at an `m::Any` is refused by the check. A `Callable` of no known signature may be taken at one: it is checked there, and raises where it has another.
 10. The function that drops a result gives `nothing`, also to the check: a package that uses the result is refused (must-refuse CF4).
