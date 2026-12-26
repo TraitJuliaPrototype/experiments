@@ -418,7 +418,7 @@ Refuted, by the criterion of §12 (`proxy.log`, three runs by turns):
 | only those that read a set that grew | 5.10 s | 4.87 | 3.41 | 3.13 | 11.3 s |
 
 - 98 of 323 instances are inferred again in round 2 and 53 of 362 in round 3, yet the rounds are no shorter. All 394 are in round 4, the round for "no member" as a fact.
-- `late1` and the probes of `../kept-review/trim` are right with it.
+- `late1` and 14 of the 17 probes of `../kept-review/trim` are built and right with it. `a1` to `a3` are refused with it, without it and on the base, with the same first errors (`refused-a.log`).
 - Where the time of a later round goes was not profiled.
 
 ### Choices of this part, marked mine
