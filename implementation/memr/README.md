@@ -8,7 +8,22 @@ The review: [`../mem/REVIEW.md`](../mem/REVIEW.md) (findings 1050 to 1058). The 
 
 | Condition | Met | Number | Log |
 |---|---|---|---|
-@@TABLE_A@@
+| 1. The review's 20 programs of 1050 are right, with `pair7`, `pkg5` | yes | 22 of 22. Of all 196 programs none changed for the worse | `logs/first-memr.log`, `second-memr.log`, `third-memr.log` |
+| 1. An unknown kind of statement stops the build by name | yes | gate n344 passes | `../oracle-runs/memrA/gates` |
+| 2. Opaque closures: right, or refused by name | yes | 7 right, 2 refused | `logs/second-memr.log`, `third-memr.log` |
+| 3. A missed member ends the process, with message and non-zero exit | yes | 4 of 4 (exit 1); on `cyclemem` one exits with 0 | `logs/missed-memr.log`, `missedany-cyclemem.log` |
+| 4. Unread code is an assertion | yes | no program, demonstrator or gate stops at it | the same, `../oracle-runs/memrA` |
+| Generated programs: no difference | yes | 1,920 programs in 4 runs of `differs`, 32 files of `routes`: 0 | `logs/differs-*-memr.log`, `routes2-memr.log`, `routes3-memr.log` |
+| The nine oracles as on `sites` | yes, but for what is said below | gates 322 pass, n75, n130 fail (known), n343 fails (part B) | `../oracle-runs/memrA` |
+| Binaries at most 1 % larger than `sites`' | yes | -0.02 %, -0.01 %, -0.04 %, +0.07 % (table, report, plot, ode); `comp` +0.15 % | `logs/demo-A.txt` |
+| Builds at most 5 % slower than `sites`' | yes | 18, 22, 20, 24 s on both | `logs/demo-A.txt` |
+
+The oracles were run at Julia `66b587267b`, TraitWorld `60ffa2a`. Against [`../oracle-runs/sites`](../oracle-runs/sites):
+- **The same:** lib (28 of 29), base, suites, mbuilds, scan (the 2 known rows), corpus (366 of 484), sagc (0 findings).
+- **gates:** n343 is part B's gate and is expected to fail here.
+- **record:** 637 rows, 13 more than on `sites`, all of one site in the ODE package (`getproperty` at `Dynamic{ODEProblemTrait…}`). The rows of `cycle`, `edge`, `fast`, `join`, `mem`, `price` have
+  them too. So the site comes and goes between runs of one design. Not looked into further.
+- **Julia's own `test/trimming/trimming.jl`** passes, but for the bound on the size of its first program (1,900,000 bytes). `sites` fails it too: 3,502,912 bytes, here 3,499,488 (`logs/trimming-memr.log`).
 
 ### 1. One visit of every operand and every constant answer (1050)
 
@@ -59,7 +74,10 @@ Neither exception hides a fault: in both, the code that runs is asserted at its 
 - **The task's check is a list of types compared one by one when a task starts.** A demonstrator has a few. It is only in trimmed binaries.
 - **The body of an opaque closure has one place for its captures per source method,** not per frame that makes it. Two frames that make one closure share it. Plain and sound; it costs precision only there.
 
-@@PART_B@@
+## Part B
+
+In work, on branch `memrb`.
+
 ## How to run
 
     bash wt/memr-exp/implementation/memr/quickA.sh first second third missed routes2 routes3 d,1000,0 n344     # the programs, random programs, a gate: a job each

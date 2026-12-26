@@ -1,0 +1,9 @@
+#= constcall: a function that the general frame does not name, and the frame at the constant does
+@noinline keep(@nospecialize(x)) = (HOLD[] = x; nothing)
+@noinline skip(@nospecialize(x)) = nothing
+@inline pick(s::Symbol, @nospecialize(x)) = getfield(Main, s)(x)
+run_(n::Int) = (pick(:keep, Pet(n)); both(HOLD[]))
+#= constown: a field read by a name that is a constant of the call
+mutable struct Two; a::Any; b::Any; end
+@noinline part(t::Two, s::Symbol) = getfield(t, s)
+run_(n::Int) = (t = Two(Pet(n), n); both(part(t, :a)))
