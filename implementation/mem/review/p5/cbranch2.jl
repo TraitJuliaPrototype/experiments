@@ -20,8 +20,8 @@ const HOLD = Base.RefValue{Any}(nothing)
 @noinline forget(@nospecialize(x)) = (HOLD[] = x; HOLD[])
 struct Wrap; v::Any; end
 const W1 = Wrap(Pet(Int8(1))); const W2 = Wrap(Cat(Int8(1), 2.0))
-table(::Dog) = W1; table(::Rat) = W2
 struct Rat{T}; x::T; end
+table(::Dog) = W1; table(::Rat) = W2
 legs(::Rat{T}) where {T} = 1
 @implement Animal Rat{T} where {T}
 loud(::Rat) = 1
