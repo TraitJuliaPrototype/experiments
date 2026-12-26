@@ -1,0 +1,19 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n375_a_result_that_names_a_variable_at_a_member.jl:8
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 2 causes:
+
+  member:32  `box(Tagged(n, 2.5))` is `Any`: its type is not known when compiled
+      → write `box(Tagged(n, 2.5))::T`, with `T` the type it must have
+      2 calls are refused because of it, as `getproperty(::Any, ::Symbol)`
+
+  member:32  `Main.Case_member.A.box(::Tagged{Float64})` cannot be resolved: its argument types are not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`
+
+in a session: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n375_a_result_that_names_a_variable_at_a_member.jl:11
+  Expression: isfullytyped(r) && Base.invokelatest(main, String[]) == 0
+Test Summary: | Pass  Fail  Total  Time
+in a session  |    1     1      2  3.9s
+RNG of the outermost testset: Random.Xoshiro(0x0ba0c1ff4277edb1, 0x8ae20a02d1ef1689, 0x106abf5e96d03e66, 0xcdf93d47cfacd85f, 0xa02d49d7581053e3)

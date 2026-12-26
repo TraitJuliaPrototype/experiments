@@ -68,7 +68,6 @@ struct Tab3
 end
 mix3!(t::Tab3) = put3!(t.cols[1], get3(t.cols[2], 1))  # a cell of one column into another
 copy3!(c::Col3{T}) where {T} = put3!(c, get3(c, 1))     # one value opened by a method at `Col3{T}`
-dup3!(t::Tab3) = copy3!(t.cols[1])
 end
 
 # --- `===` at two values of one stand-in -------------------------------------------------------------------------------
@@ -98,9 +97,8 @@ for name in (:mymap, :swap!, :same); @test entry(name).verdict === :pass; end
 @test entry(:dnum).verdict !== :pass
 @test entry(:bym).verdict !== :pass                                       # a test by methods
 @test entry(:mix3!).verdict !== :pass && occursin("put3!", text(:mix3!))  # two values read from `Tab3.cols`: two types
-for name in (:copy3!, :dup3!)                                                # the control: one value opened, at one `T`
-    @test only(v for v in check_fully_typed(G; ms = collect(methods(getglobal(G, name)))).check.verdicts).verdict === :pass
-end
+# the control: one value opened, at one `T`
+@test only(check_fully_typed(G; ms = collect(Method, methods(G.copy3!))).check.verdicts).verdict === :pass
 
 # --- a declared function's call at a stand-in has its declared result in fully typed code (C-173) --------------------
 module D

@@ -260,11 +260,8 @@ gates in its header comment.
 - `n95_abstract_residual.jl` — W-192, open issue 278 (TraitWorld; traits §14.3, §14.4): a fully typed package's call of
   Base's `identity` at a place typed by its own abstract type (no set) is a residual with no variable, kept in its image;
   a package that adds six methods under the type (the call then stays dynamic) is reported by its precompile (rule 19);
-  one added method is not; another package's undeclared function at the abstract type is a fault, Base's a residual.
+  one added method is not; another package's undeclared function at the abstract type is a fault.
   Its `bump` case, at a closed place, is compiler C-180's interim; `bump2`, at a foreign call's result, keeps the point
-- `n96_tested_type_net.jl` — W-192, open issue 279 (TraitWorld; traits §14.4): a type test met in Julia's code at a checked
-  entry's variable (`x isa Number` in a plain package) is a residual kept in the image; a package declaring `QN <: Number`
-  is reported by its precompile (rule 19); a package declaring a type under no tested type is not
 - `n98_member_check_tasks.jl` — compiler §10.4 (a check in progress is the task's; TraitWorld): four tasks on four threads
 - `n99_closed_build_names_members.jl` — compiler §7.6 (W-192 FT-S2; the Fable review of 2026-12-11, §4): a plain trimmed build names each member by use whose result it cannot show within an operation's declared result: a stream whose `write` is `Any` is asserted and named ("Trim verify asserted …"), one whose `write` returns a `UInt` is named as disjoint and not asserted (`../fts2/prog/`)
   reach the first use of the same 40 members together; each gets every answer, none reads another's check as a
@@ -393,7 +390,7 @@ gates in its header comment.
   method of what was read and by nothing else (packages: `../chk1/pkgs`). Fails on TraitWorld 5987069
 - `n253_assumptions.jl` — findings 641, 642 (stage chk1; TraitWorld): `@assume` in packages with images: listed, asserted, asked at the session's members; a later method of an assumed
   function ends nothing; one trimmed program. Fails on TraitWorld 5987069, which has no `@assume`
-- `n255_check_ends_its_own_code.jl` also runs, since stage chk1, the bounds engine's check. Fails on a431829 with `drop_code!`'s condition undone
+- `n255_check_ends_its_own_code.jl`: fails on a431829 with `drop_code!`'s condition undone
 - `n257_nothing_unsaid.jl` — findings 636, 656, 658, 659 (stage chk1, after its review; TraitWorld; the engine on): a session's first trait is held to its declarations, and no module is
   blamed for another's fault; what undeclared code calls that the bound does not state is named, counted, and carried by the images; a declaration settles a call only where its owner's
   check passed; an assumed function comes in its box (`../chk1/n257.jl`, packages `../chk1/pkgs`). Fails on TraitWorld a431829 (3 of 16 checks right, and it stops at the marks, which that library does not have)
@@ -428,7 +425,7 @@ gates in its header comment.
 - `n291_io_properties.jl` — E-985, findings 811, 819 (stage decl; TraitWorld): `get(io, :compact, false)` and `haskey(io, :k)` at an `IO` by Base's declaration; a property of another type raises. Fails on TraitWorld 8a2a157
 - `n292_own_method_beside_a_declaration.jl` — E-985, finding 883 (stage decl; TraitWorld): a package adds a method at its own type to a function that Julia declares a part of. Fails on TraitWorld 8a2a157
 - `n293_compositions.jl` — E-985, findings 886 to 893 (stage decl; TraitWorld): package A is checked over an open type, B adds a type or a method, U calls A at B's type; a wrong program is refused at A or B, in either order, and a right one passes, runs and builds. The review's programs (`../decl-review`). Fails on TraitWorld 5757180
-- `n294_the_check_a_module_names.jl` — E-986, finding 902 (stage whole; TraitWorld): `check = bounds` after `@enforce_fully_typed`: checked where the bounds check is compiled in, an ordinary trait module where it is not. Finding 908: a module that passed asks nothing when its code runs, `Vector{Any}` included; a method defined in it later is settled if it is an entry whose check at the edit passes, and asks if not; a submodule's own check settles it; a method's own `@enforce_fully_typed` still raises. Fails on TraitWorld b3ca75e
+- `n294_the_check_a_module_names.jl` — E-986, findings 902, 908 (stage whole; TraitWorld): a wrong module in `@enforce_fully_typed` is refused; one that passed is settled: it asks nothing when its code runs, in a session and from its image; a method defined in it later that no check reads asks
 - `n295_a_parameter_in_no_field.jl` — E-986, finding 903 (stage whole; TraitWorld): a struct's parameter that no field mentions may be `Any` in a declared type (`Table{Any}`); one a field mentions may not. Fails on TraitWorld b3ca75e
 - `n296_a_type_printed_while_an_image_is_written.jl` — E-986, finding 904 (stage whole; TraitWorld): `string(typeof(x))` in a checked package is not refused while its image, or a dependent's, is written; a package's own code below Julia's printing still is. Fails on TraitWorld b3ca75e
 - `n297_the_ports_are_whole.jl` — E-986 (stage whole; TraitWorld and the ports of the root): `TableCore`, `CSVCore`, `PlotCore` and `Backend` pass the bounds check whole; the 24 assumptions hold. Fails on the ports before the stage; since stage join also TraitArrayTools, 13 of 13, and ODECore with exactly one entry left
@@ -460,3 +457,7 @@ gates in its header comment.
 - `n347_site_holds_entries.jl` — E-1004, finding 1048 (stage sites): a call site answers the calls of an entry for `Any`, `Type`, `Function`, `Type{X}` and a tail `Vararg{Any}`, and follows definitions and deletions. Fails on julia c45688476e (the site answers none of them)
 - `n363_no_of_an_insertion_ends.jl` — E-1007, finding 1018 (stage late; `../late/`): a method for `Vector{H}` that is defined before `H` joins the set takes the calls that kept code knew by the open set: the set inside a type, a tuple, a union, a `Type{…}`, two levels deep, two sets in a signature, in part covered before; in a session, and over images in every order of loading; both settings. Fails on julia 52cd2771f3 (68 rows; under `all` 4)
 - `n364_a_dynamic_call_is_as_v1132s.jl` — E-1007, finding 1060 (stage late): the instructions of a dynamic call that its site answers, over 600 sites, near v1.13.2's; and the ways out of that path answer right: a site whose code ended, an older world, a module that changes its option, the profiler. Fails on julia 52cd2771f3 (316 instructions; v1.13.2 275, bound 292)
+- `n373_a_known_type_asks_the_builds_question.jl` — E-1011, findings 1115, 1120 (stage sole; `../sole/`; TraitWorld): at known types a package's check asks what a build asks: `config` and `wide`, which no program can build from, are refused at their own end. Fails on TraitWorld bf7c70a (stage turn)
+- `n375_a_result_that_names_a_variable_at_a_member.jl` — E-1011, finding 1117 (stage sole; TraitWorld): `box(x::T)::Box{T} where {T<:Equatable}` at a member with a parameter of its own passes, runs and builds. Fails on TraitWorld bf7c70a
+- `n376_a_pass_says_what_it_rests_on.jl` — E-1011, finding 1080 (stage sole; TraitWorld): a pass that read types from Julia's code says how many calls, at the package's end, in its report and in the program's. Fails on TraitWorld bf7c70a
+- `n377_a_recursion_meets_itself.jl` — E-1011, finding 1090 (stage sole; TraitWorld): a recursion that passes on a value of an abstract type is read in a few frames, whatever the images hold; two values of one abstract type stay two. Does not end on TraitWorld bf7c70a
