@@ -1,0 +1,41 @@
+diff --git a/src/gf.c b/src/gf.c
+index 4733e8fdcc..4d87c48ce0 100644
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -1538,6 +1538,18 @@ JL_DLLEXPORT int jl_is_trait_arg_type(jl_value_t *t) JL_NOTSAFEPOINT
+     return is_trait_arg_type(t);
+ }
+ 
++// PROXY (sites, part 3; finding 1045): under `all`, a function that a method only passes on is compiled for its own
++// type, not for `Function` (JULIA_FUNC_OWN=0 keeps Julia's rule); code that is always plain keeps it
++static int func_own_v = -1;
++static int func_passed_own(jl_method_t *definition) JL_NOTSAFEPOINT
++{
++    if (func_own_v < 0) {
++        const char *e = getenv("JULIA_FUNC_OWN");
++        func_own_v = jl_compile_by_facts_all() && !(e != NULL && e[0] == '0');
++    }
++    return func_own_v && jl_method_policy(definition) != JL_POLICY_PLAIN;
++}
++
+ // get the compilation signature specialization for this method
+ static void jl_compilation_sig(
+     jl_tupletype_t *const tt, // the original tupletype of the call (or DataType from precompile)
+@@ -1734,7 +1746,7 @@ static void jl_compilation_sig(
+         // compiler §6.3, and `Function` is merely one of its members)
+         int notcalled_func = (i_arg > 0 && i_arg <= 8 && !(definition->called & (1 << (i_arg - 1))) &&
+                               !jl_has_free_typevars(decl_i) && !is_trait_arg_type(decl_i) &&
+-                              jl_subtype(elt, (jl_value_t*)jl_function_type));
++                              jl_subtype(elt, (jl_value_t*)jl_function_type) && !func_passed_own(definition));
+         if (notcalled_func && (jl_subtype((jl_value_t*)jl_function_type, type_i))) {
+             // and attempt to despecialize types marked as a supertype of Function (i.e.
+             // Function, Callable, Any, or a Union{Function, T})
+@@ -1969,7 +1981,7 @@ JL_DLLEXPORT int jl_isa_compileable_sig(
+         // (not an argument declared at a set: as in `jl_compilation_sig`)
+         int notcalled_func = (i_arg > 0 && i_arg <= 8 && !(definition->called & (1 << (i_arg - 1))) &&
+                               !jl_has_free_typevars(decl_i) && !is_trait_arg_type(decl_i) &&
+-                              jl_subtype(elt, (jl_value_t*)jl_function_type));
++                              jl_subtype(elt, (jl_value_t*)jl_function_type) && !func_passed_own(definition));
+         if (notcalled_func && jl_subtype((jl_value_t*)jl_function_type, type_i)) {
+             // and attempt to despecialize types marked as a supertype of Function (i.e.
+             // Function, Callable, Any, or a Union{Function, T})
