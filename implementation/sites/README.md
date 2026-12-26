@@ -34,7 +34,7 @@ Logs without a directory are in `logs/`.
 
 | What | Wanted | Here | Log |
 |---|---|---|---|
-| The nine oracles | nothing new against `cmem` | @@ORC | `../oracle-runs/sites/` |
+| The nine oracles | nothing new against `cmem` | nothing new. Corpus 366 of 484, gates 319 of 321 (n75, n130), lib 28 of 29, suites 2, scan 2, base 2, mbuilds 4 programs with 0 errors, sagc 0; record read 294,622 calls, 624 rows, all known (682 before) | `../oracle-runs/sites/` |
 | Gates n346, n347 | fail on `base`, pass | pass (n346 fails on `base` and on v1.13.2) | `gates-sites.log` |
 | Plain code, product, 13 programs, instructions | within 1 % | −6.3 to +0.5 % | `plaincount-long.log` (10 programs, 400 calls), `plaincount.log` (`abstract_field`, `dict_any`, `show`) |
 | Images sys, sysfacts, sysbase, basecompiler | within 1 % | −1.24, −0.93, −1.29, −2.71 % | `cost.log`, `ls -l` of `usr/lib/julia` |
@@ -44,10 +44,12 @@ Logs without a directory are in `logs/`.
 | Upstream's session compiles, product | | 858 instances as before; 190.1 → 188.6 G instructions | `sessions-upstream-final.log` |
 | The same under `all` | | 971 as before; 110.4 → 109.2 G | the same |
 | Recursive random programs, 200 seeds, 4 ways | 0 stale | 0 of 65,104 | `cyc-sites.log` |
-| `edge`'s and `drops`' random programs | 0 stale | @@RAND | `random/` |
+| `edge`'s and `drops`' random programs | 0 stale | 0 of 22,152 and 0 of 48,024 (`edge`); 0, ended early 7,543 of 12,000 and 3,304 of 43,200, as on `base` (`drops`) | `random/` |
 | Every hit of an entry that is not a leaf's, against the lookup | 0 wrong | 0 of 4.1 thousand million | `verify.log`, `verify-gates.log` |
 | A bare start, instructions | | **+1.5 %** (441 → 448 M), the time the same (189, 187 ms) | `start-final2.log` |
 
+- **`record`'s 24 rows that `cmem` has not** are at one instruction of `abstract_call_gf_by_type`, which had 60 rows there and has 36 here. The callee's code is held now, so the row reads "a generic call of `widenconst`", which is known, and not "no code".
+- **Julia's own tests** (`logs/stdlib-tests.log`): InteractiveUtils 439 pass. REPL 1 fails of 2,335, `Compiler/invalidation` 3 fail of 109, both the same lines on `base`. `Compiler/AbstractInterpreter` 68 pass.
 - **The bare start's +1.5 %** goes with the build of the runtime, not with a rule. The tree with part 2 alone has +2.5 %. The same C with the verifier added, on the same images, has 0. By profile the difference is in `strcmp` and `symbol` of the parser's start; the number of calls of `symbol` is the same (31,882). Why one library runs them longer was not found.
 
 # 1. 1044: the compiler at an interpreter of unknown type
@@ -82,7 +84,7 @@ Logs without a directory are in `logs/`.
 - 0 wrong over the random programs of `edge`, `drops` and `cycle`, the programs, and the gates.
 - Seven gates failed under the verifier. n75 fails on `base` too, and n346 asks for part 1, which that tree has not.
 - n302 and n303 failed through the verifier itself. It formed `Type{X}` for the call `svec(X)` in `@trait X`, between the type's birth and the opening of its set, and that type kept that X is no set (`probes/verify.patch` says so; it skips builtins now, and both pass). I found no path of Julia's own that forms the type there.
-- n275 waits 120 s for a prompt; with 1,500 s it passes, 16.2 million hits, 0 wrong. n259 and n301 did not end within 30 minutes under it; without it they take 3 and 7 and pass (`../oracle-runs/sites/gates.txt`). A killed process writes no count, so their hits are not in the sum.
+- n275 waits 120 s for a prompt; with 1,500 s it passes, 16.2 million hits, 0 wrong. n259 and n301 are slow under it (it forms a type at each hit) and did not end within 30 minutes; without it they take 3 and 7 and pass (`../oracle-runs/sites/gates.txt`). A killed process writes no count, so their hits are not in the sum.
 
 **`enumerate`** took 4.9 ms on the tree with part 2 alone and 7.0 here, in each of 5 processes. In a program of its own both take the same time and nearly all calls are answered at the site. The slot of a call site follows from its address, so two sites can share one; this was not shown.
 
