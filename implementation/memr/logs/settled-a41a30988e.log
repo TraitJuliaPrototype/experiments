@@ -1,0 +1,35 @@
+csp14c03 2026-12-26T11:17:32+01:00 load 59.90 62.39 64.97 | julia a41a30988e TraitWorld 95d37ef TraitCSV 05013ee TraitTables 658c5e6 TraitMakie 6f0beae TraitDifferentialEquations 51f65f7 | mem ef0d6501d MEM=built
+== settled: build refused (1)
+closed build: saturated: Core.Callable{A, S} where S where A<:Tuple: an object made as `Core.Compiled{T} where T<:(Columns.Column{T} where T)`, whose types the build cannot list, can reach it, by what `(::Type{Core.Compiled{T<:(Columns.Column{T} where T)}})(Columns.Column{T} where T) from (::Type{Core.Compiled{T}})(Any) where {T}` makes: the calls at it stay dynamic
+    closed build: saturated: Columns.Column{T} where T: an object made as `Array{T, 1} where T`, whose types the build cannot list, can reach it, by what `(::Type{Array{T, 1}})(UndefInitializer, Int64) from (::Type{Array{T, 1}})(UndefInitializer, Int64) where {T}` makes: the calls at it stay dynamic
+    Error #1: unresolved call: the members of `Callable{A, S} where S where A` cannot be listed: an object made as `Compiled{T} where T`, whose types the build cannot list, can reach it, by what `MethodInstance for (::Type{Compiled{T}} where T)(::Column{T} where T)` makes from statement _run_atexit_hook(
+      :(φ (%86 => #undef, %155 => %109))::Callable,
+      exitcode::Int32
+    )::Any
+    Stacktrace:
+     [1] _atexit(exitcode::Int32)
+       @ Base initdefs.jl:487
+     [2] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memr-julia/test/trimming/juliac-buildscript.jl:73
+    Error #2: unresolved call: the members of `Column{T} where T` cannot be listed: an object made as `Array{T, 1} where T`, whose types the build cannot list, can reach it, by what `MethodInstance for (::Type{Array{T, 1}} where T)(::UndefInitializer, ::Int64)` makes from statement nrows(
+      :(φ (%36 => %31, %78 => %72))::Main.Columns.Column
+    )::Any
+    Stacktrace:
+     [1] total(cols::Vector{Main.Columns.Column}, idx::Vector{Int64})
+       @ Main.Columns /p/projects/coen/julia-trait-bound/wt/memr-tmp/memr/tmp.nUeqKcVhYE/made/settled.jl:43
+     [2] run_(n::Int64)
+       @ Main /p/projects/coen/julia-trait-bound/wt/memr-tmp/memr/tmp.nUeqKcVhYE/made/settled.jl:45
+     [3] main(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memr-tmp/memr/tmp.nUeqKcVhYE/made/settled.jl:47 [inlined]
+     [4] __program(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memr-julia/test/trimming/juliac-buildscript.jl:53 [inlined]
+     [5] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memr-julia/test/trimming/juliac-buildscript.jl:66
+    Error #3: unresolved call from statement take(
+      compiled_for(
+        :
+   session Any[]: 0 "4\n"
+   session ["a"]: 0 "4\n"
+REFUSED settled Error #1: unresolved call: the members of `Callable{A, S} where S where A` cannot be listed: an object made as `Compiled{T} where T`, whose types the build cannot list, can reach it, by what `MethodInstance for (::Type{Compiled{T}
+SUM right 0 refused 1 wrong 0
+DONE
