@@ -81,13 +81,13 @@ reaches a place that asks for its type (`logs/made-types/`, Julia `39f6f90297`):
 
 | Program | Places | Types listed | Most types at one | Not listed: named `F{...}` | Not listed: computed otherwise | Reach a place that asks |
 |---|---|---|---|---|---|---|
-| table | 114 | 97 | 8 | 3 | 14 | 0 |
-| report | 136 | 105 | 8 | 17 | 14 | 0 |
-| plot | 109 | 78 | 8 | 17 | 14 | 0 |
-| ode | 725 | 455 | 144 | 129 | 141 | 0 |
-| `comp` | 113 | 96 | 8 | 3 | 14 | 0 |
+| table | 83 | 66 | 8 | 3 | 14 | 0 |
+| report | 93 | 74 | 8 | 5 | 14 | 0 |
+| plot | 88 | 69 | 8 | 5 | 14 | 0 |
+| ode | 548 | 362 | 144 | 83 | 103 | 0 |
+| `comp` | 104 | 87 | 8 | 3 | 14 | 0 |
 
-The column of zeros is no fault of the driver: @@ASKS@@
+A log has a line of a place for each round that read it; the table counts distinct lines. The column of zeros is no fault of the driver: it says `asks` of the closure in `loopfs` (2 types) and in `clo8` (not listed), `logs/asks-memrb.log`.
 
 So the rule names types only where a place asks: a set's, a raised value's, a task's function's. In these programs it costs nothing.
 
