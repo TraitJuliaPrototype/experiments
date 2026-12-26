@@ -103,6 +103,7 @@ Rounds, frames, sizes, members for each mode and each program: `logs/summary.txt
 ## 5. c: the members that only the trial counts
 
 - **`TOML.ParserError` and `UndefKeywordError` in the target** (+64 kB). Both are met in the first round only. There a call at a set without members yet has a wide type, and the wide type's methods lead to `Base.parsed_toml` and to `==(::AbstractMatrix, ::UniformScaling)`. From the second round on no call leads there. The count never shrinks, so they stay. `base` does not have them, since it reads only what was compiled. They are too many, not missing.
+  (§16 has the reason in full, and the rule that ends it.)
 - **The seven error hints of Base** (`UndefVarError_hint`, `fielderror_listfields_hint_handler`, …), in all six programs under `pre+places`. They are values in the image's table `Base.Experimental._hint_handlers`, five objects deep, so finding 945 hides them. On the base the set has the three handlers that TraitWorld names itself. I found no run that dies by it: the two small programs I wrote to print such an error are refused in every mode (`hint1`, `hint2`, `logs/late1-hints.log`).
 - So 955's own shape, a member lost by the optimiser, is in none of the six.
 
@@ -297,3 +298,138 @@ and TraitWorld, that evaluates code (`eval1`: the binary ends with the message a
 - The fields of Julia's own errors that hold a value (`TypeError.got`, `BoundsError.a`, `MethodError.f` and `args`) are places.
 - A finished task in a global or a constant is not walked: no image can hold one (`task5` to `task7`: refused, "Task cannot be serialized").
 - A C function of a library keeps only what it is given as `Any`; a pointer stores objects only as `Ptr{Any}`; `jl_call_in_typeinf_world` gives no value of the program.
+
+## 16. The merged build, and what decided
+
+**Builds.** julia `mem` 782ecc1d85 (`next` 0b4faef7e2 merged), TraitWorld `mem` (`unified` 4e093c2 merged), the ports of the merged library. The base is stage price's trees: julia 0b4faef7e2,
+TraitWorld 4e093c2 (`ARM=price`). A log that names julia 8c51356798 with a star is of the same sources, built before their commit. The logs are in `logs/final/` where no other place is named.
+
+### Who made the TOML error a member
+
+- Code that is inferred while the build's driver loads the program is inferred before the first round. No set has a member then.
+- One such function is `_built_message` of TraitWorld's `build_errors.jl`. It calls `showerror(io, e)` with `e::Exception`.
+- The set had no member, so the call was inferred at the set itself. It took all of some 60 methods of `showerror` as its answers, TOML's among them.
+- What those methods forget was counted, and the count never shrinks. The tool is `tools/why/`: the shortest way by which a round reaches a method.
+- **The rule (mine): a call at a set that has no member yet takes no answer and gives no value** (`forgotten_no_member`). It cannot run: no value of the set exists. The count that inference read is
+  kept for the first round, so the code is inferred again once a member is known.
+- The target's binary was 1.02 % larger than the base's before the rule (julia 84ce7766e8), and is 0.34 % larger with it.
+
+### The conditions
+
+| | Result | Log |
+|---|---|---|
+| Gates n308, n309, n310 | pass | `n308.log`, `n309.log`, `n310.log`; `../oracle-runs/mem` |
+| The same gates on the base | all three fail | `gates-on-price.log` |
+| The control: §13's first part cut out | n308 fails (`exc1`, `tail2`) | `cut-made.log` |
+| The generator, seeds 1000 and 2000 (480 programs each) | 0 differ | `differs-1000.log`, `differs-2000.log` |
+| The generator, new seeds, `WIDE=1` and `WIDE=2` (480 each) | 0 differ | `differs-21000-wide1.log`, `differs-22000-wide2.log` |
+| The target's binary | +0.34 % (10 225 624 against 10 190 632 bytes) | `turns.log` |
+| The four programs | table +0.16 %, report +0.09 %, plot +0.11 %, ode −0.08 %; 0 errors, equal output and pictures | `../demo-mem`, `../demo-price` |
+| The first check in a session, three by turns | 5.94, 6.05, 6.03 s against 5.81, 5.84, 7.59 s: +3 % by the medians, on a shared node | `turns.log` |
+| The second and third check | 2.14 and 1.88 s against 2.04 and 1.88 s (medians) | `turns.log` |
+| The target's build | 46.0 against 43.7 s, +5 % (medians) | `turns.log` |
+| comp's test | each verdict and each trimmed build as in `../join/logs/comp`. That reference is of julia 569d9b62df, older than the base | `../comp-final` |
+
+### Every part has a program that fails without it
+
+Each part was cut out of the build (`tools/cut/`), and n308 run (`cuts-n308.log`, `parts.log`).
+
+| Part cut | What fails |
+|---|---|
+| `made`: an object made at a type that is not concrete is its frame's | `exc1`, `tail2` |
+| `applied`: a splatted tuple's elements | `tuple5` |
+| `constants`: what the image holds | `const3`, `image2` to `image6` |
+| `errors`: the fields of Julia's errors | `error1`, `error3`, `error4` |
+| `from_c`: a callback's arguments | `cfun2` |
+| `parameters`: a type's parameters | `param2` |
+| `pointer`: an object's address | `ptr2` |
+| `tasks`: a task's function | `task3`, `task4` |
+| `elements`: a memory whose element type is not known | `elem1` (new) |
+| `same_object`: an object made at a type held as a value, read where its type is known | `made6` (new); the base's binary dies on it too |
+
+**Four parts had none, and are deleted:**
+- *the list of what gives a type.* Such a value may be of any kind, `Any` says it;
+- *the type of what a wide field stores.* The place is `Any`;
+- *the name of a field against its number, by the object's type.* A name and a number may be one field;
+- *the instance at the compileable signature, where a method's parameter is not known.* In the two programs written for it (`param4`, `param5`) it counts nothing even when it is there, and both are right without
+  it. I did not find out why the narrow instance is the one that runs. If a program needs it, its binary ends with the error of a missed member, never with a wrong value.
+
+The target's size with the first three cut one by one and together: 10 224 792 to 10 224 976 bytes, 10 224 976 with none cut (`cuts-target.log`). So they were no precision either.
+
+### The size of `forgotten.jl`
+
+| Part | At the merge | Now |
+|---|---|---|
+| the places | 65 | 65 |
+| the table of builtins | 51 | 47 |
+| the runtime's functions | 26 | 21 |
+| the walk (what a frame forgets) | 883 | 853 |
+| the flow and the count | 553 | 510 |
+| all | 1578 | 1496 |
+
+**The stage adds more than it removes:** julia +1812 −478 lines against the base, of it `forgotten.jl` +1496; TraitWorld +35 −7, the reason's line apart.
+
+**What the rule makes unnecessary, all deleted in this stage:**
+- the reading of optimised code: the old `closed_note_used!`, `closed_note_value!`, `closed_origins!`, `closed_note_held!`, `closed_note_raised!`, `closed_raising_foreigncall`,
+  `closed_global_read!`, `closed_note_global_store!`, `closed_startup_instances`;
+- the walk of a constant with its limit of depth: the old `closed_note_constant!`, `closed_holds_none`;
+- the note of a split's result, made while inferring: `closed_note_result!` and `ClosedCheck.results`;
+- one place for a field of a whole family: `closed_field_site`;
+- of this stage's own: the step that took the notes out of the image. An image leaves inference's results out by itself.
+
+### What `next` accepts and this build refuses
+
+| Program | Message | Verdict |
+|---|---|---|
+| `made1` | `saturated: Main.Animal: a value made by the C function jl_call1, whose type the program does not name, can reach it` | True: at `n > 5` the value is of a type that no code names. The base's binary is right only because the runs do not go there |
+| `rounds17` | `saturated: Main.Animal: it still has new members after the last of 16 rounds` | True: the base's binary dies with a `MethodError` |
+
+- No program of the demonstrators, the target, comp, the corpus or the generator is newly refused.
+- **The session's check now refuses what the build always refused** (finding 1031): `nest1` to `nest3`, where each member is wrapped in a new one and put back in a vector of the same type. The set has no last member. On `next` the
+  check says "fully typed" and the build refuses with 36 members, still growing. Gate n299 held such a program as one that passes; it now holds it as one that a build refuses.
+- `made3`, `made4`, `open1` to `open8`, `task5` to `task7`, `base5`, `error2`, `hint1`, `hint2`, `scope1` are refused on both.
+
+### The oracles
+
+`../oracle-runs/mem`, beside `../oracle-runs/price`. Every failure is a known one. Gates, corpus, lib, suites and mbuilds ran on TraitWorld 272ff7a, the final head. Base, scan, record and sagc ran on 05b5b11, which differs by
+the wording of one message.
+
+| Oracle | This stage | price |
+|---|---|---|
+| gates | 307 of 309 (n75, n130) | 304 of 306 (the same two) |
+| corpus, engine off | 366 of 484 | the same rows |
+| lib | 28 of 29 (`declsigs.jl`) | the same |
+| suites, mbuilds, base, scan, sagc | as price | |
+| record | 713 known rows, of them 19 new (finding 1032) and 14 more of a known kind in the compiler's own code | 680 |
+
+- The corpus with the engine on (470) was not run.
+- **The 19 new rows** are of four programs. This stage compiles the functions that a task may run, so Julia's `wait_forever` and what it prints are in the check. The oracle asks the check without the library's replacements for a build, and
+  there the printing is refused. Built, such programs are accepted and right (`io/`, `io.log`).
+- **Three gates failed in the first round.** n297 needed the ports' environment in this stage's root. n241 wanted the new file's questions about types classed. n299 is the growing set, above.
+- Findings 952 and 953: 960 of 960 generated programs are accepted and none rests on ended code; `b1` to `b3`, `c1`, `c2` are right (`rests.log`).
+
+### The proxy of §12
+
+Refuted, by the criterion of §12 (`proxy.log`, three runs by turns):
+
+| | Round 1 | 2 | 3 | 4 | 2 to 4 (medians) |
+|---|---|---|---|---|---|
+| all instances again | 4.76 s | 4.56 | 2.98 | 3.23 | 10.9 s |
+| only those that read a set that grew | 5.10 s | 4.87 | 3.41 | 3.13 | 11.3 s |
+
+- 98 of 323 instances are inferred again in round 2 and 53 of 362 in round 3, yet the rounds are no shorter. All 394 are in round 4, the round for "no member" as a fact.
+- `late1` and the probes of `../kept-review/trim` are right with it.
+- Where the time of a later round goes was not profiled.
+
+### Choices of this part, marked mine
+
+- The rule of a call at a set without a member, above.
+- The four deletions, above.
+- The check's reason at such a set says "at most 64 members, and over none of a set that grows without end". The build's line has the cause itself.
+- n299's program is refused in place of passing: the check follows the build.
+- The new rows of `record` are known by finding 1032 and not repaired: the function that a task runs is a root of the output, so no caller's record names it.
+
+### Not done
+
+- `next` went on while this ran (stage edge and later). Those heads are not merged here: a trial merge of 89c4464655 has no conflict. `split_case_edge!` is not touched.
+- comp was not run on the base price, only compared with join's logs.
