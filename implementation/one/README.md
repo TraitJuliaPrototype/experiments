@@ -1,4 +1,6 @@
-# one (E-1015), part 1: which calls bind a type variable to no single type
+# one (E-1015): a type variable that stands for no single type
+
+Part 1: which calls bind one so. [Part 1b](#part-1b-the-rule-on-the-variable-form-d): the rule on the variable, counted and tried.
 
 The rule that is counted: finding 1161. This is the count, not the rule: no line of it goes into the library.
 
@@ -106,6 +108,123 @@ Logs: `logs/fix/`, `logs/maps.log`. **A group of unions or traits with no fix wa
 - A store of a value into a container or a field typed by a trait.
 - Packages with no check (TraitRodas, TraitNonlinearSolve, TraitIndexing) as callees, and programs other than these seven.
 
+# Part 1b: the rule on the variable (form D)
+
+The question: in a fully typed module a method, a constructor or a membership does not apply where one of its `where` variables would be no single type. Counted on today's code, and tried in a copy of Julia that is thrown away.
+
+- **Heads:** Julia 6ae09a5637 (`wt/own-julia`); TraitWorld 4a29fc0, TraitTables 0d513fd, TraitCSV 932bb3f, TraitMakie 4afcfe0, TraitDifferentialEquations aecc5dc, experiments 9ff51136c. Part 1 stands at older heads (above).
+- **A single type:** a concrete type (`Type{X}` counts, as in Julia's diagonal rule), and no box of a trait with a same-type operation. A value (`3`, `:a`) is no question. `Union{}` is kept apart: no case.
+
+## 1b.1 The count
+
+`walks.sh` runs each suite with `walk.jl`, which at the end of each process walks every method and its instances; `logs/walk/<suite>/`, the table `logs/walk_table.log`. Every suite ends with exit 0.
+
+- **An instance counts** where its signature is a dispatch tuple (types of values that a call can have). Instances that inference made at abstract types are left out and counted: ports 39, comp 65, session 53, library 0.
+- **"Compiled" and "inferred" are kept apart.** An inlined callee is inferred only. So an inferred instance at a dispatch tuple mostly ran inside its caller, but the walk cannot say that it did.
+- **The caller** is read from the compiled code's edges. Where there is none, it is a test, a script or a call decided at run time, and the walk cannot tell which.
+
+| Suite | Instances at a dispatch tuple, in fully typed modules | Refused by D |
+|---|---|---|
+| the ports' tests | 739 | 47 (16 compiled) |
+| comp's tests, `pairs.jl`, `prog.jl` | 1290 | 10 (5 compiled) |
+| the session (`target.jl`, `steps.jl`; `visit1.csv` has empty cells) | 938 | 44 (10 compiled) |
+| the library's tests | 17 | 0 |
+
+**Every refused group.** No refused binding is a box of a trait with a same-type operation.
+
+| Where | Variable, bound to | Called by | By run | What to write instead |
+|---|---|---|---|---|
+| TableCore, the membership `Column{T} Vector{T}` (`:30`; its `nrows`, `cell`) | `T`: `Union{Missing, X}` for six `X`; `Any` | package, script | right | a second membership, `Column{Union{Missing,T}} Vector{Union{Missing,T}}`; for `Any` nothing works (1b.3) |
+| TableCore `othersummary(c::Column{E})` (`:213`) | `E`: `Union{Missing, X}`, `Any` | package | right | no variable: `c::Column`, `Set{eltype(c)}()` |
+| TableCore `rows`, `head`, `sortby` at `Table{S}` (`:114`, `:115`, `:149`) | `S = Any`, a tag that says "no schema"; no value has this type | test, script, package | right | a tag that is a concrete type |
+| SortedMaps: two constructors, `valof`, `iterate` | `V = Union{Nothing, Float64}` | a script (`pairs.jl:66`), package | right | a second constructor at `Union{Nothing,V}`, or a way to say "any `V`" |
+| TextTables `table(d::All{Keyed{K,V}, Reiterable{Pair{K,V}}})` (`:84`) | `V`, the same | a script | right | the same: the variable ties two traits and cannot go |
+| TextTables `table(v::Indexable{T})` (`:91`) | `T = Union{Missing, Bool}` | a test or script | right | no variable: `T` is not used |
+
+- **Right by run: all. Wrong by run: none.** For the ports and comp the suites' own assertions say so; `pairs.jl:66` prints the right table (`logs/walk/comp/pairs.log`, `ST table`); the session's steps give their results.
+- **Three rows of `cell` and `nrows` at `T = Column`** are only inferred, from `Vector{Column}`. No run of them is known.
+- **CSVCore already writes the two memberships** (`:38`, `:43`). Its variable stands under `CSVCell`, which no union with `Missing` joins.
+
+**A parameter without a name is much more common.** `c::Column`, not `Column{T}`: 22 methods of TableCore, CSVCore and SortedMaps are used at a union there (one of them `typetext(T::Type)`, a type given as a value) (`ANONopen` rows), 101 rows in the ports' tests and 100 in the session. All are right by run. If D also held for these, no column with a missing cell could be used by any method, and a package would have no words for it. `<:` occurs at such a binding only in code that the library writes (`Dynamic{<:Positions}`).
+
+**Ports with no mode** (ODECore, TraitIndexing, TraitNonlinearSolve, part of TraitTables) are outside the rule today. If they joined: `_partial(::Type{S})` and `in_form(::Type{X})` at a trait, `_nl_function(::Type{C})` and `_nl_jacobian` at a `UnionAll`, six functions of TraitIndexing at an abstract index type or a union, eight of TraitTables at `S = Any`.
+
+**Memberships** (`MEMB` rows):
+
+- *Of the package:* one, the row above.
+- *Written by the library for a trait:* the box's and the wrapper's (`Dynamic{Z}` with `Z <: X`: `Z` is the trait itself), and a supertrait's (`CSVColumn{S} <: Column{S}` at a union). They stand in the package's module. D must leave them out, or no box is a member of its trait.
+- *Base's containers in Base's traits, a union or an abstract element:* `Vector{Union{Missing,Bool}}` as `Indexable`; `SortedMap{String,Union{Nothing,Float64}}` as `Reiterable` and `Keyed`; `Vector{Shape}` as `Iterable` in one library test. None in the ports or the session. All right by run.
+
+## 1b.2 Can a union still reach a checked method, where Base's memberships hold at every element type?
+
+`dtrial/members.jl`, `logs/dtrial_members.log`, on the trial's Julia (1b.3). `Meters` and `Seconds` have a `+` each, and none between them. All of them pass their check.
+
+| The method | at `Vector{Union{Meters,Seconds}}` | at a box of `Indexable{Union{…}}` |
+|---|---|---|
+| `named(c::Indexable{T}) where {T <: Additive}` | refused at the call | refused at the call |
+| `inner(c::Indexable{T}) where {T}` | refused at the call | refused at the call |
+| `anonymous(c::Indexable{<:Additive})`, `c[1] + c[2]` | **enters; `MethodError` at `+`** | **the same** |
+| `anonvec(c::Vector{<:Additive})`, `c[1] + c[2]` | **enters; `MethodError` at `+`** | no member |
+| `open_(c::Indexable) = inner(c)` | **enters; `MethodError` at `inner`** | **the same** |
+
+- **Through a variable with a name: no.** The trait's parameter is bound through Base's membership, and the method then does not apply. So Base's memberships can stay as they are.
+- **Through a parameter without a name: yes.** The check reads it at a stand-in, one type; the run brings two. This is so in form C as well.
+- The trial's check marks every stand-in. If it marked only those of a named variable, `open_` would be refused by the lookup that is there. `anonymous` would not: there two values of one unnamed variable must be read as two types.
+
+## 1b.3 The trial
+
+`dtrial/trial.patch`: 39 added lines in `subtype.c` and `builtins.c`, of which 12 only find the mark, here a name that ends in `¹`. Only `libjulia-internal` is built again; the system image is the old one. `dtrial/library.patch`: 2 lines in the check, so that a stand-in's variable has the mark. `dtrial/probe.jl`, `logs/dtrial_probe.log`.
+
+- **It does what was hoped.** With the mark on finding 1181's case, `usetwo(v)` at a `Vector{Union{Int,Float64}}` is "no method", in a script and in a checked caller. The check refuses all three ways of §5 (by a value, by a variable, by a constructor in braces) with its ordinary `nomethod` and no rule of its own.
+- **The hint under the error misleads:** it proposes `@implement Col Vector{Union{…}}`.
+- **Plain code:** Julia's tests `subtype`, `core`, `specificity`, `ambiguous` and `worlds` give the same counts with the trial, and the same 7 failures that the unchanged Julia has here (`logs/dtrial_jltests.log`). Without a mark each changed line takes the old branch.
+- **Specificity:** the marked signature is under the unmarked one and not the reverse, so it is the more specific. `k(::Vector{T¹})` beside `k(::Vector)`: one type goes to the first, the rest to the second. No ambiguity.
+- **`<:` between signatures:** marked under marked holds. This needs one more test: a `Vector{S}` with `S` free is one type at each `S`, which `is_leaf_bound` denies. And `jl_types_egal` must compare the mark: without it `plain <: marked` was true.
+- **Inference:** at an argument known as `Vector` the method no longer covers the call, so a plain caller there may raise. That is right.
+- **The caches:** `@nospecialize`, varargs and a call site at 80 types give the right method. The memo between type names (`reach_memo`) holds names only and is not touched. Whether a type is single never changes, so no edge is needed for it.
+- **Images:** the ports' images, with marked methods, are written and loaded.
+
+**The ports with the mark** on the named variables of TableCore, CSVCore and PlotCore (`dtrial/ports.sh`; tests of TraitTables, TraitCSV, TraitMakie, and `steps.jl`):
+
+- **A, the marks alone** (`logs/dports_A.log`): TraitTables does not load. Its precompile code calls `sortby` at `Table{Any}`. TraitMakie's tests pass.
+- **B, what the package writes instead** (`dtrial/ports_B.patch`, `logs/dports_B.log`): all three test suites pass, and `steps.jl` gives the same results as without the trial, missing cells included. The changes: one membership (4 lines), `othersummary` (2 lines), and the tag `NoSchema` for `Any` in 5 files.
+- **Lost in B:** a column of `Any[1.0, "two", 3.0]`. One test of TraitTables describes such a column, and I took its 3 lines out. A membership of its own, `Column{Any} Vector{Any}`, is refused by the second net (rule 19, `logs/dports_B_any.log`): such cells have no `isless`.
+- **One library check had to be stepped over** in B (`dtrial/library_B.patch`): the ownership check loses the bound of a variable inside `Union{Missing, T}`, because the meet of the two types does. The meet does so in plain Julia too.
+
+## 1b.4 Where the rule could sit
+
+Lines are my estimates, but for the trial's.
+
+| Place | Lines | Plain code | What it does, and does not |
+|---|---|---|---|
+| **a mark on the `TypeVar`, read by `subtype.c`'s rule for concrete variables** | trial 39; for good about 100 in C, 15 in Julia's Julia code, 20 in the library's `where` | the same branches; the `TypeVar` gets a field, so images change | all of 1b.3. Each place that copies a variable must copy the mark: 33 calls of `jl_new_typevar` in C, about 30 of `TypeVar(` in Base and the compiler |
+| **the diagonal rule as it is** | 0 | the same | it holds only where a variable stands twice and in no container. `Vector{T}` is never under it |
+| **a bound** | – | – | impossible: a union is under a trait or an abstract type where each part is |
+| **the library's lowering**: a test at the head of the body | about 15 | not touched | works for methods and constructors, folds away. The method still applies, so no other is chosen, and the checked caller sees a raise, not "no method". No help for memberships, which have no body |
+
+**Nothing found makes D impossible.** Three things are not solved by the trial:
+
+- **The box part of the predicate.** `subtype.c` would have to ask a trait's contract. One bit on the trait's type name, written at its declaration, would do. Not tried.
+- **The meet of `Vector{T¹}` and `Vector{Union{Missing,X¹}}`.** It is `Vector{Missing}` alone. The trial says "none", which is too narrow there. Taking the second whole is sound, and then the package's two memberships are refused as two instances (`logs/dtrial_meet.log`). It needs the exact answer.
+- **A type's own parameter that may be anything** (`V` of a dictionary, a tag, a type given as a value `::Type{S}`). A variable is the only way to name it. D needs a word for "any type here".
+
+## 1b.5 Judgement
+
+- **What the count says for and against.** D would have refused 101 instances in these suites, all right. It would have caught no wrong one, because there is none. Its gain is what the check may promise, not a fault found.
+- **D for methods, constructors and memberships: my choice, with a word to opt out.** It is one rule at the place where the check already assumes it, and it holds in scripts. The price in the ports was small, and case B shows that missing cells keep working. *Open:* parameters without a name (1b.2); the three points of 1b.4; `Any` columns; a script's `Vector{Any}` is refused by a package's `f(v::Vector{T})`.
+- **C, the check alone:** nothing changes at run time, and a script's `Vector{Any}` still works. *Open:* a script brings a union in as today and gets the error inside the package. It needs a rule for calls and one for each place where a value enters a trait-typed place (an argument, a field, a box, a store), some of them in Julia's code. It refuses the same right code: the table's missing columns enter by such a place.
+- **D for memberships, C for calls:** *I would not take it.* It pays D's whole price in Julia, since the mark must work in both walks, and the table's price too. A script can still call `f(v::Vector{T})` or a constructor at a union, and Base's memberships still carry unions to a named variable.
+- **In every form the unnamed parameter stays.** The next question is how the check reads `c::Column`: as one type, as today, or as a type that may be a union.
+
+## What this instrument does not see
+
+- Processes that a test starts itself (part of the library's tests, builds).
+- A membership whose first use was in an image, and that no argument of an instance shows.
+- Whether an inferred instance ran.
+- The trial ran no build of a binary and no fully typed package of comp.
+
 ## To run
 
 From the workspace root, each through `tools-local/onnode.sh`; the first lines of each script say how. `setup.sh`, `pre.sh`, then `calls.sh`, `prog.sh`, `probe.sh box|leak|maps`, `fix.sh`, `fix_run.sh`; `summary.sh` reads the logs. Scratch: `/p/tmp/$USER/tw/one`.
+
+Part 1b: `setup2.sh`, `walks.sh [ports|comp|lib|session]`, `python3 -I walk_table.py logs/walk`. The trial: a copy of `wt/own-julia` in the scratch directory with `dtrial/trial.patch`; `dtrial/build.sh probe members`, `dtrial/ports.sh`, `dtrial/jltests.sh`. For `ports.sh` two copies of the ports: `droot` (`library.patch`, `ports_A.patch`) and `droot2` (`library.patch`, `library_B.patch`, `ports_B.patch`).

@@ -1,0 +1,20 @@
+--- a/src/bounds.jl
++++ b/src/bounds.jl
+@@ -610,7 +610,7 @@
+     vars = IdDict{Any,TypeVar}()
+     out = _gen(st, T, vars, 0)
+     # (a variable's bound may name another, made before it: that one is bound outside)
+-    for v in sort!(collect(TypeVar, values(vars)); by = v -> parse(Int, SubString(string(v.name), 3)), rev = true)
++    for v in sort!(collect(TypeVar, values(vars)); by = v -> parse(Int, rstrip(SubString(string(v.name), 3), '¹')), rev = true)
+         out = UnionAll(v, out)
+     end
+     return out, vars
+@@ -625,7 +625,7 @@
+     if T isa Type && isstandin(st, T)
+         haskey(vars, T) && return vars[T]
+         B = _gen(st, st.bound[T], vars, depth + 1)
+-        return vars[T] = TypeVar(Symbol("_S", length(vars) + 1), B)
++        return vars[T] = TypeVar(Symbol("_S", length(vars) + 1, "¹"), B)
+     end
+     holds_standin(st, T) || return T
+     depth > CUT && return _cutvar(vars)

@@ -1,0 +1,273 @@
+--- a
++++ b
+@@ -41,7 +41,7 @@
+ Base.print(io::IO, s::Schema) = show(io, MIME"text/plain"(), s)
+ 
+ # whether the cells of a column say nothing of its type: there are none, or all are missing
+-_valueless(::Type{Table{S}}, c::Column) where {S} = S === Any && all(i -> cell(c, i) === missing, 1:nrows(c))
++_valueless(::Type{Table{S}}, c::Column) where {S} = S === NoSchema && all(i -> cell(c, i) === missing, 1:nrows(c))
+ 
+ """
+     @schema Visit t
+--- a
++++ b
+@@ -6,6 +6,9 @@
+ # they compute with types whose own types are not known, which code of a trait module leaves to run time.
+ module Schemas
+ 
++"The schema of a table that states none."
++struct NoSchema end
++
+ """
+ The error of a name that is no column of the schema `S`. Its text is known where the name is, so what checks a program says it
+ before the program runs. (Strings are put together one by one: a build has a `join` of its own, and runs no code with it when
+@@ -20,11 +23,11 @@
+ end
+ 
+ "`name`, a column of the schema `S`: an error where it is none. A table without a schema is asked when the program runs."
+-Base.@assume_effects :foldable named(::Type{S}, name::Symbol) where {S} = S === Any || hasfield(S, name) ? name : nocolumn(S, name)
++Base.@assume_effects :foldable named(::Type{S}, name::Symbol) where {S} = S === NoSchema || hasfield(S, name) ? name : nocolumn(S, name)
+ 
+ "The schema `S` with the fields `names`, in that order."
+ Base.@assume_effects :foldable function selected(::Type{S}, names::Tuple{Vararg{Symbol}}) where {S}
+-    S === Any && return Any
++    S === NoSchema && return NoSchema
+     names === fieldnames(S) && return S
+     Ts = Any[]
+     for n in names
+@@ -35,7 +38,7 @@
+ 
+ "The schema `S` where the fields `names` hold no missing cell; without names, no field does."
+ Base.@assume_effects :foldable function present(::Type{S}, names::Tuple{Vararg{Symbol}}) where {S}
+-    S === Any && return Any
++    S === NoSchema && return NoSchema
+     foreach(n -> named(S, n), names)
+     Ts = Any[]
+     changed = false
+--- a
++++ b
+@@ -3,7 +3,7 @@
+ #     member by a family; a reader's own column type joins by a subtrait (TraitCSV's `CSVColumn`).
+ #   - `Table{S}`: names and columns, `Vector{Column}`, and the schema `S`, a struct type: one row's
+ #     fields. `S` says what a column's type is (`t.conc::Vector{fieldtype(S, :conc)}`) and nothing
+-#     about how the table is stored. `Table{Any}` states no schema: its columns are known as `Column`.
++#     about how the table is stored. `Table{NoSchema}` states no schema: its columns are known as `Column`.
+ #   - A new schema compiles nothing in the table's own loops: they take the names and the columns, or
+ #     the table `@nospecialize`d, so `S` is no part of what they are compiled for. What is compiled per
+ #     schema is the access: a column by its name, a row, the table made of a loop's result.
+@@ -14,8 +14,9 @@
+ # `Vector{AbstractVector}`.
+ module TableCore
+ using TraitWorld
++using ..Schemas: NoSchema
+ @enforce_fully_typed @trait_module
+-export Column, nrows, cell, Table, emptytable, ncol, nrow, colnames, colindex, column, addcolumn!, columnsof,
++export NoSchema, Column, nrows, cell, Table, emptytable, ncol, nrow, colnames, colindex, column, addcolumn!, columnsof,
+        rows, head, sortby, floats, ColSummary, summarize, describe, cellstring, celltypetext, typetext, samename
+ public pick, takecomplete              # the columns of a selection and of a filter: their tables are made where the schema is known (TraitTables)
+ 
+@@ -27,7 +28,11 @@
+     nrows(c::Column)::Int
+     cell(c::Column{T}, i::Int)::T
+ end
+-@implement Column{T} Vector{T} where {T} begin
++@implement Column{Union{Missing,T¹}} Vector{Union{Missing,T¹}} where {T¹} begin
++    nrows(c) = length(c)
++    cell(c, i) = c[i]
++end
++@implement Column{T¹} Vector{T¹} where {T¹} begin
+     nrows(c) = length(c)
+     cell(c, i) = c[i]
+ end
+@@ -38,15 +43,15 @@
+     Table{S}
+ 
+ Named columns of equal length, each of any type that joins `Column`. `S` is the schema: a struct type whose
+-fields are the columns, in order, a field of type `T` stored as a `Vector{T}`. `Table{Any}` states no schema.
++fields are the columns, in order, a field of type `T` stored as a `Vector{T}`. `Table{NoSchema}` states no schema.
+ """
+ struct Table{S}
+     names::Vector{String}
+     cols::Vector{Column}
+ end
+-Table(names::Vector{String}, cols::Vector{Column}) = Table{Any}(names, cols)
++Table(names::Vector{String}, cols::Vector{Column}) = Table{NoSchema}(names, cols)
+ 
+-emptytable()::Table{Any} = Table(String[], Column[])
++emptytable()::Table{NoSchema} = Table(String[], Column[])
+ "The table's columns, as they are stored. (`t.conc` is the column `conc`, so the fields are read here.)"
+ Base.@nospecializeinfer columnsof(@nospecialize(t::Table))::Vector{Column} = getfield(t, :cols)
+ Base.@nospecializeinfer namesof(@nospecialize(t::Table))::Vector{String} = getfield(t, :names)
+@@ -74,7 +79,7 @@
+ Base.@nospecializeinfer column(@nospecialize(t::Table), name::String)::Column = columnsof(t)[colindex(t, name)]
+ 
+ "Add column `c`, of any member type, under `name`. The column is kept as it is, not copied. The table states no schema."
+-function addcolumn!(t::Table{Any}, name::String, c::Column)::Table{Any}
++function addcolumn!(t::Table{NoSchema}, name::String, c::Column)::Table{NoSchema}
+     names, cols = namesof(t), columnsof(t)
+     name in names && throw(ArgumentError("a column \"$name\" exists already"))
+     isempty(cols) || nrows(c) == nrow(t) ||
+@@ -111,8 +116,8 @@
+     return out
+ end
+ "The rows `idx`, in that order, as a new table of the same schema."
+-(rows(t::Table{S}, idx::Vector{Int})::Table{S}) where {S} = Table{S}(colnames(t), takerows(columnsof(t), idx))
+-(head(t::Table{S}, n::Int)::Table{S}) where {S} = rows(t, collect(1:min(n, nrow(t))))
++(rows(t::Table{S¹}, idx::Vector{Int})::Table{S¹}) where {S¹} = Table{S¹}(colnames(t), takerows(columnsof(t), idx))
++(head(t::Table{S¹}, n::Int)::Table{S¹}) where {S¹} = rows(t, collect(1:min(n, nrow(t))))
+ 
+ "Cells `idx` of a column, none of them missing, as a new column whose cell type says so."
+ takepresent(c::Column, idx::Vector{Int}) = (v = take(c, idx); convert(Vector{Base.nonmissingtype(eltype(v))}, v))
+@@ -146,7 +151,7 @@
+     return sortperm(v)
+ end
+ "The table sorted by column `name`."
+-(sortby(t::Table{S}, name::String)::Table{S}) where {S} = rows(t, sortperm_col(compiled_for(column(t, name)))::Vector{Int})
++(sortby(t::Table{S¹}, name::String)::Table{S¹}) where {S¹} = rows(t, sortperm_col(compiled_for(column(t, name)))::Vector{Int})
+ 
+ # --- numbers and summaries ------------------------------------------------------------------------
+ 
+@@ -210,8 +215,8 @@
+     end
+     return ColSummary(name, T, n, true, m, k > 1 ? sqrt(q / (k - 1)) : NaN, lo, hi, s, 0, nmiss)
+ end
+-function othersummary(c::Column{E}, name::String, n::Int, nmiss::Int, T::String)::ColSummary where {E}
+-    seen = Set{E}()                    # typed by the column's cells: nothing here is known only at run time
++function othersummary(c::Column, name::String, n::Int, nmiss::Int, T::String)::ColSummary
++    seen = Set{eltype(c)}()                    # typed by the column's cells: nothing here is known only at run time
+     for i in 1:n
+         x = cell(c, i)
+         x === missing || push!(seen, x)
+--- a
++++ b
+@@ -8,7 +8,7 @@
+ 
+ A table may state its schema, a struct of one row's fields: `Table{Visit}`. Then `t.conc` has the type the
+ struct says, `t[i]` and iteration give a `Visit`, and `dropmissing` and `select` give a table whose schema follows
+-from `t`'s by a rule. `Table{Any}` states none. At the prompt `@schema Visit t` defines the struct from a table read to
++from `t`'s by a rule. `Table{NoSchema}` states none. At the prompt `@schema Visit t` defines the struct from a table read to
+ look at it; `schema(t)` prints it.
+ """
+ module TraitTables
+@@ -43,7 +43,7 @@
+ of any type.
+ """
+ Base.@constprop :aggressive @inline function Base.getproperty(t::Table{S}, name::Symbol) where {S}
+-    S === Any && return TableCore.column(t, String(name))
++    S === NoSchema && return TableCore.column(t, String(name))
+     k = Base.fieldindex(S, name, false)
+     k == 0 && Schemas.nocolumn(S, name)
+     return TableCore.columnsof(t)[k]::Vector{fieldtype(S, k)}
+@@ -92,7 +92,7 @@
+ @inline _row(::Type{S}, cells::Tuple) where {S} = S(cells...)
+ @inline _row(::Type{S}, cells::Tuple) where {S<:NamedTuple} = S(cells)
+ # without a schema: the names and types of the cells there are
+-_row(t::Table{Any}, i::Int) =
++_row(t::Table{NoSchema}, i::Int) =
+     NamedTuple{Tuple(Symbol.(TableCore.colnames(t)))}(Tuple(Any[cell(c, i) for c in TableCore.columnsof(t)]))
+ 
+ """
+@@ -103,7 +103,7 @@
+ table of the same schema.
+ """
+ @inline Base.getindex(t::Table{S}, i::Integer) where {S} = (cs = _columns(t); _row(S, map(c -> c[i], cs)))
+-Base.getindex(t::Table{Any}, i::Integer) = _row(t, Int(i))
++Base.getindex(t::Table{NoSchema}, i::Integer) = _row(t, Int(i))
+ Base.getindex(t::Table, i::Integer, ::Colon) = t[i]
+ Base.getindex(t::Table, which::AbstractVector, ::Colon) = TableCore.rows(t, _rownumbers(which, TableCore.nrow(t)))
+ Base.getindex(t::Table, which::AbstractVector) = t[which, :]
+@@ -116,18 +116,19 @@
+ 
+ Base.length(t::Table) = TableCore.nrow(t)
+ Base.eltype(::Type{Table{S}}) where {S} = S
++Base.eltype(::Type{Table{NoSchema}}) = Any
+ Base.firstindex(t::Table) = 1
+ Base.lastindex(t::Table) = length(t)
+ Base.keys(t::Table) = Base.OneTo(length(t))
+ @inline Base.iterate(t::Table) = iterate(t, (_columns(t), 1))
+ @inline Base.iterate(t::Table{S}, (cs, i)::Tuple{Tuple,Int}) where {S} =
+     i > length(t) ? nothing : (_row(S, map(c -> c[i], cs)), (cs, i + 1))
+-Base.iterate(t::Table{Any}, i::Int = 1) = i > length(t) ? nothing : (_row(t, i), i + 1)
++Base.iterate(t::Table{NoSchema}, i::Int = 1) = i > length(t) ? nothing : (_row(t, i), i + 1)
+ 
+ # --- printing -----------------------------------------------------------------------------------------
+ 
+ "The schema's name, where it is a struct's."
+-_schemaname(::Type{Table{S}}) where {S} = S === Any || S <: NamedTuple ? "" : string("{", nameof(S), "}")
++_schemaname(::Type{Table{S}}) where {S} = S === NoSchema || S <: NamedTuple ? "" : string("{", nameof(S), "}")
+ Base.show(io::IO, mime::MIME"text/plain", t::Table) = _show(io, _schemaname(typeof(t)), TableCore.namesof(t), TableCore.columnsof(t))
+ function _show(io::IO, schema::String, names::Vector{String}, cols::Vector{Column})
+     nr, nc = isempty(cols) ? 0 : nrows(cols[1]), length(cols)
+--- a
++++ b
+@@ -15,6 +15,7 @@
+ module CSVCore
+ using TraitWorld
+ using TraitTables: TraitTables, Column, Table
++using TraitTables.Schemas: NoSchema
+ @enforce_fully_typed @trait_module
+ export CSVColumn, CSVCell, CSVError, Fields, addfield!, cellat, parsecell!, emptylike, defaulttypes, addtype!, readtable, readschema
+ 
+@@ -35,15 +36,15 @@
+     parsecell!(c::CSVColumn, s::String, a::Int, b::Int)::Bool
+     emptylike(c::CSVColumn)::Self
+ end
+-@implement CSVColumn{T} Vector{T} where {T <: CSVCell} begin
+-    parsecell!(c, s, a, b) = (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
+-    emptylike(c) = T[]
++@implement CSVColumn{T¹} Vector{T¹} where {T¹ <: CSVCell} begin
++    parsecell!(c, s, a, b) = (x = tryparse(T¹, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
++    emptylike(c) = T¹[]
+ end
+ # columns with missing cells: an empty cell is `missing`
+-@implement CSVColumn{Union{Missing,T}} Vector{Union{Missing,T}} where {T <: CSVCell} begin
++@implement CSVColumn{Union{Missing,T¹}} Vector{Union{Missing,T¹}} where {T¹ <: CSVCell} begin
+     parsecell!(c, s, a, b) = b < a ? (push!(c, missing); true) :
+-        (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
+-    emptylike(c) = Union{Missing,T}[]
++        (x = tryparse(T¹, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
++    emptylike(c) = Union{Missing,T¹}[]
+ end
+ @implement CSVColumn Vector{String} begin
+     parsecell!(c, s, a, b) = (push!(c, String(cellat(s, a, b))); true)
+@@ -162,7 +163,7 @@
+ end
+ 
+ "Read CSV text into a table; each column gets the first of `types` whose cells all parse."
+-function readtable(s::String, delim::UInt8, types::Vector{CSVColumn}, file::String)::Table{Any}
++function readtable(s::String, delim::UInt8, types::Vector{CSVColumn}, file::String)::Table{NoSchema}
+     x = scan(s, delim, file)
+     names = x.names
+     cols = Column[]
+--- a
++++ b
+@@ -46,7 +46,7 @@
+ # a vector of points that are vectors themselves: GeometryBasics' `Point2f` (a `StaticVector`, an `AbstractVector`),
+ # `[x, y]` pairs. No dependency on the points' package: a family of Base's abstract types, each a member with
+ # every subtype (traits §5.8, §5.9)
+-@implement Positions AbstractVector{P} where {P <: AbstractVector{<:Floatable}} begin
++@implement Positions AbstractVector{P¹} where {P¹ <: AbstractVector{<:Floatable}} begin
+     npoints(p) = length(p)
+     pointx(p, i) = Float64(p[i][1])
+     pointy(p, i) = Float64(p[i][2])
+@@ -57,7 +57,7 @@
+     nvalues(s::Sample)::Int
+     value(s::Sample, i::Int)::Float64
+ end
+-@implement Sample Vector{T} where {T <: Floatable} begin
++@implement Sample Vector{T¹} where {T¹ <: Floatable} begin
+     nvalues(s) = length(s)
+     value(s, i) = Float64(s[i])
+ end
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -40,9 +40,6 @@
+     @test !d[3].numeric && d[3].ndistinct == 1 && d[3].nmissing == 1
+     @test !d[4].numeric && d[4].eltype == "Missing" && d[4].nmissing == 3
+     # a column of cells of several kinds is no column of numbers, whatever its first cell is
+-    d = describe(TraitTables.table("x" => Any[1.0, "two", 3.0], "y" => Any[1, 2.5, missing]))
+-    @test !d[1].numeric && d[1].ndistinct == 3 && isnan(d[1].mean)
+-    @test d[2].numeric && d[2].mean == 1.75 && d[2].nmissing == 1
+     @test floats(m, "a"; skipmissing = true) == [1.0, 3.0]
+     e = try; floats(m, "a"); nothing; catch e; e; end
+     @test e isa ArgumentError && occursin("skipmissing", e.msg)          # the message names the fix

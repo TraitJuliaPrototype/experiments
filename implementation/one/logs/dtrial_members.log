@@ -1,0 +1,70 @@
+┌ Warning: PackageCheckError: the check of Main.Callers refused 3 of 7 methods
+│   byvalue: nomethod: no method: Tuple{typeof(Main.Col1.usetwo), Vector{Union{Float64, Int64}}} (/p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/dtrial/members.jl:41)
+│   byvar: nomethod: no method: Tuple{typeof(Main.Col1.samelen), Vector{Union{Float64, Int64}}, Vector{Union{Float64, Int64}}} (/p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/dtrial/members.jl:42)
+│   bybraces: nomethod: no method takes the call: Tuple{Type{Main.Callers.Own{Union{Float64, Int64}}}} (/p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/dtrial/members.jl:43)
+└ @ TraitWorld.Bounds /p/tmp/hellmann/tw/one/droot/TraitWorld/src/bounds.jl:7176
+Col0: Vector{Int64} is a member; usetwo(it)                                                  (true, true, 0)
+Col0: Vector{Union{Float64, Int64}} is a member; usetwo(it)                                  (true, true, 0)
+Col0: Vector{Any} is a member; usetwo(it)                                                    (true, true, 0)
+Col0: Vector{Union{Missing, Int64}} is a member; usetwo(it)                                  (true, true, 0)
+Col1: Vector{Int64} is a member; usetwo(it)                                                  (true, true, 0)
+Col1: Vector{Union{Float64, Int64}} is a member; usetwo(it)                                  (false, false, "MethodError: no method matching usetwo(::Vector{Union{Float64, Int64}})")
+Col1: Vector{Any} is a member; usetwo(it)                                                    (false, false, "MethodError: no method matching usetwo(::Vector{Any})")
+Col1: Vector{Union{Missing, Int64}} is a member; usetwo(it)                                  (false, false, "MethodError: no method matching usetwo(::Vector{Union{Missing, Int64}})")
+Col1: the message at a script's call                                                         "MethodError: no method matching usetwo(::Vector{Union{Float64, Int64}})\nThe function `usetwo` exists, but no method is defined for this combination of argument types.\nHint: `Vector{Union{Float64, Int64}}` is not a member of `Col` (its declared members: Vector{Int64}); `@implement Col Vector{Union{Float64, Int64}}` declares it\n\nClosest candidates are:\n  usetwo(!Matched::Main.Col1.Col)\n   @ Main.Col1 /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/dtrial/members.jl:13\n"
+Vector <: Col0.Col, Vector <: Col1.Col                                                       (true, false)
+first2 at one type                                                                           3
+first2 at a union (first2 is plain Julia's trap)                                             raises MethodError: no method matching first2(::Vector{Union{Float64, Int64}})
+--- the checks' verdicts
+   two        pass  rt=Int64
+   usetwo     pass  rt=Int64
+   two        pass  rt=Int64
+   usetwo     pass  rt=Int64
+   first2     pass  rt=TraitWorld.StandIns.Opaque_1_under_Additive
+--- a checked caller that gives a union (by a value, by a variable, by a constructor in braces)
+   Own        pass  rt=Main.Callers.Own{TraitWorld.Opaque{1}}
+   byvalue    refused  rt=Union{}
+        fault nomethod: no method: Tuple{typeof(Main.Col1.usetwo), Vector{Union{Float64, Int64}}}
+   byvar      refused  rt=Union{}
+        fault nomethod: no method: Tuple{typeof(Main.Col1.samelen), Vector{Union{Float64, Int64}}, Vector{Union{Float64, Int64}}}
+   bybraces   refused  rt=Union{}
+        fault nomethod: no method takes the call: Tuple{Type{Main.Callers.Own{Union{Float64, Int64}}}}
+   unmarked   pass  rt=Int64
+   marked     pass  rt=Int64
+   one        pass  rt=Int64
+--- Base's containers in Base's traits, not marked
+   same       pass  rt=Int64
+   isone1     pass  rt=Int64
+   viatrait   pass  rt=Int64
+   usefirst   pass  rt=Int64
+   named      pass  rt=Int64
+   anonymous  pass  rt=Int64
+   anonvec    pass  rt=Int64
+   inner      pass  rt=Int64
+   open_      pass  rt=Int64
+named at Vector{Meters}                                      0
+named at Vector{Union}                                       MethodError: no method matching named(::Vector{Union{Meters, Seconds}})
+named at Vector{Any}                                         MethodError: no method matching named(::Vector{Any})
+named at a box of Indexable{Union}                           MethodError: no method matching named(::Dynamic{Indexable{Union{Meters, Seconds}}})
+anonymous at Vector{Meters}                                  0
+anonymous at Vector{Union}                                   MethodError: no method matching +(::Meters, ::Seconds)
+anonymous at Vector{Any}                                     MethodError: no method matching anonymous(::Vector{Any})
+anonymous at a box of Indexable{Union}                       MethodError: no method matching +(::Meters, ::Seconds)
+anonvec at Vector{Meters}                                    0
+anonvec at Vector{Union}                                     MethodError: no method matching +(::Meters, ::Seconds)
+anonvec at Vector{Any}                                       MethodError: no method matching anonvec(::Vector{Any})
+anonvec at a box of Indexable{Union}                         MethodError: no method matching anonvec(::Dynamic{Indexable{Union{Meters, Seconds}}})
+inner at Vector{Meters}                                      1
+inner at Vector{Union}                                       MethodError: no method matching inner(::Vector{Union{Meters, Seconds}})
+inner at Vector{Any}                                         MethodError: no method matching inner(::Vector{Any})
+inner at a box of Indexable{Union}                           MethodError: no method matching inner(::Dynamic{Indexable{Union{Meters, Seconds}}})
+open_ at Vector{Meters}                                      1
+open_ at Vector{Union}                                       MethodError: no method matching inner(::Vector{Union{Meters, Seconds}})
+open_ at Vector{Any}                                         MethodError: no method matching inner(::Vector{Any})
+open_ at a box of Indexable{Union}                           MethodError: no method matching inner(::Dynamic{Indexable{Union{Meters, Seconds}}})
+--- a second membership for the mixed elements the module wants
+Miss: Vector{Int64} <: Column; ncells                                                        (true, 0)
+Miss: Vector{Union{Missing, Int64}} <: Column; ncells                                        (true, 0)
+Miss: Vector{Missing} <: Column; ncells                                                      (true, 0)
+Miss: Vector{Union{Missing, Float64, Int64}} <: Column; ncells                               (false, MethodError)
+Miss: Vector{Any} <: Column; ncells                                                          (false, MethodError)

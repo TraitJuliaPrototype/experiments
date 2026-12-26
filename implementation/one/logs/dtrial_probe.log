@@ -1,0 +1,67 @@
+WARNING: Detected access to binding `Main.r` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+--- a method's variable
+f at Vector{Int64}                                                                               "f, one type"
+f at Vector{Union{Float64, Int64}}                                                               raises MethodError: no method matching f(::Vector{Union{Float64, Int64}})
+f at Vector{Any}                                                                                 raises MethodError: no method matching f(::Vector{Any})
+f at Vector{Union{Missing, Int64}}                                                               raises MethodError: no method matching f(::Vector{Union{Missing, Int64}})
+f at Vector{Real}                                                                                raises MethodError: no method matching f(::Vector{Real})
+f at Vector{Vector{Union{Float64, Int64}}}                                                       "f, one type"
+f at Vector{Tuple{Int64, Any}}                                                                   raises MethodError: no method matching f(::Vector{Tuple{Int64, Any}})
+f at Vector{Type{Int64}}                                                                         "f, one type"
+f at Vector{Type}                                                                                raises MethodError: no method matching f(::Vector{Type})
+f at Vector{Union{}}                                                                             "f, one type"
+Own{Int}()                                                                                       Own{Int64}(Int64[])
+Own{Union{Int,Float64}}()                                                                        raises MethodError: no method matching Own{Union{Float64, Int64}}()
+Own{Any}()                                                                                       raises MethodError: no method matching Own{Any}()
+--- inference
+return type of f(v::Vector)                                                                      Any[String]
+methods found at Vector                                                                          1
+fully covered at Vector (an unmarked method: true)                                               Bool[0]
+may raise a MethodError: effects of f(::Vector)                                                  false
+g at a Vector{Int}, then a Vector{Any}                                                           ("f, one type", MethodError)
+h at a Vector{Union}                                                                             raises MethodError: no method matching f(::Vector{Union{Float64, Int64}})
+--- between two signatures
+marked <: marked, another name                                                                   true
+marked <: itself                                                                                 true
+marked <: plain                                                                                  true
+plain <: marked                                                                                  false
+marked == marked                                                                                 true
+Vector{Vector{S}} (plain S) <: marked                                                            true
+Vector{Union{Missing,S}} <: marked                                                               false
+Vector{X} where X<:Int <: marked                                                                 true
+Vector{X} where X<:Real <: marked                                                                false
+Tuple{T¹,T¹} <: the diagonal Tuple{T,T}                                                          true
+the diagonal <: Tuple{T¹,T¹}                                                                     true
+Tuple{Int,Float64} <: Tuple{T¹,T¹}                                                               false
+--- the meet of two
+marked and Vector{Union}                                                                         Union{}
+marked and Vector{Int}                                                                           Tuple{typeof(f), Vector{Int64}}
+marked and plain Vector                                                                          Tuple{typeof(f), Vector{T¹}} where T¹
+marked and AbstractVector{X}, X<:Real                                                            Tuple{typeof(f), Vector{T¹}} where T¹<:Real
+marked and Vector{Union{Missing,X}}, X plain                                                     Union{}
+marked and Vector{Union{Missing,X¹}}                                                             Union{}
+marked and Vector{Vector{X}}                                                                     Tuple{typeof(f), Array{Vector{X}, 1}} where X
+Vector{Missing} <: Vector{Union{Missing,X¹}} where X¹                                            true
+--- specificity and ambiguity
+k at Vector{Int64}                                                                               "one type"
+k at Vector{Any}                                                                                 "any vector"
+k at Vector{String}                                                                              "one type"
+k at Vector{Real}                                                                                "any vector"
+ambiguities of k                                                                                 0
+m at Vector{Int64}                                                                               "one type"
+m at Vector{Union{Missing, Int64}}                                                               "missing or X"
+m at Vector{Missing}                                                                             "missing or X"
+m at Vector{Union{Missing, Float64, Int64}}                                                      raises MethodError: no method matching m(::Vector{Union{Missing, Float64, Int64}})
+m at Vector{Any}                                                                                 raises MethodError: no method matching m(::Vector{Any})
+isambiguous of m's two                                                                           false
+a method with the mark replaces one without?                                                     2
+--- the caches of dispatch
+a @nospecialize method: Int, Any, Float64, Union                                                 ("one type", "any", "one type", "any", "one type", "any")
+varargs: widened entries                                                                         [0, 3, 9, -1, -1, -1, 0, 3, 9, -1, -1, -1]
+--- a box of a marked call at 70 types in turn (the call site's cache)
+sum over 40 one-type vectors and 40 unions                                                       40

@@ -1,0 +1,86 @@
+--- a
++++ b
+@@ -27,7 +27,7 @@
+     nrows(c::Column)::Int
+     cell(c::Column{T}, i::Int)::T
+ end
+-@implement Column{T} Vector{T} where {T} begin
++@implement Column{T¹} Vector{T¹} where {T¹} begin
+     nrows(c) = length(c)
+     cell(c, i) = c[i]
+ end
+@@ -111,8 +111,8 @@
+     return out
+ end
+ "The rows `idx`, in that order, as a new table of the same schema."
+-(rows(t::Table{S}, idx::Vector{Int})::Table{S}) where {S} = Table{S}(colnames(t), takerows(columnsof(t), idx))
+-(head(t::Table{S}, n::Int)::Table{S}) where {S} = rows(t, collect(1:min(n, nrow(t))))
++(rows(t::Table{S¹}, idx::Vector{Int})::Table{S¹}) where {S¹} = Table{S¹}(colnames(t), takerows(columnsof(t), idx))
++(head(t::Table{S¹}, n::Int)::Table{S¹}) where {S¹} = rows(t, collect(1:min(n, nrow(t))))
+ 
+ "Cells `idx` of a column, none of them missing, as a new column whose cell type says so."
+ takepresent(c::Column, idx::Vector{Int}) = (v = take(c, idx); convert(Vector{Base.nonmissingtype(eltype(v))}, v))
+@@ -146,7 +146,7 @@
+     return sortperm(v)
+ end
+ "The table sorted by column `name`."
+-(sortby(t::Table{S}, name::String)::Table{S}) where {S} = rows(t, sortperm_col(compiled_for(column(t, name)))::Vector{Int})
++(sortby(t::Table{S¹}, name::String)::Table{S¹}) where {S¹} = rows(t, sortperm_col(compiled_for(column(t, name)))::Vector{Int})
+ 
+ # --- numbers and summaries ------------------------------------------------------------------------
+ 
+@@ -210,8 +210,8 @@
+     end
+     return ColSummary(name, T, n, true, m, k > 1 ? sqrt(q / (k - 1)) : NaN, lo, hi, s, 0, nmiss)
+ end
+-function othersummary(c::Column{E}, name::String, n::Int, nmiss::Int, T::String)::ColSummary where {E}
+-    seen = Set{E}()                    # typed by the column's cells: nothing here is known only at run time
++function othersummary(c::Column{E¹}, name::String, n::Int, nmiss::Int, T::String)::ColSummary where {E¹}
++    seen = Set{E¹}()                    # typed by the column's cells: nothing here is known only at run time
+     for i in 1:n
+         x = cell(c, i)
+         x === missing || push!(seen, x)
+--- a
++++ b
+@@ -35,15 +35,15 @@
+     parsecell!(c::CSVColumn, s::String, a::Int, b::Int)::Bool
+     emptylike(c::CSVColumn)::Self
+ end
+-@implement CSVColumn{T} Vector{T} where {T <: CSVCell} begin
+-    parsecell!(c, s, a, b) = (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
+-    emptylike(c) = T[]
++@implement CSVColumn{T¹} Vector{T¹} where {T¹ <: CSVCell} begin
++    parsecell!(c, s, a, b) = (x = tryparse(T¹, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
++    emptylike(c) = T¹[]
+ end
+ # columns with missing cells: an empty cell is `missing`
+-@implement CSVColumn{Union{Missing,T}} Vector{Union{Missing,T}} where {T <: CSVCell} begin
++@implement CSVColumn{Union{Missing,T¹}} Vector{Union{Missing,T¹}} where {T¹ <: CSVCell} begin
+     parsecell!(c, s, a, b) = b < a ? (push!(c, missing); true) :
+-        (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
+-    emptylike(c) = Union{Missing,T}[]
++        (x = tryparse(T¹, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
++    emptylike(c) = Union{Missing,T¹}[]
+ end
+ @implement CSVColumn Vector{String} begin
+     parsecell!(c, s, a, b) = (push!(c, String(cellat(s, a, b))); true)
+--- a
++++ b
+@@ -46,7 +46,7 @@
+ # a vector of points that are vectors themselves: GeometryBasics' `Point2f` (a `StaticVector`, an `AbstractVector`),
+ # `[x, y]` pairs. No dependency on the points' package: a family of Base's abstract types, each a member with
+ # every subtype (traits §5.8, §5.9)
+-@implement Positions AbstractVector{P} where {P <: AbstractVector{<:Floatable}} begin
++@implement Positions AbstractVector{P¹} where {P¹ <: AbstractVector{<:Floatable}} begin
+     npoints(p) = length(p)
+     pointx(p, i) = Float64(p[i][1])
+     pointy(p, i) = Float64(p[i][2])
+@@ -57,7 +57,7 @@
+     nvalues(s::Sample)::Int
+     value(s::Sample, i::Int)::Float64
+ end
+-@implement Sample Vector{T} where {T <: Floatable} begin
++@implement Sample Vector{T¹} where {T¹ <: Floatable} begin
+     nvalues(s) = length(s)
+     value(s, i) = Float64(s[i])
+ end
