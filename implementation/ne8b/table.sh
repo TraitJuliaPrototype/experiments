@@ -19,6 +19,6 @@ cases=${@:-$($J --project=$E $H/probe.jl list)}
 for c in $cases; do
   grep -q '^case' $T/$c.out 2>/dev/null || { timeout 900 nice -n 10 $JX --project=$E $H/probe.jl $c > $T/$c.out 2>&1 & }
   while [ $(jobs -r | wc -l) -ge ${JOBS:-14} ]; do sleep 0.2; done; done; wait
-{ grep "ERROR: LoadError: B" $T/pre.log 2>/dev/null | sort -u
-  for c in $cases; do grep '^case\|^    \(image\|fresh\)\|^  (the\|^ERROR\|signal' $T/$c.out | cut -c1-600; grep -q '^case' $T/$c.out || { echo "case $c | no answer"; grep 'BoundsCheckError: the\|^  [A-Za-z0-9_!#]*: [a-z]*: ' $T/$c.out | sort -u | cut -c1-600 | sed 's/^ */    refusal: /'; }; done; } >> $out
+{ grep "ERROR: LoadError: P" $T/pre.log 2>/dev/null | sort -u
+  for c in $cases; do grep '^case\|^    \(image\|fresh\)\|^  (the\|^ERROR\|signal' $T/$c.out | cut -c1-600; grep -q '^case' $T/$c.out || { echo "case $c | no answer"; grep 'PackageCheckError: the\|^  [A-Za-z0-9_!#]*: [a-z]*: ' $T/$c.out | sort -u | cut -c1-600 | sed 's/^ */    refusal: /'; }; done; } >> $out
 python3 $H/verdict.py $out $H/expect.txt | tee -a $out; exit ${PIPESTATUS[0]}

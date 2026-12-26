@@ -3,6 +3,7 @@ module Settled
 using TraitWorld
 @enforce_fully_typed @trait_module check = bounds
 export Bag, kinds, Held, items
+public told
 @trait Bag begin
     items(b::Bag)::Vector{String}
 end

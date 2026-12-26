@@ -24,9 +24,9 @@ mod(n, body, opts = "@enforce_fully_typed @trait_module") = run_("module $n\nusi
 @testset "a module's end" begin
     @test mod(:Good, "public f, conv\nfunction conv end\n@declare conv(::Type{T}, x)::T where {T}\n(f(v::Vector{T})::Vector{T}) where {T} = v\nstruct Own end\nconv(::Type{T}, x::Own) where {T} = error(\"no\")") === nothing
     e = mod(:Bad, "public f\nf(v::Vector{T}) where {T} = v[1] + 1")
-    @test e isa TraitWorld.BoundsCheckError
+    @test e isa TraitWorld.PackageCheckError
     e = mod(:NoResult, "public f\nf(v::Vector{T}) where {T} = v")              # (rule 5: the proposal is the engine's result)
-    @test e isa TraitWorld.BoundsCheckError && occursin("::Vector{T}", sprint(showerror, e))
+    @test e isa TraitWorld.PackageCheckError && occursin("::Vector{T}", sprint(showerror, e))
 end
 @testset "a definition after it" begin
     logs = first(Test.collect_test_logs(() -> include_string(Main, "struct Mine end; Good.conv(::Type{T}, ::Mine) where {T} = 1")))      # (a module in no mode: reported)

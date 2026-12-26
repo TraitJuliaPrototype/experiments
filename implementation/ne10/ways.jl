@@ -172,7 +172,7 @@ for (n, exp, body, call) in C
     catch err
         err = unwrap(err)
         s = sprint(showerror, err)
-        fs = err isa TraitWorld.BoundsCheckError ? unique(f.kind for v in err.report.verdicts for f in v.faults) : []
+        fs = err isa TraitWorld.PackageCheckError ? unique(f.kind for v in err.report.verdicts for f in v.faults) : []
         (isempty(fs) ? "ERROR" : :notyet in fs ? "not yet" : "refused"), replace(join(split(s, '\n')[(isempty(fs) ? 1 : 2):end], " / "), r"\s+" => " ")
     end
     dt = time() - t0

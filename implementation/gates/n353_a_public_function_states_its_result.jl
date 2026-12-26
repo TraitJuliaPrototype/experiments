@@ -15,11 +15,11 @@ at(M, f, xs...) = Base.invokelatest(() -> getglobal(getglobal(Main, M), f)(xs...
 text(e) = e === nothing ? "" : sprint(showerror, e)
 @testset "rule 5 by the engine" begin
     e = load(:A1, "public f\nf(x::Int) = x + 1")
-    @test e isa TraitWorld.BoundsCheckError && occursin("Int64", text(e)) && occursin("f(x::Int", text(e))         # (and proposes the declaration)
+    @test e isa TraitWorld.PackageCheckError && occursin("Int64", text(e)) && occursin("f(x::Int", text(e))         # (and proposes the declaration)
     @test load(:A2, "public f\nf(x::Int)::Int = g(x)\ng(x::Int) = x + 1") === nothing                               # `g` is not public
     @test load(:B1, "public P\nstruct P; x::Int; y::Int; end\nP(x::Int) = P(x, x)") === nothing
     @test load(:B2, "public P\nstruct P{T}; x::T; y::T; end\nP(x::T) where {T <: FloatLike} = P{T}(x, x)") === nothing
-    @test load(:B3, "public P\nstruct P; x::Int; end\nP(x::Bool) = x ? 1 : 0") isa TraitWorld.BoundsCheckError
+    @test load(:B3, "public P\nstruct P; x::Int; end\nP(x::Bool) = x ? 1 : 0") isa TraitWorld.PackageCheckError
     @test load(:B4, "public P\nstruct P; x::Int; end\n(P(x::Bool)::Int) = x ? 1 : 0") === nothing
 end
 println("n353_a_public_function_states_its_result: OK")
