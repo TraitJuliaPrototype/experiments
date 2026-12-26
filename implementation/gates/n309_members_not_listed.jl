@@ -8,7 +8,7 @@
 using Test, TraitWorld
 const mem = joinpath(@__DIR__, "..", "mem")
 said = withenv("MEM" => "built", "MAXLOG" => "20000") do
-    read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(mem, "probes", p * ".jl") for p in ("made1", "rounds17", "eval1", "task5", "task6", "task7", ("open$i" for i in 1:8)...)])`, String)
+    read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(mem, "probes", p * ".jl") for p in ("made1", "rounds17", "eval1", "task5", "task6", "task7", "made3", "made4", ("open$i" for i in 1:8)...)])`, String)
 end
 parts = Dict(first(split(x, ':')) => x for x in split(said, r"^== "m) if !startswith(x, "="))
 struct Dog; end; struct Pet{T}; x::T; end
@@ -24,9 +24,10 @@ loud(x) = 1
         @test contains(text, "$p: build refused") && contains(text, "Task cannot be serialized") && count("0 \"41\\n\"", text) == 2 || (println(text); false)
     end
     # (what such a call gives is counted nowhere, since no build takes a program that holds one: whatever runs its code)
-    for i in 1:8
-        text = get(parts, "open$i", "")
-        @test contains(text, "open$i: build refused") && contains(text, r"Error #1: unresolved") || (println(text); false)
+    # (nor is an object that a method makes at its own parameter, where the call does not know it: `made3`, `made4`)
+    for p in ("made3", "made4", ("open$i" for i in 1:8)...)
+        text = get(parts, p, "")
+        @test contains(text, "$p: build refused") && contains(text, r"Error #1: unresolved") || (println(text); false)
     end
     text = get(parts, "eval1", "")
     said_so = "missed a member of Main.Animal: a value of type Main.Pet{"

@@ -7,18 +7,14 @@ const CUTS = Dict(
     "errors" => :(forgotten_errors!(r::ForgottenReader, idx::Int, @nospecialize(f), args::Vector{Any}, @nospecialize(T), nomethod::Bool) = nothing),
     "applied" => :(forgotten_applied!(r::ForgottenReader, @nospecialize(x)) = nothing),
     "same_object" => :(closed_same_object!(w::WideField, @nospecialize(P), sites::IdDict{Any,Any}) = nothing),
-    "compiled" => :(taken_compiled!(out::Vector{Any}, mi::MethodInstance) = nothing),
     "from_c" => :(closed_called_by_c!(mi::MethodInstance) = nothing),
     "parameters" => :(closed_note_parameters!(T::DataType) = nothing),
     "pointer" => :(forgotten_pointer!(places::Vector{Any}, r::ForgottenReader) = places),
-    "same_field" => :(closed_same_field(w::WideField, v::WideField) = w.name !== :element! || v.name !== :element!),
-    "wide_type" => :(closed_wide_type(w::WideField) = Any),
     "tasks" => :(closed_task_functions!(queue::CompilationQueue) = false),
     "missed" => :(closed_missed_set(@nospecialize(T), world::UInt) = nothing),
     "listed" => :(closed_listed(@nospecialize(X), depth::Int) = false),
     "elements" => :(closed_count_elements!(w::WideField, @nospecialize(P), done::BitSet) = nothing),
     "constants" => :(forgotten_operand!(r::ForgottenReader, @nospecialize(x)) = nothing),
-    "types" => :(forgotten_types!(r::ForgottenReader, @nospecialize(f)) = Any),
 )
 # `source:<function>`: the function as the tree's source has it, where that is newer than the build
 function of_source(name)
