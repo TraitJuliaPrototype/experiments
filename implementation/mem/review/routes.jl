@@ -25,7 +25,7 @@ const ROUTES = [
     :gensplat => "((y for y in Any[n, x])...,)[2]",
     :upsilon => "(y = nothing; try; y = x; mayfail(n); y = n; catch; end; y)",
     :excstack => "(try; throw(Bad(x)); catch; (current_exceptions()[end].exception::Bad).v; end)",
-    :taskfail => "(t = Task(() -> throw(Bad(x::Animal))); schedule(t); try; fetch(t); catch e; ((e::TaskFailedException).task.result::Bad).v; end)",
+    :taskfail => "(HOLD[] = x; t = Task(() -> throw(Bad(HOLD[]))); schedule(t); try; fetch(t); catch e; ((e::TaskFailedException).task.result::Bad).v; end)",
     :recstore => "(s = Slot(1, 2); deep(s, x, 3); s.b)",
     :recres => "deepr(x, 2)",
     :immdict => "(d = Base.ImmutableDict{Symbol,Any}(:a, n); Base.ImmutableDict{Symbol,Any}(d, :b, x)[:b])",

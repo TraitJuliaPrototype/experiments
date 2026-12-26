@@ -1,0 +1,98 @@
+csp14c03 2026-12-26T04:04:54+01:00 load 62.68 66.38 65.01 | julia e846fe6e54 TraitWorld 272ff7a TraitCSV 266e15d TraitTables 7b849fd TraitMakie a133867 TraitDifferentialEquations 3618806 | mem bcfbd75a1+edits MEM=built
+DRIVER= REPAIR=
+== qual10: build accepted
+   size 4010120
+   same Any[]: session 0 "42040\n"
+   same ["a"]: session 0 "42040\n"
+== early1: build accepted
+   size 4024656
+   same Any[]: session 0 "104\n"
+   same ["a"]: session 0 "104\n"
+== early2: build accepted
+   size 4017448
+   same Any[]: session 0 "208\n"
+   same ["a"]: session 0 "208\n"
+== early3: build refused (1)
+Error #1: unresolved call from statement Core._hasmethod(
+      apply_type(
+        Tuple::Type{Tuple},
+        typeof(
+          f::var"#law##0#law##1"{<:Animal}
+        )::Type{var"#law##0#law##1"{var"#s190"}} where var"#s190"<:Animal,
+        Int64::Type{Int64}
+      )::Type{<:Tuple{var"#law##0#law##1"{<:Animal}, Int64}}
+    )::Bool
+    Stacktrace:
+      [1] hasmethod(f::var"#law##0#law##1"{<:Animal}, t::Type{Tuple{Int64}})
+        @ Base reflection.jl:1085
+      [2] _first_unmet(f::var"#law##0#law##1"{<:Animal}, sigs::Tuple{Tuple{DataType, DataType}})
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/callable.jl:106 [inlined]
+      [3] _callable_met(::Type{Callable{Tuple{Int64}, Int64}}, f::var"#law##0#law##1"{<:Animal})
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/callable.jl:103 [inlined]
+      [4] _callable_box_check(::Type{Dynamic{Callable{Tuple{Int64}, Int64}}}, f::var"#law##0#law##1"{<:Animal}, self::Type{Law}, args::Tuple{var"#law##0#law##1"{<:Animal}})
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/mem-tw/src/callable.jl:109 [inlined]
+      [5] Law(f::var"#law##0#law##1"{<:Animal})
+        @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p10/early3.jl:21 [inlined]
+      [6] law(a::Animal)
+        @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p10/early3.jl:22
+      [7] run_(n::Int64)
+        @ Main /p/projects/coen/julia-trait-bound/wt/memre
+   session Any[]: 0 "104\n"
+   session ["a"]: 0 "104\n"
+== early5: build accepted
+   size 4018096
+   DIFFERENT Any[]: session 1 "ERROR: MethodError: Cannot `convert` an object of type Adder to an object of type Callable{Tuple{Int64}, Int64}\nThe function `convert` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  convert(::Type{T}, !Matched::T) where T\n   @ Base Base_compiler.j"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Base.var\"#convert\"(), args=(Core.Callable{Tuple{Core.Int64}, Core.Int64}, Main.Adder(a=Main.Pet{Core.Int64}(x=0))), world=0x000000000000a30d)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:612\nrule at /p/projects/"
+   DIFFERENT ["a"]: session 1 "ERROR: MethodError: Cannot `convert` an object of type Adder to an object of type Callable{Tuple{Int64}, Int64}\nThe function `convert` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  convert(::Type{T}, !Matched::T) where T\n   @ Base Base_compiler.j"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Base.var\"#convert\"(), args=(Core.Callable{Tuple{Core.Int64}, Core.Int64}, Main.Adder(a=Main.Pet{Core.Int64}(x=1))), world=0x000000000000a30d)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:612\nrule at /p/projects/"
+== early4: build accepted
+   size 4019360
+   DIFFERENT Any[]: session 1 "ERROR: MethodError: Cannot `convert` an object of type Adder{Pet{Int64}} to an object of type Callable{Tuple{Int64}, Int64}\nThe function `convert` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  convert(::Type{T}, !Matched::T) where T\n   @ Base Bas"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Base.var\"#convert\"(), args=(Core.Callable{Tuple{Core.Int64}, Core.Int64}, Main.Adder{Main.Pet{Core.Int64}}(a=Main.Pet{Core.Int64}(x=0))), world=0x000000000000a30d)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:61"
+   DIFFERENT ["a"]: session 1 "ERROR: MethodError: Cannot `convert` an object of type Adder{Pet{Int64}} to an object of type Callable{Tuple{Int64}, Int64}\nThe function `convert` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  convert(::Type{T}, !Matched::T) where T\n   @ Base Bas"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Base.var\"#convert\"(), args=(Core.Callable{Tuple{Core.Int64}, Core.Int64}, Main.Adder{Main.Pet{Core.Int64}}(a=Main.Pet{Core.Int64}(x=1))), world=0x000000000000a30d)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:61"
+== qual2: build accepted
+   size 4013600
+   same Any[]: session 0 "42040\n"
+   same ["a"]: session 0 "63062\n"
+== qual3: build accepted
+   size 4013656
+   same Any[]: session 0 "42040\n"
+   same ["a"]: session 0 "63062\n"
+== qual4: build accepted
+   size 4014672
+   DIFFERENT Any[]: session 0 "42040\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+   DIFFERENT ["a"]: session 0 "63062\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Cat{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+== qual1: build accepted
+   size 4015648
+   DIFFERENT Any[]: session 0 "42040\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+   DIFFERENT ["a"]: session 0 "63062\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Cat{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+== qual5: build accepted
+   size 4014360
+   DIFFERENT Any[]: session 0 "42\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+   DIFFERENT ["a"]: session 0 "63\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Cat{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+== qual6: build accepted
+   size 4014616
+   same Any[]: session 0 "42\n"
+   same ["a"]: session 0 "63\n"
+== qual8: build accepted
+   size 4013688
+   same Any[]: session 0 "105102\n"
+   same ["a"]: session 0 "105102\n"
+== qual9: build accepted
+   size 4014624
+   same Any[]: session 0 "42040\n"
+   same ["a"]: session 0 "63062\n"
+== qual7: build accepted
+   size 4018720
+   DIFFERENT Any[]: session 0 "42040\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+   DIFFERENT ["a"]: session 0 "63062\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Cat{Core.Int8} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./b"
+DONE
