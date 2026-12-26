@@ -26,7 +26,7 @@ if ARGS[1] == "ode"
     @step "a callback, first" solve(prob(l1), Tsit5(); callback = ContinuousCallback(c1, a1))
     @step "a second callback" solve(prob(l1), Tsit5(); callback = ContinuousCallback(c2, a2))
     s = solve(prob(l1), Tsit5()); t = minimum(@elapsed(solve(prob(l1), Tsit5())) for _ in 1:50)
-    println("RUN\tTsit5, Lorenz to t = 10, ns a right-hand side call\t", round(1e9t / s.stats.nf; digits = 1))
+    println("RUN\tTsit5, Lorenz to t = 10, ns a right-hand side call\t", round(1e9t / s.nf; digits = 1))
 else
     @eval using NetworkDynamics, Graphs, TraitWorld
     @eval import NetworkDynamics: hasf, fftype, pdim, vertexf!, vertexg!, edgef!, edgeg!, VertexDynamics, EdgeDynamics
