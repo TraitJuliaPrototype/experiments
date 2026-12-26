@@ -33,7 +33,7 @@ fi
 OUT=${OUT:-$EXP/implementation/oracle-runs/$label}; mkdir -p "$OUT"
 LIB=$(cd "$R" && cd "${LIB:-TraitWorld}" && pwd)
 V=$(cd "$R" && cd "${VANILLA:-julia-vanilla}" && pwd)
-DEP=$R/${DEPOT:-wt/oracles-depot-$(basename "$T")}; mkdir -p "$DEP"
+DEP=${DEPOT:-wt/oracles-depot-$(basename "$T")}; case $DEP in /*) ;; *) DEP=$R/$DEP ;; esac; mkdir -p "$DEP" # (a path from the root stands as it is: /p/tmp)
 export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot:
 J=$T/julia; LIM=$H/lim.sh
 [ "${ENGINE:-off}" = on ] && export JULIA_LOAD_PATH="@:$EXP/implementation/ne8b/prefs-on:@stdlib"      # (the bounds engine: the library's preference)
