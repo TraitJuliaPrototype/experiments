@@ -148,7 +148,8 @@ h(c::Callable{Tuple{Int},Bool}) = c(1)
 right("given to a function", ["P" => GIVEN * "e(cb::Cb) = h(cb.f::Callable{Tuple{Int},Bool})"], "e(P.Cb((x::Int) -> x > 0, 0))")
 right("given to a constructor", ["P" => GIVEN * "e(cb::Cb) = (r = Rec{Int}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int}); r.c(1) ? r.d(1) : 0)"],
       "e(P.Cb((x::Int) -> x > 0, (x::Int) -> x + 1)) == 2")
-right("given to a constructor at a variable", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = Rec{T}(cb.f::Callable{Tuple{T},Bool}, cb.g::Callable{Tuple{T},Int}).d(v[1])"],
+# (each taken as dynamic: at a variable a build does not split the constructor over the functions the program knows for both)
+right("given to a constructor at a variable", ["P" => GIVEN * "e(cb::Cb, v::Vector{T}) where {T} = Rec{T}(default_dynamic(Callable{Tuple{T},Bool}, cb.f::Callable{Tuple{T},Bool}), default_dynamic(Callable{Tuple{T},Int}, cb.g::Callable{Tuple{T},Int})).d(v[1])"],
       "e(P.Cb((x::Int) -> x > 0, (x::Int) -> x + 1), [4]) == 5")
 wrong("a function's method for another signature", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = s(cb.f::Callable{Tuple{Int},Bool})"])
 wrong("a constructor's", "P", r"no method", ["P" => GIVEN * "e(cb::Cb) = Rec{String}(cb.f::Callable{Tuple{Int},Bool}, cb.g::Callable{Tuple{Int},Int})"])

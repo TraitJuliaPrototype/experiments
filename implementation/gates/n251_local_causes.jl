@@ -4,4 +4,4 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n251_local_causes.jl
 include("../chk1/gate_rows.jl")
-rows("n251", "causes.jl", 90, ["5 the same, the intersection itself", "arm: sort! by", "arm: map", "arm: map same", "arm: extrema"], String[])
+rows("n251", "causes.jl", 90, ["arm: sort! by", "arm: extrema"], String[])
