@@ -1,0 +1,95 @@
+node csp14c02, load 99.19 99.63 99.93, 2026-12-26T20:50:20+01:00, julia b0e918e1c4
+# the type
+isbitstype(O)                                              false
+sizeof(O)                                                  16
+sizeof(Option{Int8})                                       2
+isbitstype(Option{String})                                 false
+Base.summarysize(w) - Base.summarysize(["low", "high"])    8
+O(missing) === O(missing)                                  true
+Option{P3}(missing) === Option{P3}(missing)                true
+Option{Nothing}(nothing)                                   Option(nothing)
+Option{Option{Int}}(missing)                               Option{Option{Int64}}(missing)
+# written and printed
+v                                                          4-element Vector{Option{Float64}}: 0.5 missing 2.5 1.5
+w                                                          3-element Vector{Option{String}}: "low" missing "high"
+v[1]                                                       Option(0.5)
+v[2]                                                       Option{Float64}(missing)
+"$(v[1]) and $(v[2])"                                      "0.5 and missing"
+repr(v)                                                    "Option{Float64}[0.5, missing, 2.5, 1.5]"
+eval(Meta.parse(repr(v))) == v                             true
+Visit("low", 1, missing)                                   Visit("low", 1, Option{Float64}(missing))
+Visit("low", 1, 2)                                         Visit("low", 1, Option(2.0))
+push!(copy(v), 3, missing)                                 6-element Vector{Option{Float64}}: 0.5 missing 2.5 1.5 3.0 missing
+begin
+    c = copy(v)
+    #= /p/projects/coen/julia-trait-bound/wt/opt-exp/implementation/opt/probe/semantics.jl:12 =#
+    c[1] = missing
+    #= /p/projects/coen/julia-trait-bound/wt/opt-exp/implementation/opt/probe/semantics.jl:12 =#
+    c
+end 4-element Vector{Option{Float64}}: missing missing 2.5 1.5
+[r.conc for r = [Visit("a", 1, 1.0), Visit("b", 1, missing)]] 2-element Vector{Option{Float64}}: 1.0 missing
+# equality, hashing, order
+v[2] == v[2]                                               true
+v[1] == 0.5                                                true
+v[2] == missing                                            true
+v[2] === missing                                           false
+v .== 0.5                                                  4-element BitVector: 1 0 0 0
+w .== "low"                                                3-element BitVector: 1 0 0
+v == v                                                     true
+hash(v[1]) == hash(0.5)                                    true
+unique(O[1, missing, 1, missing])                          2-element Vector{Option{Float64}}: 1.0 missing
+(Dict("low" => 1))[w[1]]                                   1
+sortperm(v)                                                4-element Vector{Int64}: 1 4 3 2
+sort(v)                                                    4-element Vector{Option{Float64}}: 0.5 1.5 2.5 missing
+isequal(O(NaN), O(NaN))                                    true
+O(NaN) == O(NaN)                                           false
+v[1] < v[3]                                                RAISES MethodError: no method matching taken_out(::typeof(<), ::Option{Float64}, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. F
+v .> 1                                                     RAISES MethodError: no method matching taken_out(::typeof(<), ::Int64, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a packa
+minimum(v)                                                 RAISES MethodError: no method matching taken_out(::typeof(min), ::Option{Float64}, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`.
+maximum(v)                                                 RAISES MethodError: no method matching taken_out(::typeof(max), ::Option{Float64}, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`.
+extrema(v)                                                 RAISES MethodError: no method matching taken_out(::typeof(min), ::Option{Float64}, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`.
+# a column
+coalesce.(v, 0) .> 1                                       4-element BitVector: 0 0 1 1
+coalesce.(v .> 1, false)                                   RAISES MethodError: no method matching taken_out(::typeof(<), ::Int64, ::Option{Float64}) | The function `taken_out` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a packa
+.!(ismissing.(v))                                          4-element BitVector: 1 0 1 1
+count(ismissing, v)                                        1
+sum(skipmissing(v))                                        4.5
+mean(skipmissing(v))                                       1.5
+median(skipmissing(v))                                     1.5
+collect(skipmissing(v))                                    3-element Vector{Float64}: 0.5 2.5 1.5
+argmax(skipmissing(v))                                     3
+sum(v)                                                     RAISES MethodError: no method matching +(::Option{Float64}, ::Option{Float64}) | The function `+` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package that takes `miss
+mean(v)                                                    RAISES MethodError: no method matching /(::Option{Float64}, ::Int64) | The function `/` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package that takes `missing`: `con
+map.(log, v)                                               4-element Vector{Option{Float64}}: -0.6931471805599453 missing 0.9162907318741551 0.4054651081081644
+map.((x->begin
+            #= /p/projects/coen/julia-trait-bound/wt/opt-exp/implementation/opt/probe/semantics.jl:16 =#
+            2x
+        end), v) 4-element Vector{Option{Float64}}: 1.0 missing 5.0 3.0
+map.((x->begin
+            #= /p/projects/coen/julia-trait-bound/wt/opt-exp/implementation/opt/probe/semantics.jl:16 =#
+            x > 1
+        end), v) 4-element Vector{Option{Bool}}: 0 missing 1 1
+log.(v)                                                    RAISES MethodError: no method matching log(::Option{Float64}) | The function `log` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package that takes `missing`: `convert(
+2 .* v                                                     RAISES MethodError: no method matching *(::Int64, ::Option{Float64}) | The function `*` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package that takes `missing`: `con
+v .- 1                                                     RAISES MethodError: no method matching -(::Option{Float64}, ::Int64) | The function `-` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package that takes `missing`: `con
+getindex.(v[[1, 3]])                                       2-element Vector{Float64}: 0.5 2.5
+Float64.(v[[1, 3]])                                        RAISES MethodError: no method matching Float64(::Option{Float64}) | The type `Float64` exists, but no method is defined for this combination of argument types when trying to construct it. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For a package
+(v[2])[]                                                   RAISES the value is missing (an empty `Option{Float64}`). Ask `ismissing(x)` before `x[]`, or say what a missing one counts as: `coalesce(x, …)`
+# the border
+convert(Vector{Union{Missing, Float64}}, v)                4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+convert(Vector{O}, Union{Missing, Float64}[1, missing])    2-element Vector{Option{Float64}}: 1.0 missing
+convert(Vector{O}, [1.0, 2.0])                             2-element Vector{Option{Float64}}: 1.0 2.0
+coalesce.(v, missing)                                      4-element Vector{Union{Missing, Float64}}: 0.5 missing 2.5 1.5
+convert(Vector{Float64}, v)                                RAISES MethodError: Cannot `convert` an object of type Option{Float64} to an object of type Float64 | The function `convert` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For
+convert(Vector{Float64}, v[[1, 3]])                        RAISES MethodError: Cannot `convert` an object of type Option{Float64} to an object of type Float64 | The function `convert` exists, but no method is defined for this combination of argument types. | A value of `Option{Float64}` may be missing, so it is no `Float64`. A column: `dropmissing(t, :name)`, `skipmissing(v)`, or `coalesce.(v, x)` with what a missing cell counts as. One value: `x[]` after `ismissing(x)`. For
+# traps: code that asks by the type or by `===`
+any((x->begin
+            #= /p/projects/coen/julia-trait-bound/wt/opt-exp/implementation/opt/probe/semantics.jl:18 =#
+            x === missing
+        end), v) false
+collect(skipmissing((x for x = v)))                        3-element Vector{Option{Float64}}: 0.5 2.5 1.5
+something(v[2], 1.0)                                       Option{Float64}(missing)
+Missing <: eltype(v)                                       false
+nonmissingtype(eltype(v))                                  Option{Float64}
+v[2] isa Missing                                           false
+isnothing(v[2])                                            false
