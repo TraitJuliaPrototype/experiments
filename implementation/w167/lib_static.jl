@@ -30,11 +30,13 @@ const EXCEPTIONS = Dict{String,String}(
                 "the macro expands (a package's build, the prompt), never at a load or at a method's definition",
     "_equation_value_method" => "a part of `@trait`'s expansion (`_trait`), as above",
     "_check_inputs_fixed" => "a part of `@trait`'s expansion (`_trait`), as above: the check of an operation's inputs",
+    "_calls" => "asked by the bounds engine alone, which runs behind `_runtime_site`",
+    "_same_type_in" => "as above",
     "_check_instance" => "makes a member's check instance (traits §5.10): it calls Julia's compiler (an interpreter of the " *
                          "method's policy, inference) at any call signature; every caller reaches it through `_runtime_site`, " *
                          "whose specialization is not in the image where the caller is compiled at run time (the check)",
 )
-const REPORTS = ("fullytyped.jl", "causes.jl", "raises.jl", "buildbase.jl",       # (buildbase.jl reads the build's replacements of Base for the check)
+const REPORTS = ("fullytyped.jl", "bounds.jl", "bounds_builds.jl", "standin.jl", "assume.jl", "surface.jl", "causes.jl", "raises.jl", "buildbase.jl",       # (buildbase.jl reads the build's replacements of Base for the check)
                  "kept_store.jl",                                              # (what checks leave, loaded at a session's first check and written at its end)
                  "build.jl", "session.jl", "bundle.jl", "quick.jl")                # (the build a user asks for: compiled into the image so that it starts at once)
 for p in ARGS
@@ -43,11 +45,8 @@ end
 @eval using TraitWorld
 islibm(m::Module) = nameof(Base.moduleroot(m)) === :TraitWorld
 islibci(ci::Core.CodeInstance) = (mi = Base.Compiler.get_ci_mi(ci); mi.def isa Method && islibm(mi.def.module))
-# with the bounds engine compiled in, it is what makes the report: its code (a call at a type of its module), and what it alone asks of the library
-of_engine(ci) = ENGINE && any(p -> p isa DataType && p.name.module === TraitWorld.Bounds, (Base.unwrap_unionall(Base.Compiler.get_ci_mi(ci).specTypes)::DataType).parameters)
-const ENGINE = isdefined(TraitWorld, :_BOUNDS_COMPILED) && TraitWorld._BOUNDS_COMPILED
-const REPORTS_HERE = ENGINE ? (REPORTS..., "bounds.jl", "standin.jl", "assume.jl", "surface.jl") : REPORTS
-ENGINE && for f in ("_calls", "_same_type_in"); EXCEPTIONS[f] = "asked by the bounds engine alone, which runs behind `_runtime_site`"; end
+# the bounds engine is what makes the report: its code (a call at a type of its module), and what it alone asks of the library
+of_engine(ci) = any(p -> p isa DataType && p.name.module === TraitWorld.Bounds, (Base.unwrap_unionall(Base.Compiler.get_ci_mi(ci).specTypes)::DataType).parameters)
 short(@nospecialize(x), n = 160) = (s = x isa Core.CodeInstance ? string(Base.Compiler.get_ci_mi(x)) : string(x); first(replace(s, "MethodInstance for " => ""), n))
 lib = Core.CodeInstance[]
 Base.visit(Core.methodtable) do m
@@ -110,7 +109,7 @@ function file_(ci)
     return basename(string(first(methods(getglobal(TraitWorld, Symbol(c.captures[1])))).file))
 end
 path(ci) = ci in onhook ? :hook : ci in onmacro ? :macro : ci in onsite ? :site :
-    of_engine(ci) || file_(ci) in REPORTS_HERE ? :report : :other
+    of_engine(ci) || file_(ci) in REPORTS ? :report : :other
 excused = [ci for ci in outside if haskey(EXCEPTIONS, key(ci))]
 rest = [ci for ci in outside if !haskey(EXCEPTIONS, key(ci)) && !(path(ci) in (:site, :report))]
 println("HOOKS ", length(hookroots), " instances, deep ", count(g2, hookroots), " | MACROS ", length(macroroots), ", deep ",

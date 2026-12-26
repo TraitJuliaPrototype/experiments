@@ -3,6 +3,7 @@
 # project: TraitWorld
 using TraitWorld
 const TW = TraitWorld
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 unwrapped(e) = e isa LoadError ? unwrapped(e.error) : e
 text(e) = first(replace(sprint(showerror, unwrapped(e)), r"\s+" => " "), 420)
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
@@ -49,7 +50,7 @@ for (k, (n, (body, x, later))) in enumerate(CASES)
     if x !== nothing
     args = x isa Tuple ? x : (x,); f = Base.invokelatest(getglobal, m, :e)
     println("   runs:  ", try quiet(() -> Base.invokelatest(f, args...)) catch err; "raises " * text(err) end)
-    a = try Base.invokelatest(TW.Bounds.ask_build, Tuple{typeof(f), map(typeof, args)...}, Base.get_world_counter(), TW._build_base()) catch err; (state = text(err), why = "") end
+    a = try build_of(Tuple{typeof(f), map(typeof, args)...}) catch err; (state = text(err), why = "") end
     println("   build: ", a.state, " ", first(replace(string(a.why), r"\s+" => " "), 300))
     end
     later === nothing && continue

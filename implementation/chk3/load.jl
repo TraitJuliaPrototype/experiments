@@ -3,6 +3,7 @@
 # m(name, orders, "W" => body, …; plain = names): a body whose first line starts with `using` states what it uses; U last, always.
 using TraitWorld
 const TW = TraitWorld; const B = TW.Bounds
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 const PS = Any[]
 long(l) = (m = match(r"^((?:@inline )?[\w.!:+*\-<=()]+?\(.*?\)::.*? where \{.*?\}+) = (.*)$", l); m === nothing ? l : "function $(m[1])\nreturn $(m[2])\nend")
@@ -31,5 +32,5 @@ push!(out, "now: " * join(["$n $(rep(Symbol(n)))" for n in order if !(n in q.pla
 push!(out, "U " * load("U", q.U, "using " * join(["..$n" for n in order], ", ")))
 r = try v = quiet(() -> Base.invokelatest(getglobal(Main, :U).go)); string("returns ", short(repr(v), 80), "::", short(typeof(v), 60)) catch e; string("RAISES ", nameof(typeof(unwrap(e))), " ", short(sprint(showerror, unwrap(e)), 160)) end
 push!(out, r)
-push!(out, try a = Base.invokelatest(B.ask_build, Tuple{typeof(getglobal(Main, :U).go)}, Base.get_world_counter(), TW._build_base()); string("BUILD ", a.state, a.state === :builds ? "" : " " * short(a.why, 200)) catch e; "BUILD raises " * short(sprint(showerror, unwrap(e)), 100) end)
+push!(out, try a = build_of(Tuple{typeof(getglobal(Main, :U).go)}); string("BUILD ", a.state, a.state === :builds ? "" : " " * short(a.why, 200)) catch e; "BUILD raises " * short(sprint(showerror, unwrap(e)), 100) end)
 println(join(out, "\t"))

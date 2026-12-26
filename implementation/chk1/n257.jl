@@ -22,10 +22,10 @@ e2, _ = ended(:After, "struct Av{T} <: AbstractVector{T}\n    x::Vector{T}\nend\
 right(e != "" && e2 == "", "a module after one that was refused is not blamed for its faults: $e2")
 # (2) what undeclared code calls that the bound does not state, named; counted at a passing module's end, its own and what its packages carry
 e, l = ended(:Sorts, "export g\nfunction g(v::Vector{T})::Vector{T} where {T}\n    return sort(v)\nend")
-right(e == "" && occursin("Main.Sorts: fully typed; 1 call rests on undeclared code, 1 of them lacks a method at some type", l), "said at the module's end: $e$l")
+right(e == "" && occursin("Main.Sorts: fully typed, given 1 call read from Julia's code, 1 of them with no method at some type", l), "said at the module's end: $e$l")
 right(occursin(r"lacks: `sort` calls .*`isless\(::_S1, ::_S1\)` where \{_S1\}", report(:Sorts)), "and named in the report: $(report(:Sorts))")
 e, l = ended(:Uses, "export g\nfunction g(v::Vector{T})::Vector{T} where {T}\n    return so(v)\nend", ", CLack")
-right(e == "" && occursin("given 1 assumption (1 of the packages it uses); 1 call rests on undeclared code (1 of the packages it uses), 1 of them lacks a method at some type (1 of the packages it uses)", l), "a calling package carries them from the image: $e$l")
+right(e == "" && occursin("given 1 assumption (1 of the packages it uses) and 1 call read from Julia's code (1 of the packages it uses), 1 of them with no method at some type (1 of the packages it uses)", l), "a calling package carries them from the image: $e$l")
 e, l = ended(:Quiet, "export g\ng(x::Int)::Int = x + 1")
 right(e == "" && isempty(l), "a module that rests on nothing prints nothing: $e$l")
 NO = "struct No\n    x::Int\nend\nexport No, g\n"

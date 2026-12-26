@@ -18,9 +18,8 @@ for f in (any(endswith(".jl"), want) ? sort(collect(filter(endswith(".jl"), want
     r = Base.include(Module(), isabspath(f) ? f : joinpath(DIR, f))
     (isempty(want) || any(endswith(".jl"), want) || r.id in want) && push!(rows, r)
 end
-ENGINE = isdefined(TraitWorld, :Bounds) && TraitWorld.Bounds.use_bounds() ? "bounds" : "present"
 get(ENV, "CORPUS_QUIET", "") == "1" || println("must-refuse corpus: julia ", Base.GIT_VERSION_INFO.commit_short, ", TraitWorld ",
-        readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", ", length(rows), " rows, engine ", ENGINE)
+        readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", ", length(rows), " rows")
 
 # (the surface check's refusal at a module's end in `@enforce_fully_typed` is a refusal too, traits §13: FT-T1)
 const CHECK_ERRORS = (TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError, TraitWorld.SurfaceError)
@@ -64,7 +63,6 @@ end
 npass = 0
 ndev = 0
 for r in rows
-    reason = ENGINE == "bounds" ? nothing : get(r, :reason, nothing)        # (the present check's words)
     ref = refusal(r.package)
     stage = "package"
     reported = false
@@ -76,7 +74,7 @@ for r in rows
         # a row marked `report`: the edit is reported to the module that answers for it (a plain pirate, traits §12.2)
         reported = haskey(r, :report) && any(l -> occursin(r.report, string(l.message)), logs)
     end
-    refused = ref !== nothing && !startswith(ref, "ERROR") && (reason === nothing || occursin(reason, ref))
+    refused = ref !== nothing && !startswith(ref, "ERROR")
     ref !== nothing && startswith(ref, "ERROR") && (refused = false)
     prog = (false, "")
     if ref === nothing
@@ -101,13 +99,13 @@ for r in rows
     of_engine && (by = notyet ? "bounds, not yet only" : any(ownf, flines) ? "bounds, own reason" : "bounds, rule 10 at a not-yet result")
     of_engine && (by *= string("; ", join(sort(unique([match(r"^  \S+: (\w+): ", l).captures[1] for l in flines])), ",")))
     what = refused ? string("refused at its ", stage, ": ", first(replace(ref, r"\s+" => " "), 160)) :
-           ref !== nothing ? string("refused at its ", stage, (reason === nothing ? "" : string(", not for \"", reason, "\"")), ": ", first(replace(ref, r"\s+" => " "), 160)) :
+           ref !== nothing ? string("refused at its ", stage, ": ", first(replace(ref, r"\s+" => " "), 160)) :
            string("defines; program: ", prog[2])
     reported && (what = string("reported at its edit to the module that answers for it; ", what))
     println(rpad(r.id, 5), " ", rpad(r.way, 74), " must ", rpad(string(r.expect), 6), " ",
             ok ? "PASS" : dev === nothing ? "FAIL" : "XFAIL (" * dev * ")", "  [", by, "]  ", what)
     # the tripwire (the bounds engine): its hits in this row's process, each statement typed outside the engine's rules
-    if ENGINE == "bounds"
+    if true
         fr, ns, nh = TraitWorld.Bounds.tripwire()
         println("  tripwire: ", fr, " frames, ", ns, " statements at a stand-in, ", nh, " hits")
         for h in TraitWorld.Bounds.TRIP

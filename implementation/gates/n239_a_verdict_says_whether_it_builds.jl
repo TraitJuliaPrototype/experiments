@@ -1,4 +1,4 @@
-# Gate (finding 567; move 5, stage 1): with the bounds engine compiled in, an entry that passes says whether it builds ahead. On
+# Gate (finding 567; move 5, stage 1): an entry whose calls at known types do not build is refused; one that passes says whether it builds ahead. On
 # 31 written entries the answer agrees with the closed check of the entry whole; a call at an open type, or over a trait's
 # members, is reported as unbacked, not as built; each call is asked once in a world; `program_report` promises a build only
 # where every reached entry passes and builds and all the code it reaches is checked.

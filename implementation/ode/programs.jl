@@ -8,6 +8,7 @@ if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no en
     exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
 end
 const TW = TraitWorld
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
@@ -39,7 +40,7 @@ function right(name, mods, go; grows = false)       # `grows`: the set the progr
     f = Base.invokelatest(getglobal, Base.invokelatest(getglobal, Main, :U), :go)
     x = try quiet(() -> Base.invokelatest(f)) catch e; return fail(name, "passes and raises: " * first(sprint(showerror, unwrap(e)), 300)) end
     x === true || return fail(name, "the program returns $x, not true")
-    a = Base.invokelatest(TW.Bounds.ask_build, Tuple{typeof(f)}, Base.get_world_counter(), TW._build_base())
+    a = build_of(Tuple{typeof(f)})
     grows && return a.state === :fails ? nothing : fail(name, "a build takes it, though its set grows without end")
     a.state === :builds || occursin("it splits over the members of", string(a.why)) || fail(name, "passes, runs and does not build: $(a.why)")
     return nothing

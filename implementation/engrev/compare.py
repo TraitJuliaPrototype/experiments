@@ -1,4 +1,4 @@
-# the holes of override-on beside the same groups under the present check (override-off-with): a hole is WRONG or NOBUILD where the typed caller C passes
+# [compare.py <label>, default on] the holes of override-<label> beside the same groups under the present check (override-off-with): a hole is WRONG or NOBUILD where the typed caller C passes
 import glob,collections,re,os,sys
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'logs')
 def rows(x):
@@ -15,7 +15,7 @@ for a in rows('override-off-with'):
     if a[3]=='A refused': aref.add((a[0],a[1],a[2])); continue
     off[(a[0],a[1],a[2],fn(a[4]),res(a[4]))]['B refused' if a[3]=='B refused' else a[3]+(' caught' if 'refused' in a[6] else ' passes')]+=1
 c=collections.Counter(); f=collections.Counter(); n=0; un=collections.Counter()
-for a in rows('override-on'):
+for a in rows('override-'+(sys.argv[1] if len(sys.argv)>1 else 'on')):
     if len(a)<7: continue
     k=(a[0],a[1],a[2],fn(a[4]),res(a[4])); o=off.get(k)
     hole=a[3] in('WRONG','NOBUILD') and a[6]=='C passes'

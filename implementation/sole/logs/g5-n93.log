@@ -1,0 +1,25 @@
+node csp14c05, load 27.20 28.68 32.32, 2026-12-26T16:25:29+01:00, julia b0e918e1c4, arm sole-on, sources 91bff1d73
+TraitWorld e23d9f3+dirty TraitTables 181e6f4 TraitCSV 17e2bbf TraitMakie 4afcfe0 TraitDifferentialEquations c6bc275 
+QNet's residuals: 27 _copyto2arg!,_copyto_impl!,_setindex!,aligned_sizeof,checkbounds,convert,copyto!,eachindex,firstindex,getindex,isbitstype,length,memoryref,setindex!,similar,size,throw_boundserror,unsafe_convert,unsafe_copyto!
+--- PNet's precompile ---
+┌ Warning: the second net (rule 19): PNet changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method similar(::Vector{Cell}) (PNet.jl:7)
+│     reaches QNet's double(::Vector{Cell}) (double at QNet.jl:5)
+│     which rests on Julia's `similar` at similar(::Array{…, 1}): a call of Julia's undeclared `similar` at a variable of its own (rule 14's residual), here at your type, where your method answers it
+│     - no method takes `setindex!(::Nothing, ::PNet.Cell, ::Int64)` in double at /p/tmp/hellmann/tw/sole/jl_bQkGwH/pkgs/QNet/src/QNet.jl:8 (QNet.jl:5)
+│     - no method takes `convert(::Type{Vector{PNet.Cell}}, ::Nothing)` in double at /p/tmp/hellmann/tw/sole/jl_bQkGwH/pkgs/QNet/src/QNet.jl:10 (QNet.jl:5)
+│   the method similar(::Vector{Cell}) (PNet.jl:7)
+│     reaches QNet's dup(::Dynamic{Bag{Cell}}) (dup at QNet.jl:15)
+│     which rests on Julia's `similar` at similar(::Array{…, 1}): a call of Julia's undeclared `similar` at a variable of its own (rule 14's residual), here at your type, where your method answers it
+│     - not yet: an obligation on another package's code that no check discharged: Tuple{typeof(similar), Vector{PNet.Cell}} (QNet.jl:17)
+│     - no method: Tuple{typeof(copyto!), Nothing, Vector{PNet.Cell}} (QNet.jl:18)
+│   the membership `@implement QNet.Bag PNet.Sack`
+│     reaches QNet's dup(::Sack) (dup at QNet.jl:15)
+│     a method at the trait QNet.Bag, here at your member
+│     - no method takes `copyto!(::Nothing, ::Vector{PNet.Cell})` in dup at /p/tmp/hellmann/tw/sole/jl_bQkGwH/pkgs/QNet/src/QNet.jl:18 (QNet.jl:15)
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/sole-tw/src/composing.jl:275
+---
+in a session: 2 double,dup
+n93_added_behaviour_checked: OK
+exit 0

@@ -1,0 +1,107 @@
+node csp14c05, load 27.20 28.68 32.32, 2026-12-26T16:25:29+01:00, julia b0e918e1c4, arm sole-on, sources 91bff1d73
+TraitWorld e23d9f3+dirty TraitTables 181e6f4 TraitCSV 17e2bbf TraitMakie 4afcfe0 TraitDifferentialEquations c6bc275 
+## rank2: using A
+[ Info: Rank2A: fully typed, given 2 calls read from Julia's code, 1 of them with no method at some type
+
+  1 dependency had output during precompilation:
+┌ Rank2A
+│  [Output was shown above]
+└  
+
+
+## rank2: using TraitWorld, A; show(stdout, MIME"text/plain"(), check_fully_typed(A))
+check_fully_typed, mode enforce: Rank2A: fully typed, given 2 calls read from Julia's code, 1 of them with no method at some type; 1 entries
+  lacks: `sort` calls `iterate(::_S1)` where {_S1}, `size(::_S1)` where {_S1}, `length(::_S1)` where {_S1}, `isless(::_S1, ::_S1)` where {_S1}, `signbit(::_S1)` where {_S1}, `isnan(::_S1)` where {_S1} and 11 more, which the bound does not state (/p/tmp/hellmann/tw/sole/jl_vjsRwK/Rank2A/src/Rank2A.jl:6)
+  read from Julia's code, which declares nothing there: best (Rank2A.jl:6; it calls what some type has no method for), best (Rank2A.jl:6)
+  1 passes, rests on what only a program's build answers
+    best at Rank2A.jl:5
+      kwcall(::@NamedTuple{rev::Bool}, ::typeof(sort), ::Vector{Opaque{1}}): at a type the entry leaves open; and 2 more
+
+## rank2: using TraitWorld; include(PROG); r = fully_typed(main, (Vector{String},)); println(isfullytyped(r)); show(stdout, MIME"text/plain"(), r); println(); main(String[])
+true
+fully typed, given 2 calls read from Julia's code: main(::Vector{String})
+  read from Julia's code, which declares nothing there: best (Rank2A.jl:6; it calls what some type has no method for), best (Rank2A.jl:6)
+  1 call has no method at the types known in code of no mode that is not the program's, and raises `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): Base 1
+ERROR: MethodError: no method matching isless(::Player, ::Player)
+The function `isless` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  isless(!Matched::Missing, ::Any)
+   @ Base missing.jl:87
+  isless(::Any, !Matched::Missing)
+   @ Base missing.jl:88
+  isless(!Matched::Missing, !Matched::Missing)
+   @ Base missing.jl:86
+  ...
+
+Stacktrace:
+  [1] lt(o::Base.Order.ForwardOrdering, a::Player, b::Player)
+    @ Base.Order ./ordering.jl:118
+  [2] lt(o::Base.Order.ReverseOrdering{Base.Order.ForwardOrdering}, a::Player, b::Player)
+    @ Base.Order ./ordering.jl:119
+  [3] _sort!
+    @ ./sort.jl:850 [inlined]
+  [4] _sort!
+    @ ./sort.jl:805 [inlined]
+  [5] _sort!
+    @ ./sort.jl:752 [inlined]
+  [6] _sort!
+    @ ./sort.jl:691 [inlined]
+  [7] _sort!
+    @ ./sort.jl:566 [inlined]
+  [8] _sort!(v::Vector{Player}, ::Base.Sort.DefaultStable, o::Base.Order.ReverseOrdering{Base.Order.ForwardOrdering}, kw::@NamedTuple{scratch::Nothing})
+    @ Base.Sort ./sort.jl:1599
+  [9] sort!(v::Vector{Player}; alg::Base.Sort.DefaultStable, lt::Function, by::Function
+
+## cond2: using A
+[ Info: Cond2A: fully typed, given 2 calls read from Julia's code
+
+  1 dependency had output during precompilation:
+┌ Cond2A
+│  [Output was shown above]
+└  
+
+
+## cond2: using TraitWorld, A; show(stdout, MIME"text/plain"(), check_fully_typed(A))
+check_fully_typed, mode enforce: Cond2A: fully typed, given 2 calls read from Julia's code; 1 entries
+  read from Julia's code, which declares nothing there: complete (Cond2A.jl:6), complete (Cond2A.jl:9)
+  1 passes, rests on what only a program's build answers
+    complete at Cond2A.jl:5
+      any(::typeof(isnothing), ::Vector{Opaque{1}}): at a type the entry leaves open; and 1 more
+
+## cond2: using TraitWorld; include(PROG); r = fully_typed(main, (Vector{String},)); println(isfullytyped(r)); show(stdout, MIME"text/plain"(), r); println(); main(String[])
+[ Info: Cond2C: fully typed, given 2 calls read from Julia's code (2 of the packages it uses)
+
+  1 dependency had output during precompilation:
+┌ Cond2C
+│  [Output was shown above]
+└  
+true
+fully typed, given 2 calls read from Julia's code: main(::Vector{String})
+  read from Julia's code, which declares nothing there: complete (Cond2A.jl:6), complete (Cond2A.jl:9)
+ERROR: TypeError: non-boolean (Cond) used in boolean context
+Stacktrace:
+ [1] complete
+   @ /p/tmp/hellmann/tw/sole/jl_vjsRwK/Cond2A/src/Cond2A.jl:6 [inlined]
+ [2] size_of_rule(c::Cond, strict::Bool)
+   @ Cond2C /p/tmp/hellmann/tw/sole/jl_vjsRwK/Cond2C/src/Cond2C.jl:6
+ [3] main(args::Vector{String})
+   @ Main /p/tmp/hellmann/tw/sole/jl_vjsRwK/cond2.jl:3
+ [4] top-level scope
+   @ none:1
+ [5] eval(m::Module, e::Any)
+   @ Core ./boot.jl:573
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:310
+ [7] _start()
+   @ Base ./client.jl:577
+
+
+## member: using TraitWorld; include(PROG); show(stdout, MIME"text/plain"(), fully_typed(main, (Vector{String},)))
+fully typed: main(::Vector{String})3
+
+
+Test Summary:                | Pass  Total     Time
+a pass says what it rests on |    7      7  1m04.7s
+n376_a_pass_says_what_it_rests_on: OK
+exit 0
