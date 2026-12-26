@@ -2,7 +2,7 @@
 
 Two engines answer "does this package pass the fully typed check": the present check (at stand-ins; the default) and the bounds engine (`TraitWorld/src/bounds.jl`, behind the preference `bounds_engine`). Stage `switch` (`../switch/README.md`) found what stands in the way. This stage takes it away. It does not switch and deletes nothing of the present check.
 
-**Base:** julia `sites` 52cd2771f3, TraitWorld `switch` 60ffa2a, experiments a8c4cda50's parent on `main`; merged meanwhile: julia `next` 66b587267b, experiments `main` 938e67028. **Built:** @@HEADS@@
+**Base:** julia `sites` 52cd2771f3, TraitWorld `switch` 60ffa2a, experiments a8c4cda50's parent on `main`; merged meanwhile: julia `next` 66b587267b, experiments `main` 938e67028. **Built:** julia `turn` a15ed941b3, TraitWorld `turn` bf7c70a, TraitMakie `turn` bed11ac, TraitDifferentialEquations `turn` edea15c. `prof`, `rows178`, `infer` and `comptest` ran at TraitWorld 3e0a69d, the times of the edits and `raise` at bfcd0d7; the commits between change messages, one reading that crashed, and the order and reach of the present check.
 
 "Engine on": the preference `bounds_engine`, by the load path `../ne8b/prefs-on`. "base": the base of stage `switch` (julia 0b4faef7e2, TraitWorld 4e093c2), whose times the conditions name.
 
@@ -21,9 +21,9 @@ Two engines answer "does this package pass the fully typed check": the present c
 | Nor of comp | **Met.** Uncertain 93/93, RingBuffers 23/23, SortedMaps 31/33, Numerics 61/61, TextTables 47/49, Lab 35/36. (Uncertain has 12 entries more: `value` and `uncertainty` of a plain number are written for each of seven types, because at `T<:Arithmetic` the result written would promise a `Measurement` for a `Measurement`.) | `comp/check-turn.log` |
 | Corpus at least 479 of 484 | **Met.** 479; K40, N13, N14 and Y6 are expected failures, P1 fails as before | `../oracle-runs/turn-on` |
 | The list and the family of lengths as they are | **Met.** The list: 0 wrong acceptances, 0 false refusals. Lengths: 334 of 342 right, 8 wrong refusals, 0 wrong acceptances. Passes: 32 of 32 | `list-turn.log`, `lengths-turn.log`, `passes-turn.log` |
-| Kept verdicts | @@KEPT@@ | `kept-turn-{on,off}.log`, `table-turn.log` |
-| Oracles, engine off | @@OFF@@ | `../oracle-runs/turn-off` |
-| Oracles, engine on | @@ON@@ | `../oracle-runs/turn-on` |
+| Kept verdicts | 0 verdicts differ from a check from nothing, engine on and off, with no edit and after each of three (package, base, membership). The standing test passes: 420 of 432 cases the same, 0 wrong acceptances, 0 passes held wrongly (`switch` 419) | `kept-turn-{on,off}.log`, `table-turn.log` |
+| Oracles, engine off | Gates 328 of 331: n130, n343 and n75 fail, as at the reference `memrA`. `lib` 29 of 29. Corpus: `memrA`'s failures but two expected ones that pass now (CD11, CD12). `suites`, `base`, `mbuilds` as `memrA`. `scan`, `sagc` and `record` (294,964 calls read) as `memrA` too, run three small commits of the library earlier (bfcd0d7) | `../oracle-runs/turn-off` |
+| Oracles, engine on | Gates 328 of 331: the same three. `lib` 29 of 29. Corpus 479 of 484. Beyond the condition, at bfcd0d7: `suites`, `mbuilds`, `base`, `sagc` as with it off; `scan` names one place more, in the engine's `tripwire!`, which this stage did not touch | `../oracle-runs/turn-on` |
 | comp's whole test, engine on | Order, pairs, tests and program output as `switch`. A process that loads a package after comp's checks reads 7 of Numerics' 61 verdicts again (`switch` 3), 16.8 s (21.3). Trimmed: `closed` 0 errors, `prog` 26 (`switch` 26), 8 of 9 programs that pass the check but did not build (pnb) build, pnb6 has 16 errors, as `switch` | `comptest/` |
 | Lines | Library (`src/`) 30,412 to 30,722; Julia 7 files, +84 −59. **More than it began with, against the brief's aim;** the deletion below takes about 1,770 | |
 
@@ -53,6 +53,7 @@ Two engines answer "does this package pass the fully typed check": the present c
 - *1027 explained: two runners, two checkouts of TraitTables.* The oracles set `TW_ROOT` to the stage's root, whose TraitTables says `@enforce_fully_typed @trait_module check = bounds` (658c5e6); the other run took the workspace's own checkout, which was then at 7b849fd, before that line. `check = bounds` puts a module in the mode only where the library has the engine. So with the engine a call that can only raise in TableCore's code is refused at TableCore's line, and without it it is counted as Base's. Both are right by rule 15; the gate expects each where it is due.
 - *1028 repaired.* A refusal is a `PackageCheckError` with both engines, and names the method's variables in place of the stand-ins. The declared signature is asked before the entries of a checked module, so a result outside it is a `DeclarationError` with both.
 - *A stand-in in a variable's bound* (julia 3b3b895df3). The compiler had a second walk of its own that did not look there, so a build ahead was asked at `ReinterpretArray{UInt64,1,S,A} where {A<:WithoutMissingVector{S,Vector{Opaque}}}` and did not end (comp's Numerics, `quantile`). There is one walk now.
+- *A union met with `Type{<:S} where S` has no environment in Julia* (v1.13.2 too: `jl_type_intersection_with_env` returns null entries for `Union{Type{P},P} where P<:Period`). Reading one ended the process: gate n86, once rule 10's judge went to the engine. `narrowed_spec` reads the variables at the intersection found.
 - The generated programs of the gates state their results by the check's own proposals (`stated.jl`), so that a program written to be wrong in one way is refused for that alone.
 
 # Mine
@@ -63,7 +64,8 @@ Two engines answer "does this package pass the fully typed check": the present c
 - **Julia's own module, asked itself, is read as Julia's code is elsewhere.** The alternative, a limit on the frames, would make the verdict depend on the limit.
 - **`go`, the program of the ode gates, is no public function,** so its call is asked as a build is. The one program whose set of boxes grows without end makes it public: the module's end takes it, a build refuses it.
 - Gate n301's `half(x::T)::T where {T}` had been an `UndefVarError`, and tested nothing. Written as meant it is right: the contract's `convert` makes the wider result the member's. Its wrong twin asks for a `Float64`.
-- **A result that is `Any` can be written nowhere** (rule 6), so a public function of a typed package has to say more than that. Three packages of the standing test got an assertion, three made the function internal; the case `meet` no longer reaches its type test, because its entry's bound is no trait (`../ne8b/mkpkgs*.py`).
+- **The present check does not follow a definition with keywords to its body's result.** With the engine off deviation T-167 stands: the present check reads no keyword's type, so accepting such a method's written result accepted seven corpus rows it must refuse (M24 to M26, M28 to M31), which it had refused for the missing declaration alone.
+- **A result that is `Any` can be written nowhere** (rule 6), so a public function of a typed package has to say more than that. In the standing test `RAsm` got assertions, and the functions of `VCpa`, `VCpb`, `VCpc` and `VDd` became internal; the case `meet` no longer reaches its type test, because its entry's bound is no trait (`../ne8b/mkpkgs*.py`).
 - **The present check asks an edit in the order it had,** the engine after rule 10. One order for both would change the kind of error the present check gives, for nothing: it goes.
 
 # What the deletion of the present check takes

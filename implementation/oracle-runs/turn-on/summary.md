@@ -1,35 +1,35 @@
 # Oracles: turn-on
 
-Heads: julia a15ed941b3 (wt/turn-julia) TraitWorld bfcd0d7 experiments 2167d76df vanilla 45b6d15e34
+Heads: julia a15ed941b3 (wt/turn-julia) TraitWorld bf7c70a experiments 7c7e8ef36+dirty vanilla 45b6d15e34
 
-Run:  | julia 28f089f07e (wt/turn-julia) TraitWorld 740adf1 experiments a8c4cda50+dirty vanilla 45b6d15e34 | gates lib corpus | # oracles turn-on 2026-12-26T09:43:02+01:00 csp14c06 job 4166225 load 61.67 63.44 59.39 | julia a15ed941b3 (wt/turn-julia) TraitWorld 3e0a69d experiments 9e10132dc+dirty vanilla 45b6d15e34 | gates lib corpus | # oracles turn-on 2026-12-26T10:07:19+01:00 csp14c06 job 4166299 load 47.47 50.79 56.51 | julia a15ed941b3 (wt/turn-julia) TraitWorld bfcd0d7 experiments 2167d76df vanilla 45b6d15e34 | corpus gates lib suites mbuilds base scan record sagc | 10:07:31 all done (1469 s)
+Run: rn-julia) TraitWorld bfcd0d7 experiments 2167d76df vanilla 45b6d15e34 | corpus gates lib suites mbuilds base scan record sagc | 10:07:31 all done (1469 s) | # oracles turn-on 2026-12-26T10:46:17+01:00 csp14c10 job 4166425 load 45.78 43.09 28.29 | julia a15ed941b3 (wt/turn-julia) TraitWorld 5634778 experiments 65108b58b+dirty vanilla 45b6d15e34 | gates lib corpus | # oracles turn-on 2026-12-26T10:51:15+01:00 csp14c11 job 4166441 load 4.42 4.87 2.57 | julia a15ed941b3 (wt/turn-julia) TraitWorld bf7c70a experiments 7c7e8ef36+dirty vanilla 45b6d15e34 | gates lib corpus | 11:12:20 all done (1265 s)
 
 ```
-PASS                         gates    gates in force and stage gates: 42 passed, 0 failed, 0 skipped (long) (1469 s) [heads: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty]
-FAIL                         lib      1 unexpected; files: 27 passed, 2 failed of 29 (150 s) [heads: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty]
-FAIL                         corpus   1 unexpected; rows: 479 of 484 pass; 4 expected failures of a deviation row (126 s) [heads: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty]
+KNOWN(1051, 289, 670)        gates    3 known; gates in force and stage gates: 328 passed, 3 failed, 0 skipped (long) (1265 s)
+PASS                         lib      files: 29 passed, 0 failed of 29 (191 s)
+FAIL                         corpus   1 unexpected; rows: 479 of 484 pass; 4 expected failures of a deviation row (178 s)
 ```
 
-## gates: PASS
+## gates: KNOWN(1051, 289, 670)
 
-- no failing item; 1469 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/gates*`
-- heads of this verdict: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty (**differ from the run's: julia a15ed941b3 TraitWorld bfcd0d7 experiments 2167d76df**)
-- gates in force and stage gates: 42 passed, 0 failed, 0 skipped (long)
-- Exceptions that matched nothing (stale?): 289 `^FAIL n75_load_compiles\.jl \(exit 1\)$`; 670 `^FAIL n130_box_member_session\.jl \(exit 1\)$`; 1051 `^FAIL n343_members_of_types_made_at_run_time\.jl \(exit 1\)$`
+- 3 known; 1265 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/gates*`
+- heads of this verdict: julia a15ed941b3 TraitWorld bf7c70a experiments 7c7e8ef36+dirty
+- gates in force and stage gates: 328 passed, 3 failed, 0 skipped (long)
+- Known, 1051 (1): `FAIL n343_members_of_types_made_at_run_time.jl (exit 1)`
+- Known, 289 (1): `FAIL n75_load_compiles.jl (exit 1)`
+- Known, 670 (1): `FAIL n130_box_member_session.jl (exit 1)`
 
-## lib: FAIL
+## lib: PASS
 
-- 1 unexpected; 150 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/lib*`
-- heads of this verdict: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty (**differ from the run's: julia a15ed941b3 TraitWorld bfcd0d7 experiments 2167d76df**)
-- files: 27 passed, 2 failed of 29
-- **Unexpected (1):**
-  - `FAIL surface.jl (exit 1)`
-- Known, 309 (1): `FAIL declsigs.jl (exit 1)`
+- no failing item; 191 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/lib*`
+- heads of this verdict: julia a15ed941b3 TraitWorld bf7c70a experiments 7c7e8ef36+dirty
+- files: 29 passed, 0 failed of 29
+- Exceptions that matched nothing (stale?): 309 `^FAIL declsigs\.jl \(exit 1\)$`
 
 ## corpus: FAIL
 
-- 1 unexpected; 126 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/corpus*`
-- heads of this verdict: julia a15ed941b3 TraitWorld 3e0a69d experiments 9e10132dc+dirty (**differ from the run's: julia a15ed941b3 TraitWorld bfcd0d7 experiments 2167d76df**)
+- 1 unexpected; 178 s; logs `/p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/oracle-runs/turn-on/corpus*`
+- heads of this verdict: julia a15ed941b3 TraitWorld bf7c70a experiments 7c7e8ef36+dirty
 - rows: 479 of 484 pass; 4 expected failures of a deviation row
 - **Unexpected (1):**
   - `P1 FAIL`
