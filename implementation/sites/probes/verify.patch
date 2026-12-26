@@ -1,6 +1,6 @@
 --- a/src/gf.c	2026-12-26 04:22:33.762655113 +0100
 +++ b/src/gf.c	2026-12-26 04:22:33.776023573 +0100
-@@ -11255,6 +11255,45 @@
+@@ -11255,6 +11255,48 @@
      JL_GC_POP();
  }
  
@@ -19,10 +19,13 @@
 +    static int on = -1;
 +    if (on < 0 && (on = getenv("JULIA_SITE_VERIFY") != NULL))
 +        atexit(site_verify_end);
-+    if (!on)
++    // (a builtin has one method. `svec(X)` is called in `@trait X` before the set is open: the type `Type{X}` formed here, then, would keep that X is no set)
++    if (!on || jl_typetagis(F, jl_builtin_type) || jl_isa(F, (jl_value_t*)jl_builtin_type))
 +        return;
 +    jl_tupletype_t *vt = arg_type_tuple(F, args, nargs);
 +    JL_GC_PUSH2(&vt, &entry);
++    if (jl_member_hook != NULL && !jl_mt_find_cache_entry(jl_method_table->cache, vt, world)) // (as the lookup's own miss)
++        member_hook_at_dispatch(vt, world);
 +    jl_method_instance_t *want = jl_mt_assoc_by_type(jl_method_table, jl_method_table->cache, vt, world);
 +    jl_atomic_fetch_add_relaxed(&site_nverified, 1);
 +    if (want == NULL || want->def.method != entry->func.linfo->def.method) {
@@ -46,7 +49,7 @@
  STATIC_INLINE jl_method_instance_t *jl_lookup_generic_(jl_value_t *F, jl_value_t **args, uint32_t nargs,
                                                         uint32_t callsite, size_t world)
  {
-@@ -11363,6 +11402,8 @@
+@@ -11363,6 +11405,8 @@
      jl_method_instance_t *mfunc;
      if (entry) {
  have_entry:
