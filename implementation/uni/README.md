@@ -157,3 +157,22 @@ The engine's reading at the call's types refuses one right case today: `x isa Fl
 - `session.jl`, `uni-session.sh`: section 4. `cases.jl`, `at_types.jl`, `uni-cases.sh`: the small cases, five questions each.
 - `uni-states.sh`: the first reading against stage `sole`. `uni-pre.sh`: the packages precompiled; first.
 - Each script says in its first lines how to run it, through `tools-local/onnode.sh`.
+
+## Addendum (the main session, 2026-12-26): when does a union satisfy a bound?
+
+The user's question: a union should not satisfy a trait bound because its parts do. Today it does: a bound is a subset test (`Union{Int,Float64} <: Arithmetic`), while the trait's operations are stated of two values of one type (`+(a, b::Self)::Self`). `bound_at_union.jl`: `f(v::Vector{T}) where {T<:Arithmetic}` takes the vector, `g(a::T, b::T)` raises at its two elements.
+
+**A rule between the two:** a union satisfies the bound where the trait's contract holds with `Self` the union. `contract_at_unions.jl` ran the operations at one value a part (`logs/contract-at-unions.log`), beside the bounded calls of `logs/gen-alt`:
+
+| Bound, union | By its parts | By the contract | Right calls | Wrong calls |
+|---|---|---|---|---|
+| `Equatable`, `Union{Int,Float64}` | yes | holds | 170 | 11 |
+| `Comparable`, `Union{Int,Float64}` | yes | holds | 136 | 9 |
+| `Arithmetic`, `Union{Int,Float64}` | yes | holds | 157 | 12 |
+| `IntegerLike`, `Union{Int,UInt8}` | yes | holds | 174 | 13 |
+| `FloatLike`, `Union{Float64,Float32}` | yes | fails: `zero`, `one`, `convert` of the type raise | 142 | 34 |
+
+- Of 779 right calls the rule keeps 637, where "a union never satisfies a bound" keeps none. It refuses 34 of 79 wrong ones.
+- `Comparable` at `Union{Int,String}` fails (`isless`), `Equatable` at it holds.
+- The 45 wrong calls left, and the 61 at a variable without a bound, need the check at the call's own types (section 6): what they do is not stated by a contract.
+- A probe with one value a part, not the check of a membership. It says nothing of the ports.

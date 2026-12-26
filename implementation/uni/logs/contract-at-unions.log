@@ -1,0 +1,27 @@
+julia b0e918e1c4, TraitWorld 6abfa9a, 2026-12-26T20:43:56+01:00
+== bound_at_union
+Union{Int, Float64} <: TraitWorld.Arithmetic = true
+Union{Int, String} <: TraitWorld.Arithmetic = false
+f(Union{Int, Float64}[1, 2.5]) = 3.5
+try
+    #= /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementation/uni/bound_at_union.jl:7 =#
+    g(1, 2.5)
+catch e
+    #= /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementation/uni/bound_at_union.jl:7 =#
+    typeof(e)
+end = MethodError
+Union{Int, String} <: Base.Equatable = true
+== contract_at_unions
+Union{Float64, Int64} at Equatable     by its parts: true   by the contract: holds
+Union{Float64, Int64} at Comparable    by its parts: true   by the contract: holds
+Union{Float64, Int64} at Arithmetic    by its parts: true   by the contract: holds
+Union{Int64, UInt8} at IntegerLike     by its parts: true   by the contract: holds
+Union{Int64, UInt8} at Arithmetic      by its parts: true   by the contract: holds
+Union{Float32, Float64} at FloatLike   by its parts: true   by the contract: fails: zero(Union{Float32, Float64},) raises MethodError; one(Union{Float32, Float64},) raises MethodError; #13(Union{Float32, Float64},) raises MethodError; eps(Union{Float32, Float64},) raises MethodError
+Union{Float32, Float64} at Arithmetic  by its parts: true   by the contract: fails: zero(Union{Float32, Float64},) raises MethodError; one(Union{Float32, Float64},) raises MethodError; #13(Union{Float32, Float64},) raises MethodError
+Union{Float32, Float64} at Comparable  by its parts: true   by the contract: holds
+Union{Int64, String} at Equatable      by its parts: true   by the contract: holds
+Union{Int64, String} at Comparable     by its parts: true   by the contract: fails: isless(Int64, String) raises MethodError; isless(String, Int64) raises MethodError
+Union{Missing, Float64} at Equatable   by its parts: false  by the contract: fails: ==(Missing, Missing) gives a Missing; ==(Missing, Float64) gives a Missing; ==(Float64, Missing) gives a Missing
+Union{Missing, Float64} at Comparable  by its parts: false  by the contract: holds
+Union{Missing, Float64} at Arithmetic  by its parts: false  by the contract: fails: #7(Missing,) raises ErrorException
