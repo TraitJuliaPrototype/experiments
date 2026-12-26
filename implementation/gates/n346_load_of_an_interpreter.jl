@@ -18,6 +18,11 @@ Own() = Own(Base.get_world_counter(), Cm.InferenceResult[], Any[], IdDict{Core.C
 Cm.InferenceParams(::Own) = Cm.InferenceParams(); Cm.OptimizationParams(::Own) = Cm.OptimizationParams(); Cm.get_inference_world(i::Own) = i.world
 Cm.get_inference_cache(i::Own) = i.cache; Cm.cache_owner(::Own) = :own346; Cm.codegen_cache(i::Own) = i.code
 Cm.abstract_call_gf_by_type(i::Own, @nospecialize(f), a::Cm.ArgInfo, si::Cm.StmtInfo, @nospecialize(t), sv::Cm.AbsIntState, n::Int) = (push!(i.seen, f); invoke(Cm.abstract_call_gf_by_type, Tuple{Cm.AbstractInterpreter,Any,Cm.ArgInfo,Cm.StmtInfo,Any,Cm.AbsIntState,Int}, i, f, a, si, t, sv, n))
+# (what a package's image takes of the compiler: inference follows from `typeinf` at the package's interpreter, as REPL's precompilation relies on)
+Base.code_typed(Cm.typeinf, (Own, Cm.InferenceState))
+at_own(f) = any(m -> any(mi -> mi isa Core.MethodInstance && isdefined(mi, :cache) && mi.specTypes <: Tuple{Any,Own,Vararg}, Base.specializations(m)), methods(f))
+missing_ = filter(n -> !at_own(getglobal(Cm, n)), [:doworkloop, :typeinf_local, :finish_nocycle, :finish_cycle, :optimize, :finish!, :abstract_call, :abstract_call_method])
+ok(isempty(missing_), "inference of `typeinf` at the package's interpreter reaches the compiler it runs; not reached: $(isempty(missing_) ? "nothing" : join(missing_, ", "))")
 even(n) = n == 0 ? true : odd(n - 1); odd(n) = n == 0 ? false : even(n - 1); f346(v) = even(length(v)) ? sum(v) : zero(eltype(v))
 own = Own(); r = only(Base.code_typed(f346, (Vector{Float64},); interp = own))
 ok(r[2] === Float64 && sum in own.seen && odd in own.seen, "an interpreter of a package's own, over a call and a cycle: $(r[2]), its method was asked $(length(own.seen)) times")
