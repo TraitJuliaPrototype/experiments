@@ -23,7 +23,7 @@ end
     quiet(() -> ev("struct New; x::Int; end; Base.:+(a::New, b::New)::New = New(a.x + b.x)"))
     @test again() == 0                                                  # no lookup of an entry finds another method
     quiet(() -> ev("Base.isless(a::New, b::New)::Bool = a.x < b.x"))
-    @test again() <= 1                                                  # `top`'s, at an open element
+    @test again() == 0                                                  # `top` sorts at an open element: the frames that asked are read again, and say what they said
     # an edit that changes what an entry runs is checked, and refused where it breaks it
     @test !refused("module S2; using TraitWorld; @enforce_fully_typed @trait_module; public f\nf(x::Int)::Int = h(x)\nh(x::Integer)::Int = 1\nend")
     @test refused("Core.eval(S2, :(h(x::Int) = Base.inferencebarrier(1)))")

@@ -10,13 +10,13 @@ python3 - $D/src <<'P'
 import re,sys
 for f, name in (("package.jl","_check_methods"),("standin.jl","check_method"),("surface.jl","check_fully_typed"),("standin.jl","_walk_interp")):
     p = sys.argv[1]+"/"+f; s = open(p).read()
-    if name == "_walk_interp": s2 = re.sub(r"^_walk_interp\(world::UInt\) = ", '_walk_interp(world::UInt) = (Bounds.use_bounds() && error("the present check: _walk_interp")) || ', s, flags=re.M).replace("_walk_interp(world::UInt) = (Bounds.use_bounds() && error(\"the present check: _walk_interp\")) || ", "_walk_interp(world::UInt) = Bounds.use_bounds() ? error(\"the present check: _walk_interp\") : ")
+    if name == "_walk_interp": s2 = re.sub(r"^_walk_interp\(world::UInt\) = ", '_walk_interp(world::UInt) = (@isdefined(Bounds) && Bounds.use_bounds() && error("the present check: _walk_interp")) || ', s, flags=re.M).replace("_walk_interp(world::UInt) = (@isdefined(Bounds) && Bounds.use_bounds() && error(\"the present check: _walk_interp\")) || ", "_walk_interp(world::UInt) = @isdefined(Bounds) && Bounds.use_bounds() ? error(\"the present check: _walk_interp\") : ")
     else:
         i = s.index("\nfunction %s(" % name); d = 0; j = i + len("\nfunction ") + len(name)
         while True:
             d += {"(":1,")":-1}.get(s[j],0); j += 1
             if d == 0: break
-        j = s.index("\n", j); s2 = s[:j] + '\n    Bounds.use_bounds() && error("the present check: %s")' % name + s[j:]
+        j = s.index("\n", j); s2 = s[:j] + '\n    @isdefined(Bounds) && Bounds.use_bounds() && error("the present check: %s")' % name + s[j:]
     assert s2 != s, name; open(p,"w").write(s2)
 P
 git -C $D diff | grep '^[+-]'
