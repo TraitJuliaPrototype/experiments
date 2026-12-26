@@ -1,0 +1,26 @@
+wide: build exit 0
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify asserted 2 results of members by use that the build cannot show within an operation's declared result:
+      a member's result asserted: `write(::Wide, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+      a member's result asserted: `write(::IOContext{Wide}, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+    Trim verify finished with 0 errors, 2 warnings (2 asserted results).
+    binary on the asserted branch: exit 0
+wide2: build exit 0
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify asserted 2 results of members by use that the build cannot show within an operation's declared result:
+      a member's result asserted: `write(::Wide2, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+      a member's result asserted: `write(::IOContext{Wide2}, ::UInt8)` returns Any, which the build cannot show within Int64, the declared result of `write(::IO, ::UInt8)::Int64` (where it returns outside it, the binary raises `TypeError` and a session returns the value: compiler §7.6)
+    Trim verify finished with 0 errors, 2 warnings (2 asserted results).
+    binary on the asserted branch: exit 1; fatal: error thrown and no exception handler available. Core.TypeError(func=:declared, context="", expected=Core.Int64, got=0x0000000000000001) _declared_wider at ./boot.jl:512 main at /p/projects/coe
+    session: n = 1 :: UInt64
+
+n = 1 :: Int64
+odd: build exit 0
+    Error #1: a member's method returns outside the declared result: `write(::OddIO, ::UInt8)` returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8) from statement _declared_disjoint(
+    Error #2: a member's method returns outside the declared result: `write(::IOContext{OddIO}, ::UInt8)` returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8) from statement _declare
+    Error #3: a member's method returns outside the declared result: `write(::OddIO, ::UInt8)` returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8) from statement _declared_disjoint(
+    Error #4: a member's method returns outside the declared result: `write(::IOContext{OddIO}, ::UInt8)` returns UInt64, outside Int64, the declared result of `write(::IO, ::UInt8)::Int64` (a closed build refuses it: compiler §7.6; the method breaks its declaration: traits §6.8) from statement _declare
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+    Trim verify finished with 0 errors, 4 warnings.
+n99_closed_build_names_members: OK
+LIMIT: peak 826 MB, 26 s
