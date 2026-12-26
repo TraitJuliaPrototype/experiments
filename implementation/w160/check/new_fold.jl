@@ -7,7 +7,6 @@ module T
 using TraitWorld
 @trait_module
 @trait Model begin
-    @default_dynamic
     rate(m::Model, u::Float64)::Float64
 end
 end

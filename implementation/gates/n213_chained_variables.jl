@@ -4,7 +4,7 @@
 #   TypeVar".
 # - A type written bare beside a variable (`x::S, v::Vector`) does not take the variable's value: `sin(v[1])` is not refused.
 # - A trait at the end of a chain (`f(x::S) where {X<:Tr, S<:X}`) is that trait, in each check: the bounded check, the
-#   pirate rule, the forwarder of an erasing trait, `Callable`, a declared function, the ambiguity check, the check of a
+#   pirate rule, a member taken as it is, `Callable`, a declared function, the ambiguity check, the check of a
 #   fully typed module and of a package. Each case is written with and without the chain, and both must do what the case says.
 #     julia --project=<TraitWorld tree> n213_chained_variables.jl
 # project: TraitWorld
@@ -28,7 +28,7 @@ module P
 using TraitWorld
 export Sh, Er, Add, A, B, Pt, area, size2, plus, pf, declared, two
 @trait Sh begin; area(s::Self)::Float64; end
-@trait Er begin; @default_dynamic; size2(s::Self)::Int; end
+@trait Er begin; size2(s::Self)::Int; end
 @trait Add begin; plus(a::Self, b::Self)::Self; end
 struct A; end; struct B; end; struct Pt; end
 area(::A) = 1.0; area(::B) = 2.0; size2(::A) = 1; size2(::B) = 2; plus(a::A, ::A) = a; plus(a::B, ::B) = a
@@ -72,7 +72,7 @@ mktempdir() do dir
     write(joinpath(dir, "pkgs", "ChainPkg", "src", "ChainPkg.jl"), """module ChainPkg
         using TraitWorld
         $(join(first.(PLAIN), "\n        "))
-        @trait Er2 begin; @default_dynamic; sz(s::Self)::Int; end
+        @trait Er2 begin; sz(s::Self)::Int; end
         struct M2 end
         sz(::M2) = 7
         @implement Er2 M2
@@ -80,7 +80,7 @@ mktempdir() do dir
         end""")
     sep = Sys.iswindows() ? ';' : ':'
     env = ("JULIA_LOAD_PATH" => join(["@", joinpath(dir, "pkgs"), "@stdlib"], sep), "JULIA_DEPOT_PATH" => join([joinpath(dir, "depot"); DEPOT_PATH], sep))
-    code = "using ChainPkg; print(ChainPkg.r1(1), ChainPkg.r7(1; k = 3), ' ', ChainPkg.g(ChainPkg.M2()) == (7, ChainPkg.TraitWorld.Dynamic{ChainPkg.Er2}))"
+    code = "using ChainPkg; print(ChainPkg.r1(1), ChainPkg.r7(1; k = 3), ' ', ChainPkg.g(ChainPkg.M2()) == (7, ChainPkg.M2))"
     out = IOBuffer(); err = IOBuffer()
     p = run(pipeline(ignorestatus(addenv(`$(joinpath(Sys.BINDIR, Base.julia_exename())) --startup-file=no --project=$(dirname(Base.active_project())) -e $code`, env...)); stdout = out, stderr = err))
     cache = joinpath(dir, "depot", "compiled", "v$(VERSION.major).$(VERSION.minor)", "ChainPkg")
@@ -104,11 +104,11 @@ const TRAITS = [
     ("no_pirates: a method of another module's function at its trait", NP, "P.pf(x::S) where {S<:Sh} = 1", "P.pf(x::S) where {X<:Sh,S<:X} = 1", :OwnershipError, "", nothing),
     ("no_pirates: a union reached through a variable", NP, "struct Own end\nP.pf(x::Union{Own,Int}) = 1", "struct Own end\nP.pf(x::S) where {X<:Union{Own,Int},S<:X} = 1", :OwnershipError, "", nothing),
     ("no_pirates: one's own type at a chain's end", NP, "struct Own end\nP.pf(x::S) where {S<:Own} = 1", "struct Own end\nP.pf(x::S) where {X<:Own,S<:X} = 1", nothing, "", nothing),
-    ("an erasing trait: the argument is in its box", "", "f(x::S) where {S<:Er} = (size2(x), typeof(x))", "f(x::S) where {X<:Er,S<:X} = (size2(x), typeof(x))", nothing, "", "f(A())" => (1, Dynamic{Er})),
-    ("an erasing trait: two arguments under one variable", "", "f(x::S, y::R) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R) where {X<:Er,S<:X,R<:X} = (typeof(x), typeof(y))", nothing, "", "f(A(), B())" => (Dynamic{Er}, Dynamic{Er})),
-    ("an erasing trait: beside an argument that is not boxed", "", "f(x::S, y::R, z::Vector{R}) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R, z::Vector{R}) where {X<:Er,Z<:X,Y<:X,S<:Z,R<:Y} = (typeof(x), typeof(y))", nothing, "", "f(A(), B(), [B()])" => (Dynamic{Er}, B)),
-    ("an erasing trait: an untyped argument above it", "", "f(x::S, y::Z) where {S<:Er,Z} = (typeof(x), typeof(y))", "f(x::S, y::Z) where {X<:Er,S<:X,Z>:S} = (typeof(x), typeof(y))", nothing, "", "f(A(), 1)" => (Dynamic{Er}, Int)),
-    ("an erasing trait: a vector's members keep their type", "", "f(v::Vector{S}) where {S<:Er} = S", "f(v::Vector{S}) where {X<:Er,S<:X} = S", nothing, "", "f([A()])" => A),
+    ("a member at a trait: its own type", "", "f(x::S) where {S<:Er} = (size2(x), typeof(x))", "f(x::S) where {X<:Er,S<:X} = (size2(x), typeof(x))", nothing, "", "f(A())" => (1, A)),
+    ("a member at a trait: two arguments under one variable", "", "f(x::S, y::R) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R) where {X<:Er,S<:X,R<:X} = (typeof(x), typeof(y))", nothing, "", "f(A(), B())" => (A, B)),
+    ("a member at a trait: beside a vector of its type", "", "f(x::S, y::R, z::Vector{R}) where {S<:Er,R<:Er} = (typeof(x), typeof(y))", "f(x::S, y::R, z::Vector{R}) where {X<:Er,Z<:X,Y<:X,S<:Z,R<:Y} = (typeof(x), typeof(y))", nothing, "", "f(A(), B(), [B()])" => (A, B)),
+    ("a member at a trait: an untyped argument above it", "", "f(x::S, y::Z) where {S<:Er,Z} = (typeof(x), typeof(y))", "f(x::S, y::Z) where {X<:Er,S<:X,Z>:S} = (typeof(x), typeof(y))", nothing, "", "f(A(), 1)" => (A, Int)),
+    ("a member at a trait: a vector's members keep their type", "", "f(v::Vector{S}) where {S<:Er} = S", "f(v::Vector{S}) where {X<:Er,S<:X} = S", nothing, "", "f([A()])" => A),
     ("`Callable`: the function's result, checked", "", "f(g::C) where {C<:Callable{Tuple{Int},Int}} = g(1)", "f(g::C) where {D<:Callable{Tuple{Int},Int},C<:D} = g(1)", nothing, "", "f(abs)" => 1),
     ("`Callable`: a variable under its result", "", "f(g::Callable{Tuple{Int},R}, y::R) where {R} = R", "f(g::Callable{Tuple{Int},R}, y::S) where {R,S<:R} = R", nothing, "", nothing),
     ("a declared function: a result outside the declared one", BM, "P.declared(x::S) where {S<:Er} = \"no\"", "P.declared(x::S) where {X<:Er,S<:X} = \"no\"", :any, "", nothing),
@@ -129,7 +129,7 @@ end
 
 # --- 4. a variable that another argument fixes: what lies under it is of one type, or one below it, not every type under its bound
 let (M, err, _, _) = mod("", "f(v::Vector{T}, x::S) where {T<:Er,S<:T} = (T, typeof(x))")
-    ok("an argument below a vector's element type is not boxed", err === nothing && val(M, "f([A()], A())") == (A, A) && val(M, "f([A()], B())") === :MethodError, val(M, "f([A()], A())"))
+    ok("an argument below a vector's element type", err === nothing && val(M, "f([A()], A())") == (A, A) && val(M, "f([A()], B())") === :MethodError, val(M, "f([A()], A())"))
 end
 for (name, def, fails) in [("`w[1]` put into a vector of the type above it", "export f\nfunction f(v::Vector{X}, w::Vector{S})::Int where {X,S<:X}; v[1] = w[1]; return 1; end", false),
         ("`v[1]` put into a vector of the type below it", "export f\nfunction f(v::Vector{X}, w::Vector{S})::Int where {X,S<:X}; w[1] = v[1]; return 1; end", true)]

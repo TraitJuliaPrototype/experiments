@@ -1,8 +1,8 @@
 # Gate for compiler C-54 (§6.2, §6.3): a trait argument declared `@nospecialize` whose type names the method's
 # variables (`Callable{Tuple{T}, T}` with `T` from another argument) is compiled once at the instance with the
-# variables' values, `Callable{Tuple{Int}, Int}`, shared by every function: what a forwarder at such an argument
-# needs. A caller that knows the function's type calls that instance statically. Without `@nospecialize` the argument
-# is compiled as Julia compiles it, per function (the stub library makes no forwarder).
+# variables' values, `Callable{Tuple{Int}, Int}`, shared by every function.
+# A caller that knows the function's type calls that instance statically. Without `@nospecialize` the argument
+# is compiled as Julia compiles it, per function.
 using Traits
 include("util.jl")
 
