@@ -77,9 +77,17 @@ Neither exception hides a fault: in both, the code that runs is asserted at its 
 `push!(fs, u -> u + loud(a))`, `Threads.@spawn loud(a)`: a closure over a value of a set. Its type is `F{typeof(a)}`, and no statement names `F{Dog}` or `F{Cat}`.
 
 **First the count,** by a driver that only reports (`made-driver.jl`, over the rule as built, not before it). The four demonstrators and `comp` make objects at such a type in many places, and none of these objects
-reaches a place that asks for its type:
+reaches a place that asks for its type (`logs/made-types/`, Julia `39f6f90297`):
 
-@@TABLE_MADE@@
+| Program | Places | Types listed | Most types at one | Not listed: named `F{...}` | Not listed: computed otherwise | Reach a place that asks |
+|---|---|---|---|---|---|---|
+| table | 114 | 97 | 8 | 3 | 14 | 0 |
+| report | 136 | 105 | 8 | 17 | 14 | 0 |
+| plot | 109 | 78 | 8 | 17 | 14 | 0 |
+| ode | 725 | 455 | 144 | 129 | 141 | 0 |
+| `comp` | 113 | 96 | 8 | 3 | 14 | 0 |
+
+The column of zeros is no fault of the driver: @@ASKS@@
 
 So the rule names types only where a place asks: a set's, a raised value's, a task's function's. In these programs it costs nothing.
 
@@ -89,6 +97,9 @@ So the rule names types only where a place asks: a set's, a raised value's, a ta
 - **The count makes the types from the values at those places** (`closed_made_types!`). A value counts only where its type is one that the code can have there. A member that joins later adds its own.
 - **Where the types cannot be listed, the object is one of a type that nothing names.** That is so for a type computed otherwise, more than 1024 types, or types nested more than 16 deep. The sets that it may join are
   then not listed. A call at them is refused with the object's type and who makes it, by the build and by the check. A task whose function may be one is refused too.
+- **Such an object counts only once the members have settled** (`closed_note_unlisted!`): after a round that adds no member, and only if that round's code makes it. A build goes in rounds. In the first, a set has no member
+  yet, so a call at it is compiled for the set itself. That code may make objects whose types nothing lists, and the next round no longer has it. Without this rule the corpus row CF20 was refused, a plain program of
+  trait code: `take(compiled_for(c), idx)`, which makes a `Vector{eltype(c)}` (`settled` in `made.txt`: `logs/settled-a41a30988e.log` before, `logs/made-memrb.log` after). "No member" becomes a fact at the same time, by the same order.
 - **Which sets it may join** is asked of each entry of the set. An entry of one type is listed without use, so an object of an unlisted type does not spoil it.
 
 Of the 17 programs, 11 are right: `loopfs`, `loopspawn`, `loopspawn2`, `fielddict`, `pair1`, `pair4`, `pair5`, `pair6`, `clofix`, `clo4`, `atexit2`. Six are refused by name: `clo3`, `clo8`, `task_`, `timer`, `timer2`,
@@ -99,9 +110,11 @@ Of the 17 programs, 11 are right: `loopfs`, `loopspawn`, `loopspawn2`, `fielddic
 It counted only where no `__init__` assigned the global. Now it counts there too. `initmod`, `inittyped` and `caught` are right.
 `initread` still differs from its session, and rightly so. Its `__init__` reads a global and then assigns it. The build runs `__init__` once, and so does the binary. The binary reads what the first run left.
 
+A check does not take the value that its session holds in a global that a start assigns: the session's own start has assigned it. `stdout` is one: at a terminal, a file or a pipe the check would say different things (`test/quick.jl` of the library).
+
 ### 7. Where the check and the build disagree (1055)
 
-The review's programs, each asked of the check and of the build (`logs/all-check-memr.log` against `logs/first-memr-B.log`, `second-memr-B.log`, `third-memr-B.log`):
+The review's programs, each asked of the check and of the build (`logs/all-check-memrb.log` against `logs/first-memrb.log`, `second-memrb.log`, `third-memrb.log`):
 
 | Program | Check | Build | The rule | What was done |
 |---|---|---|---|---|
@@ -150,6 +163,9 @@ Neither falls out of part 5. `narrow`, `fieldrhs`, `fieldlegs`, `clo1`, `clo2` a
 - **An opaque closure that codegen cannot name is an error, no longer a warning.** Such a program never ran.
 - **The task's check is a list of types compared one by one when a task starts.** A demonstrator has a few. It is only in trimmed binaries.
 - **The body of an opaque closure has one place for its captures per source method,** not per frame that makes it. Two frames that make one closure share it. Plain and sound; it costs precision only there.
+- **An object of an unlisted type counts after the members have settled.** Alternative: follow every type that a call is given as an argument, and that a call returns, to its values. It was begun (60 lines) and dropped: it treats
+  code that the program does not have.
+- **A check takes no value of its session for a global that a start assigns.** Alternative: check such a global at its declared type. That refuses every program that prints.
 - **Types are named only where a place asks for them.** Alternative: at every place where an object is made. That would name types for over 100 places in each demonstrator, for nothing.
 - **Nesting ends at 16.** A type made of its own kind of object grows without end (`newfam2`: a `Box2` in a place that `Box2` reads). Any bound is arbitrary; past it the build refuses, with the type.
 - **An object of an unlisted type spoils only the sets with an entry it can match.** Alternative: every set. That refused programs whose sets list each type.
