@@ -2,11 +2,32 @@
 
 Finding 1018 repaired, with a second hole in the same rule. Finding 1060: the path of a dynamic call has v1.13.2's length again.
 
-**Builds.** `base`: julia `sites` 52cd2771f3 (`wt/sites-julia`, read only). The stage: branch `late` of julia, **@HEAD@**: part 1 is 8a1f563930, part 2 is 17a9383338, @HEAD@ takes a cost off part 1 and names roots for the analyzer. `next` 66b587267b (stages mem, cycle, switch, memr part A) is merged between the parts, so the later logs hold those stages too. TraitWorld 60ffa2a is not changed. v1.13.2: `julia-vanilla`. A log's first line names its build. `all` is `--compile-by-facts=all`; "product" is without it. Logs without a directory are in `logs/`. The machine was shared with two other builders.
+**Builds.** `base`: julia `sites` 52cd2771f3 (`wt/sites-julia`, read only). The stage: branch `late` of julia, **eb4d8e700c**. Part 1 is 8a1f563930, part 2 is 17a9383338. 3e394109a9 and eb4d8e700c take part 1's cost off a load, 827c3df8ee names roots for the analyzer. `next` is merged up to a15ed941b3 (stages mem, cycle, switch, memr part A, turn), so a figure against `base` holds those stages too. TraitWorld bf7c70a is not changed. v1.13.2: `julia-vanilla`. A log's first line names its build. `all` is `--compile-by-facts=all`; "product" is without it. Logs without a directory are in `logs/`. The machine was shared with two other builders.
 
 # What holds at hand-in
 
-@TABLE@
+| What | Wanted | Here | Log |
+|---|---|---|---|
+| `late_method.jl` | right in all orders | right in the three orders, product and `all` | `late_method.log` |
+| Gate n363 (1018) | fails on `base`, passes | passes, product and `all`; `base` fails 68 rows, 4 under `all` | `gates-late.log`, `gates-base.log`, `late_method.log`, `gates-base-all.log` |
+| Gate n364 (1060) | the same | passes at 277 instructions, bound 292; `base` 316 | `gates-late.log`, `gates-base.log` |
+| Random programs | 1,000, 0 stale | 2,200 programs on the final build, 2,283,000 answers, 0 stale | `late-late-final.log` |
+| The nine oracles, engine off | nothing new against `turn-off` | nothing new in eight. `record` read 295,546 calls: 646 rows, all known, 22 more than `turn-off` (below) | `../oracle-runs/late/` |
+| The nine oracles, engine on | nothing new against `turn-on` | @ON@ | `../oracle-runs/late-on/` |
+| Plain code, product, 13 programs, instructions | within 1 % of `base` | −13.7 to +0.2 %. The three programs whose spread is wider than 1 % (`small_union`, `collect_generic`, `typed_kernel`) are read at 4,000 calls: −0.01, −1.02, +0.01 % | `plaincount-long.log` (10 programs, 400 calls), `plaincount.log` (3 programs, 20 calls), `plaincount-noise.log` |
+| Images sys, sysfacts; the ports' | within 1 % | +0.08, +0.07 %; at most +0.10 % | `cost.log` |
+| Making packages' images, instructions; their sizes | | −0.83 to +0.01 %; at most +0.02 % | `cost.log` |
+| Load of TraitWorld; of all ports | within 2 % | −2.3; −1.0 % | `cost.log` |
+| Upstream's session, pieces compiled, product; `all` | not more | 858; 978, as `base` in the same runs | `sessions-upstream-final.log` |
+| A definition; a membership | within 2 % | −0.4; −2.3 %. **Not met in the gap itself: +3.5 %** (part 1) | `deftime-real.log` |
+| A bare start; `using REPL` | | +0.05; +0.25 % | `start-final.log` |
+| Inference of Base's functions, a round; a new function | | −1.8; 0.0 % | `infcost-final.log` |
+| Recursive random programs, 200 seeds, 4 ways | 0 stale | 0 of 65,104 | `cyc-late-final.log` |
+| `edge`'s and `drops`' random programs | 0 stale | 0 of 22,152 and 48,024; 0 of 12,000 and 43,200 | `random/` |
+| Julia's own tests: worlds, precompile, reflection, `Compiler/invalidation` | as `base` | as `base`: 161, 457, 615 pass; `Compiler/invalidation` 3 fail of 109, the same three lines | `jltests-late.log`, `jltests-base.log` |
+
+- **`record`'s 22 rows that `turn-off` has not.** 13 are the assertion `_declared_wider` in ODECore's `getproperty`, which the reference before it (`memrA`) had too. 9 are generic calls of `widenconst` in the compiler's own code. All match rows of `known.txt`. A second run on a new depot gives 647. Which of them come from this stage was not found out: a run of this stage before `turn` had 624.
+- **`drops`' programs end more code early than needed:** 7,687 of 12,000 against 7,543, and 3,494 of 43,200 against 3,304 (the second on `next` too: `random-turn-julia/`). These are the pairs an insertion records and the compared meets of a replay. The programs are made of such cases; upstream's session ends nothing more.
 
 # 1. 1018: every "no" ends when a membership makes it a "yes"
 
@@ -33,40 +54,42 @@ Finding 1018 repaired, with a second hole in the same rule. Finding 1060: the pa
 
 - A ends 505 calls' code in a session where one could ever change. B ends none before the membership.
 - B needs no new kind of edge: a lookup made after the method records the same absence pair. The insertion records what that lookup would (`late_method_cells`).
-- What it costs in space: 8 to 14 pairs in an image's session, 176 to 224 bytes (`pairs.log`).
+- What it costs in space: 11 to 14 pairs in a session, on 1 or 2 pieces of code, 176 to 224 bytes (`pairs.log`).
 - A's merit is that it needs no record. An engine that checks a program once, as the bounds check (`sets_widened`), pays nothing for the wider "yes" and may keep it.
 
-**What it costs in time** (`deftime-real.log`: 1,000 definitions, instructions each; `deftime.sh`).
+**What it costs in time** (`deftime-real.log`: 1,000 definitions, instructions each, against `base`).
 
 | | Product | `all` |
 |---|---|---|
-| A definition | +0.15 % | −0.07 % |
-| A membership | +1.70 % | +1.60 % |
-| A definition that records pairs: the gap itself | **+7.3 %** (0.14 M) | −0.16 % |
-| The membership that then ends the code | **+2.6 %** | +1.2 % |
+| A definition | −0.43 % | −0.42 % |
+| A membership | −2.3 % | −2.3 % |
+| A definition that records pairs: the gap itself | **+3.5 %** (0.07 M) | −0.3 % |
+| The membership that then ends the code | +0.6 % | −1.9 % |
 
-The two in bold are over the 2 % the brief allows. They are the repair's own work, and arise only for a method defined before its type joins. With 20 callers for each method the first is +19 %, the second +3.3 % (`deftime-many.log`).
+The one in bold is over the 2 % the brief allows. It is the repair's own work, and arises only for a method defined before its type joins. With 20 callers for each method it was +19 % (`deftime-many.log`, an earlier build).
 
 **The random programs** (`late.jl`, `late.sh`). A program has sets, types, functions called at sets in 11 shapes, and a random order of definitions, memberships and calls; over images, five packages in six orders. Each answer is compared with the same call compiled new.
 
-| | `base` (`late-base-t3.log`) | Here (`late-late-t4.log`, `late-late-t5.log`, `late-late-final.log`) |
+| | `base` (`late-base-t3.log`) | Here (`late-late-final.log`) |
 |---|---|---|
-| Sessions, product | 19 of 200 stale | @S1@ |
-| Images, product | 28 of 96 | @S2@ |
-| Sessions; images, `all` | 0 of 200; 0 of 96 | @S3@ |
+| Sessions, product | 19 of 200 stale | 0 of 500 |
+| Images, product | 28 of 96 | 0 of 600 |
+| Sessions; images, `all` | 0 of 200; 0 of 96 | 0 of 500; 0 of 600 |
 
 Under `all` the random programs do not show the fault. Gate n363 does, in 5 rows, 4 of them over images (`gates-base-all.log`; 68 rows in the product setting, `gates-base.log`).
 
 **What they also found, older and not repaired.**
-- 968: a set does not meet a tuple type that is not concrete. The lookup itself answers wrong, new code as well as old: a `MethodError` or the fallback. In @N968@ product programs; none under `all`.
-- A crash of `jl_subtype_env` at a value known as `All{X,Y}` (image seeds 25 and 54, 5 of 600 runs), the same 5 on `base`. The kind of 622.
+- 968: a set does not meet a tuple type that is not concrete. The lookup itself answers wrong, new code as well as old: a `MethodError` or the fallback. In 104 of 1,100 product programs; none under `all`.
+- A crash of `jl_subtype_env` at a value known as `All{X,Y}`: 5 of 600 runs over images at the seeds 1 to 100, the same 5 on `base` (`late-late-t4.log`). The kind of 622. None at the final run's seeds.
 - `applicable(f, h.x)`, where only a constant-propagated call knows the field's type, does not follow a later method. v1.13.2 answers wrong with 1 to 5 methods before. `base` is right with these, and wrong under `all` with none before (`applicable.log`, `probes/applicable.jl`).
 
-**A fault of the first version, found by the loads and repaired here.** The validation of an image gave the pairs in a tuple with its answer. The tuple was boxed for every edge: `using REPL` +4 %, `using TraitWorld` +5.4 %, all ports +7.5 % (`start-final.log`, `cost-boxed.log`). The pairs lie beside the answer now. A second one, a closure compiled at each set, gave upstream's session 2 more pieces (`sessions-upstream-final.log`).
+**Two faults of the first version, found by the loads and repaired here.**
+- The validation of an image gave the pairs in a tuple with its answer. The tuple was boxed for every edge: `using REPL` +4 %, `using TraitWorld` +5.4 %, all ports +7.5 % (`cost-boxed.log`). The pairs lie beside the answer now. A closure compiled at each set gave upstream's session 2 more pieces. It is a loop now.
+- 11 more pairs cost each membership 11 more intersections: all ports +2 %. Most were of members that no type is both of, but stood as "any type under `Tridiagonal`", which the test by names passed on. The test now takes a bound too (`pair_of_another`). It passes `base`'s own pairs as well, so a load and a membership are cheaper than on `base`.
 
 # 2. 1060: what a dynamic call costs plain code
 
-**Where the instructions went.** One call at a site that its cache answers, stepped through one instruction at a time (`step.sh`, `step.log`): v1.13.2 150, `base` 191, here 150.
+**Where the instructions went.** One call at a site that its cache answers, stepped through one instruction at a time (`step.sh`, `step.log`): v1.13.2 150, `base` 191, here 152 (150 before the analyzer's changes, whose build the table counts).
 
 | Ours on the path, product | `base` | Here | The rule that needs it |
 |---|---|---|---|
@@ -87,32 +110,32 @@ Under `all` the random programs do not show the fault. Gate n363 does, in 5 rows
 
 | Instructions a call | v1.13.2 | `base` | Here | Log |
 |---|---|---|---|---|
-| The mixed call; under `all` | 241.1 | 282.4; 303.7 | **241.4; 256.5** | `dyncall-final.log` |
-| 600 sites, one argument | 243.9 and 242.4 | 289.3 and 288.5 | **@SC1@** | `sitecall-final.log` |
-| 600 sites, `x + y` | 232.0 and 232.7 | 278.4 and 277.7 | **@SC2@** | the same |
+| The mixed call; under `all` | 241.4 | 282.5; 297.7 | **243.5; 252.6** | `dyncall-final.log` |
+| 600 sites, one argument; under `all` | 241.6 | 290.5; 308.1 | **248.3; 264.7** | `sitecall-final.log` |
+| 600 sites, `x + y`; under `all` | 231.9 | 280.2; 310.5 | **239.3; 259.4** | the same |
 
-Over many sites a call also passes slots that others hold. Refusing such a slot takes 2 instructions more than in v1.13.2, since a wider entry may take a call of another number of arguments.
+Over many sites a call also passes slots that others hold. Refusing such a slot takes 2 instructions more than in v1.13.2, since a wider entry may take a call of another number of arguments. So the average over sites is +3 % of v1.13.2.
 
 Times to v1.13.2, geometric means (`final-geo.log`, `final-sum.log`, `progs.sh`):
 
 | Programs | `base` | Here | `all`, here to `base` |
 |---|---|---|---|
-| small, boxed (11) | 1.126 | **1.012** | 0.919 |
-| small, a global that is no constant (11) | 1.078 | **1.013** | 0.921 |
-| small, `Vector{Any}` and shapes (6) | 1.144 | **1.018** | 0.857 |
-| DataFrames and solvers, boxed (7) | 1.077 | **1.009** | 0.922 |
-| small, typed (11) | 1.013 | 0.999 | 0.972 |
-| solves (12); `ODEProblem`, `init` (2) | 1.020; 1.071 | 1.020; 1.065 | 0.980; 0.992 |
+| small, boxed (11) | 1.118 | **1.005** | 0.858 |
+| small, a global that is no constant (11) | 1.090 | **1.008** | 0.856 |
+| small, `Vector{Any}` and shapes (6) | 1.146 | 1.086 | 0.805 |
+| DataFrames and solvers, boxed (7) | 1.075 | **1.020** | 0.899 |
+| small, typed (11) | 0.992 | 0.979 | 0.946 |
+| solves (12); `ODEProblem`, `init` (2) | 1.021; 1.066 | 1.022; 1.059 | 0.984; 0.976 |
 
-- Not reached: a walk through a tree of `Dict`s takes +10.8 % instructions of v1.13.2 (`base` +32.8 %, `plaincount-v1132.log`). `init`'s +6 % is no dynamic call. Neither was looked into: the priority was changed to the next section.
+- Slower than v1.13.2 in instructions still: a tree of `Dict`s +14 % (`base` +32 %), a field of an abstract type +4.7 % (+18 %), `show` +3.9 % (+4.0 %) (`plaincount-long.log`, `plaincount.log`). `init`'s +6 % is no dynamic call. None was looked into: the user's priority is the next section.
 
 # 3. A function barrier
 
 The advice "put it in a function" must go on working: one dynamic call from code that does not know the type into a function that then runs specialised costs one dispatch, and the function runs as in v1.13.2. 20 functions behind a barrier (`barrier.sh`, `probes/barrier.jl`, `barrier-final.log`): loops over vectors, matrices, `Dict`s, strings, structs, a type of the session's own, columns, `Union{Missing,Float64}`; `sum`, `sort`, `map`, broadcast, comprehensions; a closure, a type and a keyword passed through.
 
 - **It holds, product and `all`.** Each round has 1 dynamic call, or 3 where the caller itself takes two values out of an `Any` first.
-- **The function's code** takes v1.13.2's instructions an element: @BAR@
-- **The call** costs v1.13.2's instructions in the product setting (`loop`: 214.9 against 217.1) and 10 to 15 more under `all`.
+- **The function's code** takes v1.13.2's instructions an element: −0.09 to +0.12 of an instruction in the product setting, −0.14 to +0.37 under `all`, where `sort` takes 103 and `strings` 54.
+- **The call** costs v1.13.2's instructions in the product setting (0 to 15 more), and 2 to 38 more under `all`. Where the caller takes two values out first, it costs less than half of v1.13.2's.
 - **One case has more dispatches under `all`:** a function that is only passed on. `k(f, v) = sum(f, v)` behind a barrier makes 6 dynamic calls a round, 4 in the product setting: `sum` and `mapreduce` are dispatched, which the product setting inlines. The cost is per round (1,815 against 1,213 instructions; v1.13.2 5,349), not per element. This is 1045's case, and `k(f::F, v) where {F}` is its known answer.
 
 # Choices (mine)

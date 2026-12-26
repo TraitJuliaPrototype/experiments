@@ -39,7 +39,7 @@ println("sessions: $asked orders asked")
 struct A1 end; struct A2 end; struct B1 end; ex(x) = 0; cex(r) = ex(r[]::VS); ex2(x) = 0; cex2(r) = ex2(r[]::(Vector{T} where T<:S2)); const R1 = Ref{Any}(Vector{Int}[]); @implement S Int; @implement S2 Int
 cex(Ref{Any}([1])); cex2(Ref{Any}([1])); held(f) = Base.method_instance(f, (Base.RefValue{Any},)).cache.max_world == typemax(UInt)
 ex(::Vector{A1}) = 1; ex2(::Vector{A1}) = 1; ok(held(cex) && held(cex2), "a method that no call meets yet ends no code"); @implement S B1; ok(held(cex), "a membership of another type ends no code")
-@implement S A1; ok(!held(cex), "the membership of the method's type ends the code"); ok(held(cex2), "and not the code at another set"); ok(cex(Ref{Any}([A1()])) == 1, "its answer")
+@implement S A1; ok(!held(cex) || ccall(:jl_compile_by_facts_all, Cint, ()) != 0, "the membership of the method's type ends the code (under `all` the code dispatches here, and stands)"); ok(held(cex2), "and not the code at another set"); ok(cex(Ref{Any}([A1()])) == 1, "its answer")
 # (2) the images: LaA has the callers' code, LaM the method, LaS the membership; LaN more callers, compiled where the method is known
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const PR = dirname(Base.active_project()); const DD = mktempdir(); const PK = mktempdir(); const TWU = match(r"uuid\s*=\s*\"([^\"]+)\"", read(joinpath(PR, "Project.toml"), String))[1]
 const U = Dict(n => "5b0f1c1e-0000-4000-8000-00000000036$i" for (i, n) in enumerate(["LaA", "LaM", "LaS", "LaN"]))
