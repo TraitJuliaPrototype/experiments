@@ -1,0 +1,63 @@
+ERROR: LoadError: UndefVarError: `BoundsCheckError` not defined in `TraitWorld`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] getproperty
+   @ ./Base_compiler.jl:55 [inlined]
+ [2] verdict(k::Int64, q::@NamedTuple{n::String, want::Symbol, body::String, calls::Tuple{String}, dep::String, plain::String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:23
+ [3] pairs_gate(name::String, rx::Regex, says::Vector{Pair{String, String}})
+   @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:31
+ [4] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n288_conversions.jl:8
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [7] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n288_conversions.jl:8
+
+caused by: LoadError: PackageCheckError: the check of Main.X13 refused 1 of 1 methods
+  g: nomethod: no method: `setindex!` calls `convert(::Type{_S1}, ::Int64)` where {_S1}; `T <: Arithmetic` states that a `T` takes an `Int` (string:6)
+Stacktrace:
+   [1] check_at_end(M::Module, mode::Int64)
+     @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/bounds.jl:7104
+   [2] _package_check_at_end(M::Module)
+     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/package.jl:998
+   [3] _runtime_site
+     @ /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/runtime.jl:16 [inlined]
+   [4] (::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module, Vector{Any}})()
+     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/implement.jl:0
+   [5] _outside_the_image(f::TraitWorld.var"#_module_end_hook##0#_module_end_hook##1"{Module, Vector{Any}})
+     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/package.jl:1118
+   [6] _module_end_hook(m::Module)
+     @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/implement.jl:791
+   [7] eval(m::Module, e::Any)
+     @ Core ./boot.jl:573
+   [8] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+     @ Base ./loading.jl:3071
+ ┌ [9] include_string
+ │   @ ./loading.jl:3081 [inlined]
+ ╰──── repeated 2 times
+  [11] trait_module(name::String, body::String, dep::String)
+     @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:13
+  [12] (::var"#verdict##0#verdict##1"{Int64, @NamedTuple{n::String, want::Symbol, body::String, calls::Tuple{String}, dep::String, plain::String}})()
+     @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:19
+  [13] with_logstate(f::var"#verdict##0#verdict##1"{Int64, @NamedTuple{n::String, want::Symbol, body::String, calls::Tuple{String}, dep::String, plain::String}}, logstate::Base.CoreLogging.LogState)
+     @ Base.CoreLogging ./logging/logging.jl:546
+  [14] with_logger
+     @ ./logging/logging.jl:657 [inlined]
+  [15] verdict(k::Int64, q::@NamedTuple{n::String, want::Symbol, body::String, calls::Tuple{String}, dep::String, plain::String})
+     @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:16
+  [16] pairs_gate(name::String, rx::Regex, says::Vector{Pair{String, String}})
+     @ Main /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/decl/pairs.jl:31
+  [17] top-level scope
+     @ /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n288_conversions.jl:8
+  [18] include(mod::Module, _path::String)
+     @ Base ./Base.jl:322
+  [19] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:344
+  [20] _start()
+     @ Base ./client.jl:577
+in expression starting at string:1
+LIMIT: peak 383 MB, 5 s

@@ -1,0 +1,24 @@
+[ Info: Main.M18: fully typed; 1 call rests on undeclared code
+PASS 520: f(v::Vector{S}, x::X) where {X<:Er, S<:X} = (S, er(x))
+PASS 520: f(x::X, v::Vector{S}) where {X<:Er, S<:X} = (er(x), S)
+PASS 520: f(x::S, y::X, z::S) where {X<:Er, S<:X} = (S, er(y))
+PASS 520: f(x::Union{S,Nothing}, y::X) where {X<:Er, S<:X} = er(y)
+PASS 520: f(v::Vector{S}, x::Y) where {X<:Er, Y<:X, S<:Y} = er(x)
+PASS 520: f(v::Vector{S}, x::X; k = 1) where {X<:Er, S<:X} = er(x) + k
+PASS 520: f(v::Vector{S}, x::X, y::R) where {X<:Er, S<:X, R<:X} = (er(x), typeof(y))
+PASS 520: struct W{X<:Er,S<:X}; a::X; b::Vector{S}; end
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = x.field is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Matrix} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Set} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Real} = sin(x) is refused
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) is accepted
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector} = area(x) + sin(v[1]) is accepted
+PASS 521: f(x::S, v::V) where {S<:Sh, V<:Vector{<:Sh}} = area(x) + area(v[1]) is accepted
+PASS 522: fully typed, W{T,A} where {T, A<:Vector}, `w.a[1] = t; return 1` is accepted
+PASS 522: fully typed, W{T,A} where {A<:Vector, T}, `return 1` is accepted
+PASS 522: fully typed, W{T,A} where {T, A<:Vector{T}}, `return 1` is accepted
+PASS 522: fully typed, W{T,A} where {T, A<:Vector}, `return sin(t)` is refused
+n221_chains_above: OK
+LIMIT: peak 302 MB, 4 s

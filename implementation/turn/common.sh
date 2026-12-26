@@ -7,7 +7,7 @@ AH=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait
 source $R/env.sh > /dev/null 2>&1; ulimit -c 0
 export STAGE=${STAGE:-turn} ENGINE=${ENGINE:-on} JULIA_PKG_OFFLINE=true TMPDIR=$W/turn-tmp; mkdir -p $TMPDIR $AH/logs
 case $STAGE in rule) JT=$W/turn-julia ROOT=$W/switch-root ;; sites) JT=$W/sites-julia ROOT=$W/switch-root ;; turn) JT=$W/turn-julia ROOT=$W/turn-root ;; switch) JT=$W/cycle-julia ROOT=$W/switch-root ;; base) JT=$W/price-julia ROOT=$W/switch-base-root ;; esac
-export JT ROOT WORK=${XWORK:-$ROOT/work} ARM=$STAGE-$ENGINE LIB=$(readlink -f $ROOT/TraitWorld)
+export JT ROOT WORK=${XWORK:-$ROOT/work} ARM=$STAGE-$ENGINE LIB=${TW2:-$(readlink -f $ROOT/TraitWorld)}
 export JULIA_DEPOT_PATH=${DEPOT:-$W/turn-depot/${DSET:+$DSET-}$ARM}:$R/.julia-depot: JULIA_LOAD_PATH="@:@stdlib"; mkdir -p ${DEPOT:-$W/turn-depot/${DSET:+$DSET-}$ARM}
 [ $ENGINE = on ] && export JULIA_LOAD_PATH="@:$I/ne8b/prefs-on:@stdlib"
 J="$JT/julia --startup-file=no"

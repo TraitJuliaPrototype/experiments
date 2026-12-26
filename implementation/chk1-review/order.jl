@@ -12,7 +12,7 @@ function verdict(q, k)
             isempty(q.plain) || include_string(Main, "module P$k\n$(q.plain)\nend"); isempty(q.dep) || include_string(Main, "module D$k\nusing TraitWorld\n$(q.mode) @trait_module\n$(longs(q.dep))\nend")
             include_string(Main, "module X$k\nusing TraitWorld\n$(isempty(q.dep) ? "" : "using ..D$k; const D = D$k")\n$(isempty(q.plain) ? "" : "using ..P$k; const P = P$k")\n@enforce_fully_typed @trait_module\n$(longs(q.body))\nend")
         end; "pass"
-    catch e; e = unwrap(e); e isa TW.BoundsCheckError ? "refused" : "ERROR" end
+    catch e; e = unwrap(e); e isa TW.PackageCheckError ? "refused" : "ERROR" end
 end
 target = only(q for q in C if q.n == "DR:entry-trait"); k = 1000
 n = parse(Int, ARGS[1]); r0 = verdict(target, 999); println("alone: ", r0); flush(stdout)

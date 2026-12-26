@@ -64,7 +64,7 @@ fire(e::Fun{U}, u::U) where {U} = (e.f(u); nothing)
 struct Late; f::Callable; end
 enter!(v::Vector{Ev{U}}, e::Late) where {U} = (push!(v, Fun{U}(e.f::Callable{Tuple{U},Nothing})); nothing)
 enter!(v::Vector{Ev{U}}, e::Fun{U}) where {U} = (push!(v, e); nothing)
-enter!(v::Vector{Ev{U}}, e) where {U} = throw(ArgumentError("no event"))
+(enter!(v::Vector{Ev{U}}, e)::Nothing) where {U} = throw(ArgumentError("no event"))
 enter_any!(v::Vector{Ev{U}}, e) where {U} = enter!(v, e)
 """
 right("a function kept, entered at its signature", ["E" => EVENTS],

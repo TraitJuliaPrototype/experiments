@@ -45,9 +45,8 @@ end
 # F: the methods for integers; one method for any number, `/` makes the float
 floats(items::Iterable{Int}) = Float64.(vector(items))
 
-@declare var(items::Iterable{T}; corrected::Bool)::T where {T<:FloatLike}
 "The variance of `items`, by Welford's algorithm."
-var(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = variance(items, corrected)
+(var(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = variance(items, corrected)
 function variance(items::Iterable{T}, corrected::Bool)::T where {T<:FloatLike}
     n = 0
     m = s = zero(T)        # F: zero(eltype(items)) / 1
@@ -60,12 +59,9 @@ function variance(items::Iterable{T}, corrected::Bool)::T where {T<:FloatLike}
     n > corrected || throw(ArgumentError("the variance of $n items"))
     return s / oftype(s, n - corrected)        # F: s / (n - corrected)
 end
-@declare var(items::Iterable{Int}; corrected::Bool)::Float64
-var(items::Iterable{Int}; corrected::Bool = true) = var(floats(items); corrected)
-@declare std(items::Iterable{Int}; corrected::Bool)::Float64
-std(items::Iterable{Int}; corrected::Bool = true) = std(floats(items); corrected)
-@declare std(items::Iterable{T}; corrected::Bool)::T where {T<:FloatLike}
-std(items::Iterable{T}; corrected::Bool = true) where {T<:FloatLike} = sqrt(variance(items, corrected))        # F: std(items; kws...) = sqrt(var(items; kws...))
+var(items::Iterable{Int}; corrected::Bool = true)::Float64 = var(floats(items); corrected)
+std(items::Iterable{Int}; corrected::Bool = true)::Float64 = std(floats(items); corrected)
+(std(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = sqrt(variance(items, corrected))        # F: std(items; kws...) = sqrt(var(items; kws...))
 
 """
     quantile(items, p)
@@ -162,9 +158,8 @@ function trapezoid(xs::Indexable{Float64}, ys::Indexable{T})::T where {T<:FloatL
     # F: sum((xs[i+1] - xs[i]) * (ys[i] + ys[i+1]) / 2 for i in 1:length(xs)-1)
     return sum(oftype(ys[i], xs[i+1] - xs[i]) * (ys[i] + ys[i+1]) / oftype(ys[i], 2) for i in 1:length(xs)-1)
 end
-@declare trapezoid(f::Callable{Tuple{Float64},T}, a::Float64, b::Float64; n::Int)::FloatLike where {T<:FloatLike}
 "The integral of `f` from `a` to `b` in `n` steps."
-function trapezoid(f::Callable{Tuple{Float64},T}, a::Float64, b::Float64; n::Int = 100) where {T<:FloatLike}
+function trapezoid(f::Callable{Tuple{Float64},T}, a::Float64, b::Float64; n::Int = 100)::FloatLike where {T<:FloatLike}
     xs = range(a, b; length = n + 1)
     # F: trapezoid(xs, map(f, xs))
     y = f(xs[1])
@@ -186,9 +181,8 @@ end
 Base.showerror(io::IO, e::NoConvergence) = print(io, "NoConvergence: ", e.what, " after ", e.steps, " steps")
 
 samesign(a::T, b::T) where {T<:FloatLike} = (@assume sign(a)::T) == (@assume sign(b)::T)
-@declare bisect(f::Callable{Tuple{T},R}, a::T, b::T; tol::Float64, maxsteps::Int)::T where {T<:FloatLike,R<:FloatLike}
 "A root of `f` between `a` and `b`, where it changes its sign."
-function bisect(f::Callable{Tuple{T},R}, a::T, b::T; tol::Float64 = 1e-10, maxsteps::Int = 200) where {T<:FloatLike,R<:FloatLike}
+function bisect(f::Callable{Tuple{T},R}, a::T, b::T; tol::Float64 = 1e-10, maxsteps::Int = 200)::T where {T<:FloatLike,R<:FloatLike}
     fa = f(a)
     fa == zero(fa) && return a        # F: iszero(fa)
     samesign(fa, f(b)) && throw(ArgumentError("no change of sign between $a and $b"))
@@ -239,21 +233,17 @@ Base.last(tr::Trajectory) = (last(tr.t), last(tr.u))
 
 @implement Reiterable{Tuple{T,U}} Trajectory{T,U} where {T,U}
 
-@declare integrate(f::Callable{Tuple{T,Float64},T}, u0::T, tspan::Tuple{Float64,Float64}; steps::Int, saveat::Int,
-                   stop::Callable{Tuple{T,Float64},Bool})::Trajectory{Float64,T} where {T<:FloatLike}
 """
     integrate(f, u0, (t0, t1); steps = 100, saveat = 1, stop = (u, t) -> false)
 
 Solve `u' = f(u, t)` with `steps` equal steps, and keep every `saveat`-th state. `stop(u, t)` ends it early.
 """
 function integrate(f::Callable{Tuple{T,Float64},T}, u0::T, tspan::Tuple{Float64,Float64}; steps::Int = 100, saveat::Int = 1,
-                   stop::Callable{Tuple{T,Float64},Bool} = (u, t) -> false) where {T<:FloatLike}
+                   stop::Callable{Tuple{T,Float64},Bool} = (u, t) -> false)::Trajectory{Float64,T} where {T<:FloatLike}
     return march((u, t, dt) -> rk4number(f, u, t, dt), u0, tspan, steps, saveat, stop)
 end
-@declare integrate(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u0::Vector{T}, tspan::Tuple{Float64,Float64}; steps::Int, saveat::Int,
-                   stop::Callable{Tuple{Vector{T},Float64},Bool})::Trajectory{Float64,Vector{T}} where {T<:FloatLike}
 function integrate(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u0::Vector{T}, tspan::Tuple{Float64,Float64}; steps::Int = 100, saveat::Int = 1,
-                   stop::Callable{Tuple{Vector{T},Float64},Bool} = (u, t) -> false) where {T<:FloatLike}
+                   stop::Callable{Tuple{Vector{T},Float64},Bool} = (u, t) -> false)::Trajectory{Float64,Vector{T}} where {T<:FloatLike}
     return march((u, t, dt) -> rk4vector(f, u, t, dt), u0, tspan, steps, saveat, stop)
 end
 function march(step::Callable{Tuple{U,Float64,Float64},U}, u0::U, tspan::Tuple{Float64,Float64}, steps::Int, saveat::Int,

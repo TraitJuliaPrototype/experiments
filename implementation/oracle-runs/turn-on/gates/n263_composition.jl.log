@@ -1,0 +1,13 @@
+FAIL mine it-right-both/any W,L,X : refused: U; returns true::Bool; BUILD builds; W loads ## L loads ## X loads
+FAIL mine it-right-both/any W,X,L : refused: U; returns true::Bool; BUILD builds; W loads ## X loads ## L loads
+FAIL mine full:unit-right/bound W,X,L : refused: U; returns 2.0::Float64; BUILD builds; W loads ## X loads ## L loads
+FAIL mine eltype-right W,X,L : refused: U; returns L.My[L.My(1.0), L.My(2.0)]::Vector{L.My}; BUILD builds; W loads ## X loads ## L loads
+FAIL mine traits-owner-right W,T,L,X : refused: U; returns 3::Int64; BUILD builds; W loads ## T loads ## L loads ## X loads
+FAIL mine traits-owner-bare W,T,X : refused: U; returns 2::Int64; BUILD builds; W loads ## T loads ## X loads
+FAIL mine undecl-addsum-right L,W : refused: U; returns L.My(1.0)::L.My; BUILD builds; L loads ## W loads
+FAIL settle isless W,L : refused: U; returns L.My[L.My(1.0), L.My(2.0)]::Vector{L.My}; BUILD builds; W loads ## L loads
+FAIL settle through-right L,W,X : refused: U; returns L.My[L.My(1.0), L.My(2.0)]::Vector{L.My}; BUILD builds; L loads ## W loads ## X loads
+FAIL settle julias-string W : refused: U; returns ["a", "b"]::Vector{String}; BUILD builds; W loads
+FAIL many2 r2-undecl-later-right W,X,L : refused: W, X, U; returns L.My[L.My(1.0)]::Vector{L.My}; BUILD builds; W REFUSED PackageCheckError: the check of W refused 0 of 1 methods, and 1 of its surface's declarations rule 5: rolling(::Union{Compiled{<:Callable{Tuple{Array{T, 1}}, T}}, Dynamic{<:Callable{Tuple{Array{T, 1}}, T}}}, ::Array{T, 1}, ::Int64) where {T} (string:7): no declared signature contains it: its result is not written write `rolling(f::Union{Compiled{<:Callable{Tuple{Array{T, 1}}, T}}, Dynamic{<:Callable{Tuple{Array{T, 1}}, T}}}, items::Vector{T}, n::Int64)::Vector{T} where {T}` (proposed, not applied) ## X REFUSED PackageCheckError: the check of X refused 1 of 1 methods h: obligation: an
+n263: FAILED (11 of 27)
+LIMIT: peak 4252 MB, 94 s

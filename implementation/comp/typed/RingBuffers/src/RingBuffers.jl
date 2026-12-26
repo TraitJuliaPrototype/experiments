@@ -106,14 +106,12 @@ function Base.foreach(f::Callable{Tuple{T},Any}, rb::RingBuffer{T}) where {T}
     end
 end
 
-@declare rolling(f::Callable{Tuple{RingBuffer{T}},R}, items::Iterable{T}, n::Int; partial::Bool)::Vector where {T,R}
-
 """
     rolling(f, items, n; partial = false)
 
 `f` of each window of `n` items, as a vector. With `partial`, also of the first windows, which are shorter.
 """
-function rolling(f::Callable{Tuple{RingBuffer{T}},R}, items::Iterable{T}, n::Int; partial::Bool = false) where {T,R}
+function rolling(f::Callable{Tuple{RingBuffer{T}},R}, items::Iterable{T}, n::Int; partial::Bool = false)::Vector where {T,R}
     window = RingBuffer{T}(n)
     return [f(window) for x in items if (push!(window, x); partial || isfull(window))]
 end

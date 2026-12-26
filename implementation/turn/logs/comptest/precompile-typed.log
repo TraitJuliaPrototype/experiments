@@ -1,0 +1,51 @@
+node csp14c03, load 41.51 48.66 57.81, 2026-12-26T08:12:02+01:00, sources a8c4cda50, julia 28f089f07e, vanilla 1.13.2, TraitWorld turn-tw 740adf1
+Precompiling packages...
+   0.4 s  ✓ LateBase
+┌ Warning: PackageCheckError: the check of LateMember refused 1 of 39 methods, and 1 of its surface's declarations
+│   rule 5: use() (LateMember.jl:53): no declared signature contains it: its result is not written
+│       write `use()::String` (proposed, not applied)
+│   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.table), Vector{LateMember.Fixed}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:55)
+│   use: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap}, Vector{Pair{LateMember.Fixed, String}}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:57)
+│   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(first), SortedMaps.SortedMap{LateMember.Fixed, String}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:58)
+│   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(string), LateMember.Fixed, String, LateMember.Fixed, String, LateMember.Fixed, String, LateMember.Fixed, String, Int64, String, LateMember.Fixed, String, TextTables.Table} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Table}) (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:58)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/turn-tw/src/bounds.jl:7105
+┌ Warning: the second net (rule 19): LateMember changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method <=(::Fixed, ::Fixed) (LateMember.jl:25)
+│     reaches SortedMaps's mapvalues(::Opaque{1}, ::SortedMap{Opaque{2}, Opaque{3}}) (mapvalues at SortedMaps.jl:114)
+│     which rests on Julia's `<=` at <=(::Any, ::Any): a call of Julia's undeclared `<=` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Vector (no declaration states it in the variable's terms); read, not yet: narrowing to Type (Generator) (abstractarray.jl:3396) (SortedMaps.jl:115)
+│     - a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T} (SortedMaps.jl:116)
+│     - left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (SortedMaps.jl:117)
+│     - no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}} (SortedMaps.jl:117)
+│     - no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (SortedMaps.jl:117)
+│     - left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (SortedMaps.jl:118)
+│     - left to dispatch: Tuple{typeof(append!), Any, Vector} (SortedMaps.jl:118)
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/composing.jl:342
+  27.0 s  ✓ LateMember
+  2 dependencies successfully precompiled in 27 seconds. 11 already precompiled.
+
+  1 dependency had output during precompilation:
+┌ LateMember
+│  ┌ Warning: PackageCheckError: the check of LateMember refused 1 of 39 methods, and 1 of its surface's declarations
+│  │   rule 5: use() (LateMember.jl:53): no declared signature contains it: its result is not written
+│  │       write `use()::String` (proposed, not applied)
+│  │   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(TextTables.table), Vector{LateMember.Fixed}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:55)
+│  │   use: obligation: an obligation on another package's code whose check refused it: Tuple{Type{SortedMaps.SortedMap}, Vector{Pair{LateMember.Fixed, String}}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:57)
+│  │   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(first), SortedMaps.SortedMap{LateMember.Fixed, String}} (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:58)
+│  │   use: obligation: an obligation on another package's code whose check refused it: Tuple{typeof(string), LateMember.Fixed, String, LateMember.Fixed, String, LateMember.Fixed, String, LateMember.Fixed, String, Int64, String, LateMember.Fixed, String, TextTables.Table} (typeof(string) runs Tuple{typeof(show), IO, TextTables.Table}) (/p/projects/coen/julia-trait-bound/wt/turn-exp/implementation/comp/typed/LateMember/src/LateMember.jl:58)
+│  └ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/turn-tw/src/bounds.jl:7105
+│  ┌ Warning: the second net (rule 19): LateMember changes what a checked package's code runs at its types, and that code is then not fully typed:
+│  │   the method <=(::Fixed, ::Fixed) (LateMember.jl:25)
+│  │     reaches SortedMaps's mapvalues(::Opaque{1}, ::SortedMap{Opaque{2}, Opaque{3}}) (mapvalues at SortedMaps.jl:114)
+│  │     which rests on Julia's `<=` at <=(::Any, ::Any): a call of Julia's undeclared `<=` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│  │     - not yet: Julia's undeclared typeof(map) at an open value, its result at the bound Vector (no declaration states it in the variable's terms); read, not yet: narrowing to Type (Generator) (abstractarray.jl:3396) (SortedMaps.jl:115)
+│  │     - a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Type{SortedMaps.SortedMap{TraitWorld.Opaque{2}, T}} where T} (SortedMaps.jl:116)
+│  │     - left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (SortedMaps.jl:117)
+│  │     - no method for some type of the call: Tuple{typeof(append!), Any, Vector{TraitWorld.Opaque{2}}} (SortedMaps.jl:117)
+│  │     - no method: `append!` calls `convert(::Type{Bool}, ::_S1)` where {_S1}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (SortedMaps.jl:117)
+│  │     - left to dispatch: Tuple{typeof(getproperty), Any, Symbol} (SortedMaps.jl:118)
+│  │     - left to dispatch: Tuple{typeof(append!), Any, Vector} (SortedMaps.jl:118)
+│  │   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+│  └ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-tw/src/composing.jl:342
+└  

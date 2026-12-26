@@ -68,7 +68,7 @@ o_corpus() {
   # pattern `^[A-Z]+[0-9]+[a-z]* ` read no id with a capital after its digits, E5B2's, E6A1's, RV2B's)
   { grep -E '^[A-Z][A-Za-z0-9-]* .* must (refuse|report|pass) ' $log | awk '{id=$1} / XFAIL \(/ {match($0, / XFAIL \([^)]*\)/); print id, substr($0, RSTART+1, RLENGTH-1); next} / FAIL / {print id, "FAIL"}'
     for f in $D/*.jl; do f=$(basename $f .jl); grep -qE ' must (refuse|report|pass) ' $OUT/corpus/$f.log || echo "$f no verdict: $(tail -n 2 $OUT/corpus/$f.log | tr '\n' ' ' | cut -c1-200)"; done; } > $OUT/corpus.fails
-  echo "rows: $(grep -E ' must (refuse|report|pass) .* PASS ' $log | wc -l) of $(ls $D/*.jl | wc -l) pass; $(grep -c XFAIL $OUT/corpus.fails) expected failures of a deviation row" > $OUT/corpus.counts
+  echo "rows: $(grep -E ' must (refuse|report|pass)( .*)? PASS ' $log | wc -l) of $(ls $D/*.jl | wc -l) pass; $(grep -c XFAIL $OUT/corpus.fails) expected failures of a deviation row" > $OUT/corpus.counts
   finish_ corpus $(( $(date +%s) - t0 ))
 }
 

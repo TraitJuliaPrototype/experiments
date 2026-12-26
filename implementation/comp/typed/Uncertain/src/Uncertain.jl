@@ -111,15 +111,12 @@ Base.isfinite(a::Measurement{T}) where {T<:FloatLike} = (@assume isfinite(a.val)
 
 @implement FloatLike Measurement{T} where {T<:FloatLike}
 
-@declare compatible(a::Measurement{T}, b::Measurement{T}; sigmas::Union{Int,Float64})::Bool where {T<:FloatLike}
-@declare compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64})::Bool where {T<:FloatLike}
-
 "Whether two measurements agree within `sigmas` standard uncertainties of their difference."
-function compatible(a::Measurement{T}, b::Measurement{T}; sigmas::Union{Int,Float64} = 2) where {T<:FloatLike}
+function compatible(a::Measurement{T}, b::Measurement{T}; sigmas::Union{Int,Float64} = 2)::Bool where {T<:FloatLike}
     d = a - b
     return abs(d.val) <= oftype(d.err, sigmas) * d.err        # F: sigmas * d.err
 end
-compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64} = 2) where {T<:FloatLike} = compatible(a, Measurement{T}(b, zero(T)); sigmas)
+(compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64} = 2)::Bool) where {T<:FloatLike} = compatible(a, Measurement{T}(b, zero(T)); sigmas)
 
 """
     weightedmean(xs)

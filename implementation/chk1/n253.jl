@@ -10,7 +10,7 @@ right(length(L) == 5 && isempty(own) && all(a -> a.mod === AShim, L), "ACaller r
 a = only(filter(a -> a.method.name === :total, L))
 right(a.site.text == "sum(v)::F" && a.site.line == 8 && endswith(string(a.site.file), "AShim.jl") && a.call <: Tuple{typeof(sum), Vector} && a.result === FloatLike, "each with its place, call and types: $a")
 # (2) a checked module over them, and what its report says
-include_string(Main, "module Down\nusing TraitWorld, ACaller\n@enforce_fully_typed @trait_module\nexport d\nd(v::Vector{F}) where {F <: FloatLike} = calc(v)\nend")
+include_string(Main, "module Down\nusing TraitWorld, ACaller\n@enforce_fully_typed @trait_module\nexport d\n(d(v::Vector{F})::F) where {F <: FloatLike} = calc(v)\nend")
 right(B.passed(ACaller) && B.passed(AShim) && B.RECHECKED[] == 0, "both pass by their images' verdicts")
 s = Base.invokelatest(() -> sprint(show, MIME"text/plain"(), check_bounds(Main.Down)))
 right(occursin("fully typed, given 5 assumptions (5 of the packages it uses)", s), "the message counts them: $s")
@@ -40,7 +40,7 @@ c0 = live(); nmine = count(ci -> mine(CC.get_ci_mi(ci).def), c0)
 @eval using ALater
 ended = [ci for ci in c0 if ci.max_world != typemax(UInt)]
 right(nmine >= 7 && isempty(ended), "a later method of each assumed function ends none of $nmine code instances of the two packages, nor of $(length(c0) - nmine) of Base's at their types: $(length(ended)) $(first([CC.get_ci_mi(c).specTypes for c in ended], 5))")
-include_string(Main, "module Down2\nusing TraitWorld, ACaller\n@enforce_fully_typed @trait_module\nexport d\nd(v::Vector{F}) where {F <: FloatLike} = calc(v)\nend")
+include_string(Main, "module Down2\nusing TraitWorld, ACaller\n@enforce_fully_typed @trait_module\nexport d\n(d(v::Vector{F})::F) where {F <: FloatLike} = calc(v)\nend")
 right(B.passed(ACaller) && B.RECHECKED[] == 0, "nor a kept verdict: $(B.RECHECKED[]) entries checked again")
 right(Base.invokelatest(() -> AShim.mag(only(AShim.uniq([ALater.My(-1.0)])))) === ALater.My(1.0), "and the later type goes through")
 # (5) a member that has no method: found by the check of the assumptions

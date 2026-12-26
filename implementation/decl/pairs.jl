@@ -9,8 +9,9 @@ const CASES = Any[]
 long(l) = (m = match(r"^((?:@inline )?[\w.!]+\(.*?\)::.*? where \{.*?\}+) = (.*)$", l); m === nothing ? l : "function $(m[1])\nreturn $(m[2])\nend")
 c(n, want, body, calls...; dep = "", plain = "", k...) = push!(CASES, (; n, want, body, calls, dep, plain))
 include("declared.jl")
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e
-trait_module(name, body, dep) = include_string(Main, "module $name\nusing TraitWorld$dep\n@enforce_fully_typed @trait_module\n$(join(long.(split(body, '\n')), "\n"))\nend")
+trait_module(name, body, dep) = include_stated(Main, "module $name\nusing TraitWorld$dep\n@enforce_fully_typed @trait_module\n$(join(long.(split(body, '\n')), "\n"))\nend")
 function verdict(k, q)
     try
         Base.with_logger(Base.CoreLogging.NullLogger()) do
@@ -20,7 +21,7 @@ function verdict(k, q)
         end
         return :pass, ""
     catch e
-        e = unwrap(e); return e isa TraitWorld.BoundsCheckError ? :refuse : :error, sprint(showerror, e)
+        e = unwrap(e); return e isa TraitWorld.PackageCheckError ? :refuse : :error, sprint(showerror, e)
     end
 end
 # `says`: a name and a text its refusal holds

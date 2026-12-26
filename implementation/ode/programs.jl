@@ -8,18 +8,19 @@ if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no en
     exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
 end
 const TW = TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
 "The module's refusal, or nothing."
 function load(n, body, using_ = "")
     try
-        quiet(() -> include_string(Main, "module $n\nusing TraitWorld\n$using_\n@enforce_fully_typed @trait_module\n$body\nend")); return nothing
+        quiet(() -> include_stated(Main, "module $n\nusing TraitWorld\n$using_\n@enforce_fully_typed @trait_module\n$body\nend")); return nothing
     catch e
-        return first(replace(sprint(showerror, unwrap(e)), r"\s+" => " "), 400)
+        return replace(sprint(showerror, unwrap(e)), r"\s+" => " ")
     end
 end
 const FAILS = Ref(0); const COUNT = Ref(0)
-fail(n, s) = (FAILS[] += 1; println("FAIL ", n, ": ", s))
+fail(n, s) = (FAILS[] += 1; println("FAIL ", n, ": ", first(s, 600)))
 # `mods`: the packages in order, each `name => text` (it uses those before it by its own `using ..A`); `go`: the user's program
 function load_all(mods)
     for (n, b) in mods

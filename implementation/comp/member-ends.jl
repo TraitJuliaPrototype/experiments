@@ -9,12 +9,12 @@ function cis(m); out = Core.CodeInstance[]
     return out
 end
 function main()
-    K = B.kept_of(P); w0 = Base.get_world_counter(); e0 = B.ended_entries(K)[1]
+    B.decide!(P); K = B.kept_of(P); w0 = Base.get_world_counter(); e0 = B.ended_entries(K)[1]
     before = IdDict(e.method => cis(e.method) for e in K.entries); all0 = Any[]; Base.visit(m -> (m isa Method && Base.moduleroot(m.module) === P && append!(all0, cis(m)); nothing), Core.methodtable)
     Core.eval(Main, :(import $(Symbol(ARGS[2])))); Base.invokelatest(after, K, before, all0, e0)
 end
 function after(K, before, all0, e0)
-    w = Base.get_world_counter(); gone(cs) = count(ci -> ci.max_world != typemax(UInt), cs)
+    B.decide!(P); w = Base.get_world_counter(); gone(cs) = count(ci -> ci.max_world != typemax(UInt), cs)
     ended = filter(e -> !any(x -> x.method === e.method && x.rests == e.rests, e0), B.ended_entries(K)[1])
     println("ENDS\t", ARGS[1], " after ", ARGS[2], "\tentries whose verdict ended ", length(ended), " (", length(e0), " ended before the load)\tcompiled instances of the package that ended ", gone(all0), " of ", length(all0))
     for e in ended
