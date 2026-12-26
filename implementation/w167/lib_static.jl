@@ -23,13 +23,15 @@
 include(joinpath(@__DIR__, "flags.jl"))
 using .W167Flags: g2, facts, natives, fromimage
 include(joinpath(@__DIR__, "..", "w157", "census_lib.jl"))   # faults, succ, kindof (its own `bit` is not used)
-const HOOKS = (:__init__, :_member_hook, :_definition_hook, :_expand_definition, :_module_end_hook, :_image_methods_hook,
+const HOOKS = (:__init__, :_member_hook, :_definition_hook, :_module_end_hook, :_image_methods_hook,
                :_fully_typed_hook, :_deletion_hook, :_strict_at_load!, :_report_at_load!, :_report_endings!)
 const EXCEPTIONS = Dict{String,String}(
     "_trait" => "the expansion of `@trait`: it builds syntax from the user's expressions (values of any type), where " *
                 "the macro expands (a package's build, the prompt), never at a load or at a method's definition",
     "_equation_value_method" => "a part of `@trait`'s expansion (`_trait`), as above",
     "_check_inputs_fixed" => "a part of `@trait`'s expansion (`_trait`), as above: the check of an operation's inputs",
+    "_owner_declaration" => "the expansion of `@owner_only`, as `_trait` is that of `@trait`",
+    "@owner_only (closure)" => "the same: the macro's loop over what the user wrote",
     "_calls" => "asked by the bounds engine alone, which runs behind `_runtime_site`",
     "_same_type_in" => "as above",
     "_check_instance" => "makes a member's check instance (traits §5.10): it calls Julia's compiler (an interpreter of the " *

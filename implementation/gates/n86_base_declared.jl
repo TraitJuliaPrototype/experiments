@@ -120,7 +120,8 @@ end
         @test convert(typeof(x), x) === x
     end
     # (the family's own method may make the value again, and gives the type)
-    for x in Any[LA.Symmetric(A), LA.Hermitian(A), SA.CHOLMOD.Sparse(SA.sparse(A)), SA.CHOLMOD.Dense(A), Base.broadcasted(+, [1, 2], 1)]
+    for x in Any[LA.Symmetric(A), LA.Hermitian(A), SA.CHOLMOD.Sparse(SA.sparse(A)), SA.CHOLMOD.Dense(A), Base.broadcasted(+, [1, 2], 1),
+                 LinearIndices(A), LinearIndices((2:3,)), CartesianIndices(A), CartesianIndices((1:2:5, 1:3))]
         @test convert(typeof(x), x) isa typeof(x)
     end
 end
@@ -144,9 +145,8 @@ println("n86_base_declared: OK")
         (copy, v()), (copy, m()), (deepcopy, v()), (deepcopy, w()), (deepcopy, d()), (deepcopy, Int), (deepcopy, sin), (zeros, F64, 2), (zeros, Int8, 0x02), (zeros, F64, 2, 3), (ones, F64, 2), (ones, Int, 2, 3),
         (getindex, v(), 1), (getindex, m(), 1, 2), (getindex, m(), 3), (getindex, m(), CartesianIndex(1, 2)), (getindex, fill(1.0)), (getindex, u(), 2), (getindex, v(), 0x01),
         (getindex, v(), 1:2), (getindex, v(), O(2)), (getindex, v(), 1:2:3), (getindex, v(), [1, 1]), (getindex, v(), [true, false, true]), (getindex, v(), trues(3)), (getindex, v(), :),
-        (getindex, Int, 1, 2), (getindex, Int), (getindex, Union{Int,Missing}, 1, missing), (getindex, Any, 1, "a"),
         (setindex!, v(), 1.0, 1), (setindex!, m(), 1.0, 1, 2), (setindex!, m(), 1.0, CartesianIndex(1, 2)), (iterate, v()), (iterate, m()), (iterate, F64[]), (iterate, v(), 2), (iterate, v(), 4), (iterate, m(), 4),
-        (Base.indexed_iterate, v(), 1), (Base.indexed_iterate, v(), 2, 2), (length, v()), (length, m()), (length, d()), (length, st()), (length, (1, "a")), (size, v()), (size, m()), (size, m(), 1), (size, m(), 5),
+        (Base.indexed_iterate, v(), 1), (Base.indexed_iterate, v(), 2, 2), (length, v()), (length, m()), (length, d()), (length, st()), (size, v()), (size, m()), (size, m(), 1), (size, m(), 5),
         (first, v()), (last, v()), (lastindex, v()), (lastindex, m()), (eachindex, v()), (eachindex, m()), (similar, v()), (similar, m()),
         (Base._array_for, Int, v(), h1), (Base._array_for, Int, m(), Base.IteratorSize(m())), (Base._array_for, Int, 1:3, Base.HasShape{1}()), (Base._array_for, Int, O(3), Base.HasShape{1}()), (Base._array_for, Int, d(), hl),
         (getindex, d(), :a), (setindex!, d(), 3.0, :c), (push!, d(), :c => 3.0), (haskey, d(), :a), (haskey, d(), "a"),

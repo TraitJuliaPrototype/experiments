@@ -10,6 +10,14 @@ Set{Tuple{String,String,Symbol}}([
     # at the engine's reading of a declared result that names a variable
     ("convert", "Tuple{typeof(convert), Type{T}, NTuple{N, Any}} where {N, T<:Tuple}", :wider),
     ("convert", "Tuple{typeof(convert), Type{Base.AnnotatedChar{C}}, C} where C<:AbstractChar", :wider),
+    # (a declared result at arguments that do not fix its variables is bounded by what they say: `Array{E}` of no known
+    # dimension gives `E`, where Julia's inference gives `Any`; the two `convert` methods assert their result's type)
+    ("convert", "Tuple{typeof(convert), Type{LinearIndices{N, R}}, LinearIndices{N, R} where R<:NTuple{N, AbstractUnitRange{Int64}}} where {N, R<:NTuple{N, AbstractUnitRange{Int64}}}", :wider),   # indices.jl:525
+    ("convert", "Tuple{typeof(convert), Type{CartesianIndices{N, R}}, CartesianIndices{N, R} where R<:NTuple{N, OrdinalRange{Int64, Int64}}} where {N, R}", :wider),   # multidimensional.jl:381
+    ("getindex", "Tuple{typeof(getindex), Array, Int64, Int64, Vararg{Int64}}", :wider),   # array.jl:960
+    ("getindex", "Tuple{typeof(getindex), Array, Integer, Vararg{Integer}}", :wider),   # abstractarray.jl:1366
+    ("getindex", "Tuple{typeof(getindex), Array, Union{Integer, CartesianIndex}, Vararg{Union{Integer, CartesianIndex}}}", :wider),   # multidimensional.jl:775
+    ("getindex", "Tuple{typeof(getindex), AbstractArray, Vararg{Any}}", :wider),   # abstractarray.jl:1360
     # &: 1
     ("&", "Tuple{typeof(&), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
     # ==: 86
