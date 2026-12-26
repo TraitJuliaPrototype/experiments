@@ -1,0 +1,58 @@
+node csp14c07, load 48.81 29.54 25.78, 2026-12-25T20:30:21+01:00, julia next 569d9b62df, TraitWorld 4e093c2, engine off, sources 8ae24137
+seeds 1 to 200, callers 12, events 10
+STALE seed 11 after `op1(w::Union{FX{Int},FY{Int}}) = 29`: vec op1 FX(3) FA(3) 1: 1 for 29
+    before it: delete op1(w::FX{S1}) ; op1(w::Union{Sub,Nothing}) = (seen(w); 27) ; @implement Other AB{Int} ; op3(y::Int, w::FX{<:Real}) = 28 ; delete op3(y::Int, w::FX{<:Real}) ; delete op1(w::Union{Sub,Nothing})
+STALE seed 17 after `op1(w::FX{Int}) = (s = 27; for i in 1:2; s += i; end; s - 3)`: load op1 FX(3) FX("a") Base.inferencebarrier(1): 1 for 27
+    before it: op4(w::FX{S1}) = (s = 25; for i in 1:2; s += i; end; s - 3) ; op2(w::FX{Int}, y::Int) = 26
+STALE seed 25 after `op1(w::Union{FX{Int},FY{Int}}) = (Base.inferencebarrier(true)::Bool ? 26 : -26)`: two op1 FX(3) FY(:a) 1: (1, 2, 2) for (26, 2, 2)
+STALE seed 30 after `op1(w::FZ{<:Real}) = (Base.inferencebarrier(true)::Bool ? 27 : -27)`: nosp op1 FZ(2.0,1) FY(:a) Base.inferencebarrier(1): 3 for 27
+    before it: op4(w::S1) = op2(w, 1) * 1000 + 25.5 ; take back Sub FX{Int} ; @implement Other Grow ; again: op1(w::S1) = (s = 26; for i in 1:2; s += i; end; s - 3) ; take back Other Grow ; @implement Sub S2
+STALE seed 36 after `op1(w::FY{Symbol}) = 27`: union op1 FY(:a) FX("a") 1: 2 for 27
+    before it: op2(w::FX{Float64}, y::Union{Int,Nothing}) = Base.inferencebarrier(25)::Int64 ; op4(w::Sub) = Base.inferencebarrier(26)::Int64
+STALE seed 44 after `op1(w::FA{<:Real}) = (Base.inferencebarrier(true)::Bool ? 28 : -28)`: vec op1 FA(3) FX(3) 1: 6 for 28
+    before it: op1(w::Union{Sub,Nothing}) = (s = 25; for i in 1:2; s += i; end; s - 3) ; take back Other FX{Int} ; again: op1(w::S2) = (Base.inferencebarrier(true)::Bool ? 26 : -26) ; again: op4(w::FX) = Base.inferencebarrier(27)::Int64
+STALE seed 46 after `op1(w::FZ{<:Real}) = 28`: test op1 FZ(1,2) FX(3) nothing: (3, 2) for (28, 2)
+    before it: delete op1(w::FX{S1}) ; delete op4(w::FY{<:Real}) ; op1(w::FA{<:Real}) = 27
+STALE seed 55 after `op3(y::Int, w::FZ{<:Real}) = (s = 27; for i in 1:2; s += i; end; s - 3)`: test op3 FZ(1,2) FX("a") 1: (15, 2) for (27, 2)
+    before it: op3(y::Int, w::FX{S1}) = (s = 26; for i in 1:2; s += i; end; s - 3)
+STALE seed 60 after `op1(w::FX{Int}) = 29`: vec op1 FX(3) FX(3) nothing: 1 for 29
+    before it: op1(w::FX{Float64}) = op2(w, 1) * 1000 + 26 ; op3(y::Int, w::FZ{<:Real}) = atset(w) * 1000 + 27 ; op4(w::S1) = atset(w) * 1000 + 28 ; @implement Sub S1 ; @implement Sub AB{T} where {T}
+STALE seed 62 after `op1(w::Union{FX{Int},FY{Int}}) = (s = 32; for i in 1:2; s += i; end; s - 3)`: field op1 FX(3) FZ(1,2) 1: 7001 for 32
+    before it: @implement Other S1 ; op4(w::FX{S1}) = op2(w, 1) * 1000 + 26.5 ; op1(w::Sub) = 27 ; @implement Sub FZ{P} where {P} ; op1(w::AB{Int}) = 28 ; op1(w::FX{S1}) = (s = 29; for i in 1:2; s += i; end; s - 3) ; op1(w::FZ{<:Real}) = 30 ; again: op1(w::FX{S1}) = 31
+STALE seed 62 after `op1(w::Union{FX{Int},FY{Int}}) = (s = 32; for i in 1:2; s += i; end; s - 3)`: sum op1 FX(3) FX(3) 1: 700107001 for 3200032
+    before it: @implement Other S1 ; op4(w::FX{S1}) = op2(w, 1) * 1000 + 26.5 ; op1(w::Sub) = 27 ; @implement Sub FZ{P} where {P} ; op1(w::AB{Int}) = 28 ; op1(w::FX{S1}) = (s = 29; for i in 1:2; s += i; end; s - 3) ; op1(w::FZ{<:Real}) = 30 ; again: op1(w::FX{S1}) = 31
+STALE seed 66 after `op1(w::FX{Int}) = (s = 27; for i in 1:2; s += i; end; s - 3)`: field op1 FX(3) S2(4) 1: 1 for 27
+    before it: op3(y::Int, w::Grow) = op2(w, 1) * 1000 + 26
+STALE seed 70 after `op1(w::FX{<:Real}) = (Base.inferencebarrier(true)::Bool ? 31 : -31)`: two op1 FX(3) FX(3.0) 1: (1, 31, 31) for (31, 31, 31)
+    before it: op1(w::FY{Int}) = (Base.inferencebarrier(true)::Bool ? 25 : -25) ; op2(w::FY{<:Real}, y) = (s = 26; for i in 1:2; s += i; end; s - 3) ; op3(y::Int, w::Union{FX{Int},S1}) = (seen(w); 27) ; again: op1(w::FA) = (s = 28; for i in 1:2; s += i; end; s - 3) ; op1(w::FY{Int}) = 29 ; op3(y::Int, w::FZ{<:Real}) = (seen(w); 30)
+STALE seed 76 after `op4(w::Union{FX{Int},S1}) = (s = 29.5; for i in 1:2; s += i; end; s - 3)`: try op4 FX(3) S1() Base.inferencebarrier(1): 19 for 29.5
+    before it: op1(w::Union{FX{Int},FY{Int}}) = op2(w, 1) * 1000 + 27 ; delete op1(w::Union{FX{Int},FY{Int}}) ; op4(w::Grow) = 28 ; take back Other FX{Int}
+STALE seed 76 after `op4(w::Union{FX{Int},S1}) = (s = 29.5; for i in 1:2; s += i; end; s - 3)`: vec op4 FX(3) S1() Base.inferencebarrier(1): 19 for 29.5
+    before it: op1(w::Union{FX{Int},FY{Int}}) = op2(w, 1) * 1000 + 27 ; delete op1(w::Union{FX{Int},FY{Int}}) ; op4(w::Grow) = 28 ; take back Other FX{Int}
+STALE seed 91 after `op1(w::FX{S1}) = op2(w, 1) * 1000 + 25`: vec op1 FX(S1()) S2(4) 2.0: 1 for 7025
+STALE seed 92 after `op1(w::FX{Float64}) = 26`: two op2 FA(3) FX(3.0) nothing: (12, 1, 7) for (12, 26, 7)
+    before it: op2(w::Sub, y::Union{Int,Nothing}) = (s = 25; for i in 1:2; s += i; end; s - 3) ; delete op2(w::Sub, y::Union{Int,Nothing})
+STALE seed 101 after `op2(w::FA{<:Real}, y::Union{Int,Nothing}) = (s = 32; for i in 1:2; s += i; end; s - 3)`: nosp op2 FA(3) S2(4) 1: 12 for 32
+    before it: op4(w::All{Grow,Other}) = (s = 25; for i in 1:2; s += i; end; s - 3) ; op2(w::S2, y::Int) = (Base.inferencebarrier(true)::Bool ? 26 : -26) ; op4(w::FX{S1}) = (seen(w); 27) ; @implement Other FY{P} where {P} ; op2(w::S2, y) = (seen(w); 28) ; op3(y::Int, w::AB{Int}) = 29 ; take back Other FY{P} where {P} ; op1(w::Union{Sub,Nothing}) = 30 ; again: op3(y::Int, w::S1) = 31
+STALE seed 104 after `op1(w::FX{Int}) = (seen(w); 30)`: sum op1 FX(3) FX("a") 1: 100001 for 3000001
+    before it: again: op2(w::S2, y) = (seen(w); 25) ; @implement Sub FZ{P} where {P} ; again: op1(w::FA) = (Base.inferencebarrier(true)::Bool ? 26 : -26) ; op4(w::All{Sub,Other}) = (seen(w); 27) ; again: op2(w::FX, y) = (s = 28; for i in 1:2; s += i; end; s - 3) ; again: op4(w::FZ) = (Base.inferencebarrier(true)::Bool ? 29 : -29)
+STALE seed 114 after `op3(y::Int, w::FX{<:Real}) = (seen(w); 27)`: vec op3 FX(3) S1() 2.0: 1013 for 27
+    before it: op4(w::FX{<:Real}) = 26.5
+STALE seed 114 after `op1(w::FX{Int}) = 29`: load op1 FX(3) S2(4) nothing: 1 for 29
+    before it: op4(w::FX{<:Real}) = 26.5 ; op3(y::Int, w::FX{<:Real}) = (seen(w); 27) ; op1(w::S1) = (seen(w); 28)
+STALE seed 142 after `op1(w::Union{FX{Int},S1}) = (Base.inferencebarrier(true)::Bool ? 28 : -28)`: vec op1 FX(3) FA(2.0) Base.inferencebarrier(1): 1 for 28
+    before it: again: op3(y::Int, w::FY) = atset(w) * 1000 + 27 ; @implement Other AB{Int} ; @implement Sub FX{P} where {P} ; delete op4(w::Union{FX{Int},FY{Int}}) ; @implement Sub S2 ; take back Sub S2 ; take back Sub FX{P} where {P}
+STALE seed 147 after `op1(w::FX{S1}) = Base.inferencebarrier(28)::Int64`: vec op1 FX(S1()) FA(2.0) Base.inferencebarrier(1): 1 for 28
+    before it: op1(w::Union{Sub,Nothing}) = 27
+STALE seed 173 after `op2(w::S2, y::Union{Int,Nothing}) = (s = 30; for i in 1:2; s += i; end; s - 3)`: test op2 S2(4) FX("a") Base.inferencebarrier(1): (11, 2) for (30, 2)
+    before it: op1(w::Union{FX{Int},S1}) = (s = 25; for i in 1:2; s += i; end; s - 3) ; delete op1(w::Union{FX{Int},S1}) ; op1(w::Union{FX{Int},S1}) = 26 ; op3(y::Int, w::All{Sub,Other}) = Base.inferencebarrier(27)::Int64 ; op2(w::Grow, y::Any) = (s = 28; for i in 1:2; s += i; end; s - 3) ; again: op4(w::FZ) = (Base.inferencebarrier(true)::Bool ? 29 : -29)
+STALE seed 188 after `op2(w::Union{FX{Int},S1}, y::Union{Int,Nothing}) = 30`: vec op2 S1() S2(4) Base.inferencebarrier(1): 10 for MethodError
+    before it: op3(y::Int, w::FX{<:Real}) = op2(w, 1) * 1000 + 28 ; delete op4(w::Union{FX{Int},FY{Int}}) ; op1(w::FX{Int}) = (s = 29; for i in 1:2; s += i; end; s - 3)
+STALE seed 191 after `op4(w::FX{S1}) = 29.5`: sum op4 FZ(2.0,1) FX(S1()) 2.0: 2101019 for 2.1000295e6
+    before it: op1(w::FZ{<:Real}) = 26 ; op4(w::FY{Symbol}) = 27 ; op1(w::FZ{<:Real}) = Base.inferencebarrier(28)::Int64 ; @implement Other FY{P} where {P}
+STALE seed 193 after `op1(w::FX{Int}) = (Base.inferencebarrier(true)::Bool ? 29 : -29)`: sum op1 FA(2.0) FX(3) 1: 600001 for 600029
+    before it: op3(y::Int, w::Sub) = (s = 25; for i in 1:2; s += i; end; s - 3) ; op1(w::Sub) = (s = 26; for i in 1:2; s += i; end; s - 3) ; op4(w::FY{Symbol}) = (s = 27; for i in 1:2; s += i; end; s - 3) ; op1(w::S2) = 28 ; @implement Sub FX{P} where {P}
+SUM seeds 200, with a stale answer 24, stale 27, copies 6528, asked 22128, events 1844
+STALE by forms: union 1 field 2 nosp 2 two 3 load 2 sum 4 try 1 vec 9 test 3
+STALE by events: defined 27
+    200 

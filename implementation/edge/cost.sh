@@ -1,0 +1,11 @@
+#!/bin/bash
+# instructions (user) of loads, of a definition, of inference, and the size of the images, `next` and this stage: logs/cost.log.   tools-local/onnode.sh -c 2 -m 30G -t 1:00:00 -- bash <this>
+H=$(cd "$(dirname "$0")" && pwd); L=$H/logs/cost.log; : > $L; export JULIA_NUM_THREADS=1 DSET=cost
+arm() { export A=$1; source $H/common.sh; PJ="$J --project=$WORK"; }
+ALL="using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations"
+INF='const C = Base.Compiler; for r in 1:3, f in (sort, print, show, collect, map, filter, join, split, copy, push!, get, parse), m in methods(f); s = Base.unwrap_unionall(m.sig); Base.has_free_typevars(s) || !(m.sig isa DataType) || (try; C.typeinf_ext(C.NativeInterpreter(), C.specialize_method(m, m.sig, Core.svec()), C.SOURCE_MODE_ABI); catch; end); end'
+SET='module S; using TraitWorld; struct F{P}; x::P; end; @trait G begin g(x::G)::Int end; g(w::F) = 1; @implement G F{P} where {P}; @noinline w(x::G) = (Base.inferencebarrier(x); 0); w(F(1)); w(F(1.0)); for i in 1:300; @eval $(Symbol(:c, i))(v::Vector{G}) = (s = 0; for x in v; s += g(x); end; s + $i); @eval $(Symbol(:c, i))(G[F(1)]); end; end'
+for a in next edge; do ( arm $a; header >> $L; for i in 1 2; do $PJ -e "$ALL"; done > /dev/null 2>&1; C=${JULIA_DEPOT_PATH%%:*}/compiled/v1.13; for p in TraitWorld TraitCSV TraitTables TraitMakie ODECore TraitDifferentialEquations; do echo "$a	the image of $p	$(stat -c %s $C/$p/*.so | sort -n | tail -1 | awk '{printf "%.3f", $1 / 1e6}') MB" >> $L; done ); done
+ins() { n=$1; shift; perf stat -r 5 -x, -e instructions:u -o $TMPDIR/ps-$A "$@" > /dev/null 2>&1; echo "$A	$n	$(grep instr $TMPDIR/ps-$A | awk -F, '{printf "%.3f G (+- %s)", $1/1e9, $4}')" >> $L; }
+for a in next edge; do ( arm $a; ins "load TraitWorld" $PJ -e "using TraitWorld"; ins "load all ports" $PJ -e "$ALL"; ins "inference of Base's functions" $PJ -e "$INF"; ins "the same with the ports loaded" $PJ -e "$ALL; $INF"; ins "300 callers of a split, defined and called" $PJ -e "$SET" ); done
+awk -F'\t' '{split($3, x, " "); v[$2 "\t" $1] = x[1]; n[$2]} END {for (k in n) if (v[k "\tnext"] > 0) printf "SUM\t%s\t%s\t%s\t%+.2f %%\n", k, v[k "\tnext"], v[k "\tedge"], 100 * (v[k "\tedge"] / v[k "\tnext"] - 1)}' $L | sort >> $L; grep SUM $L
