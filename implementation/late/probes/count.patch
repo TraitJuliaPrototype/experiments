@@ -1,0 +1,28 @@
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -4095,9 +4095,17 @@
+     JL_UNLOCK(&mc->writelock);
+ }
+ 
++static jl_value_t *opened_type(jl_value_t *t, int depth);
++static size_t cnt_ins, cnt_kept, cnt_any, cnt_could, cnt_pairs;
++static void cnt_print(void) { jl_safe_printf("COUNT insertions %zu, calls at a set they leave %zu, meeting the method with each set as Any %zu, with each type that could join a set in it %zu, pairs recorded %zu\n", cnt_ins, cnt_kept, cnt_any, cnt_could, cnt_pairs); }
+ static void record_kept_edges(jl_array_t *kept, jl_value_t *newsig, size_t max_world)
+ {
+     size_t n = jl_array_nrows(kept);
++    if (cnt_ins++ == 0) atexit(cnt_print);
++    cnt_kept += n / 2;
++    for (size_t i = 0; i + 1 < n; i += 2) if (jl_atomic_load_relaxed(&((jl_code_instance_t*)jl_array_ptr_ref(kept, i + 1))->max_world) == ~(size_t)0) { jl_value_t *q = jl_array_ptr_ref(kept, i), *o = opened_type(q, 0);
++        JL_GC_PUSH1(&o); cnt_any += !jl_has_empty_intersection(o, newsig); int c = could_meet(q, newsig); cnt_could += c;
++        if (c && getenv("CNT")) { jl_value_t *ce = late_method_cells(q, newsig, max_world); jl_safe_printf("CELLS "); jl_static_show(JL_STDERR, q); jl_safe_printf("  METHOD "); jl_static_show(JL_STDERR, newsig); jl_safe_printf("  = "); jl_static_show(JL_STDERR, ce); jl_safe_printf("\n"); } JL_GC_POP(); }
+     if (n == 0)
+         return;
+     jl_value_t *cells = NULL;
+@@ -4125,6 +4133,7 @@
+                 if (ptrhash_get(&cells_of, jl_array_ptr_ref(kept, i)) == cells && jl_atomic_load_relaxed(&caller->max_world) == ~(size_t)0)
+                     jl_array_ptr_1d_push(callers, (jl_value_t*)caller);
+             }
++            cnt_pairs += jl_array_nrows(callers);
+             add_pair_backedges(cell, callers);
+         }
+     }

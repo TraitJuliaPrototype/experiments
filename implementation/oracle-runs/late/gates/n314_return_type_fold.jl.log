@@ -1,0 +1,22 @@
+PASS c1 gives plain code's answer: Union{Nothing, Tuple{Char, Int64}}
+PASS c1, iterate at String: a dispatch tuple, facts at any depth: folded
+PASS c2 gives plain code's answer: Union{Nothing, Int64}
+PASS c2, a callee's callee: folded
+PASS c3 gives plain code's answer: Union{Float64, Int64}
+PASS c3, two concrete splits: folded
+PASS c4 gives plain code's answer: Union{Nothing, Bool, Char, Float64, String}
+PASS c4, two unions of three, past Julia's cost of splitting: asked at run time
+PASS c5 gives plain code's answer: Union{Char, Float64, Int64}
+PASS c5, an abstract argument: asked at run time
+PASS c6 gives plain code's answer: Union{Nothing, Float64, Int64}
+PASS c6, plain inference speculates below: asked at run time
+PASS c7 gives plain code's answer: Union{}
+PASS c7, no method: `Union{}`: folded
+PASS c8 gives plain code's answer: Union{Nothing, Tuple{Char, Int64}}
+PASS c8, through promote_op: folded
+PASS a callee's callee redefined: Union{Int64, String}
+PASS a split's method redefined: Union{Float64, String}
+PASS a method added where there was none: Symbol
+PASS an image keeps the answer through an unrelated load and follows a related one: 1; Union{Nothing, Tuple{Int64, Int64}}; 1; Union{Nothing, Tuple{Int64, Int64}}; 0; Union{Nothing, Tuple{Float64, Int64}}
+n314_return_type_fold: OK
+LIMIT: peak 600 MB, 4 s
