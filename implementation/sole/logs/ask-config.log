@@ -1,0 +1,25 @@
+node csp14c04, 2026-12-26T12:52:27+01:00, julia a15ed941b3, TraitWorld bf7c70a+dirty, engine on
+== load ConfigA
+== session
+program fully typed: false
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 2 causes:
+  /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-config-sole-on/prog.jl:3  `verbose()` reaches code whose types are not known: `SETTINGS[:verbose]` is `Any` in `verbose` (ConfigA/src/ConfigA.jl:9)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      2 calls are refused because of it, as `isequal(::Bool, ::Any)`
+  /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-config-sole-on/prog.jl:3  `columns!([1, 2, 3 + length(args)])` reaches code whose types are not known: `SETTINGS[:width]` is `Any` in `columns!` (ConfigA/src/ConfigA.jl:13)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      1 call is refused because of it: `push!(::Vector{Int64}, ::Any)`
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+86 true
+main returns 0
+86 true
+SOLE laid|ConfigA|verbose at ConfigA.jl:8|fails|isequal(::Bool, ::Any) does not build: ==( x::Bool, y::Any )::Any in isequal at operators.jl:178
+SOLE laid|ConfigA|columns! at ConfigA.jl:12|fails|push!(::Vector{Int64}, ::Any) does not build: convert( Int64::Type{Int64}, item::Any )::Any in push! at array.jl:1344
+SOLE laid time|ConfigA|0.37 s, asked 5, check 0.07
+SOLE none|ConfigA|verbose at ConfigA.jl:8|fails|isequal(::Bool, ::Any) does not build: ==( x::Bool, y::Any )::Any in isequal at operators.jl:178
+SOLE none|ConfigA|columns! at ConfigA.jl:12|fails|push!(::Vector{Int64}, ::Any) does not build: convert( Int64::Type{Int64}, item::Any )::Any in push! at array.jl:1344
+SOLE none time|ConfigA|0.11 s, asked 5, check 0.07
+SOLE session|ConfigA|verbose at ConfigA.jl:8|fails|isequal(::Bool, ::Any) does not build: ==( x::Bool, y::Any )::Any in isequal at operators.jl:178
+SOLE session|ConfigA|columns! at ConfigA.jl:12|fails|push!(::Vector{Int64}, ::Any) does not build: convert( Int64::Type{Int64}, item::Any )::Any in push! at array.jl:1344
+SOLE session time|ConfigA|0.55 s, asked 5, check 0.31

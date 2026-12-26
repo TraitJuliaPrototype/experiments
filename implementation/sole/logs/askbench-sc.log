@@ -1,0 +1,82 @@
+BENCH	TableCore	sc	check 3.49 s	95 calls in 2.35 s, compiling 1.82 s, not building 3; first 0.12, slowest [1.09, 0.46, 0.12, 0.1]
+  1.085 s  Tuple{typeof(sortperm), Vector}
+  0.461 s  Tuple{typeof(push!), Vector{Column}, Vector}
+  0.121 s  Tuple{typeof(getindex), Type{String}}
+  0.096 s  Tuple{typeof(print), IOBuffer, DataType}
+  0.082 s  Tuple{typeof(string), Type}
+  0.041 s  Tuple{typeof(map), TraitTables.TableCore.var"#asparsed##0#asparsed##1", String}
+  0.036 s  Tuple{typeof(string), String, String, String, Int64, String, Int64}
+  0.036 s  Tuple{typeof(convert), Type{Vector{_A}} where _A, Vector}
+  0.032 s  Tuple{typeof(join), Vector{String}, String}
+  0.019 s  Tuple{typeof(sizehint!), Vector{Float64}, Int64}
+  0.017 s  Tuple{typeof(getindex), Type{Float64}}
+  0.015 s  Tuple{Type{String}, AbstractString}
+BENCH	ODECore	sc	check 28.09 s	161 calls in 1.0 s, compiling 0.73 s, not building 0; first 0.07, slowest [0.21, 0.13, 0.08, 0.07]
+  0.206 s  Tuple{typeof(string), String, Tuple{Float64, Float64}}
+  0.133 s  Tuple{Type{Float64}, BigFloat}
+  0.08 s  Tuple{typeof(print), IO, String, String, String, Tuple{Float64, Float64}, String}
+  0.074 s  Tuple{Type{Float64}, Float16}
+  0.032 s  Tuple{typeof(string), Int64, String, String, String, Float64, String, Float64}
+  0.022 s  Tuple{typeof(print), IO, String, Symbol, String, String, String}
+  0.022 s  Tuple{typeof(convert), Type{Vector{Callback{Vector{Float64}, Float64, Nothing}}}, Vector{Callback{Vector{Float64}, Float64, Nothing}}}
+  0.019 s  Tuple{typeof(LinearAlgebra.lu!), Matrix{Float64}}
+  0.018 s  Tuple{typeof(^), Float64, Float64}
+  0.015 s  Tuple{typeof(collect), Base.Generator{Vector{Int64}, ODECore.var"#EventState##3#EventState##4"}}
+  0.014 s  Tuple{typeof(convert), Type{Vector{EventCallback{Vector{Float64}, Float64, Nothing}}}, Vector{EventCallback{Vector{Float64}, Float64, Nothing}}}
+  0.013 s  Tuple{typeof(convert), Type{Vector{VectorEventCallback{Vector{Float64}, Float64, Nothing}}}, Vector{VectorEventCallback{Vector{Float64}, Float64, Nothing}}}
+BENCH	PlotCore	sc	check 2.59 s	205 calls in 0.86 s, compiling 0.61 s, not building 0; first 0.08, slowest [0.1, 0.08, 0.08, 0.05]
+  0.104 s  Tuple{Colon, Float64, Float64, Float64}
+  0.08 s  Tuple{typeof(setindex!), Dict{Symbol, Int64}, Int64, Symbol}
+  0.077 s  Tuple{typeof(size), Matrix{Float64}, Int64}
+  0.049 s  Tuple{typeof(string), Float64}
+  0.041 s  Tuple{typeof(log10), Float64}
+  0.032 s  Tuple{Type{Dict{Symbol, Int64}}}
+  0.023 s  Tuple{typeof(Core.kwcall), @NamedTuple{sigdigits::Int64}, typeof(round), Float64}
+  0.019 s  Tuple{typeof(^), Float64, Float64}
+  0.018 s  Tuple{typeof(map), TraitMakie.PlotCore.var"#loglabel##0#loglabel##1", String}
+  0.017 s  Tuple{typeof(setproperty!), Axis, Symbol, Symbol}
+  0.016 s  Tuple{typeof(setproperty!), Lines, Symbol, ColorSpec}
+  0.013 s  Tuple{typeof(setproperty!), Bars, Symbol, ColorSpec}
+BENCH	CSVCore	sc	check 3.55 s	85 calls in 0.94 s, compiling 0.8 s, not building 0; first 0.08, slowest [0.47, 0.08, 0.05, 0.04]
+  0.469 s  Tuple{typeof(push!), Vector{Column}, CSVColumn}
+  0.076 s  Tuple{typeof(<), Int64, Int64}
+  0.048 s  Tuple{typeof(string), Int64, String, Int64}
+  0.036 s  Tuple{typeof(findfirst), TraitCSV.CSVCore.var"#readschema##0#readschema##1"{TraitCSV.CSVCore.Fields, Int64}, Vector{String}}
+  0.028 s  Tuple{typeof(print), IO, String}
+  0.014 s  Tuple{typeof(iterate), Vector{CSVColumn}}
+  0.014 s  Tuple{typeof(first), String, Int64}
+  0.014 s  Tuple{Type{SubString}, String, Int64, Int64}
+  0.011 s  Tuple{typeof(join), Vector{String}, String}
+  0.009 s  Tuple{typeof(string), Char, String, Char}
+  0.008 s  Tuple{typeof(collect), Base.Generator{Vector{UnitRange{Int64}}, TraitCSV.CSVCore.var"#scan##0#scan##1"{String}}}
+  0.007 s  Tuple{Type{UInt8}, Char}
+ERROR: LoadError: ArgumentError: Collection is empty, must contain exactly 1 element
+Stacktrace:
+ [1] _only
+   @ ./iterators.jl:1626 [inlined]
+ [2] only(x::Base.Generator{Base.Iterators.Filter{var"#5#6", Vector{Module}}, typeof(identity)})
+   @ Base.Iterators ./iterators.jl:1621
+ [3] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/askbench.jl:8
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [6] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/askbench.jl:8
+ERROR: LoadError: ArgumentError: Collection is empty, must contain exactly 1 element
+Stacktrace:
+ [1] _only
+   @ ./iterators.jl:1626 [inlined]
+ [2] only(x::Base.Generator{Base.Iterators.Filter{var"#5#6", Vector{Module}}, typeof(identity)})
+   @ Base.Iterators ./iterators.jl:1621
+ [3] top-level scope
+   @ /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/askbench.jl:8
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:322
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [6] _start()
+   @ Base ./client.jl:577
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/sole/askbench.jl:8

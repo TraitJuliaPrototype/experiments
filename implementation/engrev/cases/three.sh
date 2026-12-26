@@ -1,7 +1,7 @@
 #!/bin/bash
 # real packages A, B (which do not know each other) and C (which uses both), each in the fully typed mode, precompiled; then a program: in a session, and trimmed.
 #     onnode.sh … -- bash cases/three.sh <case dir under cases/>      The case dir holds A.jl, B.jl, C.jl, prog.jl (main(args)::Cint)
-source "$(dirname "$0")/../common.sh"; c=$1; n=$(basename $c); D=$W/engrev-tmp/$n-$ENGINE; rm -rf $D; mkdir -p $D/env; H=$AH/cases/$c
+source "$(dirname "$0")/../common.sh"; c=$1; n=$(basename $c); D=$TMPDIR/three-$n-$ARM; rm -rf $D; mkdir -p $D/env; H=$AH/cases/$c
 uuid() { printf '%08x-0000-4000-8000-%012x' $((0x$(echo -n "$n$1" | md5sum | cut -c1-7))) 7; }
 TWU=7a3c1e52-9b4d-4f6e-8a21-5d0c3b9e7f14
 { echo 'julia_version = "1.13.0"'; echo 'manifest_format = "2.0"'; echo; } > $D/env/Manifest.toml

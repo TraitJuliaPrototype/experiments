@@ -1,0 +1,38 @@
+node csp14c04, 2026-12-26T12:52:27+01:00, julia a15ed941b3, TraitWorld bf7c70a+dirty, engine on
+== load WideA
+[ Info: WideA: fully typed; 1 call rests on undeclared code
+== load WideB
+== load WideC
+[ Info: WideC: fully typed; 1 call rests on undeclared code (1 of the packages it uses)
+== session
+program fully typed: false
+not fully typed: main(::Vector{String})
+  a build refuses 2 calls it cannot resolve, for 1 cause:
+  /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-wide-sole-on/prog.jl:3  `report(Reading(1.0))` reaches code whose types are not known: `count(isnothing, v)` is `Any` in `holes` (WideA/src/WideA.jl:7)
+      → the value is made inside the library, so no type written here reaches it: do this step from values whose types are known, or tell the library's owner
+      2 calls are refused because of it, as `+(::Any, ::Int64)`
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 1 dispatched in a session only (`session_sites`)
+3.0 places
+main returns 0
+3.0 places
+SOLE laid|WideA|holes at WideA.jl:6|unbacked|#count#746(::Colon, ::Int64, ::typeof(count), ::typeof(isnothing), ::Vector{Opaque{1}}): at a type the entry leaves open; and 2 more
+SOLE laid time|WideA|0.37 s, asked 2, check 0.08
+SOLE none|WideA|holes at WideA.jl:6|unbacked|#count#746(::Colon, ::Int64, ::typeof(count), ::typeof(isnothing), ::Vector{Opaque{1}}): at a type the entry leaves open; and 2 more
+SOLE none time|WideA|0.11 s, asked 2, check 0.08
+SOLE laid|WideB|Reading at WideB.jl:6|builds|
+SOLE laid|WideB|count at WideB.jl:10|builds|
+SOLE laid time|WideB|0.25 s, asked 2, check 0.04
+SOLE none|WideB|Reading at WideB.jl:6|builds|
+SOLE none|WideB|count at WideB.jl:10|builds|
+SOLE none time|WideB|0.04 s, asked 2, check 0.04
+SOLE laid|WideC|report at WideC.jl:5|fails|holes(::Vector{Reading}) does not build: +( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, 1::Int64 )::Any in holes at /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-wide-sole-on/WideA/src/WideA.jl:8
+SOLE laid time|WideC|0.39 s, asked 3, check 0.14
+SOLE none|WideC|report at WideC.jl:5|fails|holes(::Vector{Reading}) does not build: +( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, 1::Int64 )::Any in holes at /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-wide-sole-on/WideA/src/WideA.jl:8
+SOLE none time|WideC|0.11 s, asked 3, check 0.14
+SOLE session|WideA|holes at WideA.jl:6|unbacked|#count#746(::Colon, ::Int64, ::typeof(count), ::typeof(isnothing), ::Vector{Opaque{1}}): at a type the entry leaves open; and 2 more
+SOLE session time|WideA|0.46 s, asked 2, check 0.33
+SOLE session|WideB|Reading at WideB.jl:6|builds|
+SOLE session|WideB|count at WideB.jl:10|builds|
+SOLE session time|WideB|0.03 s, asked 2, check 0.01
+SOLE session|WideC|report at WideC.jl:5|fails|holes(::Vector{Reading}) does not build: +( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any, 1::Int64 )::Any in holes at /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-wide-sole-on/WideA/src/WideA.jl:8
+SOLE session time|WideC|0.16 s, asked 3, check 0.39
