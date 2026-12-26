@@ -70,7 +70,22 @@ Neither exception hides a fault: in both, the code that runs is asserted at its 
 
 | Condition | Met | Number | Log |
 |---|---|---|---|
-@@TABLE_B@@
+| 5. The 17 programs of 1051 are right or refused by name | yes | 11 right, 6 refused | `logs/first-memrb.log`, `second-memrb.log`, `third-memrb.log` |
+| 5. Gate n343 | yes | 19 of 19; its line in `known.txt` is gone | `logs/gate-n343-memrb.log` |
+| 6. The image's value of a global counts always (1053) | yes | `initmod`, `inittyped`, `caught` right | `logs/third-memrb.log`, `second-memrb.log` |
+| 7. Each disagreement of check and build has its rule (1055) | yes, one stays open | 203 checks; 8 programs differ: in 7 the call that the check refuses can only raise, and the session raises there; `atexit_` is open (1086) | `logs/all-check-memrb.log` |
+| 9. Both simplifications measured | yes | one built, one refuted | §9 |
+| 9. Fewer lines in `forgotten.jl` than at the start | **no** | 1496 at the start, 1723 now | |
+| Generated programs: no difference | yes | 960 programs of `differs`, 32 files of `routes`: 0 | `logs/differs-*-memrb.log`, `routes2-memrb.log`, `routes3-memrb.log` |
+| The nine oracles, engine off, as on `turn` | yes | gates 330 pass, n75, n130 fail (known); lib 29 of 29; corpus 368 of 484, the rest expected | `../oracle-runs/memrB` |
+| Binaries at most 1 % larger | yes | against `turn`: table +0.03 %, report +0.02 %, plot +0.03 %, ode +0.20 %, `comp` -0.01 %. 0 errors, all output equal | `logs/demo-B.txt` |
+| Builds at most 5 % slower | yes | 18, 23, 21, 25.5 s against 18, 22.5, 20, 25.5 s (means of 2, in whole seconds, on a shared node); the four together +1.7 % | `logs/demo-B.txt` |
+
+The numbers are of Julia `cad32da396` and TraitWorld `26920e2`: part B with stage `turn` merged. The reference is `turn` (`a15ed941b3`), which holds `sites` and part A. Against [`../oracle-runs/turn-off`](../oracle-runs/turn-off):
+- **The same:** lib, base, suites, mbuilds, scan (2 known rows), sagc (0 findings), and corpus row by row.
+- **gates:** n343 passes now, and n345 is new.
+- **record:** 638 rows, 14 more, all of known kinds. 13 are the rows of the ODE package that come and go (1088). One is a call of `show` in `with_output_color`, which ten earlier runs have too.
+- **With the engine on** (not asked for by the brief), against [`../oracle-runs/turn-on`](../oracle-runs/turn-on): @@ON@@
 
 ### 5. Objects made at a type known only at run time (1051)
 
@@ -137,6 +152,9 @@ The review's programs, each asked of the check and of the build (`logs/all-check
 
 Neither falls out of part 5. `narrow`, `fieldrhs`, `fieldlegs`, `clo1`, `clo2` are refused as before, and `wrapptr` ends with the message.
 
+One program of the review still crashes, before and after this stage: `saturate`. It calls `identity` through the C function `jl_call1`. The binary has no such code, `jl_call1` gives a null pointer, and the program stores it.
+The review calls the program doubtful. Not pursued.
+
 ### 9. The two simplifications
 
 | | Loses | Decision |
@@ -144,7 +162,7 @@ Neither falls out of part 5. `narrow`, `fieldrhs`, `fieldlegs`, `clo1`, `clo2` a
 | **Places of a frame at constants** (`TakenAnswer.own`) | table +0.02 %, report +0.20 %, plot +0.13 %, ode 0 %, `comp` +0.22 % in size. No error, all output equal (`logs/demo-simp-own-B1.txt` against `demo-B1.txt`) | **built.** One place for each argument and result, 22 lines fewer |
 | **Answers from the edges** (`add_edges!`) | the same sizes (`logs/demo-simp-edges-B1.txt`), and correctness: `constcall2` misses a member and ends with the message (`logs/edges-memrb.log`). The function is known at the constant alone, and is inlined, so no edge and no code names it | not built |
 
-**The aim of fewer lines is not met.** `forgotten.jl` had 1496 lines at the start of the stage, 1552 after part A, and 1701 now. The rule of 1051 is about 170 of them.
+**The aim of fewer lines is not met.** `forgotten.jl` had 1496 lines at the start of the stage, 1552 after part A, and 1723 now. The rule of 1051 is about 190 of them.
 
 ## Findings
 
