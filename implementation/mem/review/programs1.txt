@@ -1,0 +1,231 @@
+#= splatgen: a generator splatted into a varargs function
+@noinline all_(xs...) = (s = 0; for x in xs; s += both(x); end; s)
+run_(n::Int) = all_((i > n ? Pet(i) : Cat(i, 2.0) for i in 1:3)...)
+#= splatvals: a dictionary's values splatted
+@noinline all_(xs...) = (s = 0; for x in xs; s += both(x); end; s)
+run_(n::Int) = (d = Dict{Int,Any}(); d[1] = Pet(n); d[2] = Cat(n, 1.0); all_(values(d)...))
+#= splatvect: a generator splatted into a vector
+run_(n::Int) = (v = Any[(i > n ? Pet(i) : Cat(i, 2.0) for i in 1:3)...]; s = 0; for x in v; s += both(x); end; s)
+#= splatiter: a container of the program's own
+struct Mine; k::Int; end
+Base.iterate(m::Mine, s::Int = 0) = s >= m.k ? nothing : ((s == 0 ? Pet(s) : Cat(s, 3.0)), s + 1)
+Base.length(m::Mine) = m.k
+@noinline all_(xs...) = (s = 0; for x in xs; s += both(x); end; s)
+run_(n::Int) = all_(Mine(n + 2)...)
+#= splattup: the same into a tuple
+struct Mine; k::Int; end
+Base.iterate(m::Mine, s::Int = 0) = s >= m.k ? nothing : ((s == 0 ? Pet(s) : Cat(s, 3.0)), s + 1)
+Base.length(m::Mine) = m.k
+run_(n::Int) = (t = (Mine(n + 2)...,); s = 0; for x in t; s += both(x); end; s)
+#= splatset: a set splatted, with a first argument
+@noinline all_(k::Int, xs...) = (s = k; for x in xs; s += both(x); end; s)
+run_(n::Int) = (d = Set{Any}(); push!(d, Pet(n)); push!(d, Cat(n, 1.0)); all_(n, d...))
+#= splatzip: zip and map, lazily
+@noinline all_(xs...) = (s = 0; for x in xs; s += both((x::Tuple)[2]); end; s)
+run_(n::Int) = all_(zip(1:2, Any[Pet(n), Cat(n, 1.0)])...)
+#= splatmapped: Iterators.map
+@noinline all_(xs...) = (s = 0; for x in xs; s += both(x); end; s)
+run_(n::Int) = all_(Iterators.map(i -> i > n ? Pet(i) : Cat(i, 2.0), 1:3)...)
+#= loadvec: an object read by a pointer to a vector's elements
+run_(n::Int) = (v = Any[1, 2]; v[1] = Pet(n); GC.@preserve v both(unsafe_load(pointer(v), 1)))
+#= loadref: an object read by a pointer to a Ref{Any}
+run_(n::Int) = (r = Ref{Any}(Pet(n)); HOLD[] = n; GC.@preserve r both(unsafe_load(Base.unsafe_convert(Ptr{Any}, r))))
+#= loadobj: by a pointer to a field of an object of the program's
+mutable struct Slot; a::Any; end
+run_(n::Int) = (r = Slot(Pet(n)); GC.@preserve r both(unsafe_load(Ptr{Any}(pointer_from_objref(r)))))
+#= loadset: a field typed by the set
+mutable struct Slot; a::Animal; end
+run_(n::Int) = (r = Slot(Pet(n)); GC.@preserve r both(unsafe_load(Ptr{Any}(pointer_from_objref(r)))))
+#= loadmem: Memory{Any} by pointer
+run_(n::Int) = (m = Memory{Any}(undef, 2); m[1] = Pet(n); GC.@preserve m both(unsafe_load(pointer(m))))
+#= wrapptr: unsafe_wrap of a pointer to a field
+mutable struct Slot; a::Any; end
+run_(n::Int) = (r = Slot(Pet(n)); GC.@preserve r (w = unsafe_wrap(Array, Ptr{Any}(pointer_from_objref(r)), 1); both(w[1])))
+#= initmaybe: a global that the start's code assigns only sometimes
+global CUR::Any = Pet(Int8(3))
+function __init__()
+    if length(ARGS) > 5
+        global CUR = 5
+    end
+end
+run_(n::Int) = (HOLD[] = n; both(CUR))
+#= initread: a global that the start's code reads and then assigns
+module M
+    global CUR::Any = nothing
+    global OLD::Any = nothing
+    function __init__()
+        global OLD = CUR
+        global CUR = 5
+    end
+end
+M.CUR = Pet(Int8(3))
+run_(n::Int) = both(M.OLD)
+#= initmod: as initmaybe, in a module
+module M
+    global CUR::Any = nothing
+    function __init__()
+        length(ARGS) > 5 && (global CUR = 5)
+        nothing
+    end
+end
+M.CUR = Pet(Int8(3))
+run_(n::Int) = both(M.CUR)
+#= opaque: an opaque closure's captured value
+run_(n::Int) = (x = forget(Pet(n)); f = Base.Experimental.@opaque (k::Int) -> both(x) + k; f(1))
+#= opaque2: captured at the set, with another place for the result
+run_(n::Int) = (x = forget(Pet(n))::Animal; f = Base.Experimental.@opaque (k::Int) -> (x, k); both((f(1)::Tuple)[1]))
+#= opaque3: an opaque closure's argument
+run_(n::Int) = (f = Base.Experimental.@opaque (x::Any) -> both(x); f(Pet(n)))
+#= opaque4: an opaque closure behind a place
+run_(n::Int) = (f = Base.Experimental.@opaque Tuple{Any}->Any (x) -> both(x); HOLD[] = f; g = HOLD[]::Core.OpaqueClosure{Tuple{Any},Any}; g(Pet(n))::Int)
+#= nospec: the instance that runs is wider than the call
+const BOX = Base.RefValue{Any}(nothing)
+@noinline keep(@nospecialize(x)) = (BOX[] = x; nothing)
+run_(n::Int) = (keep(Pet(n)); both(BOX[]))
+#= nospecva: varargs past the heuristic
+const BOX = Any[]
+@noinline keep(@nospecialize(xs...)) = (push!(BOX, xs[4]); nothing)
+run_(n::Int) = (keep(1, 2.0, "a", Pet(n), 3, 4, 5); both(BOX[1]))
+#= vamany: varargs, specialized
+const BOX = Any[]
+@noinline keep(xs...) = (for x in xs; push!(BOX, x); end; nothing)
+run_(n::Int) = (keep(Pet(n), Pet(n), Cat(n, 1.0), Pet(n), Pet(n), Pet(n)); s = 0; for x in BOX; s += both(x); end; s)
+#= typearg: a type passed on where it is not specialized
+const BOX = Base.RefValue{Any}(nothing)
+@noinline keep(T::Type, x) = (BOX[] = (T, x); nothing)
+run_(n::Int) = (keep(Pet, Pet(n)); both((BOX[]::Tuple)[2]))
+#= nthfield: a field read by the runtime's function
+mutable struct Slot; a::Any; end
+run_(n::Int) = (r = Slot(Pet(n)); both(ccall(:jl_get_nth_field, Any, (Any, Csize_t), r, 0)))
+#= nthfieldc: the checked one
+mutable struct Slot; a::Any; end
+run_(n::Int) = (r = Slot(Pet(n)); both(ccall(:jl_get_nth_field_checked, Any, (Any, Csize_t), r, 0)))
+#= getfieldc: a field by name, by the runtime
+mutable struct Slot; a::Any; end
+run_(n::Int) = (r = Slot(Pet(n)); both(ccall(:jl_get_field, Any, (Any, Cstring), r, "a")))
+#= once: OncePerProcess
+const ONCE = Base.OncePerProcess{Any}(() -> Pet(length(Base.ARGS)))
+run_(n::Int) = both(ONCE())
+#= oncetask: OncePerTask
+const ONCE = Base.OncePerTask{Any}(() -> Pet(length(Base.ARGS)))
+run_(n::Int) = both(ONCE())
+#= weakdict: a WeakKeyDict
+mutable struct Key; n::Int; end
+run_(n::Int) = (d = WeakKeyDict{Key,Any}(); k = Key(n); d[k] = Pet(n); GC.@preserve k both(d[k]))
+#= immdict: ImmutableDict
+run_(n::Int) = (d = Base.ImmutableDict{Symbol,Any}(:a, 1); d = Base.ImmutableDict(d, :b => Pet(n)); both(d[:b]))
+#= upsilon: a value assigned in a try
+@noinline mayfail(n) = n > 3 ? error("x") : n
+function run_(n::Int)
+    x = forget(Dog(1))
+    try
+        x = Pet(n); mayfail(n); x = Cat(n, 1.0); mayfail(n + 3)
+    catch
+    end
+    return both(x)
+end
+#= excstack: the exceptions as Julia lists them
+struct Bad <: Exception; v::Any; end
+run_(n::Int) = try; throw(Bad(Pet(n))); catch; both((current_exceptions()[1].exception::Bad).v); end
+#= taskfail: a failed task's exception
+struct Bad <: Exception; v::Any; end
+run_(n::Int) = (t = Task(() -> throw(Bad(Pet(n)))); schedule(t); try; fetch(t); 0; catch e; both(((e::TaskFailedException).task.result::Bad).v); end)
+#= finalobj: the finalized object is the member
+mutable struct Rat{T}; x::T; end
+legs(p::Rat{T}) where {T} = 70
+@implement Animal Rat{T} where {T}
+loud(d::Rat{T}) where {T} = 71
+const SUM = Ref(0)
+run_(n::Int) = (r = Rat(n); finalizer(x -> (SUM[] = both(forget(x)); nothing), r); finalize(r); SUM[])
+#= convertnew: a conversion makes the member
+struct Slot; a::Animal; end
+Base.convert(::Type{Animal}, x::Int) = Pet(x)
+run_(n::Int) = both(Slot(n).a)
+#= convertret: a result's conversion
+Base.convert(::Type{Animal}, x::Int) = Pet(x)
+@noinline made(n)::Animal = n
+run_(n::Int) = both(made(n))
+#= convertglobal: a typed global's conversion
+Base.convert(::Type{Animal}, x::Int) = Pet(x)
+global GG::Animal = Dog(1)
+run_(n::Int) = (global GG = n; both(GG))
+#= foldinit: a fold from a value of another type
+run_(n::Int) = both(foldl((a, i) -> i > 2 ? Cat(i, 1.0) : Pet(i), 1:(n + 2); init = nothing))
+#= sortby: a vector sorted by an operation
+run_(n::Int) = (v = Any[Cat(n, 1.0), Pet(n), Dog(n)]; sort!(v; by = x -> legs(x::Animal)); both(v[2]))
+#= filtermap: filter, map, collect
+run_(n::Int) = (v = map(i -> i > 1 ? Pet(i) : Cat(i, 1.0), 1:3); w = filter(x -> legs(x) > 3, Any[v...]); both(w[1]) + both(w[end]))
+#= stateful: Iterators.Stateful
+run_(n::Int) = (s = Iterators.Stateful(Any[Cat(n, 1.0), Pet(n)]); popfirst!(s); both(popfirst!(s)))
+#= atomicmem: a memory of atomic elements
+run_(n::Int) = (m = AtomicMemory{Any}(undef, 2); @atomic m[1] = Pet(n); both(@atomic m[1]))
+#= copyany: from a vector of the set to one of Any
+run_(n::Int) = (v = Animal[Pet(n)]; w = Vector{Any}(undef, 1); copyto!(w, v); both(w[1]))
+#= copyany2: from Any to the set
+run_(n::Int) = (v = Any[Pet(n)]; w = Vector{Animal}(undef, 1); copyto!(w, 1, v, 1, 1); both(w[1]))
+#= deep: deepcopy of an object that holds one
+mutable struct Slot; a::Any; end
+run_(n::Int) = both((deepcopy(Slot(Pet(n)))::Slot).a)
+#= mutual: a cycle of functions
+const BOX = Any[]
+@noinline ping(x, k::Int) = k == 0 ? (push!(BOX, x); 0) : pong(x, k - 1)
+@noinline pong(x, k::Int) = k == 0 ? (push!(BOX, Cat(k, 1.0)); 1) : ping(x, k - 1)
+run_(n::Int) = (ping(Pet(n), n + 4); both(BOX[1]))
+#= growing: recursion whose types grow, so inference widens the call
+const BOX = Any[]
+@noinline grow(x, k::Int) = (push!(BOX, x); k == 0 ? 0 : grow((x,), k - 1))
+@noinline inner(@nospecialize x) = x isa Tuple ? inner(x[1]) : x
+run_(n::Int) = (grow(Pet(n), 12); both(inner(BOX[end])))
+#= typeval: a type as a value, called
+@noinline make(@nospecialize(T)) = T === Pet{Int} ? T(3) : Cat(1, 1.0)
+run_(n::Int) = both(make(forget(n > 5 ? Int : Pet{Int})))
+#= settwo: from one set to another
+@trait Louder begin
+    shout(::Self)::Int
+end
+shout(p::Pet{T}) where {T} = 7
+shout(p::Cat{T}) where {T} = 8
+@implement Louder Pet{T} where {T}
+@implement Louder Cat{T} where {T}
+run_(n::Int) = (a = forget(Pet(n))::Animal; a isa Louder ? shout(a) + both(a) : 0)
+#= timer: a callback that a timer runs
+const SUM = Ref(0)
+run_(n::Int) = (x = forget(Pet(n)); t = Timer(_ -> (SUM[] = both(x)), 0.01); wait(Timer(0.3)); SUM[])
+#= atexit_: what runs at exit
+run_(n::Int) = (x = forget(Pet(n)); atexit(() -> println(Core.stdout, both(x))); 1)
+#= cbobj: a C function gives a callback what it was given
+@noinline cb(a::Ptr{Any}, b::Ptr{Any})::Cint = Cint(legs(unsafe_load(a)::Animal) - legs(unsafe_load(b)::Animal))
+run_(n::Int) = (v = Any[Cat(n, 1.0), Pet(n), Dog(n)]; GC.@preserve v ccall(:qsort, Cvoid, (Ptr{Any}, Csize_t, Csize_t, Ptr{Cvoid}), v, 3, 8, @cfunction(cb, Cint, (Ptr{Any}, Ptr{Any}))); both(v[2]))
+#= names: a field by a name computed
+mutable struct Slot; a::Any; b::Any; end
+run_(n::Int) = (s = Slot(1, 2); k = n > 5 ? :a : :b; setproperty!(s, k, Pet(n)); both(getproperty(s, k)))
+#= anyof: a tuple of many, indexed by a variable
+const TAB = (Pet(Int8(1)), Cat(1, 1.0), Dog(1))
+run_(n::Int) = both(TAB[n + 1])
+#= foldable: a table made while compiling
+struct Table; v::Any; end
+Base.@assume_effects :foldable build(k::Int) = Table((Pet(Int8(k)), k))
+run_(n::Int) = (HOLD[] = build(3); both(((HOLD[]::Table).v::Tuple)[1]))
+#= interp: a call evaluated for its constants alone
+@noinline pick(k::Int, a, b) = k > 3 ? a : b
+@noinline tell(k::Int, n) = (HOLD[] = pick(k, Pet(n), Cat(n, 1.0)); nothing)
+run_(n::Int) = (tell(5, n); both(HOLD[]))
+#= scoped: a scoped value of Any
+const SV = Base.ScopedValues.ScopedValue{Any}(1)
+run_(n::Int) = Base.ScopedValues.with(() -> both(SV[]), SV => Pet(n))
+#= invokeany: invoke at a wider signature
+@noinline tell(x::Any) = (HOLD[] = x; nothing)
+@noinline tell(x::Pet) = nothing
+run_(n::Int) = (HOLD[] = Dog(1); invoke(tell, Tuple{Any}, Pet(n)); both(HOLD[]))
+#= kwdict: keywords from a dictionary
+@noinline kw(; k...) = (s = 0; for (_, v) in k; s += both(v); end; s)
+run_(n::Int) = kw(; Dict{Symbol,Any}(:a => Pet(n))...)
+#= modify: modifyfield with a closure
+mutable struct Slot; @atomic a::Any; end
+run_(n::Int) = (s = Slot(Dog(1)); @atomic s.a (((old, y) -> y > 5 ? old : Pet(y))) n; both(@atomic s.a))
+#= lock: Base.Lockable, a condition's value
+run_(n::Int) = (c = Channel{Any}(0); t = @async put!(c, Pet(n)); y = take!(c); l = Base.Lockable(Ref{Any}(y)); lock(l) do r; both(r[]); end)
+#= notify: a value given by notify
+run_(n::Int) = (c = Base.GenericCondition{Base.Threads.SpinLock}(); r = Ref{Any}(0); c2 = Condition(); t = @async (r[] = wait(c2)); yield(); notify(c2, Pet(n)); wait(t); both(r[]))
+#= yieldto_: a value given by yieldto and schedule
+run_(n::Int) = (t0 = current_task(); t = Task(() -> (schedule(t0, Pet(n)); nothing)); schedule(t); both(wait()))
