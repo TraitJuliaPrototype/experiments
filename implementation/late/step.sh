@@ -1,0 +1,4 @@
+#!/bin/bash
+# the instructions of one dynamic call whose site answers it, one by one: gdb steps through a call and names each (probes/step.gdb, probes/step.jl); v1.13.2, the base and the stage.   bash <this>   (seconds; the login node)        logs/step.log
+source "$(dirname "$0")/common.sh"; L=$H/logs/step.log; cd $TMPDIR; { for q in "$R/julia-vanilla ijl_apply_generic plain" "$W/sites-julia apply_generic_reach base" "$W/late-julia ijl_apply_generic_plain late"; do set -- $q; ( export A=$3; source $H/common.sh; header
+gdb -q -batch -ex "set \$ENTRY=\"$2\"" -ex "set \$OUT=\"st-$3.txt\"" -x $H/probes/step.gdb --args $1/usr/bin/julia -t1 --startup-file=no $H/probes/step.jl 2>&1 | grep "TOTAL\|{" | tail -2; sed 's/^=> 0x[0-9a-f]* */    /' st-$3.txt ); done; } > $L 2>&1; grep "TOTAL\|{\|node" $L
