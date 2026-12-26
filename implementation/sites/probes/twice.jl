@@ -1,0 +1,12 @@
+# twice.jl (finding 1047): code of one instance, one policy and one owner that the system image holds more than once, valid at the same time; what differs between the two.
+const Cm = Base.Compiler; img(x) = ccall(:jl_object_in_image, UInt8, (Any,), x) != 0; n = 0; tot = 0; bytes = 0; runb = 0; d = Dict{String,Int}(); ex = Dict{String,Vector{String}}(); mods = Dict{Any,Int}()
+Base.visit(Core.methodtable) do m; m isa Method || return; for mi in Base.specializations(m); mi isa Core.MethodInstance && isdefined(mi, :cache) || continue; cs = Core.CodeInstance[]; c = mi.cache
+    while true; c.owner === nothing && img(c) && c.max_world == typemax(UInt) && push!(cs, c); isdefined(c, :next) || break; c = c.next; end
+    global tot += length(cs)
+    for i in 1:length(cs), j in 1:i-1; a, b = cs[j], cs[i]; (a.flags & 0x20) == (b.flags & 0x20) || continue; global n += 1   # `a` comes first in the cache
+        w = String[]; for f in (:min_world, :rettype, :exctype, :flags, :ipo_purity_bits, :time_infer_total); isdefined(a, f) && isdefined(b, f) && getfield(a, f) !== getfield(b, f) && f !== :time_infer_total && push!(w, string(f)); end
+        (isdefined(a, :rettype_const) ? a.rettype_const : missing) === (isdefined(b, :rettype_const) ? b.rettype_const : missing) || push!(w, "const"); run = (a.invoke != C_NULL, b.invoke != C_NULL); isdefined(a, :inferred) && isdefined(b, :inferred) && a.inferred isa String && (global bytes += min(sizeof(a.inferred), b.inferred isa String ? sizeof(b.inferred) : 0)); all(run) && (global runb += 1)
+        ea, eb = (isdefined(a, :edges) ? collect(a.edges) : []), (isdefined(b, :edges) ? collect(b.edges) : []); isequal(ea, eb) || push!(w, length(ea) == length(eb) ? "edges" : "number of edges")
+        k = string(a.flags & 0x20 != 0 ? "facts" : "plain", ", differs in [", join(w, ", "), "], run ", run); d[k] = get(d, k, 0) + 1; r = Base.moduleroot(m.module); mods[r] = get(mods, r, 0) + 1
+        l = get!(ex, k, String[]); length(l) < 3 && push!(l, first(string(mi.specTypes, " worlds ", Int(a.min_world), " ", Int(b.min_world)), 220)); end; end; end
+println("PIECES ", tot, ", pairs of the same ", n, ", both with machine code ", runb, ", inferred code held twice ", round(bytes / 1e6; digits = 2), " MB; compiler's world ", unsafe_load(cglobal(:jl_typeinf_world, UInt))); for (k, v) in sort!(collect(d); by = last, rev = true); println(v, "\t", k); foreach(x -> println("        ", x), ex[k]); end

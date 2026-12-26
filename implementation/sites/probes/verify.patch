@@ -1,0 +1,29 @@
+--- a/src/gf.c
++++ b/src/gf.c
+@@ -11363,6 +11363,26 @@
+     jl_method_instance_t *mfunc;
+     if (entry) {
+ have_entry:
++        if (i < 4 && !entry->isleafsig && getenv("JULIA_SITE_VERIFY")) {
++            static _Atomic(size_t) nverified = 0;
++            jl_tupletype_t *vt = arg_type_tuple(F, args, nargs);
++            JL_GC_PUSH2(&vt, &entry);
++            jl_method_instance_t *want = jl_mt_assoc_by_type(jl_method_table, jl_method_table->cache, vt, world);
++            if (want == NULL || want->def.method != entry->func.linfo->def.method) {
++                jl_safe_printf("SITE MISMATCH at world %zu: call ", world);
++                jl_static_show(JL_STDERR, (jl_value_t*)vt);
++                jl_safe_printf("\n  held ");
++                jl_static_show(JL_STDERR, (jl_value_t*)entry->sig);
++                jl_safe_printf("\n  lookup gives ");
++                jl_static_show(JL_STDERR, want ? want->specTypes : jl_nothing);
++                jl_safe_printf("\n");
++                abort();
++            }
++            size_t nv = jl_atomic_fetch_add_relaxed(&nverified, 1);
++            if (nv == 0 || nv == 100000)
++                jl_safe_printf("SITE VERIFY %zu hits\n", nv + 1);
++            JL_GC_POP();
++        }
+         mfunc = entry->func.linfo;
+     }
+     else {
