@@ -12,14 +12,14 @@ function build(f, name)
     return 0, log, exe
 end
 function runs(cmd)
-    out = IOBuffer(); p = run(pipeline(ignorestatus(cmd); stdout = out, stderr = out)); return p.exitcode, String(take!(out))
+    out = IOBuffer(); p = run(pipeline(ignorestatus(cmd); stdout = out, stderr = out)); return p.termsignal == 0 ? p.exitcode : -p.termsignal, String(take!(out))
 end
 function one(f)
     name = basename(f)[1:end-3]; (c, log, exe) = build(f, name)
     out = IOBuffer(); println(out, "== $name: build ", c == 0 ? "accepted" : "refused ($c)")
     get(ENV, "LOG", "") == "1" && println(out, log)
     c == 0 && println(out, "   size ", filesize(exe))
-    get(ENV, "MEMLOG", "") == "1" && foreach(l -> println(out, "   ", first(l, 400)), filter(l -> occursin(r"^(MEM|NONOTES|TRIP)", l), split(log, '\n')))
+    get(ENV, "MEMLOG", "") == "1" && foreach(l -> println(out, "   ", first(l, 600)), filter(l -> occursin(r"^(MEM|NONOTES|NOTREAD|TRIP)", l), split(log, '\n')))
     c == 0 || println(out, first(replace(log, r"\n+" => "\n    "), parse(Int, get(ENV, "MAXLOG", "1500"))))
     for args in ([], ["a"])
         s = runs(`$J --startup-file=no --project=$PROJ $f $args`); c == 0 || (println(out, "   session ", args, ": ", s[1], " ", repr(first(s[2], 200))); continue)

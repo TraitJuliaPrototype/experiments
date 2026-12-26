@@ -158,8 +158,8 @@ The time of the target's check, five modes in turn on one node, three processes 
 | code inferred at constants | right (`const1` to `const3`) |
 | a value forgotten in Base's code | right (`base1` to `base4`, `base6`, `base7`; `base5` is refused on both) |
 | a member only in a global or a constant of the image | **wrong until 944 and 945 are repaired** (`image2` to `image4`, `image6`); `image1`, `image5` right |
-| kept code of other packages' images | not met: in all builds every answer reached had its notes, so all of it was inferred in the build's process. Only `keep`'s kept checks bring code from elsewhere, and they need the note stored with the answer |
-| `invoke`, `invokelatest`, finalizers, `@cfunction`, opaque closures, generated functions | right |
+| kept code of other packages' images | not met by a demonstrator. **Corrected by the review (1057):** some answers had no notes: constants, and what inference kept for one call. Stage memr reads the constants and asserts the rest (`../memr/README.md` §4). Only `keep`'s kept checks bring code from elsewhere, and they need the note stored with the answer |
+| `invoke`, `invokelatest`, finalizers, `@cfunction`, opaque closures, generated functions | right; **corrected by the review (1054):** an opaque closure only where what it captures is of a known type, until stage memr (`../memr/README.md` §2) |
 | tasks | a value stored in a task is right (`task2`); its **result is wrong until 946** (`task1`) |
 
 **What would break it:** an answer that reaches the program without its notes; a place not on the list; a value made by C code. The first is `keep`'s one function. For the other two the count must saturate, as §3 says.
@@ -277,16 +277,17 @@ pass. It is not built into the stage.
   the notes with the answer, and with them the answers that the code's calls took.
 - After each round the build counts the notes of the code in its output, and of every answer that code took, inlined, evaluated or compiled (`closed_note_used!`).
 - One table says for each builtin what it stores where, one for each function of the runtime (`CLOSED_STORES`, `CLOSED_RUNTIME_STORES`). Gate n310 goes through all builtins.
-- A constant's objects are walked to the end, each once. There is no limit of depth or length (finding 945): the 603 constants of the target's session take 41 ms together, the largest,
+- A constant's objects are walked to the end, each once, wherever the program gets the constant from: the last part only since stage memr (**the review disproved it for a φ-node, a statement's result and a call's constant answer, 1050**; `../memr/README.md` §1). There is no limit of depth or length (finding 945): the 603 constants of the target's session take 41 ms together, the largest,
   of 12,871 objects, 12 ms (`logs/walk.log`).
 - **A set whose members cannot be listed is saturated:** calls at it stay dynamic, and the build refuses the program with the set, the place and who makes the value. Three causes: a value
   that C code makes, a set that still grows after round 16, more than 1024 members.
 - **A member that was missed all the same ends the build or the program with an error that says so.** The verifier refuses a call that a member not counted reaches. A split's last branch
-  raises an error that names the set and the value's type (`Core._split_rest`), in place of a `MethodError` that looks like the program's own.
+  names the set and the value's type (`Core._split_rest`), in place of a `MethodError` that looks like the program's own. **Corrected by the review (1052):** as an error that raises it could be
+  caught, or swallowed by a task, and a wrong value came out. Since stage memr it ends the process (`../memr/README.md` §3).
 - 948: the smallest number of candidates is kept for each set and round.
 
 **What it does not see, by assumption.** Code that the program evaluates when it runs (`eval`, `include`). The check's answer lists each line of the program, or of a package outside Julia
-and TraitWorld, that evaluates code (`eval1`: the binary ends with the message above, never with a wrong value).
+and TraitWorld, that evaluates code (`eval1`: the binary ends with the message above; never with a wrong value only since it ends the process, stage memr).
 
 **Choices, marked mine:**
 - The evidence is no kind of `keep`'s notes and is not taken by `take_notes!`. `keep` hands notes over while it infers, when this evidence does not exist yet. The reading links each
@@ -352,7 +353,7 @@ Each part was cut out of the build (`tools/cut/`), and n308 run (`cuts-n308.log`
 - *the type of what a wide field stores.* The place is `Any`;
 - *the name of a field against its number, by the object's type.* A name and a number may be one field;
 - *the instance at the compileable signature, where a method's parameter is not known.* In the two programs written for it (`param4`, `param5`) it counts nothing even when it is there, and both are right without
-  it. I did not find out why the narrow instance is the one that runs. If a program needs it, its binary ends with the error of a missed member, never with a wrong value.
+  it. I did not find out why the narrow instance is the one that runs. If a program needs it, its binary ends with the message of a missed member.
 
 The target's size with the first three cut one by one and together: 10 224 792 to 10 224 976 bytes, 10 224 976 with none cut (`cuts-target.log`). So they were no precision either.
 

@@ -1,0 +1,16 @@
+#= caughtset: a member that a build cannot see (evaluated code makes it), and a program that catches errors: the output before it stays
+run_(n::Int) = (println(Core.stdout, "before"); x = Core.eval(Main, Expr(:new, Pet{Int}, n)); try; loud(x::Animal); catch; -1; end)
+#= caughtfun: a function that a build cannot see, at a call of a `Callable`, caught
+struct Adder{T} <: Function; x::T; end
+(f::Adder)(k::Int) = k + 1
+mutable struct Rule; f::Callable{Tuple{Int},Int}; end
+const RULE = Rule(k::Int -> k + 5)
+run_(n::Int) = (Core.eval(Main, Expr(:call, setfield!, RULE, QuoteNode(:f), Expr(:new, Adder{Int}, n))); try; RULE.f(1); catch; 0; end)
+#= quiettask: a function that a build cannot see, run by a task whose error nobody looks at
+struct Job{T} <: Function; x::T; end
+(f::Job)() = (HOLD[] = 7; nothing)
+mutable struct Work; f::Job; end
+const WORK = Work(Job(0x01))
+run_(n::Int) = (HOLD[] = 0; Core.eval(Main, Expr(:call, setfield!, WORK, QuoteNode(:f), Expr(:new, Job{Int}, n))); t = schedule(Task(WORK.f)); while !istaskdone(t); yield(); end; HOLD[]::Int)
+#= exithook: a member missed in a program with an exit hook: no code of the program runs after it
+run_(n::Int) = (atexit(() -> println(Core.stdout, "hook")); loud(Core.eval(Main, Expr(:new, Pet{Int}, n))::Animal))

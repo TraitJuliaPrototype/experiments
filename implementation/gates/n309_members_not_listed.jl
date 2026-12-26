@@ -11,8 +11,6 @@ said = withenv("MEM" => "built", "MAXLOG" => "20000") do
     read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(mem, "probes", p * ".jl") for p in ("made1", "rounds17", "nest1", "nest2", "nest3", "eval1", "task5", "task6", "task7", "made3", "made4", ("open$i" for i in 1:8)...)])`, String)
 end
 parts = Dict(first(split(x, ':')) => x for x in split(said, r"^== "m) if !startswith(x, "="))
-struct Dog; end; struct Pet{T}; x::T; end
-loud(x) = 1
 @testset "n309: members that cannot be listed" begin
     for (p, line) in ("made1" => "saturated: Main.Animal: a value made by the C function `jl_call1`, whose type the program does not name, can reach it",
                       "rounds17" => "saturated: Main.Animal: it still has new members after the last of 16 rounds",
@@ -36,13 +34,7 @@ loud(x) = 1
     text = get(parts, "eval1", "")
     said_so = "missed a member of Main.Animal: a value of type Main.Pet{"
     @test contains(text, "eval1: build accepted") && count(r"binary 1 ", text) == 2 && count(said_so, text) == 2 && count("(`eval`, `include`) made the value", text) == 2 || (println(text); false)
-    S, A = Tuple{typeof(loud),Dog}, Tuple{typeof(loud),Any}
-    @test Core._split_rest(S, A, loud, Dog()) === nothing
-    e = try; Core._split_rest(S, A, loud, Pet(1)); catch err; err; end
-    @test e isa ErrorException && contains(e.msg, "missed a member of Any: a value of type") && contains(e.msg, "Pet{Int64}") && contains(e.msg, "loud") && contains(e.msg, "a fault of the build")
-    # (the last branch of a set with no member at all)
-    e = try; Core._split_rest(Union{}, A, loud, Pet(1)); catch err; err; end
-    @test e isa ErrorException && contains(e.msg, "missed a member of Any: a value of type") && contains(e.msg, "Pet{Int64}")
+    # (the last branch itself, which ends the process: gate n344)
 end
 module Evaluating
     using TraitWorld
