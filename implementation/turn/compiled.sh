@@ -1,0 +1,4 @@
+#!/bin/bash
+# what a session's first check compiles: sortedit.jl's module, the compile trace's largest: logs/compiled-<arm>.log.   STAGE=… tools-local/onnode.sh -c 4 -m 20G -t 20:00 -- bash <this>
+export ENGINE=on; source "$(dirname "$0")/common.sh"; f=$(mktemp); $J --project=$LIB --trace-compile=$f --trace-compile-timing -e 'using TraitWorld; @time @eval module S; using TraitWorld; @enforce_fully_typed @trait_module; export g; (g(v::Vector{K})::Vector{K}) where {K} = sort(v); end' > $AH/logs/compiled-$STAGE.log 2>&1
+{ echo "$(grep -c precompile $f) statements, $(grep -c recompile $f) of them again, $(sed -E 's/^#= *([0-9.]+) ms.*/\1/' $f | awk '{s+=$1} END {print s/1000}') s"; sort -t= -k2 -rn $f | sed -E 's/^#= *//' | sort -rn | head -60 | cut -c1-330; } >> $AH/logs/compiled-$STAGE.log; head -40 $AH/logs/compiled-$STAGE.log | cut -c1-250
