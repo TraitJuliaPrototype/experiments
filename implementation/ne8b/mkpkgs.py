@@ -76,7 +76,8 @@ pk('RIni', '__init__() = (@eval RDep const TAG = "s"; nothing)', ['RDep'], check
 pk('RFor', 'export e\nclassify(x) = 1\ne(x::Int)::Int = x > 9 ? classify(x) : 1')
 pk('RCo', 'export e\nhelper(x) = 1\nfunction e(x::Vector{T})::Int where {T <: Base.Equatable}\n    return length(x) > 9 ? helper(x) : 1\nend')
 # a member's own method below an entry at the trait, there from the start
-pk('RBox', 'export e\nstruct M; x::Int; end\nBase.:(==)(a::M, b::M)::Bool = a.x == b.x\nBase.hash(a::M, h::UInt)::UInt = hash(a.x, h)\n@implement Base.Equatable M\nhelper(x) = 1\nhelper(x::M) = "s"\nfunction e(x::T)::Int where {T <: Base.Equatable}\n    return helper(x)\nend')
+# (in warn mode: the entry is refused by its own check, finding 418)
+pk('RBox', 'export e\nstruct M; x::Int; end\nBase.:(==)(a::M, b::M)::Bool = a.x == b.x\nBase.hash(a::M, h::UInt)::UInt = hash(a.x, h)\n@implement Base.Equatable M\nhelper(x) = 1\nhelper(x::M) = "s"\nfunction e(x::T)::Int where {T <: Base.Equatable}\n    return helper(x)\nend', warn=True)
 # lookups: an ambiguity, a keyword call, a splat, reflection
 pk('RAmb', 'export e\nam(x::Int, y) = 1\ne(x::Int)::Int = x > 9 ? am(x, x) : 1')
 pk('RSpl', 'export e\nam(x, y) = 1\ne(x::Int)::Int = x > 9 ? am((x, x)...) : 1')

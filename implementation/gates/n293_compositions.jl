@@ -34,9 +34,9 @@ empty!(PS)
 # beside the review's: a right type of each kind, a method of any number of values, a method of `convert` at an open target, the stores
 bad("X:dict-none", w("(x::Int)::Int", "x"), "export D\nstruct D{K, V} <: AbstractDict{K, V}; a::Dict{K, V}; end", "f(length(D(Dict(1 => 2))))")
 const DICT = "export D\nstruct D{K, V} <: AbstractDict{K, V}; a::Dict{K, V}; end\nBase.length(d::D)::Int = length(d.a)\nBase.haskey(d::D{K, V}, k::K)::Bool where {K, V} = haskey(d.a, k)\nBase.getindex(d::D{K, V}, k::K)::V where {K, V} = d.a[k]\n" *
-    "Base.get(d::D{K, V}, k, x) where {K, V} = get(d.a, k, x)\nBase.iterate(d::D{K, V}, i::Int...) where {K, V} = iterate(d.a, i...)"
+    "Base.get(d::D{K, V}, k, x) where {K, V} = get(d.a, k, x)\nBase.iterate(d::D{K, V}) where {K, V} = iterate(d.a)\nBase.iterate(d::D{K, V}, i::Int) where {K, V} = iterate(d.a, i)"
 right("X:dict-whole", w("(x::Int)::Int", "x"), DICT, "f(length(D(Dict(1 => 2))))")
-right("X:vec-whole", AV("v[1]", "T"), VEC(), "f(H{Int}(Vec([1])))")
+right("X:vec-whole", AV("v[1]", "T"), VEC(), "f(W.H{Int}(Vec([1])))")
 right("X:own-container", w("(x::Int)::Int", "x"), "export Bag\nabstract type AbstractBag{T}; end\nstruct Bag{T} <: AbstractBag{T}; a::Vector{T}; end", "f(length(Bag([1]).a))")
 right("X:copy-array", w("(v::Vector{T})::Vector{T} where {T}", "copy(v)"), OWN * "Base.copy(v::Vector{Own})::Vector{Own} = Own[v[1]]", "length(f([Own(1)]))")
 right("X:conv-open", w("(x::Int)::Int", "x"), OWN * "function Base.convert(::Type{T}, x::Own)::T where {T <: FloatLike}\nreturn oftype(zero(T), x.raw)\nend", "f(Int(convert(Float64, Own(1))))")

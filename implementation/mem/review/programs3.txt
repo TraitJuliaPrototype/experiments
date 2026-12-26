@@ -1,0 +1,122 @@
+#= sim: a simulation's step that captures a value known by its trait, in a typed field
+struct Model; rhs::Callable{Tuple{Int,Int},Int}; k::Int; end
+step(m::Model, u::Int)::Int = m.rhs(u, m.k)
+@noinline model(a::Animal, k::Int)::Model = Model((u, t) -> u + t * legs(a), k)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); m = model(a, 3); u = 1; for _ in 1:3; u = step(m, u); end; u)
+#= simvec: such functions in a vector
+@noinline adder(a::Animal)::Callable{Tuple{Int},Int} = u -> u + loud(a)
+run_(n::Int) = (fs = Callable{Tuple{Int},Int}[adder(Pet(n)), adder(Cat(n, 1.0))]; u = 1; for f in fs; u = f(u); end; u)
+#= spawnset: a task over a value known by its trait
+@noinline work(a::Animal)::Task = Threads.@spawn loud(a)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); fetch(work(a))::Int)
+#= asyncset: @async, the result by a Ref
+@noinline work(a::Animal, r::Ref{Int}) = @async (r[] = loud(a); nothing)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); r = Ref(0); wait(work(a, r)); r[])
+#= threadsset: Threads.@threads
+@noinline work!(v::Vector{Int}, a::Animal) = (Threads.@threads for i in 1:length(v); v[i] = loud(a) + i; end; nothing)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); v = zeros(Int, 4); work!(v, a); sum(v))
+#= mapset: map over a closure of a value known by its trait
+@noinline work(a::Animal, v::Vector{Int})::Vector{Int} = map(k -> loud(a) + k, v)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); sum(work(a, [1, 2, 3])))
+#= sortset: a comparison that captures one
+@noinline work(a::Animal, v::Vector{Int})::Vector{Int} = sort(v; by = k -> k * legs(a), rev = true)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); work(a, [1, 2, 3])[1])
+#= compset: a comprehension
+@noinline work(a::Animal)::Vector{Int} = Int[loud(a) + k for k in 1:3]
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); sum(work(a)))
+#= doset: a do block of the program's own function, typed by a signature
+@noinline apply(f::Callable{Tuple{Int},Int}, k::Int)::Int = f(k)
+@noinline work(a::Animal)::Int = apply(2) do k; k + loud(a); end
+apply(k::Int) = 0
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); apply(k -> k + loud(a), 2))
+#= caught: a member missed, and a program that catches errors
+module M
+    global CUR::Any = nothing
+    function __init__()
+        length(ARGS) > 5 && (global CUR = 5)
+        nothing
+    end
+end
+M.CUR = Pet(Int8(3))
+run_(n::Int) = try; both(M.CUR); catch; -1; end
+#= caught2: a closure missed, and a program that catches errors
+run_(n::Int) = (x = forget(Pet(n))::Animal; v = Callable{Tuple{Int},Int}[]; push!(v, k -> k); push!(v, k -> both(x) + k); s = 0; for f in v; s += try; f(1); catch; 0; end; end; s)
+#= fix1: Base.Fix1 of a value known by its trait
+plus(a::Animal, k::Int)::Int = loud(a) + k
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); f::Callable{Tuple{Int},Int} = Base.Fix1(plus, a); f(1))
+#= composed: a composed function
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); g::Callable{Tuple{Int},Int} = k -> k + loud(a); f::Callable{Tuple{Int},Int} = abs ∘ g; f(1))
+#= newfam: an object made at a type computed from a value's, a member
+struct Box2{T}; x::T; Box2(@nospecialize(x)) = new{typeof(x)}(x); end
+legs(p::Box2{T}) where {T} = 80
+@implement Animal Box2{T} where {T}
+loud(p::Box2{T}) where {T} = 81 + sizeof(T)
+run_(n::Int) = both(Box2(forget(Int8(n))))
+#= newfam2: made over a value known by the set
+struct Box2{T}; x::T; Box2(x::Animal) = new{typeof(x)}(x); end
+legs(p::Box2{T}) where {T} = 80
+@implement Animal Box2{T} where {T}
+loud(p::Box2{T}) where {T} = 81 + loud(p.x)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); b::Animal = Box2(a); both(b))
+#= newfam3: the ordinary constructor
+struct Box2{T}; x::T; end
+legs(p::Box2{T}) where {T} = 80
+@implement Animal Box2{T} where {T}
+loud(p::Box2{T}) where {T} = 81 + loud(p.x)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); b::Animal = Box2(a); both(b))
+#= tupmember: a tuple is a member
+legs(p::Tuple{T,Int}) where {T} = 90
+@implement Animal Tuple{T,Int} where {T}
+loud(p::Tuple{T,Int}) where {T} = 91 + sizeof(T)
+run_(n::Int) = (a = forget(Int8(n)); both((a, n)))
+#= tupmember2: over a value known by the set
+legs(p::Tuple{T,Int}) where {T} = 90
+@implement Animal Tuple{T,Int} where {T}
+loud(p::Tuple{T,Int}) where {T} = 91 + loud(p[1])
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); b::Animal = (a, n); both(b))
+#= tupmember3: a varargs method's tail is a member
+legs(p::Tuple{T,Int}) where {T} = 90
+@implement Animal Tuple{T,Int} where {T}
+loud(p::Tuple{T,Int}) where {T} = 91 + sizeof(T)
+@noinline tl(xs...) = both(xs)
+run_(n::Int) = (a = forget(Int8(n)); tl(a, n))
+#= ntmember: a named tuple is a member
+legs(p::NamedTuple{(:a,),T}) where {T} = 90
+@implement Animal NamedTuple{(:a,),T} where {T<:Tuple}
+loud(p::NamedTuple{(:a,),T}) where {T} = 91 + loud(p.a)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); b::Animal = (; a = a); both(b))
+#= vecmember: a vector is a member, made by map at a type the code does not know
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+@noinline pick(i::Int, n::Int)::Animal = n > 5 ? Cat(i, 2.0) : Pet(i)
+run_(n::Int) = (v = map(i -> pick(i, n), 1:3); both(v))
+#= vecmember2: made by a comprehension
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+@noinline pick(i::Int, n::Int)::Animal = n > 5 ? Cat(i, 2.0) : Pet(i)
+run_(n::Int) = both([pick(i, n) for i in 1:3])
+#= vecmember3: made by a literal
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); both([a, a]))
+#= refmember: a Ref is a member
+legs(p::Base.RefValue{T}) where {T} = 90
+@implement Animal Base.RefValue{T} where {T}
+loud(p::Base.RefValue{T}) where {T} = 91 + sizeof(T)
+run_(n::Int) = (a::Animal = n > 5 ? Dog(n) : Pet(n); both(Ref(a)))
+#= similar_: a vector made like another
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+run_(n::Int) = (v = forget(Int8[1, 2])::Vector; both(similar(v)))
+#= copy_: a vector copied
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + sizeof(T)
+run_(n::Int) = (v = forget(Int8[1, 2])::Vector; both(copy(v)))
+#= curry: a function that gives a function, over an Any
+@noinline adder(@nospecialize(a)) = u::Int -> u + both(a)
+run_(n::Int) = (f = adder(Pet(n)); HOLD[] = f; g = HOLD[]::Callable{Tuple{Int},Int}; g(1))

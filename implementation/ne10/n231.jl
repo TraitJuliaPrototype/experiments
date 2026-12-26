@@ -22,5 +22,6 @@ else
     for (w, call) in (c == "none" ? ways : filter(p -> p[1] == c, ways))
         got = Base.invokelatest(down, call); println(got === (c == "none") ? "right" : "WRONG", " ", w, got ? " passes" : " is refused")
     end
-    c == "none" && println(B.RECHECKED[] == 0 && length(B.KEPT) == 2 ? "right" : "WRONG", " packages checked again: ", B.RECHECKED[], " of ", length(B.KEPT))
+    c == "none" && (n = count(P -> P in Base.loaded_modules_order, keys(B.KEPT));      # (beside them, since E-997, the modules this session checked)
+        println(B.RECHECKED[] == 0 && n == 2 ? "right" : "WRONG", " packages checked again: ", B.RECHECKED[], " of ", n))
 end

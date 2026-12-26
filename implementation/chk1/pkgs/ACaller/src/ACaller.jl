@@ -7,8 +7,8 @@ function calc(v::Vector{F})::F where {F <: FloatLike}
     return mag(total(uniq(v)))
 end
 run(n::Int)::Float64 = calc(Float64[1.0, 2.0, 2.0]) + n
-@declare both(r::AbstractRange{T})::T where {T}
-function both(r::AbstractRange{T})::T where {T}
+@declare both(r::R)::Int where {R}
+function both(r::R)::Int where {R}
     return mag(steps(r))
 end
 precompile(calc, (Vector{Float64},)); precompile(run, (Int,)); precompile(both, (UnitRange{Int},))

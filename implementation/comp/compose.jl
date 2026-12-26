@@ -21,7 +21,7 @@ function main(P, late)
     end
     r = isempty(ended) ? nothing : check_bounds(P; ms = Method[e.method for e in ended], root = P)
     bad = r === nothing ? [] : [v for v in r.verdicts if v.verdict !== :pass]
-    println("ROW\t", nameof(P), "\tafter ", join(late, "+"), "\tkept ", length(K.entries), " passed ", K.passed, "\tended ", length(ended), "\tread again: pass ", r === nothing ? 0 : length(r.verdicts) - length(bad), " not ", length(bad), "\t", r === nothing ? 0.0 : round(r.seconds; digits = 1), " s")
+    println("ROW\t", nameof(P), "\tafter ", join(late, "+"), "\tkept ", length(K.entries), " passed ", (hasfield(typeof(K), :refused) ? isempty(K.refused) : K.passed), "\tended ", length(ended), "\tread again: pass ", r === nothing ? 0 : length(r.verdicts) - length(bad), " not ", length(bad), "\t", r === nothing ? 0.0 : round(r.seconds; digits = 1), " s")
     for (s, n) in first(sort!(collect(why); by = last, rev = true), 6); println("   why\t", n, "\t", s); end
     for v in first(bad, 6); println("   bad\t", v.method.name, ":", v.method.line, "\t", v.verdict, "\t", isempty(v.faults) ? "" : one(v.faults[1].what, 260)); end
 end

@@ -1,0 +1,58 @@
+#= qual1: a module's table by its qualified name
+module M; const TABLE = Any[]; end
+push!(M.TABLE, Pet(Int8(1)), Cat(Int8(1), 2.0))
+run_(n::Int) = both(M.TABLE[n + 1])
+#= qual2: the same, by its own name
+const TABLE = Any[Pet(Int8(1)), Cat(Int8(1), 2.0)]
+run_(n::Int) = both(TABLE[n + 1])
+#= qual3: by a function that gives it
+const TABLE = Any[Pet(Int8(1)), Cat(Int8(1), 2.0)]
+table() = TABLE
+run_(n::Int) = both(table()[n + 1])
+#= qual4: by a function that is not inlined
+const TABLE = Any[Pet(Int8(1)), Cat(Int8(1), 2.0)]
+@noinline table()::Vector{Any} = TABLE
+run_(n::Int) = both(table()[n + 1])
+#= qual5: a table of a type, by the type (fully typed)
+struct Reg; v::Vector{Animal}; end
+const INTS = Reg(Animal[Pet(Int8(1)), Cat(Int8(1), 2.0)])
+registry(::Type{Int})::Reg = INTS
+run_(n::Int) = loud(registry(Int).v[n + 1])
+#= qual6: a field of a constant object
+struct App; table::Vector{Animal}; name::String; end
+const APP = App(Animal[Pet(Int8(1)), Cat(Int8(1), 2.0)], "a")
+run_(n::Int) = loud(APP.table[n + 1])
+#= qual7: a constant of a module, a struct with a table
+module M; using ..TraitWorld; const DICT = Dict{Int,Any}(); end
+M.DICT[0] = Pet(Int8(1)); M.DICT[1] = Cat(Int8(1), 2.0)
+run_(n::Int) = both(M.DICT[n])
+#= qual8: a constant tuple's element by a function
+const PAIR = (Any[Pet(Int8(1))], Any[Cat(Int8(1), 2.0)])
+run_(n::Int) = both(last(PAIR)[1]) + both(first(PAIR)[1])
+#= qual9: let-bound constants in a closure held as a constant
+const LOOK = let t = Any[Pet(Int8(1)), Cat(Int8(1), 2.0)]; i::Int -> t[i]; end
+run_(n::Int) = both(LOOK(n + 1))
+#= qual10: a setting read through a Ref in a constant
+const SET = Ref{Any}(Pet(Int8(1)))
+current() = SET
+run_(n::Int) = both(current()[])
+#= early1: the count of a set met by two functions, the closure returned (fully typed)
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = u::Int -> u + legs(a)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; rule(v[1])(1) + rule(v[2])(2))
+#= early2: the same, called at once with no place between
+@noinline use(a::Animal)::Int = (f = u::Int -> u + legs(a); f(1) + f(2))
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; use(v[1]) + use(v[2]))
+#= early3: a closure in a struct's typed field
+struct Law; f::Callable{Tuple{Int},Int}; end
+@noinline law(a::Animal)::Law = Law(u::Int -> u + legs(a))
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; law(v[1]).f(1) + law(v[2]).f(2))
+#= early4: with a parameter of the program's own type in place of a closure
+struct Adder{A}; a::A; end
+(f::Adder)(u::Int)::Int = u + legs(f.a)
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = Adder(a)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; rule(v[1])(1) + rule(v[2])(2))
+#= early5: with the capture kept at the set, by a struct
+struct Adder; a::Animal; end
+(f::Adder)(u::Int)::Int = u + legs(f.a)
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = Adder(a)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; rule(v[1])(1) + rule(v[2])(2))

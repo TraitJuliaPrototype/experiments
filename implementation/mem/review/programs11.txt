@@ -1,0 +1,28 @@
+#= pair1: a vector of closures over elements, by a barrier, the set's operation
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = u::Int -> u + legs(a)
+run_(n::Int) = (fs = Callable{Tuple{Int},Int}[]; for a in Animal[Pet(n), Cat(n, 1.0)]; push!(fs, rule(a)); end; u = 1; for f in fs; u = f(u); end; u)
+#= pair2: two calls, a function of the program's in place of the operation
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = u::Int -> u + loud(a)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; rule(v[1])(1) + rule(v[2])(2))
+#= pair3: as pair2, one element
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = u::Int -> u + loud(a)
+run_(n::Int) = (v = Animal[Pet(n)]; f = rule(v[1]); f(1) + f(2))
+#= pair4: a task by a barrier
+@noinline spawns(a::Animal)::Task = Threads.@spawn legs(a)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; s = 0; for a in v; s += fetch(spawns(a))::Int; end; s)
+#= pair5: a task whose error nobody looks at: a wrong value
+@noinline spawns(a::Animal, r::Vector{Int}, i::Int)::Task = Threads.@spawn (r[i] = legs(a); nothing)
+run_(n::Int) = (v = Animal[Pet(n), Cat(n, 1.0)]; r = zeros(Int, 2); ts = [spawns(a, r, i) for (i, a) in enumerate(v)]; for t in ts; while !istaskdone(t); yield(); end; end; sum(r))
+#= pair6: a default where a rule fails: a wrong value
+function run_(n::Int)
+    fs = Callable{Tuple{Int},Int}[]
+    for a in Animal[Pet(n), Cat(n, 1.0)]; push!(fs, u::Int -> u + legs(a)); end
+    s = 0
+    for f in fs; s += try; f(1); catch; 0; end; end
+    return s
+end
+#= pair7: a constant chosen by a branch, a default where it fails: a wrong value
+struct Conf; best::Animal; k::Int; end
+const SMALL = Conf(Pet(Int8(1)), 1); const LARGE = Conf(Cat(Int8(1), 2.0), 2)
+@noinline choose(n::Int)::Conf = n > 0 ? LARGE : SMALL
+run_(n::Int) = (c = choose(n); try; loud(c.best) + c.k; catch; 0; end)

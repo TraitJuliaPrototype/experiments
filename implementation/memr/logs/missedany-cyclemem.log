@@ -1,0 +1,121 @@
+csp14c07 2026-12-26T05:41:02+01:00 load 36.11 31.20 35.06 | julia c45688476e TraitWorld a73e8a0 TraitCSV 05013ee TraitTables 658c5e6 TraitMakie 6f0beae TraitDifferentialEquations 51f65f7 | mem c761cdab4+edits MEM=built
+== caughtset: build accepted
+   size 4005256
+   DIFFERENT Any[]: session 0 "before\n49\n"
+      binary 0 "before\n-1\n"
+   DIFFERENT ["a"]: session 0 "before\n49\n"
+      binary 0 "before\n-1\n"
+== exithook: build accepted
+   size 4010448
+   DIFFERENT Any[]: session 0 "49\nhook\n"
+      binary 1 "hook\nfatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int64} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/cycle-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/cycle-julia/src/builtins.c:649\n_split_r"
+   DIFFERENT ["a"]: session 0 "49\nhook\n"
+      binary 1 "hook\nfatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int64} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/cycle-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/cycle-julia/src/builtins.c:649\n_split_r"
+== caughtfun: build refused (1)
+Error #1: unresolved call from statement ==(
+      getfield(
+        itr::Any,
+        1::Int64,
+        :($(Expr(:boundscheck, true)))::Bool
+      )::Any,
+      x::Any
+    )::Any
+    Stacktrace:
+      [1] _in_tuple(x::Symbol, itr::Tuple, anymissing::Bool)
+        @ Base operators.jl:1396
+      [2] in(x::Symbol, itr::Tuple)
+        @ Base operators.jl:1386 [inlined]
+      [3] owns(definer::Any, o::Any)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/ownership.jl:121 [inlined]
+      [4] (::TraitWorld.var"#_stakeholder##0#_stakeholder##1")(o::Any)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/strict.jl:112 [inlined]
+      [5] _any(f::TraitWorld.var"#_stakeholder##0#_stakeholder##1", itr::IdSet{Any}, ::Colon)
+        @ Base anyall.jl:124
+      [6] any(f::TraitWorld.var"#_stakeholder##0#_stakeholder##1", itr::IdSet{Any})
+        @ Base anyall.jl:115 [inlined]
+      [7] _stakeholder(definer::Module, s::Any)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/strict.jl:112 [inlined]
+      [8] _load_pirates(log::Vector{Any})
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/strict.jl:615
+      [9] _strict_at_load!(_pkg::Int64)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/strict.jl:732
+     [10] run_(n::Int64)
+        @ Main /p/projects/coen/julia-trait-bound/wt/memr-tmp/cyclemem/tmp.9pPoUeWmnG/missed-any/caughtfun.jl:23
+     [11] main(args::Vector{String})
+        @ Main /p/projects/coen/julia-trait-bound/wt/memr-tmp/cyclemem/tmp.9pPoUeWmnG/missed-any/caughtfun.jl:25 [inlined]
+     [12] __program(args::Vector{String})
+        @ Main /p/projects/coen/julia-trait-bound/wt/cycle-julia/test/trimming/juliac-buildscript.jl:53 [inlined]
+     [13] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+        @ Main /p/projects/coen/julia-trait-bound/wt/cycle-julia/test/trimming/juliac-buildscript.jl:66
+    Error #2: unresolved call to function from statement _apply_iterate(
+      iterate::typeof(iterate),
+      argtail::typeof(Base.argtail),
+      itr::Any
+    )::Tuple
+    Stacktrace:
+      [1] tail(x::Tuple)
+        @ Base essentials.jl:539 [inlined]
+      [2] _in_tuple(x::Symbol, itr::Tuple, anymissing::Bool)
+        @ Base operators.jl:1402
+      [3] in(x::Symbol, itr::Tuple)
+        @ Base operators.jl:1386 [inlined]
+      [4] owns(definer::Any, o::Any)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/ownership.jl:121 [inlined]
+      [5] (:
+   session Any[]: 0 "1\n"
+   session ["a"]: 0 "2\n"
+== quiettask: build refused (1)
+Error #1: unresolved call from statement print(
+      (…)::IOBuffer,
+      getfield(
+        xs::Tuple{String, Any, String},
+        :(φ (%42 => 1, %58 => %53))::Int64,
+        :($(Expr(:boundscheck, true)))::Bool
+      )::Any
+    )::Any
+    Stacktrace:
+     [1] print_to_string(::String, ::Any, ::String)
+       @ Base strings/io.jl:145
+     [2] string(::String, ::Any, ::String)
+       @ Base strings/io.jl:186 [inlined]
+     [3] _judge_ended!(kind::Any, cause::Any, old::Core.CodeInstance, sig::Any, world::UInt64, membership::Nothing)
+       @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:210
+     [4] _judge_check_endings!(membership::Nothing)
+       @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:163
+     [5] _judge_check_endings!()
+       @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:152 [inlined]
+     [6] _check_at_load!(_pkg::Nothing)
+       @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:108 [inlined]
+     [7] _check_at_load!()
+       @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:106
+    Error #2: unresolved call from statement show(
+      io::IOContext{IOBuffer},
+      memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any
+    )::Any
+    Stacktrace:
+      [1] show_method_params(io::IOContext{IOBuffer}, tv::Vector{Any})
+        @ Base methodshow.jl:107
+      [2] show_method(io::IOContext{IOBuffer}, m::Method; modulecolor::Symbol, digit_align_width::Int64, print_signature_only::Bool)
+        @ Base methodshow.jl:252
+      [3] show_method(io::IOContext{IOBuffer}, m::Method)
+        @ Base methodshow.jl:218 [inlined]
+      [4] show(io::IOBuffer, m::Method; kwargs::@Kwargs{})
+        @ Base methodshow.jl:214 [inlined]
+      [5] print(io::IOBuffer, x::Method)
+        @ Base strings/io.jl:35
+      [6] print_to_string(::String, ::Method, ::String, ::String, ::String, ::String, ::String)
+        @ Base strings/io.jl:145
+      [7] string(::String, ::Method, ::String, ::String, ::String, ::String, ::String)
+        @ Base strings/io.jl:186 [inlined]
+      [8] _judge_ended!(kind::Any, cause::Any, old::Core.CodeInstance, sig::Any, world::UInt64, membership::Nothing)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/checkinstance.jl:200
+      [9] _judge_check_endings!(membership::Nothing)
+        @ TraitWorld /p/projects/coen/julia-trait-bound/wt/cycle-tw/src/c
+   session Any[]: 0 "1\n"
+   session ["a"]: 0 "2\n"
+WRONG caughtset binary 0 "before\n-1\n"
+WRONG exithook binary 1 "hook\nfatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of Main.Animal: a value of type Main.Pet{Core.Int64} reached a call of Main.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless co
+REFUSED caughtfun Error #1: unresolved call from statement ==(
+REFUSED quiettask Error #1: unresolved call from statement print(
+SUM right 0 refused 2 wrong 2
+DONE
