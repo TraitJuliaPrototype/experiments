@@ -1,0 +1,41 @@
+node csp14c05, 2026-12-26T13:56:33+01:00, julia eb4d8e700c, TraitWorld 717ae04+dirty, engine on
+== load MemberA
+== load MemberB
+== load MemberC
+== session
+program fully typed: false
+not fully typed: main(::Vector{String})
+  a build refuses 3 calls it cannot resolve, for 1 cause:
+  /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-member-sole-on/prog.jl:3  `first_id(3 + length(args))` reaches a call that cannot be resolved, `MemberA.box(::Tagged{Float64})`: its argument types are not known when compiled
+      → give the values concrete types (a typed field or container, a function barrier), or type them by a trait that declares the result
+      3 calls are refused because of it, as `MemberA.box(::Tagged{Float64})`
+  each refused call: `fully_typed(main, (Vector{String},)).sites`
+ERROR: ImplementError: MemberB.Tagged{Float64} cannot be a member of Base.Equatable
+  - `box` at Tuple{MemberB.Tagged{Float64}} infers MemberA.Box{MemberB.Tagged{Float64}}, outside MemberA.Box{T<:Base.Equatable}, the declared result of `box(::T)::MemberA.Box{T<:Base.Equatable} where {T <: Base.Equatable}` (MemberA, MemberA.jl:9)
+Stacktrace:
+== trimmed build: exit 1, errors 8, warnings 0
+Error #1: unresolved call: the member MemberB.Tagged{Float64} of Base.Equatable failed its check (ImplementError: MemberB.Tagged{Float64} cannot be a member of Base.Equatable   - `box` at Tuple{Tagged{Float64}} infers Box{Tagged{Float64}}, outside Box{T}, the declared result of `box(::T)::Box{T} whe
+
+Stacktrace:
+ [1] first_id(n::Int64)
+   @ MemberC /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-member-sole-on/MemberC/src/MemberC.jl:6
+ [2] main(args::Vector{String})
+   @ Main /p/projects/coen/julia-trait-bound/wt/sole-tmp/three-member-sole-on/prog.jl:3 [inlined]
+--
+Error #2: unresolved call from statement getproperty(
+  box((…)::MemberB.Tagged{Float64})::Any,
+  :v::Symbol
+)::Any
+
+Stacktrace:
+ [1] first_id(n::Int64)
+--
+Error #3: unresolved call from statement getproperty(
+  getproperty(
+    box((…)::MemberB.Tagged{Float64})::Any,
+    :v::Symbol
+
+Stacktrace:
+
+Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 4 (listed with JULIA_CLOSED_BUILD_REPORT).
+Trim verify finished with 8 errors, 0 warnings.

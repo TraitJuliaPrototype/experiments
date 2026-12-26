@@ -1,0 +1,31 @@
+node csp14c05, 2026-12-26T13:59:38+01:00, julia eb4d8e700c, TraitWorld 717ae04+dirty, engine on
+== load Rank2A
+[ Info: Rank2A: fully typed, given 2 calls read from Julia's code, 1 of them with no method at some type
+== load Rank2B
+== session
+program fully typed: true
+fully typed, given 2 calls read from Julia's code: main(::Vector{String})
+  read from Julia's code, which declares nothing there: best (Rank2A.jl:7; it calls what some type has no method for), best (Rank2A.jl:7)
+  1 call has no method at the types known in code of no mode that is not the program's, and raises `MethodError` as in a session (counted; `nomethods_elsewhere` lists them): Base 1
+ERROR: MethodError: no method matching isless(::Player, ::Player)
+The function `isless` exists, but no method is defined for this combination of argument types.
+Closest candidates are:
+  isless(!Matched::Missing, ::Any)
+  isless(::Any, !Matched::Missing)
+  isless(!Matched::Missing, !Matched::Missing)
+  ...
+Stacktrace:
+== trimmed build: exit 0, errors 0, warnings 0
+== the binary: exit 1
+fatal: error thrown and no exception handler available.
+Core.MethodError(f=Base.var"#isless"(), args=(Rank2B.Player(name="x", points=1), Rank2B.Player(name="y", points=2)), world=0x000000000000a30c)
+jl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/sole-julia/src/gf.c:7959
+jl_method_error at /p/projects/coen/julia-trait-bound/wt/sole-julia/src/gf.c:7977
+jl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/sole-julia/src/builtins.c:616 [inlined]
+jl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/sole-julia/src/builtins.c:612
+lt at ./ordering.jl:118
+lt at ./ordering.jl:119
+_sort!; at ./sort.jl:850 [inlined]
+_sort!; at ./sort.jl:805 [inlined]
+_sort!; at ./sort.jl:752 [inlined]
+_sort!; at ./sort.jl:691 [inlined]

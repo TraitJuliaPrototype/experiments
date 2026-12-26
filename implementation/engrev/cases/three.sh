@@ -61,7 +61,7 @@ M
 sed "s/\bA\b/${n^}A/g; s/\bB\b/${n^}B/g; s/\bC\b/${n^}C/g" $H/prog.jl > $D/prog.jl
 header; X="$JT/julia -t 1 --startup-file=no --history-file=no --project=$D/env"
 for p in A B C; do [ -e $H/$p.jl ] && { echo "== load ${n^}$p"; $X -e "using ${n^}$p" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|Stacktrace\|^in expression\|Precompiling\|^$\|LoadError: The\|dependency had\|^[┌│└]' | cut -c1-700 | head -${LINES_:-14}; }; done
-echo "== session"; $X -e "using TraitWorld; include(\"$D/prog.jl\"); r = fully_typed(main, (Vector{String},)); println(\"program fully typed: \", isfullytyped(r)); isfullytyped(r) || println(first(sprint(show, MIME\"text/plain\"(), r), 1500)); println(\"main returns \", main(String[]))" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|^in expression\|^$\|^[┌│└]' | cut -c1-400 | head -30
+echo "== session"; $X -e "using TraitWorld; include(\"$D/prog.jl\"); r = fully_typed(main, (Vector{String},)); println(\"program fully typed: \", isfullytyped(r)); println(first(sprint(show, MIME\"text/plain\"(), r), 1500)); println(\"main returns \", main(String[]))" 2>&1 | grep -v '^ *@\|^ *\[[0-9]\|^in expression\|^$\|^[┌│└]' | cut -c1-400 | head -30
 [ -n "$NOTRIM" ] && exit
 T=$JT; L=$T/usr/lib; [ -e $L/julia/sys.so ] || L=$T/lib; S=$T/test/trimming/juliac-buildscript.jl; [ -e $S ] || S=$T/contrib/juliac/juliac-buildscript.jl
 $X -J $L/julia/sys.so --output-o $D/o.a --output-incremental=no --strip-ir --strip-metadata --experimental --trim=safe $S $D/prog.jl --output-exe true > $D/build 2>&1; echo "== trimmed build: exit $?, errors $(grep -c '^Error #' $D/build), warnings $(grep -c '^Warning #' $D/build)"; grep -A6 '^Error #' $D/build | head -20 | cut -c1-300
