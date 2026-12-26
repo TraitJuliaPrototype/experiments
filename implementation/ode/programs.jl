@@ -29,7 +29,7 @@ function load_all(mods)
     end
     return nothing
 end
-function right(name, mods, go)
+function right(name, mods, go; grows = false)       # `grows`: the set the program makes has no last member, so a build refuses it
     COUNT[] += 1
     r = load_all(mods)
     r === nothing || return fail(name, "refused at $(r[1]): $(r[2])")
@@ -39,6 +39,7 @@ function right(name, mods, go)
     x = try quiet(() -> Base.invokelatest(f)) catch e; return fail(name, "passes and raises: " * first(sprint(showerror, unwrap(e)), 300)) end
     x === true || return fail(name, "the program returns $x, not true")
     a = Base.invokelatest(TW.Bounds.ask_build, Tuple{typeof(f)}, Base.get_world_counter(), TW._build_base())
+    grows && return a.state === :fails ? nothing : fail(name, "a build takes it, though its set grows without end")
     a.state === :builds || occursin("it splits over the members of", string(a.why)) || fail(name, "passes, runs and does not build: $(a.why)")
     return nothing
 end

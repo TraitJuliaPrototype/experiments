@@ -8,14 +8,18 @@
 using Test, TraitWorld
 const mem = joinpath(@__DIR__, "..", "mem")
 said = withenv("MEM" => "built", "MAXLOG" => "20000") do
-    read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(mem, "probes", p * ".jl") for p in ("made1", "rounds17", "eval1", "task5", "task6", "task7", "made3", "made4", ("open$i" for i in 1:8)...)])`, String)
+    read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(mem, "probes", p * ".jl") for p in ("made1", "rounds17", "nest1", "nest2", "nest3", "eval1", "task5", "task6", "task7", "made3", "made4", ("open$i" for i in 1:8)...)])`, String)
 end
 parts = Dict(first(split(x, ':')) => x for x in split(said, r"^== "m) if !startswith(x, "="))
 struct Dog; end; struct Pet{T}; x::T; end
 loud(x) = 1
 @testset "n309: members that cannot be listed" begin
     for (p, line) in ("made1" => "saturated: Main.Animal: a value made by the C function `jl_call1`, whose type the program does not name, can reach it",
-                      "rounds17" => "saturated: Main.Animal: it still has new members after the last of 16 rounds")
+                      "rounds17" => "saturated: Main.Animal: it still has new members after the last of 16 rounds",
+                      # (each member wrapped in a new one and put back: next's check called them fully typed, and its build refused them, finding 1031)
+                      "nest1" => "saturated: Main.Src: it still has new members after the last of 16 rounds",
+                      "nest2" => "saturated: Main.Src{Int64}: it still has new members after the last of 16 rounds",
+                      "nest3" => "saturated: Main.Src{Int64}: it still has new members after the last of 16 rounds")
         text = get(parts, p, "")
         @test contains(text, "$p: build refused") && contains(text, line) && contains(text, "Error #1: unresolved call") || (println(text); false)
     end
