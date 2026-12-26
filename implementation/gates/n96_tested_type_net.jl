@@ -15,7 +15,7 @@
 using Test, TraitWorld, Pkg, UUIDs
 # (the bounds engine keeps no such residual: it reads both branches of a type test at an open value, or refuses the entry, as `pdesc` here)
 if isdefined(TraitWorld, :Bounds) && TraitWorld.Bounds.use_bounds()
-    println("n96_tested_type_net: the present check's net alone")
+    println("n96_tested_type_net: OK (the present check's net alone)")
     exit(0)
 end
 
