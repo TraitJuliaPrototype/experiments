@@ -12,6 +12,8 @@ T=$DB/tmp-$label; mkdir -p $T; JX="$J"; PK=$DB/pkgs; E=$DB/env-$ARM; rm -rf $E; 
 python3 $H/mkpkgs.py $PK > /dev/null; python3 $H/mkpkgs-review.py $PK > /dev/null; python3 $H/mkpkgs-ne9.py $PK > /dev/null; python3 $H/mkpkgs-ne9r.py $PK > /dev/null; cp -r $H/../ne8/pkgs/* $PK/; python3 $H/stands.py $PK/KB KB $LIB
 $J --project=$E -e "using Pkg; Pkg.develop([PackageSpec(path=\"$LIB\"); [PackageSpec(path=joinpath(\"$PK\", p)) for p in readdir(\"$PK\")]])" > $T/pkg.log 2>&1 || tail -5 $T/pkg.log
 header > $out; $J --project=$E -e 'using TraitWorld' >> $out 2>&1
+# (rule 5: a package's public functions state their results, written by the check's own proposals; twice, for a package whose dependency was refused before)
+for i in 1 2; do ls $PK/*/src/*.jl | xargs -P ${JOBS:-14} -I{} timeout 600 $J --project=$E $H/../turn/statepkgs.jl {} 2>/dev/null; done | sort > $T/stated.log; echo "$(wc -l < $T/stated.log) packages' results written" >> $out
 if [ "${FROM:-image}" = source ]; then echo "packages from source" >> $out; JX="$J --compiled-modules=existing"; else
   export JULIA_DEPOT_PATH=$DB/pkg-$ARM:$DEPOT:$R/.julia-depot:
   JULIA_NUM_PRECOMPILE_TASKS=12 $J --project=$E -e "using Pkg; Pkg.precompile()" > $T/pre.log 2>&1; fi

@@ -3,13 +3,14 @@
 # answer after a fresh check, in the same process and so the same final state, of the packages the case names (`fresh`:
 # every table of the check emptied, no kept verdict taken).     julia --project=<env> probe.jl <case>
 using TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 const B = TraitWorld.Bounds
 one(e) = (s = replace(sprint(showerror, e), r"\s+" => " "); first(s, 700))
 const NE8 = isdefined(B, :KEPT)       # (the library before the stage keeps nothing: LIB=wt/ne7-tw)
 const N = Ref(0)
 function down(uses, body)
     n = N[] += 1
-    try include_string(Main, "module D$n\nusing TraitWorld, $uses\n@enforce_fully_typed @trait_module\nexport d\n$body\nend\n"); (true, "")
+    try include_stated(Main, "module D$n\nusing TraitWorld, $uses\n@enforce_fully_typed @trait_module\nexport d\n$body\nend\n"); (true, "")
     catch e; e isa LoadError && (e = e.error); (false, one(e)) end
 end
 ev(s) = try include_string(Main, s) catch e; e isa LoadError && (e = e.error); println("  (the change raised: ", one(e), ")") end
@@ -194,7 +195,7 @@ else
     ev("using " * load)
     if startswith(CASE, "interrupt")       # (`Kept()`: the default constructor's call; only the AT-th throws)
         NK = Ref(0); AT = parse(Int, CASE[end:end]) + hasfield(B.Kept, :refused)     # (E-997: the dependent's own is the first)
-        Core.eval(B, :(Kept() = ($NK[] += 1) == $AT ? throw(InterruptException()) : Kept($(hasfield(B.Kept, :refused) ? :(Any[]) : true), KeptEntry[], KeptAsk[], IdDict{Any,Any}())))
+        Core.eval(B, :(Kept() = ($NK[] += 1) == $AT ? throw(InterruptException()) : Kept(Any[], KeptEntry[], KeptAsk[], Bool[], IdDict{Any,Any}(), false)))
     end
     ans = nothing
     for s in changes

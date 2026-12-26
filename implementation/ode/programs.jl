@@ -30,11 +30,11 @@ function load_all(mods)
     end
     return nothing
 end
-function right(name, mods, go; grows = false)       # `grows`: the set the program makes has no last member, so a build refuses it
+function right(name, mods, go; grows = false)       # `grows`: the set the program makes has no last member, so a build refuses it, and `go` is asked at the module's end alone (a call of a method that is not public is asked as a build is)
     COUNT[] += 1
     r = load_all(mods)
     r === nothing || return fail(name, "refused at $(r[1]): $(r[2])")
-    u = load("U", "function go()\nprintln(devnull, \"\")\nreturn $go\nend", join(["using ..$k" for (k, _) in mods], "; "))
+    u = load("U", (grows ? "public go\n" : "") * "function go()\nprintln(devnull, \"\")\nreturn $go\nend", join(["using ..$k" for (k, _) in mods], "; "))
     u === nothing || return fail(name, "refused at the user's: $u")
     f = Base.invokelatest(getglobal, Base.invokelatest(getglobal, Main, :U), :go)
     x = try quiet(() -> Base.invokelatest(f)) catch e; return fail(name, "passes and raises: " * first(sprint(showerror, unwrap(e)), 300)) end

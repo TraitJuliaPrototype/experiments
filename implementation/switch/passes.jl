@@ -2,6 +2,7 @@
 # entry changes in another module or in Base; then D, which uses V's entry, is checked. Truth: whether D's entry raises MethodError now.
 # julia --project=<TraitWorld> passes.jl
 using TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 one(e) = (while e isa LoadError; e = e.error; end; e)
 # a way to reach what changes: (name, Q's lines, V's entry's right side at `x`, the change that breaks, a change that does not)
 const WAYS = Any[
@@ -23,13 +24,13 @@ for (wn, q, rhs, breaks, fine) in WAYS, (en, e, d, call) in ENTRIES, (cn, change
     i = (n += 1)
     Q, V, D = "Q$i", "V$i", "D$i"
     sub(s) = replace(s, r"\bQ\b" => Q, r"\bV\b" => V)
-    include_string(Main, "module $Q\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport h\n$q\nend")
-    v = try include_string(Main, sub("module $V\nusing TraitWorld\nimport Main: $Q\n@enforce_fully_typed @trait_module\nexport e\n$(replace(e, "RHS" => rhs))\nend")); "pass"
+    include_stated(Main, "module $Q\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport h\n$q\nend")
+    v = try include_stated(Main, sub("module $V\nusing TraitWorld\nimport Main: $Q\n@enforce_fully_typed @trait_module\nexport e\n$(replace(e, "RHS" => rhs))\nend")); "pass"
     catch err; "V refused: " * first(replace(sprint(showerror, one(err)), r"\s+" => " "), 200); end
-    before = v == "pass" ? (try include_string(Main, sub("module B$i\nusing TraitWorld\nimport Main: $V\n@enforce_fully_typed @trait_module\nexport d\n$d\nend")); "pass" catch err; "refused: " * first(sprint(showerror, one(err)), 300) end) : "-"
+    before = v == "pass" ? (try include_stated(Main, sub("module B$i\nusing TraitWorld\nimport Main: $V\n@enforce_fully_typed @trait_module\nexport d\n$d\nend")); "pass" catch err; "refused: " * first(sprint(showerror, one(err)), 300) end) : "-"
     ch = try include_string(Main, sub(change)); "" catch err; "THE CHANGE IS REFUSED: " * first(replace(sprint(showerror, one(err)), r"\s+" => " "), 200) end
     if v == "pass"
-        d_, why = try include_string(Main, sub("module $D\nusing TraitWorld\nimport Main: $V\n@enforce_fully_typed @trait_module\nexport d\n$d\nend")); "pass", "" catch err; "refuse", replace(sprint(showerror, one(err)), r"\s+" => " ") end
+        d_, why = try include_stated(Main, sub("module $D\nusing TraitWorld\nimport Main: $V\n@enforce_fully_typed @trait_module\nexport d\n$d\nend")); "pass", "" catch err; "refuse", replace(sprint(showerror, one(err)), r"\s+" => " ") end
         run = try Base.invokelatest(include_string, Main, "$V.e(1)"); "ok" catch err; string(nameof(typeof(one(err)))) end
         s = (d_ == "pass") == (run == "ok") ? "right" : d_ == "pass" ? "WRONG ACCEPTANCE" : "WRONG REFUSAL"
     else d_, why, run, s = "-", v, "-", "no case" end

@@ -88,7 +88,9 @@ right("a number of A's trait, B's member", [WEIGHT, GRAMS], "let y = [Gram(1.0)]
     y[1].x == 6.0 && z[1] == 6.0 && spread(Gram(2.0)) == 3.0
 end")
 wrong("a member whose product is a text", "B", r"\*|Weight", [WEIGHT, "B" => replace(GRAMS[2], "Gram(x * a.x)" => "\"a\"")])
-wrong("the wider result taken for the member's", "W", r"convert", [WEIGHT, "W" => "export half\n(half(x::T)::T) where {T <: Weight} = 0.5 * x"])
+# (the contract says how a `Float64` is made a member, and not how a member is made a `Float64`)
+right("the wider result made the member's by the contract's `convert`", [WEIGHT, "W" => "export half\n(half(x::T)::T) where {T <: Weight} = 0.5 * x"], "half(2.0) == 1.0")
+wrong("the wider result taken for a number", "W", r"convert", [WEIGHT, "W" => "export half\n(half(x::T)::Float64) where {T <: Weight} = 0.5 * x"])
 wrong("the same stored in a vector of texts", "W", r"convert|setindex!", [WEIGHT, "W" => "export half!\nhalf!(v::Vector{String}, x::T) where {T <: Weight} = (v[1] = 0.5 * x; nothing)"])
 # (the only member in the session answers a `Float64`; another package's need not)
 const STEPS = """
