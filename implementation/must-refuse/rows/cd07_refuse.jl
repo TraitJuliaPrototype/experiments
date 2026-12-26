@@ -1,5 +1,5 @@
 # CD7 (chk2): a keyword of two types handed on to one that takes one
-(id = "CD7", way = "a keyword of two types handed on to one that takes one", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD7", way = "a keyword of two types handed on to one that takes one", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD7
 using TraitWorld

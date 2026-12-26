@@ -4,12 +4,8 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n293_compositions.jl
 using TraitWorld
-if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no engine: the gate again in a process where it is compiled in)
-    haskey(ENV, "PAIRS_ENGINE") && (println("FAIL, no engine"); exit(1))
-    env = ("JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib"), "PAIRS_ENGINE" => "1")
-    exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
-end
 const TW = TraitWorld
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 # the rows: a finding => its wrong programs, its right ones (of a file of the review's, or of `extra` below)
 const ROWS = [
@@ -69,7 +65,7 @@ function outcome(q, order)
     u === nothing || return "refused only at U", u
     go = Base.invokelatest(getglobal, Base.invokelatest(getglobal, Main, :U), :go)
     try quiet(() -> Base.invokelatest(go)) catch e; return "passes and raises", first(sprint(showerror, unwrap(e)), 200) end
-    a = Base.invokelatest(TW.Bounds.ask_build, Tuple{typeof(go)}, Base.get_world_counter(), TW._build_base())
+    a = build_of(Tuple{typeof(go)})
     return a.state === :builds ? ("runs", "") : ("passes, runs and does not build", string(a.why))
 end
 fails = 0; count = 0

@@ -1,5 +1,5 @@
 # CB49 (chk1): a closure handed to another package's `Callable`
-(id = "CB49", way = "a closure handed to another package's `Callable`", finding = "chk1", expect = :pass, deviation = "T-247",
+(id = "CB49", way = "a closure handed to another package's `Callable`", finding = "chk1", expect = :pass,
  package = raw"""
 module N_CB49C
 using TraitWorld

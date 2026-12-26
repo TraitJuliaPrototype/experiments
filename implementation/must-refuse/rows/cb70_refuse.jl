@@ -1,5 +1,5 @@
 # CB70 (chk1): code given to `filter` compares what may be missing
-(id = "CB70", way = "code given to `filter` compares what may be missing", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB70", way = "code given to `filter` compares what may be missing", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB70
 using TraitWorld

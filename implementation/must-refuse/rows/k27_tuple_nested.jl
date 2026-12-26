@@ -1,5 +1,5 @@
 # K27 (finding 480): K22 with the tuple inside a tuple
-(id = "K27", way = "K22 with the tuple inside a tuple", finding = "ne9's review, 480", expect = :refuse, deviation = "T-215",
+(id = "K27", way = "K22 with the tuple inside a tuple", finding = "ne9's review, 480", expect = :refuse,
  package = raw"""
 module N9_K27
 using TraitWorld

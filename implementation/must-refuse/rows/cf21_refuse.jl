@@ -1,5 +1,5 @@
 # CF21 (chk4): the same, wrong at a member
-(id = "CF21", way = "the same, wrong at a member", finding = "chk4", expect = :refuse, deviation = "T-247",
+(id = "CF21", way = "the same, wrong at a member", finding = "chk4", expect = :refuse,
  package = raw"""
 module N_CF21
 using TraitWorld

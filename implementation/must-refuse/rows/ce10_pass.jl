@@ -1,5 +1,5 @@
 # CE10 (chk3): the same, right, both methods
-(id = "CE10", way = "the same, right, both methods", finding = "chk3", expect = :pass, deviation = "T-247",
+(id = "CE10", way = "the same, right, both methods", finding = "chk3", expect = :pass,
  package = raw"""
 module N_CE10W
 using TraitWorld

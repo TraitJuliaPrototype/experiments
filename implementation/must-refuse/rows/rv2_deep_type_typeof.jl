@@ -15,5 +15,4 @@ end
  program = raw"""
 module R5_ProgR2; using ..R5_P2; main(args::Vector{String}) = r2(D13{Int}()); end
 """,
- check = (:holds, "try R5_P2.r2(R5_P2.D13{Int}()) == 1 catch; false end"),
- deviation = "T-205")
+ check = (:holds, "try R5_P2.r2(R5_P2.D13{Int}()) == 1 catch; false end"))

@@ -78,8 +78,8 @@ function ncells(t::Tab)::Int
 end
 end
 using .Toy
-r = check_fully_typed(Toy; own = true)
-println("Toy's package check: ", isfullytyped(r) ? "fully typed" : sprint(show, MIME"text/plain"(), r), "; ", length(r.methods), " entries")
+r = check_fully_typed(Toy)
+println("Toy's package check: ", isfullytyped(r) ? "fully typed" : sprint(show, MIME"text/plain"(), r), "; ", length(r.check.verdicts), " entries")
 @test isfullytyped(r)
 
 # the programs: each a module of its own, as a program is
@@ -173,7 +173,7 @@ function describe(io::IO, v::Vector{T})::Nothing where {T}
     return nothing
 end
 end
-rg = check_fully_typed(Gen; own = true)
+rg = check_fully_typed(Gen)
 println("Gen's package check: ", isfullytyped(rg) ? "fully typed" : sprint(show, MIME"text/plain"(), rg))
 @test isfullytyped(rg)
 module ProgE      # at Int and at String

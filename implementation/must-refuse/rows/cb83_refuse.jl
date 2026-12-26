@@ -1,5 +1,5 @@
 # CB83 (chk1): the same through the module's own function of any type
-(id = "CB83", way = "the same through the module's own function of any type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB83", way = "the same through the module's own function of any type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB83
 using TraitWorld

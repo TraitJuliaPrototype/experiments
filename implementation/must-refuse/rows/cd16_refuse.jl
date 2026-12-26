@@ -1,5 +1,5 @@
 # CD16 (chk2): the same, called at an argument it does not take
-(id = "CD16", way = "the same, called at an argument it does not take", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD16", way = "the same, called at an argument it does not take", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD16
 using TraitWorld

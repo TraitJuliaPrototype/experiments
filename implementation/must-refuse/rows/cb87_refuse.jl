@@ -1,5 +1,5 @@
 # CB87 (chk1): a declared function of a package whose check failed, at an open type
-(id = "CB87", way = "a declared function of a package whose check failed, at an open type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB87", way = "a declared function of a package whose check failed, at an open type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB87B
 using TraitWorld

@@ -1,5 +1,5 @@
 # CB26 (chk1): a variable whose bound names another: a member's own method raises
-(id = "CB26", way = "a variable whose bound names another: a member's own method raises", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB26", way = "a variable whose bound names another: a member's own method raises", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB26D
 using TraitWorld

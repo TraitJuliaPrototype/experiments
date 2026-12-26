@@ -1,5 +1,5 @@
 # K41 (finding 450): an entry read at one length: a test of the length as a parameter
-(id = "K41", way = "an entry read at one length: a test of the length as a parameter", finding = "ne9, 450", expect = :refuse, deviation = "450",
+(id = "K41", way = "an entry read at one length: a test of the length as a parameter", finding = "ne9, 450", expect = :refuse,
  package = raw"""
 module N9_K41
 using TraitWorld

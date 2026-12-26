@@ -1,5 +1,5 @@
 # CB82 (chk1): `sort` of the module's own type, which has no `isless`
-(id = "CB82", way = "`sort` of the module's own type, which has no `isless`", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB82", way = "`sort` of the module's own type, which has no `isless`", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB82
 using TraitWorld

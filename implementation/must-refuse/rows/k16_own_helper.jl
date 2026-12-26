@@ -1,5 +1,5 @@
 # K16 (findings 380, 355: another owner's call typed at the constants its caller knows): the constant given to an own helper that writes the field
-(id = "K16", way = "the constant given to an own helper that writes the field", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K16", way = "the constant given to an own helper that writes the field", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K16
 using TraitWorld

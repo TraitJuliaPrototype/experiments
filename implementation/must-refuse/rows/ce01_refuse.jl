@@ -1,5 +1,5 @@
 # CE1 (chk3): `iterate` at `Vector{My}`, a member by Julia's family, returns no pair
-(id = "CE1", way = "`iterate` at `Vector{My}`, a member by Julia's family, returns no pair", finding = "chk3", expect = :refuse, deviation = "T-247",
+(id = "CE1", way = "`iterate` at `Vector{My}`, a member by Julia's family, returns no pair", finding = "chk3", expect = :refuse,
  package = raw"""
 module N_CE1
 using TraitWorld

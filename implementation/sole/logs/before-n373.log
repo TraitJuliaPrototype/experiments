@@ -1,0 +1,51 @@
+ERROR: LoadError: Some tests did not pass: 2 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n373_a_known_type_asks_the_builds_question.jl:10
+## config: using A
+
+
+
+a known type asks the build's question: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n373_a_known_type_asks_the_builds_question.jl:12
+  Expression: !ok && (occursin("the check of ConfigA refused 2 of 2 methods", s) && (occursin("verbose", s) && occursin("columns!", s)))
+## wide: using A, B; println(:both)
+[ Info: WideA: fully typed; 1 call rests on undeclared code
+
+  1 dependency had output during precompilation:
+┌ WideA
+│  [Output was shown above]
+└  
+both
+
+
+## wide: using C
+[ Info: WideC: fully typed; 1 call rests on undeclared code (1 of the packages it uses)
+
+  1 dependency had output during precompilation:
+┌ WideC
+│  [Output was shown above]
+└  
+
+
+
+a known type asks the build's question: Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n373_a_known_type_asks_the_builds_question.jl:16
+  Expression: !ok && (occursin("the check of WideC refused 1 of 1 methods", s) && (occursin("holes", s) && occursin("does not build", s)))
+## fixed: using A, C
+[ Info: FixedA: fully typed; 18 calls rest on undeclared code, 1 of them lacks a method at some type
+
+  1 dependency had output during precompilation:
+┌ FixedA
+│  [Output was shown above]
+└  
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method Fixed(::Any) of FixedA (FixedA.jl:8) is ambiguous with T<:Real(::Complex) where {T<:Real} of Base (complex.jl:44) at Fixed(::Complex); a method at Fixed(::Complex) would resolve it
+│   method Fixed(::Any) of FixedA (FixedA.jl:8) is ambiguous with T<:Number(::TwicePrecision) where {T<:Number} of Base (twiceprecision.jl:265) at Fixed(::TwicePrecision); a method at Fixed(::TwicePrecision) would resolve it
+│   method Fixed(::Any) of FixedA (FixedA.jl:8) is ambiguous with T<:Number(::T<:Number) where {T<:Number} of Core (boot.jl:1106) at Fixed(::Fixed); a method at Fixed(::Fixed) would resolve it
+│   method Fixed(::Any) of FixedA (FixedA.jl:8) is ambiguous with T<:Union{AbstractChar, Number}(::AbstractChar) where {T<:Union{AbstractChar, Number}} of Base (char.jl:52) at Fixed(::AbstractChar); a method at Fixed(::AbstractChar) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/turn-root/TraitWorld/src/composing.jl:522
+┌ Warning: an ambiguity between two packages loaded together (rule 17): method Fixed(::Any) of FixedA (Fixe
+
+## member: using C
+
+
+Test Summary:                          | Pass  Fail  Total   Time
+a known type asks the build's question |    2     2      4  18.5s
+RNG of the outermost testset: Random.Xoshiro(0x91a777146827664a, 0x91a0d823a7d8d0eb, 0x6caf3227e723b54e, 0xd395ac09c9610c00, 0x2f0dae8b650bb791)

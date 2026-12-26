@@ -7,11 +7,6 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n296_a_type_printed_while_an_image_is_written.jl
 using Test, TraitWorld
-if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no engine: the gate again in a process where it is compiled in)
-    haskey(ENV, "PAIRS_ENGINE") && (println("FAIL, no engine"); exit(1))
-    env = ("JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib"), "PAIRS_ENGINE" => "1")
-    exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
-end
 const ROOT = mktempdir()
 const TWU = "7a3c1e52-9b4d-4f6e-8a21-5d0c3b9e7f14"
 id(n) = "00000000-0000-4000-8000-0000000000" * n
@@ -51,7 +46,7 @@ struct Tags; a::Vector{Tag}; end
 P1.cellat(w::Tags, i::Int)::Tag = w.a[i]
 @implement Col{Tag} Tags""")
 jl(code) = (out = IOBuffer(); ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) -e $code`,
-    "JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":", ROOT, ":@stdlib"), "JULIA_DEPOT_PATH" => string(joinpath(ROOT, "depot"), ":", join(DEPOT_PATH, ":"))); stdout = out, stderr = out)); (ok, String(take!(out))))
+    "JULIA_LOAD_PATH" => string("@:", ROOT, ":@stdlib"), "JULIA_DEPOT_PATH" => string(joinpath(ROOT, "depot"), ":", join(DEPOT_PATH, ":"))); stdout = out, stderr = out)); (ok, String(take!(out))))
 image(p) = jl("Base.compilecache(Base.identify_package(\"$p\"))")
 for p in ("P1", "P2")
     ok, out = image(p); println("--- $p ---\n", first(out, 1500))

@@ -1,5 +1,5 @@
 # CB37 (chk1): a value known by its trait only: a function of the module's some members have
-(id = "CB37", way = "a value known by its trait only: a function of the module's some members have", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB37", way = "a value known by its trait only: a function of the module's some members have", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB37N
 using TraitWorld

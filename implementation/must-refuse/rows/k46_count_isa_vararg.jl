@@ -1,5 +1,5 @@
 # K46 (finding 484): K45 at a vararg
-(id = "K46", way = "K45 at a vararg", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K46", way = "K45 at a vararg", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K46
 using TraitWorld

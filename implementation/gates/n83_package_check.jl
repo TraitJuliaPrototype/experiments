@@ -2,7 +2,7 @@
 # - a small fully typed package in `@enforce_fully_typed @trait_module` ends with no fault: its entries, checked in one
 #   closed check of a package at its end, are fully typed; an edit after its end that fails is refused, and its
 #   method does not exist;
-# - one module per rule, each with one violation, in `@enforce_fully_typed @trait_module`: rules 5 to 10 and 12 to 16,
+# - one module per rule, each with one violation, in `@enforce_fully_typed @trait_module`: rules 5 to 10, 12 and 14 to 16,
 #   each refused with its message (at the module's end, or at the definition for the cheap rules 6, 10 and 12);
 # - the review of G-6's composing claim (writeup/reviews/2026-12-09-aot-composing-goal.md §6): P1 (rule 16: a trait
 #   with no member checks the code after its operation), P2 and P6 (rule 7), P3 (rule 13) refused; P4 and P5 pass the
@@ -31,10 +31,6 @@ function outcome(ex)
     end
 end
 msg(e) = e === nothing ? "" : sprint(showerror, e)
-const ENGINE = isdefined(TW, :Bounds) && TW.Bounds.use_bounds()
-# (what the bounds engine writes in place of the present check's words)
-const WORDS = Dict("rule 7" => "nomethod", "unresolved call" => "left to dispatch", "rule 14" => "undeclared function at an open value",
-                   "has no method" => "nomethod", "rule 16" => "left to dispatch")
 function refused(name, ex, needles...)
     t = @elapsed e = outcome(ex)
     m = msg(e)
@@ -42,7 +38,7 @@ function refused(name, ex, needles...)
             " s: ", first(replace(m, "\n" => " | "), 600))
     @test e !== nothing
     for n in needles
-        @test occursin(ENGINE ? get(WORDS, n, n) : n, m)
+        @test occursin(n, m)
     end
     return e
 end
@@ -92,11 +88,11 @@ end
 end)
 println("Good: ", e === nothing ? "ended" : msg(e), " (", round(t; digits = 1), " s)")
 @test e === nothing
-r = check_fully_typed(Main.Good; own = true)
+r = check_fully_typed(Main.Good)
 show(stdout, MIME"text/plain"(), r); println()
 @test isfullytyped(r)
-@test length(r.methods) >= 8
-@test any(c -> any(x -> occursin("rests on Base's", x), c.rests_on), r.methods)   # rule 14's residual, listed
+@test length(r.check.verdicts) >= 8
+@test occursin("read from Julia's code", sprint(show, MIME"text/plain"(), r))      # what a pass rests on, listed (rule 14)
 
 # an edit after the module's end, checked alone: refused, and the method does not exist
 Core.eval(Main.Good, :(export total_bad2))
@@ -136,7 +132,7 @@ refused("rule7", quote module R7
         cget7(c, i) = c[i]
     end
     function total7(c::Col7{T})::T where {T}; (s = cget7(c, 1); for i in 2:clen7(c); s = s + cget7(c, i); end; s); end
-end end, "rule 7", "total7", "+")
+end end, "nomethod", "total7", "+")
 
 refused("rule8", quote module R8
     using TraitWorld
@@ -152,7 +148,7 @@ refused("rule9", quote module R9
     @enforce_fully_typed @trait_module
     export f9
     f9(x::Int)::Int = Base.inferencebarrier(x) + 1
-end end, "f9", "unresolved call")
+end end, "f9", "left to dispatch")
 
 Core.eval(Main, :(module Own10; using TraitWorld; export g10; @declare g10(x::Int)::Int; g10(x::Int) = x; end))
 e = refused("rule10", quote module R10
@@ -167,34 +163,20 @@ refused("rule12", quote module R12
     @enforce_fully_typed @trait_module no_pirates = false
 end end, "no_pirates")
 
-# (the bounds engine reads `summary` at the box: it returns a `String` at every value, and nothing is left to refuse)
-ENGINE || refused("rule13", quote module R13
-    using TraitWorld
-    @enforce_fully_typed @trait_module
-    export X13, val13, H13, use13
-    @trait X13 begin
-        val13(x::X13)::Float64
-    end
-    struct H13
-        x::X13
-    end
-    use13(h::H13)::String = summary(h.x)       # a value known by its trait, to Base's undeclared `summary`
-end end, "rule 13", "summary")
-
 Core.eval(Main, :(module Dep14; first14(v) = v[1]; end))
 refused("rule14", quote module R14
     using TraitWorld
     @enforce_fully_typed @trait_module
     export h14
     function h14(v::Vector{T})::T where {T}; Main.Dep14.first14(v); end
-end end, "rule 14", "first14")
+end end, "undeclared function at an open value", "first14")
 
 refused("rule15", quote module R15
     using TraitWorld
     @enforce_fully_typed @trait_module
     export f15
     f15(x::Int)::Int = x + "a"
-end end, "f15", "has no method")
+end end, "f15", "nomethod")
 
 # rule 15's stand-in clause: `sum` over an open type with no `zero`, in Base's frames, is the package's
 refused("rule15s", quote module R15s
@@ -202,7 +184,7 @@ refused("rule15s", quote module R15s
     @enforce_fully_typed @trait_module
     export s15
     function s15(v::Vector{T})::T where {T}; sum(v); end
-end end, "s15", "has no method")
+end end, "s15", "nomethod")
 
 # rule 16, its half for arguments: two values read from a place, each opened at a type of its own (rule 7's existential)
 refused("rule16", quote module R16
@@ -224,7 +206,7 @@ refused("rule16", quote module R16
         cols::Vector{Col16}
     end
     mix16!(t::Tab16)::Nothing = put16!(t.cols[1], get16(t.cols[2], 1))
-end end, "rule 16", "put16!")
+end end, "left to dispatch", "put16!")
 
 # --- the review's P1 to P6 --------------------------------------------------------------------------------------------
 # P1: a trait with no member; the operation's call is typed by its declared result, so the code after it is checked
@@ -237,7 +219,7 @@ refused("P1", quote module P1
     end
     hole(v) = Base.inferencebarrier(v) + 1
     use1(x::X1)::Float64 = hole(val1(x))
-end end, "use1", "unresolved call")
+end end, "use1", "left to dispatch")
 
 refused("P2", quote module P2
     using TraitWorld

@@ -5,7 +5,7 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n257_nothing_unsaid.jl      (packages and program: ../chk1/pkgs, ../chk1/n257.jl)
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "chk1")
-const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:$(joinpath(@__DIR__, "..", "ne10"))/prefs-on:@stdlib")
+const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:@stdlib")
 cmd(a...) = addenv(`$J --startup-file=no --project=$P $a`, ENVS...)
 run(pipeline(ignorestatus(cmd("-e", "using TraitWorld, CLack, CBad, CNever")); stdout = devnull, stderr = devnull))
 b = IOBuffer(); p = run(pipeline(ignorestatus(cmd("$D/n257.jl")); stdout = b, stderr = b)); s = String(take!(b))

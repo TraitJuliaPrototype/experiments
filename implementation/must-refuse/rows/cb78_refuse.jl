@@ -1,5 +1,5 @@
 # CB78 (chk1): `@assume` of a call that raises at every type, at an open type
-(id = "CB78", way = "`@assume` of a call that raises at every type, at an open type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB78", way = "`@assume` of a call that raises at every type, at an open type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB78
 using TraitWorld

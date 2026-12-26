@@ -1,5 +1,5 @@
 # K42 (finding 450): K41 with nfields
-(id = "K42", way = "K41 with nfields", finding = "ne9, 450", expect = :refuse, deviation = "450",
+(id = "K42", way = "K41 with nfields", finding = "ne9, 450", expect = :refuse,
  package = raw"""
 module N9_K42
 using TraitWorld

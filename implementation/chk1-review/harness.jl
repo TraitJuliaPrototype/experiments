@@ -4,6 +4,7 @@
 # package it uses (module D); `plain`: a plain one (module P); `after`: code run after the module's end. `calls` run each in the module.
 using TraitWorld
 const TW = TraitWorld; const B = TW.Bounds
+include(joinpath(@__DIR__, "..", "sole", "build_of.jl"))
 include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 const C = Any[]
 # (a short definition with a declared result and a `where` is written long, as Julia reads it so)
@@ -24,7 +25,7 @@ function ahead(M, x)
     Meta.isexpr(ex, :call) && all(a -> !Meta.isexpr(a, :parameters) && !Meta.isexpr(a, :kw), ex.args) || return "BUILD not asked"
     return try
         vals = Base.invokelatest(() -> Any[Core.eval(M, a) for a in ex.args])
-        a = Base.invokelatest(B.ask_build, Tuple{map(Core.Typeof, vals)...}, Base.get_world_counter(), TW._build_base())
+        a = build_of(Tuple{map(Core.Typeof, vals)...})
         string("BUILD ", a.state, a.state === :builds ? "" : " " * short(a.why, 200))
     catch e; "BUILD raises " * short(sprint(showerror, unwrap(e)), 100) end
 end

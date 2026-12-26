@@ -1,5 +1,5 @@
 # K48 (finding 484): a generated function's body, made for one element
-(id = "K48", way = "a generated function's body, made for one element", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K48", way = "a generated function's body, made for one element", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K48
 using TraitWorld

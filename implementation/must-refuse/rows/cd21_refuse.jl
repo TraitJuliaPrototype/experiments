@@ -1,5 +1,5 @@
 # CD21 (chk2): an operation of a trait whose box forwards nothing: the code after it raises
-(id = "CD21", way = "an operation of a trait whose box forwards nothing: the code after it raises", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD21", way = "an operation of a trait whose box forwards nothing: the code after it raises", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD21
 using TraitWorld

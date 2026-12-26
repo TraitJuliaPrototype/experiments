@@ -1,5 +1,5 @@
 # K1 (findings 380, 355: another owner's call typed at the constants its caller knows; from ../../ne8-locate/rows): a field written at a type its declared type cannot take, fields of two types: s.n = a String
-(id = "K1", way = "a field written at a type its declared type cannot take, fields of two types: s.n = a String", finding = "ne8-locate, 380", expect = :refuse, deviation = "T-215",
+(id = "K1", way = "a field written at a type its declared type cannot take, fields of two types: s.n = a String", finding = "ne8-locate, 380", expect = :refuse,
  package = raw"""
 module N8_K1
 using TraitWorld

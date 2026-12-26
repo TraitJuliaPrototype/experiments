@@ -1,5 +1,5 @@
 # K38 (finding 482): K37 with a union written: one split raises
-(id = "K38", way = "K37 with a union written: one split raises", finding = "ne9's review, 482", expect = :refuse, deviation = "T-215",
+(id = "K38", way = "K37 with a union written: one split raises", finding = "ne9's review, 482", expect = :refuse,
  package = raw"""
 module N9_K38
 using TraitWorld

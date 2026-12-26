@@ -1,5 +1,5 @@
 # M44 (ne10): a call whose every returning run gives one constant, at constants where every run raises
-(id = "M44", way = "a call whose every returning run gives one constant, at constants where every run raises", finding = "ne10", expect = :refuse, deviation = "T-215",
+(id = "M44", way = "a call whose every returning run gives one constant, at constants where every run raises", finding = "ne10", expect = :refuse,
  package = raw"""
 module N10_M44
 using TraitWorld

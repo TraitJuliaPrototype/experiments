@@ -8,9 +8,7 @@
 #   binds its names in the module;
 # - a module restricted to the surface reads and writes fields of its own types, converts at its declared results and
 #   iterates a stream (`Iterable`, one pass) and a collection twice (`Reiterable`), in `@enforce_fully_typed`, with no use
-#   outside the surface; its package check enters no frame of Julia's `getproperty`, `setproperty!` or `convert`;
-# - a type of Julia's with its own `getproperty` (LinearAlgebra's `LU`) is a use of that method: the package check lists
-#   its frame (`surface_calls`);
+#   outside the surface;
 # - a stream is no `Reiterable`: a method at `Reiterable` takes no `Channel`.
 #     julia --project=<TraitWorld> n103_surface_first_tier.jl
 using TraitWorld, Test
@@ -90,26 +88,7 @@ end
 @test isempty(TW.surface_uses(Tier1))
 # the option binds the surface's names in the module (`using TraitBase`): one TraitWorld does not export
 @test Base.invokelatest(getglobal, Tier1, :IteratorTraits) === TB.IteratorTraits
-calls = TW.surface_calls(Tier1)
-for (m, tt) in calls
-    println("  surface call: ", m.name, " -> ", tt)
-end
-callee(tt) = (u = Base.unwrap_unionall(tt); u isa DataType ? u.parameters[1] : nothing)
-@test !any(c -> callee(c[2]) in (typeof(getproperty), typeof(setproperty!), typeof(convert)), calls)
 @test Tier1.twopass([1.0, 2.0]) == 2.0 && Tier1.drain((c = Channel{Int}(2); put!(c, 1); put!(c, 2); close(c); c)) == 3
 @test_throws MethodError Tier1.twopass(Channel{Float64}(1))
 
-# 4. a type of Julia's with its own `getproperty` is a use of that method
-include_string(Main, raw"""
-module Tier1LU
-using TraitWorld
-import LinearAlgebra
-@warn_not_fully_typed @trait_module surface = TraitBase
-export lower11
-lower11(F::LinearAlgebra.LU{Float64, Matrix{Float64}, Vector{Int}})::Float64 = F.L[1, 1]
-end
-""")
-calls = TW.surface_calls(Tier1LU)
-# (`surface_calls` is the present check's record: the bounds engine writes none)
-@test (isdefined(TW, :Bounds) && TW.Bounds.use_bounds()) ? isempty(calls) : any(c -> callee(c[2]) === typeof(getproperty), calls)
 println("n103_surface_first_tier: OK")

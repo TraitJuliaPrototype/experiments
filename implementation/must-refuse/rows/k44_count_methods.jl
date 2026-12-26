@@ -1,5 +1,5 @@
 # K44 (finding 484): methods of the module's own by length: the sampled one is read
-(id = "K44", way = "methods of the module's own by length: the sampled one is read", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K44", way = "methods of the module's own by length: the sampled one is read", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K44
 using TraitWorld

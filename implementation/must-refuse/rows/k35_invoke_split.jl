@@ -1,5 +1,5 @@
 # K35 (finding 451): K33 with a union written: one split raises
-(id = "K35", way = "K33 with a union written: one split raises", finding = "ne9, 451", expect = :refuse, deviation = "T-215",
+(id = "K35", way = "K33 with a union written: one split raises", finding = "ne9, 451", expect = :refuse,
  package = raw"""
 module N9_K35
 using TraitWorld

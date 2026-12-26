@@ -16,5 +16,4 @@ end
  program = raw"""
 module R6_ProgV3B; using ..R6_P3B; main(args::Vector{String}) = v3b(length(args) + 1); end
 """,
- check = (:holds, "try R6_P3B.v3b(1) == 0 catch; false end"),
- deviation = "T-208")
+ check = (:holds, "try R6_P3B.v3b(1) == 0 catch; false end"))
