@@ -13,7 +13,9 @@ const GIVEN = r"fully typed, given \d+ calls? read from Julia's code"
         ok, s = said_by(c, "using TraitWorld, A; show(stdout, MIME\"text/plain\"(), check_fully_typed(A))")
         @test ok && occursin("given", s) && occursin("read from Julia's code", s) && occursin(name, s)
         ok, s = said_by(c, "using TraitWorld; include(PROG); r = fully_typed(main, (Vector{String},)); println(isfullytyped(r)); show(stdout, MIME\"text/plain\"(), r); println(); main(String[])")
-        @test !ok && occursin("true", s) && occursin(GIVEN, s) && occursin(string(name, " ("), s) && occursin(E, s)
+        # (`cond2`: its package with an `any` that returns no `Bool` is refused, for Base declares `any`: stage own)
+        @test !ok && (c == "cond2" ? occursin("PackageCheckError: the check of Cond2B", s) && occursin("any: result: returns Cond2B.Cond, outside the declared Bool", s) :
+                      occursin("true", s) && occursin(GIVEN, s) && occursin(string(name, " ("), s) && occursin(E, s))
     end
     ok, s = said_by("member", "using TraitWorld; include(PROG); show(stdout, MIME\"text/plain\"(), fully_typed(main, (Vector{String},)))")
     @test ok && occursin("fully typed: main", s) && !occursin("given", s)

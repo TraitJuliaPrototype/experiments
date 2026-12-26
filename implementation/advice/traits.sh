@@ -1,7 +1,7 @@
 #!/bin/bash
 # traits.jl in both settings, three processes of each, side by side, each on a core of its own
 D=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait-bound; source $R/env.sh > /dev/null 2>&1; JT=${JT:-$R/wt/sites-julia}; T=$(mktemp -d); LIB=${LIB:-$R/TraitWorld}
-export JULIA_DEPOT_PATH=$R/wt/advice-depot:$R/.julia-depot: JULIA_PKG_OFFLINE=true JULIA_NUM_PRECOMPILE_TASKS=3; mkdir -p $R/wt/advice-depot
+DP=${DEPOT:-$R/wt/advice-depot}; export JULIA_DEPOT_PATH=$DP:$R/.julia-depot: JULIA_PKG_OFFLINE=true JULIA_NUM_PRECOMPILE_TASKS=3; mkdir -p $DP
 J="$JT/julia --startup-file=no --project=$LIB"; $J -e 'using TraitWorld' > $T/p1 2>&1 & $J --compile-by-facts=all -e 'using TraitWorld' > $T/p2 2>&1 & wait
 for i in 1 2 3; do $J $D/traits.jl $T/product-$i 2>$T/e1-$i & $J --compile-by-facts=all $D/traits.jl $T/all-$i 2>$T/e2-$i & done; wait; head -5 $T/e1-1 $T/e2-1 >&2
 { echo "node $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), $(date -Is), julia $(git -C $JT rev-parse --short=10 HEAD), TraitWorld $(git -C $LIB rev-parse --short HEAD), ns, least of 3 processes"

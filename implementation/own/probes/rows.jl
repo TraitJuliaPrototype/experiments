@@ -56,6 +56,10 @@ const CASES = Any[
     true => "struct RB{T}; v::Vector{T}; end\nBase.iterate(r::RB{T}, i::Int = 1) where {T} = i > length(r.v) ? nothing : (r.v[i], i + 1)\nBase.length(r::RB)::Int = length(r.v)\n" *
             "(f(r::RB{T})::Vector{T}) where {T} = (o = T[]; for (i, x) in enumerate(r); push!(o, x); end; o)",
     false => "struct RB{T}; v::Vector{T}; end\n(Base.push!(r::RB{T}, x::T)::RB{T}) where {T} = (push!(r.v, x); r)\n(f(r::RB{T}, x::String)::RB{T}) where {T} = push!(r, x)",
+    # a number of the module's own made of an `Int` (`oftype`, `convert`): its own constructor
+    true => "struct M{T<:FloatLike} <: Real; x::T; e::T; end\n(M{T}(n::Int)::M{T}) where {$FL} = M{T}(oftype(zero(T), n), zero(T))\n(f(a::M{T}, n::Int)::M{T}) where {$FL} = oftype(a, n)",
+    false => "struct M{T<:FloatLike} <: Real; x::T; end\n(f(a::M{T}, n::String)::M{T}) where {$FL} = oftype(a, n)",
+    false => "struct M{T<:FloatLike} <: Real; x::T; e::T; end\n(M{T}(n::Int)::M{T}) where {$FL} = M{T}(\"a\", zero(T))\n(f(a::M{T}, n::Int)::M{T}) where {$FL} = oftype(a, n)",
     # keywords
     true => "(g(v::Vector{T}; k::Int = 1)::T) where {$FL} = v[k]\n(f(v::Vector{T})::T) where {$FL} = g(v; k = 2)",
 ]
