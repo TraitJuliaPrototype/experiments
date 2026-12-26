@@ -9,7 +9,7 @@
 # Restartable: an oracle with <out>/<oracle>.done that records the heads now current (julia, TraitWorld, experiments, with
 # +dirty) is not run again (FORCE=1 runs it again; another head runs it again); a preempted job is run again with the
 # same arguments.
-# Environment: OUT (default <experiments>/implementation/oracle-runs/<label>), LIB (the library tree, default the
+# Environment: ENGINE (off, default, or on: the bounds engine), OUT (default <experiments>/implementation/oracle-runs/<label>), LIB (the library tree, default the
 # workspace's TraitWorld), VANILLA (default julia-vanilla), DEPOT (default wt/oracles-depot-<tree's basename>), PAR
 # (parallel gates: default 8 in a job of 16 cores or more, else 4), SAGC_BASE, SAGC_TOOL and the limits below.
 set -u
@@ -36,6 +36,7 @@ V=$(cd "$R" && cd "${VANILLA:-julia-vanilla}" && pwd)
 DEP=$R/${DEPOT:-wt/oracles-depot-$(basename "$T")}; mkdir -p "$DEP"
 export JULIA_DEPOT_PATH=$DEP:$R/.julia-depot:
 J=$T/julia; LIM=$H/lim.sh
+[ "${ENGINE:-off}" = on ] && export JULIA_LOAD_PATH="@:$EXP/implementation/ne8b/prefs-on:@stdlib"      # (the bounds engine: the library's preference)
 NC=${SLURM_CPUS_PER_TASK:-$(nproc)}; [ "$NC" -ge 16 ] && PAR=${PAR:-8} || PAR=${PAR:-4}
 U=$EXP/implementation; source "$H/envs.sh"
 rev() { git -C "$1" log -1 --format=%h 2>/dev/null; }
@@ -55,16 +56,19 @@ finish_() { echo "$(date -Is) $2 s | $DH" > "$OUT/$1.done"; note "$1 done ($2 s)
 lim() { local s=$1 g=$2 log=$3; shift 3; [ "$1" = -- ] && shift; bash "$LIM" "$s" "$g" -- "$@" > "$log" 2>&1; }
 
 # --- the must-refuse corpus ----------------------------------------------------------------------------------------
+# (a process per row: a row's verdict rests on no other's packages; the engine's in a session of all the rows takes an hour)
+corpus_row() { lim ${TL_ROW:-900} ${ML_ROW:-16} $OUT/corpus/$(basename $1 .jl).log -- env CORPUS_QUIET=1 nice -n 10 $J --startup-file=no --project=$LIB $U/ne6/corpus.jl -v $1; }
+export -f corpus_row lim
 o_corpus() {
-  local log=$OUT/corpus.log t0=$(date +%s)
-  lim ${TL_CORPUS:-3600} ${ML_CORPUS:-32} $log -- nice -n 10 $J --startup-file=no --project=$LIB $U/must-refuse/run.jl -v
-  local rc=$?
+  local log=$OUT/corpus.log t0=$(date +%s) D=$U/must-refuse/rows f; rm -rf $OUT/corpus; mkdir -p $OUT/corpus
+  $J --startup-file=no --project=$LIB -e 'using TraitWorld' > $OUT/corpus/library 2>&1
+  export CORPUS_DIR=$D; ls $D/*.jl | xargs -P ${PARC:-$NC} -I{} bash -c 'corpus_row {}'
+  for f in $D/*.jl; do cat $OUT/corpus/$(basename $f .jl).log; done > $log
   # (a row's line: its id, any capitals, digits and letters, `C-ok` and `RV2B` among them, and its `must`; ne6: the
   # pattern `^[A-Z]+[0-9]+[a-z]* ` read no id with a capital after its digits, E5B2's, E6A1's, RV2B's)
   { grep -E '^[A-Z][A-Za-z0-9-]* .* must (refuse|report|pass) ' $log | awk '{id=$1} / XFAIL \(/ {match($0, / XFAIL \([^)]*\)/); print id, substr($0, RSTART+1, RLENGTH-1); next} / FAIL / {print id, "FAIL"}'
-    [ $rc = 0 ] || echo "corpus exit $rc: $(grep '^LIMIT: killed' $log | tail -1)"
-    grep -q '^rows:' $log || echo "corpus: no rows line"; } > $OUT/corpus.fails
-  echo "$(grep '^rows:' $log | tail -1) (exit $rc)" > $OUT/corpus.counts
+    for f in $D/*.jl; do f=$(basename $f .jl); grep -qE ' must (refuse|report|pass) ' $OUT/corpus/$f.log || echo "$f no verdict: $(tail -n 2 $OUT/corpus/$f.log | tr '\n' ' ' | cut -c1-200)"; done; } > $OUT/corpus.fails
+  echo "rows: $(grep -E ' must (refuse|report|pass) .* PASS ' $log | wc -l) of $(ls $D/*.jl | wc -l) pass; $(grep -c XFAIL $OUT/corpus.fails) expected failures of a deviation row" > $OUT/corpus.counts
   finish_ corpus $(( $(date +%s) - t0 ))
 }
 
@@ -78,7 +82,7 @@ gate_one() {   # <name> <script> <project> [verdict]
   local why=""; [ $rc = 124 ] || [ $rc = 125 ] && why=" ($(grep '^LIMIT: killed' $log | tail -1 | sed 's/^LIMIT: //'))"
   [ $rc = 0 ] && echo "PASS $name $(( $(date +%s) - s ))" || echo "FAIL $name (exit $rc)$why $(( $(date +%s) - s ))"
 }
-export -f gate_one lim; export OUT U LIB J LIM
+export -f gate_one; export OUT U LIB J LIM
 o_gates() {
   local t0=$(date +%s); mkdir -p $OUT/gates
   # every gate in force and every stage gate runs from the tree under review ($U), and the stub library is its own

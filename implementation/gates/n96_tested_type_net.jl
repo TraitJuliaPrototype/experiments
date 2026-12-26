@@ -61,7 +61,7 @@ end
 function run_julia(code; extra = Dict{String,String}())
     env = copy(ENV)
     env["JULIA_DEPOT_PATH"] = DEPOT * ":" * join(DEPOT_PATH, ":")
-    env["JULIA_LOAD_PATH"] = join([envdir, "@stdlib"], ":")
+    env["JULIA_LOAD_PATH"] = join([envdir; filter(isdir, LOAD_PATH); "@stdlib"], ":")      # (an environment of preferences stays)
     delete!(env, "JULIA_PROJECT")
     for (k, v) in extra; env[k] = v; end
     out = IOBuffer()

@@ -63,7 +63,7 @@ end
 npass = 0
 ndev = 0
 for r in rows
-    reason = nothing
+    reason = ENGINE == "bounds" ? nothing : get(r, :reason, nothing)        # (the present check's words)
     ref = refusal(r.package)
     stage = "package"
     reported = false
