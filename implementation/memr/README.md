@@ -66,6 +66,83 @@ roots too, which are all the code of the binary. The review's 154 to 162 answers
 
 Neither exception hides a fault: in both, the code that runs is asserted at its own place.
 
+## Part B: objects made at a type known only at run time, and the check against the build
+
+| Condition | Met | Number | Log |
+|---|---|---|---|
+@@TABLE_B@@
+
+### 5. Objects made at a type known only at run time (1051)
+
+`push!(fs, u -> u + loud(a))`, `Threads.@spawn loud(a)`: a closure over a value of a set. Its type is `F{typeof(a)}`, and no statement names `F{Dog}` or `F{Cat}`.
+
+**First the count,** by a driver that only reports (`made-driver.jl`, over the rule as built, not before it). The four demonstrators and `comp` make objects at such a type in many places, and none of these objects
+reaches a place that asks for its type:
+
+@@TABLE_MADE@@
+
+So the rule names types only where a place asks: a set's, a raised value's, a task's function's. In these programs it costs nothing.
+
+**The rule.**
+- **The reading notes how the code computes the type** (`MadeType`): `family{params...}`. A parameter is a constant, another such type, or the type of each value at a place. A method's static parameter
+  is read from the argument it stands for.
+- **The count makes the types from the values at those places** (`closed_made_types!`). A value counts only where its type is one that the code can have there. A member that joins later adds its own.
+- **Where the types cannot be listed, the object is one of a type that nothing names.** That is so for a type computed otherwise, more than 1024 types, or types nested more than 16 deep. The sets that it may join are
+  then not listed. A call at them is refused with the object's type and who makes it, by the build and by the check. A task whose function may be one is refused too.
+- **Which sets it may join** is asked of each entry of the set. An entry of one type is listed without use, so an object of an unlisted type does not spoil it.
+
+Of the 17 programs, 11 are right: `loopfs`, `loopspawn`, `loopspawn2`, `fielddict`, `pair1`, `pair4`, `pair5`, `pair6`, `clofix`, `clo4`, `atexit2`. Six are refused by name: `clo3`, `clo8`, `task_`, `timer`, `timer2`,
+`atexit_`. Each of the six captures a value whose type nothing in the code says.
+
+### 6. The image's value of a global counts always (1053)
+
+It counted only where no `__init__` assigned the global. Now it counts there too. `initmod`, `inittyped` and `caught` are right.
+`initread` still differs from its session, and rightly so. Its `__init__` reads a global and then assigns it. The build runs `__init__` once, and so does the binary. The binary reads what the first run left.
+
+### 7. Where the check and the build disagree (1055)
+
+The review's programs, each asked of the check and of the build (`logs/all-check-memr.log` against `logs/first-memr-B.log`, `second-memr-B.log`, `third-memr-B.log`):
+
+| Program | Check | Build | The rule | What was done |
+|---|---|---|---|---|
+| `loopspawn2`, `fielddict` | refused | right | inference: `(i, a) = t` gave `a` the types of all parts of the tuple | repaired (1085, below) |
+| `vecmember`, `vecmember2`, `vecmember3` | refused | right | a call of the program's own code that can only raise is refused. The code can make a `Vector{Any}`, and `sizeof(Any)` raises | none: the check is right. `vecmixed`, `vecmixed2`: with members of two kinds the session raises just that error |
+| `early4`, `early5` | refused | accepted, and raises | the same rule; the session raises the same `MethodError` | none: no disagreement about what runs |
+| `atexit_` | accepted | refused | a binary runs the exit hooks after `main`. The check starts from `main` alone | open (1086) |
+| `pkg1` to `pkg4`, `pkg6` | refused | right | none: `check.sh` did not give the check the package | the script is corrected |
+
+**1085, found on the way, and older.** `for (i, a) in enumerate(v)` with `v::Vector{Animal}` was refused by the check and by the build, also without a closure (`eachpair_`, `zipped`).
+- `a` was `Union{Int64, Animal}`. With an abstract type in place of the trait it is that type.
+- Inference answers `indexed_iterate(t, 2)` by interpreting the callee's code at the constant 2. There it asks whether a member may be a type. The answer "no" needs a record, and this
+  interpretation had none. So it took the widest answer, and the result was dropped.
+- The rule stood in the code for two of the questions: such code belongs to the frame that asked for it, which keeps the edges. It holds for all of them now (`recording_frame`, `Compiler/src/typeutils.jl`). This changes sessions
+  too: the same loop keeps the type there.
+
+**The check's words (1087).** It said of every set it could not list that the set "grows without end". It now gives the cause that the build gives.
+
+### 8. 1056 and 1058
+
+Neither falls out of part 5. `narrow`, `fieldrhs`, `fieldlegs`, `clo1`, `clo2` are refused as before, and `wrapptr` ends with the message.
+
+### 9. The two simplifications
+
+| | Loses | Decision |
+|---|---|---|
+| **Places of a frame at constants** (`TakenAnswer.own`) | table +0.02 %, report +0.20 %, plot +0.13 %, ode 0 %, `comp` +0.22 % in size. No error, all output equal (`logs/demo-simp-own-B1.txt` against `demo-B1.txt`) | **built.** One place for each argument and result, 22 lines fewer |
+| **Answers from the edges** (`add_edges!`) | the same sizes (`logs/demo-simp-edges-B1.txt`), and correctness: `constcall2` misses a member and ends with the message (`logs/edges-memrb.log`). The function is known at the constant alone, and is inlined, so no edge and no code names it | not built |
+
+**The aim of fewer lines is not met.** `forgotten.jl` had 1496 lines at the start of the stage, 1552 after part A, and 1701 now. The rule of 1051 is about 170 of them.
+
+## Findings
+
+| ID | What | State |
+|---|---|---|
+| 1085 | A question about a set, asked while inference interprets a callee at constants, had no record and took the widest answer. `(i, a) = t` lost the type of `a`; loops over `enumerate` and `zip` of a vector of a set were refused. Plain Julia has no sets, so not this | repaired |
+| 1086 | The check of a program starts from `main`. A binary also runs the exit hooks. So the check accepts a hook that the build refuses (`atexit_`). Proposal: take what `atexit` is given as a task's function is taken. The session's own hooks must not count | open |
+| 1087 | The check said "grows without end" of every set it could not list | repaired |
+| 1088 | The oracle `record` has 13 more rows on some runs, all of `getproperty` at `Dynamic{ODEProblemTrait…}` in the ODE package | open, cause unknown |
+| 1089 | Julia's `test/trimming/trimming.jl` asks for a first program under 1,900,000 bytes; `sites` makes 3,502,912, part A 3,499,488 | open, older |
+
 ## Rule choices (all mine)
 
 - **The exit code is 1, by `_exit`, not a signal.** Alternative: `abort()`, as Rust. Julia's own `Process.exitcode` is 0 for a process that a signal ended, so a script that looks at it alone would take the failure for
@@ -73,16 +150,19 @@ Neither exception hides a fault: in both, the code that runs is asserted at its 
 - **An opaque closure that codegen cannot name is an error, no longer a warning.** Such a program never ran.
 - **The task's check is a list of types compared one by one when a task starts.** A demonstrator has a few. It is only in trimmed binaries.
 - **The body of an opaque closure has one place for its captures per source method,** not per frame that makes it. Two frames that make one closure share it. Plain and sound; it costs precision only there.
-
-## Part B
-
-In work, on branch `memrb`.
+- **Types are named only where a place asks for them.** Alternative: at every place where an object is made. That would name types for over 100 places in each demonstrator, for nothing.
+- **Nesting ends at 16.** A type made of its own kind of object grows without end (`newfam2`: a `Box2` in a place that `Box2` reads). Any bound is arbitrary; past it the build refuses, with the type.
+- **An object of an unlisted type spoils only the sets with an entry it can match.** Alternative: every set. That refused programs whose sets list each type.
+- **A task whose function cannot be listed is refused where the task is made** (`jl_new_task`), since no call names that function.
+- **The check keeps refusing a call that can only raise at a counted member** (`vecmember`). Alternative: leave it to the run, as the build does. Then the check would accept a program in which a member lacks a method.
+- **Questions of a semi-concrete result go to the frame that asked for it.** Alternative: propagate constants anew where that result is dropped. It costs time, and leaves the rule in two halves.
 
 ## How to run
 
-    bash wt/memr-exp/implementation/memr/quickA.sh first second third missed routes2 routes3 d,1000,0 n344     # the programs, random programs, a gate: a job each
+    bash wt/memr-exp/implementation/memr/quickA.sh first second third made missed routes2 routes3 d,1000,0 n345    # the programs, random programs, a gate: a job each
     tools-local/onnode.sh -c 4 -m 40G -t 2:00:00 -- bash wt/memr-exp/implementation/memr/demo.sh A 2             # the demonstrators and comp against `sites`
     bash wt/memr-exp/implementation/memr/oracles.sh <label>                                                     # the nine oracles
 
 - `run.sh`, `check.sh`: the review's programs as binaries, and asked of the session's check. `routes.sh`: the review's random programs.
+- `made.txt`, `simpler.txt`, `missed.txt`: this stage's programs. `made-driver.jl` counts the objects made at a type not known where they are made; `simpler-driver.jl` builds with one of the two simplifications.
 - `patch-driver.jl` tries an edit of `forgotten.jl` without a build. `notread-driver.jl` says who took an answer that was not read.

@@ -33,3 +33,14 @@ run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)])
     return s
 end
 run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0)], [1, 2])
+#= settled: before the members are counted, code at the wrapper of a set makes a vector whose type nothing lists, and the set has vectors among its members. The program does not have that code
+legs(p::Vector{T}) where {T} = 90 + length(p)
+@implement Animal Vector{T} where {T}
+loud(p::Vector{T}) where {T} = 91 + length(p)
+grow(c::Animal, n::Int)::Int = (v = Vector{typeof(c)}(undef, n); length(v) + loud(c))
+@noinline function total(v::Vector{Animal}, n::Int)::Int
+    s = 0
+    for a in v; s += grow(compiled_for(a), n); end
+    return s
+end
+run_(n::Int) = total(Animal[Pet(n), Cat(n, 1.0), [n, 2]], 3)

@@ -2,13 +2,14 @@
 # program runs by the same rule. Both accept it where the types of what it holds are listed (`loopspawn2`, `fielddict`, `eachparts`: a value of another part of a tuple is no such type; nor in a plain loop, `eachpair_`, `zipped`), and the
 # binary gives what the session gives. Both refuse it, with the object's type, where they are not (`clo8`). The value that the image holds in a global counts, also where an `__init__` assigns the
 # global (`initmod`, `inittyped`, `caught`). And where the check says that a call can only raise at a member that the code can make (`vecmember`), it does raise where that member comes (`vecmixed`).
+# `settled`: code at the wrapper of a set, which only a round before the members are counted has, makes an object of an unlisted type; that spoils no set.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n345_check_and_build_agree_on_made_types.jl
 using Test, TraitWorld
 const memr = joinpath(@__DIR__, "..", "memr"); const mem = joinpath(@__DIR__, "..", "mem"); const review = joinpath(mem, "review")
 dir = mktempdir()
 for f in (joinpath(memr, "made.txt"), joinpath.(review, ("programs1.txt", "programs2.txt", "programs3.txt", "programs4.txt"))...); run(`$(Base.julia_cmd()) --startup-file=no $(joinpath(review, "split.jl")) $f $dir`); end
-const both_accept = ("loopspawn2", "fielddict", "eachparts", "eachpair_", "zipped", "initmod", "inittyped", "caught"); const raises = ("vecmixed", "vecmixed2")
+const both_accept = ("loopspawn2", "fielddict", "eachparts", "eachpair_", "zipped", "settled", "initmod", "inittyped", "caught"); const raises = ("vecmixed", "vecmixed2")
 said = withenv("MEM" => "built", "MAXLOG" => "3000") do
     read(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(joinpath(mem, "trim.jl")) $([joinpath(dir, p * ".jl") for p in (both_accept..., raises..., "clo8")])`, String)
 end
