@@ -7,7 +7,7 @@
 const D = abspath(joinpath(@__DIR__, ".."))
 ok = true
 for a in ([], ["noread"])
-    c = addenv(`$(joinpath(Sys.BINDIR, Base.julia_exename())) --startup-file=no --project=$(dirname(Base.active_project())) $D/own/probes/rows.jl $a`, "JULIA_LOAD_PATH" => "@:$D/ne10/prefs-on:@stdlib")
+    c = `$(joinpath(Sys.BINDIR, Base.julia_exename())) --startup-file=no --project=$(dirname(Base.active_project())) $D/own/probes/rows.jl $a`
     global ok &= success(run(pipeline(ignorestatus(c); stderr = devnull)))
 end
 println("n369: ", ok ? "OK" : "FAILED"); exit(ok ? 0 : 1)

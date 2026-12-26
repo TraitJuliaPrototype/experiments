@@ -1,6 +1,6 @@
 #!/bin/bash
 # what a user's second function or model compiles: probes/steps.jl for the ODE library and NetworkDynamics, three processes an arm by turns, the least of each: logs/costs<-LABEL>.log
-#   tools-local/onnode.sh -c 8 -m 60G -t 1:00:00 -- bash <this>      (ENGINE=on; W="ode nd"; ARMS="base own")
+#   tools-local/onnode.sh -c 8 -m 60G -t 1:00:00 -- bash <this>      (W="ode nd"; ARMS="base own")
 H=$(cd "$(dirname "$0")" && pwd); L=$H/logs/costs${LABEL:+-$LABEL}.log; T=$(mktemp -d /p/tmp/$USER/tw/own/costs.XXXX)
 { for a in ${ARMS:-base own}; do ( A=$a; source $H/common.sh; header ); done
 for i in 0 1 2 3; do for w in ${W:-ode nd}; do for a in ${ARMS:-base own}; do for m in product all; do
