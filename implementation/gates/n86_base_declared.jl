@@ -80,7 +80,7 @@ end
         hasmethod(f, Tuple{args...}) || (nameof(f) in partial || push!(partial, nameof(f)))
     end
     println("Base's partial declarations (no method at a fresh type): ", sort(partial))
-    @test sort(partial) == [:isless, :ndims, :show, :sprint]   # `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
+    @test sort(partial) == [:get, :isless, :ndims, :show, :sprint]   # `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
@@ -139,3 +139,48 @@ end
     @test all(e -> e[1] <: Tuple{typeof(copy), Array}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")
+# The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"): each is met by a call at values, whose result is
+# of the row's type there. The methods listed above as wider or vacuous are read at an abstract signature; these are the same rows at concrete ones.
+@testset "the rows at Julia's own containers, at values" begin
+    F64, D0, O = Float64, Dict{Symbol,Float64}, Base.OneTo
+    v() = [1.0, 2.0, 3.0]; m() = [1.0 2.0; 3.0 4.0]; d() = Dict(:a => 1.0, :b => 2.0); st() = Set([1, 2]); w() = Vector{Float64}[[1.0], [2.0]]
+    u() = Union{Missing,Int}[1, missing]; h1, hl = Base.IteratorSize(v()), Base.HasLength()
+    calls = Any[(push!, v(), 4.0), (push!, v(), 4.0, 5.0), (push!, u(), missing), (pushfirst!, v(), 0.0), (insert!, v(), 2, 0.5), (append!, v(), v()), (pop!, v()), (popfirst!, v()),
+        (deleteat!, v(), 1), (deleteat!, v(), [1, 2]), (deleteat!, v(), 1:2), (deleteat!, v(), [true, false, true]), (empty!, v()), (resize!, v(), 2), (fill!, v(), 0.0), (fill!, m(), 0.0),
+        (copyto!, v(), v()), (copyto!, m(), [1.0, 2.0]), (copyto!, v(), 1, v(), 2, 1), (vcat, v()), (vcat, v(), v(), v()), (reverse, v()), (identity, 1), (identity, v()), (identity, Int),
+        (copy, v()), (copy, m()), (deepcopy, v()), (deepcopy, w()), (deepcopy, d()), (deepcopy, Int), (deepcopy, sin), (zeros, F64, 2), (zeros, Int8, 0x02), (zeros, F64, 2, 3), (ones, F64, 2), (ones, Int, 2, 3),
+        (getindex, v(), 1), (getindex, m(), 1, 2), (getindex, m(), 3), (getindex, m(), CartesianIndex(1, 2)), (getindex, fill(1.0)), (getindex, u(), 2), (getindex, v(), 0x01),
+        (getindex, v(), 1:2), (getindex, v(), O(2)), (getindex, v(), 1:2:3), (getindex, v(), [1, 1]), (getindex, v(), [true, false, true]), (getindex, v(), trues(3)), (getindex, v(), :),
+        (getindex, Int, 1, 2), (getindex, Int), (getindex, Union{Int,Missing}, 1, missing), (getindex, Any, 1, "a"),
+        (setindex!, v(), 1.0, 1), (setindex!, m(), 1.0, 1, 2), (setindex!, m(), 1.0, CartesianIndex(1, 2)), (iterate, v()), (iterate, m()), (iterate, F64[]), (iterate, v(), 2), (iterate, v(), 4), (iterate, m(), 4),
+        (Base.indexed_iterate, v(), 1), (Base.indexed_iterate, v(), 2, 2), (length, v()), (length, m()), (length, d()), (length, st()), (length, (1, "a")), (size, v()), (size, m()), (size, m(), 1), (size, m(), 5),
+        (first, v()), (last, v()), (lastindex, v()), (lastindex, m()), (eachindex, v()), (eachindex, m()), (similar, v()), (similar, m()),
+        (Base._array_for, Int, v(), h1), (Base._array_for, Int, m(), Base.IteratorSize(m())), (Base._array_for, Int, 1:3, Base.HasShape{1}()), (Base._array_for, Int, O(3), Base.HasShape{1}()), (Base._array_for, Int, d(), hl),
+        (getindex, d(), :a), (setindex!, d(), 3.0, :c), (push!, d(), :c => 3.0), (haskey, d(), :a), (haskey, d(), "a"),
+        (get, d(), :a, nothing), (get, d(), "z", nothing), (get, d(), "z", Int), (get, () -> 1.5, d(), "z"), (get!, d(), :z, 1.0), (get!, () -> 1.5, d(), :z), (delete!, d(), :a), (delete!, d(), 1), (empty!, d()), (pop!, d(), :a),
+        (iterate, d()), (iterate, D0()), (iterate, d(), last(iterate(d()))), (push!, st(), 3), (iterate, st()), (iterate, st(), last(iterate(st()))),
+        (in, 1, [1, 2]), (in, 1.0, [1, 2]), (in, missing, [1]), (in, 1, Any[missing]), (in, "a", ["a"]), (in, 1, st()), (in, v(), st()), (in, :a, keys(d())), (in, 1, (1, 2)), (in, 3, 1:2),
+        (any, isodd, [1, 2]), (all, isodd, Int[]), (any, [true, false]), (all, Union{Missing,Bool}[true, missing]), (any, isodd, (1, 2)), (all, isodd, 1:2),
+        (sum, v()), (sum, m()), (sum, Float32[1]), (sum, F64[]), (sort, v()), (sort!, v())]
+    # (a row that names a function's signature holds where the function keeps it: inference asks the function)
+    unsure(v) = any(x -> missing, v)
+    @test unsure([1]) === missing && Base.infer_return_type(unsure, (Vector{Int},)) === Union{Missing,Bool}
+    met = IdSet{Any}()
+    for c in calls
+        f, as = c[1], c[2:end]; T = Tuple{Core.Typeof(f), map(Core.Typeof, as)...}
+        rows = Any[e for e in ccall(:jl_declared_signatures, Any, (Any,), f) if e[3] === nothing && T <: e[1]]
+        @test !isempty(rows)
+        r = f(as...)
+        for e in rows
+            push!(met, e)
+            r isa Base.Compiler.declared_result_at(e[1], e[2], T) || println("NOT OF ITS ROW: ", nameof(f), as, " is a ", typeof(r), ", its row says ", Base.Compiler.declared_result_at(e[1], e[2], T))
+            @test r isa Base.Compiler.declared_result_at(e[1], e[2], T)
+        end
+    end
+    # (each such row of Base's file is met by one)
+    own = Any[(f, e) for (f, ds) in declared for e in ds if e[3] === nothing && e[6] isa Int && endswith(string(e[5]), "declared.jl") &&
+              any(p -> (q = Base.unwrap_unionall(Base.unwrapva(p)); q isa DataType && q.name in (Array.body.body.name, Dict.body.body.name, Set.body.name)), (Base.unwrap_unionall(e[1])::DataType).parameters)]
+    unmet = Any[(nameof(f), e[1]) for (f, e) in own if !(e in met)]
+    foreach(x -> println("NOT MET BY A CALL: ", x), unmet)
+    @test length(own) > 40 && isempty(unmet)
+end

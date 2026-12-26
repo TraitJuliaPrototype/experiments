@@ -22,7 +22,7 @@ owns(d, @nospecialize(p), tup) = all(q -> d in owners!(Set{Any}(), q, tup), arms
 fs = Any[setproperty!, setindex!, getproperty, getindex, iterate, Base.indexed_iterate, length, convert, push!, append!,
          propertynames, first, last, pop!, haskey, get, get!, size, axes, isempty, keys, values, pairs, eachindex, lastindex,
          firstindex, similar, copy, sum, any, all, in, map, collect, eltype, hash, isless, isequal, ==, zero, one, promote_rule, show, print, string,
-         Base.Generator, copyto!, view, checkbounds, unsafe_load, Base.IteratorSize, Base.IteratorEltype, Base.broadcastable]
+         Base.Generator, copyto!, view, pushfirst!, insert!, popfirst!, delete!, deleteat!, empty!, resize!, fill!, vcat, reverse, sort, sort!, identity, zeros, ones, checkbounds, unsafe_load, Base.IteratorSize, Base.IteratorEltype, Base.broadcastable]
 short(x, n) = first(replace(string(x), r"\s+" => " "), n)
 # the choices: bit i the (i+1)th argument of the call, the last for it and every later one
 choices = ["first" => 0x01, "second" => 0x02, "first two" => 0x03, "all but second" => 0xfd]

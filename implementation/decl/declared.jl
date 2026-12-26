@@ -63,7 +63,7 @@ R("A:arith", f("x::T", "return 0.5 * x", "T", AR), "g(1)")
 R("A:two", f("x::S, y::T", "return x * y", "S", "S <: FloatLike, T <: FloatLike"), "error(\"two members\")")
 # right, and refused, for a `T` beside a `Float64` is a `T` or a `Float64`: the message says to write `oftype(x, 0.5) * x` (finding 894)
 R("A:handed-on", "export g, k\nk(x::T)::T where {T <: FloatLike} = x\ng(x::T)::T where {T <: FloatLike} = k(0.5 * x)", "error(\"refused\")")
-R("A:power", f("x::T", "return (0.5 * x)^2", "T", FL), "error(\"refused\")")
+P("A:power", f("x::T", "return (0.5 * x)^2", "T", FL), "g(1.0f0)")      # (a `T` or a `Float64`, converted where it is returned)
 P("A:oftype", f("x::T", "return (oftype(x, 0.5) * x)^2", "T", FL), "g(1.0f0)")
 # --- V: containers known by Julia's abstract types (a field of a struct that is not exported: a public signature names none, rule 6, nor an exported type's field, rule 8)
 fw(A, body, r = "Int", w = "T") = "export g\nstruct W{T}; v::$A; end\nfunction g(w::W{T})::$r where {$w}\n$body\nend\n"
