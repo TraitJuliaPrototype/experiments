@@ -1,9 +1,8 @@
 # RW1 (the review of the new engine, 2026-12-20; probe W1 of `../../ne-review/probes.jl`): one module checked, then
 # checked again in a later world with nothing of it changed (an unrelated method defined between). At ne3 a141563 the
 # second check accepted it: a narrowed arm's fresh stand-in, kept in a table across worlds, was not a stand-in of the
-# later world. The module has no fully typed mode (nothing checks it at its end); the row's expression checks it twice
-# and
-# holds where the second check refuses. `w1(1)` raises.
+# later world. The module has no fully typed mode (nothing checks it at its end); the row's expression checks it
+# twice and holds where the second check refuses. `w1(1)` raises.
 (id = "RW1", way = "the same module checked again in a later world (an arm's fresh stand-in kept across worlds)", finding = "the review of the new engine, W1", expect = :refuse,
  package = raw"""
 module RV_PW1
