@@ -11,10 +11,10 @@ Two engines answer "does this package pass the fully typed check": the present c
 | Condition | Result | Logs |
 |---|---|---|
 | 322: the library's load ends none of the compiler's instances, engine on; the first inference after it as without the library; plain inference within 1 % | **Met.** 0 of 6,760 instances (gate n351; `split322.jl` 0). First inference after the load 0.000 to 0.001 s (stage `sites`: 5.45 s). Inferring 3,387 methods: 39,217 to 39,556 M instructions against 40,509 to 40,862, 3 % fewer. | `load-sites.log`, `infer.log` |
-| 1026: `sortedit.sh`'s rows no slower than the base | **Met**, three runs by turns on one node. The module's end 21.7 to 22.1 s (base 23.0 to 24.0, `switch` 35.7 to 38.3); an edit 1.14 to 1.18 s the first, 0.21 to 0.23 s each later (base 8.8 to 9.9, `switch` 16.1 to 19.0); row CB86 7.6 to 7.7 s (base 9.2 to 9.7, `switch` 18.2 to 19.9) | `edits.log` |
+| 1026: `sortedit.sh`'s rows no slower than the base | **Met**, three runs by turns on one node. The module's end 21.7 to 22.1 s (base 23.8 to 24.5, `switch` 35.7 to 38.3); an edit 1.14 to 1.18 s the first, 0.21 to 0.23 s each later (base 8.8 to 10.1, `switch` 16.1 to 19.0); row CB86 7.6 to 7.7 s (base 9.6 to 9.8, `switch` 18.2 to 19.9) | `edits.log` |
 | 1026: the corpus's first 178 rows in one session at most 1.2 times the base | **Met.** 340.7 s against 491.9 s, 0.69 times | `rows178-turn.log`, `rows178-base.log` |
 | 1026: the first check, before and after | TableCore 6.38 s at the base, 6.07 `switch`, **3.13** now; ODECore 42.3, 33.2, **26.0**. Checked again, warm: ODECore 30.7 at the base, **9.6** | `prof-{base,switch,turn}.log` |
-| 584: rule 5 with the engine on | **Met.** A constructor states its result by its name; seven public methods of comp and `Fields(::String)` are written, and those the rule found in PlotCore and TraitArrayTools | gate n353, `path-turn.log`, `comp/check-turn.log` |
+| 584: rule 5 with the engine on | **Met.** A constructor states its result by its name; seven public methods of comp are written, and those the rule found in PlotCore and TraitArrayTools; CSVCore's `Fields(::String)`, a constructor, passes by its name, unchanged | gate n353, `path-turn.log`, `comp/check-turn.log` |
 | 1025: `Strict.mtotal` raises `NotFullyTypedError` | **Met** | gate n354 |
 | 1021: with the engine on nothing runs the present check | **Met.** With its four doors made to raise, `lib` fails `surface.jl` and `gates` fail n82, n83, n84, n85, n95 and n101, each at its own call of `check_fully_typed` or `check_method`; the rest are as with the doors open (n130, n343, n75 known) | `../oracle-runs/raise`, gate n355 |
 | No verdict of the ports lost | **Met.** TableCore 26/26, CSVCore 18/18, PlotCore 108/108, Backend 24/24, ODECore 172/173, TraitArrayTools 13/13 (TraitIndexing, plain, 10/16) | `path-turn.log` |
@@ -42,7 +42,7 @@ Two engines answer "does this package pass the fully typed check": the present c
 **3. Rule 5, with the engine on** (finding 584). A public function states its result; the refusal proposes the line. A constructor `T(…)` states it by its name where every reading of it returns a `T`; one that returns anything else needs it written. Gate n353. With it:
 - *A result written on a definition with keywords or default values is every method's of it* (deviation T-167). Julia makes several methods of such a definition, and the result stood on one. `_stated` follows their code to the method with the body. The implicit declaration has the keywords. Gate n356.
 - *The proposal can be written as it stands:* in brackets, `(f(x::T)::R) where {T}` (the short form without them is another program in Julia), with the variable no call binds left out, and only where the signature is one a declaration may have (rule 6).
-- comp's packages and CSVCore's `Fields(::String)` have their results written.
+- comp's packages have their results written. CSVCore's `Fields(::String)` needs nothing: it is a constructor.
 
 **4. A method that is not public is no entry** (finding 1025). A call to it from outside its module is asked at the call, as the present check does. The check says of every method of a checked module whether it was read (`jl_set_method_checked(m, read)`); one that no entry reaches asks. `Strict.mtotal` raises `NotFullyTypedError`. Gate n354.
 
