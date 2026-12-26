@@ -69,6 +69,7 @@ function mymap(f::Dynamic{Callable{Tuple{T}, S}}, v::Vector{T})::Vector{S} where
     return out
 end
 function swap!(v::Vector{T}, i::Int, j::Int)::Vector{T} where {T}
+    isassigned(v, i) || return v           # (of Base, with no row: read)
     v[i], v[j] = v[j], v[i]
     return v
 end

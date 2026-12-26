@@ -10,7 +10,14 @@ Set{Tuple{String,String,Symbol}}([
     # at the engine's reading of a declared result that names a variable
     ("convert", "Tuple{typeof(convert), Type{T}, NTuple{N, Any}} where {N, T<:Tuple}", :wider),
     ("convert", "Tuple{typeof(convert), Type{Base.AnnotatedChar{C}}, C} where C<:AbstractChar", :wider),
-    ("copy", "Tuple{typeof(copy), AbstractArray}", :wider),
+    # (a declared result at arguments that do not fix its variables is bounded by what they say: `Array{E}` of no known
+    # dimension gives `E`, where Julia's inference gives `Any`; the two `convert` methods assert their result's type)
+    ("convert", "Tuple{typeof(convert), Type{LinearIndices{N, R}}, LinearIndices{N, R} where R<:NTuple{N, AbstractUnitRange{Int64}}} where {N, R<:NTuple{N, AbstractUnitRange{Int64}}}", :wider),   # indices.jl:525
+    ("convert", "Tuple{typeof(convert), Type{CartesianIndices{N, R}}, CartesianIndices{N, R} where R<:NTuple{N, OrdinalRange{Int64, Int64}}} where {N, R}", :wider),   # multidimensional.jl:381
+    ("getindex", "Tuple{typeof(getindex), Array, Int64, Int64, Vararg{Int64}}", :wider),   # array.jl:960
+    ("getindex", "Tuple{typeof(getindex), Array, Integer, Vararg{Integer}}", :wider),   # abstractarray.jl:1366
+    ("getindex", "Tuple{typeof(getindex), Array, Union{Integer, CartesianIndex}, Vararg{Union{Integer, CartesianIndex}}}", :wider),   # multidimensional.jl:775
+    ("getindex", "Tuple{typeof(getindex), AbstractArray, Vararg{Any}}", :wider),   # abstractarray.jl:1360
     # &: 1
     ("&", "Tuple{typeof(&), Integer, Integer}", :wider),   # Any, Base, int.jl:1054
     # ==: 86
@@ -332,4 +339,69 @@ Set{Tuple{String,String,Symbol}}([
     # the length of a string: the same
     ("length", "Tuple{typeof(length), SubString}", :wider),   # Any, Base, substring.jl:83
     ("length", "Tuple{typeof(length), AbstractString}", :wider),   # Any, Base, basic.jl:396
+    # the rows at Julia's own containers (stage own, E-1009). Their values at Julia's types are checked by n86's test "the rows at Julia's own
+    # containers, at values".
+    # - `vacuous`: it raises at an open value there, where nothing states the size's or the index's conversion.
+    ("_array_for", "Tuple{typeof(Base._array_for), Type{T}, Any, Any} where T", :vacuous),   # Base, array.jl:704
+    ("deleteat!", "Tuple{typeof(deleteat!), Vector, Any}", :vacuous),   # Base, array.jl:1919
+    ("get!", "Tuple{typeof(get!), Union{Function, Type}, AbstractDict{K, V}, Any} where {V, K}", :vacuous),   # Base, abstractdict.jl:561
+    # - `wider`: `any`, `all` and `in` are a `BoolLike` as `==` is, `Any` as inferred at an abstract container; `iterate`, `eachindex` and `sum`
+    #   at an array of Julia's or a member's box, where inference at the abstract signature says more than any array gives.
+    ("all", "Tuple{typeof(all), Function, AbstractArray}", :wider),   # Base, reducedim.jl:1013
+    ("all", "Tuple{typeof(all), Any, Any}", :wider),   # Base, anyall.jl:202
+    ("all", "Tuple{typeof(all), AbstractArray}", :wider),   # Base, reducedim.jl:1012
+    ("all", "Tuple{typeof(all), Any}", :wider),   # Base, anyall.jl:80
+    ("any", "Tuple{typeof(any), Function, AbstractArray}", :wider),   # Base, reducedim.jl:1010
+    ("any", "Tuple{typeof(any), Any, Any}", :wider),   # Base, anyall.jl:115
+    ("any", "Tuple{typeof(any), AbstractArray}", :wider),   # Base, reducedim.jl:1009
+    ("any", "Tuple{typeof(any), Any}", :wider),   # Base, anyall.jl:41
+    ("eachindex", "Tuple{typeof(eachindex), Vararg{Any}}", :wider),   # Base, abstractarray.jl:322
+    ("in", "Tuple{typeof(in), T, StepRange{T}} where T<:Dates.TimeType", :wider),   # Dates, ranges.jl:56
+    ("in", "Tuple{typeof(in), Number, Number}", :wider),   # Base, number.jl:326
+    ("in", "Tuple{typeof(in), AbstractChar, AbstractRange{<:AbstractChar}}", :wider),   # Base, range.jl:1463
+    ("in", "Tuple{typeof(in), CartesianIndex{N}, CartesianIndices{N, R} where R<:NTuple{N, OrdinalRange{Int64, Int64}}} where N", :wider),   # Base.IteratorsMD, multidimensional.jl:509
+    ("in", "Tuple{typeof(in), CartesianIndex{N}, AbstractRange{CartesianIndex{N}}} where N", :wider),   # Base.IteratorsMD, multidimensional.jl:196
+    ("in", "Tuple{typeof(in), Integer, AbstractUnitRange{<:Integer}}", :wider),   # Base, range.jl:1457
+    ("in", "Tuple{typeof(in), Real, AbstractRange{T}} where T<:Integer", :wider),   # Base, range.jl:1459
+    ("in", "Tuple{typeof(in), Real, AbstractRange{<:Real}}", :wider),   # Base, range.jl:1452
+    ("in", "Tuple{typeof(in), Pair, Base.Terminals.TTYTerminal}", :wider),   # Base.Terminals, Terminals.jl:163
+    ("in", "Tuple{typeof(in), Pair{K, V}, Base.PersistentDict{K, V}} where {K, V}", :wider),   # Base, dict.jl:974
+    ("in", "Tuple{typeof(in), Pair, AbstractDict}", :wider),   # Base, abstractdict.jl:21
+    ("in", "Tuple{typeof(in), Complex, AbstractRange{<:Real}}", :wider),   # Base, complex.jl:250
+    ("in", "Tuple{typeof(in), Any, Base.ReshapedArray}", :wider),   # Base, reshapedarray.jl:433
+    ("in", "Tuple{typeof(in), T, AbstractRange{T}} where T", :wider),   # Base, range.jl:1455
+    ("in", "Tuple{typeof(in), Any, Any}", :wider),   # Base, operators.jl:1371
+    ("iterate", "Tuple{typeof(iterate), AbstractArray}", :wider),   # Base, abstractarray.jl:1247
+    ("sum", "Tuple{typeof(sum), AbstractArray}", :wider),   # Base, reducedim.jl:998
+    ("sum", "Tuple{typeof(sum), Any}", :wider),   # Base, reduce.jl:564
+    # - the rest, `wider` as inferred at an abstract array, or at a row's `Vector` by a method for any array, which each concrete array narrows.
+    #   `vcat(::T...)`, `disjoint`: at vectors `vcat(::AbstractVector...)` is the more specific, so this one never runs there.
+    ("copyto!", "Tuple{typeof(copyto!), Array{T}, Integer, Array{T}, Integer, Integer} where T", :wider),   # Any, Base, array.jl:291
+    ("copyto!", "Tuple{typeof(copyto!), Array, Integer, Array, Integer, Integer}", :wider),   # Any, Base, array.jl:286
+    ("copyto!", "Tuple{typeof(copyto!), AbstractArray, Integer, AbstractArray, Integer, Integer}", :wider),   # Any, Base, abstractarray.jl:1136
+    ("copyto!", "Tuple{typeof(copyto!), AbstractArray, Integer, Any, Integer, Integer}", :wider),   # Any, Base, abstractarray.jl:1004
+    ("copyto!", "Tuple{typeof(copyto!), AbstractArray, AbstractArray}", :wider),   # Any, Base, abstractarray.jl:1073
+    ("deepcopy", "Tuple{typeof(deepcopy), Any}", :wider),   # Any, Base, deepcopy.jl:32
+    ("deleteat!", "Tuple{typeof(deleteat!), Vector, AbstractUnitRange{<:Integer}}", :wider),   # Any, Base, array.jl:1879
+    ("deleteat!", "Tuple{typeof(deleteat!), Vector, AbstractVector}", :wider),   # Any, Base, array.jl:1920
+    ("ones", "Tuple{typeof(ones), Type{T}, Vararg{Union{Integer, AbstractUnitRange}}} where T", :wider),   # Any, Base, array.jl:622
+    ("push!", "Tuple{typeof(push!), Any, Any, Any, Vararg{Any}}", :wider),   # "Union{Vector{Any}, Vector{T}}", Base, abstractarray.jl:3585
+    ("pushfirst!", "Tuple{typeof(pushfirst!), Any, Any, Any, Vararg{Any}}", :wider),   # Vector, Base, abstractarray.jl:3587
+    ("setindex!", "Tuple{typeof(setindex!), Array{T}, Any, Int64, Int64, Vararg{Int64}} where T", :wider),   # Any, Base, array.jl:1028
+    ("setindex!", "Tuple{typeof(setindex!), Array, Any, Union{Integer, CartesianIndex}, Vararg{Union{Integer, CartesianIndex}}}", :wider),   # Any, Base, multidimensional.jl:777
+    ("setindex!", "Tuple{typeof(setindex!), AbstractArray, Any, Vararg{Any}}", :wider),   # Any, Base, abstractarray.jl:1461
+    ("similar", "Tuple{typeof(similar), AbstractArray{T}} where T", :wider),   # Any, Base, abstractarray.jl:823
+    ("sort!", "Tuple{typeof(sort!), AbstractVector{T}} where T", :wider),   # Any, Base.Sort, sort.jl:1739
+    ("vcat", "Tuple{typeof(vcat), Vararg{Union{Vector, SparseArrays.AbstractSparseVector}}}", :wider),   # Any, SparseArrays, sparsevector.jl:1249
+    ("vcat", "Tuple{typeof(vcat), Union{Number, AbstractVecOrMat{<:Number}}, Vararg{Union{Number, AbstractVecOrMat{<:Number}}}}", :wider),   # Any, SparseArrays, sparsevector.jl:1275
+    ("vcat", "Tuple{typeof(vcat), Vararg{AbstractVector{T}}} where T", :wider),   # Any, Base, abstractarray.jl:1699
+    ("vcat", "Tuple{typeof(vcat), Vararg{AbstractVector}}", :wider),   # Any, Base, abstractarray.jl:1698
+    ("vcat", "Tuple{typeof(vcat), Vararg{AbstractVecOrMat{T}}} where T", :wider),   # Any, Base, abstractarray.jl:1769
+    ("vcat", "Tuple{typeof(vcat), Vararg{AbstractVecOrMat}}", :wider),   # Any, Base, abstractarray.jl:1768
+    ("vcat", "Tuple{typeof(vcat), AbstractArray, AbstractArray}", :wider),   # Any, Base, abstractarray.jl:2142
+    ("vcat", "Tuple{typeof(vcat), AbstractArray}", :wider),   # Any, Base, abstractarray.jl:2141
+    ("vcat", "Tuple{typeof(vcat), Vararg{Union{AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:520
+    ("vcat", "Tuple{typeof(vcat), Vararg{Union{Number, AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:522
+    ("vcat", "Tuple{typeof(vcat), Vararg{T}} where T", :disjoint),   # "Vector{Vector{T}}", Base, abstractarray.jl:1688
+    ("zeros", "Tuple{typeof(zeros), Type{T}, Vararg{Union{Integer, AbstractUnitRange}}} where T", :wider),   # Vector, Base, array.jl:622
 ])

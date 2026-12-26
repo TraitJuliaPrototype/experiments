@@ -1,12 +1,12 @@
 # Gate (W-192 FT-5; the design of fully typed packages, rule 19, the second net; traits §14.4): a package's precompile
 # checks, at its own types, the checked packages' code its methods and memberships change.
-# - QNet is fully typed (`@enforce_fully_typed @trait_module`): `double(v::Vector{T})` calls Base's `similar(v)`, which
-#   Base does not declare: rule 14's residual, listed by QNet's check ("rests on Base's `similar`") and kept in its image.
+# - QNet is fully typed (`@enforce_fully_typed @trait_module`): `double(v::Vector{T})` calls Base's `reverse!(v)`, which
+#   Base does not declare: rule 14's residual, listed by QNet's check ("rests on Base's `reverse!`") and kept in its image.
 #   Its trait `Bag{T}` has a method `dup(b::Bag{T})` with the same call.
-# - PNet (a plain package) adds `Base.similar(::Vector{Cell})` returning `nothing`, and declares `Sack` a member of
+# - PNet (a plain package) adds `Base.reverse!(::Vector{Cell})` returning `nothing`, and declares `Sack` a member of
 #   `Bag{Cell}`. Its precompile reports, naming QNet's `double` and `dup` and its own method and membership, and
 #   precompiles. In a session `check_added_behaviour(PNet)` gives the same findings.
-# - PGood adds `similar(::Vector{Cell2})` with the result `double` needs: no report.
+# - PGood adds `reverse!(::Vector{Cell2})` with the result `double` needs: no report.
 # - PStrict, in `@enforce_fully_typed @trait_module`, adds the breaking method: its precompile fails
 #   (`AddedBehaviourError`).
 # - The control: with `JULIA_TW_SECOND_NET=0`, PNet precompiles with no report.
@@ -30,7 +30,7 @@ using TraitWorld
 @enforce_fully_typed @trait_module
 export double, Bag, items, dup
 function double(v::Vector{T})::Vector{T} where {T}
-    w = similar(v)
+    w = reverse!(v)
     for i in eachindex(v)
         w[i] = v[i]
     end
@@ -41,7 +41,7 @@ end
 end
 function dup(b::Bag{T})::Vector{T} where {T}
     v = items(b)
-    w = similar(v)
+    w = reverse!(v)
     copyto!(w, v)
     return w
 end
@@ -54,7 +54,7 @@ export Cell, Sack
 struct Cell
     x::Int
 end
-Base.similar(v::Vector{Cell}) = nothing          # the result breaks QNet's double and dup at Cell
+Base.reverse!(v::Vector{Cell}) = nothing          # the result breaks QNet's double and dup at Cell
 struct Sack
     v::Vector{Cell}
 end
@@ -69,7 +69,7 @@ using TraitWorld, QNet
 struct Cell2
     x::Int
 end
-Base.similar(v::Vector{Cell2}) = Vector{Cell2}(undef, length(v))
+Base.reverse!(v::Vector{Cell2}) = Vector{Cell2}(undef, length(v))
 end
 """)
 package("PStrict", ["TraitWorld", "QNet"], """
@@ -80,7 +80,7 @@ export Cell3
 struct Cell3
     x::Int
 end
-Base.similar(v::Vector{Cell3})::Nothing = nothing
+Base.reverse!(v::Vector{Cell3})::Nothing = nothing
 end
 """)
 envdir = joinpath(ROOT, "env"); mkpath(envdir)
@@ -111,14 +111,14 @@ ok || println(out)
 ok, out = run_julia("using QNet; r = QNet.__tw_residuals__; println(length(r), \" \", join(sort(unique(string(nameof(x[2])) for x in r)), \",\"))")
 @test ok
 println("QNet's residuals: ", strip(out))
-@test occursin("similar", out)
+@test occursin("reverse!", out)
 
 # (2) PNet: its precompile reports, naming QNet's entries and its own method and membership
 ok, out = precompile_of("PNet")
 println("--- PNet's precompile ---\n", out, "---")
 @test ok
 @test occursin("the second net (rule 19)", out)
-@test occursin("similar(::Vector{Cell})", out)                 # P's method
+@test occursin("reverse!(::Vector{Cell})", out)                 # P's method
 @test occursin("double", out)                                   # Q's entry
 @test occursin("dup", out)
 @test occursin("@implement QNet.Bag", out) || occursin("@implement Bag", out)   # P's membership

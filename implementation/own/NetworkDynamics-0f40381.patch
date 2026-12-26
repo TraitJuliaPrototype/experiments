@@ -1,0 +1,119 @@
+diff --git a/src/NetworkDynamics.jl b/src/NetworkDynamics.jl
+index 68bf5d7..9fc3247 100644
+--- a/src/NetworkDynamics.jl
++++ b/src/NetworkDynamics.jl
+@@ -1,5 +1,5 @@
+ module NetworkDynamics
+-using TraitWorld: TraitWorld, @trait_module, @unbounded, compiled_for
++using TraitWorld: TraitWorld, @trait_module, @unbounded, compiled_for, default_dynamic
+ @trait_module
+ include("r1_stubs.jl")   # R1: stand-ins for upstream SciML (E-236)
+ using Graphs: Graphs, AbstractGraph, SimpleEdge, edges, vertices, ne, nv,
+diff --git a/src/component_dynamics.jl b/src/component_dynamics.jl
+index d417cb0..b12fccc 100644
+--- a/src/component_dynamics.jl
++++ b/src/component_dynamics.jl
+@@ -5,7 +5,6 @@ The static facts NetworkDynamics' core loop reads from a component's dynamics, v
+ whether it has an `f`, its feed-forward kind, its parameter and external-input dimensions.
+ """
+ @trait ComponentDynamics begin
+-    @default_dynamic
+     hasf(m::ComponentDynamics)::Bool                                       # false for a static component
+     NetworkDynamics.fftype(m::ComponentDynamics)::FeedForwardType
+     NetworkDynamics.pdim(m::ComponentDynamics)::Int
+@@ -17,7 +16,6 @@ A vertex's dynamics at the core loop's calling convention. `ins` is a tuple: the
+ then the external inputs if any. Arguments the feed-forward kind does not read are `nothing`.
+ """
+ @trait VertexDynamics <: ComponentDynamics begin
+-    @default_dynamic
+     vertexf!(m::VertexDynamics, du, u, ins, p, t)::Nothing
+     vertexg!(m::VertexDynamics, out, u, ins, p, t)::Nothing
+ end
+@@ -27,7 +25,6 @@ An edge's dynamics: as a vertex's, with an output at each end; `ins` holds the s
+ destination's outputs, then the external inputs if any.
+ """
+ @trait EdgeDynamics <: ComponentDynamics begin
+-    @default_dynamic
+     edgef!(m::EdgeDynamics, du, u, ins, p, t)::Nothing
+     edgeg!(m::EdgeDynamics, osrc, odst, u, ins, p, t)::Nothing
+ end
+@@ -132,8 +129,8 @@ function _dynamics_record(::Type{T}, @nospecialize(x)) where {T}
+     X = _kind_trait(T)
+     x isa X || throw(ArgumentError(
+         "dynamics = $(repr(x)): $(typeof(x)) does not implement $(nameof(X)), which a $(nameof(T)) needs."))
+-    facts = _static_facts(x)
+-    k = _kept_model(T, x)            # the adaptors hold the value in its kept form: boxed here, where the record is made
++    k = _kept_model(T, x)            # dynamic from here on, where the record is made: the adaptors hold it so
++    facts = _static_facts(k)
+     f = facts.hasf ? _fadaptor(T, k) : nothing
+     (; f, g = _gadaptor(T, k, facts.ff), facts)
+ end
+diff --git a/src/network_structure.jl b/src/network_structure.jl
+index b2fc7e5..b96ab20 100644
+--- a/src/network_structure.jl
++++ b/src/network_structure.jl
+@@ -222,12 +222,11 @@ struct ComponentBatch{T,F,G,FFT,DIM,PDIM,INDIMS,OUTDIMS,EXTDIM,IV,M}
+         end
+     end
+ end
+-# a batch keeps its model in the form the trait's default gives it (W-151): `VertexDynamics` and `EdgeDynamics` are
+-# `@default_dynamic`, so a plain model is boxed by the forwarder and the batch holds a `Dynamic{…}`: the network's
++# a batch takes its model as dynamic (`default_dynamic`): it holds a `Dynamic{…}` of a plain model, so the network's
+ # type names none of the user's functions, code over the network is compiled once, the batch function per model
+ # (its call passes `compiled_for` of the model, coreloop.jl). A model given as `compiled_for(x)` is kept as the wrapper.
+-_kept_model(::Type{VertexModel}, x::VertexDynamics) = x
+-_kept_model(::Type{EdgeModel}, x::EdgeDynamics) = x
++_kept_model(::Type{VertexModel}, x) = default_dynamic(VertexDynamics, x)
++_kept_model(::Type{EdgeModel}, x) = default_dynamic(EdgeDynamics, x)
+ # `@set batch.compf = …` rebuilds the model from the new functions, with the batch's kind
+ function ConstructionBase.constructorof(::Type{<:ComponentBatch{T,F,G,FFT,DIM,PDIM,INDIMS,OUTDIMS,EXTDIM,IV,M}}) where {T,F,G,FFT,DIM,PDIM,INDIMS,OUTDIMS,EXTDIM,IV,M}
+     kept = M !== Nothing
+diff --git a/test/entries_test.jl b/test/entries_test.jl
+new file mode 100644
+index 0000000..d9fe068
+--- /dev/null
++++ b/test/entries_test.jl
+@@ -0,0 +1,43 @@
++# ports (the design repository's finding 1100): a plain model is dynamic from the component's record on, so the network's
++# type names none of the user's; one given by `compiled_for` is kept as the wrapper down to the core loop's batches.
++using Test
++using NetworkDynamics
++using NetworkDynamics: VertexDynamics, EdgeDynamics, PureStateMap, PureFeedForward
++using TraitWorld
++using Graphs
++
++module EntriesModels
++using TraitWorld, NetworkDynamics
++import NetworkDynamics: hasf, fftype, pdim, vertexf!, vertexg!, edgef!, edgeg!, VertexDynamics, EdgeDynamics
++struct Decay end
++hasf(::Decay) = true
++fftype(::Decay) = NetworkDynamics.PureStateMap()
++pdim(::Decay) = 1
++vertexf!(::Decay, du, u, ins, p, t) = (du[1] = ins[1][1] - p[1] * u[1]; nothing)
++vertexg!(::Decay, out, u, ins, p, t) = (out[1] = u[1]; nothing)
++@implement VertexDynamics Decay
++struct Flow end
++hasf(::Flow) = false
++fftype(::Flow) = NetworkDynamics.PureFeedForward()
++pdim(::Flow) = 1
++edgef!(::Flow, du, u, ins, p, t) = nothing
++edgeg!(::Flow, osrc, odst, u, ins, p, t) = (odst[1] = p[1] * (ins[1][1] - ins[2][1]); osrc[1] = -odst[1]; nothing)
++@implement EdgeDynamics Flow
++end
++
++@testset "a model given by compiled_for reaches the batches as the wrapper" begin
++    M = EntriesModels
++    vertex(x) = VertexModel(; dynamics=x, sym=[:x], outsym=[:o], psym=[:k => 1.0], indim=1)
++    edge(x) = EdgeModel(; dynamics=x, outsym=(; src=[:s], dst=[:d]), psym=[:g => 1.0], indim=1)
++    net(v, e) = Network(path_graph(3), vertex(v), edge(e))
++    models(nw) = (only(nw.vertexbatches).model, only(nw.layer.edgebatches).model)
++    plain = net(M.Decay(), M.Flow())
++    kept = net(compiled_for(M.Decay()), compiled_for(M.Flow()))
++    @test models(plain)[1] isa Dynamic{VertexDynamics} && models(plain)[2] isa Dynamic{EdgeDynamics}
++    @test models(kept)[1] isa Compiled{M.Decay} && models(kept)[2] isa Compiled{M.Flow}
++    @test !occursin("EntriesModels", string(typeof(plain))) && occursin("EntriesModels.Decay", string(typeof(kept)))
++    u, p = [1.0, 2.0, 4.0], ones(5)
++    du1, du2 = zeros(3), zeros(3)
++    plain(du1, u, p, 0.0); kept(du2, u, p, 0.0)
++    @test du1 == du2 && any(!iszero, du1)
++end

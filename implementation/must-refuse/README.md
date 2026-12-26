@@ -92,7 +92,7 @@ names `report` (a pirate's method reported to it, the package not refused).
 | Z8b | the same with `@declare` (trusted by the module's mark, never checked) | refuse | the review of FT-S3, V3 |
 | Z9 | the owner's later method within the declaration, outside the narrowed result | refuse | the review of FT-S3, V5 |
 | Z10 | a residual carried up two hops, through a generic relay | refuse | the review of FT-S3, V4 |
-| U1 | `ConvertsTo{Float64}` in an intersection with an erasing trait: the forwarder's box has no conversion (T-198) | refuse | the review of FT-T1 |
+| U1 | `ConvertsTo{Float64}` in an intersection with another trait: a plain member keeps its conversion (T-198) | refuse | the review of FT-T1 |
 | U2 | a plain method of `IteratorSize(::Type)` outside its union (a type returned for its instance) | refuse (reported) | the review of FT-T1, H1 |
 | U3 | a fully typed module's own subtype of `Base.IteratorSize` returned for its type | refuse | the review of FT-T1, H1 |
 | U4 | a fully typed `convert(::Type{Foo}, ::Foo)` returning another type | refuse | the review of FT-T1 |

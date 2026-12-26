@@ -5,7 +5,7 @@
 #   the same object as in Base (or BaseTraits); it defines no method; `TraitBase.LinearAlgebra` the same for LinearAlgebra;
 # - a module restricted to the surface whose generic functions over `Iterable`, `Indexable` and `Equatable` stay in it
 #   defines in `@enforce_fully_typed`;
-# - a module that uses `Base.similar`, `sum`, interpolation and dot syntax is named at each use, at its line; refused
+# - a module that uses `Base.accumulate`, `count`, interpolation and dot syntax is named at each use, at its line; refused
 #   (`SurfaceError`) in `@enforce_fully_typed`, warned otherwise.
 #     julia --project=<TraitWorld> n101_trait_base_surface.jl
 using TraitWorld, Test
@@ -26,10 +26,10 @@ end
 for f in (show, print, println, repr, hash, isequal, ==, isless, iterate, getindex, setindex!, length, firstindex, push!,
           Base.Equatable, Base.BoolLike, Iterable, Indexable, MutableIndexable, HasLength, IntegerLike,
           convert, Base.IteratorSize, Base.IteratorEltype, IndexStyle, Reiterable, ConvertsTo,   # (the first tier, FT-T1)
-          Base.Floatable, string, copy, isempty, haskey, get, ncodeunits)   # (what Base states of a part of a function, stage decl)
+          Base.Floatable, string, copy, isempty, haskey, get, ncodeunits, similar, sum)   # (what Base states of a part of a function, stage decl)
     @test f in exported
 end
-for f in (similar, sum, map)
+for f in (accumulate, count, map)
     @test !(f in exported)
 end
 nown = Ref(0)
@@ -82,30 +82,30 @@ using TraitWorld
 @$(mode) @trait_module surface = TraitBase
 export twice, describe2, total
 function twice(v::Vector{Int})::Vector{Int}
-    w = Base.similar(v)
+    w = Base.accumulate(+, v)
     w .= 2 .* v
     return w
 end
 describe2(x::Int)::String = "x = \$x"
-total(v::Vector{Float64})::Float64 = sum(v)
+total(v::Vector{Bool})::Int = count(v)
 end
 """
 logs = Test.collect_test_logs() do
     include_string(Main, src_bad("warn_not_fully_typed"))
 end[1]
-@test any(l -> occursin("`Base.similar` is not in the fully typed surface", string(l.message)), logs)
+@test any(l -> occursin("`Base.accumulate` is not in the fully typed surface", string(l.message)), logs)
 uses = surface_uses(Main.SurfBad_warn_not_fully_typed, TB)
 foreach(u -> println("  ", u), uses)
 names_ = [u.name for u in uses]
-@test "Base.similar" in names_
-@test "sum" in names_
+@test "Base.accumulate" in names_
+@test "count" in names_
 @test !any(u -> u.kind === :syntax && occursin("interpolation", u.form), uses)      # (`string` of any value is stated)
 @test any(u -> u.kind === :syntax && occursin("broadcast", u.form), uses)
 @test all(u -> u.line > 0, uses)
 @test !any(u -> occursin("convert", u.name), uses)          # the declared result's conversion is the declaration's syntax
 err = try include_string(Main, src_bad("enforce_fully_typed")); nothing catch e; inner(e) end
 @test err isa SurfaceError
-@test occursin("`Base.similar` is not in the fully typed surface", sprint(showerror, err))
+@test occursin("`Base.accumulate` is not in the fully typed surface", sprint(showerror, err))
 println("surface forms of SurfBad: ", surface_forms(Main.SurfBad_warn_not_fully_typed, TB))
 
 println("n101_trait_base_surface: OK")

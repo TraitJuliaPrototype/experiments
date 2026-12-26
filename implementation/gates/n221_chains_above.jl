@@ -1,6 +1,6 @@
 # Gate (findings 520, 521, 522, the review of t498): three readings of a signature's variables.
-# - 520: an argument typed by a variable that bounds a plain argument's (`v::Vector{S}, x::X` with `S<:X`) at an erasing trait.
-#   On TraitWorld eae563b the forwarder calls itself until the stack overflows; on 4cdd2d5 the method is as written.
+# - 520: an argument typed by a variable that bounds a plain argument's (`v::Vector{S}, x::X` with `S<:X`) at a trait:
+#   the call reaches the method as written.
 # - 521: a trait module refuses a call outside the contract also where another argument's variable is bounded by a family
 #   (`x::S, v::V` with `S<:Sh, V<:Vector`). eae563b formed no box signature there, and accepted it with no check.
 # - 522: the check signature of a struct's parameter bounded by a family other than its own (`W{T,A}` with `A<:Vector`, of
@@ -15,7 +15,7 @@ module P
 using TraitWorld
 export Sh, Er, A, B, area, er
 @trait Sh begin; area(s::Self)::Float64; end
-@trait Er begin; @default_dynamic; er(s::Self)::Int; end
+@trait Er begin; er(s::Self)::Int; end
 struct A; end; struct B; end
 area(::A) = 1.0; area(::B) = 2.0; er(::A) = 1; er(::B) = 2
 for T in (A, B); @eval begin @implement Sh $T; @implement Er $T; end; end
@@ -34,7 +34,7 @@ for (def, call, want) in [("f(v::Vector{S}, x::X) where {X<:Er, S<:X} = (S, er(x
         ("f(x::Union{S,Nothing}, y::X) where {X<:Er, S<:X} = er(y)", "f(A(), B())", 2),
         ("f(v::Vector{S}, x::Y) where {X<:Er, Y<:X, S<:Y} = er(x)", "f([A()], B())", 2),
         ("f(v::Vector{S}, x::X; k = 1) where {X<:Er, S<:X} = er(x) + k", "f([A()], B(); k = 3)", 5),
-        ("f(v::Vector{S}, x::X, y::R) where {X<:Er, S<:X, R<:X} = (er(x), typeof(y))", "f([A()], B(), A())", (2, Dynamic{Er})),     # `y` is boxed as without the chain
+        ("f(v::Vector{S}, x::X, y::R) where {X<:Er, S<:X, R<:X} = (er(x), typeof(y))", "f([A()], B(), A())", (2, A)),
         ("struct W{X<:Er,S<:X}; a::X; b::Vector{S}; end", "typeof(W(A(), [A()])) === W{A,A}", true)]
     M, err = mod("", def); got = val(M, call)
     ok("520: $def", err === nothing && got == want, (err, got))

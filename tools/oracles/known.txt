@@ -58,7 +58,8 @@ record 308 ^a \S+ settled Base\.(datatype_pointerfree|padding|CyclePadding) pc [
 # ... a declared function's call and a Callable's call in a session: the code dispatches with its result checked
 record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a corpus settled Main\.N_CF20\.take pc 3: a generic call of (eltype|_declared_result) .*\| rows [0-9]+:declared/
-record 308 ^a c192-q2 settled Main\.call1 pc 2: a call of an unknown function \(Callable\{Tuple\{Float64\}, Float64\}\) .*\| rows 2:callable/
+# (a call of a function known by its signature goes through the pointer table of `Base._CallableCall`, by the function's type)
+record 308 ^a \S+ settled (TraitWorld\.Dynamic|Main\.call1) pc [0-9]+: a generic call of Base\._CallableCall\{.*\| rows ([0-9]+:fact/1/0 )?[0-9]+:callable/
 # the same one frame up, in the library's own code: `closed_errors!` makes a Pair whose constructor is @nospecialize and converts by dispatch; its callers read its bits
 record 308 ^a \S+ below TraitWorld\.(#_build_sites#[0-9]+|_empty_program_check) pc [0-9]+: a generic call of convert \| .*CodeInstance for MethodInstance for Compiler\.closed_errors!\(::Compiler\.ClosedTables\)
 # stage mem compiles the functions a task may run (finding 970): Julia's `wait_forever` and what it prints are in the build's check, and no caller's record names them
