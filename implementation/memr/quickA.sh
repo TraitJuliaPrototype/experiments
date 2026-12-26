@@ -1,6 +1,6 @@
 #!/bin/bash
 # quickA.sh [what ...]: part A's programs and gates, each a job of its own on a compute node (at most 5 at a time)
-R=/p/projects/coen/julia-trait-bound; ME=$R/wt/memr-exp/implementation/memr; cd $R; T=$R/wt/memr-tmp
+R=/p/projects/coen/julia-trait-bound; ME=$R/wt/memr-exp/implementation/memr; cd $R; T=/p/tmp/$USER/tw/memr; mkdir -p $T
 export SIDE=${SIDE:-memr}; on() { n=$1; shift; tools-local/onnode.sh -c 16 -m 80G -t 2:00:00 -- "$@" > $T/quick-$n.log 2>&1; echo "$n exit $?"; }
 for w in "$@"; do case $w in
   first) on first bash $ME/run.sh first programs5.txt programs10.txt programs11.txt programs8.txt & ;;

@@ -85,7 +85,12 @@ The numbers are of Julia `cad32da396` and TraitWorld `26920e2`: part B with stag
 - **The same:** lib, base, suites, mbuilds, scan (2 known rows), sagc (0 findings), and corpus row by row.
 - **gates:** n343 passes now, and n345 is new.
 - **record:** 638 rows, 14 more, all of known kinds. 13 are the rows of the ODE package that come and go (1088). One is a call of `show` in `with_output_color`, which ten earlier runs have too.
-- **With the engine on** (not asked for by the brief), against [`../oracle-runs/turn-on`](../oracle-runs/turn-on): @@ON@@
+- **With the engine on** (not asked for by the brief), against [`../oracle-runs/turn-on`](../oracle-runs/turn-on): lib, base and corpus are the same, row by row. In gates, n86 did not end within 1800 s (`../oracle-runs/memrB-on`). It is not a fault of part B: finding 1090. Of the nine oracles only these four ran with the engine on.
+
+**With stage `late` merged** (Julia `b0e918e1c4`, TraitWorld `26920e2`), only a check that the two work together ran:
+- gates: 332 pass, n75 and n130 fail (known); mbuilds: 0 errors, all output equal (`../oracle-runs/memrB-late`).
+- 240 new random programs of `differs`: 0 differ (`logs/late-differs-*.log`). 16 files of `routes`: 0 differ (`logs/late-routes2.log`). The made programs answer as before (`logs/late-made.log`).
+- The other oracles, the demonstrators' sizes and times, and the engine-on run were not repeated on this head.
 
 ### 5. Objects made at a type known only at run time (1051)
 
@@ -173,6 +178,26 @@ The review calls the program doubtful. Not pursued.
 | 1087 | The check said "grows without end" of every set it could not list | repaired |
 | 1088 | The oracle `record` has 13 more rows on some runs, all of `getproperty` at `Dynamic{ODEProblemTrait…}` in the ODE package | open, cause unknown |
 | 1089 | Julia's `test/trimming/trimming.jl` asks for a first program under 1,900,000 bytes; `sites` makes 3,502,912, part A 3,499,488 | open, older |
+| 1090 | With the bounds engine on, inference may not end: gate n86, at `Array{T}(::AbstractArray)`. Whether it ends depends on which answers a build of Julia happened to store. See below | open; the engine's, not from this stage |
+
+### 1090: the engine's walk has no bound
+
+At a call at an abstract bound the engine makes a new stand-in type each time (`Opaque{N}`). A recursion through such calls never meets an instance in progress, so inference's own limit on recursion does not apply. It ends only where a stored answer
+cuts it. Which answers an image stores differs from build to build. Gate n86 with the engine on, six runs per build, each with another order of the matches of which neither is more specific (`n86seeds.sh`, limit 240 s):
+
+| Build | Ends | Log |
+|---|---|---|
+| `turn` (`a15ed941b3`) | 6 of 6 | `logs/n86/turn-*.log` |
+| part B (`cad32da396`), first build | the gate itself did not end | `logs/n86/memr-first-build.log`, `../oracle-runs/memrB-on` |
+| part B (`cad32da396`), **second build of the same commit** | 6 of 6 | `logs/n86/memr-second-build-*.log` |
+| part B without `39f6f90297`, the only commit of the stage that changes inference outside a trimmed build | 3 of 6 | `logs/n86/no-recording_frame-*.log` |
+| part B with `late` (`b0e918e1c4`) | 6 of 6 | `logs/n86/memr-late-*.log` |
+
+- **What it shows:** one commit ends in one build and not in another, and a build whose inference is `turn`'s source fails too. So the cause is not a rule of this stage.
+- **What it does not show:** no build of `turn` itself was seen to fail. Two were tried.
+- The first build of part B ended in 1 of 6 such runs, and a second build of `turn` in 6 of 6. Later runs wrote over those logs, so these two numbers have none.
+- **Consequence:** any build of `next` may meet it. A passing gate with the engine on is no proof.
+- **Proposal:** the engine reuses one stand-in for each bound and depth, so that the recursion meets itself and inference's limit applies. Alternative: a limit of depth in the engine, past which the call is refused with its name. Neither is built.
 
 ## Rule choices (all mine)
 
@@ -195,6 +220,7 @@ The review calls the program doubtful. Not pursued.
 
     bash wt/memr-exp/implementation/memr/quickA.sh first second third made missed routes2 routes3 d,1000,0 n345    # the programs, random programs, a gate: a job each
     tools-local/onnode.sh -c 4 -m 40G -t 2:00:00 -- bash wt/memr-exp/implementation/memr/demo.sh A 2             # the demonstrators and comp against `sites`
+    tools-local/onnode.sh -c 12 -m 90G -t 0:40:00 -- bash wt/memr-exp/implementation/memr/n86seeds.sh memrb <name>   # gate n86 with the engine on, six orders of the matches
     bash wt/memr-exp/implementation/memr/oracles.sh <label>                                                     # the nine oracles
 
 - `run.sh`, `check.sh`: the review's programs as binaries, and asked of the session's check. `routes.sh`: the review's random programs.
