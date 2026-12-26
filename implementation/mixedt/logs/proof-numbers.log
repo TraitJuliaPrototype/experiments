@@ -1,0 +1,12 @@
+-- Vector{Union{Int,Float64}}
+first_two, no bound                      => RAISES MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementation/mixedt/proof.jl:25 | 
+addup, a bound                           => 3.0
+both, a bound and one type               => RAISES MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementation/mixedt/proof.jl:25 | 
+-- Vector{OneOf{Union{Int,Float64}}}
+first_two, no bound                      => OneOf{Union{Float64, Int64}}(1)
+addup, a bound                           => OneOf{Union{Float64, Int64}}(3.0)
+both, a bound and one type               => OneOf{Union{Float64, Int64}}(-1)
+-- Vector{Union{Meters,Seconds}}
+first_two, no bound                      => RAISES MethodError: no method matching pick(::Main.Units.Meters, ::Main.Units.Seconds) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementation/mixedt/proof.jl:25 | 
+addup, a bound                           => RAISES MethodError: no method matching addup(::Vector{Union{Main.Units.Meters, Main.Units.Seconds}}) | The function `addup` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   addup(!Matched::Vector{T}) where T<:Addable |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/firstuse-exp/impleme
+both, a bound and one type               => RAISES MethodError: no method matching both(::Vector{Union{Main.Units.Meters, Main.Units.Seconds}}) | The function `both` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   both(!Matched::Vector{T}) where T<:Addable |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/firstuse-exp/implementa
