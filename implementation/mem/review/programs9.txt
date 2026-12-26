@@ -1,0 +1,52 @@
+#= states: a machine of twenty states, each found only where the one before runs (fully typed)
+struct St{N}; end
+legs(::St{N}) where {N} = N
+@implement Animal St{N} where {N}
+loud(::St{N}) where {N} = N
+@trait State begin
+    after(::Self)::State
+end
+for N in 1:19; @eval after(::St{$N})::State = St{$(N + 1)}(); end
+after(::St{20})::State = St{1}()
+@implement State St{N} where {N}
+@noinline runs(s::State, k::Int)::Int = (for _ in 1:k; s = after(s); end; loud(s::Animal))
+run_(n::Int) = runs(St{1}(), 24 + n)
+#= states10: ten states
+struct St{N}; end
+legs(::St{N}) where {N} = N
+@implement Animal St{N} where {N}
+loud(::St{N}) where {N} = N
+@trait State begin
+    after(::Self)::State
+end
+for N in 1:9; @eval after(::St{$N})::State = St{$(N + 1)}(); end
+after(::St{10})::State = St{1}()
+@implement State St{N} where {N}
+@noinline runs(s::State, k::Int)::Int = (for _ in 1:k; s = after(s); end; loud(s::Animal))
+run_(n::Int) = runs(St{1}(), 24 + n)
+#= units: a chain of conversions through eighteen steps, a type each (fully typed)
+struct Unit{S}; v::Float64; end
+legs(::Unit{S}) where {S} = 2
+@implement Animal Unit{S} where {S}
+loud(u::Unit{S}) where {S} = round(Int, u.v)
+@trait Quantity begin
+    up(::Self)::Quantity
+end
+const NAMES = [:a, :b, :c, :d, :e, :f, :g, :h, :i, :j, :k, :l, :m, :n, :o, :p, :q, :r, :s]
+for (i, s) in enumerate(NAMES[1:end-1]); @eval up(u::Unit{$(QuoteNode(s))})::Quantity = Unit{$(QuoteNode(NAMES[i+1]))}(u.v * 2); end
+up(u::Unit{:s})::Quantity = u
+@implement Quantity Unit{S} where {S}
+@noinline top(q::Quantity, k::Int)::Int = (for _ in 1:k; q = up(q); end; loud(q::Animal))
+run_(n::Int) = top(Unit{:a}(1.0), 3 + n)
+#= saturate: a program refused for a set that a value of C reaches, though it is not used so
+run_(n::Int) = (p = ccall(:jl_call1, Any, (Any, Any), identity, n); HOLD[] = p; p isa Int ? p + both(Pet(n)) : 0)
+#= narrow: a member's family asked by `isa`
+run_(n::Int) = (a = forget(Pet(n))::Animal; a isa Pet ? loud(a) : legs(a))
+#= clofix: the repair a user has for `loopfs`: a function barrier
+@noinline rule(a::Animal)::Callable{Tuple{Int},Int} = u::Int -> u + loud(a)
+@noinline function rules(v::Vector{Animal})::Vector{Callable{Tuple{Int},Int}}
+    fs = Callable{Tuple{Int},Int}[]
+    for a in v; push!(fs, rule(a)); end
+    return fs
+end
+run_(n::Int) = (u = 1; for f in rules(Animal[Pet(n), Cat(n, 1.0)]); u = f(u); end; u)

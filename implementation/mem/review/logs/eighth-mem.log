@@ -1,0 +1,81 @@
+csp14c03 2026-12-26T04:03:36+01:00 load 71.59 67.98 65.33 | julia e846fe6e54 TraitWorld 272ff7a TraitCSV 266e15d TraitTables 7b849fd TraitMakie a133867 TraitDifferentialEquations 3618806 | mem bcfbd75a1+edits MEM=built
+DRIVER= REPAIR=
+== pkg1: build accepted
+   size 4033992
+   same Any[]: session 0 "138229\n"
+   same ["a"]: session 0 "138229\n"
+== pkg3: build accepted
+   size 4020800
+   same Any[]: session 0 "65064\n"
+   same ["a"]: session 0 "65064\n"
+== pkg6: build accepted
+   size 4019152
+   same Any[]: session 0 "62\n"
+   same ["a"]: session 0 "62\n"
+== pkg5: build accepted
+   size 4031616
+   DIFFERENT Any[]: session 0 "2004\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of MP.Animal: a value of type MP.Dog{Core.UInt8} reached a call of MP.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./boot.j"
+   DIFFERENT ["a"]: session 0 "2004\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nErrorException(\"the build of this program missed a member of MP.Animal: a value of type MP.Dog{Core.UInt8} reached a call of MP.var\\\"#loud\\\"() that was built for the other members alone. This is a fault of the build, not of the program, unless code that the program evaluates at run time (`eval`, `include`) made the value: a build does not see such code\")\nijl_errorf at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/rtutils.c:79\nijl_split_rest at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:649\n_split_rest at ./boot.j"
+== pkg2: build accepted
+   size 4019592
+   same Any[]: session 0 "43040\n"
+   same ["a"]: session 0 "43040\n"
+== pkg4: build accepted
+   size 4020880
+   same Any[]: session 0 "62061\n"
+   same ["a"]: session 0 "62061\n"
+== narrow: build refused (1)
+Error #1: unresolved call from statement loud(
+      forget((…)::Pet{Int64})::Pet
+    )::Any
+    Stacktrace:
+     [1] run_(n::Int64)
+       @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/narrow.jl:21
+     [2] main(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/narrow.jl:23 [inlined]
+     [3] __program(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:53 [inlined]
+     [4] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+       @ Main /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:66
+    Error #2: unresolved call from statement loud(
+      forget((…)::Pet{Int64})::Pet
+    )::Any
+    Stacktrace:
+     [1] run_(n::Int64)
+       @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/narrow.jl:21
+     [2] main(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/narrow.jl:23 [inlined]
+     [3] __program(args::Vector{String})
+       @ Main /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:53 [inlined]
+     [4] _main(argc::Int32, argv::Ptr{Ptr{Int8}})
+       @ Main /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:66
+    Trim verify counted 4 calls that no method takes at the types known, in code of no fully typed mode that is 
+   session Any[]: 0 "49\n"
+   session ["a"]: 0 "49\n"
+== saturate: build accepted
+   size 4008048
+   DIFFERENT Any[]: session 0 "49040\n"
+      binary 0 "\n[1747113] signal 11 (1): Segmentation fault\nin expression starting at none:0\nsetproperty!; at ./Base_compiler.jl:66 [inlined]\nsetindex!; at ./refvalue.jl:60 [inlined]\nrun_; at /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/saturate.jl:21 [inlined]\nmain; at /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/saturate.jl:23 [inlined]\n__program; at /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:53 [inlined]\n_main at /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:66\nj"
+   DIFFERENT ["a"]: session 0 "49041\n"
+      binary 0 "\n[1747131] signal 11 (1): Segmentation fault\nin expression starting at none:0\nsetproperty!; at ./Base_compiler.jl:66 [inlined]\nsetindex!; at ./refvalue.jl:60 [inlined]\nrun_; at /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/saturate.jl:21 [inlined]\nmain; at /p/projects/coen/julia-trait-bound/wt/memrev-exp/implementation/mem/review/p9/saturate.jl:23 [inlined]\n__program; at /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:53 [inlined]\n_main at /p/projects/coen/julia-trait-bound/wt/mem-julia/test/trimming/juliac-buildscript.jl:66\nj"
+== units: build accepted
+   size 4032024
+   same Any[]: session 0 "8\n"
+   same ["a"]: session 0 "16\n"
+== states10: build accepted
+   size 4022176
+   same Any[]: session 0 "5\n"
+   same ["a"]: session 0 "6\n"
+== clofix: build accepted
+   size 4032144
+   DIFFERENT Any[]: session 0 "112\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Main.var\"#rule##0#rule##1\"{Main.Pet{Core.Int64}}(a=Main.Pet{Core.Int64}(x=0)), args=(1,), world=0x000000000000a30c)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:612\nrun_; at /p/projects/coen/julia-trait-bound/wt"
+   DIFFERENT ["a"]: session 0 "112\n"
+      binary 1 "fatal: error thrown and no exception handler available.\nCore.MethodError(f=Main.var\"#rule##0#rule##1\"{Main.Pet{Core.Int64}}(a=Main.Pet{Core.Int64}(x=1)), args=(1,), world=0x000000000000a30c)\njl_method_error_bare at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7800\njl_method_error at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/gf.c:7818\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:616 [inlined]\njl_f_throw_methoderror at /p/projects/coen/julia-trait-bound/wt/mem-julia/src/builtins.c:612\nrun_; at /p/projects/coen/julia-trait-bound/wt"
+== states: build accepted
+   size 4027048
+   same Any[]: session 0 "5\n"
+   same ["a"]: session 0 "6\n"
+DONE

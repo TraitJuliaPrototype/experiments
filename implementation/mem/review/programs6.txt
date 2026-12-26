@@ -1,0 +1,10 @@
+#= oc1: an opaque closure over a value of unknown type, one method
+run_(n::Int) = (x = forget(Pet(n)); f = Base.Experimental.@opaque (k::Int) -> both(x) + k; f(1))
+#= oc2: over a value that two frames give
+run_(n::Int) = (x = forget(n > 5 ? Dog(n) : Pet(n)); f = Base.Experimental.@opaque (k::Int) -> both(x) + k; f(1) + f(2))
+#= oc3: its call not inlined
+@noinline big(x, k) = both(x) + k
+run_(n::Int) = (x = forget(Pet(n)); f = Base.Experimental.@opaque (k::Int) -> big(x, k); f(1))
+#= oc4: with no set at all
+@noinline big(@nospecialize(x), k::Int) = (x === nothing ? 1 : 2) + k
+run_(n::Int) = (x = forget(n); f = Base.Experimental.@opaque (k::Int) -> big(x, k); f(1))
