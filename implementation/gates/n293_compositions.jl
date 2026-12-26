@@ -10,6 +10,7 @@ if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no en
     exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
 end
 const TW = TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 # the rows: a finding => its wrong programs, its right ones (of a file of the review's, or of `extra` below)
 const ROWS = [
     886 => ("isempty-partly part-string hash-open write-open write-any read-open show-partly", "isempty-partly-ok trait-copy-ok"),
@@ -55,7 +56,7 @@ head(b) = startswith(b, "using") ? split(b, '\n'; limit = 2) : ("", b)
 function load(n, body, using_ = "")
     try
         (u, b) = head(body)
-        quiet(() -> include_string(Main, "module $n\nusing TraitWorld\n$using_\n$u\n@enforce_fully_typed @trait_module\n$(longs(b))\nend")); return nothing
+        quiet(() -> include_stated(Main, "module $n\nusing TraitWorld\n$using_\n$u\n@enforce_fully_typed @trait_module\n$(longs(b))\nend")); return nothing
     catch e
         return first(replace(sprint(showerror, unwrap(e)), r"\s+" => " "), 300)
     end

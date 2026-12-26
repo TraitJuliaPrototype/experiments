@@ -10,6 +10,7 @@ struct Box
     x::Int
     Box(x::Int) = new(0, x)
 end
+@declare mk(x::Int)::Box        # (what `Box` is was not known where `mk` was written: rule 5 reads a result at the definition)
 idx(b::Box)::Int = later(b.x)
 later(x::Int)::Int = x
 end

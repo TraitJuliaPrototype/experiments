@@ -5,6 +5,7 @@
 # `MethodError`, or runs code no check read (its run is then said to return, or to raise `NotFullyTypedError`).
 # The last column: `HOLE` a refusal wanted and none given; `false refusal`; `gap` a right program refused as before, a known limit.
 using TraitWorld
+include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 module PlainO
 export some, Q, QK, kwp, PIt
 some(x) = (Base.inferencebarrier(x > 5 ? "a" : 1) + 1; nothing)
@@ -167,12 +168,12 @@ for (n, exp, body, call) in C
     empty!(TraitWorld._REACHED_KEYS)        # (a case's own methods change nothing of an earlier case's)
     t0 = time()
     verdict, msg = try
-        include_string(Main, "module $M\nusing TraitWorld\nusing ..PlainO, ..DepC\n@enforce_fully_typed @trait_module\nexport e\n$body\nend")
+        include_stated(Main, "module $M\nusing TraitWorld\nusing ..PlainO, ..DepC\n@enforce_fully_typed @trait_module\nexport e\n$body\nend")
         "pass", ""
     catch err
         err = unwrap(err)
         s = sprint(showerror, err)
-        fs = err isa TraitWorld.BoundsCheckError ? unique(f.kind for v in err.report.verdicts for f in v.faults) : []
+        fs = err isa TraitWorld.PackageCheckError ? unique(f.kind for v in err.report.verdicts for f in v.faults) : []
         (isempty(fs) ? "ERROR" : :notyet in fs ? "not yet" : "refused"), replace(join(split(s, '\n')[(isempty(fs) ? 1 : 2):end], " / "), r"\s+" => " ")
     end
     dt = time() - t0

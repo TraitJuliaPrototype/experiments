@@ -177,7 +177,7 @@ const NT = (; a = 1, b = Ref{Any}(1))
 e(x::Int)::Int = x > 9 ? M1.a : 1
 e2(x::Int)::Int = x > 9 ? NT.a : 1""")
 # an asserted effect in a checked package's method
-pk('RAsm', 'export look, lookn, looks, TBL\nconst TBL = Ref{Any}(1)\nBase.@assume_effects :foldable look(x::Int) = getfield(TBL, :x)\nBase.@assume_effects :foldable lookn(x::Int) = TBL[]\nlooks(x::Int) = Base.@assume_effects :foldable getfield(TBL, :x)')
+pk('RAsm', 'export look, lookn, looks, TBL\nconst TBL = Ref{Any}(1)\nBase.@assume_effects :foldable look(x::Int)::Int = getfield(TBL, :x)::Int\nBase.@assume_effects :foldable lookn(x::Int)::Int = TBL[]::Int\nlooks(x::Int)::Int = (Base.@assume_effects :foldable getfield(TBL, :x))::Int')
 # asserted over a call of no known effects: refused, in a session and where an image is written alike
 pk('RAsn', 'export e\ne(x::Int)::Int = x > 9 ? lookn(3) : 1', ['RAsm'])
 pk('RAss', 'export e\ne(x::Int)::Int = x > 9 ? looks(3) : 1', ['RAsm'])

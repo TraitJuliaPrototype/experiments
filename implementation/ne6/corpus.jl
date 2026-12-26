@@ -23,7 +23,8 @@ get(ENV, "CORPUS_QUIET", "") == "1" || println("must-refuse corpus: julia ", Bas
         readchomp(`git -C $(pkgdir(TraitWorld)) rev-parse --short HEAD`), ", ", length(rows), " rows, engine ", ENGINE)
 
 # (the surface check's refusal at a module's end in `@enforce_fully_typed` is a refusal too, traits §13: FT-T1)
-const CHECK_ERRORS = (TraitWorld.BoundsCheckError, TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError, TraitWorld.SurfaceError)
+const CHECK_ERRORS = (TraitWorld.PackageCheckError, TraitWorld.DeclarationError, TraitWorld.ImplementError, TraitWorld.SurfaceError)
+const BOUNDS = "PackageCheckError: the check of"            # (as the engine writes it)
 inner(e) = (while e isa LoadError; e = e.error; end; e)
 firstline(e) = replace(first(split(sprint(showerror, e), '\n'), 1)[1], r"\s+" => " ")
 CHECKED(src) = [m.captures[1] for m in eachmatch(r"module (\w+)\n(.*?)\nend\n"s, src) if occursin("@enforce_fully_typed", m.captures[2])]
@@ -63,7 +64,7 @@ end
 npass = 0
 ndev = 0
 for r in rows
-    reason = nothing
+    reason = ENGINE == "bounds" ? nothing : get(r, :reason, nothing)        # (the present check's words)
     ref = refusal(r.package)
     stage = "package"
     reported = false
@@ -93,11 +94,12 @@ for r in rows
     # (a fault of its own reason: any kind but "not yet", and not rule 10 at a result the engine typed `Any`, which follows
     # from a "not yet")
     ownf(l) = !occursin(r"^  \S+: notyet: ", l) && !occursin(r"^  \S+: result: returns Any,", l)
-    notyet = ref !== nothing && startswith(ref, "BoundsCheckError") && !isempty(flines) && all(l -> occursin(r"^  \S+: notyet: ", l), flines)
+    notyet = ref !== nothing && startswith(ref, BOUNDS) && !isempty(flines) && all(l -> occursin(r"^  \S+: notyet: ", l), flines)
     notyet && (NOTYET[] += 1)
     by = ref === nothing ? "-" : startswith(ref, "ERROR") ? "error" : first(split(ref, ':'))
-    by == "BoundsCheckError" && (by = notyet ? "bounds, not yet only" : any(ownf, flines) ? "bounds, own reason" : "bounds, rule 10 at a not-yet result")
-    by == "BoundsCheckError" || !startswith(by, "bounds") || (by *= string("; ", join(sort(unique([match(r"^  \S+: (\w+): ", l).captures[1] for l in flines])), ",")))
+    of_engine = ref !== nothing && startswith(ref, BOUNDS)
+    of_engine && (by = notyet ? "bounds, not yet only" : any(ownf, flines) ? "bounds, own reason" : "bounds, rule 10 at a not-yet result")
+    of_engine && (by *= string("; ", join(sort(unique([match(r"^  \S+: (\w+): ", l).captures[1] for l in flines])), ",")))
     what = refused ? string("refused at its ", stage, ": ", first(replace(ref, r"\s+" => " "), 160)) :
            ref !== nothing ? string("refused at its ", stage, (reason === nothing ? "" : string(", not for \"", reason, "\"")), ": ", first(replace(ref, r"\s+" => " "), 160)) :
            string("defines; program: ", prog[2])
