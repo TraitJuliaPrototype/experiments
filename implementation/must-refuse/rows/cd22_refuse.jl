@@ -1,5 +1,5 @@
 # CD22 (chk2): the same, an operation the trait does not state
-(id = "CD22", way = "the same, an operation the trait does not state", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD22", way = "the same, an operation the trait does not state", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD22
 using TraitWorld

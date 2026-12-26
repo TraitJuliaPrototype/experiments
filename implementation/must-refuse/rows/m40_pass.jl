@@ -1,5 +1,5 @@
 # M40 (ne10, 452): another checked package's keyword function
-(id = "M40", way = "another checked package's keyword function", finding = "ne10, 452", expect = :pass, deviation = "T-247",
+(id = "M40", way = "another checked package's keyword function", finding = "ne10, 452", expect = :pass,
  package = raw"""
 module N10_M40D
 using TraitWorld

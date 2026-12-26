@@ -1,5 +1,5 @@
 # CB90 (chk1): a default body returns no member of its declared trait
-(id = "CB90", way = "a default body returns no member of its declared trait", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB90", way = "a default body returns no member of its declared trait", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB90
 using TraitWorld

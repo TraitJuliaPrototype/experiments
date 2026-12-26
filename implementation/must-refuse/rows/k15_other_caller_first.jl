@@ -1,5 +1,5 @@
 # K15 (findings 380, 355: another owner's call typed at the constants its caller knows): K14 with the entry that knows no constant first
-(id = "K15", way = "K14 with the entry that knows no constant first", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K15", way = "K14 with the entry that knows no constant first", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K15
 using TraitWorld

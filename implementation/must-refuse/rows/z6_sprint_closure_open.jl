@@ -3,7 +3,7 @@
 # captures the open value, is never walked, and its dispatch on `helper6`'s second method is not narrowed.
 # (Since stage chk1 `sprint` is read at the open value, with every method the closure calls under the bound: the package is right,
 # each method returns a `String`, and passes. Its twin, where the method at `Int` raises, is a row of chk1's.)
-(id = "Z6", way = "dispatch inside a capturing closure passed to a declared function (sprint)", finding = "FT-S3 review, hole 1", expect = :pass, deviation = "T-247",
+(id = "Z6", way = "dispatch inside a capturing closure passed to a declared function (sprint)", finding = "FT-S3 review, hole 1", expect = :pass,
  package = raw"""
 module MR_PZ6
 using TraitWorld

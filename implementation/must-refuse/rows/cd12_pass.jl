@@ -1,5 +1,5 @@
 # CD12 (chk2): the same at concrete types, nothing assumed
-(id = "CD12", way = "the same at concrete types, nothing assumed", finding = "chk2", expect = :pass, deviation = "T-247",
+(id = "CD12", way = "the same at concrete types, nothing assumed", finding = "chk2", expect = :pass,
  package = raw"""
 module N_CD12C
 using TraitWorld

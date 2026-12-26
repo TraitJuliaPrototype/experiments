@@ -1,5 +1,5 @@
 # CB17 (chk1): a closure handed to another package's `Callable` raises
-(id = "CB17", way = "a closure handed to another package's `Callable` raises", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB17", way = "a closure handed to another package's `Callable` raises", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB17C
 using TraitWorld

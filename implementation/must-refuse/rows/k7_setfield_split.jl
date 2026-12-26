@@ -1,5 +1,5 @@
 # K7 (findings 380, 355: another owner's call typed at the constants its caller knows; from ../../ne8-locate/rows): K6 with a union written: one split raises
-(id = "K7", way = "K6 with a union written: one split raises", finding = "ne8-locate, 380", expect = :refuse, deviation = "T-215",
+(id = "K7", way = "K6 with a union written: one split raises", finding = "ne8-locate, 380", expect = :refuse,
  package = raw"""
 module N8_K7
 using TraitWorld

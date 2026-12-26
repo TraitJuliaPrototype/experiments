@@ -1,5 +1,5 @@
 # CB65 (chk1): the same, the function's result undeclared
-(id = "CB65", way = "the same, the function's result undeclared", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB65", way = "the same, the function's result undeclared", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB65
 using TraitWorld

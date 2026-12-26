@@ -1,0 +1,35 @@
+node csp14c05, load 51.86 41.19 34.46, 2026-12-26T15:43:05+01:00, julia b0e918e1c4, arm sole-on, sources 520d1a6e1
+TraitWorld dcfd4fe+dirty TraitTables 658c5e6+dirty TraitCSV 05013ee+dirty TraitMakie bed11ac+dirty TraitDifferentialEquations edea15c 
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n95_abstract_residual.jl:137
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} nothing
+RESIDUAL identity Tuple{typeof(identity), PAbs.Shape} nothing
+
+--- QAbs's precompile ---
+┌ Warning: the second net (rule 19): QAbs changes what a checked package's code runs at its types, and that code is then not fully typed:
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump(::Float64) (bump at PAbs.jl:11)
+│     which rests on Julia's `identity` at identity(::Shape): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - it does not build: identity( getfield(LAST::Base.RefValue{PAbs.Shape}, :x::Symbol)::PAbs.Shape )::Any in bump at /p/tmp/hellmann/tw/sole/jl_UCwdmK/pkgs/PAbs/src/PAbs.jl:13 (PAbs.jl:11)
+│   the method identity(::C6) (QAbs.jl:5)
+│     reaches PAbs's bump2(::Float64) (bump2 at PAbs.jl:15)
+│     which rests on Julia's `identity` at identity(::Shape): a call of Julia's undeclared `identity` at an abstract type that is no set (rule 14's residual), here at your type, where your method answers it
+│     - it does not build: identity( ccall(:((:jl_get_nth_field_checked,)))::PAbs.Shape )::Any in bump2 at /p/tmp/hellmann/tw/sole/jl_UCwdmK/pkgs/PAbs/src/PAbs.jl:17 (PAbs.jl:15)
+│   The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/sole-tw/src/composing.jl:275
+---
+┌ Warning: PackageCheckError: the check of Main.M4 refused 2 of 2 methods
+│   f4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(measure), PAbs.Shape} (none:7)
+│   g4: dispatch: left to dispatch: Tuple{typeof(identity), PAbs.Shape} (none:8)
+│   g4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(identity), PAbs.Shape} (none:8)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/sole-tw/src/bounds.jl:7100
+f4 notyet
+FAULT not yet: an obligation on another package's code that no check discharged: Tuple{typeof(measure), PAbs.Shape}
+g4 notyet
+FAULT left to dispatch: Tuple{typeof(identity), PAbs.Shape}
+FAULT not yet: an obligation on another package's code that no check discharged: Tuple{typeof(identity), PAbs.Shape}
+
+Test Failed at /p/projects/coen/julia-trait-bound/wt/sole-exp/implementation/gates/n95_abstract_residual.jl:137
+  Expression: occursin(r"FAULT .*measure.*abstract type that is no set", out)
+   Evaluated: occursin(r"FAULT .*measure.*abstract type that is no set", "┌ Warning: PackageCheckError: the check of Main.M4 refused 2 of 2 methods\n│   f4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(measure), PAbs.Shape} (none:7)\n│   g4: dispatch: left to dispatch: Tuple{typeof(identity), PAbs.Shape} (none:8)\n│   g4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(identity), PAbs.Shape} (none:8)\n└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/sole-tw/src/bounds.jl:7100\nf4 notyet\nFAULT not yet: an obligation on another package's code that no check discharged: Tuple{typeof(measure), PAbs.Shape}\ng4 notyet\nFAULT left to dispatch: Tuple{typeof(identity), PAbs.Shape}\nFAULT not yet: an obligation on another package's code that no check discharged: Tuple{typeof(identity), PAbs.Shape}\n")
+exit 1

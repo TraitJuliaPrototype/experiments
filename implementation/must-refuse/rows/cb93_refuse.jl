@@ -1,5 +1,5 @@
 # CB93 (chk1): `@assume` of a plain package's function that raises at every type, at an open type
-(id = "CB93", way = "`@assume` of a plain package's function that raises at every type, at an open type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB93", way = "`@assume` of a plain package's function that raises at every type, at an open type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB93F
 export mk, mt, boom

@@ -5,7 +5,7 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n261_stable_verdict.jl
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "chk2")
-const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:$(joinpath(@__DIR__, "..", "ne10"))/prefs-on:@stdlib")
+const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:@stdlib")
 function out(a...)
     b = IOBuffer(); p = run(pipeline(ignorestatus(addenv(`$J --startup-file=no --project=$P $a`, ENVS...)); stdout = b, stderr = b)); s = String(take!(b))
     return success(p), s

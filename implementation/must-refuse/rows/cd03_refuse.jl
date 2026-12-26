@@ -1,5 +1,5 @@
 # CD3 (chk2): the same, the argument an element that may be `nothing`
-(id = "CD3", way = "the same, the argument an element that may be `nothing`", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD3", way = "the same, the argument an element that may be `nothing`", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD3
 using TraitWorld

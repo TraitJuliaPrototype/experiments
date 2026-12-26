@@ -1,6 +1,6 @@
 # P1: no false refusal. A method that raises on purpose where a type test fails, and returns within at the narrowed
 # type: the stand-in's `Union{}` is a raise on purpose (it raises at the bound too), and the branch at `Int` is within.
-(id = "P1", way = "no false refusal: a raise on purpose beside a narrowed branch", finding = "4 (second bullet)", expect = :pass,
+(id = "P1", way = "no false refusal: a raise on purpose beside a narrowed branch", finding = "4 (second bullet)", expect = :pass, deviation = "T-285",
  package = raw"""
 module MR_OwnP1
 using TraitWorld

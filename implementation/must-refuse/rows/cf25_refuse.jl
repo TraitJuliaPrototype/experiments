@@ -1,5 +1,5 @@
 # CF25 (chk4): code given to Julia's code, one of its answers no method there takes
-(id = "CF25", way = "code given to Julia's code, one of its answers no method there takes", finding = "chk4", expect = :refuse, deviation = "T-247",
+(id = "CF25", way = "code given to Julia's code, one of its answers no method there takes", finding = "chk4", expect = :refuse,
  package = raw"""
 module N_CF25
 using TraitWorld

@@ -1,5 +1,5 @@
 # K23 (finding 480): K22 with a least length
-(id = "K23", way = "K22 with a least length", finding = "ne9's review, 480", expect = :refuse, deviation = "T-215",
+(id = "K23", way = "K22 with a least length", finding = "ne9's review, 480", expect = :refuse,
  package = raw"""
 module N9_K23
 using TraitWorld

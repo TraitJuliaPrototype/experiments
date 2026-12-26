@@ -7,7 +7,7 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n254_check_beside_compiles.jl
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "ftb", "race")
-const ON = "JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib")
+const ON = "JULIA_LOAD_PATH" => "@:@stdlib"
 bad = String[]
 for (name, c) in ("steps" => `$J -t 2 --startup-file=no $D/steps.jl`,
                   "accept" => `$J -t 3 --startup-file=no --project=$P $D/accept.jl 15`,

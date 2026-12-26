@@ -6,7 +6,7 @@
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = abspath(joinpath(@__DIR__, ".."))
 bad = String[]; n = 0
 for (f, rx, least) in (("parts", raw"^(openT|elem|box)/(own-op|dep-fn)/(string|any)/|^conc/dep-op/nothing/|^callee/|^self/|^first-T/", 60), ("given", raw"^[GDCUM]:", 45), ("calls", raw"^n:(fn/0|fn/8|two/3)$|^[wr]:|^m:(any|state|two-states)/(open|trait|union)", 15))
-    b = IOBuffer(); c = addenv(`$J --startup-file=no --project=$P $D/chk1-review/harness.jl $D/chk2/$f.jl 0/1 $rx`, "JULIA_LOAD_PATH" => "@:$D/ne10/prefs-on:@stdlib")
+    b = IOBuffer(); c = addenv(`$J --startup-file=no --project=$P $D/chk1-review/harness.jl $D/chk2/$f.jl 0/1 $rx`, "JULIA_LOAD_PATH" => "@:@stdlib")
     p = run(pipeline(ignorestatus(c); stdout = b, stderr = b)); s = String(take!(b))
     rows = filter(x -> length(x) >= 5, [split(l, '\t') for l in split(s, '\n')])
     success(p) && length(rows) >= least || push!(bad, "$f: $(length(rows)) rows, $least at least: $(last(s, 1500))")

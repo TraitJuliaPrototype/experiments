@@ -1,5 +1,5 @@
 # K21 (findings 380, 355: another owner's call typed at the constants its caller knows): a comparison of types that no run fulfils: its value in the callee is false
-(id = "K21", way = "a comparison of types that no run fulfils: its value in the callee is false", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K21", way = "a comparison of types that no run fulfils: its value in the callee is false", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K21
 using TraitWorld

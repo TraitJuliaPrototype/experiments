@@ -14,7 +14,7 @@ const CASES = [("mine", "it-result/loop", "W,L,X", "L"), ("mine", "it-result/loo
     ("settle", "julias-nothing", "W", "U"), ("settle", "julias-string", "W", ""), ("many2", "r2-undecl-later-right", "W,X,L", "L")]      # (W states each result, so the last adds a method outside its declarations)
 path(f) = f in ("mine", "settle") ? "$D/chk3/$f.jl" : "$D/chk2-review/$f.jl"
 rs = asyncmap(CASES; ntasks = 4) do (f, n, o, who)
-    b = IOBuffer(); c = addenv(`$J --startup-file=no --project=$P $D/chk3/load.jl $(path(f)) $n $o`, "JULIA_LOAD_PATH" => "@:$D/ne10/prefs-on:@stdlib")
+    b = IOBuffer(); c = addenv(`$J --startup-file=no --project=$P $D/chk3/load.jl $(path(f)) $n $o`, "JULIA_LOAD_PATH" => "@:@stdlib")
     run(pipeline(ignorestatus(c); stdout = b, stderr = devnull))
     x = split(last(split(chomp(String(take!(b))), '\n')), '\t')
     length(x) >= 9 || return "no answer: $(join(x, " ")[1:min(end, 300)])"

@@ -1,5 +1,5 @@
 # CB80 (chk1): `@assume` of a function inside the result
-(id = "CB80", way = "`@assume` of a function inside the result", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB80", way = "`@assume` of a function inside the result", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB80F
 export mk, mt, boom

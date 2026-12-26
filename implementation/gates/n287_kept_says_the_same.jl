@@ -20,7 +20,7 @@ include(joinpath(@__DIR__, "..", "kept", "sessions.jl"))
     s = both(cases, "hidden", "")[1]
     @test startswith(s, "same refused accepted refused loaded;") && endswith(s, "then: again4 grow4") || (println(s); false)
     ne10 = joinpath(@__DIR__, "..", "ne10")
-    s = session(joinpath(@__DIR__, "..", "kept", "asked.jl"); JULIA_LOAD_PATH = "@:$ne10/pkgs:$ne10/prefs-on:@stdlib")
+    s = session(joinpath(@__DIR__, "..", "kept", "asked.jl"); JULIA_LOAD_PATH = "@:$ne10/pkgs:@stdlib")
     @test s == "the package true, its dependent after it true, asked true; checked again 0\n" || (println(s); false)
 end
 println("n287_kept_says_the_same: OK")

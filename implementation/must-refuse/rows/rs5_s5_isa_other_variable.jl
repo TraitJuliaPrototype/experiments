@@ -18,5 +18,4 @@ end
  program = raw"""
 module RV_ProgS5; using ..RV_PS5; main(args::Vector{String}) = rs5(length(args), 2); end
 """,
- check = (:fully_typed, :RV_ProgS5),
- deviation = "T-203")
+ check = (:fully_typed, :RV_ProgS5))

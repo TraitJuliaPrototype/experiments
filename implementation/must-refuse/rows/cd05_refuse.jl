@@ -1,5 +1,5 @@
 # CD5 (chk2): another package's operation at a box, the argument of two types
-(id = "CD5", way = "another package's operation at a box, the argument of two types", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD5", way = "another package's operation at a box, the argument of two types", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD5T
 using TraitWorld

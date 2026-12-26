@@ -1,5 +1,5 @@
 # CB85 (chk1): the same, the type has an `isless`
-(id = "CB85", way = "the same, the type has an `isless`", finding = "chk1", expect = :pass, deviation = "T-247",
+(id = "CB85", way = "the same, the type has an `isless`", finding = "chk1", expect = :pass,
  package = raw"""
 module N_CB85S
 using TraitWorld

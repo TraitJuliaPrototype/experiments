@@ -1,5 +1,5 @@
 # K39 (finding 482): K37 at constants, in an own generic helper
-(id = "K39", way = "K37 at constants, in an own generic helper", finding = "ne9's review, 482", expect = :refuse, deviation = "T-215",
+(id = "K39", way = "K37 at constants, in an own generic helper", finding = "ne9's review, 482", expect = :refuse,
  package = raw"""
 module N9_K39
 using TraitWorld

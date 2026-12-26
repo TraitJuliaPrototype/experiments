@@ -1,5 +1,5 @@
 # K37 (finding 482): K36 at tuples: isless of a String and an Int inside
-(id = "K37", way = "K36 at tuples: isless of a String and an Int inside", finding = "ne9's review, 482", expect = :refuse, deviation = "T-215",
+(id = "K37", way = "K36 at tuples: isless of a String and an Int inside", finding = "ne9's review, 482", expect = :refuse,
  package = raw"""
 module N9_K37
 using TraitWorld

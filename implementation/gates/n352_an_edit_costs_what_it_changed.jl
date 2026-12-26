@@ -2,11 +2,6 @@
 # verdict, and nothing of it is inferred again; one whose answer changed is checked again, and alone. A package's pass is asked where another's check asks for it, not at every check.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n352_an_edit_costs_what_it_changed.jl
-if get(ENV, "N352", "") == ""
-    p = "@:$(abspath(joinpath(@__DIR__, "..", "ne10", "prefs-on"))):@stdlib"
-    ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__)`, "N352" => "1", "JULIA_LOAD_PATH" => p); stdout, stderr))
-    exit(ok ? 0 : 1)
-end
 using Test, TraitWorld
 const B = TraitWorld.Bounds
 again() = (n = B.RECHECKED[]; B.RECHECKED[] = 0; n)

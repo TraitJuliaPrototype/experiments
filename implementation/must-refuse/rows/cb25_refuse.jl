@@ -1,5 +1,5 @@
 # CB25 (chk1): a variable whose bound names another: an assertion's result
-(id = "CB25", way = "a variable whose bound names another: an assertion's result", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB25", way = "a variable whose bound names another: an assertion's result", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB25D
 using TraitWorld

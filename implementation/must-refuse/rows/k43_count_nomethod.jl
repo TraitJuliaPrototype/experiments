@@ -1,5 +1,5 @@
 # K43 (finding 484): a method of the module's own that takes the sampled length only
-(id = "K43", way = "a method of the module's own that takes the sampled length only", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K43", way = "a method of the module's own that takes the sampled length only", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K43
 using TraitWorld

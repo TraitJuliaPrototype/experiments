@@ -3,11 +3,6 @@
 # method whose result is what a function given to it returns, where no type variable of the signature names that result but the function's own.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n356_a_result_written_on_a_definition_with_defaults.jl
-if get(ENV, "N356", "") == ""
-    p = "@:$(abspath(joinpath(@__DIR__, "..", "ne10", "prefs-on"))):@stdlib"
-    ok = success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__)`, "N356" => "1", "JULIA_LOAD_PATH" => p); stdout, stderr))
-    exit(ok ? 0 : 1)
-end
 using Test, TraitWorld
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
 unwrap(e) = e isa LoadError ? unwrap(e.error) : e

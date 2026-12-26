@@ -1,5 +1,5 @@
 # CE2 (chk3): the same, no pair at some values only
-(id = "CE2", way = "the same, no pair at some values only", finding = "chk3", expect = :refuse, deviation = "T-247",
+(id = "CE2", way = "the same, no pair at some values only", finding = "chk3", expect = :refuse,
  package = raw"""
 module N_CE2
 using TraitWorld

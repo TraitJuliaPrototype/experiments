@@ -1,5 +1,5 @@
 # CB76 (chk1): two singletons whose types name two variables, both branches right
-(id = "CB76", way = "two singletons whose types name two variables, both branches right", finding = "chk1", expect = :pass, deviation = "T-247",
+(id = "CB76", way = "two singletons whose types name two variables, both branches right", finding = "chk1", expect = :pass,
  package = raw"""
 module N_CB76
 using TraitWorld

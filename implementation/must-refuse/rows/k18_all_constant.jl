@@ -1,5 +1,5 @@
 # K18 (findings 380, 355: another owner's call typed at the constants its caller knows): every argument a constant: a constant global's field
-(id = "K18", way = "every argument a constant: a constant global's field", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K18", way = "every argument a constant: a constant global's field", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K18
 using TraitWorld

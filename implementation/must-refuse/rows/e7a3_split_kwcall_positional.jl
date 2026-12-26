@@ -15,5 +15,4 @@ end
  program = raw"""
 module E7_ProgA3; using ..E7_A3; main(args::Vector{String}) = e7a3(length(args) + 1); end
 """,
- check = (:holds, "try E7_A3.e7a3(1) == 0 catch; false end"),
- deviation = "T-208")
+ check = (:holds, "try E7_A3.e7a3(1) == 0 catch; false end"))

@@ -1,5 +1,5 @@
 # CB66 (chk1): the same, two functions that call each other
-(id = "CB66", way = "the same, two functions that call each other", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB66", way = "the same, two functions that call each other", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB66
 using TraitWorld

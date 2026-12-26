@@ -1,5 +1,5 @@
 # CB89 (chk1): a default body returns another type than `Self`
-(id = "CB89", way = "a default body returns another type than `Self`", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB89", way = "a default body returns another type than `Self`", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB89
 using TraitWorld

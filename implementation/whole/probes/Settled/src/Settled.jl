@@ -1,7 +1,7 @@
 "A checked module with a trait, a member in it, and an entry that leaves a call to run time at `Any` (gate n294)."
 module Settled
 using TraitWorld
-@enforce_fully_typed @trait_module check = bounds
+@enforce_fully_typed @trait_module
 export Bag, kinds, Held, items
 public told
 @trait Bag begin

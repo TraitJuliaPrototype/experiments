@@ -1,5 +1,5 @@
 # CD1 (chk2): an operation of the module's own trait at a box, its other argument of two types, one not declared
-(id = "CD1", way = "an operation of the module's own trait at a box, its other argument of two types, one not declared", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD1", way = "an operation of the module's own trait at a box, its other argument of two types, one not declared", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD1
 using TraitWorld

@@ -1,5 +1,5 @@
 # CB1 (chk1): a function handed to `any` raises at some member
-(id = "CB1", way = "a function handed to `any` raises at some member", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB1", way = "a function handed to `any` raises at some member", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB1
 using TraitWorld

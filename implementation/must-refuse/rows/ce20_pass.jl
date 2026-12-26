@@ -1,5 +1,5 @@
 # CE20 (chk3): the same at numbers and strings
-(id = "CE20", way = "the same at numbers and strings", finding = "chk3", expect = :pass, deviation = "T-247",
+(id = "CE20", way = "the same at numbers and strings", finding = "chk3", expect = :pass,
  package = raw"""
 module N_CE20W
 using TraitWorld

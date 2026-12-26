@@ -119,7 +119,7 @@ println("LeavesP: ", length(ms), " methods, ", nspec, " specializations, ", nci,
 @test isempty(bad)
 
 # the control: the same check run by hand in this session leaves its fresh stand-ins unbound and drops its code
-r = check_fully_typed(LeavesP; own = true)
+r = check_fully_typed(LeavesP)
 @test isfullytyped(r)
 S = TW.opaque_under(Real, 999_001)
 @test S !== nothing && !isdefined(TW.StandIns, nameof(S)) && supertype(S) === Real && ismutabletype(S)
@@ -148,8 +148,8 @@ let ji = first(Base.find_all_in_cache_path(Base.PkgId(LeavesP))), so = Base.ocac
     sv isa Exception && (println("RESTORE FAILED ", sv); exit(1))
     cis = sv[5]
     st = 0; mach = String[]
-    MACH = (:check_signature, :MethodCheck, :SurfaceFault, :_build_base, :_check_methods, :_walk_tests, :_walk_instance,
-            :_package_check_at_end, :check_fully_typed, :_walk_and_narrow!, :_boundary!, :_module_end_hook)
+    MACH = (:check_signature, :SurfaceFault, :_build_base, :check_at_end, :check_bounds, :surface_faults, :pass_interp, :result_at,
+            :entry_verdict, :BoundsFault, :check_fully_typed, :_module_end_hook)
     for ci in cis
         ci isa Core.CodeInstance || continue
         mi = Base.Compiler.get_ci_mi(ci)

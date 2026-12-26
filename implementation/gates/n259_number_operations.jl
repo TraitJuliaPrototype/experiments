@@ -232,7 +232,7 @@ end
 @testset "the engine at a bound" begin
     d = mktempdir()
     c = addenv(`$(joinpath(Sys.BINDIR, Base.julia_exename())) --startup-file=no --project=$(dirname(Base.active_project())) $(joinpath(@__DIR__, "..", "ops", "n259.jl"))`,
-               "JULIA_DEPOT_PATH" => join([d; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$(joinpath(@__DIR__, "..", "ne10"))/prefs-on:@stdlib")
+               "JULIA_DEPOT_PATH" => join([d; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:@stdlib")
     b = IOBuffer(); p = run(pipeline(ignorestatus(c); stdout = b, stderr = b)); success(p) || println(last(String(take!(b)), 6000)); @test success(p)
 end
 println("n259: OK")

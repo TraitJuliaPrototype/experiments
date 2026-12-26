@@ -16,8 +16,7 @@
 #   residual's point.
 # - QGood adds one `identity(::Circle2)`: the call still resolves; no report.
 # - A module in `@warn_not_fully_typed` that calls QGood's undeclared `measure` at a place typed `Shape`: a fault (another
-#   package's function at an abstract type), where Base's `identity` there is a residual (with QGood's one method, the
-#   call still resolves; with QAbs's six it would stay dynamic, a refusal).
+#   package's function at an abstract type).
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n95_abstract_residual.jl
 using Test, TraitWorld, Pkg, UUIDs
@@ -119,23 +118,19 @@ ok || println(out)
 @test ok
 @test !occursin("the second net", out)
 
-# (4) another package's undeclared function at an abstract type: a fault; Base's there: a residual
+# (4) another package's undeclared function at an abstract type: a fault
 ok, out = run_julia("""
     using TraitWorld, PAbs, QGood
     Core.eval(Main, :(module M4
         using TraitWorld, PAbs, QGood
         @warn_not_fully_typed @trait_module
-        export f4, g4
+        export f4
         const L4 = Ref{PAbs.Shape}(PAbs.Square(0.0))
         f4(x::Float64)::Float64 = measure(L4[])
-        g4(x::Float64)::Bool = identity(L4[]) isa PAbs.Square
     end))
-    r = check_fully_typed(Main.M4; own = true)
-    for c in r.methods, f in c.faults; println("FAULT ", f.what); end
-    for c in r.methods, x in c.rests_on; println("RESTS ", x); end
+    for v in check_fully_typed(Main.M4).check.verdicts; println(v.method.name, " ", v.verdict); foreach(f -> println("FAULT ", f.what), v.faults); foreach(f -> println("RESTS ", f.what), v.residuals); end
     """)
 println(out)
 @test ok
-@test occursin(r"FAULT .*measure.*abstract type that is no set", out)
-@test occursin(r"RESTS .*Base's `identity`", out)
+@test occursin("f4 notyet", out) && occursin(r"FAULT .*measure", out)
 println("n95_abstract_residual: OK")

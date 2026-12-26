@@ -1,5 +1,5 @@
 # CB44 (chk1): `@assume` of the module's own function
-(id = "CB44", way = "`@assume` of the module's own function", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB44", way = "`@assume` of the module's own function", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB44
 using TraitWorld

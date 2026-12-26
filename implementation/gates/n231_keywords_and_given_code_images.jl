@@ -6,7 +6,7 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n231_keywords_and_given_code_images.jl      (packages and program: ../ne10/pkgs, ../ne10/n231.jl)
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = joinpath(@__DIR__, "..", "ne10")
-const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:$D/prefs-on:@stdlib")
+const T = mktempdir(); const ENVS = ("JULIA_DEPOT_PATH" => join([T; DEPOT_PATH], ":"), "JULIA_LOAD_PATH" => "@:$D/pkgs:@stdlib")
 cmd(a...) = addenv(`$J --startup-file=no --project=$P $a`, ENVS...)
 run(pipeline(ignorestatus(cmd("-e", "using TraitWorld, GA, GB")); stdout = devnull, stderr = devnull))
 fails = String[]

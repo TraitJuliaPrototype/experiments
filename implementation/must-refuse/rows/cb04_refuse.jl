@@ -1,5 +1,5 @@
 # CB4 (chk1): a function handed to `any` returns no `Bool` at one member
-(id = "CB4", way = "a function handed to `any` returns no `Bool` at one member", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB4", way = "a function handed to `any` returns no `Bool` at one member", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB4
 using TraitWorld

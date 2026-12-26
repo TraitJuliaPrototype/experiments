@@ -1,5 +1,5 @@
 # CD6 (chk2): the receiver itself of two types, one no member
-(id = "CD6", way = "the receiver itself of two types, one no member", finding = "chk2", expect = :refuse, deviation = "T-247",
+(id = "CD6", way = "the receiver itself of two types, one no member", finding = "chk2", expect = :refuse,
  package = raw"""
 module N_CD6
 using TraitWorld

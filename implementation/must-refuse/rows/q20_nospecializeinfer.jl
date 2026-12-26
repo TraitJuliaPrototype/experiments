@@ -1,5 +1,5 @@
 # Q20 (the review of ne4, 2026-12-20): an own callee with @nospecializeinfer at the open value
-(id = "Q20", way = "an own callee with @nospecializeinfer at the open value", finding = "the review of ne4", expect = :refuse, deviation = "T-204",
+(id = "Q20", way = "an own callee with @nospecializeinfer at the open value", finding = "the review of ne4", expect = :refuse,
  package = raw"""
 module Q4_P20
 using TraitWorld

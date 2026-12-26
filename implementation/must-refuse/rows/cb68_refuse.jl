@@ -1,5 +1,5 @@
 # CB68 (chk1): code given to `any` answers an `Int`, at an open type
-(id = "CB68", way = "code given to `any` answers an `Int`, at an open type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB68", way = "code given to `any` answers an `Int`, at an open type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB68
 using TraitWorld

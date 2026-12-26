@@ -1,5 +1,5 @@
 # CB19 (chk1): a callee calls its `Callable` at a wider type
-(id = "CB19", way = "a callee calls its `Callable` at a wider type", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB19", way = "a callee calls its `Callable` at a wider type", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB19
 using TraitWorld

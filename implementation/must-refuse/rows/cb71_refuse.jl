@@ -1,5 +1,5 @@
 # CB71 (chk1): code given to `sort` as `by` answers types that do not compare
-(id = "CB71", way = "code given to `sort` as `by` answers types that do not compare", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB71", way = "code given to `sort` as `by` answers types that do not compare", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB71
 using TraitWorld

@@ -1,5 +1,5 @@
 # CB79 (chk1): `@assume` inside a generated function
-(id = "CB79", way = "`@assume` inside a generated function", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB79", way = "`@assume` inside a generated function", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB79F
 export mk, mt, boom

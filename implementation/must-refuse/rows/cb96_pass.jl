@@ -1,5 +1,5 @@
 # CB96 (chk1): `sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken
-(id = "CB96", way = "`sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken", finding = "chk1", expect = :pass, deviation = "T-247",
+(id = "CB96", way = "`sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken", finding = "chk1", expect = :pass,
  package = raw"""
 module N_CB96
 using TraitWorld

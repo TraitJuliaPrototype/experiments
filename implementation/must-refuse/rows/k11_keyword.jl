@@ -1,5 +1,5 @@
 # K11 (findings 380, 355: another owner's call typed at the constants its caller knows): a keyword call: the constant is a keyword
-(id = "K11", way = "a keyword call: the constant is a keyword", finding = "ne9, 380", expect = :refuse, reason = "every run raises", deviation = "T-215",
+(id = "K11", way = "a keyword call: the constant is a keyword", finding = "ne9, 380", expect = :refuse, reason = "every run raises",
  package = raw"""
 module N9_K11A
 using TraitWorld

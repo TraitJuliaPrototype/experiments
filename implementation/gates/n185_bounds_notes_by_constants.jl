@@ -7,11 +7,6 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n185_bounds_notes_by_constants.jl
 using TraitWorld
-if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no engine: the gate again in a process where it is compiled in)
-    env = ("JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne8b", "prefs-on"), ":@stdlib"), "N185_ENGINE" => "1")
-    haskey(ENV, "N185_ENGINE") && (println("n185: FAIL, no engine"); exit(1))
-    exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__)`, env...); stdout, stderr)) ? 0 : 1)
-end
 const B = TraitWorld.Bounds
 const N = Ref(0); const BAD = Ref(0)
 function check(src::String, want::Dict{Symbol,Symbol}, orders...)

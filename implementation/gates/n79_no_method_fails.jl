@@ -11,8 +11,7 @@
 #   `push!(::Vector{Int}, ::String)`, `s.count = "a"` and a call of P3's `use3` (which can only raise) in the program's
 #   code, each at the program's line, though the failing call is Base's or P3's;
 # - reported (`nomethods_reported`, fully typed): the same code in a module in `@warn_not_fully_typed`;
-# - counted (`nomethods_elsewhere`, fully typed): the same code in a plain module, and, without the bounds engine, TraitTables' J (a column of the
-#   program's own `Real` that Julia's `hash` does not take; the program, which owns `Cents`, is among the call's owners);
+# - counted (`nomethods_elsewhere`, fully typed): the same code in a plain module;
 # - fully typed, no "no method": `findfirst(…) + 1` (a union's rest), an explicit `throw`, the hello program,
 #   TraitTables' A.
 # One process in W-134's demo environment (w134/env_demo, for TraitTables), its library replaced by this gate's.
@@ -183,13 +182,8 @@ mainA(args::Vector{String}) = (t = base(); length(TraitTables.summary_text(t)))
 struct Cents <: Real; c::Int; end
 mainJ(args::Vector{String}) = (t = base(); addcolumn!(t, "c", [Cents(1), Cents(2)]); length(TraitTables.summary_text(t)))
 r = verdict("TraitTables J", mainJ, (Vector{String},))
-# (TableCore is in `@enforce_fully_typed` by the bounds engine, `check = bounds`: with the engine its `push!(seen, x)` can only raise at a `Cents`, and is
-# refused at its line; without the engine it is in no mode, and the call is counted as Base's. Finding 1027: two runners with two checkouts of TraitTables)
-if Base.Compiler.method_fully_typed(first(methods(TableCore.othersummary))) == 2
-    @test refused(r, "push!", "Cents") && any(s -> s.owner === TableCore && Main in s.stakeholders, r.nomethods)
-else
-    @test counted(r, "decompose", "Cents") && any(s -> occursin("Cents", s.call) && Main in s.stakeholders, r.nomethods_elsewhere)
-end
+# (TableCore is in `@enforce_fully_typed`: its `push!(seen, x)` can only raise at a `Cents`, and is refused at its line)
+@test refused(r, "push!", "Cents") && any(s -> s.owner === TableCore && Main in s.stakeholders, r.nomethods)
 r = verdict("TraitTables A", mainA, (Vector{String},))
 @test isfullytyped(r)
 

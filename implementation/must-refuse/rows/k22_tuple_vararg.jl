@@ -1,5 +1,5 @@
 # K22 (finding 480): a tuple argument of any length: what a constant makes of the sampled length holds at that length only
-(id = "K22", way = "a tuple argument of any length: what a constant makes of the sampled length holds at that length only", finding = "ne9's review, 480", expect = :refuse, deviation = "T-215",
+(id = "K22", way = "a tuple argument of any length: what a constant makes of the sampled length holds at that length only", finding = "ne9's review, 480", expect = :refuse,
  package = raw"""
 module N9_K22
 using TraitWorld

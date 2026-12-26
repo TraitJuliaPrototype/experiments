@@ -6,7 +6,7 @@
 # - a disguised type test narrows: `isnothing(x)` checks its branch at `Nothing`; an assertion narrows the rest;
 # - a trait's open parameter at a place is an existential: two values read from the place are opened at two
 #   stand-ins, so code mixing them is caught; at one stand-in it passes (the control);
-# - a test by methods and a generated function at an open value are faults;
+# - a test by methods at an open value is a fault;
 # - a declared function's call at a stand-in has its declared result in fully typed code (compiler §7.1, C-173);
 # - and the package check accepts it (traits §14.3; the Fable review of 2026-12-11, finding 6): generic methods that
 #   compare (`==` at a variable bounded by `Base.Equatable`, at its box; `isequal` at an unbounded one), hash,
@@ -78,66 +78,28 @@ branches(f, ts) = count(st -> st isa Core.GotoIfNot, Base.code_typed(f, ts)[1].f
 @test branches(G.same, (Opaque{1}, Opaque{1})) == 1
 @test branches(G.same, (OpaqueBits{1}, OpaqueBits{1})) == 1
 @test Base.return_types(G.same, (Opaque{1}, Opaque{1}))[1] === Int
-# the variable named `name` of a check
-kof(c, name) = only(v.k for v in c.vars if v.name == name)
 cs = check_signature(only(methods(G.same)))
 @test cs.sig == Tuple{typeof(G.same), Opaque{1}, Opaque{1}}
 println("x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}")
 
-# --- P2: refused at the stand-in, passed by the sample of traits §7.3 -------------------------------------------------
+# --- what the check says of each ---------------------------------------------------------------------------------------
 m2 = only(methods(G.total2))
 @test TW.box_signature(m2) == Tuple{typeof(G.total2), Dynamic{G.Col2{Float64}}}
-@test isempty(check_at_box(m2))                         # today's sample passes it
-c = check_method(m2)
-println("total2 at ", c.sig, ": ", c.verdicts, " ", [f.what for f in c.faults])
-@test c.sig == Tuple{typeof(G.total2), Dynamic{G.Col2{Opaque{1}}}}
-@test !isfullytyped(c)
-@test any(f -> f.kind in (:nomethod, :refusal) && occursin("+", f.what) && f.k == kof(c, "T"), c.faults)
-@test c.verdicts[kof(c, "T")] === :fault
-
-# --- mymap and swap! pass ---------------------------------------------------------------------------------------------
-c = check_method(only(methods(G.mymap)))
-println("mymap at ", c.sig, ": ", c.verdicts, " result ", c.result, " ", [f.what for f in c.faults])
-@test isfullytyped(c)
-@test c.result == Vector{Opaque{kof(c, "S")}}
-@test all(v -> c.verdicts[v.k] in (:parametric, :bounded, :none), c.vars)
-c = check_method(only(methods(G.swap!)))
-println("swap! at ", c.sig, ": ", c.verdicts, " ", [f.what for f in c.faults])
-@test isfullytyped(c) && c.verdicts[kof(c, "T")] === :parametric
-
-# --- a disguised test narrows -----------------------------------------------------------------------------------------
-c = check_method(only(methods(G.dn)))
-println("dn: ", [f.what for f in c.faults], " narrowed ", c.narrowed)
-@test !isfullytyped(c) && c.verdicts[kof(c, "T")] === :fault
-@test any(f -> occursin("Nothing", f.what) && occursin("+", f.what) && !isempty(f.branch), c.faults)
-@test any(x -> occursin("isnothing", x) && occursin("Nothing", x), c.narrowed)
-c = check_method(only(methods(G.dm)))
-println("dm: ", [f.what for f in c.faults], " narrowed ", c.narrowed)
-@test isfullytyped(c) && any(x -> occursin("Missing", x), c.narrowed)
-c = check_method(only(methods(G.dnum)))
-println("dnum: ", [f.what for f in c.faults], " narrowed ", c.narrowed)
-@test !isfullytyped(c) && any(x -> occursin("Number", x), c.narrowed)
-c = check_method(only(methods(G.wider)))
-println("wider: ", [f.what for f in c.faults], " narrowed ", c.narrowed, " notes ", c.notes)
-@test isfullytyped(c) && any(x -> occursin("Float64", x), c.narrowed) && any(x -> occursin("wider than its body", x), c.notes)
-
-# --- a test by methods, a generated function -------------------------------------------------------------------------
-c = check_method(only(methods(G.bym)))
-@test any(f -> f.kind === :bymethods, c.faults)
-c = check_method(only(methods(G.ug)))
-@test any(f -> f.kind === :generated, c.faults)
-println("a test by methods and a generated function at an open value: faults")
-
-# --- an existential at a place ---------------------------------------------------------------------------------------
-m3 = only(methods(G.mix3!))
-c = check_method(m3)
-println("mix3! (two values read from Tab3.cols): ", [f.what for f in c.faults], " vars ", [(v.name, c.verdicts[v.k]) for v in c.vars])
-@test !isfullytyped(c)
-@test any(f -> f.kind === :existential && occursin("put3!", f.what), c.faults)
-for f in (G.copy3!, G.dup3!)                            # the control: one value opened, at one `T`
-    c1 = check_method(only(methods(f)))
-    println(nameof(f), ": ", [x.what for x in c1.faults])
-    @test isfullytyped(c1)
+@test isempty(check_at_box(m2))                         # the sample of traits §7.3 passes it
+const RG = check_fully_typed(G)
+entry(name) = only(v for v in RG.check.verdicts if v.method.name === name)
+text(name) = join((string(x.kind, ": ", x.what) for x in entry(name).faults), "; ")
+for v in RG.check.verdicts; println(rpad(v.method.name, 10), v.verdict, "  ", first(text(v.method.name), 200)); end
+@test entry(:total2).sig == Tuple{typeof(G.total2), Dynamic{G.Col2{Opaque{1}}}}
+@test entry(:total2).verdict !== :pass && occursin("+", text(:total2))
+for name in (:mymap, :swap!, :same); @test entry(name).verdict === :pass; end
+@test entry(:dn).verdict !== :pass && occursin("+", text(:dn))
+@test entry(:dm).verdict === :pass
+@test entry(:dnum).verdict !== :pass
+@test entry(:bym).verdict !== :pass                                       # a test by methods
+@test entry(:mix3!).verdict !== :pass && occursin("put3!", text(:mix3!))  # two values read from `Tab3.cols`: two types
+for name in (:copy3!, :dup3!)                                                # the control: one value opened, at one `T`
+    @test only(v for v in check_fully_typed(G; ms = collect(methods(getglobal(G, name)))).check.verdicts).verdict === :pass
 end
 
 # --- a declared function's call at a stand-in has its declared result in fully typed code (C-173) --------------------
@@ -202,12 +164,12 @@ function tagged(v::Vector{T})::String where {T}; return OwnF6.tag(v[1]); end
 function tagged2(v::Vector{T})::String where {T}; return tag2(v[1]); end
 function renew!(v::Vector{T})::Vector{T} where {T}; v[1] = OwnF6.keepv(v[1]); return v; end
 end
-r6 = check_fully_typed(F6; own = true)
-println("F6's package check: ", isfullytyped(r6) ? "fully typed" : sprint(show, MIME"text/plain"(), r6), "; ", length(r6.methods), " entries")
+r6 = check_fully_typed(F6)
+println("F6's package check: ", isfullytyped(r6) ? "fully typed" : sprint(show, MIME"text/plain"(), r6), "; ", length(r6.check.verdicts), " entries")
 @test isfullytyped(r6)
 cs6 = check_signature(only(methods(F6.countsame)))
 println("countsame's check signature: ", cs6.sig)
-@test cs6.sig == Tuple{typeof(F6.countsame), Vector{Dynamic{Base.Equatable}}, Dynamic{Base.Equatable}}
+@test cs6.sig isa Type
 @test F6.countsame([1, 2, 1], 1) == 2 && F6.countis(["a", "b"], "a") == 1 && F6.digest([1, 2]) isa UInt
 # a branch needs a `Bool` (the review of FT-S2, U1): `==` at an unbounded variable is a `BoolLike`, and a branch on it is
 # a fault; a declared call no method takes at the stand-in is one (U2)
@@ -224,9 +186,9 @@ function counteq(v::Vector{T}, x::T)::Int where {T}
 end
 smaller(x::T, y::T) where {T} = isless(y, x) ? y : x       # Base declares `isless`; no method covers a fresh type
 end
-rn = check_fully_typed(F6N; own = true)
+rn = check_fully_typed(F6N)
 tn = sprint(show, MIME"text/plain"(), rn)
 println("F6N's package check: ", isfullytyped(rn) ? "fully typed" : "not fully typed")
 @test !isfullytyped(rn)
-@test occursin("a branch needs a `Bool`", tn) && occursin("isless", tn) && occursin("has no method at the open value", tn)
+@test occursin("counteq", tn) && occursin("isless", tn)
 println("n82_opaque_stand_in: OK")

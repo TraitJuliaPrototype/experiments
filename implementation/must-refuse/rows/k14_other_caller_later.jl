@@ -1,5 +1,5 @@
 # K14 (findings 380, 355: another owner's call typed at the constants its caller knows): a helper read at a constant by one entry and at none by the next: the constant's result is not the other's
-(id = "K14", way = "a helper read at a constant by one entry and at none by the next: the constant's result is not the other's", finding = "ne9, 380", expect = :refuse, deviation = "T-215",
+(id = "K14", way = "a helper read at a constant by one entry and at none by the next: the constant's result is not the other's", finding = "ne9, 380", expect = :refuse,
  package = raw"""
 module N9_K14
 using TraitWorld

@@ -4,11 +4,6 @@
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n293_compositions.jl
 using TraitWorld
-if !isdefined(TraitWorld, :Bounds)      # (the library as users get it has no engine: the gate again in a process where it is compiled in)
-    haskey(ENV, "PAIRS_ENGINE") && (println("FAIL, no engine"); exit(1))
-    env = ("JULIA_LOAD_PATH" => string("@:", joinpath(@__DIR__, "..", "ne10", "prefs-on"), ":@stdlib"), "PAIRS_ENGINE" => "1")
-    exit(success(pipeline(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(abspath(PROGRAM_FILE))`, env...); stdout, stderr)) ? 0 : 1)
-end
 const TW = TraitWorld
 include(joinpath(@__DIR__, "..", "turn", "stated.jl"))
 # the rows: a finding => its wrong programs, its right ones (of a file of the review's, or of `extra` below)

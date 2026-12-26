@@ -1,5 +1,5 @@
 # CB67 (chk1): code given to `filter` answers an `Int` at some values, at concrete types
-(id = "CB67", way = "code given to `filter` answers an `Int` at some values, at concrete types", finding = "chk1", expect = :refuse, deviation = "T-247",
+(id = "CB67", way = "code given to `filter` answers an `Int` at some values, at concrete types", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB67
 using TraitWorld

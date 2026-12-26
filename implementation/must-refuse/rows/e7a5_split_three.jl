@@ -16,5 +16,4 @@ end
  program = raw"""
 module E7_ProgA5; using ..E7_A5; main(args::Vector{String}) = e7a5(length(args) + 1); end
 """,
- check = (:holds, "try E7_A5.e7a5(1) == 1 catch; false end"),
- deviation = "T-208")
+ check = (:holds, "try E7_A5.e7a5(1) == 1 catch; false end"))

@@ -1,5 +1,5 @@
 # K47 (finding 484): a test for no argument at all
-(id = "K47", way = "a test for no argument at all", finding = "ne9's review, 484", expect = :refuse, deviation = "484",
+(id = "K47", way = "a test for no argument at all", finding = "ne9's review, 484", expect = :refuse,
  package = raw"""
 module N9_K47
 using TraitWorld
