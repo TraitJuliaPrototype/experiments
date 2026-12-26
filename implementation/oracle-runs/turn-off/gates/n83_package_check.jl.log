@@ -1,0 +1,30 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n83_package_check.jl:105
+Good: ended (8.9 s)
+check_fully_typed(Main.Good), mode enforce: 0 surface faults; 10 entries checked at their check signatures, 0 not fully typed there
+  rule 7: cget(::Array{T, 1}, ::Int64) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in cget (n83_package_check.jl:64)
+  rule 7: cput!(::Array{T, 1}, ::Any) where {T}
+      T (open): parametric
+      arg 2 (open): parametric
+      narrowed: a test of layout of T → OpaqueBits{1}: 0 faults
+      rests on: rests on Base's `push!` at push!(::Vector{Opaque{1}}, ::Opaque{1}) in cput! (n83_package_check.jl:65)
+      rests on: a test of layout, isbitstype at Type{TraitWorld.Opaque{1}} in Base.unsafe_copyto! (genericmemory.jl:130)
+  rule 7: mymap(::Dynamic{Callable{Tuple{T}, S}}, ::Array{T, 1}) where {T, S}
+      T (open): parametric
+      S (open): parametric
+      rests on: rests on Base's `eachindex` at eachindex(::Vector{Opaque{1}}) in mymap (n83_package_check.jl:70)
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in mymap (n83_package_check.jl:71)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{2}}, ::Opaque{2}, ::Int64) in mymap (n83_package_check.jl:71)
+      rests on: a type test, typeof(x) === Nothing, in TraitWorld.Dynamic (callable.jl:37)
+  rule 7: swap!(::Array{T, 1}, ::Int64, ::Int64) where {T}
+      T (open): parametric
+      rests on: rests on Base's `getindex` at getindex(::Vector{Opaque{1}}, ::Int64) in swap! (n83_package_check.jl:76)
+      rests on: rests on Base's `setindex!` at setindex!(::Vector{Opaque{1}}, ::Opaque{1}, ::Int64) in swap! (n83_package_check.jl:76)
+  exempt from rule 5, checked at their callers: Tab(::Any, ::Any) at /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n83_package_check.jl:80
+edit: DeclarationError: `total_bad2(c::Main.Good.Col{T}) where T` at none:1 (Main.Good) only raises where its variables are opaque (its result is Union{}), by a call its package check finds no method for or that only raises there; where they are known it may return outside T, the declared result of `total
+Test Failed at /p/projects/coen/julia-trait-bound/wt/turn-root/experiments/implementation/gates/n83_package_check.jl:105
+  Expression: e2 isa TW.PackageCheckError
+   Evaluated: DeclarationError("`total_bad2(c::Main.Good.Col{T}) where T` at none:1 (Main.Good) only raises where its variables are opaque (its result is Union{}), by a call its package check finds no method for or that only raises there; where they are known it may return outside T, the declared result of `total_bad2(::Main.Good.Col{T})::T where {T}` (Main.Good, none:1): not within. Fix the call, or write the method's result (`::T`) (traits §6.8)") isa PackageCheckError
+LIMIT: peak 375 MB, 12 s

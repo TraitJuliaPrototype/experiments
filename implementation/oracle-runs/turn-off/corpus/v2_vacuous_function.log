@@ -1,0 +1,9 @@
+V2    rule 10: Union{} at the stand-in, a function with no method there          must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.MR_PkV2 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.MR_PkV2), mod
+        check_fully_typed(Main.MR_PkV2), mode enforce: 1 surface fault; 1 entry checked at their check signatures, 1 not fully typed there
+        rule 10: conv(::Type{T}, ::Yours) where {T} (string:13): `conv(::Type{T}, y::Main.MR_PkV2.Yours) where T` at string:13 (Main.MR_PkV2) only raises where its variables are opaque (its result is Union{}), by a call its package check 
+        rule 7: conv(::Type{T}, ::Yours) where {T}
+        T (open): fault
+        nomethod: convert(::Type{Opaque{1}}, ::Yours) has no method (string:13)
+        existential: rule 16: convert(::Type{Opaque{1}}, ::Yours) lies in no declared signature of `convert`, in conv (string:13)
+        needs_method: convert(::Type{Opaque{1}}, ::Yours) has no method at the open value: its declaration types the result, no method covers the variable; bound it by a trait whose contract has the function, in conv (string:13)
+LIMIT: peak 327 MB, 9 s

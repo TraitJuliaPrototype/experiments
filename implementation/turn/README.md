@@ -10,7 +10,22 @@ Two engines answer "does this package pass the fully typed check": the present c
 
 | Condition | Result | Logs |
 |---|---|---|
-@@RESULTS@@
+| 322: the library's load ends none of the compiler's instances, engine on; the first inference after it as without the library; plain inference within 1 % | **Met.** 0 of 6,760 instances (gate n351; `split322.jl` 0). First inference after the load 0.000 to 0.001 s (stage `sites`: 5.45 s). Inferring 3,387 methods: 39,217 to 39,556 M instructions against 40,509 to 40,862, 3 % fewer. | `load-sites.log`, `infer.log` |
+| 1026: `sortedit.sh`'s rows no slower than the base | **Met**, three runs by turns on one node. The module's end 21.7 to 22.1 s (base 23.0 to 24.0, `switch` 35.7 to 38.3); an edit 1.14 to 1.18 s the first, 0.21 to 0.23 s each later (base 8.8 to 9.9, `switch` 16.1 to 19.0); row CB86 7.6 to 7.7 s (base 9.2 to 9.7, `switch` 18.2 to 19.9) | `edits.log` |
+| 1026: the corpus's first 178 rows in one session at most 1.2 times the base | **Met.** 340.7 s against 491.9 s, 0.69 times | `rows178-turn.log`, `rows178-base.log` |
+| 1026: the first check, before and after | TableCore 6.38 s at the base, 6.07 `switch`, **3.13** now; ODECore 42.3, 33.2, **26.0**. Checked again, warm: ODECore 30.7 at the base, **9.6** | `prof-{base,switch,turn}.log` |
+| 584: rule 5 with the engine on | **Met.** A constructor states its result by its name; seven public methods of comp and `Fields(::String)` are written, and those the rule found in PlotCore and TraitArrayTools | gate n353, `path-turn.log`, `comp/check-turn.log` |
+| 1025: `Strict.mtotal` raises `NotFullyTypedError` | **Met** | gate n354 |
+| 1021: with the engine on nothing runs the present check | **Met.** With its four doors made to raise, `lib` fails `surface.jl` and `gates` fail n82, n83, n84, n85, n95 and n101, each at its own call of `check_fully_typed` or `check_method`; the rest are as with the doors open (n130, n343, n75 known) | `../oracle-runs/raise`, gate n355 |
+| No verdict of the ports lost | **Met.** TableCore 26/26, CSVCore 18/18, PlotCore 108/108, Backend 24/24, ODECore 172/173, TraitArrayTools 13/13 (TraitIndexing, plain, 10/16) | `path-turn.log` |
+| Nor of comp | **Met.** Uncertain 93/93, RingBuffers 23/23, SortedMaps 31/33, Numerics 61/61, TextTables 47/49, Lab 35/36. (Uncertain has 12 entries more: `value` and `uncertainty` of a plain number are written for each of seven types, because at `T<:Arithmetic` the result written would promise a `Measurement` for a `Measurement`.) | `comp/check-turn.log` |
+| Corpus at least 479 of 484 | **Met.** 479; K40, N13, N14 and Y6 are expected failures, P1 fails as before | `../oracle-runs/turn-on` |
+| The list and the family of lengths as they are | **Met.** The list: 0 wrong acceptances, 0 false refusals. Lengths: 334 of 342 right, 8 wrong refusals, 0 wrong acceptances. Passes: 32 of 32 | `list-turn.log`, `lengths-turn.log`, `passes-turn.log` |
+| Kept verdicts | @@KEPT@@ | `kept-turn-{on,off}.log`, `table-turn.log` |
+| Oracles, engine off | @@OFF@@ | `../oracle-runs/turn-off` |
+| Oracles, engine on | @@ON@@ | `../oracle-runs/turn-on` |
+| comp's whole test, engine on | Order, pairs, tests and program output as `switch`. A process that loads a package after comp's checks reads 7 of Numerics' 61 verdicts again (`switch` 3), 16.8 s (21.3). Trimmed: `closed` 0 errors, `prog` 26 (`switch` 26), 8 of 9 programs that pass the check but did not build (pnb) build, pnb6 has 16 errors, as `switch` | `comptest/` |
+| Lines | Library (`src/`) 30,412 to 30,722; Julia 7 files, +84 −59. **More than it began with, against the brief's aim;** the deletion below takes about 1,770 | |
 
 # What was built, by part
 
@@ -48,11 +63,24 @@ Two engines answer "does this package pass the fully typed check": the present c
 - **Julia's own module, asked itself, is read as Julia's code is elsewhere.** The alternative, a limit on the frames, would make the verdict depend on the limit.
 - **`go`, the program of the ode gates, is no public function,** so its call is asked as a build is. The one program whose set of boxes grows without end makes it public: the module's end takes it, a build refuses it.
 - Gate n301's `half(x::T)::T where {T}` had been an `UndefVarError`, and tested nothing. Written as meant it is right: the contract's `convert` makes the wider result the member's. Its wrong twin asks for a `Float64`.
-@@MORE@@
+- **A result that is `Any` can be written nowhere** (rule 6), so a public function of a typed package has to say more than that. Three packages of the standing test got an assertion, three made the function internal; the case `meet` no longer reaches its type test, because its entry's bound is no trait (`../ne8b/mkpkgs*.py`).
+- **The present check asks an edit in the order it had,** the engine after rule 10. One order for both would change the kind of error the present check gives, for nothing: it goes.
 
 # What the deletion of the present check takes
 
-@@DELETE@@
+`logs/serves.log` (`../switch/serves.jl`: the definitions reached from nothing but the present check; 30,722 lines in all):
+
+| What | Lines |
+|---|---|
+| The two hooks' present halves (a module's end, an edit): `check_fully_typed` 52, `check_method` 5, `_WALK_INTERP` 7, `_surface_calls_report` 12, `_checked_declared` 12, `_BOUNDS_NOT_COMPILED` 2 | 90 |
+| Rule 10's present judge, the walk under it: `standin.jl` 979 (`_walk_instance` 156, `_walk_one_call!` 82, `_dispatch_tests` 65, …), `package.jl` 527 (`_check_methods` 295, `_walk_and_narrow!` 146, …), `recordshadow.jl` 96 (the file but 6), `traitbase.jl` 10 | 1,612 |
+| The net's type tests: `composing.jl`, `_tested_items!`, `_declared_types`, `_TESTED` | 33 |
+| Branches inside functions that stay: the present half of `_judge_results` (~40), `_package_check_at_end`, `_package_check_edit`, the order in `_definition_checks` | ~50 |
+
+- What stays of them: `PackageCheckError` (both engines raise it).
+- The tests that go or change with it, because they call the present check by name or test its words: gates n82, n83, n84, n85, n95, n101, `test/surface.jl`; the `:vacuous` rows of n86 and n97; the names of branches in `test/declsigs.jl`; the present column in the word table of n83.
+- `check_fully_typed(M)`, called by a user, still runs the present check with the engine on. It needs the engine's report before the switch.
+- The branches `@static if _BOUNDS_COMPILED` and the preference go with the switch.
 
 # How to run
 

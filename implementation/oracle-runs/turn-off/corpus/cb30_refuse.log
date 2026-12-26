@@ -1,0 +1,10 @@
+CB30  an own method of `copy`: at one instance another returns another type      must refuse PASS  [PackageCheckError]  refused at its package: PackageCheckError: the module Main.N_CB30 is in `@enforce_fully_typed`, and its package check found faults (traits §14.3): check_fully_typed(Main.N_CB30), mode 
+        check_fully_typed(Main.N_CB30), mode enforce: 0 surface faults; 4 entries checked at their check signatures, 2 not fully typed there
+        rule 7: copy(::Wr{T}) where {T}
+        T (open): fault
+        boundary: rule 14: Wr{Opaque{1}}(::Vector{Opaque{1}}) passes a value whose type holds an open variable to `Main.N_CB30.Wr{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in copy (string:7)
+        rule 7: g(::Wr{T}) where {T}
+        T (open): fault
+        boundary: rule 14: Wr{Opaque{1}}(::Vector{Opaque{1}}) passes a value whose type holds an open variable to `Main.N_CB30.Wr{TraitWorld.Opaque{1}}`, whose result is not declared in terms of it; in copy (string:7)
+        nomethod [dispatch: copy(::Wr{Int64}) takes copy(::Wr{Opaque{1}}) where the open type is Int64, in g (string:9) → Int64]: convert(::Type{Wr{Int64}}, ::Int64) has no method (string:10)
+LIMIT: peak 317 MB, 10 s
