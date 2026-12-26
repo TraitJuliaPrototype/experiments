@@ -19,7 +19,7 @@ The bounds engine (`TraitWorld/src/bounds.jl`) is the only check of a fully type
 | 1090: n86 ends in six orders on two builds, and with stored answers hidden | **Met.** 48 to 77 s in all twelve runs. Before it did not end in 15 minutes. With a part of the images' answers hidden it ends each time; see finding 1125 for one row | `n86-order-{a,b}-{0..5}.log`, `n86-fix*.log`; before: `n86-a-0-0.log` |
 | 1090: a gate of the recursion itself | **Met.** n377 | `after-n377.log`, `before-n377.log` |
 | `turn`'s conditions | **Met.** The load ends none of the compiler's code (n351). An edit costs what it changed (n352) | `../oracle-runs/sole/gates.txt` |
-| `engrev/override.sh`: at most 498 holes of 1,371 | **Met: HOLES of ROWS.** See "The holes" | `../engrev/logs/override-sole` |
+| `engrev/override.sh`: at most 498 holes of 1,371 | **Met: 142 of 1,387**, with the run stopped before its end; in the groups both runs have whole 130 of 1,332, against 474 of 1,325. See "The holes" | `../engrev/logs/override-sole`, `samegroups.py` |
 | The nine oracles, no new failure | **Met.** Gates 335 of 337: n130 and n75 are known. `lib` 29 of 29. Corpus 479 of 484: K40, N13, N14, Y6 and P1 are expected failures. `suites`, `base`, `scan` and `record` (417,188 calls read): known items only. `mbuilds` and `sagc` pass | `../oracle-runs/sole/summary.md` |
 | Lines | Library `src/` 30,723 to 28,474: **2,249 fewer**. Julia: none changed | below |
 
@@ -43,8 +43,11 @@ One node, by turns, both libraries on julia b0e918e1c4 (`cost-after.log`; `cost.
 
 ## The holes
 
-`engrev/override.sh`: a passed package B adds a method, at its own type, to a function that a passed package A calls at an open type, with another result. A hole is a wrong value or a program that does not build where the typed caller C passes.
-HOLESTEXT
+`engrev/override.sh`: a passed package B adds a method, at its own type, to a function that a passed package A calls at an open type, with another result. A hole is a program that raises, gives a wrong value or does not build, where the typed caller C passes.
+- **142 holes of 1,387 programs** (stage `turn`: 498 of 1,371). 132 raise a `MethodError` or a `TypeError`, 10 do not build. None is a wrong value without an error.
+- What closed the others is part 1: the caller C names B's type, so its call of A is asked of a build, and refused where the build raises or dispatches. (515 programs that fail are refused at C; the reviewer's run had 158.)
+- Where the rest are: 88 of the 142 replace `getproperty` (24), `memoryref` (21), `getindex` (18), `checkbounds` (15) or `isbitstype` (10) of Base at B's type.
+- The run is not complete. I stopped it after half an hour with four of its 24 parts left. Three stood at the row where the reviewer's run ends too; the fourth was past it. Eleven ended by a crash of a program that replaces `getproperty` or a pointer's conversion, at the same rows as there. The groups both have whole are compared by `samegroups.py`.
 
 ## Lines, by file
 
@@ -108,7 +111,7 @@ The main session retires these numbers in the references' tables and ledgers:
 - **1128.** Loading the library costs 0.07 s more, most of it the test of the edges of code that the session may never run. A principled way: test the edges of an image's code at its first use, or keep the check's code in an image of its own that is loaded at the first check.
 - **1129.** The record oracle did not read the corpus's codes with the engine on (since stage `turn`): Base raised while it printed a `NamedTuple` type that names a free variable. The oracle passes over such a name now, and reads 417,188 calls. Smaller programs with such a type print, here and on v1.13.2.
 - **1130.** The record settles an `invoke` that the inliner leaves to dispatch, at `Base.padding` and `Base.CyclePadding` of a `Type{T} where T<:Integer` (class 308). Known lines added.
-- **1131.** HOLESFINDING
+- **1131.** 142 of 1,387 programs of `engrev/override.sh` still pass at C and fail: B's method replaces one of Base's that A's code rests on. 132 raise, 10 do not build. It is the base for the next stage.
 
 # How to run
 
