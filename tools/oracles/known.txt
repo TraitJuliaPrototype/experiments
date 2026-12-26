@@ -53,8 +53,8 @@ record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of typename \(::typeof\(
 record 308 ^a \S+ settled \S+ pc [0-9]+: a generic call of firstindex \(::typeof\(firstindex\), ::AbstractString\) \| .*\| rows [0-9]+:constant/
 # ... a splat of a known length the inliner does not splat (Base.tail at NTuple{39}, and three more)
 record 308 ^a \S+ settled \S+ pc [0-9]+: _apply_iterate of \S+ \(.*\| rows [0-9]+:fact/1/0 [0-9]+:fact/1[89]1/0 \|
-# ... Core.invoke left a builtin call (Base.datatype_pointerfree; Base.padding at `Type{T} where T<:Integer`, declared `DataType`)
-record 308 ^a \S+ settled Base\.(datatype_pointerfree|padding) pc [0-9]+: invoke \(
+# ... Core.invoke left a builtin call (Base.datatype_pointerfree; Base.padding and Base.CyclePadding at `Type{T} where T<:Integer`, declared `DataType`)
+record 308 ^a \S+ settled Base\.(datatype_pointerfree|padding|CyclePadding) pc [0-9]+: invoke \(
 # ... a declared function's call and a Callable's call in a session: the code dispatches with its result checked
 record 308 ^a fc1-p5 settled Main\.MR_PU9\.samekey pc [0-9]+: a generic call of (hash|isequal|_declared_result) .*\| rows [0-9]+:declared/
 record 308 ^a corpus settled Main\.N_CF20\.take pc 3: a generic call of (eltype|_declared_result) .*\| rows [0-9]+:declared/
