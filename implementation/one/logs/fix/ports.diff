@@ -1,0 +1,56 @@
+diff -ru root/TraitTables/src/TableCore.jl /p/tmp/hellmann/tw/one/fixroot/TraitTables/src/TableCore.jl
+--- root/TraitTables/src/TableCore.jl	2026-12-26 15:44:14.000000000 +0100
++++ fixroot/TraitTables/src/TableCore.jl	2026-12-26 22:01:57.695805000 +0100
+@@ -31,6 +31,10 @@
+     nrows(c) = length(c)
+     cell(c, i) = c[i]
+ end
++@implement Column{Union{Missing,T}} Vector{Union{Missing,T}} where {T} begin
++    nrows(c) = length(c)
++    cell(c, i) = c[i]
++end
+ 
+ # --- the table ----------------------------------------------------------------------------------
+ 
+@@ -210,8 +214,10 @@
+     end
+     return ColSummary(name, T, n, true, m, k > 1 ? sqrt(q / (k - 1)) : NaN, lo, hi, s, 0, nmiss)
+ end
+-function othersummary(c::Column{E}, name::String, n::Int, nmiss::Int, T::String)::ColSummary where {E}
+-    seen = Set{E}()                    # typed by the column's cells: nothing here is known only at run time
++othersummary(c::Column{Union{Missing,E}}, name::String, n::Int, nmiss::Int, T::String) where {E} = _othersummary(Set{E}(), c, name, n, nmiss, T)
++othersummary(c::Column{E}, name::String, n::Int, nmiss::Int, T::String) where {E} = _othersummary(Set{E}(), c, name, n, nmiss, T)
++function _othersummary(seen::Set{E}, c::Column, name::String, n::Int, nmiss::Int, T::String)::ColSummary where {E}
++                       # typed by the column's cells: nothing here is known only at run time
+     for i in 1:n
+         x = cell(c, i)
+         x === missing || push!(seen, x)
+diff -ru root/TraitDifferentialEquations/lib/ODECore/src/frontend.jl /p/tmp/hellmann/tw/one/fixroot/TraitDifferentialEquations/lib/ODECore/src/frontend.jl
+--- root/TraitDifferentialEquations/lib/ODECore/src/frontend.jl	2026-12-26 15:59:51.000000000 +0100
++++ fixroot/TraitDifferentialEquations/lib/ODECore/src/frontend.jl	2026-12-26 22:01:57.694927000 +0100
+@@ -104,19 +104,21 @@
+ # both signatures (traits §7.7, §9)
+ _boxed(f, jk::CoreNoJacobian, u::Vector{Float64}, ts, p::P, sys, mm, jp, cbs) where {P} =
+     _problem(Dynamic{All{Callable{CoreRHSSig{Float64},Nothing}, Callable{CoreDualSig{DUAL_CHUNK},Nothing}}}(
+-                 _partial(All{Callable{RHSSig{P,Float64},Nothing}, Callable{DualSig{P,DUAL_CHUNK},Nothing}}, f, p)),
++                 _dual_rhs(f, p)),
+              jk, u, ts, p, sys, mm, jp, cbs)
+ _boxed(f, jk::J, u::Vector{T}, ts, p::P, sys, mm, jp, cbs) where {T <: StateNumber,P,J} =
+-    _problem(Dynamic{Callable{CoreRHSSig{T},Nothing}}(_partial(Callable{RHSSig{P,T},Nothing}, f, p)), jk, u, ts, p, sys, mm, jp, cbs)
++    _problem(Dynamic{Callable{CoreRHSSig{T},Nothing}}(_partial_rhs(T, f, p)), jk, u, ts, p, sys, mm, jp, cbs)
+ # a given Jacobian at the core's signature, in its form; without one, the library's `core_no_jacobian`
+ _core_jacobian(::Nothing, p, u::Vector) = core_no_jacobian
+ _core_jacobian(k::Compiled, p::P, u::Vector{T}) where {T <: StateNumber,P} = Compiled(PartialFn(unwrap(k)::Callable{JacSig{P,T},Nothing}, p))
+ _core_jacobian(k::Callable, p, u::Vector) = _jacobian_box(_unboxed(k), p, u)
+ _jacobian_box(f, p::P, ::Vector{T}) where {T <: StateNumber,P} =
+-    Dynamic{Callable{CoreJacSig{T},Nothing}}(_partial(Callable{JacSig{P,T},Nothing}, f, p))
++    Dynamic{Callable{CoreJacSig{T},Nothing}}(_partial_jac(T, f, p))
+ # The function asked at the signatures `S`, in a method of its own type: a build knows the functions a box can hold, each one's type, and
+ # no type under two signatures (finding 922)
+-_partial(::Type{S}, f::F, p::P) where {S,F,P} = PartialFn(f::S, p)
++_partial_rhs(::Type{T}, f::F, p::P) where {T,F,P} = PartialFn(f::Callable{RHSSig{P,T},Nothing}, p)
++_partial_jac(::Type{T}, f::F, p::P) where {T,F,P} = PartialFn(f::Callable{JacSig{P,T},Nothing}, p)
++_dual_rhs(f::F, p::P) where {F,P} = PartialFn(f::All{Callable{RHSSig{P,Float64},Nothing}, Callable{DualSig{P,DUAL_CHUNK},Nothing}}, p)
+ # (what a box holds, at no type: the method it goes to asks for the signature)
+ _unboxed(k::Callable) = k isa Dynamic ? unwrap(k) : k
+ _by_duals(::Vector{Float64}, ::CoreNoJacobian) = true
