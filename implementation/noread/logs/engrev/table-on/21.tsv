@@ -1,0 +1,11 @@
+B	none	in(x, Set(v))	pass	runs	0	2.5		
+B	Comparable	issorted(v)	pass	runs	0	0.3		
+F	none	sum(Float64[1.0, 0.5])	pass	runs	0	0.2		
+I	none	let z = x; z isa Tuple ? length(z) : 1 end	pass	runs	0	0.3		
+S	none	"<$(x)>"	pass	runs	0	0.1		
+T	Tr	something(u, x)	refused	runs	0	0.3	PackageCheckError g: undeclared: nothing states what `something(::Union{Nothing, T}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19)	
+T	Tr	first(sort(v; by = hash))	pass	runs	0	0.3		
+T	IntegerLike	2 * x	refused	runs	0	0.1	PackageCheckError g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, IntegerLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+T	IntegerLike	partialsort(v, 1)	pass	runs	0	0.3		
+VT	none	sort(v; by = hash)	pass	runs	0	0.2		
+VT	IntegerLike	[z + z for z in v]	pass	runs	0	0.3		

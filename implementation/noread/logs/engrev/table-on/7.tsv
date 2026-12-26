@@ -1,0 +1,11 @@
+B	none	isnothing(x)	pass	runs	0	2.4		
+B	IntegerLike	any(==(x), v)	pass	runs	0	0.3		
+DT	none	Dict{T,Int}()	pass	raises 1/11	0	0.1		g(1) @Union{Int,String} RAISES ErrorException RESULT Dict{Int64, Int64}
+I	none	tag(c)	pass	runs	0	0.1		
+I	FloatLike	round(Int, x)	refused	runs	0	0.4	PackageCheckError g: undeclared: nothing states what `round(::Type{Int64}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, <:Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19)	
+T	Tr	[x, x][1]	pass	runs	0	0.1		
+T	Tr	get!(() -> x, di, i)	pass	runs	0	0.4		
+T	FloatLike	convert(T, i)	pass	runs	0	0.1		
+T	FloatLike	maximum(v)	pass	runs	0	0.3		
+VT	none	push!(copy(v), x)	pass	runs	0	0.1		
+VT	FloatLike	v .+ v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: notyet: not yet: typeof(Base.Broadcast.materialize) at an open value (string:19)	

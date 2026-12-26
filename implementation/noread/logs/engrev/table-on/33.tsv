@@ -1,0 +1,10 @@
+B	FloatLike	x != x	pass	runs	0	2.4		
+B	IntegerLike	isless((x, 1), (x, 2))	pass	runs	0	0.1		
+I	none	(x, i)[2]	pass	runs	0	0.1		
+I	Arithmetic	something(findfirst(==(x), v), 0)	refused	runs	0	0.7	PackageCheckError g: undeclared: nothing states what `findfirst(::Base.Fix2{typeof(==), T}, ::Vector{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: undeclared: nothing states what `something(::<:Any, ::Int64)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, <:Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19)	
+S	none	string(u)	refused	runs	0	0.3	PackageCheckError g: undeclared: nothing states what `convert(::Type{String}, ::<:AbstractString)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19)	
+T	Tr	(x, i)[1]	pass	runs	0	0.1		
+T	FloatLike	x - x	pass	runs	0	0.1		
+T	FloatLike	sqrt(abs(x))	pass	runs	0	0.1		
+VI	none	[i, i]	pass	runs	0	0.1		
+VT	none	sort(v; lt = (a, b) -> hash(a) < hash(b))	pass	runs	0	0.3		

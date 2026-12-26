@@ -83,7 +83,7 @@ for (k, (t, s, b)) in enumerate(rows)
         P = Module(Symbol("P$(k)_$(jj)_$q")); Core.eval(P, :(using TraitWorld)); Base.invokelatest(Core.eval, P, Meta.parse("using Main.A$k, Main.$n"))
         bad, nob, out = Base.invokelatest(runcalls, P, call)
         # the second net, as B's precompile asks it where B depends on A; and a passed package C that calls A at B's type
-        net = Base.invokelatest(TW.check_added_behaviour, Base.invokelatest(getglobal, Main, Symbol(n)))
+        net = isdefined(TW, :check_added_behaviour) ? Base.invokelatest(TW.check_added_behaviour, Base.invokelatest(getglobal, Main, Symbol(n))) : []      # (none since stage noread)
         ats = Dict(:T => "P9", (k2 => replace(v2, r"\bT\b" => "P9") for (k2, v2) in JT)...)
         pr = [string(nm, "::", ats[a]) for (nm, a, z) in zip(names, args, used) if z]
         rc = load(Main, "C$(k)_$(jj)_$q", "@enforce_fully_typed @trait_module\nusing ..A$k, ..$n\nexport h\nfunction h($(join(pr, ", ")))::$(ats[t])\n    return g($(join([nm for (nm, z) in zip(names, used) if z], ", ")))\nend\n")

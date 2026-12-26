@@ -1,0 +1,11 @@
+B	none	x isa Int	pass	runs	0	1.9		
+B	Equatable	any(==(x), v)	pass	runs	0	0.2		
+DI	none	Dict(i => z for (i, z) in enumerate(v))	refused	runs	0	0.9	PackageCheckError g: notyet: not yet: another owner's undeclared function given Main.A85.var"#g##0#g##1" at an open value: Tuple{Type{Dict}, Base.Generator{Base.Iterators.Enumerate{Vector{T}}, Main.A85.var"#g##0#g##1"}}; read, left to dispatch: Tuple{typeof(Base.dict_with_eltype), Base.var"#Dict##0#Dict##1", Type} (abstractdict.jl:647) (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Dict{Int64, T}}, Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+I	none	sum(f, v; init = 0)	pass	runs	0	0.6		
+I	FloatLike	cmp(x, x)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: Julia's undeclared typeof(cmp) at an open value, its result at the bound Any (no declaration states it in the variable's terms) (string:19) / g: dispatch: left to dispatch: Tuple{typeof(convert), Type{Int64}, Any} (string:19)	
+T	Tr	identity(x)	pass	runs	0	0.1		
+T	Tr	convert(T, x)	pass	runs	0	0.1		
+T	Arithmetic	one(T)	pass	runs	0	0.1		
+T	Comparable	maximum(v)	pass	runs	0	0.2		
+VT	none	[x, x]	pass	raises 1/11	0	0.1		g(1) @Union{Int,String} RAISES ErrorException RESULT Vector{Int64}
+VT	FloatLike	sort!(copy(v); rev = true)	pass	runs	0	15.6		
