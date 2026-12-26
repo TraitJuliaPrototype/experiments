@@ -4,7 +4,8 @@ AH=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait
 source $R/env.sh > /dev/null 2>&1; ulimit -c 0
 export STAGE=${STAGE:-sole} ENGINE=${ENGINE:-on} JULIA_PKG_OFFLINE=true SCRATCH=/p/tmp/$USER/tw/sole TMPDIR=/p/tmp/$USER/tw/sole JULIA_SESSION_STORE=${STORE:-0}; mkdir -p $TMPDIR $AH/logs
 export JT=${JT2:-$W/$STAGE-julia} ROOT=$W/$STAGE-root LIB=${TW2:-$W/$STAGE-tw} ARM=$STAGE-$ENGINE
-export JULIA_DEPOT_PATH=$W/sole-depot/${DSET:+$DSET-}$ARM:$R/.julia-depot: JULIA_LOAD_PATH="@:@stdlib"; mkdir -p ${JULIA_DEPOT_PATH%%:*}
+DEP0=$W/sole-depot/$ARM; [ -z "$DSET" ] || DEP0=$SCRATCH/depot-$DSET-$ARM
+export JULIA_DEPOT_PATH=$DEP0:$R/.julia-depot: JULIA_LOAD_PATH="@:@stdlib"; mkdir -p ${JULIA_DEPOT_PATH%%:*}
 [ $ENGINE = on ] && grep -q bounds_engine $LIB/src/TraitWorld.jl && export JULIA_LOAD_PATH="@:$I/ne8b/prefs-on:@stdlib"      # (the preference is gone with this stage)
 J="$JT/julia --startup-file=no"
 heads() { for r in TraitWorld TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo -n "$r $(git -C $ROOT/$r rev-parse --short HEAD)$(git -C $ROOT/$r diff --quiet HEAD -- . || echo +dirty) "; done; echo; }
