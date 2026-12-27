@@ -1,0 +1,26 @@
+ERROR: LoadError: AddedBehaviourError: the second net (rule 19): TraitTables.TableCore changes what a checked package's code runs at its types, and that code is then not fully typed:
+  the membership `@implement TraitTables.TableCore.Column Vector{Any}`
+    reaches TraitTables's sortperm_col(::Vector{Any}) (sortperm_col at TableCore.jl:150)
+    a method at the trait TraitTables.TableCore.Column, here at your member
+    - it does not build: isless( a::Any, b::Any )::Any in lt at ordering.jl:118 (TableCore.jl:150)
+  the membership `@implement TraitTables.TableCore.Column Vector{Any}`
+    reaches TraitTables's othersummary(::Vector{Any}, ::String, ::Int64, ::Int64, ::String) (othersummary at TableCore.jl:222)
+    a method at the trait TraitTables.TableCore.Column, here at your member
+    - it does not build: hash( key::Any )::Any in hashindex at dict.jl:129 (TableCore.jl:222)
+  the membership `@implement TraitTables.TableCore.Column Vector{Any}`
+    reaches TraitTables's summarize(::Vector{Any}, ::String) (summarize at TableCore.jl:235)
+    a method at the trait TraitTables.TableCore.Column, here at your member
+    - it does not build: hash( key::Any )::Any in hashindex at dict.jl:129 (TableCore.jl:235)
+  the membership `@implement TraitTables.TableCore.Column Vector{Any}`
+    reaches TraitTables's cellstring(::Vector{Any}, ::Int64) (cellstring at TableCore.jl:277)
+    a method at the trait TraitTables.TableCore.Column, here at your member
+    - it does not build: string( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in cellstring at /p/tmp/hellmann/tw/one/droot2/TraitTables/src/TableCore.jl:277 (TableCore.jl:277)
+  the membership `@implement TraitTables.TableCore.Column Vector{Any}`
+    reaches TraitTables's celltexts(::Vector{Any}, ::Int64) (celltexts at TableCore.jl:280)
+    a method at the trait TraitTables.TableCore.Column, here at your member
+    - it does not build: string( memoryrefget((…)::MemoryRef{Any}, :not_atomic::Symbol, false::Bool)::Any )::Any in cellstring at /p/tmp/hellmann/tw/one/droot2/TraitTables/src/TableCore.jl:277 (TableCore.jl:280)
+  The type's owner can act: give the method the result the code expects, or leave the type out of that code. The code's owner can declare the function it rests on, or take it through a trait's operation (rules 13, 14).
+Stacktrace:
+  [1] _second_net_at_end(M::Module)
+    @ TraitWorld /p/tmp/hellmann/tw/one/droot2/TraitWorld/src/composing.jl:274
+  [2] _runtime_site

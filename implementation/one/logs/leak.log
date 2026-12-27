@@ -1,0 +1,30 @@
+node csp14c02, load 82.39 81.35 81.58, 2026-12-26T22:04:21+01:00, julia b0e918e1c4, TraitWorld cec1e8c, sources d5887518a, TraitTables 181e6f4 TraitCSV 17e2bbf TraitMakie 4afcfe0 TraitDifferentialEquations c6bc275 
+the package                                    => ENDED, no refusal   (1.4 s)
+its callers, checked                           => ENDED, no refusal   (0.5 s)
+   direct    pass  rt=Bool
+   entered   pass  rt=Bool
+   boxed     pass  rt=Bool
+   stored    pass  rt=Bool
+   braces    pass  rt=Pair2{Union{Float64, Int64}}
+   own       pass  rt=Own{Union{Float64, Int64}}
+SEEN	stored	Tuple{typeof(usetwo), Vector{Union{Float64, Int64}}}	["usetwo entry svec()"]
+SEEN	entered	Tuple{typeof(usetwo), Vector{Union{Float64, Int64}}}	["usetwo entry svec()"]
+SEEN	stored	Tuple{Type{Main.Ca.Holder}, Vector{Union{Float64, Int64}}}	["Holder julias_constructor svec()"]
+SEEN	stored	Tuple{typeof(getproperty), Main.Ca.Holder, Symbol}	["getproperty julia svec()"]
+SEEN	direct	Tuple{typeof(two), Vector{Union{Float64, Int64}}}	["two entry svec(Union{Float64, Int64})"]
+SEEN	braces	Tuple{Type{Pair2{Union{Float64, Int64}}}, Int64, Float64}	["Pair2 julias_constructor svec()"]
+SEEN	boxed	Tuple{typeof(usetwo), Dynamic{Col}}	["usetwo entry svec()"]
+SEEN	boxed	Tuple{Type{Dynamic{Col}}, Vector{Union{Float64, Int64}}}	["Dynamic julia svec(Col)"]
+SEEN	own	Tuple{Type{Own{Union{Float64, Int64}}}}	["Own entry svec(Union{Float64, Int64})"]
+CALL	other_union	entry	stated	own_code	operation	Ca	leak.jl:24	direct	line 24	Pk	leak.jl:12	two	T	container	Union{Float64, Int64}	Tuple{typeof(two), Vector{Union{Float64, Int64}}}
+CALL	other_union	entry	made	own_code	function	Ca	leak.jl:29	own	line 29	Pk	leak.jl:16	Own	T	container	Union{Float64, Int64}	Tuple{Type{Own{Union{Float64, Int64}}}}
+--- run
+direct(U[1, 2.0])                              => RAISES MethodError: MethodError: no method matching same1(::Int64, ::Float64) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/leak.jl:11 | 
+entered(U[1, 2.0])                             => RAISES MethodError: MethodError: no method matching same1(::Int64, ::Float64) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/leak.jl:11 | 
+boxed(U[1, 2.0])                               => RAISES MethodError: MethodError: no method matching same1(::Int64, ::Float64) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/leak.jl:11 | 
+stored(U[1, 2.0])                              => RAISES MethodError: MethodError: no method matching same1(::Int64, ::Float64) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk /p/projects/coen/julia-trait-bound/wt/one-exp/implementation/one/probes/leak.jl:11 | 
+entered(U[1, 2])                               => true
+braces(1, 2.0)                                 => Pair2{Union{Float64, Int64}}(1, 2.0)
+own()                                          => Own{Union{Float64, Int64}}(Union{Float64, Int64}[])
+[ Info: Main.Pk: fully typed, given 3 calls read from Julia's code
+[ Info: Main.Ca: fully typed, given 3 calls read from Julia's code (3 of the packages it uses)

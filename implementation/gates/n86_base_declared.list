@@ -402,6 +402,14 @@ Set{Tuple{String,String,Symbol}}([
     ("vcat", "Tuple{typeof(vcat), Vararg{Union{AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:520
     ("vcat", "Tuple{typeof(vcat), Vararg{Union{Number, AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:522
     ("vcat", "Tuple{typeof(vcat), Vararg{T}} where T", :disjoint),   # "Vector{Vector{T}}", Base, abstractarray.jl:1688
+    ("zeros", "Tuple{typeof(zeros), Type{T}, Vararg{Union{Integer, AbstractUnitRange}}} where T", :wider),   # Vector, Base, array.jl:622
+    # `Option` (E-1013): methods that meet a declaration of `Option`'s only where a more specific method answers: `<` of
+    # `missing` and an `Option` is a method of its own, and so is `coalesce` at an `Option` first or a second of its type
+    ("<", "Tuple{typeof(<), Missing, Any}", :disjoint),   # missing.jl:84
+    ("<", "Tuple{typeof(<), Any, Missing}", :disjoint),   # missing.jl:85
+    ("coalesce", "Tuple{typeof(coalesce), Option{T}, T} where T", :wider),   # option.jl: the method asserts `T`; at a free `T` inference says `Any`
+    ("coalesce", "Tuple{typeof(coalesce), Option{T}, Any} where T", :disjoint),   # option.jl
+    ("coalesce", "Tuple{typeof(coalesce), Any, Vararg{Any}}", :disjoint),   # missing.jl:419
     # stage noread (E-1016), for its rows of Base. A method that takes the row's calls by its signature alone, and none by dispatch: a more specific method of
     # Julia's takes each (`join(io::IO, iterator, delim)`, `pairs(::AbstractVector)`, `values(::AbstractDict)`, `last(::Reverse)`)
     ("getindex", "Tuple{typeof(getindex), Base.Pairs, Any}", :vacuous),   # iterators.jl:323

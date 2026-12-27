@@ -1,0 +1,4 @@
+#!/bin/bash
+# Julia's own tests of subtyping, specificity, ambiguity and dispatch, on the unchanged Julia and on the trial's: plain code has no mark.   tools-local/onnode.sh -c 16 -m 60G -t 1:00:00 -- <this>
+source /p/projects/coen/julia-trait-bound/env.sh > /dev/null 2>&1; ulimit -c 0; O=/p/tmp/$USER/tw/one; R=/p/projects/coen/julia-trait-bound; L=$(cd "$(dirname "$0")" && pwd)/../logs; export TMPDIR=$O/tmp JULIA_DEPOT_PATH=$O/depot-t:
+for a in base:$R/wt/own-julia trial:$O/dtrial; do for t in subtype specificity ambiguous core worlds; do ( cd $R/wt/own-julia/test; ${a#*:}/julia --startup-file=no -e 'using Test; @testset "$(ARGS[1])" begin include(ARGS[1] * ".jl") end' $t > $O/tmp/jt_${a%%:*}_$t.log 2>&1; echo "${a%%:*} $t exit $? $(grep -A1 'Test Summary' $O/tmp/jt_${a%%:*}_$t.log | tail -1)" ) & done; done > $L/dtrial_jltests.log; wait; sort -o $L/dtrial_jltests.log $L/dtrial_jltests.log; cat $L/dtrial_jltests.log

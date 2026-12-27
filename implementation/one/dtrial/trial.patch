@@ -1,0 +1,107 @@
+--- a/src/subtype.c
++++ b/src/subtype.c
+@@ -1007,6 +1007,19 @@
+     return is_leaf_bound(v->lb);
+ }
+ 
++// TRIAL (form D): a variable whose name ends in U+00B9 stands for one type
++static int one_type_var(jl_tvar_t *v) JL_NOTSAFEPOINT
++{
++    size_t n = strlen(jl_symbol_name(v->name));
++    return n > 2 && strcmp(jl_symbol_name(v->name) + n - 2, "\xC2\xB9") == 0;
++}
++// a concrete type, also one with free variables (`Vector{S}` is concrete at every S)
++static int is_one_type(jl_value_t *v) JL_NOTSAFEPOINT
++{
++    return is_leaf_bound(v) || (jl_is_datatype(v) && !((jl_datatype_t*)v)->name->abstract &&
++                                !jl_is_tuple_type(v) && jl_has_free_typevars(v));
++}
++
+ static jl_value_t *widen_Type(jl_value_t *t JL_PROPAGATES_ROOT) JL_NOTSAFEPOINT
+ {
+     if (jl_is_type_type(t) && !jl_is_typevar(jl_tparam0(t)))
+@@ -1111,8 +1124,9 @@
+     // !( Tuple{Int, String} <: Tuple{T, T} where T)
+     // Then check concreteness by checking that the lower bound is not an abstract type.
+     int diagonal = vb.occurs_cov > 1 && !var_occurs_invariant(u->body, u->var);
+-    if (ans && (vb.concrete || (diagonal && is_leaf_typevar(u->var)))) {
+-        if (vb.concrete && !diagonal && !is_leaf_bound(vb.ub)) {
++    int one = one_type_var(u->var);
++    if (ans && (vb.concrete || one || (diagonal && is_leaf_typevar(u->var)))) {
++        if (vb.concrete && !diagonal && !one && !is_leaf_bound(vb.ub)) {
+             // a non-diagonal var can only be a subtype of a diagonal var if its
+             // upper bound is concrete.
+             ans = 0;
+@@ -1122,8 +1136,10 @@
+             jl_varbinding_t *vlb = lookup(e, v);
+             if (vlb)
+                 vlb->concrete = 1;
++            else if (one && !one_type_var(v) && !is_one_type(v->ub))
++                ans = 0; // the variable of an argument's own type (`Vector`), whose scope has ended
+         }
+-        else if (!is_leaf_bound(vb.lb)) {
++        else if (one ? !is_one_type(vb.lb) : !is_leaf_bound(vb.lb)) {
+             ans = 0;
+         }
+     }
+@@ -1478,6 +1494,17 @@
+     }
+     e->vars = &vb;
+     int ans = subtype_entry(x, body, inst, y, e, param, npat + 1);
++    if (ans && one_type_var(u->var)) {
++        if (jl_is_typevar(vb.lb)) {
++            jl_varbinding_t *vlb = lookup(e, (jl_tvar_t*)vb.lb);
++            if (vlb)
++                vlb->concrete = 1;
++            else if (!one_type_var((jl_tvar_t*)vb.lb) && !is_one_type(((jl_tvar_t*)vb.lb)->ub))
++                ans = 0;
++        }
++        else if (!is_one_type(vb.lb))
++            ans = 0;
++    }
+     e->vars = vb.prev;
+     JL_GC_POP();
+     return ans;
+@@ -4810,16 +4837,17 @@
+     }
+     vb->concrete |= (vb->occurs_cov > 1 && is_leaf_typevar(u->var) &&
+                      !var_occurs_invariant(u->body, u->var));
++    int one = one_type_var(u->var);
+ 
+     // handle the "diagonal dispatch" rule, which says that a type var occurring more
+     // than once, and only in covariant position, is constrained to concrete types. E.g.
+     //  ( Tuple{Int, Int}    <: Tuple{T, T} where T) but
+     // !( Tuple{Int, String} <: Tuple{T, T} where T)
+     // Then check concreteness by checking that the lower bound is not an abstract type.
+-    if (res != jl_bottom_type && vb->concrete) {
++    if (res != jl_bottom_type && (vb->concrete || one)) {
+         if (jl_is_typevar(vb->lb)) {
+         }
+-        else if (!is_leaf_bound(vb->lb)) {
++        else if (one ? !is_one_type(vb->lb) : !is_leaf_bound(vb->lb)) { // (too narrow at `Union{Missing, X}`, one type at X = Union{})
+             res = jl_bottom_type;
+         }
+     }
+--- a/src/builtins.c
++++ b/src/builtins.c
+@@ -166,6 +166,11 @@
+     return 1;
+ }
+ 
++static int one_type_var(jl_tvar_t *v) JL_NOTSAFEPOINT // TRIAL (form D), as in subtype.c
++{
++    size_t n = strlen(jl_symbol_name(v->name));
++    return n > 2 && strcmp(jl_symbol_name(v->name) + n - 2, "\xC2\xB9") == 0;
++}
+ static int egal_types(const jl_value_t *a, const jl_value_t *b, jl_typeenv_t *env, int tvar_names) JL_NOTSAFEPOINT
+ {
+     if (a == b)
+@@ -201,6 +206,8 @@
+         jl_unionall_t *ub = (jl_unionall_t*)b;
+         if (tvar_names && ua->var->name != ub->var->name)
+             return 0;
++        if (one_type_var(ua->var) != one_type_var(ub->var)) // TRIAL (form D)
++            return 0;
+         if (!(egal_types(ua->var->lb, ub->var->lb, env, tvar_names) && egal_types(ua->var->ub, ub->var->ub, env, tvar_names)))
+             return 0;
+         jl_typeenv_t e = { ua->var, (jl_value_t*)ub->var, env };

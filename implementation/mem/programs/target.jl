@@ -3,7 +3,7 @@ using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations,
 struct Visit
     group::String
     hour::Int
-    conc::Union{Missing, Float64}
+    conc::Option{Float64}
 end
 histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")
 # c = c0 * exp(-k * hour): a straight line through log(c), least squares

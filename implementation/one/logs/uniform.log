@@ -1,0 +1,84 @@
+julia 6ae09a5637 (wt/own-julia), TraitWorld 4a29fc0; main session, 2026-12-26; compute node, one run
+4a29fc0 A function called for its effect, known by its trait only, is of that trait to the check; a value of two traits enters as itself
+#!/bin/bash
+# Run a command on a compute node, not on the login node (the user, 2026-12-05: "Can you move compute intensive
+# stuff to the compute nodes and off the login node that you work on right now please? This could include compiles.").
+# The command runs from the workspace root with env.sh sourced; it blocks until the command ends and streams its output.
+#     tools-local/onnode.sh [-c cores] [-t time] [-m mem] -- command [args...]
+# Defaults: 8 cores, 1 hour, 5.4 GB per core (the cluster's default).
+# - Partition `priority`, QoS `standby` (preemptable, up to 7 days; a preempted job ends and is run again; the user, 2026-12-07: all jobs run on standby), account condynet.
+# - Jobs must tolerate preemption: logs and results go to files, runs are restartable.
+# - The compute nodes (EPYC 9554) and the login node (EPYC 9354) are both Zen 4: images built with `-C native` on one
+#   run on the other, and the depot's package images serve both.
+# - Builds: tools-local/onnode.sh -c 32 -t 1:00:00 -- tools-local/build.sh julia-next   (make -j32, no load rule)
+set -u
+R=$(cd "$(dirname "$0")/.." && pwd)
+C=8; T=01:00:00; M=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    -c) C=$2; shift 2 ;; -t) T=$2; shift 2 ;; -m) M="--mem=$2"; shift 2 ;;
+    --) shift; break ;; *) break ;;
+  esac
+done
+Q=${QOS:-standby}
+# srun takes no --requeue (sbatch does): a preempted job ends, and the caller runs it again
+# csp14c08 is left out: it has no /home and finds no user (2026-12-23); EXCLUDE= (empty) takes it back in
+X=${EXCLUDE-csp14c08}; EXTRA=${X:+--exclude=$X}
+exec srun --partition=priority --qos="$Q" --account=${SLURM_ACCOUNT_TW:-condynet} --nodes=1 --ntasks=1 \
+  --cpus-per-task="$C" --time="$T" $M $EXTRA --job-name=tw-$(basename "${1:-job}") --chdir="$R" \
+  bash -c 'source ./env.sh > /dev/null 2>&1; exec "$@"' _ "$@"
+function _check_concrete!(problems, c::Contract, env, @nospecialize(S), how::How = How(nothing))
+    isempty(c.concrete) && return
+    (S isa DataType && !Base.has_free_typevars(S)) || return
+    for (n, level) in c.concrete
+        v = n === :Self ? _receiver_type(S, how) : get(env, n, nothing)
+        v === nothing && continue
+        is_concrete_part(v) && continue
+        tag = level === :enforce ? "@enforce_concrete_only" : "@warn_on_abstract"
+        msg = "$(n === :Self ? "Self" : "the parameter $n") is $v, which is not concrete ($tag $n in $(bare(c.trait)))"
+        if level === :enforce
+            push!(problems, msg)
+        else
+            key = (c.trait, n, S)
+            key in _CONCRETE_WARNED || (push!(_CONCRETE_WARNED, key); _runtime_site(() -> @warn "$S as a member of $(bare(c.trait)): $msg"))
+        end
+    end
+end
+
+# the instance of the trait named `tn` among S's declared supertypes, or nothing
+function _declared_instance(S::DataType, tn::Core.TypeName)
+    t = S
+    while t !== Any
+        t.name === tn && return t
+        t = supertype(t)
+    end
+    return nothing
+end
+
+# the receiver type: the member, or its forwarding field's type (traits §4.4)
+_receiver_type(@nospecialize(S), how::How) =
+    how.by === nothing ? S : (S isa DataType && hasfield(S, how.by) ? fieldtype(S, how.by) : Any)
+
+# The parameters' values at S: stated, from the declared fields' stored types, from the
+# equations at Self; then their bounds (traits §3.2).
+function _params_at(c::Contract, @nospecialize(S), @nospecialize(stated), how::How, problems)
+    env = Dict{Symbol,Any}()
+    source = Dict{Symbol,String}()
+    # the declared supertype (`struct S <: X{Int}`): the parameters come from the definition (traits §5.2)
+    decl = S isa DataType ? _declared_instance(S, Base.unwrap_unionall(c.trait).name) : nothing
+trait  Vector{Float64}             => 1.0
+method Vector{Float64}             => 1.0
+   a member by <: true
+trait  Vector{Union{Int,Float64}}  => RAISES MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/tmp/hellmann/tw/uniform/probe.jl:10 | 
+method Vector{Union{Int,Float64}}  => RAISES MethodError: no method matching pick(::Int64, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/tmp/hellmann/tw/uniform/probe.jl:10 | 
+   a member by <: true
+trait  Vector{Union{Missing,Float64}} => RAISES MethodError: no method matching pick(::Missing, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/tmp/hellmann/tw/uniform/probe.jl:10 | 
+method Vector{Union{Missing,Float64}} => RAISES MethodError: no method matching pick(::Missing, ::Float64) | The function `pick` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pick(::T, !Matched::T) where T |    @ Main.Pk /p/tmp/hellmann/tw/uniform/probe.jl:10 | 
+   a member by <: true
+trait  Vector{Any}                 => RAISES ImplementError: Vector{Any} cannot be a member of Main.Pk.Uniform{Any} |   - the parameter T is Any, which is not concrete (@enforce_concrete_only T in Main.Pk.Uniform)
+method Vector{Any}                 => RAISES TraitUseError: `plain`: `T` is Any, which is not concrete (`@enforce_concrete_only T`)
+   a member by <: true
+trait  Vector{Real}                => RAISES ImplementError: Vector{Real} cannot be a member of Main.Pk.Uniform{Real} |   - the parameter T is Real, which is not concrete (@enforce_concrete_only T in Main.Pk.Uniform)
+method Vector{Real}                => RAISES TraitUseError: `plain`: `T` is Real, which is not concrete (`@enforce_concrete_only T`)
+   a member by <: true
+
