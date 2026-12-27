@@ -8,7 +8,7 @@ schema(t)
 struct Visit
     group::String
     hour::Int
-    conc::Union{Missing, Float64}
+    conc::Option{Float64}
 end
 #-- 1 load
 t = TraitCSV.read("visit1.csv", Visit)

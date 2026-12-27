@@ -228,3 +228,15 @@ Lines are my estimates, but for the trial's.
 From the workspace root, each through `tools-local/onnode.sh`; the first lines of each script say how. `setup.sh`, `pre.sh`, then `calls.sh`, `prog.sh`, `probe.sh box|leak|maps`, `fix.sh`, `fix_run.sh`; `summary.sh` reads the logs. Scratch: `/p/tmp/$USER/tw/one`.
 
 Part 1b: `setup2.sh`, `walks.sh [ports|comp|lib|session]`, `python3 -I walk_table.py logs/walk`. The trial: a copy of `wt/own-julia` in the scratch directory with `dtrial/trial.patch`; `dtrial/build.sh probe members`, `dtrial/ports.sh`, `dtrial/jltests.sh`. For `ports.sh` two copies of the ports: `droot` (`library.patch`, `ports_A.patch`) and `droot2` (`library.patch`, `library_B.patch`, `ports_B.patch`).
+
+## Addendum (the main session, 2026-12-26): `@enforce_concrete_only` at a trait of containers
+
+The user's question: a trait that says a container gives back exactly its element type, and whether the annotation for concrete types does it. `probes/uniform.jl`, `logs/uniform.log`: `@trait Uniform{T}` with `T = eltype(Self)`, `at(c, i::Int)::T` and `@enforce_concrete_only T`; beside it a method with the annotation on its `where` variable. Each reads two elements and gives them to `pick(a::T, b::T)`.
+
+| At | The trait | The method |
+|---|---|---|
+| `Vector{Float64}` | runs | runs |
+| `Vector{Any}`, `Vector{Real}` | refused: "the parameter T is Any, which is not concrete" | refused, the same reason |
+| `Vector{Union{Int,Float64}}`, `Vector{Union{Missing,Float64}}` | **let through, `MethodError` in `pick`** | the same |
+
+The annotation takes a union of at most four concrete types for concrete (traits §14). That is all that is missing. The refusal is an error at the member's first use: `<:` still says that the vector is a member.

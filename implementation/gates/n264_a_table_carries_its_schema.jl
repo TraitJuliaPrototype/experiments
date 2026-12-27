@@ -25,21 +25,21 @@ if get(ENV, "N264_CHILD", "") != "1"
 end
 
 using TraitWorld, TraitCSV, TraitTables
-struct Visit; group::String; hour::Int; conc::Union{Missing, Float64}; end
-struct Sample; x::Union{Missing, Float64}; site::String; n::Int; end
+struct Visit; group::String; hour::Int; conc::Option{Float64}; end
+struct Sample; x::Option{Float64}; site::String; n::Int; end
 const VISITS = "group,hour,conc\nlow,1,2.5\nhigh,2,\nlow,3,1.5\n"
 const Clean = @NamedTuple{group::String, hour::Int, conc::Float64}
 inferred(f, Ts...) = only(Base.return_types(f, Ts))
 
 @testset "n264: types" begin
     @test inferred(s -> TraitCSV.parse(s, Visit), String) === Table{Visit}
-    @test inferred(t -> t.conc, Table{Visit}) === Vector{Union{Missing, Float64}}
+    @test inferred(t -> t.conc, Table{Visit}) === Vector{Option{Float64}}
     @test inferred(t -> t[1], Table{Visit}) === Visit && inferred(t -> [v.hour for v in t], Table{Visit}) === Vector{Int}
     @test inferred(t -> t[t.group .== "low", :], Table{Visit}) === Table{Visit}
     @test inferred(t -> dropmissing(t, :conc), Table{Visit}) === Table{Clean}
     @test inferred(t -> dropmissing(t), Table{Visit}) === Table{Clean}
     @test inferred(t -> dropmissing(t, :conc).conc, Table{Visit}) === Vector{Float64}
-    @test inferred(t -> select(t, :conc, :group), Table{Visit}) === Table{@NamedTuple{conc::Union{Missing, Float64}, group::String}}
+    @test inferred(t -> select(t, :conc, :group), Table{Visit}) === Table{@NamedTuple{conc::Option{Float64}, group::String}}
 end
 
 program(text::String) = lowsum(dropmissing(TraitCSV.parse(text, Visit), :conc))
@@ -51,13 +51,18 @@ unstated(text::String) = lowsum(dropmissing(TraitCSV.parse(text), :conc))
     isfullytyped(r) || show(stdout, MIME"text/plain"(), r)
     @test !isfullytyped(fully_typed(unstated, (String,)))                    # control
     @test program(VISITS) == unstated(VISITS) == 4.0
+    # a table made in the program, without a schema: what is made of its columns with gaps keeps to their types
+    gaps() = (t = TraitTables.TableCore.emptytable(); addcolumn!(t, "x", Option{Float64}[0.5, missing]); addcolumn!(t, "s", ["a", "b"]); t)
+    for f in (t -> length(describe(t)), t -> length(floats(t, "x"; skipmissing = true)), t -> length(describe(dropmissing(t))))
+        @test isfullytyped(fully_typed((args::Vector{String}) -> f(gaps()), (Vector{String},)))
+    end
 end
 
 "Each instance of a loop there is."
 function instances()
     C, T = TraitCSV.CSVCore, TraitTables.TableCore
-    loops = (C.scan, C.readschema, C.fillcolumn, C.addfield!, C.parsecell!, T.takerows, T.takecomplete, T.take, T.takepresent, T.markmissing!,
-             T.pick, T.describe, T.summarize, T.sortperm_col, T.cellstring, T.celltypetext, TraitTables._show)
+    loops = (C.scan, C.readschema, C.fillcolumn, C.addfield!, C.parsecell!, T.takerows, T.takecomplete, T.take, T.values, T.addpresent!, T.markmissing!,
+             T.pick, T.describe, T.summarize, T.numsummary, T.othersummary, T.sortperm_col, T.cellstring, T.celltypetext, TraitTables._show)
     return Set(mi for f in loops for m in methods(f) for mi in Base.specializations(m) if mi !== nothing)
 end
 function use(text, ::Type{S}, num, str) where {S}
