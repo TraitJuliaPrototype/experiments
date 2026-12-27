@@ -1,0 +1,3 @@
+#!/bin/bash
+# some gates of this stage on its trees     tools-local/onnode.sh -c 4 -m 24G -t 30:00 -- <this> 'n379*' …
+source "$(dirname "$0")/common.sh"; cd $ROOT; for p in "$@"; do TW_ROOT=$ROOT LIB=TraitWorld bash experiments/implementation/gates/run_all.sh $JT "$p"; done

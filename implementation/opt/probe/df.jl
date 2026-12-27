@@ -1,0 +1,7 @@
+# plain packages' first use: CSV and DataFrames on a file with gaps; ms of the load and of the work, instances compiled again since the load (recompilation)
+a = time_ns(); using CSV, DataFrames, Statistics; b = time_ns()
+Base.cumulative_compile_timing(true); c0 = Base.cumulative_compile_time_ns()
+text = "group,hour,conc\n" * join(("g$(i % 5),$i,$(i % 7 == 0 ? "" : i / 3)\n" for i in 1:1000))
+d = CSV.read(IOBuffer(text), DataFrame); show(devnull, describe(d)); e = dropmissing(d, :conc); show(devnull, combine(groupby(e, :group), :conc => mean => :m)); show(devnull, sort(d, :conc)); show(devnull, d[coalesce.(d.conc .> 5, false), :])
+c = time_ns(); c1 = Base.cumulative_compile_time_ns()
+println("DF\t", round((b - a) / 1e6; digits = 1), "\t", round((c - b) / 1e6; digits = 1), "\t", round((c1[1] - c0[1]) / 1e6; digits = 1), "\t", round((c1[2] - c0[2]) / 1e6; digits = 1))

@@ -44,7 +44,7 @@ _bm_universe() = begin
     A = [2.0 1.0; 1.0 3.0]
     nums = Any[Bool, Int8, Int16, Int32, Int64, Int128, UInt8, UInt16, UInt32, UInt64, UInt128, BigInt,
                Float16, Float32, Float64, BigFloat]
-    Any[nums..., Rational{Int}, Rational{BigInt}, Complex{Int}, ComplexF64, Complex{Rational{Int}},
+    Any[nums..., Base.Option{Float64}, Base.Option{String}, Rational{Int}, Rational{BigInt}, Complex{Int}, ComplexF64, Complex{Rational{Int}},
         Char, String, SubString{String}, Symbol, Nothing, Missing,
         Vector{Int}, Vector{Float64}, Vector{String}, Vector{Any}, Vector{Rational{Int}}, Matrix{Float64}, Array{Int,3},
         UnitRange{Int}, Base.OneTo{Int}, StepRange{Int,Int}, typeof(0.0:0.5:1.0), BitVector, BitMatrix,
