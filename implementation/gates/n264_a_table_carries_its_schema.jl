@@ -51,13 +51,18 @@ unstated(text::String) = lowsum(dropmissing(TraitCSV.parse(text), :conc))
     isfullytyped(r) || show(stdout, MIME"text/plain"(), r)
     @test !isfullytyped(fully_typed(unstated, (String,)))                    # control
     @test program(VISITS) == unstated(VISITS) == 4.0
+    # a table made in the program, without a schema: what is made of its columns with gaps keeps to their types
+    gaps() = (t = TraitTables.TableCore.emptytable(); addcolumn!(t, "x", Option{Float64}[0.5, missing]); addcolumn!(t, "s", ["a", "b"]); t)
+    for f in (t -> length(describe(t)), t -> length(floats(t, "x"; skipmissing = true)), t -> length(describe(dropmissing(t))))
+        @test isfullytyped(fully_typed((args::Vector{String}) -> f(gaps()), (Vector{String},)))
+    end
 end
 
 "Each instance of a loop there is."
 function instances()
     C, T = TraitCSV.CSVCore, TraitTables.TableCore
-    loops = (C.scan, C.readschema, C.fillcolumn, C.addfield!, C.parsecell!, T.takerows, T.takecomplete, T.take, T.complete, T.addcomplete!, T.numbers, T.markmissing!,
-             T.pick, T.describe, T.summarize, T.summaryof, T.allnumbers, T.numsummary, T.othersummary, T.sortperm_col, T.cellstring, T.celltypetext, TraitTables._show)
+    loops = (C.scan, C.readschema, C.fillcolumn, C.addfield!, C.parsecell!, T.takerows, T.takecomplete, T.take, T.values, T.addpresent!, T.markmissing!,
+             T.pick, T.describe, T.summarize, T.numsummary, T.othersummary, T.sortperm_col, T.cellstring, T.celltypetext, TraitTables._show)
     return Set(mi for f in loops for m in methods(f) for mi in Base.specializations(m) if mi !== nothing)
 end
 function use(text, ::Type{S}, num, str) where {S}
