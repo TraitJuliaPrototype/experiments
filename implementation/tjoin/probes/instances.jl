@@ -72,6 +72,26 @@ const rows = Row[
   "methodswith"               => () -> (length(InteractiveUtils.methodswith(S, nm)), length(InteractiveUtils.methodswith(S, nm; supertypes = true))),
   "an error's hint at a trait" => () -> hints(),
 ]
+# what a user meets: a vector of the trait and a member by `@implement`
+xs = X[D(), E()]; hv(v::Vector{<:X}) = "Vector{<:X}"; hv(v) = "other"
+append!(rows, Any[
+    "u: [S(), S2()]" => () -> typeof([S(), S2()]),
+    "u: [F(), D()], Y <: X" => () -> typeof([F(), D()]),
+    "u: h(::Vector{<:X}) at [D(), S()]" => () -> (hv([D(), E()]), hv([D(), S()])),
+    "u: vcat(X[D(), E()], [S()])" => () -> typeof(vcat(xs, [S()])),
+    "u: [xs; S()]" => () -> typeof([xs; S()]),
+    "u: push!, append! to X[...]" => () -> (typeof(push!(copy(xs), S())), typeof(append!(copy(xs), [S()]))),
+    "u: [x for x in Any[D, E, S]]" => () -> typeof([x for x in Any[D(), E(), S()]]),
+    "u: [x for x in Any[S, D, E]]" => () -> typeof([x for x in Any[S(), D(), E()]]),
+    "u: map(identity, X[S, D])" => () -> typeof(map(identity, X[S(), D()])),
+    "u: map(identity, X[D, S])" => () -> typeof(map(identity, X[D(), S()])),
+    "u: identity.(X[S, D])" => () -> typeof(identity.(X[S(), D()])),
+    "u: replace(xs, D() => S())" => () -> typeof(replace(xs, D() => S())),
+    "u: union(xs, [S()])" => () -> typeof(union(xs, [S()])),
+    "u: merge of Dict{Int,X}, {Int,S}" => () -> typeof(merge(Dict{Int,X}(1 => D()), Dict(2 => S()))),
+    "u: get(::Dict{Int,X}, 1, S())" => () -> Base.infer_return_type(d -> get(d, 1, S()), (Dict{Int,X},)),
+    "u: promote_type(X, S)" => () -> promote_type(X, S),
+])
 using InteractiveUtils
 if isempty(ARGS)
     foreach(r -> println(first(r)), rows)

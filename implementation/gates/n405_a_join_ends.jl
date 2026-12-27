@@ -28,6 +28,10 @@ join(a, b) = typejoin(val(a), val(b))
 @assert collect(x for x in Any[S(), D()]) isa Vector{Any}
 @assert [x for x in Any[S(), D()]] isa Vector{Any}
 @assert identity.(Any[S(), D()]) isa Vector{Any}
+# over a vector of the trait: inference knows the elements are in X, their join is not X, and no assertion says so
+@assert map(identity, X[S(), D()]) isa Vector{Any} && map(identity, X[D(), S()]) isa Vector{Any} && map(identity, X[D(), E()]) isa Vector{X}
+@assert [x for x in X[S(), D()]] isa Vector{Any} && identity.(X[S(), D()]) isa Vector{Any} && map(x -> (x, 1), X[S(), D()]) isa Vector{Tuple{Any,Int}}
+@assert [x for x in X[S(), D()] if true] isa Vector{Any} && map(identity, X[]) isa Vector{X}
 @assert Dict("a" => S(), "b" => D()) isa Dict{String,Any}
 @assert vcat([S()], [D()]) isa Vector{Any} && vcat(S(), D()) isa Vector{Any}
 @assert unique(Any[S(), D(), S()]) == [S(), D()] && length(Set(Any[S(), D()])) == 2

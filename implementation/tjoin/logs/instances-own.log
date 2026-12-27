@@ -1,4 +1,4 @@
-node csp14c05, load 67.95 53.98 40.59, 2026-12-26T23:08:19+01:00, own: julia 6ae09a5637, TraitWorld 4a29fc0, sources 02f52b669
+node csp14c02, load 79.91 81.40 81.92, 2026-12-27T00:31:32+01:00, own: julia 6ae09a5637, TraitWorld 4a29fc0, sources 616c03f16
 typejoin(S, D)                 => DOES NOT END (60 s)
 typejoin(D, S)                 => Any
 typejoin(S, S2)                => Any
@@ -43,3 +43,19 @@ Base.show_supertypes           => "S <: Any"
 types printed                  => "Vector{S} U Union{D, S} P{<:X} Vector{X}"
 methodswith                    => (1, 1)
 an error's hint at a trait     => ("", "HINT")
+u: [S(), S2()]                 => Vector{Any}
+u: [F(), D()], Y <: X          => DOES NOT END (60 s)
+u: h(::Vector{<:X}) at [D(), S()] => ("Vector{<:X}", "other")
+u: vcat(X[D(), E()], [S()])    => Vector{X}
+u: [xs; S()]                   => Vector{X}
+u: push!, append! to X[...]    => (Vector{X}, Vector{X})
+u: [x for x in Any[D, E, S]]   => Vector{X}
+u: [x for x in Any[S, D, E]]   => DOES NOT END (60 s)
+u: map(identity, X[S, D])      => DOES NOT END (60 s)
+u: map(identity, X[D, S])      => RAISES TypeError: in typeassert, expected AbstractVector{<:X}, got a value of type Vector{Any}
+u: identity.(X[S, D])          => DOES NOT END (60 s)
+u: replace(xs, D() => S())     => Vector{X}
+u: union(xs, [S()])            => Vector{X}
+u: merge of Dict{Int,X}, {Int,S} => Dict{Int64, X}
+u: get(::Dict{Int,X}, 1, S())  => X
+u: promote_type(X, S)          => X
