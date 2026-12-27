@@ -2,9 +2,9 @@
 # part 1b, point 1: every suite with the walker, a process each; logs/walk/<suite>/*.walk.<pid> and <suite>.log.   tools-local/onnode.sh -c 40 -m 200G -t 1:30:00 -- <this> [ports|comp|lib|session …]
 A=$(cd "$(dirname "$0")" && pwd); W=$A/walk.jl; R=/p/projects/coen/julia-trait-bound; O=/p/tmp/$USER/tw/one; Q=$O/root2; X=$Q/experiments/implementation
 source $R/env.sh > /dev/null 2>&1; ulimit -c 0
-export JULIA_PKG_OFFLINE=true TMPDIR=$O/tmp JULIA_SESSION_STORE=0 TW_ROOT=$Q L=$A/logs/walk JT=$R/wt/own-julia; mkdir -p $TMPDIR $L
+export JULIA_PKG_OFFLINE=true TMPDIR=$O/tmp JULIA_SESSION_STORE=0 TW_ROOT=$Q L=$A/logs/${WALK:-walk} JT=$R/wt/${JTREE:-own-julia}; mkdir -p $TMPDIR $L
 export JULIA_DEPOT_PATH=$O/depot2:$R/.julia-depot:; J="$JT/julia --startup-file=no"
-head_() { echo "node $(hostname), $(date -Is), julia $(git -C $JT rev-parse --short=10 HEAD), $(for r in TraitWorld TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo -n "$r $(cat $Q/$r/.head) "; done), experiments 9ff51136c"; }
+head_() { echo "node $(hostname), $(date -Is), julia $(git -C $JT rev-parse --short=10 HEAD), $(for r in TraitWorld TraitTables TraitCSV TraitMakie TraitDifferentialEquations; do echo -n "$r $(cat $Q/$r/.head) "; done), experiments $(cat $Q/.experiments)"; }
 w() { mkdir -p $L/$1; rm -f $L/$1/$2.walk.*; export WALK_OUT=$L/$1/$2.walk; }      # <suite> <name>
 [ -d $O/depot2/compiled ] || JULIA_NUM_PRECOMPILE_TASKS=16 $J --project=$Q/work -e 'using TraitTables, TraitCSV, TraitMakie, TraitDifferentialEquations' > $L/pre.log 2>&1
 s_ports() {
