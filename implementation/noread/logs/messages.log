@@ -1,0 +1,62 @@
+[ Info: Main.MyPackage2: fully typed, given 1 assumption
+[ Info: Main.MyPackage20: fully typed, given 1 assumption
+[ Info: Main.MyPackage22: fully typed, given 1 assumption
+[ Info: Main.MyPackage24: fully typed, given 1 assumption
+-- f(x::T, y::T)::T where {T} = something(x, y)
+PackageCheckError: the check of Main.MyPackage1 refused 1 of 1 methods
+  f: undeclared: nothing states what `something(::T, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage1.jl:6)
+   written  f(x::T, y::T)::T where {T} = @assume something(x, y)::T:  passes
+
+-- f(x::T)::Vector{T} where {T} = map(identity, [x, x])
+passes
+   written  f(x::T)::Vector{T} where {T} = map(identity, T[x, x]):  passes
+
+-- f(x::T)::T where {T} = max(x, x)
+PackageCheckError: the check of Main.MyPackage5 refused 1 of 1 methods
+  f: nomethod: no method for some type of the call: Tuple{typeof(isless), T, T} (a bound by `Comparable` states it) (MyPackage5.jl:6)
+   written  f(x::T)::T where {T<:Comparable} = max(x, x):  passes
+
+-- f(v::Vector{T}, x::T)::Int where {T<:Comparable} = count(==(x), v)
+PackageCheckError: the check of Main.MyPackage7 refused 1 of 1 methods
+  f: undeclared: the test that `count(::Base.Fix2{typeof(==), E} where E<:T, ::Vector{T})` is given returns `Bool` or `missing`; `==` returns a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (MyPackage7.jl:6)
+   written  f(v::Vector{T}, x::T)::Int where {T<:Comparable} = count(isequal(x), v):  passes
+
+-- f(x::T)::Vector{T} where {T} = copyto!([x, x], [x])
+PackageCheckError: the check of Main.MyPackage9 refused 1 of 1 methods
+  f: undeclared: nothing states what `copyto!(::Vector{E} where E<:T, ::Vector{E} where E<:T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage9.jl:6)
+   written  f(x::T)::Vector{T} where {T} = copyto!(T[x, x], T[x]):  passes
+
+-- f(x::T)::T where {T} = first([x, x])
+passes
+   written  f(x::T)::T where {T} = first(T[x, x]):  passes
+
+-- f(x::T, lo::T, hi::T)::T where {T<:Comparable} = clamp(x, lo, hi)
+PackageCheckError: the check of Main.MyPackage13 refused 1 of 1 methods
+  f: undeclared: nothing states what `<(::T, ::T)` returns (a bound by `FloatLike` or `IntegerLike` states it; `Comparable`'s order is `isless`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage13.jl:6)
+   written  f(x::T, lo::T, hi::T)::T where {T<:FloatLike} = clamp(x, lo, hi):  passes
+
+-- f(x::T, y::T)::Bool where {T<:Comparable} = x < y
+PackageCheckError: the check of Main.MyPackage15 refused 1 of 1 methods
+  f: undeclared: nothing states what `<(::T, ::T)` returns (a bound by `FloatLike` or `IntegerLike` states it; `Comparable`'s order is `isless`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage15.jl:6)
+   written  f(x::T, y::T)::Bool where {T<:Comparable} = isless(x, y):  passes
+
+-- f(v::Vector{T}, x::T)::Bool where {T} = any(==(x), v)
+PackageCheckError: the check of Main.MyPackage17 refused 1 of 1 methods
+  f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, Base.BoolLike}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (MyPackage17.jl:6)
+   written  f(v::Vector{T}, x::T)::Bool where {T} = any(isequal(x), v):  passes
+
+-- f(v::Vector{T})::T where {T} = rand(v)
+PackageCheckError: the check of Main.MyPackage19 refused 1 of 1 methods
+  f: undeclared: nothing states what `rand(::Vector{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage19.jl:6)
+   written  f(v::Vector{T})::T where {T} = @assume rand(v)::T:  passes
+
+-- f(v::Vector{T})::Tuple{T,Int} where {T<:Comparable} = findmax(v)
+PackageCheckError: the check of Main.MyPackage21 refused 1 of 1 methods
+  f: undeclared: nothing states what `findmax(::Vector{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage21.jl:6)
+   written  f(v::Vector{T})::Tuple{T,Int} where {T<:Comparable} = @assume findmax(v)::Tuple{T,Int}:  passes
+
+-- f(x::T)::Int where {T<:FloatLike} = round(Int, x)
+PackageCheckError: the check of Main.MyPackage23 refused 1 of 1 methods
+  f: undeclared: nothing states what `round(::Type{Int64}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (MyPackage23.jl:6)
+   written  f(x::T)::Int where {T<:FloatLike} = @assume round(Int, x)::Int:  passes
+
