@@ -1,11 +1,11 @@
-B	none	(i > 1) && (i > 1)	pass	runs	0	2.4		
-B	Comparable	x < x	refused	runs	0	0.4	PackageCheckError g: undeclared: nothing states what `<(::T, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
+B	none	(i > 1) && (i > 1)	pass	runs	0	1.9		
+B	Comparable	x < x	refused	runs	0	0.3	PackageCheckError g: undeclared: nothing states what `<(::T, ::T)` returns (a bound by `FloatLike` or `IntegerLike` states it; `Comparable`'s order is `isless`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19)	
 F	none	1.5	pass	runs	0	0.1		
 I	none	size(v, 1)	pass	runs	0	0.1		
-PT	none	reverse((i, x))	pass	runs	0	0.2		
+PT	none	reverse((i, x))	pass	runs	0	0.1		
 T	Tr	v[end]	pass	runs	0	0.1		
 T	Tr	[x][i]	pass	runs	0	0.1		
-T	IntegerLike	foldl(+, v; init = zero(T))	pass	runs	0	0.5		
-T	IntegerLike	reduce(max, v)	pass	runs	0	0.4		
-VT	none	map(z -> z, v)	pass	runs	0	0.3		
+T	IntegerLike	foldl(+, v; init = zero(T))	pass	runs	0	0.3		
+T	IntegerLike	reduce(max, v)	pass	runs	0	0.1		
+VT	none	map(z -> z, v)	pass	runs	0	0.2		
 VT	IntegerLike	x .* v	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: notyet: not yet: typeof(Base.Broadcast.materialize) at an open value (string:19)	

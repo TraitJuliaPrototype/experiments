@@ -57,7 +57,20 @@ Julia's code is read at an open value nowhere. So a pass rests on nothing that a
 
 # The 22 entries that did not pass without reading
 
-@@ENTRIES
+16 of them passed by the reading, 6 did not pass at all. Without reading:
+
+| Entries | The call | What answers it now | Lines in the package |
+|---|---|---|---|
+| RingBuffers `copy`, `pop!`, `pushfirst!`; SortedMaps `countmap`, `mergewith!`, `pop!` | Base's fallback for a container of one's own (`lastindex(v)`, `eachindex(v)`, `isempty(d)`, `get!(d, k, x)`) | `by_shape` in `rows.jl`: Base's method asks the container's own `size`, `getindex`, `iterate`; rows at `AbstractDict{K,V}` | 0 |
+| RingBuffers `show`; SortedMaps `show`; ODECore's two `show` | `join(io, v, ", ")`, `IOContext(io, …)` | rows of Base's | 1 `@assume` less |
+| Uncertain `hypot`, two `parse` | `typemax(T)`, `tryparse(T, s)` | rows of Base's | 0 |
+| TableCore `summarize`, `typetext` | `&` of tests, `nonmissingtype(T)` | rows of Base's | 0 |
+| TableCore `takecomplete` | `convert(Vector{E}, v)` at a column of any items | an `@assume` in a function of one's own | 1 changed, 1 added |
+| Lab 1, SortedMaps 2, TextTables 2, ODECore 1 | as before: not Julia's code | refused as before | 0 |
+
+Three calls of entries that passed otherwise are stated too, since they pass no order's function at a type with no order:
+- TableCore `sortperm_col`: `@assume sortperm(v)::Vector{Int}` (1 changed). A column's cells are compared by `isless`, and no bound says so.
+- SortedMaps `searchsortedfirst`, `searchsortedlast` at keys with no order: two functions, `place` and `upto`, each an `@assume` (5 lines changed, 1 added).
 
 # The holes that are left
 
@@ -77,11 +90,34 @@ As a user of a first package reads them (`logs/messages.log`).
 
 # Findings
 
-@@FINDINGS
+Ready for the findings list.
+
+- **1190** A value at a trait's box, or typed by its set, was answered by Julia's code at the box: `something(x, 2)::T` at `x::T where {T<:Base.Equatable}` passed, and at `Nothing` gives 2 for a `T`. Repaired: the value is open (gate n395).
+- **1191** `something(findfirst(…), 0)::Int` was refused where the union came from a declaration. Repaired (`by_parts`; gate n396).
+- **1192** A declared result that is a union was not narrowed member by member at a call's types, so `z === nothing ? … : z[1]` on `iterate([x, x])` was refused. Repaired in `declared_result_at` (gate n396).
+- **1193** `declared_result_at` gave a bare variable where a row's result is a variable bounded by another, and raised a `TypeError`. Repaired: its bound (gate n86).
+- **1194** Open. The holes that are left are of two kinds (see "The holes that are left"). Proposal: (a) a method of another package's at a function that the library's tables answer (`foldl`, `reduce`, `sum`, `minimum(f, v)`, `argmax(f, v)`) is held to the table's answer when its module is checked, as a method at a row is; (b) for `getproperty`, `setproperty!` and `propertynames` the name of the first argument's type says who owns the method, not its parameters.
+- **1195** Open, and older. The question of a build at known types takes the conversion of an `Any` to the declared result. So C passes in 19 cases of the override test, and the program raises.
+- **1196** Open. `Comparable` does not state `<`. `x < y` and `clamp` are refused at it, with a message that names `isless` and the two number traits. Proposal: `Comparable` states `<` as `isless` does, or the refusal stands as it is.
+- **1197** `sum`, `prod` and `cumsum` at `IntegerLike` or `Arithmetic` were typed as the item's type, though a sum of small integers is an `Int`. A wrong pass. Repaired: refused, and the message names `foldl(+, …)`, `accumulate(+, …)` or the bound `FloatLike` (gate n396).
+- **1198** Open. A test by `==` at `Comparable` gives no `Bool`, as `Comparable` does not bring `Base.Equatable`. `count(==(x), v)` is refused, with a message that names `isequal`. Proposal: `Comparable` extends `Base.Equatable`.
+- **1199** `substitute` left a stand-in in the bound of a variable of a result. A right program was refused with "a statement typed outside the engine's rules". Repaired (gate n395).
+
+Deviations: none new. C-331 to C-333 and T-289 to T-291 are free.
 
 # Changed expectations
 
-@@EXPECT
+| Test | Before | Now | Why |
+|---|---|---|---|
+| n93, n95 | rule 19's net at a load | deleted | The net is gone. What they guarded, a later method that changes a passed function, is n397's |
+| n376 | "given N calls read from Julia's code" | deleted | No such residual |
+| n83 rule 9, rule 16, P1 | "left to dispatch" | "no method for some type of the call" | An abstract value at Julia's function is open. The words name the call and the bound |
+| n83 rule 14 | "undeclared function at an open value" | "undeclared: nothing states what …" | The one message of the rule |
+| n83 line 96 | `read from` in the note | its absence | No such residual |
+| n86's list | Base's methods wider than their row | 94 more, 2 fewer | The check of Base's methods against the rows reads no Julia code at the rows' variables, so more of them are "wider". Each new row is met by a call at values instead (gate n86, last part) |
+| n86 `copy` | rows for `Array` alone | for `Dict` and `Set` too | New rows |
+| n86's partial declarations | five functions | `delete!` too | The row for any `AbstractDict` |
+| `engrev/override.jl` | calls the net | calls it where it exists | The net is gone |
 
 # Choices of this stage (mine)
 
@@ -95,7 +131,10 @@ As a user of a first package reads them (`logs/messages.log`).
 
 # My doubts about the rule
 
-@@DOUBTS
+- **The tables of `rows.jl` are a second statement of what Base does,** written by hand. A change of Base's makes one wrong, and no gate reads both. Gate n396 and the random programs compare them at values; that finds a wrong line only where a program meets it. Rows with a condition ("`maximum` asks `isless`") declared in Base beside the function would be the principled home.
+- **The rule moves work to the user where `T` has no bound.** Most of the new refusals are right ones: the program worked at the types it was tried at, and not at every `T`. But a user reads "nothing states what `something(::T, ::T)` returns" without learning that `Nothing` and `Some` are why.
+- **`@assume` is the easy answer to every such message.** The packages have 3 more than before. A package written in haste would have many, and the note "given N assumptions" is all that shows it.
+- **A row holds fully typed packages only.** A plain package's method outside a row is not refused; the build's question finds it at known types (the 18 of the census are of this kind).
 
 # How to run
 

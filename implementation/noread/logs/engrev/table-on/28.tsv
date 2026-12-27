@@ -1,11 +1,11 @@
-B	FloatLike	x == x	pass	runs	0	2.4		
+B	FloatLike	x == x	pass	runs	0	1.9		
 B	FloatLike	iszero(x)	pass	runs	0	0.1		
 I	none	1	pass	runs	0	0.1		
-I	Arithmetic	count(==(x), v)	refused	runs	0	0.6	PackageCheckError g: undeclared: nothing states what `count(::Base.Fix2{typeof(==), T}, ::Vector{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, <:Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19)	
-S	none	s * s	pass	runs	0	0.1		
+I	Arithmetic	count(==(x), v)	refused	runs	0	0.4	PackageCheckError g: undeclared: the test that `count(::Base.Fix2{typeof(==), E} where E<:T, ::Vector{T})` is given returns `Bool` or `missing`; `==` returns a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (string:19)	
+S	none	s * s	pass	runs	0	0.2		
 T	none	unbox(c)	pass	runs	0	0.1		
 T	Arithmetic	x + x	pass	runs	0	0.1		
-T	FloatLike	prod(v)	pass	runs	0	0.3		
+T	FloatLike	prod(v)	pass	runs	0	0.2		
 UT	none	(isempty(v) ? nothing : x)	pass	runs	0	0.2		
 VT	none	vcat(x, v)	refused	raises 1/11	0	0.1	PackageCheckError g: undeclared: nothing states what `vcat(::T, ::Vector{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19)	g([1], Vector{Int}[[1], [2, 3]]) @Vector{Int} RAISES MethodError MethodError: Cannot `convert` an object of type Int64 to an object of type Vector{Int64} The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is declared `conver
 VT	Tr	op2.(v)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: notyet: not yet: typeof(Base.Broadcast.materialize) at an open value (string:19)	

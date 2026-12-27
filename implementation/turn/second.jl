@@ -1,6 +1,6 @@
 # where the check of a second module that sorts goes (row CB86, after sortedit.jl's module): samples by the innermost function of the engine on the stack, and by the innermost of the compiler's
 using TraitWorld, Profile
-src = Base.include(Module(), joinpath(@__DIR__, "../must-refuse/rows/cb86_pass.jl")).package
+src = Base.include(Module(), joinpath(@__DIR__, "../must-refuse/rows/cb86_refuse.jl")).package
 @eval module S; using TraitWorld; @enforce_fully_typed @trait_module; export g; (g(v::Vector{K})::Vector{K}) where {K} = sort(v); end
 println("a second module: ", round(@elapsed(include_string(Main, src)); digits = 2), " s")
 src2 = replace(src, "N_CB86" => "N_CB86b")

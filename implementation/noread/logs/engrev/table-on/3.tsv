@@ -1,11 +1,11 @@
-B	none	isempty(v)	pass	runs	0	2.3		
-B	FloatLike	v == v	pass	runs	0	0.2		
-DI	none	Dict{Int,T}()	pass	raises 1/11	0	0.2		g(1) @Union{Int,String} RAISES ErrorException RESULT Dict{Int64, Int64}
+B	none	isempty(v)	pass	runs	0	1.9		
+B	FloatLike	v == v	pass	runs	0	0.1		
+DI	none	Dict{Int,T}()	pass	raises 1/11	0	0.1		g(1) @Union{Int,String} RAISES ErrorException RESULT Dict{Int64, Int64}
 I	none	let z = x; z isa AbstractString ? length(z) : 0 end	pass	runs	0	0.2		
-I	Comparable	cmp(x, x)	refused	runs	0	0.3	PackageCheckError g: undeclared: nothing states what `cmp(::T, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Int64}, <:Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (string:19)	
-S	Tr	join(map(op3, v))	pass	runs	0	0.4		
+I	Comparable	cmp(x, x)	pass	runs	0	0.1		
+S	Tr	join(map(op3, v))	pass	runs	0	0.3		
 T	Tr	let z = u; z === nothing ? x : z end	pass	runs	0	0.2		
 T	IntegerLike	one(T)	pass	runs	0	0.1		
-T	IntegerLike	min(x, x)	pass	runs	0	0.2		
-VI	Tr	op1.(v)	refused	runs	0	0.1	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: notyet: not yet: typeof(Base.Broadcast.materialize) at an open value (string:19) / g: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{Int64}}, <:Any}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (string:19)	
-VT	Comparable	sort!(copy(v); rev = true)	pass	runs	0	0.3		
+T	IntegerLike	min(x, x)	pass	runs	0	0.1		
+VI	Tr	op1.(v)	refused	runs	0	0.3	PackageCheckError g: notyet: not yet: typeof(Base.Broadcast.broadcasted) at an open value (string:19) / g: notyet: not yet: typeof(Base.Broadcast.materialize) at an open value (string:19)	
+VT	Comparable	sort!(copy(v); rev = true)	pass	runs	0	0.2		
