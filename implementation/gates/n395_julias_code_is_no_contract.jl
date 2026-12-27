@@ -51,4 +51,8 @@ end
     s = said("using Main.PM\nconst L = Ref{Shape}(Square())\nfunction f(x::Float64)::Float64\n    return measure(L[])\nend")
     @test occursin("undeclared", s) && occursin("measure", s)
 end
+@testset "what follows from a result nobody states is not said again" begin
+    s = said("function f(v::Vector{T})::Int where {T}\n    return length(collect(enumerate(rand(v))))\nend")
+    @test occursin("undeclared: nothing states what `rand(", s) && !occursin("not yet", s) && count("(string:", s) == 1
+end
 println("n395_julias_code_is_no_contract: OK")
