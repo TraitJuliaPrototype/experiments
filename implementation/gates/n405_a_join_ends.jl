@@ -35,6 +35,13 @@ join(a, b) = typejoin(val(a), val(b))
 @assert Dict("a" => S(), "b" => D()) isa Dict{String,Any}
 @assert vcat([S()], [D()]) isa Vector{Any} && vcat(S(), D()) isa Vector{Any}
 @assert unique(Any[S(), D(), S()]) == [S(), D()] && length(Set(Any[S(), D()])) == 2
+# `Option` is a plain struct to the joins: v1.13.2's rules (`Missing` is kept beside a type, two structs share `Any`)
+struct Plain{T}; x::T; end
+for (O, o) in ((Option, Option(1.0)), (Plain, Plain(1.0)))
+    @assert Base.promote_typejoin(O{Float64}, Missing) === Base.promote_typejoin(Missing, O{Float64}) === Union{Missing, O{Float64}}
+    @assert typejoin(O{Float64}, Missing) === Any && typejoin(O{Float64}, O{Int}) === O
+    @assert [o, missing] isa Vector{Union{Missing, O{Float64}}} && [missing, o] isa Vector{Union{Missing, O{Float64}}}
+end
 lit() = [S(), D()]
 tern(c) = c ? S() : D()
 @assert Base.infer_return_type(lit, ()) === Vector{Any}

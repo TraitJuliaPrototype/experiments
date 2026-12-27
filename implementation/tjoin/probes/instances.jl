@@ -90,6 +90,8 @@ append!(rows, Any[
     "u: union(xs, [S()])" => () -> typeof(union(xs, [S()])),
     "u: merge of Dict{Int,X}, {Int,S}" => () -> typeof(merge(Dict{Int,X}(1 => D()), Dict(2 => S()))),
     "u: get(::Dict{Int,X}, 1, S())" => () -> Base.infer_return_type(d -> get(d, 1, S()), (Dict{Int,X},)),
+    "u: map over Vector{X}, inferred" => () -> (Base.infer_return_type(v -> map(identity, v), (Vector{X},)), Base.infer_return_type(v -> [x for x in v], (Vector{X},))),
+    "u: X[x for x in xs], collect(X, xs)" => () -> (typeof(X[x for x in X[S(), D()]]), typeof(collect(X, X[S(), D()])), typeof(map!(identity, similar(xs), X[S(), D()]))),
     "u: promote_type(X, S)" => () -> promote_type(X, S),
 ])
 using InteractiveUtils
