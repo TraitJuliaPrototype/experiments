@@ -91,8 +91,8 @@ one!(b::Bag, x) = throw(ArgumentError("no number"))
 keep!(b::Bag, x) = all!(b, x)
 """
 right("a value that may be a tuple", ["T" => ALL], "(b = Bag(Int[]); keep!(b, (1, 2)); keep!(b, 3); keep!(b, [4]); keep!(b, ()); b.xs == [1, 2, 3, 4])")
-wrong("the tuple's elements asked for a sum", "T", r"\+", ["T" => ALL * "export g\nsm(x::Tuple) = x[1] + x[1]\nsm(x) = 0\ng(x) = sm(x)"])
-wrong("the elements given to a function that takes numbers", "T", r"fl|no method", ["T" => ALL * "export g\nfl(x::Float64) = x\nsm(x::NTuple{N,T}) where {N,T} = fl(x[1])\nsm(x) = 0.0\ng(x) = sm(x)"])
+wrong("the tuple's elements asked for a sum", "T", r"getindex", ["T" => ALL * "export g\nsm(x::Tuple) = x[1] + x[1]\nsm(x) = 0\ng(x) = sm(x)"])
+wrong("the elements given to a function that takes numbers", "T", r"getindex", ["T" => ALL * "export g\nfl(x::Float64) = x\nsm(x::NTuple{N,T}) where {N,T} = fl(x[1])\nsm(x) = 0.0\ng(x) = sm(x)"])
 # A field read by its name in a function that takes a tuple, or any number of arguments: the field's own type.
 const PART = """
 export Part, amount, first_amount

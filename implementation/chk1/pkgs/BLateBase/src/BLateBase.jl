@@ -1,4 +1,4 @@
-# chk1, gate n252: a later plain package that adds methods of Base's functions for its own type: of one Base declares, and of one that was read
+# chk1, gate n252: a later plain package that adds methods of Base's functions for its own type: each of one that Base declares
 module BLateBase
 struct My; x::Int; end
 Base.iterate(v::Vector{My}) = "no pair"

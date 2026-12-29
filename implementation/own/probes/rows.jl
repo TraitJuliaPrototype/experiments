@@ -1,9 +1,7 @@
 # The rows Base declares at its containers, and what follows from whose methods a call can run (../README.md, part 2), as small fully typed modules:
 # each is right (`true`) or wrong at some type of its bound (`false`), and the check says so.
-#   julia --project=<TraitWorld> rows.jl [noread]       (the engine on: gate n369; `noread`: the engine reads none of Julia's code at open values)
+#   julia --project=<TraitWorld> rows.jl       (gate n369)
 using TraitWorld
-"noread" in ARGS && (ENV["VARIANT"] = "noread")
-include(joinpath(@__DIR__, "..", "..", "engrev", "variant.jl"))
 const FL = "T <: FloatLike"
 const CASES = Any[
     # a value stored is converted: stated for the types, or refused

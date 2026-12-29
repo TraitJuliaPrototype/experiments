@@ -164,7 +164,9 @@ println("n86_base_declared: OK")
         (max, 1, 2), (min, "a", "b"), (clamp, 1.0, 2.0, 3.0), (cmp, "a", "b"), (cmp, 1.0, NaN), (isnothing, 1), (ismissing, missing), (==, 1), (isequal, missing), (<, 1.0), (in, v()),
         (string, 1), (string, :a), (string, Int), (string, SubString("ab", 1, 1)), (string, "a", 1), (string, 1, "a", :b), (string, 1, 2), (*, "a", 'b'), (*, 'a', 'b', "c"), (lpad, 1, 4), (rpad, "a", 4, '.'),
         (convert, String, SubString("ab", 1, 1)), (join, v(), ","), (join, (1, "a")), (join, devnull, v()), (parse, Int, "1"), (parse, F64, "1"), (tryparse, Int, "a"), (sizeof, Int), (isbitstype, Int), (nonmissingtype, Union{Int,Missing}),
-        (ifelse, true, 1, "a")]
+        (objectid, v()), (minmax, 2, 1), (circshift, v(), 1), (circshift, m(), (1, 0)), (reshape, v(), 1, length(v())), (reshape, m(), length(m())), (splice!, v(), 1), (splice!, v(), 1:1),
+        (extrema, v()), (extrema, m()), (findmax, v()), (findmin, v()), (view, v(), 1:1), (getindex, view(v(), 1:1), 1), (setindex!, view(v(), 1:1), 0.5, 1), (length, view(v(), 1:1)), (size, view(v(), 1:1)),
+        (eachindex, view(v(), 1:1)), (lastindex, view(v(), 1:1)), (iterate, view(v(), 1:1)), (iterate, view(v(), 1:1), 2)]
     # (a row that names a function's signature holds where the function keeps it: inference asks the function)
     unsure(v) = any(x -> missing, v)
     @test unsure([1]) === missing && Base.infer_return_type(unsure, (Vector{Int},)) === Union{Missing,Bool}

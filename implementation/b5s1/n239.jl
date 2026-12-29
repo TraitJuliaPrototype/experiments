@@ -27,7 +27,7 @@ using TraitWorld
 export Shape, area, twice, firstlen, shows, lines
 @trait Shape begin; area(s::Shape)::Float64; end
 twice(s::Shape)::Float64 = 2 * area(s)
-firstlen(v::Vector{T}) where {T} = isassigned(v, 1)      # (of Base, with no row)
+firstlen(v::Vector{T}) where {T} = @assume Base.mightalias(v, v)::Bool      # (of Base, with no row)
 shows(v::Vector{Any})::String = string(length(sort(v)))
 lines(x::Int)::String = string(x, "!")
 end
