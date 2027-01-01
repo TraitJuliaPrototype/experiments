@@ -1,0 +1,20 @@
+== Main.Plain: check_definitions
+  `colsum(t::Main.Plain.ColTable)` at mistakes.jl:19: sum(t) reaches iterate(::Dynamic{Main.Plain.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+  `field(t::Main.Plain.ColTable)` at mistakes.jl:20: the field `data` is no declared field of Main.Plain.ColTable
+  `spread(t::Main.Plain.ColTable)` at mistakes.jl:18: size(t) has no method
+  `through(t::Main.Plain.ColTable)` at mistakes.jl:24: helper(t) reaches length(::Dynamic{Main.Plain.ColTable}), which has no method
+good     line 17: bounded
+spread   line 18: line 18: size(t) has no method
+colsum   line 19: line 19: sum(t) reaches iterate(::Dynamic{Main.Plain.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl)
+field    line 20: line 20: the field `data` is no declared field of Main.Plain.ColTable
+leak     line 21: bounded
+wrap     line 22: bounded
+through  line 24: line 24: helper(t) reaches length(::Dynamic{Main.Plain.ColTable}), which has no method
+== a module that declares `bounded`: each mistake refused where it is defined
+good    accepted
+spread  refused: TraitUseError: `spread(t::Main.Bounded.ColTable)` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   size(t) has no method, at line 54
+colsum  refused: TraitUseError: `colsum(t::Main.Bounded.ColTable)` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   sum(t) reaches iterate(::Dynamic{Main.Bounded.ColTable}), which has no method (through sum → mapreduce → mapfoldl → mapfoldl_impl → foldl_impl → _foldl_impl), at line 55
+field   refused: TraitUseError: `field(t::Main.Bounded.ColTable)` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   the field `data` is no declared field of Main.Bounded.ColTable, at line 56
+leak    accepted
+through refused: TraitUseError: `through(t::Main.Bounded.ColTable)` is declared bounded, and is not bounded: read with `t` in a box, `Dynamic{Main.Bounded.ColTable}`: |   helper(t) reaches length(::Dynamic{Main.Bounded.ColTable}), which has no method, at line 58
+LIMIT: peak 275 MB, 2 s
