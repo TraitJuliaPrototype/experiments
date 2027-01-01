@@ -117,7 +117,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 
 - Searched with the model of both stages, but for the rows marked. Under A, B, C, D, B', C', D' and `Cu` each count is the one that the model of E-1031 alone gave.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
-- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.4 to 2.2 % of the calls did. This is no proof, and only up to these sizes.
+- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.4 to 2.2 % of the calls that enter a method did. This is no proof, and only up to these sizes.
 - **Nor with a value that does not convert** (the column `result`), which is a `MethodError` on the build too, in the rows searched again. S4 does not speak of it. With the model of E-1027 some did where a later definition came (finding 7 of §8's list for the model).
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
@@ -269,7 +269,7 @@ By hand in `build/differ.jl`, `build/logs/differ.log`; the smallest of each also
 - **Yes, as far as the search goes** (`Cf`): no call of a checked method ended in "no method".
 - **From a script that hands `[1.0, missing]` to checked code it takes:** each method with the vector's element type as a named variable, `f(v::Vector{T}) where {T}`; and each trait whose methods a checked package wrote, TraitTables' `Column` first. It leaves `f(xs::Iterable)` and the other traits that Base's own methods serve.
 - **The second loss is a raw union's alone.** (Corrected by the main session: `Option{T}` is a struct, one type. So `Vector{Option{Int}}`, a table's column with missing cells, stays a `Column`. A script's `Vector{Union{Missing,Float64}}` does not.)
-- **The repair: one type only where the body needs it** (`Ci`, "C by need"). The check reads a method with its variable open. If that passes, the variable takes unions. The search found no counterexample to it either, and in the shapes below it keeps 75 to 91 % of the right calls, where C' keeps 29 to 65 %.
+- **The repair: one type only where the body needs it** (`Ci`, "C by need"). The check reads a method with its variable open. If that passes, the variable takes unions. The search found no counterexample to it either, and in the shapes below it keeps 74 to 91 % of the right calls, where C' keeps 30 to 65 %.
 
 ### The rule, exactly
 
@@ -302,19 +302,20 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 
 | Shape | today | B' | C' | Cf | Ck | Ci |
 |---|---|---|---|---|---|---|
-| `family` 2 1 (checked methods only) | 1,321,374 | 91 % | 36 % | 36 % | 54 % | 83 % |
-| `helper` 2 1 (checked methods only) | 1,114,454 | 97 % | 62 % | 62 % | 62 % | 87 % |
-| `family helper later` 1 1 1 (checked methods only) | 10,868,797 | 87 % | 31 % | 31 % | 48 % | 79 % |
-| `family plain` 2 1 | 2,551,892 | not run | 36 % | 45 % | 53 % | 83 % |
-| `helper plain` 2 1 | 2,138,052 | not run | 63 % | 63 % | 63 % | 87 % |
-| `family later plain` 2 1 1 | 91,460,184 | not run | 33 % | 42 % | 51 % | 80 % |
-| `family helper later plain` 1 1 1 | 140,715,419 | not run | 29 % | 37 % | 46 % | 75 % |
+| `family` 2 1 (checked methods only) | 1,321,716 | 91 % | 36 % | 36 % | 54 % | 83 % |
+| `helper` 2 1 (checked methods only) | 1,114,634 | 97 % | 62 % | 62 % | 62 % | 87 % |
+| `family helper later` 1 1 1 (checked methods only) | 23,426,047 | 91 % | 34 % | 34 % | 52 % | 75 % |
+| `family plain` 2 1 | 2,552,552 | not run | 36 % | 45 % | 54 % | 83 % |
+| `helper plain` 2 1 | 2,138,388 | not run | 63 % | 63 % | 63 % | 87 % |
+| `family later plain` 2 1 1 | 91,465,124 | not run | 33 % | 42 % | 51 % | 80 % |
+| `family helper later plain` 1 1 1 | 188,388,048 | not run | 31 % | 39 % | 48 % | 74 % |
 
 **What `Ci` costs**
 - **What a method takes follows from its body.** A new line in a body can close the method to unions, and nothing in the signature shows it. A tool can: the check knows the line. For an exported function I would have the author write it, one way or the other.
 - **A method that is redefined at the prompt** with a body that needs one type does not replace the old one at a union (`redefined`): the old body still runs there. The alternative is to replace it and judge the callers again, as the build does today for a changed result.
 - **Still refused:** what B' refuses too, two places for one variable whose values happen to agree.
-- **Against B':** B' keeps 7 to 10 points more in the shapes where both ran. But B' judges earlier callers again, and a package can be refused for what another one does. `Ci` reads each method once.
+- **It refuses later definitions that C takes** (E-1031). An open variable may be `Any`, so a later method's result has to fit there too ("Found on the way"). In `helper later plain` 2 1 1 C by need takes 14.1 million programs and C' 15.5 million. Not built: to make the later method's variable one type where its result does not fit, rather than refuse the method. Then what it takes would also follow from what else is loaded.
+- **Against B':** B' keeps 6 to 16 points more of the right calls in five of the six shapes where both ran, and 3 less in the sixth (`family` 1 3). But B' judges earlier callers again, and a package can be refused for what another one does. `Ci` reads each method once.
 
 ### What the rule does to the library and the ports (by reading)
 
@@ -354,20 +355,21 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 
 | Shape (sizes of `f`, before, after) | accepted today | by Cf | by Ck | by Ci |
 |---|---|---|---|---|
-| `family`, 2 1 | 69,304 | 66,016 | 68,003 | 68,003 |
-| `helper`, 2 1 | 147,242 | 135,250 | 135,250 | 144,550 |
-| `family helper later`, 1 1 1 | 778,957 | 660,787 | 734,435 | 752,577 |
-| `plain`, 3 (`f` alone) | 165,319 | 164,118 | 164,118 | 164,118 |
-| `family plain`, 2 1 | 129,185 | 124,667 | 126,654 | 126,654 |
+| `family`, 2 1 | 69,172 | 66,001 | 67,988 | 67,988 |
+| `helper`, 2 1 | 146,869 | 135,125 | 135,125 | 144,425 |
+| `family helper later`, 1 1 1 | 1,759,033 | 1,571,246 | 1,701,167 | 1,680,853 |
+| `plain`, 3 (`f` alone) | 165,079 | 164,086 | 164,086 | 164,086 |
+| `family plain`, 2 1 | 128,933 | 124,640 | 126,627 | 126,627 |
 | `family plain`, 1 3 | 474,760 | 461,274 | 469,708 | 469,708 |
-| `helper plain`, 2 1 | 285,061 | 270,906 | 271,442 | 280,742 |
+| `helper plain`, 2 1 | 284,327 | 270,654 | 271,190 | 280,490 |
 | `helper plain`, 1 3 | 3,973,622 | 3,928,548 | 3,928,548 | 3,936,373 |
-| `later plain`, 2 0 1 | 134,019 | 132,152 | 132,152 | 132,152 |
-| `family later plain`, 2 1 1 | 4,528,701 | 4,366,909 | 4,427,294 | 4,427,294 |
-| `helper later plain`, 2 1 1 | 7,059,873 | 6,691,058 | 6,702,002 | 6,902,746 |
+| `later plain`, 2 0 1 | 133,695 | 132,125 | 132,125 | 132,125 |
+| `family later plain`, 2 1 1 | 4,519,141 | 4,366,582 | 4,426,967 | 4,426,967 |
+| `helper later plain`, 2 1 1 | 15,972,973 | 15,531,018 | 15,541,962 | 14,109,754 |
 | `family helper plain`, 1 1 | 214,564 | 197,182 | 206,058 | 210,550 |
-| `family helper later plain`, 1 1 1 | 9,987,460 | 9,097,374 | 9,545,922 | 9,733,202 |
+| `family helper later plain`, 1 1 1 | 13,476,098 | 12,425,378 | 12,986,472 | 13,096,840 |
 
+- **These counts are of the model of both stages** (§8). They differ from those of E-1033 alone: an equal signature replaces, and the order of two methods follows Julia's, so `later` has more programs.
 - **No call of C', Cf, Cg, Ck or Ci ended in "no method" in checked code, in any row,** nor in an ambiguity or a result outside the declared one. The same holds for `Cu`, B' and D' in the rows without `plain`. This is a search, not a proof.
 - Not finished: `helper later` 1 1 3 and `family helper plain` 1 2 with the new options; I stopped them.
 - `plain`: each method before `f` is tried checked and plain; a membership's method also with an unnamed variable; `later` after a membership is one more method of the operation.
