@@ -94,6 +94,8 @@ deriving Repr, BEq, Inhabited
 /-- The choices that the options A to D make. The default is today's rule, A. -/
 structure Rule where
   oneType : OneType := .nobody
+  /-- the same for the variables of a membership -/
+  memberOneType : OneType := .nobody
   /-- a call at known types where one is mixed is checked at the call's own types, through the methods it goes through -/
   atCall : Bool := false
   entering : Entering := .free
@@ -158,10 +160,12 @@ def World.isStandin (w : World) : Ty → Bool
   | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin || d.kind == .openStandin
   | _ => false
 
-/-- **`Self` alone** (types as sets, §5): in every operation of the trait, `Self` is the type of one plain argument, or of
-that and the plain result, and appears nowhere else. -/
+/-- **`Self` alone** (types as sets, §5) in one operation: it is the type of one plain argument, or of that and the plain
+result, and appears nowhere else. -/
+def selfAloneIn (args : List Ty) (result : Ty) : Bool :=
+  args.filter Ty.hasVar == [.var "Self"] && (result == .var "Self" || !result.hasVar)
+/-- `Self` is alone in every operation of the trait. -/
 def World.selfAlone (w : World) (trait : String) : Bool :=
-  (w.operations.filter (·.trait == trait)).all fun o =>
-    (o.args.filter Ty.hasVar) == [.var "Self"] && (o.result == .var "Self" || !o.result.hasVar)
+  (w.operations.filter (·.trait == trait)).all fun o => selfAloneIn o.args o.result
 
 end TraitBound

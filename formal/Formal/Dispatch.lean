@@ -47,9 +47,9 @@ deriving Repr, BEq, Inhabited
 abbrev Solution := List (String × Solved)
 def Solution.types (σ : Solution) : List (String × Ty) := σ.map fun (x, s) => (x, s.type)
 
-/-- Does the variable stand for one type only, under the world's rule? -/
-def World.restricts (w : World) (v : Var) : Bool :=
-  match w.rule.oneType with
+/-- Does the variable stand for one type only? -/
+def OneType.restricts (o : OneType) (v : Var) : Bool :=
+  match o with
   | .nobody => false
   | .annotated => v.one
   | .named => v.named || v.one
@@ -79,7 +79,7 @@ def World.isMember (w : World) : Nat → Ty → String → List Membership → A
   | 0, _, _, _ => .fuel
   | _+1, _, _, [] => .no
   | n+1, s, trait, m :: ms =>
-    (if m.trait == trait then w.fits n m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
+    (if m.trait == trait then w.fits n w.rule.memberOneType m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
 
 /-- Parameters are compared by equality, and equality does not know the world (finding 1227, law L6). -/
 def World.sameParams (w : World) : Nat → List Ty → List Ty → Notes → Ans Notes
@@ -100,17 +100,17 @@ def World.equal (w : World) : Nat → Ty → Ty → Ans Unit
   | n+1, a, b => if a == b then .yes () else (w.under false n a b []).andThen fun _ => (w.under false n b a []).andThen fun _ => .yes ()
 
 /-- Do types fit a signature with variables, and what does each variable stand for? -/
-def World.fits (w : World) : Nat → List Var → List (Ty × Ty) → Ans Solution
-  | 0, _, _ => .fuel
-  | n+1, vars, pairs =>
-    (pairs.foldl (fun (β : Ans Notes) (s, t) => β.andThen (w.under true n s t ·)) (.yes [])).andThen fun β => w.solve n vars β []
+def World.fits (w : World) : Nat → OneType → List Var → List (Ty × Ty) → Ans Solution
+  | 0, _, _, _ => .fuel
+  | n+1, one, vars, pairs =>
+    (pairs.foldl (fun (β : Ans Notes) (s, t) => β.andThen (w.under true n s t ·)) (.yes [])).andThen fun β => w.solve n one vars β []
 
 /-- Each variable in turn, against its bound. A variable at two plain places and no other has to be one type, the same at
 both (Julia's diagonal rule). A variable that the rule restricts is no union, trait or open stand-in. -/
-def World.solve (w : World) : Nat → List Var → Notes → Solution → Ans Solution
-  | 0, _, _, _ => .fuel
-  | _+1, [], _, σ => .yes σ
-  | n+1, v :: vs, β, σ =>
+def World.solve (w : World) : Nat → OneType → List Var → Notes → Solution → Ans Solution
+  | 0, _, _, _, _ => .fuel
+  | _+1, _, [], _, σ => .yes σ
+  | n+1, one, v :: vs, β, σ =>
     let f := β.at v.name
     (show Ans Solved from match f.fixed, f.plain with
       | some u, ps => (ps.foldl (fun (r : Ans Notes) s => r.andThen fun _ => w.under true n s u []) (.yes [])).andThen fun _ => .yes ⟨u, true⟩
@@ -118,8 +118,8 @@ def World.solve (w : World) : Nat → List Var → Notes → Solution → Ans So
       | none, [s] => .yes ⟨s, w.isConcrete s⟩
       | none, s :: ps => if w.isConcrete s then (ps.foldl (fun (r : Ans Unit) p => r.andThen fun _ => w.equal n p s) (.yes ())).andThen fun _ => .yes ⟨s, true⟩ else .no
     ).andThen fun s =>
-      if w.restricts v && s.exact && !w.isConcrete s.type then .no else
-        (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n vs β ((v.name, s) :: σ)
+      if one.restricts v && s.exact && !w.isConcrete s.type then .no else
+        (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n one vs β ((v.name, s) :: σ)
 end
 
 /-- Enough for every type in this project: a step goes to a part of a type, or one step up. -/
@@ -147,7 +147,7 @@ def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 
 /-- The method's variables at these argument types, if it applies. -/
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
-  if m.params.length == ts.length then w.fits depth m.vars (ts.zip m.argTypes) else .no
+  if m.params.length == ts.length then w.fits depth w.rule.oneType m.vars (ts.zip m.argTypes) else .no
 
 /-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
 def World.narrower (w : World) (a b : Method) : Bool :=

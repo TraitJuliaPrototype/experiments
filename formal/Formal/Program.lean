@@ -35,7 +35,7 @@ def World.add (w : World) : Item → World
       { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t.hasVar then Ty.any else t), result := seen
         body := .call fn (.field (.arg "x0") "held" :: names.tail.map Ex.arg) }
     { w with
-      methods := ops.map forward ++ w.methods
+      methods := (ops.filter fun (_, args, result) => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
       members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
   | .method m => { w with methods := m :: w.methods }
   | .implement m => { w with members := m :: w.members }
@@ -63,25 +63,6 @@ where
     | [] => .ok w
     | i :: rest => do go (← w.accept i before) (i :: before) rest
 
-/-- A call at the top level, `fn(args…)`, whose arguments are values already made. It is one that the rule stands for: under a
-rule that looks at calls, its own line is checked too. -/
-def World.callChecked (w : World) (fn : String) (args : List Val) : Bool :=
-  !w.rule.atCall || (w.answer reading fn (args.map Val.type)) matches .ok _
-
-/-- Is the value one that a program can make: each field's value is in its field's type? -/
-def World.canMake (w : World) : Nat → Val → Bool
-  | 0, _ => false
-  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft
-
-/-- **S4.** Take any program whose definitions are all accepted under the rule, and any call of one of its methods. Once the
-method is entered, the run never ends in "no method". A call that finds no method itself is the caller's fault, not the
-method's: `cast` leaves it out. `promised` says for which methods the rule makes the promise. -/
-def S4 (rule : Rule) (promised : World → Method → Bool := fun _ _ => true) : Prop :=
-  ∀ (program : List Item) (w : World) (fn : String) (args : List Val) (m : Method) (σ : Solution) (n : Nat),
-    load rule program = .ok w → args.all (w.canMake n) → w.callChecked fn args →
-    w.pick fn (args.map Val.type) = .one m σ → promised w m →
-    (w.runMethod n m σ.types args).lacksMethod = false
-
 /-! ## The options -/
 
 /-- **A, today:** a method is read once, each variable as one type. -/
@@ -89,11 +70,37 @@ def A : Rule := {}
 /-- **B, checked where mixed** (finding 1161, parts 2 and 3, as worded). -/
 def B : Rule := { atCall := true, entering := .oneType }
 /-- **C, one type always:** a named variable, of a method or a membership, is no union. -/
-def C : Rule := { oneType := .named }
+def C : Rule := { oneType := .named, memberOneType := .named }
 /-- **D, the author says:** B, and C where `@enforce_concrete_only T` is written. -/
 def D : Rule := { B with oneType := .annotated }
 
-/-- D promises a pass that is final where every variable is annotated. -/
-def annotated (_ : World) (m : Method) : Bool := m.vars.all (·.one)
+/-! ## The statement -/
+
+/-- Is the value one that a program can make: each field's value is in its field's type? -/
+def World.canMake (w : World) : Nat → Val → Bool
+  | 0, _ => false
+  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft
+
+/-- Is a pass final for this method, whatever it is called with? Under A and C for every method. Under B for none. Under D
+(types as sets, §5) where each variable is annotated or bounded by a trait with `Self` alone, and each trait that types an
+argument has `Self` alone. -/
+def World.final (w : World) (m : Method) : Bool :=
+  let alone := fun (t : Ty) => match t with | .app c [] => w.isConcrete t || ((w.typeDef? c).any (·.kind == .trait) && w.selfAlone c) | _ => false
+  match w.rule.atCall, w.rule.oneType with
+  | false, _ => true
+  | true, .annotated => m.vars.all (fun v => v.one || alone v.bound) && m.argTypes.all fun t => t.hasVar || alone t
+  | true, _ => false
+
+/-- For which calls the rule stands: where a pass is not final, for a call whose own line passes the check. -/
+def World.standsFor (w : World) (m : Method) (args : List Val) : Bool :=
+  w.final m || (w.answer reading m.fn (args.map Val.type)) matches .ok _
+
+/-- **S4.** Take any program whose definitions are all accepted under the rule, and any call for which the rule stands. Once the
+method is entered, the run never ends in "no method". A call that finds no method itself is the caller's fault, and `pick`
+leaves it out. -/
+def S4 (rule : Rule) : Prop :=
+  ∀ (program : List Item) (w : World) (fn : String) (args : List Val) (m : Method) (σ : Solution) (n : Nat),
+    load rule program = .ok w → args.all (w.canMake n) → w.pick fn (args.map Val.type) = .one m σ → w.standsFor m args →
+    (w.runMethod n m σ.types args).lacksMethod = false
 
 end TraitBound

@@ -113,7 +113,7 @@ def World.answer (w : World) : Nat → String → List Ty → Checked Ty
       return σ.result m.result
     | .tied => .error (.unanswered f ts)   -- the run may end in two methods that fit; the check refuses it
     | .none =>
-      let declared := w.operations.filterMap fun o => match w.fits depth [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with
+      let declared := w.operations.filterMap fun o => match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with
         | .yes σ => if o.fn == f && o.args.length == ts.length then some (σ.result o.result) else none
         | _ => none
       match declared with | r :: _ => .ok r | [] => .error (.unanswered f ts)
@@ -137,7 +137,7 @@ def World.enter (w : World) : Nat → Ty → Ty → Checked Unit
         for d in w.types do
           if d.kind == .trait && (how == .contract || t.parts.contains (.con d.name)) then
             if (w.sub p (.con d.name)) then match how with
-              | .oneType => unless ({ w with rule := { w.rule with oneType := .all } }).sub p (.con d.name) && !(p matches .app "Dynamic" _ && w.mixed depth p) do throw (.forgotten p t)
+              | .oneType => unless ({ w with rule := { w.rule with memberOneType := .all } }).sub p (.con d.name) && !(p matches .app "Dynamic" _ && w.mixed depth p) do throw (.forgotten p t)
               | _ => w.contract n p d.name
 
 /-- **The membership check** at one type: each operation of the trait, at `Self := s`, is answered by a method, with a
