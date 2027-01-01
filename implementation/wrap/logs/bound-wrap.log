@@ -1,0 +1,24 @@
+node csp14c10, load 30.50 19.35 16.13, 2027-01-01T19:52:51+01:00, wrap: julia 0e4d142833, TraitWorld eee5c84, sources a14e977e7
+W{Int,M}, W                                   <: true  declared true  typejoin W                              tmerge W
+W{Int,M}, W{Float64,M}                        <: false declared false typejoin W{P, M} where P                tmerge Union{W{Float64, M}, W{Int64, M}}
+W{Int,D}, W{Float64,D}  (declared member)     <: false declared false typejoin W{P, D} where P                tmerge Union{W{Float64, D}, W{Int64, D}}
+W{Int,M}, W{Int,X} where X<:Marked            <: true  declared true  typejoin W{Int64}                       tmerge W{Int64}
+W{Int,M}, W{Int,D}                            <: false declared false typejoin W{Int64}                       tmerge Union{W{Int64, D}, W{Int64, M}}
+V{Int,M}, V{Float64,M}                        <: false declared false typejoin V{P, M} where P                tmerge Union{V{Float64, M}, V{Int64, M}}
+V{Int,M}, V{P,X} where {P,X<:Marked}          <: true  declared false typejoin V                              tmerge Union{V{Int64, M}, V{P, X} where {P, X<:Marked}}
+C1{M}, C2{M}                                  <: false declared false typejoin AW{M}                          tmerge Union{C1{M}, C2{M}}
+C1{M}, AW                                     <: true  declared true  typejoin AW                             tmerge AW
+Vector{W{Int,M}}, Vector{<:W}                 <: true  declared true  typejoin Vector{<:W}                    tmerge Vector{<:W}
+Tuple{W{Int,M}}, Tuple{W}                     <: true  declared true  typejoin Tuple{W}                       tmerge Tuple{W}
+inferred of pick: Union{W{Float64, M}, W{Int64, M}}
+inferred of loop: Union{W{Float64, M}, W{Int64, M}}
+inferred of five kinds: W{P, M} where P
+  the same with no bound: V{P, M} where P
+by the chain: W{Int64, M}, W{Float64, M} -> W{P, M} where P
+by the chain: C1{M}, C2{M} -> AW{M}
+by the chain: W{Int64, M}, W{Int64, D} -> W{Int64}
+by the chain: W{Int64, M}, W -> W
+differs: Base.ReinterpretArray{T, N, S, A, IsReshaped} where {T, N, A<:Union{SubArray{T, N, A, I, true} where {T, N, A<:DenseArray, I<:Union{Tuple{Vararg{Real}}, Tuple{AbstractUnitRange, Vararg{Any}}}}, DenseArray}, IsReshaped, S}, Base.ReinterpretArray{T, N, S, A, false} where {T, N, S, A<:AbstractArray{S, N}}: AbstractArray | Base.ReinterpretArray
+differs: Base.ReinterpretArray{T, N, S, A, IsReshaped} where {T, N, A<:Union{SubArray{T, N, A, I, true} where {T, N, A<:DenseArray, I<:Union{Tuple{Vararg{Real}}, Tuple{AbstractUnitRange, Vararg{Any}}}}, DenseArray}, IsReshaped, S}, Base.ReinterpretArray: AbstractArray | Base.ReinterpretArray
+differs: Base.ReinterpretArray{T, N, S, A, IsReshaped} where {T, N, A<:Union{SubArray{T, N, A, I, true} where {T, N, A<:DenseArray, I<:Union{Tuple{Vararg{Real}}, Tuple{AbstractUnitRange, Vararg{Any}}}}, DenseArray}, IsReshaped, S}, Base.ReinterpretArray{T, N, S, A, true} where {T, N, S, A<:(AbstractArray{S})}: AbstractArray | Base.ReinterpretArray
+pairs of Base's types: 13417569, differing: 3

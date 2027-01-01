@@ -1,0 +1,211 @@
+node csp14c04, load 73.20 58.53 51.13, 2027-01-01T17:29:29+01:00, base: julia f8d7124bbc, TraitWorld eee5c84, sources cc4909bf9
+#### the product setting
+== M a member
+WT <: W                                 true
+WT <: W{Int}                            true
+WT <: WI                                true
+CT <: AW                                true
+VT <: VS                                true
+Vector{WT} <: Vector{<:W}               true
+Tuple{WT} <: Tuple{W}                   true
+Type{WT} <: Type{<:W}                   true
+All{Tuple{W,Any}}                       true
+declared WT, W                          false
+declared WT, W{Int}                     false
+declared CT, AW                         false
+declared VT, VS                         false
+meet WT, W                              W{Int64, M}
+meet CT, AW                             CT
+meet Tuple{WT,Any}, Tuple{W,Int}        Tuple{W{Int64, M}, Int64}
+meet Vector{WT}, Vector{<:W}            Vector{W{Int64, M}}
+meet Ref{<:Any}, Ref{<:W}               Tuple{Ref{W{Int64, M}}, Int64}
+union WT, W                             Union{W, WT}
+same_type of the union                  false
+W == W by the body                      true
+same_type by the body                   true
+typejoin WT, W                          Any
+tmerge WT, W                            Union{W, WT}
+morespecific Tuple{WT}, Tuple{W}        true
+morespecific Tuple{W}, Tuple{WT}        false
+w isa W                                 true
+c isa AW                                true
+u isa VS                                true
+compiled isaW                           true
+compiled isaAW                          true
+compiled isV                            true
+f(w)                                    wrapper
+g(w)                                    partial
+h(c)                                    super
+k(w)                                    exact
+v(u)                                    tighter
+compiled f(w)                           wrapper
+compiled g(w)                           partial
+compiled h(c)                           super
+compiled k(w)                           exact
+compiled v(u)                           tighter
+methods f(::WT)                         1
+which f(::WT)                           Tuple{typeof(f), W}
+which k(::WT)                           Tuple{typeof(k), W{Int64, M}}
+W{Int,M} written                        W{Int64, M}
+W(2, M())                               W{Int64, M}(2, M())
+convert(W, w)                           true
+W[w]                                    Vector{W}
+setindex                                Vector{W}
+field typed W                           Nothing
+== M taken back
+WT <: W                                 false
+WT <: W{Int}                            false
+WT <: WI                                false
+CT <: AW                                false
+VT <: VS                                false
+Vector{WT} <: Vector{<:W}               false
+Tuple{WT} <: Tuple{W}                   false
+Type{WT} <: Type{<:W}                   false
+All{Tuple{W,Any}}                       false
+declared WT, W                          false
+declared WT, W{Int}                     false
+declared CT, AW                         false
+declared VT, VS                         false
+meet WT, W                              Union{}
+meet CT, AW                             Union{}
+meet Tuple{WT,Any}, Tuple{W,Int}        Union{}
+meet Vector{WT}, Vector{<:W}            Union{}
+meet Ref{<:Any}, Ref{<:W}               Union{}
+union WT, W                             Union{W, WT}
+same_type of the union                  false
+W == W by the body                      true
+same_type by the body                   true
+typejoin WT, W                          Any
+tmerge WT, W                            Any
+morespecific Tuple{WT}, Tuple{W}        true
+morespecific Tuple{W}, Tuple{WT}        false
+w isa W                                 true
+c isa AW                                false
+u isa VS                                false
+compiled isaW                           true
+compiled isaAW                          false
+compiled isV                            false
+f(w)                                    any
+g(w)                                    any
+h(c)                                    any
+k(w)                                    exact
+v(u)                                    any
+compiled f(w)                           any
+compiled g(w)                           any
+compiled h(c)                           any
+compiled k(w)                           exact
+compiled v(u)                           any
+methods f(::WT)                         1
+which f(::WT)                           Tuple{typeof(f), Any}
+which k(::WT)                           Tuple{typeof(k), WT}
+W{Int,M} written                        raises TypeError: in W, in X, expected X<:Marked, got Type{M}
+W(2, M())                               raises MethodError: no method matching W(::Int64, ::M)
+convert(W, w)                           raises MethodError: Cannot `convert` an object of type 
+W[w]                                    raises MethodError: Cannot `convert` an object of type 
+setindex                                raises MethodError: no method matching _setindex!(::Vector{W}, ::WT, ::Int64)
+field typed W                           Nothing
+#### --compile-by-facts=all
+== M a member
+WT <: W                                 true
+WT <: W{Int}                            true
+WT <: WI                                true
+CT <: AW                                true
+VT <: VS                                true
+Vector{WT} <: Vector{<:W}               true
+Tuple{WT} <: Tuple{W}                   true
+Type{WT} <: Type{<:W}                   true
+All{Tuple{W,Any}}                       true
+declared WT, W                          false
+declared WT, W{Int}                     false
+declared CT, AW                         false
+declared VT, VS                         false
+meet WT, W                              W{Int64, M}
+meet CT, AW                             CT
+meet Tuple{WT,Any}, Tuple{W,Int}        Tuple{W{Int64, M}, Int64}
+meet Vector{WT}, Vector{<:W}            Vector{W{Int64, M}}
+meet Ref{<:Any}, Ref{<:W}               Tuple{Ref{W{Int64, M}}, Int64}
+union WT, W                             Union{W, WT}
+same_type of the union                  false
+W == W by the body                      true
+same_type by the body                   true
+typejoin WT, W                          Any
+tmerge WT, W                            Union{W, WT}
+morespecific Tuple{WT}, Tuple{W}        true
+morespecific Tuple{W}, Tuple{WT}        false
+w isa W                                 true
+c isa AW                                true
+u isa VS                                true
+compiled isaW                           true
+compiled isaAW                          true
+compiled isV                            true
+f(w)                                    wrapper
+g(w)                                    partial
+h(c)                                    super
+k(w)                                    exact
+v(u)                                    tighter
+compiled f(w)                           wrapper
+compiled g(w)                           partial
+compiled h(c)                           super
+compiled k(w)                           exact
+compiled v(u)                           tighter
+methods f(::WT)                         1
+which f(::WT)                           Tuple{typeof(f), W}
+which k(::WT)                           Tuple{typeof(k), W{Int64, M}}
+W{Int,M} written                        W{Int64, M}
+W(2, M())                               W{Int64, M}(2, M())
+convert(W, w)                           true
+W[w]                                    Vector{W}
+setindex                                Vector{W}
+field typed W                           Nothing
+== M taken back
+WT <: W                                 false
+WT <: W{Int}                            false
+WT <: WI                                false
+CT <: AW                                false
+VT <: VS                                false
+Vector{WT} <: Vector{<:W}               false
+Tuple{WT} <: Tuple{W}                   false
+Type{WT} <: Type{<:W}                   false
+All{Tuple{W,Any}}                       false
+declared WT, W                          false
+declared WT, W{Int}                     false
+declared CT, AW                         false
+declared VT, VS                         false
+meet WT, W                              Union{}
+meet CT, AW                             Union{}
+meet Tuple{WT,Any}, Tuple{W,Int}        Union{}
+meet Vector{WT}, Vector{<:W}            Union{}
+meet Ref{<:Any}, Ref{<:W}               Union{}
+union WT, W                             Union{W, WT}
+same_type of the union                  false
+W == W by the body                      true
+same_type by the body                   true
+typejoin WT, W                          Any
+tmerge WT, W                            Any
+morespecific Tuple{WT}, Tuple{W}        true
+morespecific Tuple{W}, Tuple{WT}        false
+w isa W                                 true
+c isa AW                                false
+u isa VS                                false
+compiled isaW                           true
+compiled isaAW                          false
+compiled isV                            false
+f(w)                                    any
+g(w)                                    any
+h(c)                                    any
+k(w)                                    exact
+v(u)                                    any
+compiled f(w)                           any
+compiled g(w)                           any
+compiled h(c)                           any
+compiled k(w)                           exact
+compiled v(u)                           any
+methods f(::WT)                         1
+which f(::WT)                           Tuple{typeof(f), Any}
+which k(::WT)                           Tuple{typeof(k), WT}
+W{Int,M} written                        raises TypeError: in W, in X, expected X<:Marked, got Type{M}
+W(2, M())                               raises MethodError: no method matching W(::Int64, ::M)
+convert(W, w)                           raises MethodError: Cannot `convert` an object of type 
+W[w]                                    raises MethodError: Cannot `convert` an object of type 
+setindex                                raises MethodError: no method matching _setindex!(::Vector{W}, ::WT, ::Int64)
+field typed W                           Nothing

@@ -1,0 +1,56 @@
+node csp14c04, load 69.58 70.98 69.66, 2027-01-01T20:15:13+01:00
+julia 0e4d142833 (07bb96eac8*), TraitWorld eee5c84 TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
+== join.jl
+
+  1 dependency had output during precompilation:
+┌ TraitArrayTools
+│  [ Info: TraitArrayTools: fully typed, given 3 calls read from Julia's code
+└  
+names ODEProblem ODEProblem
+parameter 1: same
+parameter 2: differs: Vector{Float64}  |  Nothing
+parameter 3: same
+parameter 4: same
+typejoin: ODEProblem{Float64, P, Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Flo
+A <: J true, B <: J true
+eltype [a, b]: ODEProblem{Float64, P, Dynamic{All{Callable{Tuple{Vector{Float64}, Vector{Float64}, Float64}, Nothing}, Callable{Tuple{Vector{ForwardDiff.Dual{ODECore.ODETag, Float64, 8}}, Vector{ForwardDiff.Dual{ODE
+== join-min.jl
+typejoin(W{Int64, M}, W{Float64, M}) = W{P, M} where P
+eltype W{P, M} where P
+map: W{P, M} where P
+== two-models.jl
+eltype not Any; solved: [[0.09071801185560903, 0.01646092124516886], [0.09491768228737228, 0.01817572585419255]]
+inferred of ends: Any
+fully typed: main(::Vector{String})
+  10 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:7  iterate(::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:7  getindex(::Any, ::Int64)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:7  println(::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:7  iterate(::Any, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:6  Base.Generator(::var"#ends##0#ends##1", ::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models.jl:6  collect(::Any)
+  … 4 more
+== two-models-p.jl
+eltype not Any; solved: [[0.09071801185560903, 0.01646092124516886], [5.571036526866057e-10, 1.1713277277054448e-9]]
+inferred of ends: Any
+fully typed: main(::Vector{String})
+  13 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:7  iterate(::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:7  getindex(::Any, ::Int64)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:7  println(::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:7  iterate(::Any, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:6  Base.Generator(::var"#ends##0#ends##1", ::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-p.jl:6  collect(::Any)
+  … 7 more
+== two-models-typed.jl
+eltype not Any; solved: [[0.09071801185560903, 0.01646092124516886], [5.571036526866057e-10, 1.1713277277054448e-9]]
+inferred of ends: Vector
+fully typed: main(::Vector{String})
+  23 calls a build resolves are dispatched when it runs in a session (not fully typed in a session):
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-typed.jl:7  iterate(::Vector)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-typed.jl:7  getindex(::Any, ::Int64)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-typed.jl:7  println(::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-typed.jl:7  iterate(::Vector, ::Any)
+  /p/projects/coen/julia-trait-bound/wt/wrap-exp/implementation/ux2/two-models-typed.jl:5  getindex(::Type{ODEProblem}, ::Any, ::Any)
+  array.jl:815  Compiler.return_type(::typeof(Base._iterator_upper_bound), ::Type{Tuple{Base.Generator{Vector{ODEProblem}, var"#ends##0#ends##1"}}})
+  … 17 more
