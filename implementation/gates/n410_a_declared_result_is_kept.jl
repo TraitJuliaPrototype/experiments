@@ -11,7 +11,7 @@ tests(f, T) = count(s -> Meta.isexpr(s, :call) && s.args[1] == GlobalRef(Core, :
 module M
 using TraitWorld
 @trait_module
-export Grow, gsz, Wrong, Right, Held, Elt, item, Bag, Row, direct, via, boxed, plus, effect, splat, kind, mk
+export Grow, gsz, Wrong, Right, Held, Elt, item, Bag, Row, direct, via, boxed, plus, effect, splat, kind, mk, Ty, ty, Pair1
 @trait Grow begin
     gsz(x::Grow)::Int
 end
@@ -40,6 +40,19 @@ kind(::Type{Held}) = Ref{Any}("no")[]
 @implement Kind Held
 mk() = kind(Held)
 first2(b) = item(b, 2)
+# a trait with a type for a member: a tuple holds the type `Int` as a `DataType`
+@trait Ty begin
+    ty(x::Ty)::Symbol
+end
+ty(::Type{Int}) = :Int
+@implement Ty Type{Int}
+@trait Nx begin
+    nx(x::Nx)::Tuple{Ty, Int}
+end
+struct Pair1; x::Any; end;  nx(p::Pair1) = (p.x, 1)
+@implement Nx Pair1
+each(v) = (n = 0; for x in v; n += ty(x) === :Int; end; n)
+one1(p) = nx(p)
 end
 using .M
 
@@ -61,6 +74,9 @@ ok(ans(M.first2, Bag{Int}(Any[1, 2])) === 2 && named(ans(M.first2, Bag{Int}(Any[
 ok(named(ans(M.mk), "kind", "Held"), "an operation at the type")
 # proved: no test. Not proved: one
 ok(tests(M.direct, (Right,)) == 0 && tests(M.direct, (Held,)) == 1 && tests(M.plus, (Held,)) == 1, "the tests in the code")
+# the loop over a vector of trait values is proved; a value that no tuple's type can state is not refused
+ok(tests(M.each, (Vector{Grow},)) == 0 && tests(M.each, (Vector{Ty},)) == 0 && ans(M.each, Ty[Int, Int]) === 2, "a loop over types")
+ok(ans(M.one1, Pair1(Int)) === (Int, 1) && ans(M.one1, Pair1("a")) isa TypeError, "a tuple that holds a type")
 # plain code: v1.13.2's meaning. A method with a trait in its signature is trait code in any module
 plain(x) = gsz(x)
 mine(x::Grow) = gsz(x)
