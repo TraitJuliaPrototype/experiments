@@ -70,7 +70,7 @@ So the rule replaces the check for results and for missing methods. For fields, 
 
 ## Part 2. The build
 
-**State:** the second part is built, after the independent review ([REVIEW.md](REVIEW.md)), and `next` with `wrap` is merged into it (2027-01-01): part 2b. Its gates and random programs pass. Next: the nine oracles on these heads; the merge of `noread` when the main session orders it; the main session's answer to finding 1280. The numbers of part 2 are of the first part's heads (julia f493fafdd4, TraitWorld 2d0ddaa).
+**State:** the second part is built, after the independent review ([REVIEW.md](REVIEW.md)), and `next` with `wrap` is merged into it (2027-01-01): part 2b. Its gates, the random programs and the nine oracles pass (one checker's annotation came after them: julia f2178e8629, not built). Next: the merge of `noread` when the main session orders it; the main session's answer to finding 1280. The numbers of part 2 are of the first part's heads (julia f493fafdd4, TraitWorld 2d0ddaa).
 
 - julia `result`: on `next` ad32c3a416 (with `tjoin` and `wrap`), +500 −58 lines. TraitWorld `result`: on `unified` eee5c84, +31 −32. Experiments `result`: on `main` bb8a49fba.
 - The base of every comparison is `next` f8d7124bbc, before `wrap`, with the same library (`wt/tjoin-julia`, `wt/tjoin-root`).
@@ -148,24 +148,25 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 - At an abstract argument type a later membership can not always be recorded.
 - `positive_fold_blocked` calls some answers a membership's that the declared types prove: `Union{Nothing,Tuple{X,Int}} <: Union{Nothing,Tuple{X,Any}}`. The stage asks the declared types first; its other callers do not.
 
-### The oracles, on the final heads
+### The oracles
 
-`implementation/oracle-runs/result/summary.md`; the reference is `oracle-runs/tjoin`.
+`implementation/oracle-runs/result/summary.md`: the second part's heads, julia abcf9e7539 (with `wrap`), TraitWorld 5c1b041. The reference is `oracle-runs/wrap2`.
 
 | Oracle | Result |
 |---|---|
 | corpus | 479 of 484; the 5 known |
-| gates | 352 passed, 2 known (n75, n130). n410 to n413 are new |
+| gates | 360 passed, 2 known (n75, n130). n410 to n413 and n430 to n432 are new |
 | lib | 29 of 29 |
 | suites | TraitDifferentialEquations and the forks pass; ndport has its 2 known |
 | mbuilds | 4 builds, 0 errors, outputs equal, PNG equal |
 | base | 2 known |
 | scan | known |
-| record | nothing unexpected |
-| sagc | 14 files, 0 findings |
+| record | nothing unexpected: 505 known items, `wrap2`'s 509 without its 4 calls of `Core._declared_result`, which the stage's record reads as a call of the compiler's own |
+| sagc | 14 files, 1 finding: the new `package_root` lacked an annotation. Repaired in f2178e8629, 0 findings there |
 
-- They ran twice. The first run, on julia d2df52a4d2, showed the two faults of the stage that the table above names. The second is on the final heads.
-- **The binaries are 38 to 49 kB larger**, 0.6 to 0.8 %: the ODE's 6,819,456 → 6,868,856 bytes (`mbuilds.txt` of both runs). The cause was not examined.
+- **julia f2178e8629 is not built.** It adds one annotation for the checker to abcf9e7539, which a compiler reads as nothing. The next merge builds it.
+- The first part ran them on its own heads, with the same verdicts. Its first run, on julia d2df52a4d2, showed the two faults of the stage that the table above names.
+- **The binaries are 46 to 67 kB larger than `wrap2`'s**, 0.7 to 1.0 %: the ODE's 6,677,288 → 6,743,856 bytes (`mbuilds.txt` of both runs). The cause was not examined.
 
 ## Part 2b. After the independent review
 
@@ -214,6 +215,7 @@ On julia abcf9e7539 (the stage with `next` ad32c3a416, `wrap`, merged) and Trait
 | `for t in c::Iterable{Ty}` and `(t, n) = nx(p); nm(t)` pass the bounds check, and run | holds | gate n430; `q5_typed-result.log` |
 | random results and values against a model, the same code asked again after each of three memberships (new, `probe/places_random.jl`) | 20 seeds of 40 programs, 307,200 answers, 0 wrong; with a wrong model it finds 116 in 3,840 | `places.log` |
 | the reviewers' random programs | 2,100 programs, 46,142 calls, 0 not as the rule says | `fuzz.log` |
+| speed, by turns with the base before `wrap` | `describe` 2,694 µs (2,697), `solve` 13.87 µs (13.85), a loop over boxed members 1.145 ns each (1.172), a result not proved 0.95 (13.2); plain code answers the 131,839 questions as v1.13.2, `first.jl` 19,900 M instructions on both; its run times are 0.69 to 1.12 of the base's | `speed.log` |
 | gates n241, n269, n35, n351 to n356, n410 to n413, n41, n420 to n424, n43, n430 to n432 | pass, product and `all`; n35 under `all` has the 10 failures it has on the base too | `gates.log`, `../gates-base-n35.log` |
 
 ### What the place-by-place test costs (finding 1282)
