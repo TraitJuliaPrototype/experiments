@@ -20,7 +20,8 @@ So the join of two members of a trait is what v1.13.2 says of the two types with
 | No slower | **Met for joins and inference.** `typejoin` is faster, inference the same. `==` of two types takes 0.3 to 0.5 ns more in the median (the table below) | `logs/time.log` |
 | New gates | **Met.** n405 to n409, in the product setting and under `all`; the base fails all five in both settings (n405 and n406 do not end) | `logs/gates-{base,tjoin}.log` |
 | The gates that failed in the first oracle run | **Met.** n41, n45, n49, n241, n297, n298 and `w155b/gate_d11` end well. On the base n241 alone fails: its allow list names the stage's questions | `logs/named-{base,tjoin}.log` |
-| The nine oracles | @@ORACLES | `../oracle-runs/tjoin/summary.md`, against `../oracle-runs/opt/` |
+| The nine oracles | **Met: no failure that `opt` does not have.** Gates 348 of 350 (n75, n130: known). corpus 479 of 484, lib 29 of 29, and in suites, base, scan and record the same failing items as `opt`, line by line. mbuilds and sagc pass. `record` read 422,995 calls (`opt`: 423,447), so it covers the library | `../oracle-runs/tjoin/summary.md`, `record.counts`, against `../oracle-runs/opt/` |
+| The random programs of `edge`, `drops`, `late`, `cycle` | **No stale answer, and the base's counts.** One difference: of 12,000 codes 7,697 ended for nothing, 7,696 on the base. Three load orders of one program of `late` crash on both | `logs/random/*/*-{base,tjoin}.log` |
 
 **The time** (`logs/time.log`: five rounds, the two builds by turns on one node that other jobs half filled; medians):
 
@@ -145,8 +146,8 @@ The rule holds, and for some forms its answer is not what a user expects. No oth
 - **The proposal, not built:** where one of the two types *is* the trait, `typejoin(X, S)` is a question about `S <: X`, not a search for a common supertype, and the join answers `X`. It was laid over `typejoin` in a session for the last column only.
   - It repairs rows 1 to 3. Row 4 needs more: the join never sees `X`.
   - **It makes the join depend on a membership:** the one between the two types it is given, and no other. `vcat(xs, [G()])` is `Vector{Any}`, after `@implement X G` `Vector{X}`, after `delete_membership(X, G)` `Vector{Any}` again.
-  - Where the trait's owner or the member's declares it in the module that defines the one or the other, the membership is there whenever both types are: loading another package changes no answer. It changes with a membership declared elsewhere: by a third package, by an extension, at the prompt.
-  - **The order of three types matters** (last row): `typejoin` is associative in v1.13.2, and would no longer be.
+  - By reasoning, not by a probe: where the trait's owner or the member's declares it in the module that defines the one or the other, the membership is there whenever both types are: loading another package changes no answer. It changes with a membership declared elsewhere: by a third package, by an extension, at the prompt.
+  - **The order of three types matters** (last row). In v1.13.2 both orders give one answer.
   - Inference could no longer fold such a join without the membership's edge. Not measured.
 - **What to write today:** `X[x for x in xs]`, `collect(X, xs)`, `map!`, `X[S(), D()]`.
 
@@ -163,7 +164,7 @@ The rule holds, and for some forms its answer is not what a user expects. No oth
 
 ## How to run
 
-`common.sh` names the trees. Each script's first lines say what it does and how: `instances.sh`, `identity.sh`, `taken_back.sh`, `recorded.sh`, `trait_written.sh`, `gates.sh`, `named_gates.sh`, `plain.sh`, `jltests.sh`, `time.sh`. Depots and scratch are in `/p/tmp/$USER/tw/tjoin/`.
+`common.sh` names the trees. Each script's first lines say what it does and how: `instances.sh`, `identity.sh`, `taken_back.sh`, `recorded.sh`, `trait_written.sh`, `gates.sh`, `named_gates.sh`, `plain.sh`, `jltests.sh`, `time.sh`, `random.sh`. Depots and scratch are in `/p/tmp/$USER/tw/tjoin/`.
 
 **Choices marked "mine":**
 - `jl_types_equal` itself follows the rule, and `==` has the function of its own. The other way round (0ffa0b48f0) each caller had to be found, and nine in the probes were not. Code that comes from upstream gets the right question by default.
@@ -171,4 +172,8 @@ The rule holds, and for some forms its answer is not what a user expects. No oth
 - Inference's joins are in the stage, although their fault did not hang.
 - `elements_typejoin` says `Any` at a trait. The other way, no assertion at all, would lose plain code's inference.
 
-**Not run:** @@NOTRUN
+**Not run, or not known:**
+- What the proposal of finding 1200 costs inference.
+- Julia's whole test suite: 12 files were run here, and six by the oracle `base`.
+- A measurement of sessions, loads and compile times: these wait for a round.
+- The nine oracles ran on experiments 96d63d5c9. What came after is this page, `random.sh` and logs.
