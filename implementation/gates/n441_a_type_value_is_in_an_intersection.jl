@@ -1,5 +1,6 @@
 # project: TraitWorld
-# Gate (traits §5.5, compiler §4.10; E-1032, finding 1250): a type, as a value, is in `All{X,Y}` where it is in X and in Y, by `isa` asked and compiled, and for dispatch.
+# Gate (traits §5.5, compiler §4.10; E-1032, finding 1250): a type, as a value, is in `All{X,Y}` where it is in X and in Y, by `isa` asked and compiled, for dispatch,
+# and in the meet with a kind.
 using TraitWorld
 @trait X begin; end
 @trait Y <: X begin; end
@@ -26,6 +27,9 @@ table(n) = for t in both, v in vals
     c = getfield(@__MODULE__, Symbol(:in_, hash(t)))
     @assert isin(v, t) === want && c(v) === want && isa(v, t) === want "$n: $v in $t should be $want; asked $(isin(v, t)), compiled $(c(v))"
     want && @assert v isa typeintersect(parts[t]...) && typeof(v) !== Union{} && Core.Typeof(v) <: t "$n: $v, $t"
+    for K in (DataType, UnionAll, Type, Any, Tuple)                # the meet with a kind
+        want && v isa K && @assert v isa typeintersect(K, t) && v isa typeintersect(t, K) && (v,) isa typeintersect(Tuple{K}, Tuple{t}) "$n: $v is in $K and in $t, not in $(typeintersect(K, t))"
+    end
 end
 table("first")
 @assert known() === (true, :xy, :other) && dyn(Ref{Any}(Int)) === :xy && dyn(Ref{Any}(String)) === :other && dyn(Ref{Any}(Vector)) === :xy

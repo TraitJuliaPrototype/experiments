@@ -7,7 +7,7 @@ struct W{T<:X} end
 m(::X) = :member; m(::Any) = :other
 mt(::Type{T}) where T<:X = :under; mt(::Any) = :other
 # each: the type value, and code that asks for it: an application, `isa`, `<:`, a call
-for (k, S) in enumerate((Any, Type{X}, X, Int, Vector, Union{Int,String}, Type{Any}))
+for (k, S) in enumerate((Any, Type{X}, Type{Type{X}}, Int, Vector, Type{Any}))
     @eval begin
         $(Symbol(:ap, k))() = W{Type{$S}}
         $(Symbol(:is, k))() = $S isa X
@@ -18,7 +18,7 @@ for (k, S) in enumerate((Any, Type{X}, X, Int, Vector, Union{Int,String}, Type{A
         $(Symbol(:no, k))() = W{Type{$S}} === Int
     end
 end
-const Ss = (Any, Type{X}, X, Int, Vector, Union{Int,String}, Type{Any})
+const Ss = (Any, Type{X}, Type{Type{X}}, Int, Vector, Type{Any})
 f(s, k) = getfield(@__MODULE__, Symbol(s, k))
 ask(k) = Base.invokelatest() do
     S = Ss[k]

@@ -29,7 +29,7 @@ held()
 # dispatch: behind a declared type, and by itself
 one(::One) = :member; one(::Any) = :other
 many(::Many) = :member; many(::Any) = :other
-pair(::Pair2{T}) where T = T; pair(::Any) = :other
+pair(::Pair2) = :member; pair(::Any) = :other
 late(::Late) = :member; late(::Any) = :other
 b1(r) = one(r[]::Tuple{Any}); b2(r) = many(r[]::Tuple{Any,Vararg{Any}}); b3(r) = pair(r[]::Tuple{Any,Any}); b4(r) = late(r[]::Tuple{Any}); i4(r) = (r[]::Tuple{Any}) isa Late
 rows() = for (b, f, vs) in ((b1, one, Any[(1,), ("a",)]), (b2, many, Any[(1,), (1, "a"), (1, 2)]), (b3, pair, Any[(1, 2), (1.0, 1.0), (1, 2.0), ("a", "a")]), (b4, late, Any[(1,), ("a",)])), v in vs
