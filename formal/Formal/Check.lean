@@ -220,16 +220,17 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
 
 /-- **Argument types at which the results of two methods are compared.** A call may know more of its types than the signatures do, so the
 signature's own stand-ins are not enough (E-1031). Each argument typed by a trait or by `Any` gets a type of its own; each variable stands
-for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; and two
-arguments may be of one type. This is a finite list, not all types. -/
+for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names, and under the
+forms of C that open a variable for its bound itself; and two arguments may be of one type. This is a finite list, not all types. -/
 def World.tries (w : World) (a : Method) : List (World × List Ty) :=
   let own := a.params.zipIdx.filterMap fun ((_, t), i) => if w.isTrait t || t == .any then some (i, { name := s!"own{i}", bound := t : Var }) else none
   let args := a.argTypes.zipIdx.map fun (t, i) => match own.lookup i with | some v => Ty.var v.name | none => t
   let traits := w.types.filterMap fun d => if d.kind == .trait then some (Ty.con d.name) else none
   let inside : Ty → List Ty := fun | .app _ ts => ts.filter (!·.hasVar) | _ => []
   let known := ((w.types.filterMap fun d => if d.kind == .struct && d.params.isEmpty then some (Ty.con d.name) else none) ++ w.members.flatMap (inside ·.member)).eraseDups
+  let wide := fun (v : Var) => w.rule.families != .asRule && !v.bound.hasVar && (a.plain || !w.rule.oneType.restricts v)   -- it may be its bound itself: `Vec{Any}`
   let choices : Var → List (Sum Var Ty) := fun v =>
-    [.inl v] ++ (if v.bound == .any then traits.map fun t => .inl { v with bound := t } else []) ++ known.map .inr
+    [.inl v] ++ (if v.bound == .any then traits.map fun t => .inl { v with bound := t } else []) ++ known.map .inr ++ (if wide v then [.inr v.bound] else [])
   let picks := (a.vars ++ own.map (·.2)).foldl (fun acc v => acc.flatMap fun l => (choices v).map fun c => l ++ [(v.name, c)]) [[]]
   picks.flatMap fun l =>
     let (w', σ) := w.withStandins (l.filterMap fun | (_, .inl v) => some v | _ => none) (asOne := true)

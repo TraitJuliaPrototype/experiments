@@ -174,4 +174,16 @@ def keep : List Item := [.method { fn := "keep", vars := one, params := [("x", T
   .method { fn := "pairit", vars := one, params := [("x", T)], result := vec T, body := f "Vec" [f "keep" [.arg "x"], .arg "x"] }]
 #guard [A, B', Cu, C', D', Cf, Cg].all fun r => fate r keep "pairit" [s] == .right && refused (keep ++ [.method { fn := "keep", params := [("x", .con "Adds")], result := M, body := .new M [] }]) r
 
+/-! ## A later method at `Any` itself
+
+`g(x::T, y::T)::T`, `f(x::T)::T = g(x, x)`, then `g(v::Vec{T}, x::T)::T = v.b`. At `x = Vec{Any}(Vec(M(), S()), M())` Julia takes the later one,
+with `T` = `Any`, and it gives an `M`. Under C its `T` is one type, so the first one is taken. Under C by need its `T` is open, and the two
+results have to be compared at `Any` too (E-1031, the search with both stages' rules). -/
+def atAny : List Item := [same1, .method { fn := "f", vars := one, params := [("x", T)], result := T, body := f "same1" [.arg "x", .arg "x"] },
+  .method { fn := "same1", vars := one, params := [("v", vec T), ("x", T)], result := T, body := v "b" }]
+def holdsAny : Val := .obj (vec .any) [mixed, m]
+#guard [C', Cf, Cg].all fun r => fate r atAny "f" [holdsAny] == .right
+#guard [Ck, Ci].all fun r => fate r (atAny.take 2) "f" [holdsAny] == .right
+#guard refused atAny Ci && fate Ck atAny "f" [holdsAny] == .right      -- `Ck` opens the methods in a block alone
+
 end TraitBound.Known
