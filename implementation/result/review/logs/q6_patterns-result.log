@@ -1,15 +1,29 @@
-node csp14c03, load 79.36 81.28 93.85, 2027-01-01T21:45:12+01:00, julia f493fafdd4, TraitWorld 2d0ddaa
-ERROR: LoadError: FieldError: type DataType has no field `body`, available fields: `name`, `super`, `parameters`, `types`, `instance`, `layout`, `hash`, `flags`
-Stacktrace:
- [1] getproperty(x::Type, f::Symbol)
-   @ Base ./Base_compiler.jl:56
- [2] top-level scope
-   @ /p/projects/coen/julia-trait-bound/wt/resrev-exp/implementation/result/review/probe/q6_patterns.jl:32
- [3] include(mod::Module, _path::String)
-   @ Base ./Base.jl:323
- [4] exec_options(opts::Base.JLOptions)
-   @ Base ./client.jl:344
- [5] _start()
-   @ Base ./client.jl:577
-in expression starting at /p/projects/coen/julia-trait-bound/wt/resrev-exp/implementation/result/review/probe/q6_patterns.jl:29
+node csp14c03, load 86.53 83.29 93.65, 2027-01-01T21:46:22+01:00, julia f493fafdd4, TraitWorld 2d0ddaa
+(a) patterns in the packages as they stand:
+  66  passes
+  16  an abstract type, a tuple, a type: abstract
+  15  a set without a contract of the library's
+  2  nostand
+  1  refused
+    refused, by reason: Dict("an equation" => 1)
+    Base.Iterators.Stateful{I, Union{Nothing, Tuple{E, S}}} where {I, E, S} in Iterable: the parameter T is TraitWorld.Opaque{2} (stated) but its equation T = eltype(Self) gives Any
+(b) the wrong members of firstuse.jl, at the stand-in:
+  a result outside the declared one                               refused op's method at Main.C1.B{TraitWorld.Opaque{1}} infers its result as TraitWorld.Opaque{1}, outside the declared Int = Int64
+  a result not proved, and right                                  passes 
+  no method for an operation                                      refused no method serves op(x::P)::Int at Main.C3.B{TraitWorld.Opaque{1}}
+  no method for an operation, a use that does not call it         refused no method serves op(x::P)::Int at Main.C4.B{TraitWorld.Opaque{1}}
+  a declared field of another type                                refused the field v is stored as TraitWorld.Opaque{1}, not as the declared Int64
+  the same, read at the known type                                refused the field v is stored as TraitWorld.Opaque{1}, not as the declared Int64
+  a parameter out of its bound                                    refused the parameter N is not determined: no field or equation defines it; state it, @implement Main.C7.P{…} Main.C7.B{TraitWorld.Opaque{1}}
+  a parameter out of its bound, the trait named bare              refused at the declaration today
+  a parameter that nothing determines                             refused at the declaration today
+  a parameter whose equation gives another                        refused the parameter N is TraitWorld.Opaque{1} (stated) but its equation N = eltype(Self) gives Float64
+  that member of a bounded trait, no operation called             refused the parameter N is not determined: no field or equation defines it; state it, @implement Main.C11.P{…} Main.C11.B{TraitWorld.Opaque{1}}
+  two sources that disagree on a parameter                        refused the field v is stored as Float64, not as the declared TraitWorld.Opaque{1}
+  a supertrait's operation missing                                refused no method serves su(x::S)::Int at Main.C13.B{TraitWorld.Opaque{1}}
+  a struct used before its `@implement`                           no pattern
+  a subtype of an abstract member, an operation missing           refused no method serves op(x::P)::Int at TraitWorld.StandIns.Opaque_1_under_MainC15A
+  `iterate`'s state outside `iterstate`                           refused `iterstate(Main.C16.B{TraitWorld.Opaque{1}})` is String, and `iterate(c)` returns a state of type Int64: declare `iterstate` as the state `iterate` returns
+  `HasTLength` with an unknown `IteratorSize`                     refused `Base.IteratorSize(Main.C17.B{TraitWorld.Opaque{1}})` is `Base.SizeUnknown()`, and a member of `HasTLength` has a finite length in constant time: define `Base.IteratorSize` for the type, or leave out 
+  `@enforce_concrete_only` at a field that is not concrete        passes 
 exit 0

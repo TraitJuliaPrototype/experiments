@@ -38,6 +38,10 @@ for o in ("KnP, KnQ", "KnQ, KnP"), pre in ("", "__precompile__(false)\n")
     ask("src: $(pre == "" ? "from its image" : "from its source"), using $o", PK, DD, "using $o; print(ans(KnQ.pick, Any[\"a\"]))")
     o == "KnQ, KnP" && ask("src: the same, KnQ.pick asked before `using KnP` too", PK, DD, "using KnQ; print(ans(KnQ.pick, Any[\"a\"]), \" \"); using KnP; print(ans(KnQ.pick, Any[\"a\"]))")
 end
+let PK = mktempdir(), DD = mktempdir()       # an operation the trait's own package owns, called by a package it is handed to
+    pkg(PK, "KnP", [], "export Grow, gsz, Held, own\n@trait Grow begin; gsz(x::Grow)::Int; end\nstruct Held; x::Any; end; gsz(h::Held) = h.x\n@implement Grow Held\nown(f, x) = f(x)"); pkg(PK, "KnQ", [], "each(f, x) = f(x)")
+    ask("handed: KnP's `own(gsz, x)`, KnQ's `each(gsz, x)`", PK, DD, "using KnP, KnQ; print(ans(KnP.own, KnP.gsz, KnP.Held(1.5)), \" \", ans(KnQ.each, KnP.gsz, KnP.Held(1.5)))")
+end
 let PK = mktempdir(), DD = mktempdir(); pkg(PK, "KnP", [], PSRC)
     M = "module S; using TraitWorld; @trait_module; pick(v) = v[1]; pick(v, x) = v[1]; end; "
     ask("main: before `using KnP`, after it, after it at a new type", PK, DD, M * "print(ans(S.pick, Any[\"a\"]), \" \"); using KnP; print(ans(S.pick, Any[\"a\"]), \" \", ans(S.pick, Any[\"a\"], 1))")

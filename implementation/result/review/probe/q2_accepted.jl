@@ -27,5 +27,6 @@ for (k, (n, (decl, impl, use))) in enumerate(CASES)
         s == decl || r != "accepted" || println("    `@implement`: accepted, nothing said")
     end
     r = try1(() -> sprint(show, MIME"text/plain"(), check_declared(M)))[1]; println("    check_declared: ", replace(first(r, 300), "\n" => " / "))
+    r = try1(() -> sprint(show, MIME"text/plain"(), check_fully_typed(M)))[1]; println("    check_fully_typed: ", replace(first(r, 420), "\n" => " / "))
     r = try1(() -> repr(include_string(M, use)))[1]; println("    the call: ", r)
 end
