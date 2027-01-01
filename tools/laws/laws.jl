@@ -111,18 +111,20 @@ function broken(c::Case, ans)
     c.law == "answers" && return startswith(ans[1][1], "raises")
     haskey(STATIC, c.law) && return !any(startswith("raises"), ans[1]) && STATIC[c.law][3](ans[1])      # (a type that cannot be made breaks nothing)
     a = ans[1]
+    c.law == "L7.world" && any(startswith("raises"), a) && return false      # (a type that cannot be made yet)
     c.law == "L4.ref" ? a[end] != ans[2][end] : c.law == "L4.old" ? differ(c.form, isempty(c.hist) ? a[end-1] : a[end], ans[end][end]) : c.law == "L3.grow" ? a[1] == T && a[2] != T : a[1] != a[end]
 end
 says(law) = haskey(STATIC, law) ? STATIC[law][1] : get(TIMED, law, "every question at types that can be made ends, raises nothing and ends no session")
-"The program as a user runs it. `ans`: the answers, written beside the questions."
-function program(c::Case, k = 1; ans = nothing)
-    s = script(c)[k]; io = IOBuffer(); BUILD.traits && println(io, "using TraitWorld"); j = 0
+"The program as a user runs it. `ans`: the answers, written beside the questions. `inmodule`: as a module `C`, as worker.jl asks it: a union's members stand in the order of their modules' names, so there an answer may differ."
+function program(c::Case, k = 1; ans = nothing, inmodule = false)
+    s = script(c)[k]; io = IOBuffer(); inmodule && println(io, "module C"); BUILD.traits && println(io, "using TraitWorld"); j = 0
     for (kind, x) in s
         kind === :do && (println(io, x); continue)
         j += 1; a = ans === nothing ? "" : ans[k] isa Symbol ? (ans[k] === :hang ? "does not end" : "the session dies") : ans[k][j]
         e = startswith(a, "raises") || ans === nothing && !haskey(STATIC, c.law) ? "try $x catch e; \"raises \$(nameof(typeof(e)))\" end" : string(x)
         println(io, "println(", e, ")", a == "" ? "" : "   # $a")
     end
+    inmodule && println(io, "end")
     String(take!(io))
 end
 

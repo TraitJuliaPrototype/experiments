@@ -8,8 +8,8 @@ struct Rule; id::String; says::String; test::Function; witness::String; prints::
 namesof(x) = names!(Set{Symbol}(), x)
 trait(c, n) = (d = find(c.world, n); d !== nothing && d.kind === :trait)
 members(c) = unique(c.world.mems[i] for (_, i) in c.hist)
-"A parameter of a type in use is bounded by a trait, straight or through another parameter's bound."
-bounded(c) = any(d -> any(p -> any(n -> trait(c, n), namesof(p.ub)), d.pars), decs(c))
+"A parameter of a type in use is bounded by a trait, or by another parameter for which a trait stands."
+bounded(c) = any(d -> any(p -> any(n -> trait(c, n), namesof(p.ub)), d.pars), decs(c)) || any(d -> any(p -> any(q -> uses(p.ub, q.name), d.pars), d.pars), decs(c)) && inargs(n -> trait(c, n), c)
 removed(c) = any(e -> e[1] === :del, c.hist)
 "A declared supertrait was declared once more as a membership and taken back."
 superlink(c) = any(e -> e[1] === :del && (m = c.world.mems[e[2]]; d = find(c.world, bare(m.member)); d !== nothing && d.kind === :trait && d.super !== nothing), c.hist)
@@ -36,17 +36,17 @@ const RULES = [
         "@trait X; g(::Type{T}, ::T) where {T} = 1; g(::Any, ::Any) = 0; @implement X Int; g(X, 1); delete_membership(X, Int); println(g(X, 1))", "1"),
     Rule("1227", "== of types asks the memberships; isa Type{T}, a parameter and hash do not", (c, a) -> c.law == "L6.eq" && a[1] == [T, T, F, F, F],
         "@trait X; @implement X Int; println((X == Union{X,Int}, Union{X,Int} isa Type{X}))", "(true, false)"),
-    Rule("1253", "code that could not make W{Type{Type{X}}} is not compiled again when X gets that member: the session dies", (c, a) -> c.law == "L4.old" && any(==(:crash), a) && any(m -> bare(m.member) === :Type && uses(m.member, bare(m.trait)), members(c)),
+    Rule("1253", "code is not compiled again when X gets the member Type{Type{X}}: it keeps the old answer, or the session dies", (c, a) -> c.law == "L4.old" && any(m -> bare(m.member) === :Type && uses(m.member, bare(m.trait)), members(c)),
         "@trait X; struct W{T<:X} end; f() = W{Type{Type{X}}}; try f() catch end; @implement X Type{Type{X}}; println(f())", ""),
     Rule("1255", "code that made a type with Type{Any}, a member, is not compiled again when the membership is taken back", (c, a) -> c.law == "L4.old" && removed(c) && !related(c) && any(m -> m.member == :(Type{Any}), members(c)),
         "@trait X; struct W{T<:X} end; @implement X Type{Any}; f() = W{Type{Any}} === Int; f(); delete_membership(X, Type{Any}); println(f())", "false"),
-    Rule("1254", "a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it", (c, a) -> c.law == "answers" && c.q === :vec && bounded(c) && a[1] == ["raises TypeError"],
+    Rule("1254", "a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin", (c, a) -> c.law == "answers" && bounded(c) && a[1] == ["raises TypeError"],
         "@trait X; struct W{T<:X} end; t = W{T} where Int<:T<:Int; println(try Vector{t} catch; :raises end)", "raises"),
     Rule("1247", "typeintersect loses a member that is a tuple type", (c, a) -> c.law == "L1.meet" && any(m -> bare(m.member) === :Tuple, members(c)),
         "@trait X; @implement X Tuple{Int}; println(typeintersect(Tuple{Any}, X))", "Union{}"),
     Rule("1228", "a type is not under its own wrapper by declared types where a membership meets the bound", (c, a) -> bounded(c) && (c.law in ("L5.under", "L5.under0", "L7.join", "L7.join0", "L7.tmerge", "L7.promote", "L1.trans", "L1.trans0", "L1.value", "L2.under", "L2.under0", "L2.above", "L2.above0", "L2.holds", "L3.back", "L1.meet")),
         "@trait X; struct W{T<:X} end; @implement X Int; println(Base.subtype_declared(W{Int}, W))", "false"),
-    Rule("1250", "a type, as a value, is in no intersection of traits", (c, a) -> c.law in ("L1.value", "L2.holds", "L1.meet") && !isvalue(c.args[1]) && any(x -> anywhere(all_, x), c.args[2:end]),
+    Rule("1250", "a type, as a value, is in no intersection of traits", (c, a) -> !isempty(c.args) && !isvalue(c.args[1]) && (c.law in ("L1.value", "L2.holds", "L1.meet") && any(x -> anywhere(all_, x), c.args[2:end]) || c.law == "L1.meet" && all(x -> x isa Symbol && trait(c, x), c.args[2:end])),
         "@trait X; @trait Y <: X; @implement Y Type{Int}; println((Int isa Y, Y <: All{X,Y}, Int isa All{X,Y}))", "(true, true, false)"),
     Rule("1248", "a variable between X and X admits Union{X,S}, the parameter X does not", (c, a) -> c.law in ("L1.trans", "L1.value", "L2.above", "L2.under", "L2.holds", "L1.meet") && !isempty(ranges(c)),
         "@trait X; @implement X Int; println((Vector{Union{X,Int}} <: (Vector{T} where X<:T<:X), Vector{Union{X,Int}} <: Vector{X}))", "(true, false)"),
@@ -54,7 +54,11 @@ const RULES = [
         "@trait X; @trait Y{T}; struct S <: Y{Int} end; @implement X S; @implement Y{Float64} X; println((S <: X, X <: Y{Float64}, S <: Y{Float64}))", "(true, true, false)"),
     Rule("1252", "a variable in an intersection of traits: == and <: of such types do not fit together", (c, a) -> inargs(openall, c),
         "@trait X; @trait Y{T}; @implement Y{Int} Int; println((Base.same_type(Y{All{X,Y}}, Y{All{T,X}} where T<:Y), Y{All{X,Int}} <: Y{All{X,Y}}, Y{All{X,Int}} <: (Y{All{T,X}} where T<:Y)))", "(true, false, true)"),
-    Rule("plain range", "plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound", (c, a) -> startswith(c.law, "L1.trans") && any(p -> p.ub !== nothing && p.lb != p.ub, ranges(c)),
+    Rule("1236", "Type{T}, a member, lies under the trait, and holds a spelling of T that is no member", (c, a) -> c.law in ("L1.value", "L2.holds") && !isvalue(c.args[1]) && any(m -> bare(m.member) === :Type, members(c)) && any(x -> anywhere(y -> y isa Expr && y.args[1] === :Type, x), c.args[2:end]),
+        "@trait X; @implement X Type{Any}; println(((Union{T,Int} where T) isa Type{Any}, Type{Any} <: X, (Union{T,Int} where T) isa X))", "(true, true, false)"),
+    Rule("plain union", "plain Julia's, where v1.13.2 cannot be asked: a union with a variable in it", (c, a) -> c.law in ("L1.value", "L1.trans", "L2.holds", "L2.above", "L2.under", "L1.meet") && openunion(c),
+        "println((Vector{<:Int} isa Type{<:AbstractVector}, Vector{<:Int} isa (Type{<:Union{T,Int}} where T<:AbstractVector)))", "(true, false)"),
+    Rule("plain range", "plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound", (c, a) -> c.law in ("L1.trans", "L1.trans0", "L2.above0", "L2.under0") && any(p -> p.ub !== nothing && p.lb != p.ub, ranges(c)),
         "abstract type A end; abstract type B end; println((Tuple{B} <: (Tuple{T} where B<:T<:A), Tuple{B} <: Tuple{A}))", "(true, false)"),
     Rule("plain vararg", "plain Julia's: the intersection with Tuple{Vararg{T}} bounds T by every element's type, also by one that need not be there", (c, a) -> c.law == "L1.meet" && varargs(c),
         "println((UInt8(1),) isa typeintersect(Tuple{Integer,Vararg{Signed}}, Tuple{Vararg{T}} where T))", "false"),

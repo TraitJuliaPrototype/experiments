@@ -1,10 +1,10 @@
 # The checker: draws worlds, has the build under test (worker.jl, a process of its own) answer, judges, makes violations small, compares
 # them with expected.jl, and runs each once more in a fresh process. Runs on any Julia; laws.sh starts it.      See README.md.
-using Random, Printf
+using Random, Serialization
 foreach(f -> include(joinpath(@__DIR__, f)), ("gen.jl", "laws.jl", "reduce.jl"))
 opt(n, d) = (i = findfirst(==("--$n"), ARGS); i === nothing ? d : ARGS[i+1]); flag(n) = "--$n" in ARGS
 const JULIA = opt("julia", ""); const LIB = opt("lib", ""); const SEED = parse(Int, opt("seed", "1")); const JOBS = parse(Int, opt("jobs", "8")); const TIME = parse(Float64, opt("time", "60"))
-const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", ""); const UNTIL = opt("until", "")
+const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", ""); const RECORD = opt("record", ""); const UNTIL = opt("until", "")
 const FACTS = flag("all") ? `--compile-by-facts=all` : ``; const KEEP = parse(Int, opt("keep", "30")); mkpath(OUT)
 const CMD = `$JULIA --startup-file=no $FACTS $(LIB == "" ? String[] : ["--project=$LIB"])`
 BUILD.traits = TRAITS
@@ -47,7 +47,7 @@ isbroken(c, a) = a !== nothing && (any(x -> x isa Symbol, a) ? c.law in DIES : b
 
 # -- what was found
 struct Hit; world::Int; case::Case; end
-const HITS = Dict{String,Vector{Hit}}(); const RAW = Dict{String,Int}(); const IN = Dict{String,Set{Int}}(); const ASKED = Ref(0); const DONE = Ref(0); const UNMADE = Ref(0); const NOTES = String[]; const NEXT = Ref(0); const FIRST = Dict{String,Int}()
+const HITS = Dict{String,Vector{Hit}}(); const RAW = Dict{String,Int}(); const IN = Dict{String,Set{Int}}(); const ASKED = Ref(0); const DONE = Ref(0); const UNMADE = Ref(0); const NOTES = String[]; const NEXT = Ref(0); const FIRST = Dict{String,Int}(); const ASKEDAT = Dict{Int,Int}()
 function hit!(i, c::Case)
     inforce(c.hist) === nothing && return      # (a removal was refused, and the membership declared again)
     push!(get!(IN, c.law, Set{Int}()), i); FIRST[c.law] = min(get(FIRST, c.law, typemax(Int)), i); v = get!(HITS, c.law, Hit[]); push!(v, Hit(i, c))
@@ -73,7 +73,7 @@ function static!(ws, i, r, w)
         args = s == 4 ? Any[arg(x[2]), ts[x[3]]] : s == 10 ? Any[vs[x[2]], vs[x[3]]] : Any[ts[x[2]], ts[x[3]]]; q === :vec && pop!(args); h = g == 0 ? [] : g == 1 ? add.(1:n) : vcat(add.(1:n), del.(n:-1:1))
         return hit!(i, Case("answers", w, h, args, q, g == 3 ? :kept : :none, 0))
     end
-    s, v, n, asked = split(a, '\x1d'); ASKED[] += parse(Int, asked); startswith(s, "ERROR") && (UNMADE[] += 1)
+    s, v, n, asked = split(a, '\x1d'); ASKED[] += parse(Int, asked); ASKEDAT[i] = parse(Int, asked); startswith(s, "ERROR") && (UNMADE[] += 1)
     (x = findfirst(" REFUSED ", s)) === nothing || (push!(NOTES, "world $i: a removal is refused: $(s[x[end]+1:end])"); s = s[1:x[1]-1])
     acc = startswith(s, "acc ") ? parse.(Int, split(s[5:end], ','; keepempty = false)) : Int[]; A = add.(acc); back = vcat(A, del.(reverse(acc)))
     for kv in split(n, '\x1e'; keepempty = false); k, m = split(kv, '='); k = replace(k, "kept:" => "", ".vec" => "", r"^(L3\.\w+)\..*" => s"\1"); RAW[k] = get(RAW, k, 0) + parse(Int, m); end
@@ -122,7 +122,7 @@ function timed!(ws, i, r, w)
         m !== nothing && m[1] == "f" && return hit!(i, Case("L4.old", w, did, qs[parse(Int, m[2])][2], qs[parse(Int, m[2])][1], form[parse(Int, m[2])], m[3] == "0" ? 0 : min(mid, length(did))))
         k = findfirst(x -> x == st[p], fr); k === nothing ? push!(NOTES, "world $i: a session died at $(st[p])") : hit!(i, Case(law, w, did, qs[k][2], qs[k][1], :asked, 0))
     end
-    a = runsteps(ws[1], st, 30.0); a isa Symbol && return died(st, place(ws[1]), "L4.ref"); isempty(a) && return push!(NOTES, "world $i: no answers: " * join((string(k, " ", x) for (k, x) in st), "; ")); startswith(a[1], "ERROR") && return (UNMADE[] += 1); ASKED[] += length(a)
+    a = runsteps(ws[1], st, 30.0); a isa Symbol && return died(st, place(ws[1]), "L4.ref"); isempty(a) && return push!(NOTES, "world $i: no answers: " * join((string(k, " ", x) for (k, x) in st), "; ")); startswith(a[1], "ERROR") && return (UNMADE[] += 1); ASKED[] += length(a); ASKEDAT[i] = length(a)
     p = 0; tk(m) = (x = a[p+1:p+m]; p += m; x); hh = Tuple{Symbol,Int}[]; at1 = 0; K0 = length(K); fresh_ = String[]; where_ = Int[]; bad = Set{Int}()
     for s in 0:length(h)
         s > 0 && tk(1)[1] == "ok" && push!(hh, h[s]); s == mid && (at1 = length(hh)); o0 = tk(K0); o1 = s >= mid && mid > 0 ? tk(K0) : nothing; fresh_ = tk(K0)
@@ -147,11 +147,11 @@ function small!(ws, h; stop = () -> false)
         x = with(h.case; hist = Tuple{Symbol,Int}[], at = 0); b = answers(ws, x); isbroken(x, b) && ((h, a) = (Hit(h.world, x), b))
     end
     isbroken(h.case, a) || (n[3] += 1; return push!(NOTES, "world $(h.world): $l is not broken when asked alone: " * replace(key(h.case), '\n' => "; ") * " => $a"))
-    pl = plains(ws, h.case); n[pl ? 1 : 2] += 1; pl && n[1] > PLAINKEEP && return
+    pl = plains(ws, h.case); n[pl ? 1 : 2] += 1; pl && n[1] > PLAINKEEP && UNTIL == "" && return
     # a smaller case stays plain Julia's, or ours; only where an intersection of traits is left out, which v1.13.2 cannot be asked, may it turn out plain Julia's
     met = any(a -> anywhere(all_, a), h.case.args)
     function test(x); isbroken(x, answers(ws, x)) || return false; p = plains(ws, x); m = any(a -> anywhere(all_, a), x.args); (p == pl || met && !m) || return false; pl = p; met = m; true; end
-    c, k = shrink(h.case, test; stop); d = rename(c); test(d) && (c = d); b = answers(ws, c); isbroken(c, b) || return; push!(get!(SMALL, (pl ? "plain " : "") * c.law * "\n" * key(c), Small[]), Small(c, b, h.world, pl, k))
+    c, k = shrink(h.case, test; stop); d = rename(c); test(d) && (c = d); b = answers(ws, c); isbroken(c, b) || return; s = Small(c, b, h.world, pl, k); push!(get!(SMALL, (pl ? "plain " : "") * c.law * "\n" * key(c), Small[]), s); s
 end
 "The hits to make small: of each law the smallest, from different worlds first, the laws by turns."
 function plan()
@@ -172,23 +172,40 @@ function alsoplain(s::Small, k)
         a = alone(PLAINCMD, joinpath(OUT, "control-$SEED-$k-$m.jl"), t); a isa Vector && length(a) == length(s.ans[1]) && broken(x, Any[a]) && return true; end
     false
 end
-"The program alone in a fresh process: whether it prints the answers found."
-function confirm(s::Small, k)
+"The program alone in a fresh process: whether it prints the answers found, by itself (`:main`) or as a module (`:module`)."
+confirm(s::Small, k) = confirm(s, k, false) ? :main : confirm(s, k, true) ? :module : :no
+function confirm(s::Small, k, inmodule)
     for j in eachindex(s.ans)
-        alone(CMD, joinpath(OUT, "confirm-$SEED-$k-$j.jl"), program(s.case, j), s.ans[j] === :hang ? 20 : 60) == s.ans[j] || return false
+        a = alone(CMD, joinpath(OUT, "confirm-$SEED-$k-$j$(inmodule ? "m" : "").jl"), program(s.case, j; inmodule), s.ans[j] === :hang ? 20 : 60)
+        (a isa Symbol ? a : replace.(a, "Main.C." => "")) == s.ans[j] || return false
     end
     true
 end
 include("expected.jl")
+rule(s::Small) = s.plain ? classify(s.case, s.ans, PLAINS) : classify(s.case, s.ans)
+"The worlds in order, each world's violations made small at once, until the first of rule `UNTIL`: how soon a fault is found."
+function until!(ws)
+    best = Ref{Any}((typemax(Int), nothing)); others = Dict{String,Int}()
+    phase(ws) do w
+        while NEXT[] < min(best[][1] - 1, WORLDS) && left() > 0
+            i = (NEXT[] += 1); world!(w, i); hs = Dict{String,Hit}(); for (l, v) in HITS, h in v; h.world == i && (!haskey(hs, l) || size_(h.case) < size_(hs[l].case)) && (hs[l] = h); end
+            for (l, h) in sort!(collect(hs); by = first); i < best[][1] && left() > 0 || break; s = small!(w, h; stop = () -> left() < 0); s isa Small || continue; r = rule(s); others[r] = min(i, get(others, r, typemax(Int))); r == UNTIL && (best[] = (i, s)); end
+        end
+    end
+    foreach(w -> foreach(stop!, w), ws); i, s = best[]
+    s === nothing && (println("finding $UNTIL: not found in $(NEXT[]) worlds of seed $SEED, $(round(Int, time() - T0)) s"); exit(1))
+    println("finding $UNTIL: seed $SEED, first at world $i, after $(sum(get(ASKEDAT, k, 0) for k in 1:i)) questions, $(round(Int, time() - T0)) s; $(s.steps) steps to the smallest program; in a fresh process: $(confirm(s, 1))\n  (found before or beside it, rule => world: ", join(("$(k == "" ? "no rule" : k) => $v" for (k, v) in sort!(collect(others); by = last)), ", "), ")")
+    for j in eachindex(s.ans); j > 1 && println("# and in a fresh session:"); print(program(s.case, j; ans = s.ans)); end; exit(0)
+end
 function phase(f, ws); ts = [@async(try f(w) catch e; push!(NOTES, "task $(w[1].id): " * first(sprint(showerror, e, catch_backtrace()), 1500)) end) for w in ws]; foreach(wait, ts); end
 function main()
-    only = ONE == "" ? 0 : parse(Int, ONE); tgen = TIME * 0.5; ws = [(Worker(2k - 1), Worker(2k), Worker(-k)) for k in 1:JOBS]
+    only = ONE == "" ? 0 : parse(Int, ONE); tgen = TIME * 0.5; ws = [(Worker(2k - 1), Worker(2k), Worker(-k)) for k in 1:JOBS]; UNTIL == "" || until!(ws)
     phase(ws) do w; while time() - T0 < tgen && NEXT[] < WORLDS && (only == 0 || NEXT[] == 0); i = only == 0 ? (NEXT[] += 1) : (NEXT[] = 1; only); world!(w, i); end; end
     t1 = time() - T0; queue = plan(); nq = length(queue)
     phase(w -> while !isempty(queue) && left() > TIME * 0.12; small!(w, popfirst!(queue); stop = () -> left() < TIME * 0.1); end, ws)
-    t2 = time() - T0; foreach(w -> foreach(stop!, w), ws); groups = sort!(collect(SMALL); by = first); ok = Dict{String,Bool}(); todo = collect(enumerate(groups))
+    t2 = time() - T0; foreach(w -> foreach(stop!, w), ws); groups = sort!(collect(SMALL); by = first); ok = Dict{String,Symbol}(); todo = collect(enumerate(groups))
     phase(w -> while !isempty(todo); (k, (key, v)) = popfirst!(todo); s = v[1]; ok[key] = confirm(s, k)
-        ok[key] && !s.plain && classify(s.case, s.ans) == "" && alsoplain(s, k) && (v[1] = Small(s.case, s.ans, s.world, true, s.steps)); end, ws)
+        ok[key] != :no && !s.plain && classify(s.case, s.ans) == "" && alsoplain(s, k) && (v[1] = Small(s.case, s.ans, s.world, true, s.steps)); end, ws)
     rules = copy(TRAITS ? RULES : Rule[]); phase(w -> while !isempty(rules); r = popfirst!(rules); STANDS[r.id] = standing(r); end, ws)
     report(groups, ok, t1, t2, nq - length(queue), nq)
 end
@@ -199,12 +216,15 @@ function report(groups, ok, t1, t2, nsmall, nq)
     for l in sort!(unique(vcat(collect(keys(STATIC)), collect(keys(TIMED)), collect(keys(HITS))))); n = length(get(IN, l, ())); println(rpad(l, 14), lpad(n, 8), lpad(get(RAW, l, length(get(HITS, l, ()))), 9), lpad(get(FIRST, l, "-"), 7), (k = get(LOOKED, l, [0, 0, 0]); string(lpad(sum(k), 11), lpad(k[1], 8), lpad(k[2], 6), lpad(k[3], 8))), "  ", says(l)); end
     println("seconds: ", join(("$(k) $(round(v[1]; digits = 1)) for $(round(Int, v[2]))" for (k, v) in sort!(collect(SPENT); by = first)), ", "))
     GONE = Dict{String,Int}(); new = 0; byid = Dict{String,Vector{Any}}()
-    for (key, v) in groups; id = v[1].plain ? "plain " * classify(v[1].case, v[1].ans, PLAINS) : classify(v[1].case, v[1].ans); ok[key] || (id = "session"); get(STANDS, id, true) || (GONE[id] = get(GONE, id, 0) + 1; id = ""); push!(get!(byid, id, []), (key, v)); end
+    for (key, v) in groups; id = v[1].plain ? "plain " * classify(v[1].case, v[1].ans, PLAINS) : classify(v[1].case, v[1].ans); ok[key] == :no && (id = "session"); get(STANDS, id, true) || (GONE[id] = get(GONE, id, 0) + 1; id = ""); push!(get!(byid, id, []), (key, v)); end
     for (id, gs) in sort!(collect(byid); by = first)
         println("\n", "="^100, "\n", id == "" ? "NEW" : id == "session" ? "the answer depends on what the session did before: not broken by the program alone" : startswith(id, "plain") ? "plain Julia's (v1.13.2 breaks it too), $(id[7:end] == "" ? "no rule named" : id[7:end] * ": " * PLAINS[findfirst(r -> r.id == id[7:end], PLAINS)].says)" : "expected, $id: $(RULES[findfirst(r -> r.id == id, RULES)].says)", "   $(length(gs)) smallest programs, from $(sum(g -> length(g[2]), gs)) violations"); id == "" && (new = length(gs))
         sort!(gs; by = g -> size_(g[2][1].case))
-        for (key, v) in (id in ("", "plain ", "session") ? gs : first(gs, 3)); s = v[1]; println("-- ", s.case.law, " (", says(s.case.law), ")  seed $SEED worlds ", join(unique(x.world for x in v), " ")); for j in eachindex(s.ans); j > 1 && println("# and in a fresh session:"); print(program(s.case, j; ans = s.ans)); end; end
+        for (key, v) in (id in ("", "plain ", "session") ? gs : first(gs, 3)); s = v[1]; println("-- ", s.case.law, " (", says(s.case.law), ")  seed $SEED worlds ", join(unique(x.world for x in v), " ")); for j in eachindex(s.ans); j > 1 && println("# and in a fresh session:"); print(program(s.case, j; ans = s.ans, inmodule = ok[key] == :module)); end; end
     end
+    # for merge.jl: the counts, and each smallest program with its rule and the worlds it came from
+    RECORD == "" || serialize(RECORD, (; SEED, worlds = DONE[], refused = UNMADE[], asked = ASKED[], seconds = time() - T0, laws = Dict(l => (length(get(IN, l, ())), get(RAW, l, length(get(HITS, l, ()))), get(FIRST, l, 0), get(LOOKED, l, [0, 0, 0]), says(l)) for l in union(keys(STATIC), keys(TIMED), keys(HITS))), stands = copy(STANDS), names = Dict(r.id => r.says for r in vcat(RULES, PLAINS)),
+        groups = [(; id, key, law = v[1].case.law, size = size_(v[1].case), worlds = [x.world for x in v], text = join((program(v[1].case, j; ans = v[1].ans, inmodule = ok[key] == :module) for j in eachindex(v[1].ans)), "# and in a fresh session:\n")) for (id, gs) in byid for (key, v) in gs]))
     isempty(NOTES) || (println("\nnotes: $(length(NOTES))"); foreach(n -> println("  ", first(n, 1600)), first(unique(NOTES), 12)))
     for r in RULES; TRAITS && println("finding $(r.id): ", STANDS[r.id] ? "stands" : "gone: its witness in expected.jl answers otherwise" * (haskey(GONE, r.id) ? "; $(GONE[r.id]) programs of its shape are listed as new" : "")); end
     println(new == 0 ? "no new violation" : "$new NEW smallest programs"); exit(new == 0 ? 0 : 1)
