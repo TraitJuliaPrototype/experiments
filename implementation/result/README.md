@@ -225,7 +225,7 @@ On julia c0a5a52726 and TraitWorld 5c1b041, the heads to merge; the logs are in 
 | `for t in c::Iterable{Ty}` and `(t, n) = nx(p); nm(t)` pass the bounds check, and run | holds | gate n430; `q5_typed-result.log` |
 | random results and values against a model, the same code asked again after each of three memberships (new, `probe/places_random.jl`) | 20 seeds of 40 programs, 307,200 answers, 0 wrong; with a wrong model it finds 116 in 3,840 | `places.log` |
 | the reviewers' random programs | 2,100 programs, 46,142 calls, 0 not as the rule says | `fuzz.log` |
-| speed, by turns with the base before `wrap` | `describe` 2,694 µs (2,697), `solve` 13.87 µs (13.85), a loop over boxed members 1.145 ns each (1.172), a result not proved 0.95 (13.2); plain code answers the 131,839 questions as v1.13.2, `first.jl` 19,900 M instructions on both; its run times are 0.69 to 1.12 of the base's | `speed.log` |
+| speed, by turns with the base before `wrap` | `describe` 2,694 µs (2,702), `solve` 13.69 µs (13.79), a loop over boxed members 1.213 ns each (1.193), a result not proved 0.91 (13.2); plain code answers the 131,839 questions as v1.13.2, `first.jl` 19,910 M instructions on both; its run times are 0.61 to 1.06 of the base's. Comparisons of `Any` are 3 to 6 % slower; `wrap` measured 4 % on `==` for itself, and the two are not separated here | `speed.log` |
 | gates n241, n269, n35, n351 to n356, n410 to n413, n41, n420 to n424, n43, n430 to n433 | pass, product and `all`; n35 under `all` has the 10 failures it has on the base too | `gates.log`, `../gates-base-n35.log` |
 
 ### What the place-by-place test costs (finding 1282)
