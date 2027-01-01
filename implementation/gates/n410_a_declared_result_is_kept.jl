@@ -34,7 +34,7 @@ struct Bag{T}; v::Vector{Any}; end;  item(b::Bag, i::Int) = b.v[i]
 @implement Elt{T} Bag{T} where {T}
 struct Row; v::Vector{Any}; end;     item(r::Row, i::Int) = r.v[i]
 @trait Kind begin
-    kind(::Type{Kind})::Symbol
+    kind(::Type{Self})::Symbol
 end
 kind(::Type{Held}) = Ref{Any}("no")[]
 @implement Kind Held
