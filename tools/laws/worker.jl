@@ -20,7 +20,7 @@ function answer(m, s)
 end
 function run(steps)
     m = fresh(); out = String[]
-    for s in steps; k, t = s[1], s[3:end]
+    for (i, s) in enumerate(steps); k, t = s[1], s[3:end]; at(1000 + i)
         k == 'A' && (push!(out, answer(m, t)); continue)
         try ev(m, t); k == 'M' && push!(out, "ok") catch e; k == 'O' && continue; k == 'M' && (push!(out, "refused"); continue); return ["ERROR " * first(replace(sprint(showerror, e), '\n' => ' '), 300)] end
     end

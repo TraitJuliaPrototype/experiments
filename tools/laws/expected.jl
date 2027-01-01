@@ -1,5 +1,6 @@
 # The violations we know, by the rule that produces them. A rule: the finding's ID, what it says, whether a smallest program is an instance
-# of it, and a witness: a program with the line that it prints while the fault is there. A violation that no rule takes is new.
+# of it, and a witness: a program with the line that it prints while the fault is there (none: it does not end, or the
+# session dies). A violation that no rule takes is new.
 # The test reads the law, the question and the shape of the smallest program, so it is an approximation: keep it narrow, and name the law.
 struct Rule; id::String; says::String; test::Function; witness::String; prints::String; end
 
@@ -18,6 +19,7 @@ wheres(x) = x isa Expr ? vcat(x.head === :where ? Par[topar(b) for b in x.args[2
 ranges(c) = [p for a in c.args for p in wheres(a) if p.lb !== nothing]
 all_(x) = x isa Expr && x.head === :curly && x.args[1] === :All
 openall(x) = all_(x) && !isempty(allvars(x))
+varargs(c) = inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Vararg, c)
 "The signature's variable stands in two places."
 related(c) = c.q in (:call, :applicable) && c.args[1] isa Expr && c.args[1].head === :where
 count_(x, v) = x === v ? 1 : x isa Expr ? sum(a -> count_(a, v), x.args; init = 0) : 0
@@ -34,6 +36,10 @@ const RULES = [
         "@trait X; g(::Type{T}, ::T) where {T} = 1; g(::Any, ::Any) = 0; @implement X Int; g(X, 1); delete_membership(X, Int); println(g(X, 1))", "1"),
     Rule("1227", "== of types asks the memberships; isa Type{T}, a parameter and hash do not", (c, a) -> c.law == "L6.eq" && a[1] == [T, T, F, F, F],
         "@trait X; @implement X Int; println((X == Union{X,Int}, Union{X,Int} isa Type{X}))", "(true, false)"),
+    Rule("1253", "code that could not make W{Type{Type{X}}} is not compiled again when X gets that member: the session dies", (c, a) -> c.law == "L4.old" && any(==(:crash), a) && any(m -> bare(m.member) === :Type && uses(m.member, bare(m.trait)), members(c)),
+        "@trait X; struct W{T<:X} end; f() = W{Type{Type{X}}}; try f() catch end; @implement X Type{Type{X}}; println(f())", ""),
+    Rule("1255", "code that made a type with Type{Any}, a member, is not compiled again when the membership is taken back", (c, a) -> c.law == "L4.old" && removed(c) && !related(c) && any(m -> m.member == :(Type{Any}), members(c)),
+        "@trait X; struct W{T<:X} end; @implement X Type{Any}; f() = W{Type{Any}} === Int; f(); delete_membership(X, Type{Any}); println(f())", "false"),
     Rule("1254", "a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it", (c, a) -> c.law == "answers" && c.q === :vec && bounded(c) && a[1] == ["raises TypeError"],
         "@trait X; struct W{T<:X} end; t = W{T} where Int<:T<:Int; println(try Vector{t} catch; :raises end)", "raises"),
     Rule("1247", "typeintersect loses a member that is a tuple type", (c, a) -> c.law == "L1.meet" && any(m -> bare(m.member) === :Tuple, members(c)),
@@ -48,14 +54,19 @@ const RULES = [
         "@trait X; @trait Y{T}; struct S <: Y{Int} end; @implement X S; @implement Y{Float64} X; println((S <: X, X <: Y{Float64}, S <: Y{Float64}))", "(true, true, false)"),
     Rule("1252", "a variable in an intersection of traits: == and <: of such types do not fit together", (c, a) -> inargs(openall, c),
         "@trait X; @trait Y{T}; @implement Y{Int} Int; println((Base.same_type(Y{All{X,Y}}, Y{All{T,X}} where T<:Y), Y{All{X,Int}} <: Y{All{X,Y}}, Y{All{X,Int}} <: (Y{All{T,X}} where T<:Y)))", "(true, false, true)"),
+    Rule("plain range", "plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound", (c, a) -> startswith(c.law, "L1.trans") && any(p -> p.ub !== nothing && p.lb != p.ub, ranges(c)),
+        "abstract type A end; abstract type B end; println((Tuple{B} <: (Tuple{T} where B<:T<:A), Tuple{B} <: Tuple{A}))", "(true, false)"),
+    Rule("plain vararg", "plain Julia's: the intersection with Tuple{Vararg{T}} bounds T by every element's type, also by one that need not be there", (c, a) -> c.law == "L1.meet" && varargs(c),
+        "println((UInt8(1),) isa typeintersect(Tuple{Integer,Vararg{Signed}}, Tuple{Vararg{T}} where T))", "false"),
 ]
-# Plain Julia's: what v1.13.2 breaks as well, by its rule. They fail no run.
+# Plain Julia's: what v1.13.2 breaks as well, by its rule (finding 1256, but for 1236). They fail no run.
 kinds(c) = inargs(x -> x in (:DataType, :UnionAll), c)
 openunion(c) = inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Union && any(a -> a in VARS, x.args), c)
 const PLAINS = [
     Rule("1236", "Type{T} lies under the kind of T, and holds a spelling of T that is of another kind", (c, a) -> kinds(c) && inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Type, c) || c.law == "L4.old" && c.form in (:sig, :warm) && c.q != :call, "", ""),
-    Rule("1255", "types that are == and isa Type{} of each other have two hashes", (c, a) -> c.law == "L6.hash", "", ""),
-    Rule("1256", "a compiled call at types or open unions picks another method than the call at top level", (c, a) -> c.law == "L4.old" && related(c), "", ""),
+    Rule("hash", "types that are == and isa Type{} of each other have two hashes", (c, a) -> c.law == "L6.hash", "", ""),
+    Rule("call", "a compiled call at types or open unions picks another method than the call at top level", (c, a) -> c.law == "L4.old" && related(c), "", ""),
+    Rule("vararg", "the intersection with Tuple{Vararg{T}} bounds T by every element's type, also by one that need not be there", (c, a) -> c.law == "L1.meet" && varargs(c), "", ""),
     Rule("join", "typejoin gives the bare wrapper and does not ask its bounds", (c, a) -> c.law in ("L7.join", "L7.join0", "L7.promote", "L7.tmerge"), "", ""),
     Rule("range", "a variable with a lower bound that is not under its upper bound, or equal to it", (c, a) -> !isempty(ranges(c)), "", ""),
     Rule("Type", "Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under", (c, a) -> inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Type, c), "", ""),
@@ -63,7 +74,4 @@ const PLAINS = [
 ]
 classify(c, a, rules = RULES) = (k = findfirst(r -> r.test(c, a) === true, rules); k === nothing ? "" : rules[k].id)
 "Whether the witness still prints what it prints with the fault; `nothing`: not for this build."
-function standing(r::Rule)
-    f = joinpath(OUT, "witness-$SEED-$(r.id).jl"); write(f, (TRAITS ? "using TraitWorld\n" : ""), join(split(r.witness, "; "), "\n"), "\n"); o = IOBuffer()
-    p = run(pipeline(ignorestatus(`timeout -s KILL 20 $CMD $f`); stdout = o, stderr = devnull)); r.prints == "" ? p.termsignal == 9 || p.exitcode == 137 : chomp(String(take!(o))) == r.prints
-end
+standing(r::Rule) = (a = alone(CMD, joinpath(OUT, "witness-$SEED-$(r.id).jl"), (TRAITS ? "using TraitWorld\n" : "") * join(split(r.witness, "; "), "\n") * "\n", 20); r.prints == "" ? a isa Symbol : a == [r.prints])
