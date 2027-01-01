@@ -1,0 +1,40 @@
+node csp14c04, load 37.81 48.10 52.36, 2027-01-01T17:42:08+01:00, base: julia f8d7124bbc, TraitWorld eee5c84, sources cc4909bf9
+jltypes.c simple_union: Union{WS, W}                              DIFFERS  false   with a declared member: true
+jltypes.c union in a parameter                                    DIFFERS  false   with a declared member: true
+jltypes.c simple_join/sort: Union{Ref{WS}, Ref{<:W}, Int}         DIFFERS  3   with a declared member: 2
+subtype.c All{W{Int}, WS}                                         DIFFERS  false   with a declared member: true
+promotion.jl typejoin, two instances                              DIFFERS  false   with a declared member: true
+promotion.jl typejoin, by the supertype                           DIFFERS  false   with a declared member: true
+promotion.jl promote_typejoin                                     DIFFERS  false   with a declared member: true
+array literal                                                     DIFFERS  false   with a declared member: true
+map                                                               DIFFERS  false   with a declared member: true
+vcat                                                              DIFFERS  false   with a declared member: true
+Dict                                                              DIFFERS  false   with a declared member: true
+typelimits.jl tmerge with the wrapper                             DIFFERS  false   with a declared member: true
+typelimits.jl tmerge of a union                                   same     true
+typelimits.jl tmerge of tuples                                    same     Union{Tuple{W{Int64, S}, W{Int64, S}}, Tuple{W}}
+typelimits.jl tuple tail                                          same     Tuple{Vararg{W}}
+typelimits.jl limit_type_size                                     same     true
+abstractlattice.jl covers                                         DIFFERS  false   with a declared member: true
+abstractlattice.jl is_lattice_equal                               DIFFERS  false   with a declared member: true
+typelattice.jl schanged                                           same     raises MethodError
+tfuncs.jl apply_type: W{Int,S}                                    same     true
+tfuncs.jl isa folds                                               same     true
+tfuncs.jl <: folds                                                same     true
+typesubtract                                                      same     false
+gf.c get_intersect_visitor: one signature replaces the other      DIFFERS  2   with a declared member: 1
+gf.c check_interferences_covers: f(w, w)                          same     (1, 0)
+gf.c the same at a limit of 1                                     same     (1, 0)
+gf.c check_fully_ambiguous: two matches, ambiguous                same     (0, 0)
+gf.c the same, called                                             same     true
+gf.c f(w): the matches                                            same     (1, 0)
+gf.c f(::W): the matches                                          same     (2, 0)
+gf.c morespecific                                                 same     (true, false, true)
+gf.c invalidate_mt_cache: a method under a guard                  DIFFERS  1   with a declared member: 0
+gf.c could_lower_mt_cache: the same beside a method at a set      DIFFERS  1   with a declared member: 0
+gf.c member_union_holds: a union of the wrapper and a set         same     Int64
+a static parameter                                                same     true
+the edges of f8(w) name the membership                            same     raises UndefRefError
+the edges of x isa W name the membership                          same     raises UndefRefError
+show.jl                                                           same     Union{Nothing, W{Float64, S}, W{Int64, S}}
+17 of 38 rows differ
