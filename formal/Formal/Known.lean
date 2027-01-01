@@ -222,6 +222,8 @@ def idg : Item := .method { fn := "g", vars := [{ name := "T" }], params := [("x
 -- `g(x::T, y::T)::T where {T} = x`, then `g(x::T, y::Adds)::Adds`: at two values of one type
 #guard refused [.method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", T)], result := T, body := .arg "x" },
   .method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", .con "Adds")], result := .con "Adds", body := .arg "y" }]
+-- `g(x::T)::T where {T} = x`, then `g(x::Union{M,S})::Union{M,S}`: a caller with an `M` may get an `S`
+#guard refused [idg, .method { fn := "g", params := [("x", U)], result := U, body := .arg "x" }]
 -- two methods that tie at every call, and two that tie at `M` alone: the check asks for a method at the stand-in, and `S4` is silent on a tie (E-1031)
 def tq : Ty := .var "Q"
 def tie (fn : String) (ps : List Ty) (body : Ex) : Item :=

@@ -188,8 +188,8 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
 
 /-- **Argument types at which the results of two methods are compared.** A call may know more of its types than the signatures do, so the
 signature's own stand-ins are not enough (E-1031). Each argument typed by a trait or by `Any` gets a type of its own; each variable stands
-for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; and two
-arguments may be of one type. This is a finite list, not all types. -/
+for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; two
+arguments may be of one type; and of an argument typed by a union each part is asked. This is a finite list, not all types. -/
 def World.meetings (w : World) (a : Method) : List (World × List Ty) :=
   let own := a.params.zipIdx.filterMap fun ((_, t), i) => if w.isTrait t || t == .any then some (i, { name := s!"own{i}", bound := t : Var }) else none
   let args := a.argTypes.zipIdx.map fun (t, i) => match own.lookup i with | some v => Ty.var v.name | none => t
@@ -203,7 +203,7 @@ def World.meetings (w : World) (a : Method) : List (World × List Ty) :=
     let (w', σ) := w.withStandins (l.filterMap fun | (_, .inl v) => some v | _ => none) (asOne := true)
     let ts := args.map (·.subst (σ ++ l.filterMap fun | (n, .inr t) => some (n, t) | _ => none))
     let same := (List.range ts.length).flatMap fun i => (List.range ts.length).filterMap fun j => if i == j then none else ts[j]?.map fun t => ts.set i t
-    (ts :: same).eraseDups.map fun ts => (w', ts)
+    ((ts :: same).flatMap fun ts => ts.foldr (fun t acc => t.parts.flatMap fun p => acc.map (p :: ·)) [[]]).eraseDups.map fun ts => (w', ts)
 
 /-- Where a method is narrower than another, its result is within the other's wherever both take a call. So a caller may rely on the
 wider one. -/
