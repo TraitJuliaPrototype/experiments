@@ -58,8 +58,8 @@ Of the right calls that today's rule takes, these are kept (`logs/family.log`, `
 
 | Shape | today | B | B' | C' | Cu | D, annotated | D', annotated |
 |---|---|---|---|---|---|---|---|
-| `family` 2 1 | 1,321,374 | 61 % | 91 % | 36 % | 36 % | 43 % | 21 % |
-| `helper` 2 1 | 1,114,454 | 97 % | 97 % | 62 % | 61 % | 69 % | 43 % |
+| `family` 2 1 | 1,321,716 | 61 % | 91 % | 36 % | 36 % | 43 % | 21 % |
+| `helper` 2 1 | 1,114,634 | 97 % | 97 % | 62 % | 61 % | 69 % | 43 % |
 
 **What the repaired options are** (`B'`, `C'`, `D'` in `Formal/Program.lean`). No part can be left out: `Options.lean` has a counterexample for each part taken away.
 
@@ -101,18 +101,19 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 
 | Shape, sizes of `f`, before it, after it | accepted today | by B' | by C' | by Cu | by D' |
 |---|---|---|---|---|---|
-| `f` alone, 3 | 165,319 | 163,348 | 164,118 | 164,162 | 163,348 |
-| `family`, 2 1 | 69,304 | 67,002 | 66,016 | 66,575 | 67,002 |
-| `family`, 1 3 | 236,998 | 226,576 | 225,884 | 229,622 | 226,576 |
-| `helper`, 2 1 | 147,242 | 145,474 | 135,250 | 134,814 | 145,474 |
-| `family helper later`, 1 1 1 | 815,391 | 760,712 | 693,092 | 712,373 | 760,712 |
-| `family helper`, 1 2 | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
-| `helper`, 1 3 | 1,987,185 | 1,958,757 | 1,957,497 | 1,956,618 | 1,958,757 |
-| `helper later`, 1 1 3 | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
+| `f` alone, 3 | 165,079 | 163,446 | 164,086 | 164,130 | 163,446 |
+| `family`, 2 1 | 69,172 | 67,030 | 66,001 | 66,560 | 67,030 |
+| `family`, 1 3 | 236,998 | 226,607 | 225,884 | 229,622 | 226,607 |
+| `helper`, 2 1 | 146,869 | 145,453 | 135,125 | 134,689 | 145,453 |
+| `helper`, 1 3 | 1,986,505 | 1,959,637 | 1,957,431 | 1,956,552 | 1,959,637 |
+| `family helper later`, 1 1 1 | 1,759,033 | 1,705,111 | 1,571,246 | 1,613,615 | 1,705,111 |
+| `family helper`, 1 2 (model of E-1027) | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
+| `helper later`, 1 1 3 (model of E-1027) | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
 
-- The logs name three commits: the model is the same in all of them, and the later ones changed examples and this page. "dirty" is this page and the logs.
+- Searched again with the model as E-1031 left it, but for the rows marked. The sources are named in the logs; between them only examples, the order of methods at a union and this page changed. "dirty" is this page and the logs.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
-- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.5 to 2.3 % of the calls did. This is no proof, and only up to these sizes.
+- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.4 to 2.2 % of the calls did. This is no proof, and only up to these sizes.
+- **Nor with a value that does not convert** (the column `result`), which is a `MethodError` on the build too, in the rows searched again. S4 does not speak of it. With the model of E-1027 some did where a later definition came (finding 7 of §8's list for the model).
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
 
@@ -137,10 +138,10 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 **The question:** does the model say what the build does? If not, the nine refutations and the repaired options speak of another language.
 
 **In short**
-- **The nine refutations hold,** read again on the build with every method checked (below), and after each repair of the model.
-- **Which method a call takes, how the run ends, and every subtype test agree** in all programs of the last run: 28,686 calls, 28,623 runs, 33,156 tests (`logs/bulk3.log`). Before that the comparison found seven faults of the model in dispatch and in the check; they are repaired.
+- **The nine refutations hold,** read again on the build with every method checked (below), and after each repair of the model. One of them, C's at a box, needs its caller in a module of its own (1318).
+- **Which method a call takes, how the run ends, and every subtype test agree** in all programs of the last run: 29,146 calls, 29,110 runs, 33,192 tests (`logs/bulk3.log`). Before that the comparison found eight faults of the model, five in dispatch and three in the check; they are repaired.
 - **The repaired options stand, with one rule put right.** S4 speaks of "no method" and was never broken. But with later definitions a checked call could still end with a value that does not convert to its declared result: 20,413 calls under B', 35,168 under C' (commit `48af8b7e7`, `logs/laterfamily.log`), a `MethodError` too on the build. The model compared the results of two methods at the signature only. Now it compares them wherever both take a call, and no option ends so (§5).
-- **The package check is where the two differ.** On the build it passes programs that raise **with no union and no box at hand,** in six ways (1310 to 1314, 1319), and it refuses right programs in a few others (1315 to 1317).
+- **The package check is where the two differ.** On the build it passes programs that raise **with no union and no box at hand,** in six ways (1310 to 1314, 1319), and it refuses right programs in three others (1315 to 1317).
 
 ### What was compared
 
@@ -155,30 +156,31 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 - **Made small by machine:** every program one step smaller is tried while the same kind of disagreement stays (`step`).
 - **To run:** `tools-local/onnode.sh -c 12 -- compare.sh <name> <seed> <parts> <programs in a part>`; one program: `.lake/build/bin/compare gen <seed> <n> <n+1>`.
 
-**Counts** (`logs/bulk3.log`, julia ad32c3a416, TraitWorld eee5c84, product setting; `try1.log` and `try2.log` are the runs before the repairs):
+**Counts** (`logs/bulk3.log`, julia ad32c3a416, TraitWorld eee5c84, product setting; `try1.log` and `try2.log` are runs before the last repairs):
 
 | What | Asked | The same | How they are distributed |
 |---|---|---|---|
-| (a) which method | 28,686 | 28,686 | a method 11,345, a box's own 2,081, none 15,216, ambiguous 44 |
-| (b) `A <: B` | 16,578 | 16,578 | yes 3,030, no 13,548 |
-| (b) by declared types alone | 16,578 | 16,578 | yes 2,477, no 14,101 |
-| (d) how the run ends | 28,623 | 28,623 | a value 11,013, no method 16,172, a value does not convert 1,317, no such field 77, ambiguous 44 |
+| (a) which method | 29,146 | 29,142 | a method 11,599, a box's own 2,074, none 15,417, ambiguous 52 |
+| (b) `A <: B` | 16,596 | 16,596 | yes 3,064, no 13,532 |
+| (b) by declared types alone | 16,596 | 16,596 | yes 2,465, no 14,131 |
+| (d) how the run ends | 29,110 | 29,105 | a value 11,349, no method 16,313, a value does not convert 1,322, no such field 64, ambiguous 57 |
 
 | (c) The check says of | taken by both | refused by both | model takes, build refuses | model refuses, build takes |
 |---|---|---|---|---|
-| a method | 4,431 | 511 | 268 | 30 |
-| a membership | 2,662 | 89 | 0 | 1 |
+| a method | 4,320 | 461 | 223 | 21 |
+| a membership | 2,715 | 129 | 0 | 0 |
 
-- 1,440 programs: 1,100 with fully typed signatures, 340 without. The calls of 361 were asked in a module that passed the build's check, of 1,078 in a plain one.
-- 165 calls of a checked module entered the method and lacked one inside, in the model and on the build: S4 is false under today's rule, and random programs meet it.
-- 63 runs were not asked: endless recursion.
-- Two methods' results: neither narrower: model taken, build refused: 64; one narrower: model taken, build refused: 71; model refused, build refused: 15; model refused, build taken: 2.
+- 1,440 programs: 1,041 with fully typed signatures, 399 without. The calls of 381 were asked in a module that passed the build's check, of 1,059 in a plain one.
+- 191 calls of a checked module entered the method and lacked one inside, in the model and on the build: S4 is false under today's rule, and random programs meet it.
+- 36 runs were not asked: endless recursion.
+- Two methods' results: neither narrower: model taken, build refused: 63; one narrower: model taken, build refused: 29; model refused, build refused: 24; model refused, build taken: 3.
 
 ### The nine refutations, read again
 
 - The package check reads a module's entries only: what it exports, and what it adds to others' functions. The modules of `found.jl` export little, so "passes the check" said nothing of `beside`, `double`, `selfres`, `direct`, `pairup`, `handon`, `addc`, the three of `P5` and `cplus`.
 - `build/common.jl` now has every method read and prints how many. Of those eleven the build refuses one: `direct(x::Dynamic{Again}) = Vec(again(x), x)`. The model took it. It is in no refutation.
 - All nine programs pass the build's check with every method read, and raise (`build/logs/known.log`, `found.log`). The nine theorems build on the repaired model.
+- **`cplus(b::Dynamic{Adds}) = plus(b, b)`, in `C_fails_box`, passes because it stands in a module of its own.** In the trait's own module, with a member there, the build refuses the same line (1318). The model is one module and takes it.
 
 ### Faults of the model, repaired
 
@@ -186,7 +188,7 @@ Each is pinned by an example in `Formal/Known.lean`; v1.13.2's order of two meth
 
 1. **The result of an operation at a box** is known by the trait only (`atBox`). It was read as a box again.
 2. **A closed type comes before a trait** in dispatch, in the trait or not (traits §6.2), and inside a parameter.
-3. **Two signatures are compared argument by argument** where neither holds the other, as Julia does.
+3. **Two signatures are compared argument by argument** where neither holds the other, as Julia does. A union comes before an abstract type that takes a part of it.
 4. **A box hands on another `Self` argument** only if it is in the trait.
 5. **`x isa Vec{M}` at `x::Vec{T}`** was read as never true.
 6. **A method with an equal signature replaces** the earlier one.
@@ -200,8 +202,8 @@ By hand in `build/differ.jl`, `build/logs/differ.log`. All in modules of a sessi
 
 | | Smallest program | Call |
 |---|---|---|
-| **1310** | `f(x::Vec{T})::Vec{Union{M,S}} where {T<:Union{M,S}} = x` | `Vec(M(), M())` |
-| | `g(x::Vec{Union{M,S}})::M`, `f(x::Vec{T})::M where {T<:Union{M,S}} = g(x)` | the same |
+| **1310** | `g(v::Vector{T}, x::T)::Int where {T}`, `f(v::Vector{T})::Int where {T<:Union{Int,Float64}} = g(v, 1)` | `f([1.5])` |
+| | `f(x::Vec{T})::Vec{Union{M,S}} where {T<:Union{M,S}} = x` | `f(Vec(M(), M()))` |
 | **1311** | `f(x::T)::X where {T<:Y} = x`; a field typed `X`; `Vec{X}(x, x)` | a member of `Y` that is not in `X` |
 | **1312** | `f(x::M)::Dynamic{X} = x`; a field typed `Dynamic{X}` | `M()`, not in `X` (a `TypeError`) |
 | **1313** | `@implement X Vec{T} where {T}` and no method of `op` | `f(x::T) where {T<:X} = op(x)` at a `Vec` |
@@ -209,7 +211,7 @@ By hand in `build/differ.jl`, `build/logs/differ.log`. All in modules of a sessi
 | | `f(x::M)::S`, `f(x::X)::X`, `g(x::X)::X = f(x)`, and after them `@implement X M` | `g(M())` |
 | **1319** | `f(x::M, y::T)::M where {T}`, `f(x::T, y::M)::M where {T}`, `g(x::T, y::M)::M where {T} = f(x, y)` | `(M(), M())`, where the two tie |
 
-- **1310 needs no trait.** The check reads a variable bounded by a union at the union itself. `Vec{T}` is then `Vec{Union{M,S}}`, one type that the variable may stand for, and not `Vec{M}`. Traits §14.1 names no stand-in for such a variable. It is the bound of a column of numbers, `Vector{T} where {T<:Union{Int,Float64}}`.
+- **1310 needs no trait.** The check reads a variable bounded by a union at the union itself. `Vec{T}` is then `Vec{Union{M,S}}`, one type that the variable may stand for, and not `Vec{M}`. Traits §14.1 names no stand-in for such a variable. A call at `T` itself is read for each part, and is right (`f(x::T)::M = x` is refused).
 - **1311** passes where `Y` has an operation with `Self` in a second place or as its plain result, so where the variable has a stand-in and not the box. A field passes for every trait. As an argument (`h(x::X)`, `h(x::T) where {T<:X}`) it is refused.
 - **1314:** the results are compared at the trait or the union, not at each member; and not again when a membership comes later.
 - **1319:** at known types (`g(x::M) = f(x, x)`) the tie is seen. Where the tie is at the stand-in itself, `f(x::Vec{T}, y::Q)` and `f(x::T, y::Vec{Q})` called at `(x, x)`, it passes too, and every call raises. The model refuses this one; it takes the one in the table, for S4 speaks of "no method".
@@ -219,7 +221,11 @@ By hand in `build/differ.jl`, `build/logs/differ.log`. All in modules of a sessi
 - **1316: the order of two methods.** `f(x::Vec{T})::Vec{T}` and then `f(x::T)::T` is refused (rule 22), the other order passes. And a method replaced by one with another result is held to the replaced one's.
 - **1317: what is known is lost.** `Vec(x, x)` at `x::Vec{T}` ("no method for some type under the bound"; `Vec{Vec{T}}(x, x)` passes); `f(x::T)::T where {T<:Union{M,S}} = x` ("left to dispatch: convert"); `x isa X ? x : x` with the result `T`.
 
-**1318:** an argument named as the operation (`op(op::X)::M`): the box's method calls the argument.
+**Says two things of one line, 1318:** `f(x::Dynamic{X}) = op(x, x)`, where `op`'s second argument is `Self` too (1263; it always raises).
+- In the trait's own module, with a member there, it is refused: the member's method is read. That is the right answer.
+- In another module, in the trait's module without a member, or as `f(x::T) where {T<:X}` at a box, it passes.
+
+**Small, no ID:** an argument named as the operation (`op(op::X)::M`): the box's method calls the argument.
 
 ### Questions of meaning
 

@@ -1,4 +1,4 @@
-node csp14c02, load 93.31 94.83 96.26, 2027-01-01T23:39:04+01:00, julia ad32c3a416, TraitWorld eee5c84
+node login03, load 2.10 1.19 1.41, 2027-01-01T23:41:46+01:00, julia ad32c3a416, TraitWorld eee5c84
 == a box made of a value that is not in the trait
    module A1                                           => passes the check
 WARNING: Detected access to binding `Main.A1` in a world prior to its definition world.
@@ -786,3 +786,17 @@ oy(x::Y)::M             box of X            refused   f(N()): TypeError
 oy(x::Y)::M             value known as Y    refused   f(N()): MethodError
 oy(x::Y)::M             no bound            refused   f(N()): MethodError
 oy(x::Y)::M             no bound, box       refused   f(N()): TypeError
+== an operation with `Self` twice, at a box that the code names (1263): in the trait's module with a member there, without one, in another module
+   module D1                                           => passes the check
+   module D2                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.D2 refused 1 of 3 methods |   f: dispatch: left to dispatch at the module's own function: Tuple{Main.D2.var"#op", Any, TraitWorld.StandIns.Opaque_100018_under_MainD2X} (a method takes a part of Any) (none:6) |   f: nomethod: no method for some type under the bound: Tuple{Main.D2.var"#op", Any
+   run    f(box) in D2                                 => RAISES MethodError: MethodError: no method matching op(::Main.D2.M, ::Dynamic{Main.D2.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D2.M, !Matched::Main.D2.M) |    @ Main.D2 none:7 |   op(!Matched::Compi
+   module D3                                           => passes the check
+   module D4                                           => passes the check
+   run    f(box) in D4                                 => RAISES MethodError: MethodError: no method matching op(::Main.D3.M, ::Dynamic{Main.D3.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D3.M, !Matched::Main.D3.M) |    @ Main.D3 none:7 |   op(!Matched::Compi
+   module D5                                           => passes the check
+   run    f(box) in D5, by a variable                  => RAISES MethodError: MethodError: no method matching op(::Main.D5.M, ::Dynamic{Main.D5.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D5.M, !Matched::Main.D5.M) |    @ Main.D5 none:7 |   op(!Matched::Compi
+== a variable bounded by a union, with Julia's own vectors
+   module V1                                           => passes the check
+   run    f([1.5])                                     => RAISES MethodError: MethodError: no method matching g(::Vector{Float64}, ::Int64) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(::Vector{T}, !Matched::T) where T |    @ Main.V1 none:5 | 
+   module V2                                           => passes the check
+   run    f([1])                                       => RAISES MethodError: MethodError: no method matching g(::Vector{Int64}) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(!Matched::Vector{Union{Float64, Int64}}) |    @ Main.V2 none:5 | 

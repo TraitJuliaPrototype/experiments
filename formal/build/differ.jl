@@ -102,3 +102,13 @@ for ops in ("oy(x::Y, y::Self)::M", "oy(x::Y)::Self", "oy(x::Y)::Vec{Self}", "oy
     r = try Base.invokelatest(() -> P.f(P.N())); "gives a value" catch e; string(nameof(typeof(e))) end
     println(rpad(ops, 24), rpad(what, 20), v, "   f(N()): ", r)
 end
+println("== an operation with `Self` twice, at a box that the code names (1263): in the trait's module with a member there, without one, in another module")
+PX = "using TraitWorld\n@enforce_fully_typed @trait_module\nexport M, X, op, f, g\nstruct M end\n@trait X begin op(x::X, y::Self)::M end\n"
+MX, CX = "op(x::M, y::M)::M = x\n@implement X M", "function f(x::Dynamic{X})::M; op(x, x); end"
+mod("module D1\n$PX$CX\nend")
+mod("module D2\n$PX$MX\n$CX\nend"); tr("f(box) in D2", () -> Base.invokelatest(Main.D2.f, Dynamic{Main.D2.X}(Main.D2.M())))
+mod("module D3\n$PX$MX\nend"); mod("module D4\nusing TraitWorld, ..D3\n@enforce_fully_typed @trait_module\nexport f\n$CX\nend"); tr("f(box) in D4", () -> Base.invokelatest(Main.D4.f, Dynamic{Main.D3.X}(Main.D3.M())))
+mod("module D5\n$PX$MX\nfunction f(x::T)::M where {T<:X}; op(x, x); end\nend"); tr("f(box) in D5, by a variable", () -> Base.invokelatest(Main.D5.f, Dynamic{Main.D5.X}(Main.D5.M())))
+println("== a variable bounded by a union, with Julia's own vectors")
+mod("module V1\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport g, f\nfunction g(v::Vector{T}, x::T)::Int where {T}; length(v); end\nfunction f(v::Vector{T})::Int where {T<:Union{Int,Float64}}; g(v, 1); end\nend"); tr("f([1.5])", () -> Base.invokelatest(Main.V1.f, [1.5]))
+mod("module V2\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport g, f\nfunction g(v::Vector{Union{Int,Float64}})::Int; length(v); end\nfunction f(v::Vector{T})::Int where {T<:Union{Int,Float64}}; g(v); end\nend"); tr("f([1])", () -> Base.invokelatest(Main.V2.f, [1]))
