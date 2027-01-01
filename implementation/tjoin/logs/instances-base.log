@@ -1,0 +1,65 @@
+node csp14c04, load 53.12 52.93 54.39, 2027-01-01T11:49:09+01:00, base: julia a7867d742d, TraitWorld e5f10ba, sources cf08b7bad
+typejoin(S, D)                 => DOES NOT END (60 s)
+typejoin(D, S)                 => Any
+typejoin(S, S2)                => Any
+typejoin(D, E)                 => X
+typejoin(S, X)                 => (X, X)
+typejoin(F, D), Y <: X         => DOES NOT END (60 s)
+typejoin(D, F), Y <: X         => Any
+typejoin(All{X,Z}, D)          => DOES NOT END (60 s)
+typejoin(D, All{X,Z})          => Any
+typejoin(Dynamic{X}, D)        => DOES NOT END (60 s)
+typejoin(P{S}, P{D})           => P
+typejoin(P{U}, P{X})           => (P{U}, true, false)
+typejoin(Tuple{S}, Tuple{D})   => DOES NOT END (60 s)
+promote_typejoin(S, D)         => DOES NOT END (60 s)
+promote_typejoin_union         => Any
+eltype(Tuple{S,D})             => Any
+[S(), D()]                     => DOES NOT END (60 s)
+[D(), S()]                     => Vector{Any}
+[D(), E()]                     => Vector{X}
+[D(), E(), S()]                => Vector{X}
+map(identity, Any[...])        => DOES NOT END (60 s)
+collect of a generator         => DOES NOT END (60 s)
+a comprehension                => DOES NOT END (60 s)
+... D, E, then S               => Vector{X}
+a broadcast                    => DOES NOT END (60 s)
+Dict(a => S(), b => D())       => DOES NOT END (60 s)
+vcat                           => DOES NOT END (60 s)
+unique, Set                    => DOES NOT END (60 s)
+keywords                       => @NamedTuple{a::S, b::D}
+a ternary, inferred            => Union{D, S}
+a literal, inferred            => DOES NOT END (60 s)
+a join of five, inferred       => X
+a loop, inferred               => Union{D, E, F, P{D}, S}
+a growing loop, inferred       => Union{D, S, P}
+U == X, hash                   => (true, false, true)
+Tuple{U} == Tuple{X}           => (true, false, 0)
+Union{X,D} == X                => (true, false)
+a field's type redeclared      => (U, X)
+supertypes(S), (D)             => ((S, Any), (D, X, Any))
+subtypes(X)                    => Any[D, E]
+Base.show_supertypes           => "S <: Any"
+types printed                  => "Vector{S} U Union{D, S} P{<:X} Vector{X}"
+methodswith                    => (1, 1)
+an error's hint at a trait     => ("", "HINT")
+u: [S(), S2()]                 => Vector{Any}
+u: [F(), D()], Y <: X          => DOES NOT END (60 s)
+u: h(::Vector{<:X}) at [D(), S()] => ("Vector{<:X}", "other")
+u: vcat(X[D(), E()], [S()])    => Vector{X}
+u: vcat(xs, [S()], [D()])      => Vector{X}
+u: vcat([S()], [D()], xs)      => DOES NOT END (60 s)
+u: [xs; S()]                   => Vector{X}
+u: push!, append! to X[...]    => (Vector{X}, Vector{X})
+u: [x for x in Any[D, E, S]]   => Vector{X}
+u: [x for x in Any[S, D, E]]   => DOES NOT END (60 s)
+u: map(identity, X[S, D])      => DOES NOT END (60 s)
+u: map(identity, X[D, S])      => RAISES TypeError: in typeassert, expected AbstractVector{<:X}, got a value of type Vector{Any}
+u: identity.(X[S, D])          => DOES NOT END (60 s)
+u: replace(xs, D() => S())     => Vector{X}
+u: union(xs, [S()])            => Vector{X}
+u: merge of Dict{Int,X}, {Int,S} => Dict{Int64, X}
+u: get(::Dict{Int,X}, 1, S())  => X
+u: map over Vector{X}, inferred => (Vector, Vector)
+u: X[x for x in xs], collect(X, xs) => (Vector{X}, Vector{X}, Vector{X})
+u: promote_type(X, S)          => X

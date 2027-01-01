@@ -1,0 +1,41 @@
+node csp14c02, load 118.17 118.10 118.26, 2027-01-01T11:20:03+01:00, base: julia a7867d742d, TraitWorld e5f10ba, sources cf08b7bad
+== the product setting
+1. no method, X first: before                                      ok    (0, :none)
+2. no method, Union{X,S} first: before                             ok    (:none, 0)
+3. a split call: before                                            ok    (0, 0)
+4. two matches: before                                             ok    (0, 0)
+5. two invokes: before                                             ok    (0, 0)
+1. after: the new method at (S, S, D)                              WRONG (0, :none)   right: (0, 10)
+2. after                                                           WRONG (:none, 0)   right: (10, 0)
+3. after: the new method at (A1, Tuple{S})                         ok    (0, 10)
+4. after: the new method at (Tuple{S}, Any)                        WRONG (0, 0)   right: (0, 10)
+5. after: the new method at Tuple{X}                               WRONG (0, 0)   right: (0, 10)
+6. is_lattice_equal of two Conditionals at X and Union{X,S}        WRONG true   right: false
+7. is_lattice_equal of two PartialStructs, bounds X and Union{X,S} WRONG true   right: false
+8. an opaque closure that returns from X to Union{X,S}: at X it is one WRONG false   right: true
+9. an absence recorded at X is not the one at Union{X,S}           WRONG 0   right: 4
+10. the two calls recorded                                         WRONG 2   right: 4
+11. both declared: Vector{S} in Y                                  ok    true
+11. the one at Vector{<:X} taken back: Vector{S} in Y              WRONG false   right: true
+12. declared signatures kept                                       WRONG 1   right: 2
+11 wrong
+== --compile-by-facts=all
+1. no method, X first: before                                      ok    (0, :none)
+2. no method, Union{X,S} first: before                             ok    (:none, 0)
+3. a split call: before                                            ok    (0, 0)
+4. two matches: before                                             ok    (0, 0)
+5. two invokes: before                                             ok    (0, 0)
+1. after: the new method at (S, S, D)                              ok    (0, 10)
+2. after                                                           ok    (10, 0)
+3. after: the new method at (A1, Tuple{S})                         ok    (0, 10)
+4. after: the new method at (Tuple{S}, Any)                        ok    (0, 10)
+5. after: the new method at Tuple{X}                               WRONG (0, 0)   right: (0, 10)
+6. is_lattice_equal of two Conditionals at X and Union{X,S}        WRONG true   right: false
+7. is_lattice_equal of two PartialStructs, bounds X and Union{X,S} WRONG true   right: false
+8. an opaque closure that returns from X to Union{X,S}: at X it is one WRONG false   right: true
+9. an absence recorded at X is not the one at Union{X,S}           WRONG 0   right: 4
+10. the two calls recorded                                         WRONG 2   right: 4
+11. both declared: Vector{S} in Y                                  ok    true
+11. the one at Vector{<:X} taken back: Vector{S} in Y              WRONG false   right: true
+12. declared signatures kept                                       WRONG 1   right: 2
+8 wrong

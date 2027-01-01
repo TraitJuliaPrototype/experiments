@@ -35,6 +35,8 @@ else
     using Traits
     const LIBNAME = :Traits
 end
+# what `==` of types asks: on a build before E-1017 (`tjoin`) it was the runtime's own equality
+const EQ = try cglobal(:jl_types_equal_now); "jl_types_equal_now" catch; "jl_types_equal" end
 const HAS_DELETE = try cglobal(:jl_delete_membership); true catch; false end
 const ONLY = haskey(ARGS_D, "only") ? Regex(ARGS_D["only"]) : nothing
 const SHAPESEL = haskey(ARGS_D, "shapes") ? split(ARGS_D["shapes"], ',') : nothing
@@ -247,7 +249,7 @@ SF_which(f, x) = (m = SF_select(f, Tuple{Core.Typeof(x)}); m isa Method ? m : :n
 include_string(Main, REF_SRC)
 fbody(q) = q === :sub ? "ccall(:jl_subtype, Cint, (Any, Any), A, B) != 0" :
            q === :int ? "ccall(:jl_type_intersection, Any, (Any, Any), A, B) === Union{}" :
-           q === :eq ? "ccall(:jl_types_equal, Cint, (Any, Any), A, B) != 0" :
+           q === :eq ? "ccall(:$EQ, Cint, (Any, Any), A, B) != 0" :
            q === :hasm ? "Main.SF_hasmethod(h, A)" :
            q === :isa ? "ccall(:jl_isa, Cint, (Any, Any), x, B) != 0" :
            q === :tassert ? "ccall(:jl_isa, Cint, (Any, Any), x, B) != 0 ? true : :TypeError" :
