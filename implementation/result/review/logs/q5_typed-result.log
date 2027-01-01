@@ -1,0 +1,16 @@
+node csp14c03, load 85.42 91.94 110.25, 2027-01-01T21:32:21+01:00, julia f493fafdd4, TraitWorld 2d0ddaa
+WARNING: Detected access to binding `F.Nx2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+a fully typed member: refused: PackageCheckError: the check of Main.F refused 1 of 3 methods /   nx: result: Main.F.P is a member of Main.F.Nx2 (`Tuple{typeof(Core.implements), Type{Main.F.Nx2}, Type{Main.F.P}}`, Main.F), and with this method it does not keep the contract: returns Tuple{DataType, Int64}, outside the contract's Tuple{Main.F.Ty2, Int64} (string:10)
+the traits, their members in no mode: passes
+nm(nx(p)[1]) at the trait: refused: PackageCheckError: the check of Main.U1 refused 1 of 1 methods /   name1: nomethod: no method for a part of the call's type, Tuple{typeof(Main.G.nm), Int64}: Tuple{typeof(Main.G.nm), Union{Int64, Main.G.Ty}} (string:6)
+the same, unpacked:        passes
+a loop over Iterable{Ty}:  passes
+run, name1(P()): "Int"
+run, name2(mk()): TypeError: in the declared result: the call `nx(::Main.G.P)` ran the method `nx(p::Main.G.P) @ Main.G string:10`; `Main.G.P` is a member of `Nx`, which declares `nx(::Main.G.Nx)::Tuple{Main.G.Ty, Int6
+run, name3(Ty[Int, Int]): 6
+exit 0
