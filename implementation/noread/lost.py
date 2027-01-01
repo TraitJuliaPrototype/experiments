@@ -1,13 +1,13 @@
-# lost.py [table-on]: the operations of `gen.jl` that the head before passed and the stage refuses, with the call that decides; and the other way
-import glob,os,sys,re
+# lost.py (logs/engrev/table-base.tsv, table-noread.tsv): the operations of `gen.jl` that the head before passed and the stage refuses, with the call that decides; and the other way
+import os,sys,re
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'logs')
 def rows(x):
     r={}
-    for f in glob.glob(f'{d}/{x}/table-on/*.tsv'):
-        for l in open(f):
-            a=l.rstrip('\n').split('\t'); r[tuple(a[:3])]=a
+    for l in open(f'{d}/engrev/table-{x}.tsv'):
+        a=l.rstrip('\n').split('\t')
+        if len(a)>7: r[tuple(a[:3])]=a
     return r
-o,n=rows('engrev-own'),rows('engrev')
+o,n=rows('base'),rows('noread')
 W=lambda a: re.sub(r'\bS\d+(_\w+)?','S',re.sub(r'(^.*?PackageCheckError\s*)','',a[7]))[:int(os.environ.get('WIDTH','210'))]
 print('before:',len(o),'pass',sum(a[3]=='pass' for a in o.values()),'; now:',len(n),'pass',sum(a[3]=='pass' for a in n.values()))
 for t,(x,y) in (('LOST',(o,n)),('NEW',(n,o))):

@@ -1,6 +1,6 @@
-# holes.py <directory of override's tables> [full]: what became of each call that a second passed package gives a method with another result (../engrev/override.jl); the holes by the function called
-import glob,sys,re,collections
-rows=[l.rstrip('\n').split('\t') for f in glob.glob(sys.argv[1]+'/*.tsv') for l in open(f)]
+# holes.py logs/engrev/override-<arm>.tsv: what became of each call that a second passed package gives a method with another result (../engrev/override.jl); the holes by the function called
+import sys,re,collections
+rows=[l.rstrip('\n').split('\t') for l in open(sys.argv[1])]
 R=[a for a in rows if len(a)>4]
 print('rows',len(R)); c=collections.Counter((a[3],a[6] if len(a)>6 else '-') for a in R)
 for k,n in c.most_common(): print(n,*k)

@@ -1,14 +1,13 @@
-# gens.py: the random groups that both heads checked (logs/engrev-own/gen, logs/engrev/gen): what each says, and the call that decides where the stage alone refuses
-import glob,os,re,collections,sys
+# gens.py: the random groups that both heads checked (logs/engrev/gen-base.tsv, gen-noread.tsv): what each says, and the call that decides where the stage alone refuses
+import os,re,collections,sys
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'logs')
 def rows(x):
     r={}
-    for f in glob.glob(f'{d}/{x}/gen/*.tsv'):
-        for l in open(f):
-            a=l.rstrip('\n').split('\t')
-            if len(a)>4 and a[0].isdigit(): r[a[0]]=a
+    for l in open(f'{d}/engrev/gen-{x}.tsv'):
+        a=l.rstrip('\n').split('\t')
+        if len(a)>4 and a[0].isdigit(): r[a[0]]=a
     return r
-o,n=rows('engrev-own'),rows('engrev'); k=sorted(set(o)&set(n))
+o,n=rows('base'),rows('noread'); k=sorted(set(o)&set(n))
 W=lambda a:(a[2].split() or ['-'])[0]
 print('groups',len(o),len(n),'common',len(k))
 c=collections.Counter((o[q][1],W(o[q]),n[q][1],W(n[q])) for q in k)
