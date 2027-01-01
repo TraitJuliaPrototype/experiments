@@ -87,7 +87,7 @@ def World.isMember (w : World) : Nat → Ty → String → List Membership → A
   | 0, _, _, _ => .fuel
   | _+1, _, _, [] => .no
   | n+1, s, trait, m :: ms =>
-    (if m.trait == trait then w.fits n w.rule.memberOneType m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
+    (if w.isAbove trait m.trait then w.fits n w.rule.memberOneType m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
 
 /-- Parameters are compared by equality, and equality does not know the world (finding 1227, law L6). -/
 def World.sameParams (w : World) : Nat → List Ty → List Ty → Notes → Ans Notes
@@ -153,14 +153,27 @@ def World.withStandins (w : World) (vars : List Var) (asOne : Bool := false) : W
 
 def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 
+/-- Does `x` stand at two plain places and no other? Then it is one type in Julia too (the diagonal rule). -/
+def Method.diagonal (m : Method) (x : String) : Bool :=
+  (m.argTypes.filter (· == .var x)).length > 1 && m.argTypes.all fun t => t == .var x || t.subst [(x, .any)] == t
+
+/-- A method's signature read at stand-ins, where a variable that takes unions stands for more than one type. -/
+def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
+  let wide := fun (v : Var) => (m.plain || (w.rule.families != .asRule && !w.rule.oneType.restricts v)) && !m.diagonal v.name
+  if m.vars.any wide then ({ w with rule := { w.rule with openUnnamed := true } } : World).withStandins (m.vars.map fun v => { v with named := !wide v })
+  else w.withStandins m.vars (asOne := true)
+
 /-- The method's variables at these argument types, if it applies. -/
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
-  if m.params.length == ts.length then w.fits depth w.rule.oneType m.vars (ts.zip m.argTypes) else .no
+  if m.params.length == ts.length then w.fits depth (if m.plain then .nobody else w.rule.oneType) m.vars (ts.zip m.argTypes) else .no
 
-/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
+/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? The order is that of the signatures as
+they are written. Where two are written the same and one takes unions, the one that does not is the narrower: so a checked
+`op(v::Vec{T})` stands beside the plain one and does not take its place. -/
 def World.narrower (w : World) (a b : Method) : Bool :=
-  let (w', σ) := w.withStandins a.vars (asOne := true)
-  (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  let written := fun (a b : Method) => let (w', σ) := w.withStandins a.vars (asOne := true); (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  let covered := fun (a b : Method) => let (w', σ) := w.atSignature a; (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  written a b && (!written b a || covered a b)
 
 /-- The outcome of looking up a method. -/
 inductive Pick where
