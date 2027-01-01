@@ -45,7 +45,7 @@ def World.narrow (w : World) (p t : Ty) : Option (World × Ty) :=
   match t with
   | .app c [] => if (w.typeDef? c).any (·.kind == .trait) then
       -- a type that is not in the trait now may join it later, and then it has the trait's operations; a box never does
-      if w.isConcrete p then (if p matches .app "Dynamic" _ then none else some ({ w with members := { trait := c, member := p } :: w.members }, p))
+      if w.isConcrete p then (if p matches .app "Dynamic" _ then none else some ({ w with members := { trait := c, member := p, assumed := true } :: w.members }, p))
       else some (w, t)
     else narrowTo
   | _ => narrowTo
@@ -130,7 +130,7 @@ def World.enter (w : World) : Nat → Ty → Ty → Checked Unit
           if d.kind == .trait && (how == .contract || t.parts.contains (.con d.name)) then
             if (w.sub p (.con d.name)) then match how with
               | .oneType => unless ({ w with rule := { w.rule with memberOneType := .all } }).sub p (.con d.name) && !(p matches .app "Dynamic" _ && w.mixed depth p) do throw (.forgotten p t)
-              | _ => w.contract n p d.name
+              | _ => unless w.members.any (fun m => m.assumed && m.trait == d.name && m.member == p) do w.contract n p d.name
 
 /-- **The membership check** at one type: each operation of the trait, at `Self := s`, is answered by a method, with a
 result within the declared one. -/

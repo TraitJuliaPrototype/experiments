@@ -108,7 +108,7 @@ structure Tally where
   other : Nat := 0          -- calls that end otherwise: a wrong result, no field, out of fuel
   worst : List (Nat × String) := []
   worstBox : List (Nat × String) := []
-  lost : List (Nat × String) := []   -- the smallest right calls that the option does not take
+  lost : List (Nat × String) := []   -- the smallest right calls, with no box, that the option does not take
 deriving Inhabited
 
 /-- Keep the smallest, and of one size the first. -/
@@ -148,7 +148,7 @@ def judge (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty �
     let w := st[i]!.map (·.1)
     if w matches .ok _ then t := { t with programs := t.programs + 1 }
     for (f, args, today) in calls do
-      let gone := fun (t : Tally) (why : String) => { t with lost := note t.lost size fun _ => text (.trait "X" [op] :: items.map change) f args ++ "   # " ++ why }
+      let gone := fun (t : Tally) (why : String) => if hasBox items args then t else { t with lost := note t.lost size fun _ => text (.trait "X" [op] :: items.map change) f args ++ "   # " ++ why }
       match w with
       | .error e => if today.isValue then t := gone { t with notDefined := t.notDefined + 1 } s!"refused at a definition: {reprStr e}"
       | .ok w =>

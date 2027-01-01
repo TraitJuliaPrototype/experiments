@@ -1,4 +1,4 @@
-node csp14c02, load 95.70 97.81 100.64, 2027-01-01T21:54:28+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c02, load 95.15 97.06 99.80, 2027-01-01T21:58:13+01:00, julia f8d7124bbc, TraitWorld eee5c84
    module Base0                                        => passes the check
 --- against B, C and D: an operation with the plain result `Self`, at a box
    module P1                                           => passes the check
@@ -7,9 +7,9 @@ node csp14c02, load 95.70 97.81 100.64, 2027-01-01T21:54:28+01:00, julia f8d7124
    run    direct(Dynamic{Again}(M())): no variable     => RAISES MethodError: MethodError: no method matching Vec(::M, ::Dynamic{Again}) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
 --- against B without judging again: a narrower method comes later
    module P2                                           => passes the check
-   run    f(Vec{U}(M(), S())), before                  => M()
+   run    f(M(), S()), before                          => M()
    module P2later                                      => passes the check
-   run    f(Vec{U}(M(), S())), after                   => RAISES MethodError: MethodError: no method matching both2(::M, ::S) | The function `both2` exists, but no method is defined for this combination of argument types. | Hint: `both2` is declared `both2(x::Mine, y::Self)::Self` by Mine |  | Closest candidates are: |   both2(!Matched::S, ::S) |    @ Main.P2later none:7 |   both2(::M, !Matched::M) |    @
+   run    f(M(), S()), after                           => RAISES MethodError: MethodError: no method matching both2(::M, ::S) | The function `both2` exists, but no method is defined for this combination of argument types. | Hint: `both2` is declared `both2(x::Mine, y::Self)::Self` by Mine |  | Closest candidates are: |   both2(!Matched::S, ::S) |    @ Main.P2later none:7 |   both2(::M, !Matched::M) |    @
 --- against C: the variable without a name and without a bound
    module P3                                           => passes the check
    run    pairup(Vec{U}(M(), S()))                     => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 

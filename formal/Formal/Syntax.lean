@@ -69,11 +69,13 @@ structure Operation where
   result : Ty
 deriving Repr, BEq, Inhabited
 
-/-- `@implement trait member where {vars…}` -/
+/-- `@implement trait member where {vars…}`. `assumed` is the check's own, for a type that a test has just shown to be in the
+trait: nobody has declared it yet. -/
 structure Membership where
   trait : String
   member : Ty
   vars : List Var := []
+  assumed : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- Whose variables stand for one type only, so that a method or a membership does not apply at a union. -/
