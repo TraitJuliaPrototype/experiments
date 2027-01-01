@@ -7,11 +7,17 @@ namespace TraitBound
 /-- A definition at the top level. -/
 inductive Item where
   | struct (name : String) (params : List String := []) (fields : List (String × Ty) := []) (super : Ty := .any)
+  | abstract (name : String) (params : List String := []) (super : Ty := .any)
   /-- a trait and its operations; each has the receiver, typed `Self`, first -/
   | trait (name : String) (operations : List (String × List Ty × Ty))
   | method (m : Method)
   | implement (m : Membership)
 deriving Repr, BEq, Inhabited
+
+/-- Is it one signature, by declared types? -/
+def World.sameSignature (w : World) (a b : Method) : Bool :=
+  let w := { w with members := [], rule := {} }
+  w.narrower a b && w.narrower b a
 
 /-- What Julia and the library define beside a definition: the constructor `Vec(a::T, b::T) where T`, and for a trait its
 box, which hands each operation to the value it holds. Only the receiver is unwrapped, as on the build. -/
@@ -22,6 +28,7 @@ def World.add (w : World) : Item → World
     let found := params.all fun p => fields.any fun (_, t) => t.subst [(p, .any)] != t
     let d : TypeDef := { name, params, super, fields }
     { w with types := d :: w.types, methods := if found then maker :: w.methods else w.methods }
+  | .abstract name params super => { w with types := { name, params, super, kind := .abstract } :: w.types }
   | .trait name ops =>
     let box := Ty.box name
     let d : TypeDef := { name, kind := .trait }
@@ -31,13 +38,13 @@ def World.add (w : World) : Item → World
       let names := (List.range args.length).map fun i => s!"x{i}"
       -- of the object behind the box only the trait is known: a plain `Self` in the result is some member, and a `Vec{Self}` is not known at all
       let seen : Ty := if result == Ty.var "Self" then (if w.rule.boxesAgain then box else .con name) else if result.hasVar then .any else result
-      -- the other arguments are not looked at: the lookup at the object's own type judges them
-      { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t.hasVar then Ty.any else t), result := seen
+      -- of another argument typed `Self` the trait is asked (E-1031); the lookup at the object's own type judges the rest
+      { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t == Ty.var "Self" then .con name else if t.hasVar then Ty.any else t), result := seen
         body := .call fn (.field (.arg "x0") "held" :: names.tail.map Ex.arg) }
     { w with
       methods := (ops.filter fun (_, args, result) => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
       members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
-  | .method m => { w with methods := m :: w.methods }
+  | .method m => { w with methods := m :: w.methods.filter fun o => !(o.fn == m.fn && w.sameSignature o m) }   -- an equal signature: the later replaces the earlier
   | .implement m => { w with members := m :: w.members }
 
 /-- Is the definition accepted? It is read in the world that has it. Under `rejudge` every earlier verdict has to hold there too. -/

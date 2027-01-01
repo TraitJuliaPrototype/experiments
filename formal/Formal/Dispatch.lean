@@ -157,10 +157,29 @@ def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
   if m.params.length == ts.length then w.fits depth w.rule.oneType m.vars (ts.zip m.argTypes) else .no
 
-/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
+/-- Is the type a trait? -/
+def World.isTrait (w : World) : Ty → Bool
+  | .app c [] => (w.typeDef? c).any (·.kind == .trait)
+  | _ => false
+/-- Is the type closed: not a trait, not `Any`, and no stand-in of a variable that only such a one bounds? -/
+def World.isClosed (w : World) (t : Ty) : Bool :=
+  t != .any && !w.isTrait t && !(w.isStandin t && match t with
+    | .app c _ => (w.typeDef? c).any fun d => d.super == .any || w.isTrait d.super
+    | _ => false)
+
+/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? **A closed type other than `Any` is
+more specific than a trait** (traits §6.2), whether it is in the trait or not. The reference says it of each argument; the build
+holds to it inside a parameter too (`Vec{Vec{T}}` before `Vec{T} where T<:X`, E-1031). -/
 def World.narrower (w : World) (a b : Method) : Bool :=
   let (w', σ) := w.withStandins a.vars (asOne := true)
-  (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  a.params.length == b.params.length &&
+  let pairs := ((a.argTypes.map (·.subst σ)).zip b.argTypes).filter fun (s, t) => !(w.isTrait t && w'.isClosed s)
+  let met := b.vars.filter fun v => pairs.any fun (_, t) => t.subst [(v.name, .any)] != t
+  match w'.fits depth w.rule.oneType (met.map fun v => if w.isTrait v.bound then { v with bound := .any } else v) pairs with
+  | .yes τ => met.all fun v => !w.isTrait v.bound || match τ.lookup v.name with
+      | some s => w'.isClosed s.type || (w'.under true depth s.type v.bound []).isYes
+      | none => false
+  | _ => false
 
 /-- The outcome of looking up a method. -/
 inductive Pick where

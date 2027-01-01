@@ -43,6 +43,23 @@ def choices : List Ty → List (List Ty)
   | [] => [[]]
   | t :: ts => t.parts.flatMap fun p => (choices ts).map (p :: ·)
 
+mutual
+/-- The stand-ins in a type as variables again. -/
+def Ty.opened : Ty → Ty
+  | .app c ts => if c.startsWith "#" then .var c else .app c (Ty.openedAll ts)
+  | .union a b => .union a.opened b.opened
+  | t => t
+def Ty.openedAll : List Ty → List Ty
+  | [] => []
+  | t :: ts => t.opened :: Ty.openedAll ts
+end
+/-- Has `p`, with a stand-in in it, a declared supertype of `t`'s name: may a value of it be in `t`? -/
+def World.mayLieUnder (w : World) : Nat → Ty → Ty → Bool
+  | n+1, p@(.app c as), .app d bs => if p.opened.hasVar && c == d then true else match w.typeDef? c with
+      | some ⟨_, ps, _, super, _⟩ => super != .any && w.mayLieUnder n (super.subst (ps.zip as)) (.app d bs)
+      | none => false
+  | _, _, _ => false
+
 /-- What is known of `x` where `x isa t` holds and `x` was known as `p` (no union): the world and the type to read the
 branch with. None: the branch is never taken. -/
 def World.narrow (w : World) (p t : Ty) : Option (World × Ty) :=
@@ -57,7 +74,8 @@ def World.narrow (w : World) (p t : Ty) : Option (World × Ty) :=
 where narrowTo :=
   match p with
   | .app c [] => if w.sub t p || (w.typeDef? c).any (fun d => d.kind == .standin || d.kind == .openStandin) then some (w, t) else none
-  | _ => if w.sub t p then some (w, t) else none
+  -- a stand-in inside may be what the test asks for: `x isa Vec{M}` at `x::Vec{T}` (E-1031)
+  | _ => if w.sub t p || (w.under true depth t p.opened []).isYes then some (w, t) else if w.mayLieUnder depth p t then some (w, p) else none
 
 mutual
 /-- The type of an expression, or a fault. -/
@@ -168,14 +186,14 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
   w'.contract reading (m.member.subst σ) m.trait
 
-/-- Where one method is narrower than another, its result is within the other's. So a caller may rely on the wider one. -/
-def World.agree (w : World) : Checked Unit :=
-  for a in w.methods do
+/-- Where a method is narrower than another, its result is within the other's. So a caller may rely on the wider one. -/
+def World.agreeAt (w : World) (a : Method) : Checked Unit :=
     for b in w.methods do
       if a.fn == b.fn && a != b then
         let (w', σ) := w.withStandins a.vars (asOne := true)
         match w'.applies b (a.argTypes.map (·.subst σ)) with
         | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
         | _ => pure ()
+def World.agree (w : World) : Checked Unit := for a in w.methods do w.agreeAt a
 
 end TraitBound

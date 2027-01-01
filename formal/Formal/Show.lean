@@ -31,7 +31,8 @@ def whereJulia (vs : List Var) : String :=
 def unnamed (vs : List Var) : List (String × Ty) := (vs.filter (!·.named)).map fun v => (v.name, .var (if v.bound == .any then "<:Any" else "<:" ++ v.bound.julia))
 
 def Item.julia : Item → String
-  | .struct c ps fs _ => s!"struct {c}{if ps.isEmpty then "" else "{" ++ commas ps ++ "}"}; {"; ".intercalate (fs.map fun (x, t) => x ++ "::" ++ t.julia)} end"
+  | .abstract c ps super => s!"abstract type {c}{if ps.isEmpty then "" else "{" ++ commas ps ++ "}"}{if super == .any then "" else " <: " ++ super.julia} end"
+  | .struct c ps fs super => s!"struct {c}{if ps.isEmpty then "" else "{" ++ commas ps ++ "}"}{if super == .any then "" else " <: " ++ super.julia}; {"; ".intercalate (fs.map fun (x, t) => x ++ "::" ++ t.julia)} end"
   | .trait x ops => s!"@trait {x} begin {"; ".intercalate (ops.map fun (f, as, r) => s!"{f}({commas ((List.range as.length).zip as |>.map fun (i, a) => s!"x{i}::{if i == 0 then x else a.julia}")})::{r.julia}")} end"
   | .method m => s!"function {m.fn}({commas (m.params.map fun (x, t) => x ++ "::" ++ (t.subst (unnamed m.vars)).julia)})::{m.result.julia}{whereJulia m.vars}; {m.body.julia}; end"
   | .implement m => s!"@implement {m.trait} {m.member.julia}{whereJulia m.vars}"
