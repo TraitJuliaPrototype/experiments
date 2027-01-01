@@ -1,0 +1,122 @@
+node csp14c12, load 12.23 11.41 7.77, 2027-01-01T22:07:40+01:00, julia f8d7124bbc, TraitWorld none, tool e85810f85+dirty
+4 runs, seeds 401 402 403 404: 5005 worlds, 50492684 questions, 332 s of runs side by side
+law             worlds    times  made small plain's  ours neither  what it says
+L1.contains          0        0           0       0     0       0  what holds by declared types holds
+L1.meet             25      151          98      98     0       0  a value in A and in B is in typeintersect(A, B)
+L1.refl              0        0           0       0     0       0  A <: A
+L1.refl0             0        0           0       0     0       0  A is under A, by declared types
+L1.trans            51      124          91      91     0       0  A <: B and B <: C give A <: C
+L1.trans0           51      124          91      91     0       0  A under B and B under C give A under C, by declared types
+L1.typeof            0        0           0       0     0       0  typeof(v) <: A and v isa A agree
+L1.value            11       33          33      33     0       0  v isa A and A <: B give v isa B
+L2.above             9       17          17      17     0       0  two spellings lie above the same types
+L2.above0            9       17          17      17     0       0  two spellings lie above the same types, by declared types
+L2.holds             4        9           9       9     0       0  two spellings hold the same values
+L2.same              4        4           4       4     0       0  two spellings are one type
+L2.under            47       93          84      84     0       0  two spellings lie under the same types
+L2.under0           47       93          84      84     0       0  two spellings lie under the same types, by declared types
+L3.back              0        0           0       0     0       0  memberships taken back give the answers from before
+L3.grow              0        0           0       0     0       0  a membership added turns no yes into no
+L4.old               6        6           6       6     0       0  code compiled earlier answers as the question in a fresh session with the same memberships
+L4.ref               0        0           0       0     0       0  the answer is a fresh session's with the same memberships
+L5.under             8        9           9       9     0       0  an application lies under its wrapper
+L5.under0            8        9           9       9     0       0  an application lies under its wrapper, by declared types
+L6.eq              467     1760         120      27    93       0  ==, isequal, Type{T} and a type parameter agree
+L6.hash            720     2697         120     120     0       0  types that are one have one hash and are one key
+L6.method            0        0           0       0     0       0  a method at Type{A} takes B where B isa Type{A}
+L7.join           1458    12327         120     120     0       0  typejoin is above both
+L7.join0          1458    12327         120     120     0       0  typejoin is above both, by declared types
+L7.map               0        0           0       0     0       0  the element type that map works out holds both
+L7.promote           3        6           6       6     0       0  promote_typejoin is above both
+L7.tmerge            0        0           0       0     0       0  inference's join is above both
+L7.world             0        0           0       0     0       0  typejoin does not depend on the memberships
+
+====================================================================================================
+plain Julia's, 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind
+   86 smallest programs, from 338 violations, in 4 of 4 runs; by law: L1.meet 94, L1.trans0 58, L1.trans 58, L2.under0 57, L2.under 57, L1.value 14
+-- L1.meet   seed 401 world 1018,523; seed 402 world 31,571; seed 404 world 709,1213
+println(Int isa DataType)   # true
+println(Int isa (Type{Union{T, Int}} where T))   # true
+println(Int isa typeintersect(DataType, Type{Union{T, Int}} where T))   # false
+-- L1.value   seed 401 world 176,1175; seed 402 world 382; seed 403 world 467; seed 404 world 1054
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: DataType)   # true
+println((Union{T, Int} where T) isa DataType)   # false
+
+====================================================================================================
+plain Julia's, Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under
+   33 smallest programs, from 49 violations, in 4 of 4 runs; by law: L1.trans0 9, L1.trans 9, L2.under0 7, L2.under 7, L1.value 6, L2.above 4, L2.above0 4, L2.holds 1, L5.under0 1, L5.under 1
+-- L5.under0   seed 403 world 451
+struct W{T, Q <: Union{Int, T}} end
+println(Base.subtype_declared(W{Type{<:Int}}, W))   # false
+-- L5.under   seed 403 world 451
+struct W{T, Q <: Union{Int, T}} end
+println(W{Type{<:Int}} <: W)   # false
+
+====================================================================================================
+plain Julia's, call: a compiled call at types or open unions picks another method than the call at top level
+   3 smallest programs, from 6 violations, in 3 of 4 runs; by law: L4.old 6
+-- L4.old   seed 401 world 618; seed 403 world 987; seed 404 world 1029
+g(::T, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+f() = g(T where T, Int)
+println(f())   # 0
+println(g(T where T, Int))   # 1
+-- L4.old   seed 404 world 234,777
+g(::Type{<:T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+f(x2, x3) = g(x2[], x3[]::Type{Int})
+println(f(Ref{Any}(Int), Ref{Any}(Int)))   # 0
+println(g(Int, Int::Type{Int}))   # 1
+
+====================================================================================================
+plain Julia's, hash: types that are == and isa Type{} of each other have two hashes
+   4 smallest programs, from 120 violations, in 4 of 4 runs; by law: L6.hash 120
+-- L6.hash   seed 401 world 1016,799,343; seed 402 world 334,350,529; seed 403 world 836,590,347,502,547,140; seed 404 world 1150,571,1096,1289,545,1385,10
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(hash(Union{T, Int} where T) == hash(Any))   # false
+println(haskey(Dict{Any, Int}(Any => 1), Union{T, Int} where T))   # false
+-- L6.hash   seed 401 world 188,704,551,463,556,572,754,971,964,685,944,542,568,880,1001,625,176,584,37,110,1175,379,760,623,29,50; seed 402 world 418,832,568,1049,49,721,1171,74,271,533,241,592,770,970,86,227,481,650,829,1012,43,521,382,782,152,1069,217; seed 403 world 5,20,505,875,1196,314,235,380,412,424,620,484,835,460,899,1145,872,262,479,248,557,727,289; seed 404 world 1172,1361,235,221,461,709,1004,1024,316,520,530,533,772,1124,1415,41,689,1228,2,238,499,556,257
+println(Any isa Type{Union{T, Int} where T})   # true
+println(hash(Any) == hash(Union{T, Int} where T))   # false
+println(haskey(Dict{Any, Int}((Union{T, Int} where T) => 1), Any))   # false
+
+====================================================================================================
+plain Julia's, join: typejoin gives the bare wrapper and does not ask its bounds
+   67 smallest programs, from 246 violations, in 4 of 4 runs; by law: L7.join 120, L7.join0 120, L7.promote 6
+-- L7.promote   seed 403 world 1003
+println(Int <: Base.promote_typejoin(Int, Union{Int, Type{T}, Tuple{T, T}} where T))   # true
+println((Union{Int, Type{T}, Tuple{T, T}} where T) <: Base.promote_typejoin(Int, Union{Int, Type{T}, Tuple{T, T}} where T))   # false
+-- L7.promote   seed 404 world 772
+println(Vector{Int} <: Base.promote_typejoin(Vector{Int}, Union{Vector{T}, Tuple{T, T}} where T))   # true
+println((Union{Vector{T}, Tuple{T, T}} where T) <: Base.promote_typejoin(Vector{Int}, Union{Vector{T}, Tuple{T, T}} where T))   # false
+
+====================================================================================================
+plain range: plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound
+   62 smallest programs, from 93 violations, in 4 of 4 runs; by law: L2.under0 20, L2.under 20, L1.trans0 15, L1.trans 15, L2.above 9, L2.above0 9, L2.same 4, L1.meet 1
+-- L2.same   seed 403 world 1051
+println(Base.same_type(Vector{Vector{Union{Int, DataType}}}, Vector{Vector{T} where Union{Int, DataType} <: T <: Union{Int, DataType}}))   # false
+-- L2.same   seed 401 world 209
+println(Base.same_type(Vector{Vector{Union{Int, Nothing}}}, Vector{Vector{T} where Union{Int, Nothing} <: T <: Union{Int, Nothing}}))   # false
+
+====================================================================================================
+plain union: plain Julia's, where v1.13.2 cannot be asked: a union with a variable in it
+   28 smallest programs, from 66 violations, in 4 of 4 runs; by law: L1.value 13, L1.trans0 9, L1.trans 9, L2.holds 8, L5.under0 8, L5.under 8, L2.above 4, L2.above0 4, L1.meet 3
+-- L5.under0   seed 403 world 775; seed 404 world 284
+struct W{T, Q <: Union{Int, T}} end
+println(Base.subtype_declared(W{W}, W))   # false
+-- L5.under   seed 403 world 775; seed 404 world 284
+struct W{T, Q <: Union{Int, T}} end
+println(W{W} <: W)   # false
+
+====================================================================================================
+depends on what the session did before
+   1 smallest programs, from 120 violations, in 4 of 4 runs; by law: L6.eq 120
+-- L6.eq   seed 401 world 188,704,551,556,971,944,542,584,110,760,95,287,637,259,1196,419,1054,229,251,640; seed 401 world 463,685,1016,625,1175,379,799,775,158,589; seed 402 world 418,832,568,1049,1171,74,533,592,970,86,650,829,1012,1069,217,703,719,718,1136,229; seed 402 world 49,721,334,770,782,599,161,1015,517,856
+println(Any == (Union{T, Int} where T))   # true
+println(isequal(Any, Union{T, Int} where T))   # true
+println(Any isa Type{Union{T, Int} where T})   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Vector{Any} == Vector{Union{T, Int} where T})   # false
+
+no new violation

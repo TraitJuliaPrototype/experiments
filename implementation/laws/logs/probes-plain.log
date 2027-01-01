@@ -1,0 +1,30 @@
+== julia julia-vanilla 45b6d15e34
+1236    Type{Vector{Int}} <: DataType, V isa Type{Vector{Int}}, V isa DataType  (V: Vector{T} where Int<:T<:Int)(true, true, false)
+hash    U == Any, U isa Type{Any}, hash(U) == hash(Any)  (U: Union{T,Int} where T)                  (true, true, false)
+call    g(T where T, Int) with g(::T,::T) where T = 1: compiled, and at top level                   (0, 1)
+join    typejoin(W, W{<:Float64}) for W{T<:Int}; W{<:Float64} under it                              (W, false)
+range   Tuple{B} <: (Tuple{T} where B<:T<:A), that <: Tuple{A}, Tuple{B} <: Tuple{A}                (true, true, false)
+union   Vector <: (Vector{<:Union{T,Int}} where T), Vector{Vector{<:Int}}() isa that                (true, false)
+union   G{G} <: G for G{T,Q<:Union{Int,T}}                                                          false
+Type    Type{Tuple{T} where T<:Int} <: Type{Tuple{Int}}, that <: (Type{Tuple{T}} where T), the first under the third(true, true, false)
+vararg  (UInt8(1),) in Tuple{Integer,Vararg{Signed}}, in Tuple{Vararg{T}} where T, in their intersection(true, true, false)
+== julia wt/tjoin-julia f8d7124bbc
+1236    Type{Vector{Int}} <: DataType, V isa Type{Vector{Int}}, V isa DataType  (V: Vector{T} where Int<:T<:Int)(true, true, false)
+hash    U == Any, U isa Type{Any}, hash(U) == hash(Any)  (U: Union{T,Int} where T)                  (true, true, false)
+call    g(T where T, Int) with g(::T,::T) where T = 1: compiled, and at top level                   (0, 1)
+join    typejoin(W, W{<:Float64}) for W{T<:Int}; W{<:Float64} under it                              (W, false)
+range   Tuple{B} <: (Tuple{T} where B<:T<:A), that <: Tuple{A}, Tuple{B} <: Tuple{A}                (true, true, false)
+union   Vector <: (Vector{<:Union{T,Int}} where T), Vector{Vector{<:Int}}() isa that                (true, false)
+union   G{G} <: G for G{T,Q<:Union{Int,T}}                                                          false
+Type    Type{Tuple{T} where T<:Int} <: Type{Tuple{Int}}, that <: (Type{Tuple{T}} where T), the first under the third(true, true, false)
+vararg  (UInt8(1),) in Tuple{Integer,Vararg{Signed}}, in Tuple{Vararg{T}} where T, in their intersection(true, true, false)
+== the session and the module's name
+println("  ", Vector{Any} == Vector{Union{T,Int} where T})
+  true
+Vector{Union{Type{T},T} where T}; println("  ", Vector{Any} == Vector{Union{T,Int} where T})
+  false
+module Main2; abstract type X end; struct S end; t1 = Union{X,Vector{T},Union{Vector{<:T},UnionAll}} where T<:Int; t2 = Union{X,Vector{Union{T,S}},Vector{<:T}} where T<:Int; println("  ", typejoin(t1, t2)); end
+  Any
+module C; abstract type X end; struct S end; t1 = Union{X,Vector{T},Union{Vector{<:T},UnionAll}} where T<:Int; t2 = Union{X,Vector{Union{T,S}},Vector{<:T}} where T<:Int; println("  ", typejoin(t1, t2)); end
+wt/laws-exp/implementation/laws/probes/plain-session.sh: line 3: 532041 Killed                  timeout -s KILL 30 $J --startup-file=no -e "$1"
+  (does not end in 30 s, or fails)

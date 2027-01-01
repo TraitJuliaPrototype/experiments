@@ -1,0 +1,159 @@
+== 1228, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 89f558e1c
+finding 1228: seed 1, first at world 4, after 97037 questions, 16 s; 24 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, 1228 => 4)
+using TraitWorld
+@trait X
+abstract type A{T <: X} end
+@implement X Int
+t1 = A{Int}
+t2 = A
+delete_membership(X, Int)
+println(t1 <: t2)   # false
+
+== 1228, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 35fa89043
+finding 1228: seed 2, first at world 19, after 301529 questions, 20 s; 22 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: 1227 => 4, join => 10, 1236 => 11, hash => 16, 1228 => 19)
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W
+t2 = W{Int}
+delete_membership(X, Int)
+println(t1 <: typejoin(t1, t2))   # true
+println(t2 <: typejoin(t1, t2))   # false
+
+== 1227, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 89f558e1c
+finding 1227: seed 1, first at world 7, after 142513 questions, 23 s; 44 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, 1228 => 4, 1254 => 4, 1227 => 7)
+using TraitWorld
+@trait X
+@implement X Int
+println(Tuple{X} == Tuple{Union{X, Int}})   # true
+println(isequal(Tuple{X}, Tuple{Union{X, Int}}))   # true
+println(Tuple{X} isa Type{Tuple{Union{X, Int}}})   # false
+println(Tuple{Union{X, Int}} isa Type{Tuple{X}})   # false
+println(Vector{Tuple{X}} == Vector{Tuple{Union{X, Int}}})   # false
+
+== 1227, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 35fa89043
+finding 1227: seed 2, first at world 4, after 58716 questions, 16 s; 37 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, 1227 => 4)
+using TraitWorld
+@trait X
+abstract type A end
+@implement X A
+println(X == Union{X, A})   # true
+println(isequal(X, Union{X, A}))   # true
+println(X isa Type{Union{X, A}})   # false
+println(Union{X, A} isa Type{X})   # false
+println(Vector{X} == Vector{Union{X, A}})   # false
+
+== 1236, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia 45b6d15e34, TraitWorld none, tool 89f558e1c
+finding 1236: seed 1, first at world 19, after 194402 questions, 13 s; 35 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, hash => 2, 1236 => 19)
+abstract type A end
+println(Type{Tuple{T} where T <: A} <: Type{Tuple{A}})   # true
+println(Type{Tuple{A}} <: DataType)   # true
+println(Type{Tuple{T} where T <: A} <: DataType)   # false
+
+== 1236, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia 45b6d15e34, TraitWorld none, tool 35fa89043
+finding 1236: seed 2, first at world 761, after 7806580 questions, 63 s; 161 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 13, union => 47, hash => 61, no rule => 159, 1236 => 761)
+abstract type A end
+struct S <: A end
+println((Union{S, T} where T <: A) isa Type{A})   # true
+println((Union{S, T} where T <: A) isa UnionAll)   # true
+println((Union{S, T} where T <: A) isa typeintersect(Type{A}, UnionAll))   # false
+
+== 1164, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia a7867d742d, TraitWorld tw-e5f10ba, tool 89f558e1c
+finding 1164: seed 1, first at world 11, after 52465 questions, 346 s; 30 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: no rule => 2, 1164 => 11)
+using TraitWorld
+@trait X
+struct S <: X end
+t1 = All{X, Int}
+t2 = S
+println(typejoin(t1, t2))   # does not end
+
+== 1164, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia a7867d742d, TraitWorld tw-e5f10ba, tool 35fa89043
+finding 1164: seed 2, first at world 16, after 81975 questions, 205 s; 45 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, no rule => 2, 1227 => 4, 1164 => 16)
+using TraitWorld
+@trait X{T}
+t1 = All{X, Int}
+t2 = X{Int}
+println(typejoin(t1, t2))   # does not end
+
+== 442, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 89f558e1c
+finding 442: seed 1, first at world 48, after 723573 questions, 67 s; 9 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, 1228 => 4, 1254 => 4, range => 8, hash => 8, 1227 => 22, 1236 => 22, 934 => 37, 442 => 48)
+using TraitWorld
+@trait X
+struct S end
+f(x2) = typeof(convert(X, x2))
+println(try f(S()) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X S
+println(f(S()))   # S
+delete_membership(X, S)
+println(f(S()))   # S
+# and in a fresh session:
+using TraitWorld
+@trait X
+struct S end
+println(try typeof(convert(X, S())) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+
+== 442, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 35fa89043
+finding 442: seed 2, first at world 120, after 1787921 questions, 73 s; 31 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: join => 2, 1227 => 4, 1228 => 7, hash => 16, 1249 => 49, call => 66, 1251 => 102, 1250 => 104, 934 => 105, 442 => 120)
+using TraitWorld
+@trait X
+f() = typeof(convert(X, Vector{Int}()))
+println(try f() catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X Vector{T} where {T}
+println(f())   # Vector{Int64}
+delete_membership(X, Vector{T} where T)
+println(f())   # Vector{Int64}
+# and in a fresh session:
+using TraitWorld
+@trait X
+println(try typeof(convert(X, Vector{Int}())) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+
+== 934, seed 1
+node csp14c11, load 35.78 30.23 29.31, 2027-01-01T22:11:06+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 89f558e1c
+finding 934: not found in 179 worlds of seed 1, 304 s
+
+== 934, seed 2
+node csp14c11, load 20.44 32.17 32.00, 2027-01-01T22:20:07+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 35fa89043
+finding 934: seed 2, first at world 105, after 1575825 questions, 84 s; 56 steps to the smallest program; in a fresh process: main
+  (found before or beside it, rule => world: 1227 => 4, 1228 => 7, join => 10, 1236 => 11, hash => 28, range => 28, 1251 => 102, 1250 => 104, 934 => 105, 1249 => 105)
+using TraitWorld
+@trait X
+g(::Vector{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+f(x2, x3) = g(x2, x3)
+println(f(Vector{X}(), Vector{Int}()))   # 0
+@implement X Vector{T} where {T}
+println(f(Vector{X}(), Vector{Int}()))   # 1
+delete_membership(X, Vector{T} where T)
+println(f(Vector{X}(), Vector{Int}()))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+g(::Vector{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(Vector{X}(), Vector{Int}()))   # 0
+
+== 470, seed 2
+node csp14c11, load 5.25 18.72 26.66, 2027-01-01T22:23:54+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 35fa89043
+finding 470: not found in 3467 worlds of seed 2, 302 s
+
