@@ -21,7 +21,19 @@ All runs are on a compute node, in the product's setting unless `--all` is named
 
 ## How it is judged
 
-KNOWN_TABLE
+1. **The known faults, without being told.** `--until ID` takes the worlds in order until the rule's first violation. Two jobs each, side by side ([log](logs/known.log), with every program):
+
+| Finding | Build | Seed 1: world, questions, seconds | Seed 2 | The smallest program |
+|---|---|---|---|---|
+| 1228 | tjoin | 4; 97,037; 16 | 19; 301,529; 20 | `abstract type A{T<:X} end`, `A{Int} <: A` after the membership of `Int` is taken back: false |
+| 1227 | tjoin | 7; 142,513; 23 | 4; 58,716; 16 | `Tuple{X} == Tuple{Union{X,Int}}` with `Int` in `X`: true, but `isa Type{…}` and a parameter say no |
+| 1236 | v1.13.2 | 19; 194,402; 13 | 761; 7,806,580; 63 | `Type{Tuple{T} where T<:A} <: Type{Tuple{A}} <: DataType`; the first is not under `DataType` |
+| 1164 | opt | 11; 52,465; 346 | 16; 81,975; 205 | `typejoin(All{X,Int}, S)` for `struct S <: X`: does not end |
+| 442 | tjoin | 48; 723,573; 67 | 120; 1,787,921; 73 | `convert(X, S())` after the removal: gives `S` |
+| 934 | tjoin | not in 179 worlds, 304 | 105; 1,575,825; 84 | `g(::Vector{T}, ::T)` at `(Vector{X}(), Vector{Int}())` after the removal: still taken |
+| 470 | tjoin | not run | not in 3,467 worlds, 302 | found in the deep runs: seed 112 world 65, and with `--all` seed 207 world 320 |
+
+   The time holds the shrinking. 1164 is slow because each hang waits for its limit.
 
 2. **Every new violation is real.** The run asks each smallest program again in a fresh process, without the tool, and prints the answers beside it. What does not come out again is listed apart. By hand, each new rule once more: [`probes/new.jl`](probes/new.jl), [`escape.jl`](probes/escape.jl), [`crash.jl`](probes/crash.jl), [log](logs/probes-new.log).
 3. **The time.** The default run takes 67 s: 663 worlds, 10.4 million questions ([log](logs/default-tjoin.log)). `deep.sh` splits by seeds and leaves out the seeds that are done.
@@ -61,34 +73,35 @@ tjoin, seeds 101 to 116, 240 s each: 14,125 worlds, 219 million questions ([log]
 - Never broken: `L1.contains`, `L1.refl`, `L1.refl0`, `L3.grow`, `L6.method`, `L7.map`.
 - "Times" counts every pair or triple of types, so one fault counts often. "Looked at" is how many were made small. "Plain's" are those that v1.13.2 breaks too, at the same case with no trait.
 - With `--all`, seeds 201 to 208: 6,194 worlds, 97 million questions, the same rules, no new one ([log](logs/deep-tjoin-all.log)).
-- On wrap: WRAP_LINE
+- On wrap, seeds 501 to 508: 7,221 worlds, 113 million questions, no new rule. 1164 and 1228 are gone, 1273 is there ([log](logs/deep-wrap.log); the default run: 66 s, [log](logs/default-wrap.log); with `--all`: 75 s, [log](logs/default-wrap-all.log)).
 - On v1.13.2, seeds 401 to 404: 5,212 worlds, 53 million questions, plain Julia's rules only ([log](logs/deep-plain.log)). The build without traits gives the same rules ([log](logs/deep-plain-tjoin.log)).
 - On opt, seeds 301 to 304: 155 worlds only, because its `typejoin` hangs ([log](logs/deep-opt.log)). 14 programs are listed as new. 8 of them are gone on tjoin: `typejoin` asked memberships, or did not end. The other 6 print the same on tjoin; 1228's rule does not take them on opt, because its witness asks `Base.subtype_declared`, which opt lacks.
 
 ## The violations by the rule that produces them
 
-Counts: the violations made small in the deep run on tjoin.
+Counts: the violations made small in the deep runs, 16 seeds on tjoin and 8 on wrap.
 
-| Finding | The rule | Laws | Count |
-|---|---|---|---:|
-| 1228 | a type is not under its own wrapper by declared types where a membership meets the bound | L5, L1, L2, L7 | 276 |
-| **1248** | a variable's bounds ask memberships, a parameter does not: `Vector{Union{X,Int}}` is under `Vector{T} where X<:T<:X` and not under `Vector{X}`, though these two are one type | L2, L1 | 168 |
-| 442 | after a removal, `convert(X, v)` and a method with a diagonal variable answer as before it | L4 | 107 |
-| **1249** | `delete_membership(X, Y)` ends the supertrait that `Y` was declared with | L3, L4 | 95 |
-| **1254** | a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, and in `typejoin` and `typeintersect` | answers | 71 |
-| 1227 | `==` of types asks the memberships; `isa Type{T}`, a parameter and `hash` do not | L6 | 66 |
-| **1250** | a type, as a value, is in no intersection of traits | L1, L2 | 44 |
-| 934 | after a removal, a method that relates two arguments by a variable answers as before it | L4 | 39 |
-| **1247** | `typeintersect` loses a member that is a tuple type | L1 | 32 |
-| **1252** | an intersection with a variable or a bare wrapper in it: `==`, `<:` and `isa` do not fit together | L1, L2, L6, L7 | 18 |
-| **1256** | the declared relation asks a membership where it walks up to a supertype with a parameter | L7 | 4 |
-| **1251** | `@implement` accepts an instance that its trait does not allow | L1 | 1 |
-| 470 | after a removal, a type whose bound is an application of a type with a bound comes from the cache | L3 | 1 |
-| **1253** | code that made, or could not make, `W{Type{Q}}` is not compiled again when `Type{Q}` joins or leaves | L4, answers | 0 |
-| **1255** | `typeintersect` overflows the stack at a variable bound that names itself under `Type` | answers | 0 |
+| Finding | The rule | Laws | tjoin | wrap |
+|---|---|---|---:|---:|
+| 1228 | a type is not under its own wrapper by declared types where a membership meets the bound | L5, L1, L2, L7 | 276 | 0 |
+| 1273 | what a type gives by being made is given at its own wrapper only: not at the wrapper's supertype, and not to another spelling of the type | L1, L2, L5, L7 | 0 | 108 |
+| **1248** | a variable's bounds ask memberships, a parameter does not: `Vector{Union{X,Int}}` is under `Vector{T} where X<:T<:X` and not under `Vector{X}`, though these two are one type | L2, L1 | 168 | 69 |
+| 442 | after a removal, `convert(X, v)` and a method with a diagonal variable answer as before it | L4 | 107 | 48 |
+| **1249** | `delete_membership(X, Y)` ends the supertrait that `Y` was declared with | L3, L4 | 95 | 37 |
+| **1254** | a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, and in `typejoin` and `typeintersect` | answers | 71 | 29 |
+| 1227 | `==` of types asks the memberships; `isa Type{T}`, a parameter and `hash` do not | L6 | 66 | 28 |
+| **1250** | a type, as a value, is in no intersection of traits | L1, L2 | 44 | 21 |
+| 934 | after a removal, a method that relates two arguments by a variable answers as before it | L4 | 39 | 16 |
+| **1247** | `typeintersect` loses a member that is a tuple type | L1 | 32 | 15 |
+| **1252** | an intersection with a variable or a bare wrapper in it: `==`, `<:` and `isa` do not fit together | L1, L2, L6, L7 | 18 | 10 |
+| **1256** | the declared relation asks a membership where it walks up to a supertype with a parameter | L7 | 4 | 0 |
+| **1251** | `@implement` accepts an instance that its trait does not allow | L1 | 1 | 2 |
+| 470 | after a removal, a type whose bound is an application of a type with a bound comes from the cache | L3 | 1 | 1 |
+| **1253** | code that made, or could not make, `W{Type{Q}}` is not compiled again when `Type{Q}` joins or leaves | L4, answers | 0 | 0 |
+| **1255** | `typeintersect` overflows the stack at a variable bound that names itself under `Type` | answers | 0 | 0 |
 
 - Bold: new. 1253 and 1255 came in runs of other seeds, while the tool was built. Their programs stand in `probes/`, and their witnesses in `expected.jl`.
-- On wrap, 1228 is gone and 1273 takes its place: what a type gives by being made is given at its own wrapper only.
+- On wrap 1228 is gone, and 1273 holds what is left of it. 1236 also comes with memberships: 5 on tjoin, 1 on wrap.
 
 **The ones that give a wrong answer in ordinary code**, with memberships added only:
 - 1247: with `@implement X Tuple{Int}`, compiled code that knows its argument as `Tuple{Any}` calls the wrong method for `(1,)`.
