@@ -281,3 +281,7 @@ The `throw_boundserror` calls belong to the split's inlined candidates (`Vector{
 ## `ciflags.jl`: the runtime's code-instance flags (open issue 257)
 
 `include("…/tools/ciflags.jl"); using .CIFlags`, then `facts_of(x)`, `g2_of(x)` (a `CodeInstance`, or a `MethodInstance`: any of its code instances), `entry_kind(x)` for an entry of an invalidation log (on the head the log holds `MethodInstance`s, whose flags are in their `cache` chain), `selfcheck()` and `require_facts(n, what)` (a count of 0 facts instances where the code is compiled by facts fails the run). The facts bit is read through the runtime's `Base.Compiler.ci_policy_facts`, the G2 bit and the fallback from the build's `julia.h`; no tool holds `0x10` or `0x20`. Used by `implementation/w134/cause.jl`. The scripts that still hold the masks, each checked against the head: `implementation/w159/logs/oi257-scripts-r2.tsv`.
+
+## `worktree/`: a worktree without the old logs
+
+`bash experiments/tools/worktree/new.sh <folder> <stage> [<revision>] [<reference run> ...]` makes a stage's worktree of this repository by a sparse checkout: about 18,000 files and the reference runs named, for 86,000. Left out are the other stages' `logs/` and `implementation/oracle-runs/`; they stay in the repository, and commits and merges work as ever. Tried 2027-01-01: the stage's own logs and oracle run are added as usual, and a merge of another branch left no change behind.

@@ -3,7 +3,7 @@ using TraitWorld, TraitCSV, TraitTables, TraitMakie, Statistics
 struct Visit
     group::String
     hour::Int
-    conc::Union{Missing, Float64}
+    conc::Option{Float64}
 end
 step_read(path::String) = length(TraitCSV.read(path, Visit))
 step_look(path::String) = length(TraitCSV.read(path))

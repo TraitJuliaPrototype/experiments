@@ -1,0 +1,10 @@
+#!/bin/bash
+# Gates by name on an arm, side by side, as the oracle runs them (the stage's root, a whole log each): logs/named-<A>.log, the whole logs in /p/tmp.
+#     A=<arm> tools-local/onnode.sh -c 24 -m 90G -t 1:30:00 -- bash <this> [n41 n45 ... w155b/gate_d11.jl]
+source "$(dirname "$0")/common.sh"; export TW_ROOT=$W/tjoin-root U=$W/tjoin-root/experiments/implementation J LIB A; cd $TW_ROOT
+export JULIA_DEPOT_PATH=$S/depot-gates-$A-$(git -C $JT rev-parse --short=7 HEAD):$R/.julia-depot:; export O=$S/named-$A-$(git -C $JT rev-parse --short=10 HEAD); mkdir -p ${JULIA_DEPOT_PATH%%:*} $O
+[ $# -gt 0 ] || set -- n41 n45 n49 n241 n297 n298 w155b/gate_d11.jl
+one() { case $1 in */*) g=$U/$1 ;; *) g=$(ls $U/gates/$1_*.jl) ;; esac; p=$U; grep -q "^# project: TraitWorld" $g && p=$LIB; grep -q "^$1 .*TraitWorld" $U/gates/stage_gates.txt && p=$LIB
+  l=$O/$(basename $g .jl).log; timeout -s KILL 2400 $J --project=$p $g ${2:-} > $l 2>&1 < /dev/null; e=$?; echo "$(basename $g .jl): exit $e, $(grep -v '^ *@\|^ *\[\|^Stacktrace\|^ *$' $l | tail -1 | cut -c1-220)"; }
+export -f one
+{ header; printf '%s\n' "$@" | xargs -P 8 -I{} bash -c 'one {}' | sort; } > $H/logs/named-$A.log; cat $H/logs/named-$A.log

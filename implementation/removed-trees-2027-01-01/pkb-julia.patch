@@ -1,0 +1,118 @@
+diff --git a/src/staticdata.c b/src/staticdata.c
+index ea2b9e7b6b..87087d1b43 100644
+--- a/src/staticdata.c
++++ b/src/staticdata.c
+@@ -576,6 +576,8 @@ static int effects_foldable(uint32_t effects)
+ // `jl_queue_for_serialization` adds items to `serialization_order`
+ #define jl_queue_for_serialization(s, v) jl_queue_for_serialization_((s), (jl_value_t*)(v), 1, 0)
+ static void jl_queue_for_serialization_(jl_serializer_state *s, jl_value_t *v, int recursive, int immediate) JL_GC_DISABLED;
++// (a measurement's: who queued each object first, and the bytes it takes: written to the file JL_DUMP_IMAGE names)
++static htable_t dbg_parent; static void *dbg_cur = NULL; static int dbg_on = 0;
+ 
+ static void jl_queue_module_for_serialization(jl_serializer_state *s, jl_module_t *m) JL_GC_DISABLED
+ {
+@@ -1081,14 +1083,18 @@ static void jl_queue_for_serialization_(jl_serializer_state *s, jl_value_t *v, i
+ 
+     void **bp = ptrhash_bp(&serialization_order, v);
+     assert(!immediate || *bp != (void*)(uintptr_t)-2);
+-    if (*bp == HT_NOTFOUND)
++    if (*bp == HT_NOTFOUND) {
+         *bp = (void*)(uintptr_t)-1; // now enqueued
++        if (dbg_on) ptrhash_put(&dbg_parent, v, dbg_cur);
++    }
+     else if (!s->incremental || !immediate || !recursive || *bp != (void*)(uintptr_t)-1)
+         return;
+ 
+     if (immediate) {
+         *bp = (void*)(uintptr_t)-2; // now immediate
++        void *dbg_prev = dbg_cur; dbg_cur = v;
+         jl_insert_into_serialization_queue(s, v, recursive, immediate);
++        dbg_cur = dbg_prev;
+     }
+     else {
+         arraylist_push(&object_worklist, (void*)v);
+@@ -1124,7 +1130,9 @@ static void jl_serialize_reachable(jl_serializer_state *s) JL_GC_DISABLED
+         assert(*bp != HT_NOTFOUND && *bp != (void*)(uintptr_t)-2);
+         if (*bp == (void*)(uintptr_t)-1) { // might have been eagerly handled for post-order while in the lazy pre-order queue
+             *bp = (void*)(uintptr_t)-2;
++            void *dbg_prev = dbg_cur; dbg_cur = v;
+             jl_insert_into_serialization_queue(s, v, 1, 0);
++            dbg_cur = dbg_prev;
+         }
+         else {
+             assert(s->incremental);
+@@ -1433,6 +1441,41 @@ static void record_external_fns(jl_serializer_state *s, arraylist_t *external_fn
+ }
+ 
+ jl_value_t *jl_find_ptr = NULL;
++static void dbg_name(ios_t *f, jl_value_t *v)
++{
++    if (jl_is_method(v)) { jl_method_t *m = (jl_method_t*)v; ios_printf(f, "%s.%s @%s:%d", jl_symbol_name(m->module->name), jl_symbol_name(m->name), jl_symbol_name(m->file), m->line); }
++    else if (jl_is_method_instance(v)) { jl_method_instance_t *mi = (jl_method_instance_t*)v; if (jl_is_method(mi->def.value)) jl_static_show((JL_STREAM*)f, mi->specTypes); else ios_printf(f, "toplevel"); }
++    else if (jl_is_code_instance(v)) { jl_code_instance_t *ci = (jl_code_instance_t*)v; ios_printf(f, "owner %s policy %d live %d of ", ci->owner == jl_nothing ? "nothing" : jl_typeof_str(ci->owner), (int)jl_ci_policy(ci), jl_atomic_load_relaxed(&ci->max_world) == ~(size_t)0);
++        if (jl_is_method(jl_get_ci_mi(ci)->def.value)) dbg_name(f, jl_get_ci_mi(ci)->def.value); }
++    else if (jl_is_module(v)) ios_printf(f, "%s", jl_symbol_name(((jl_module_t*)v)->name));
++    else if (jl_is_datatype(v)) ios_printf(f, "%s", jl_symbol_name(((jl_datatype_t*)v)->name->name));
++    else if (jl_is_typename(v)) ios_printf(f, "%s.%s", jl_symbol_name(((jl_typename_t*)v)->module->name), jl_symbol_name(((jl_typename_t*)v)->name));
++    else if (jl_is_binding(v) && ((jl_binding_t*)v)->globalref) { jl_globalref_t *g = ((jl_binding_t*)v)->globalref; ios_printf(f, "%s.%s", jl_symbol_name(g->mod->name), jl_symbol_name(g->name)); }
++    else if (jl_is_symbol(v)) ios_printf(f, "%s", jl_symbol_name((jl_sym_t*)v));
++}
++static void dbg_dump(jl_serializer_state *s)
++{
++    ios_t f; if (!ios_file(&f, getenv("JL_DUMP_IMAGE"), 0, 1, 1, 1)) return;
++    size_t l = serialization_queue.len, last[2] = {0, 0};
++    // (an object's bytes: from its place to the next one's in the same stream)
++    size_t *sz = (size_t*)calloc(l + 1, sizeof(size_t)); size_t prev[2] = {l, l};
++    for (size_t i = 0; i < l; i++) {
++        size_t o = (size_t)layout_table.items[i]; int c = o & 1; o &= ~(size_t)1;
++        if (prev[c] != l) sz[prev[c]] = o - last[c];
++        prev[c] = i; last[c] = o;
++    }
++    for (size_t i = 0; i < l; i++) {
++        jl_value_t *v = (jl_value_t*)serialization_queue.items[i];
++        void *p = ptrhash_get(&dbg_parent, v);
++        long pi = p == HT_NOTFOUND ? -9 : (uintptr_t)p < 10 ? -(long)(uintptr_t)p : (long)from_seroder_entry(ptrhash_get(&serialization_order, p));
++        ios_printf(&f, "%zu\t%ld\t%zu\t", i, pi, sz[i]);
++        jl_datatype_t *t = (jl_datatype_t*)jl_typeof(v);
++        if (jl_is_genericmemory(v) || jl_is_array(v)) jl_static_show((JL_STREAM*)&f, (jl_value_t*)t); else ios_printf(&f, "%s", jl_symbol_name(t->name->name));
++        ios_printf(&f, "\t"); dbg_name(&f, v); ios_printf(&f, "\n");
++    }
++    free(sz); ios_close(&f);
++}
++
+ // The main function for serializing all the items queued in `serialization_order`
+ // (They are also stored in `serialization_queue` which is order-preserving, unlike the hash table used
+ //  for `serialization_order`).
+@@ -3239,6 +3282,8 @@ static void jl_save_system_image_to_stream(ios_t *f, jl_array_t *mod_array,
+ 
+     { // step 1: record values (recursively) that need to go in the image
+         size_t i;
++        dbg_on = getenv("JL_DUMP_IMAGE") != NULL; dbg_cur = (void*)1;
++        if (dbg_on) htable_new(&dbg_parent, 25000);
+         if (worklist == NULL) {
+             for (i = 0; tags[i] != NULL; i++) {
+                 jl_value_t *tag = *tags[i];
+@@ -3270,11 +3315,15 @@ static void jl_save_system_image_to_stream(ios_t *f, jl_array_t *mod_array,
+         }
+         jl_serialize_reachable(&s);
+         // step 1.2: ensure all gvars are part of the sysimage too
++        dbg_cur = (void*)2;
+         record_gvars(&s, &gvars);
+         record_external_fns(&s, &external_fns);
++        if (dbg_on) jl_serialize_reachable(&s); // (apart, so that what the globals reach and what the instances reach is told apart)
++        dbg_cur = (void*)3;
+         if (jl_options.trim)
+             record_gvars(&s, &MIs);
+         jl_serialize_reachable(&s);
++        dbg_cur = (void*)4;
+         // Beyond this point, all content should already have been visited, so now we can prune
+         // the rest and add some internal root arrays.
+         // step 1.3: include some other special roots
+@@ -3342,6 +3391,7 @@ static void jl_save_system_image_to_stream(ios_t *f, jl_array_t *mod_array,
+     { // step 2: build all the sysimg sections
+         write_padding(&sysimg, sizeof(uintptr_t));
+         jl_write_values(&s);
++        if (dbg_on) dbg_dump(&s);
+         external_fns_begin = write_gvars(&s, &gvars, &external_fns);
+     }
+ 
