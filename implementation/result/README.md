@@ -70,9 +70,9 @@ So the rule replaces the check for results and for missing methods. For fields, 
 
 ## Part 2. The build
 
-**State:** the second part is built, after the independent review ([REVIEW.md](REVIEW.md)), and `next` with `wrap` is merged into it (2027-01-01): part 2b. Its gates, the random programs and the nine oracles pass (one checker's annotation came after them: julia f2178e8629, not built). Next: the merge of `noread` when the main session orders it; the main session's answer to finding 1280. The numbers of part 2 are of the first part's heads (julia f493fafdd4, TraitWorld 2d0ddaa).
+**State:** ready to merge (2027-01-02): julia c0a5a52726 on `next` ad32c3a416, TraitWorld 5c1b041 on `unified` eee5c84, without `noread`. The second part, after the independent review ([REVIEW.md](REVIEW.md)), is part 2b, with the rule on signatures (finding 1280). The nine oracles, the stage's gates and the random programs pass on these heads. The numbers of part 2 are of the first part's heads (julia f493fafdd4, TraitWorld 2d0ddaa), but for the oracles.
 
-- julia `result`: on `next` ad32c3a416 (with `tjoin` and `wrap`), +500 −58 lines. TraitWorld `result`: on `unified` eee5c84, +31 −32. Experiments `result`: on `main` bb8a49fba.
+- julia `result`: on `next` ad32c3a416 (with `tjoin` and `wrap`), +544 −58 lines. TraitWorld `result`: on `unified` eee5c84, +31 −32. Experiments `result`: on `main` bb8a49fba.
 - The base of every comparison is `next` f8d7124bbc, before `wrap`, with the same library (`wt/tjoin-julia`, `wt/tjoin-root`).
 
 ### What the code does
@@ -150,23 +150,22 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 ### The oracles
 
-`implementation/oracle-runs/result/summary.md`: the second part's heads, julia abcf9e7539 (with `wrap`), TraitWorld 5c1b041. The reference is `oracle-runs/wrap2`.
+`implementation/oracle-runs/result/summary.md`: the heads to merge, julia c0a5a52726 and TraitWorld 5c1b041. The reference is `oracle-runs/wrap2`.
 
 | Oracle | Result |
 |---|---|
 | corpus | 479 of 484; the 5 known |
-| gates | 360 passed, 2 known (n75, n130). n410 to n413 and n430 to n432 are new |
+| gates | 361 passed, 2 known (n75, n130). n410 to n413 and n430 to n433 are new |
 | lib | 29 of 29 |
 | suites | TraitDifferentialEquations and the forks pass; ndport has its 2 known |
 | mbuilds | 4 builds, 0 errors, outputs equal, PNG equal |
 | base | 2 known |
 | scan | known |
 | record | nothing unexpected: 505 known items, `wrap2`'s 509 without its 4 calls of `Core._declared_result`, which the stage's record reads as a call of the compiler's own |
-| sagc | 14 files, 1 finding: the new `package_root` lacked an annotation. Repaired in f2178e8629, 0 findings there |
+| sagc | 14 files, 0 findings |
 
-- **julia f2178e8629 is not built.** It adds one annotation for the checker to abcf9e7539, which a compiler reads as nothing. The next merge builds it.
 - The first part ran them on its own heads, with the same verdicts. Its first run, on julia d2df52a4d2, showed the two faults of the stage that the table above names.
-- **The binaries are 46 to 67 kB larger than `wrap2`'s**, 0.7 to 1.0 %: the ODE's 6,677,288 → 6,743,856 bytes (`mbuilds.txt` of both runs). The cause was not examined.
+- **The binaries are 47 to 66 kB larger than `wrap2`'s**, 0.7 to 1.0 %: the ODE's 6,677,288 → 6,742,816 bytes (`mbuilds.txt` of both runs). The cause was not examined.
 
 ## Part 2b. After the independent review
 
@@ -213,19 +212,21 @@ Under the error of an operation the hint names `check_fully_typed(M)`, which lis
 
 ### The checks
 
-On julia abcf9e7539 (the stage with `next` ad32c3a416, `wrap`, merged) and TraitWorld 5c1b041; the logs are in `logs/part2/`.
+On julia c0a5a52726 and TraitWorld 5c1b041, the heads to merge; the logs are in `logs/part2/`. `typeloop-result.log` and `whohastypes.log` are of abcf9e7539, before the rule on signatures.
 
 | Check | Result | Log |
 |---|---|---|
 | every row of the review's §1 gives one answer: from an image, from source, in a system image, with an extension, with a dependency that gains a `using`, compiled ahead | holds, in both settings | gates n431, n432; `q1_who-result.log` |
+| a method whose signature names the trait, at 13 positions, has one answer at a known type and from a box: from an image, from source, in three orders of loading, in `Main`, after a membership that joins later; `bare` as before | holds, in both settings | gate n433; `umbrella.log` |
+| `Main` of a session from a system image whose script said `using KnP` in `Main` | not bound until it says so itself | gate n432 |
 | KnP's `gsz` handed to KnQ's `each(f, x)` | tested | gate n431; `q1_who-result.log` |
-| no kept test is lost on the demonstration | 154 at a receiver known by its trait and 49 in the trait's own package, as in the review's count; 4 more, where the trait's package owns the operation | `q1_rule-result.log` |
+| no kept test is lost on the demonstration | 154 at a receiver known by its trait and 49 in the trait's own package, as in the review's count; 4 more, where the trait's package owns the operation. The rule on signatures adds none: it binds nothing there that the two others do not | `q1_rule-result.log` |
 | `(Float64, 1)` is refused and `(Int, 1)` passes, known, at the trait, from a box, at a declared function | holds | gate n430 |
 | `for t in c::Iterable{Ty}` and `(t, n) = nx(p); nm(t)` pass the bounds check, and run | holds | gate n430; `q5_typed-result.log` |
 | random results and values against a model, the same code asked again after each of three memberships (new, `probe/places_random.jl`) | 20 seeds of 40 programs, 307,200 answers, 0 wrong; with a wrong model it finds 116 in 3,840 | `places.log` |
 | the reviewers' random programs | 2,100 programs, 46,142 calls, 0 not as the rule says | `fuzz.log` |
 | speed, by turns with the base before `wrap` | `describe` 2,694 µs (2,697), `solve` 13.87 µs (13.85), a loop over boxed members 1.145 ns each (1.172), a result not proved 0.95 (13.2); plain code answers the 131,839 questions as v1.13.2, `first.jl` 19,900 M instructions on both; its run times are 0.69 to 1.12 of the base's | `speed.log` |
-| gates n241, n269, n35, n351 to n356, n410 to n413, n41, n420 to n424, n43, n430 to n432 | pass, product and `all`; n35 under `all` has the 10 failures it has on the base too | `gates.log`, `../gates-base-n35.log` |
+| gates n241, n269, n35, n351 to n356, n410 to n413, n41, n420 to n424, n43, n430 to n433 | pass, product and `all`; n35 under `all` has the 10 failures it has on the base too | `gates.log`, `../gates-base-n35.log` |
 
 ### What the place-by-place test costs (finding 1282)
 

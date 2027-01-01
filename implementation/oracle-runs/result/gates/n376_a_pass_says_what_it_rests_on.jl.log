@@ -9,7 +9,7 @@
 
 ## rank2: using TraitWorld, A; show(stdout, MIME"text/plain"(), check_fully_typed(A))
 check_fully_typed, mode enforce: Rank2A: fully typed, given 1 call read from Julia's code, 1 of them with no method at some type; 1 entries
-  lacks: `sort` calls `similar(::Array, ::Type{<:_S1}, ::Tuple{Union{Integer, AbstractUnitRange}})` where {_S1}, `iterate(::_S1)` where {_S1}, `size(::_S1)` where {_S1}, `length(::_S1)` where {_S1}, `isless(::_S1, ::_S1)` where {_S1}, `signbit(::_S1)` where {_S1}, `isnan(::_S1)` where {_S1} and 8 more, which the bound does not state (/tmp/jl_hPmmQD/Rank2A/src/Rank2A.jl:6)
+  lacks: `sort` calls `similar(::Array, ::Type{<:_S1}, ::Tuple{Union{Integer, AbstractUnitRange}})` where {_S1}, `iterate(::_S1)` where {_S1}, `size(::_S1)` where {_S1}, `length(::_S1)` where {_S1}, `isless(::_S1, ::_S1)` where {_S1}, `signbit(::_S1)` where {_S1}, `isnan(::_S1)` where {_S1} and 8 more, which the bound does not state (/tmp/jl_6Qdblm/Rank2A/src/Rank2A.jl:6)
   read from Julia's code, which declares nothing there: best (Rank2A.jl:6; it calls what some type has no method for)
   1 passes, rests on what only a program's build answers
     best at Rank2A.jl:5
@@ -28,8 +28,8 @@ Closest candidates are:
    @ Base missing.jl:87
   isless(::Any, !Matched::Missing)
    @ Base missing.jl:88
-  isless(!Matched::Base.SHA1, !Matched::Base.SHA1)
-   @ Base loading.jl:140
+  isless(!Matched::Base.BinaryPlatforms.CPUID.ISA, !Matched::Base.BinaryPlatforms.CPUID.ISA)
+   @ Base cpuid.jl:22
   ...
 
 Stacktrace:
@@ -49,7 +49,7 @@ Stacktrace:
     @ ./sort.jl:566 [inlined]
   [8] _sort!(v::Vector{Player}, ::Base.Sort.DefaultStable, o::Base.Order.ReverseOrdering{Base.Order.ForwardOrdering}, kw::@NamedTuple{scratch::Nothing})
     @ Base.Sort ./sort.jl:1599
-  [9] sort!(v::Vector{Player}; alg::Base.Sort.DefaultStable, lt::Function, by::Function, rev::Bool, ord
+  [9] sort!(v::Vector{Player}; alg::Base.Sort.DefaultStable, lt:
 
 ## cond2: using A
 [ Info: Cond2A: fully typed, given 1 call read from Julia's code
@@ -69,7 +69,7 @@ check_fully_typed, mode enforce: Cond2A: fully typed, given 1 call read from Jul
 
 ## cond2: using TraitWorld; include(PROG); r = fully_typed(main, (Vector{String},)); println(isfullytyped(r)); show(stdout, MIME"text/plain"(), r); println(); main(String[])
 ERROR: LoadError: PackageCheckError: the check of Cond2B refused 1 of 3 methods
-  any: result: returns Cond2B.Cond, outside the declared Bool (/tmp/jl_hPmmQD/Cond2B/src/Cond2B.jl:9)
+  any: result: returns Cond2B.Cond, outside the declared Bool (/tmp/jl_6Qdblm/Cond2B/src/Cond2B.jl:9)
 Stacktrace:
   [1] check_at_end(M::Module, mode::Int64)
     @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/result-root/TraitWorld/src/bounds.jl:7175
@@ -95,6 +95,6 @@ fully typed: main(::Vector{String})3
 
 
 Test Summary:                | Pass  Total     Time
-a pass says what it rests on |    7      7  1m03.1s
+a pass says what it rests on |    7      7  1m02.5s
 n376_a_pass_says_what_it_rests_on: OK
-LIMIT: peak 1538 MB, 64 s
+LIMIT: peak 1445 MB, 63 s
