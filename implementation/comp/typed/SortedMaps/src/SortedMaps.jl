@@ -80,8 +80,8 @@ function Base.delete!(m::SortedMap, k)
     end
     return m
 end
-function Base.pop!(m::SortedMap, k)
-    v = m[k]
+function Base.pop!(m::SortedMap{K,V}, k) where {K,V}
+    v = @assume m[k]::V        # (`getindex` at a key of any type: the key's owner may have a method)
     delete!(m, k)
     return v
 end

@@ -73,7 +73,7 @@ end
         hasmethod(f, Tuple{args...}) || (nameof(f) in partial || push!(partial, nameof(f)))
     end
     println("Base's partial declarations (no method at a fresh type): ", sort(partial))
-    @test sort(partial) == [:delete!, :get, :isless, :ndims, :show, :sprint]   # `delete!`: a dictionary type with no method of its own has none; `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
+    @test sort(partial) == [:delete!, :get, :isless, :ndims, :rand, :show, :sprint]   # `delete!`: a dictionary type with no method of its own has none; `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`); `rand`: its first argument is a generator
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
