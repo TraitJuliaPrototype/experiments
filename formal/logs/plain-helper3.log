@@ -1,12 +1,12 @@
-2027-01-01T23:19:04+01:00 csp14c11 search 1 3 0 helper plain in 400 parts, source 5dc8d085b+dirty
-parts done: 400 of 400; programs made before the later definitions: 3973622
+2027-01-02T00:45:24+01:00 csp14c11 search 1 3 0 helper plain in 400 parts, source a6107163a+dirty
+parts done: 400 of 400; programs made before the later definitions: 3972262
         accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result  in plain   no end
-A        3973622         10204       93116      26552509            0           0         0   493699     42579        0
-C'       3928548             0           0      17311822        72803     9162752         0        0      6934        0
-Cf       3928548             0           0      17311822        72803     9162752         0        0      6934        0
-Cg       3928548             0           0      17311822        72803     9162752         0        0      6934        0
-Ck       3928548             0           0      17311822        72803     9162752         0        0      6934        0
-Ci       3936373             0           0      22334271        48457     4163843         0        0     35390        0
+A        3972262         10204       90728      26554880            0           0         0   491274     40239        0
+C'       3927838             0           0      17312247        73546     9163373         0        0      6210        0
+Cf       3927838             0           0      17312247        73546     9163373         0        0      6210        0
+Cg       3927838             0           0      17312247        73546     9163373         0        0      6210        0
+Ck       3927838             0           0      17312247        73546     9163373         0        0      6210        0
+Ci       3935663             0           0      22334612        49200     4164428         0        0     34448        0
 
 against A, size 3
       @trait X begin op(x0::X)::M end
@@ -40,12 +40,12 @@ against A, size 3
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1

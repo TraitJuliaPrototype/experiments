@@ -1,7 +1,15 @@
-node csp14c03, load 78.70 82.70 97.51, 2027-01-01T21:41:36+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c03, load 95.32 96.18 97.95, 2027-01-01T22:50:40+01:00, julia ad32c3a416, TraitWorld eee5c84
    module Base0                                        => passes the check
+          13 entries; every method read: 33, refused 2
+            Vec (line 7) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            Vec (line 7) notyet: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+            Vec (line 7) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{2}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            OneOf (line 8) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            OneOf (line 8) notyet: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
    module Pk                                           => passes the check
+          15 entries; every method read: 19, refused 0
    module Ca                                           => passes the check
+          7 entries; every method read: 7, refused 0
 --- the wrong cases
    run    1118 add(Vec{U}(M(), S()))                   => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
    run    1118 through the checked caller              => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
@@ -46,8 +54,10 @@ node csp14c03, load 78.70 82.70 97.51, 2027-01-01T21:41:36+01:00, julia f8d7124b
    run    add, two, usetwo, anon at OneOf{U}           => (OneOf{Union{M, S}}(M()), OneOf{Union{M, S}}(M()), true, OneOf{Union{M, S}}(M()))
 --- a box at an operation with `Self` twice, in checked code that names the box
    module Cb                                           => passes the check
+          0 entries; every method read: 2, refused 0
    run    cplus(box): no variable, no test             => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
    run    cagain(box)                                  => Dynamic{Again}(M())
 --- a member that joins after the check
    module Later                                        => passes the check
+          2 entries; every method read: 4, refused 0
    run    add(Vec{Ft}), nar(Ft)                        => (Main.Later.Ft(), 1)

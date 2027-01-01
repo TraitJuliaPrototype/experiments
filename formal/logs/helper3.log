@@ -1,15 +1,18 @@
-2027-01-01T22:16:28+01:00 csp14c05 search 1 3 0 helper in 600 parts, source a9925ca9e+dirty
-parts done: 600 of 600; programs made before the later definitions: 1987185
-        accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result   no end
-A        1987185         10204       50485      13279141            0           0         0   259162        0
-B        1974847             0        3048      12958796        23522      296823         0     1677        0
-Cu       1956618             0           0       8294242        43495     4941404         0        0        0
-B'       1958757             0           0      12832155        71266      375720         0        0        0
-C        1982549          7468       40326       9276283         4540     3990541         0     7187        0
-Cb       1961158          7468         521       8653025        38999     4579376         0        0        0
-C'       1957497             0           0       8642372        60075     4576694         0        0        0
-D        1974847            32       33822       9268724        23522     3986895         0     5550        0
-D'       1958757             0           0       6084962        71266     7122913         0        0        0
+2027-01-02T00:38:46+01:00 csp14c05 search 1 3 0 helper in 400 parts, source a6107163a+dirty
+parts done: 400 of 400; programs made before the later definitions: 1986505
+        accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result  in plain   no end
+A        1986505         10204       49281      13280327            0           0         0   256789         0        0
+B        1975639             0        3016      12962859        20063      297405         0     1077         0        0
+Cu       1956552             0           0       8294618        44205     4941504         0        0         0        0
+B'       1959637             0           0      12836962        67645      375720         0        0         0        0
+C        1981873          7468       39467       9277216         4544     3990786         0     5438         0        0
+Cb       1961092          7468         521       8653401        39709     4579476         0        0         0        0
+C'       1957431             0           0       8642748        60785     4576794         0        0         0        0
+D        1975639            32       33806       9272037        20063     3988227         0     5075         0        0
+D'       1959637             0           0       6087117        67645     7125565         0        0         0        0
+Cf       1957431             0           0       8642748        60785     4576794         0        0         0        0
+Ck       1957431             0           0       8642748        60785     4576794         0        0         0        0
+Ci       1965256             0           0      11097355        36439     2146533         0        0         0        0
 
 against A, size 3
       @trait X begin op(x0::X)::M end
@@ -43,12 +46,12 @@ against A, size 3
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
@@ -65,6 +68,35 @@ against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
       function f(x::T, y::T)::T where {T <: X}; op(y, x); end
       f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+another wrong end under A, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under A, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under A, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under A, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Any}(Vec{Union{M, S}}(M(), S()), M()), Vec{Vec{M}}(Vec{M}(M(), M()), Vec{M}(M(), M())))   # TraitBound.End.wrongResult
+  "f"
+  (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]])
+
+another wrong end under A, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Any}(Vec{Union{M, S}}(M(), S()), M()), Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(M())))   # TraitBound.End.wrongResult
+  "f"
+  (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]])
 
 against B, with a box, size 3
       @trait X begin op(x0::X)::Self end
@@ -95,6 +127,36 @@ against B, with a box, size 3
       function g(x::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
       function f(x::Dynamic{X})::Vec{Dynamic{X}}; g(x); end
       f(Dynamic{X}(M()))   # no method of Vec
+
+another wrong end under B, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? op(x) : v); end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; g(v, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "M" [])
+
+another wrong end under B, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? op(x) : v); end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T <: X}; g(v, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "M" [])
+
+another wrong end under B, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T <: X}; (v isa X ? v : op(x)); end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T <: X}; g(v, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "M" [])
+
+another wrong end under B, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T <: X}; (x isa M ? v : op(x)); end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T <: X}; g(v, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "M" [])
+
+another wrong end under B, size 4
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::Union{T, Vec{T}} where {T}; (x isa X ? op(x) : Vec(x, x)); end
+      function f(x::X)::Any; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "M" [])
 
 right today, and not taken by B, size 3
       @trait X begin op(x0::X, x1::Self)::Self end
@@ -213,12 +275,12 @@ against C, size 1
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
@@ -235,6 +297,32 @@ against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
       function f(x::T, y::T)::T where {T <: X}; op(y, x); end
       f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+another wrong end under C, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T)::Vec{T} where {T <: X}; op(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under C, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; op(x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under C, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; op(y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under C, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; op(x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under C, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {T <: X}; op(x); end
+      function f(x::X)::Any; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
 
 right today, and not taken by C, size 0
       @trait X begin op(x0::X)::M end
@@ -426,6 +514,32 @@ against D, with a box, size 1
       function f(x::T, y::T)::T where {@enforce_concrete_only T <: X}; op(y, y); end
       f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
 
+another wrong end under D, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under D, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under D, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under D, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+another wrong end under D, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {T <: X}; op(x); end
+      function f(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.wrongResult "g" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
 right today, and not taken by D, size 0
       @trait X begin op(x0::X)::M end
       function f(v::Vec{T})::Vec{T} where {@enforce_concrete_only T}; v; end
@@ -475,3 +589,78 @@ right today, and not taken by D', size 0
       @trait X begin op(x0::X)::M end
       function f(v::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; v; end
       f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Cf, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Cf, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Cf, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Cf, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::T where {T}; x; end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Cf, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Ck, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Ck, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Ck, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Ck, size 0
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::T where {T}; x; end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Ck, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # refused at the call
+
+right today, and not taken by Ci, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::T where {T}; (x isa X ? x : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Ci, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::T where {T}; (x isa X ? x : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Ci, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::T where {T}; (x isa X ? x : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Ci, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; op(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
+
+right today, and not taken by Ci, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::T where {T}; (x isa X ? x : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
