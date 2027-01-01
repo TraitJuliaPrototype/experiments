@@ -9,7 +9,7 @@ export JULIA_LOAD_PATH="@:$W/p:@stdlib" JULIA_DEPOT_PATH=$W/depot:$JULIA_DEPOT_P
 ASK='ans(f, xs...) = try; repr(Base.invokelatest(f, xs...)); catch e; string(nameof(typeof(e))); end; println(ans(KnQ.pick, Any["a"]), " ", ans(KnQ.pick, Any["a"], 1))'
 { header; echo -n "package images:           "; $J --project=$PR -e "using KnP, KnQ; $ASK" 2>&1 | tail -1
 JL=$JT/usr/lib/libjulia.so; SI=$($J -e 'print(unsafe_string(Base.JLOptions().image_file))')
-$J --project=$PR --sysimage=$SI --output-o $W/s.o -e 'Base.reinit_stdio(); Base.init_depot_path(); Base.init_load_path(); Base.init_active_project(); using KnP, KnQ; empty!(LOAD_PATH); empty!(DEPOT_PATH)' > $W/s.log 2>&1; grep -v '^ *@\|^ *\[' $W/s.log | head -5
+$J --project=$PR --sysimage=$SI --output-o $W/s.o -e 'Sys.__init_build(); Base.reinit_stdio(); Base.init_depot_path(); Base.init_load_path(); Base.init_active_project(); using KnP, KnQ; empty!(LOAD_PATH); empty!(DEPOT_PATH)' > $W/s.log 2>&1; grep -v '^ *@\|^ *\[' $W/s.log | head -5
 gcc -shared -o $W/s.so -Wl,--whole-archive $W/s.o -Wl,--no-whole-archive -L$JT/usr/lib -ljulia -ljulia-internal 2>&1 | tail -3
 echo -n "both in a system image:   "; $J --project=$PR --sysimage=$W/s.so -e "using KnP, KnQ; $ASK" 2>&1 | tail -1
 cat > $W/prog.jl <<'Q'
