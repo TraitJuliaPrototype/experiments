@@ -14,7 +14,11 @@ X
 $J --project=$LIB -e 'using TraitWorld'
 # (one file of a run's parts, its head first, sorted by the number that begins a line)
 keep() { { cat $O/logs/$1/head; cat $O/logs/$1/*.tsv | sort -n; } > $E/logs/engrev/$2-$A.tsv; }
+# (override.jl, a process for each of its templates, 327: a method of B's may crash Julia's own code, and the process with it; those are named in crashed-<arm>.txt)
+each() { l=$1; shift; mkdir -p $O/logs/$l; export O LC l; (source $O/common.sh; header > $O/logs/$l/head)
+  seq 0 399 | xargs -P ${N:-40} -I{} bash -c 'source $O/common.sh; timeout ${TO:-2400} $J --project=$LC -t 1 $O/override.jl {} 400 '"$*"' > $O/logs/$l/{}.tsv 2> $O/logs/$l/{}.err || echo "template {}: $(grep -m1 "signal\|ERROR" $O/logs/$l/{}.err | cut -c1-200)" >> $O/logs/$l/ended'
+  sort -V $O/logs/$l/ended > $E/logs/engrev/crashed-$A${2:+-$1}.txt 2> /dev/null; }
 for t in ${*:-table gen override}; do echo "== $t"; case $t in
-  table) LABEL=run bash $O/table.sh ${N:-40}; keep table-on table ;; gen) TO=${TO:-1800} bash $O/run.sh gen.jl gen ${N:-40} 10000 1000; keep gen gen ;; override) LABEL=run bash $O/override.sh ${N:-40}; keep override-run override ;;
-  sigs) LABEL=run bash $O/override.sh ${N:-40} sigs; cp $O/logs/sigs.tsv $E/logs/engrev/sigs-$A.tsv ;; with) cp $E/logs/engrev/sigs-base.tsv $O/logs/sigs.tsv; LABEL=run bash $O/override.sh ${N:-40} with; keep override-run-with with ;; esac; done
+  table) LABEL=run bash $O/table.sh ${N:-40}; keep table-on table ;; gen) TO=${TO:-1800} bash $O/run.sh gen.jl gen ${N:-40} 10000 1000; keep gen gen ;; override) each override-run; keep override-run override ;;
+  sigs) LABEL=run bash $O/override.sh ${N:-40} sigs; cp $O/logs/sigs.tsv $E/logs/engrev/sigs-$A.tsv ;; with) cp $E/logs/engrev/sigs-base.tsv $O/logs/sigs.tsv; each override-run-with with $O/logs/sigs.tsv; keep override-run-with with ;; esac; done
 rm -rf $LC

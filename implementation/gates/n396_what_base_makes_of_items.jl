@@ -39,6 +39,11 @@ const PASS = [("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(
         @test isequal(R, plain)
     end
 end
+# at known types a comprehension's array is what the build makes of it, with no item too: one method takes it
+@testset "at known types: $body" for body in ("g([zeros(k) for k in w], [zeros(k) for k in w])", "g(map(k -> zeros(k), w), map(k -> zeros(k), w))")
+    M = load("g(x::Vector{Vector{Float64}}, y::Vector{Vector{Float64}})::Int = length(x) + length(y)\nfunction f(w::Vector{Int}, v::Vector{T})::Int where {T}\n    return $body\nend")
+    @test M isa Module && Base.invokelatest(M.f, [1, 2], ["a"]) === 4 && Base.invokelatest(M.f, Int[], ["a"]) === 0
+end
 @testset "refused: $body" for (sig, body, call) in [("(v::Vector{T})::Vector{T} where {T}", "sort(v)", "isless"), ("(v::Vector{T})::T where {T}", "maximum(v)", "isless"),
         ("(v::Vector{T})::T where {T}", "sum(v)", "+"), ("(v::Vector{T})::T where {T<:Arithmetic}", "sum(v)", "write `foldl(+, …)`"),
         ("(v::Vector{T})::T where {T<:IntegerLike}", "prod(v)", "write `foldl(*, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "cumsum(v)", "write `accumulate(+, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless")]

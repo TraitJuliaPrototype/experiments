@@ -21,7 +21,7 @@ const ASSUME = "write `@assume` before the call with its result's type, `@assume
     for (sig, call, name, R) in (("(v::Vector{T})::T where {T}", "rand(v)", "rand(::Vector{T})", "T"),
                                  ("(x::T, y::T)::T where {T}", "something(x, y)", "something(::T, ::T)", "T"),
                                  ("(x::T, i::Int)::Int where {T<:Base.Equatable}", "something(x, i)", "something(::<:Base.Equatable, ::Int64)", "Int"),
-                                 ("(v::Vector{T})::Tuple{T,Int} where {T<:Comparable}", "findmax(v)", "findmax(::Vector{T})", "Tuple{T,Int}"))
+                                 ("(v::Vector{T})::Int where {T<:Comparable}", "partialsortperm(v, 1)", "partialsortperm(::Vector{T}, ::Int64)", "Int"))
         s = said("function f$sig\n    return $call\nend")
         @test occursin("f: undeclared: nothing states what `$name` returns", s) && occursin(ASSUME, s) && occursin("(string:6)", s)
         @test count("\n  f: ", s) == 1
