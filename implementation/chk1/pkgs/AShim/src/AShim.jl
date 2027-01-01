@@ -5,7 +5,7 @@ import APlain
 @enforce_fully_typed @trait_module
 export total, uniq, mag, lie, steps
 function total(v::Vector{F})::F where {F <: FloatLike}
-    return last(@assume cumprod(v)::Vector{F})
+    return last(@assume reverse!(v)::Vector{F})
 end
 function uniq(v::Vector{T})::Vector{T} where {T}
     return @assume unique!(v)::Vector{T}

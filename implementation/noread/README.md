@@ -9,6 +9,8 @@ Julia's code is read at an open value nowhere. So a pass rests on nothing that a
 
 **Base of the comparison ("before"):** julia `next` 6ae09a5637, TraitWorld `unified` 4a29fc0, TraitTables 0d513fd. **Built:** julia `noread` @@J, TraitWorld `noread` @@TW, TraitTables `noread` 4b1bfad. TraitDifferentialEquations aecc5dc, TraitCSV 932bb3f and TraitMakie 4afcfe0 are unchanged.
 
+**State (2027-01-01, taken over):** ODECore's two entries are repaired (TraitWorld 0cfc82a), the gates n239, n253, n257, n260, n261, n290, n293, n297, n395, n396 are settled. Open: the measurements on the final heads (the `@@` below), the random programs of `edge`, `drops`, `late`, `cycle`, the nine oracles.
+
 # Results
 
 | Condition of the brief | Result | Logs |

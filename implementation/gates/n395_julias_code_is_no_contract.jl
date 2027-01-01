@@ -5,7 +5,7 @@
 # - at a variable's type; at a variable that is read at its trait's box (`x::T` alone, `T <: Equatable`), where Julia's code took the box for the value;
 # - at an abstract type of the module's own, that others may add types and methods to;
 # - what an `@assume` says holds at run time: a later package's method that returns something else raises at the package's line;
-# - another package's undeclared function at an abstract type is refused as Julia's is;
+# - another package's undeclared function at an abstract type is refused as Julia's is, and its declared one at a value of a trait is answered by the declaration;
 # - one fault for one cause: what follows from a call that nothing answers is not said again.
 #     julia --project=<TraitWorld> n395_julias_code_is_no_contract.jl
 using Test, TraitWorld
@@ -50,6 +50,15 @@ end
     @eval module PM; export measure, Shape, Square; abstract type Shape end; struct Square <: Shape end; measure(x::Shape) = 1.0; end
     s = said("using Main.PM\nconst L = Ref{Shape}(Square())\nfunction f(x::Float64)::Float64\n    return measure(L[])\nend")
     @test occursin("undeclared", s) && occursin("measure", s)
+end
+@testset "another package's declared function at a value of a trait is its declaration" begin
+    # (`x::T` alone is read at its trait's box. With a keyword Julia puts the body in a method of a hidden function, which nothing declares)
+    @eval module PK; using TraitWorld; @enforce_fully_typed @trait_module; export Sized, room, grown; @trait Sized begin; room(x::Sized)::Int; end
+        @implement Sized Int begin; room(x) = x; end; grown(x::Sized; by::Int = 1)::Int = room(x) + by; end
+    for call in ("grown(x)", "grown(x; by = n)", "n === nothing ? grown(x) : grown(x; by = n)")
+        @test said("using Main.PK\nfunction f(x::T, n::$(occursin("nothing", call) ? "Union{Int, Nothing}" : "Int"))::Int where {T <: Sized}\n    return $call\nend") == ""
+    end
+    @test occursin("a keyword outside its declared type", said("using Main.PK\nfunction f(x::T)::Int where {T <: Sized}\n    return grown(x; by = \"a\")\nend"))
 end
 @testset "what follows from a result nobody states is not said again" begin
     s = said("function f(v::Vector{T})::Int where {T}\n    return length(collect(enumerate(rand(v))))\nend")

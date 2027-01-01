@@ -1,6 +1,7 @@
 # Gate (stage whole, E-986): the packages of the target session pass the bounds check whole, in `@enforce_fully_typed`: TraitTables' `TableCore`,
 # TraitCSV's `CSVCore`, TraitMakie's `PlotCore` and `Backend`; and `TraitArrayTools` of the ODE library (stage join, E-994). Of the library's `ODECore` one
-# entry is left, `sol.ps[:x]`: the parameters' getters are dynamic by design. What they assume stands in `Backend` alone, and each assumption holds.
+# entry is left, `sol.ps[:x]`: the parameters' getters are dynamic by design. What they assume stands in `Backend`, and one in `TableCore` (the order of a
+# column's cells, E-1016); each assumption of `Backend` holds.
 # One process in the ports' environment (`<root>/work`), its library replaced by this gate's, the check compiled in.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n297_the_ports_are_whole.jl
@@ -29,7 +30,9 @@ lib(n) = only(m for m in Base.loaded_modules_array() if nameof(m) === n)
         bad = [v for v in r.verdicts if v.verdict !== :pass]
         foreach(v -> println(M, ": ", v.verdict, " ", v.method.name, " ", first(string(v.faults), 300)), bad)
         @test isempty(bad)
-        M === TraitMakie.Backend || @test isempty(assumptions(M; own = true))
+        # (a table's sort: a column's cells have no bound, so nothing states their order)
+        own = M === TraitMakie.Backend ? String[] : String[string(a.site.text) for a in assumptions(M; own = true)]
+        @test own == (M === TraitTables.TableCore ? ["sortperm(v)::Vector{Int}"] : String[])
         Core.eval(Main, :(const $(gensym()) = 1))           # a world of its own for the next (finding 907)
     end
     r = Base.invokelatest(check_bounds, lib(:ODECore)); left = [v for v in r.verdicts if v.verdict !== :pass]
