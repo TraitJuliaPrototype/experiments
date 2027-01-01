@@ -138,7 +138,7 @@ Gains are read from the profiles. None is measured.
   - n75 failed on the base too. With repair 6 it passes (`logs/n75.log`).
   - n144 needs the directory `w352/logs`, which git does not hold; with it the gate passes (`logs/gates-again.log`).
   - n246 and n271 were **changed by this stage**, and pass since (`logs/gates-again.log`). n246 matched the letter `o` in the word `none`: before, `_start`'s hint had always inferred the function first. n271 read a trace file that Julia makes only where an instance is compiled: now none is.
-- On the final heads, 4be04f48fe and 1104f54 (`../oracle-runs/btime2/`): the library's files 29 of 29; `corpus` 479 of 484 with 5 expected failures, and `base`, both equal to the reference run `wrap2`. `scan` and `record` were still running at this commit.
+- On the final heads, 4be04f48fe and 1104f54 (`../oracle-runs/btime2/`): the library's files 29 of 29; `corpus` 479 of 484 with 5 expected failures, and `base`, both equal to the reference run `wrap2`. `scan` finds the same sites as `wrap2` (2, both of the ODE port). `record` was still running at this commit.
 - Not run: `suites`; the gates again after repair 6, but for n75.
 
 ## 6. How to run
