@@ -57,7 +57,7 @@ Trait code on `next`:
 
 ### Found beside it, on plain v1.13.2: a wrong number
 
-`min-plain.jl`, `logs/min-v-enzyme-pointer.log`: `ccall` of `cos` through a pointer read from a global `Ref`, `f(k) = cos(3k)`. Value -0.505, Enzyme reverse gradient **0.0**, no error; the gradient is -3 sin(2.1) = -2.59. Mooncake errors there (`logs/min-v-mooncake-pointer.log`). The split tables also call through computed pointers. Where they did, Enzyme errored on the miss function. That no trait code can reach the silent case is **not** shown.
+`min-plain.jl`, `logs/min-v-enzyme-pointer.log`: `ccall` of `cos` through a pointer read from a global `Ref`, `f(k) = cos(3k)`. Value -0.505, Enzyme reverse gradient **0.0**, no error; the gradient is -3 sin(2.1) = -2.59. Mooncake errors there (`logs/min-v-mooncake-pointer.log`). The split tables also call through computed pointers. In the runs where Enzyme failed on one, it failed loudly, on the miss function. Why the `Float64`-contract box forms came out right, though the code of `rate64` alone at a box has a table, was not read. That no trait code can reach the silent case is **not** shown.
 
 ## 3. Symbolics
 
@@ -84,7 +84,7 @@ Trait code on `next`:
 | Symbolics | 1433 | 1779 | 2138 | 48 |
 
 - None of the program's own methods ended. Its calls, run again after the load, took 0.1 to 0.2 ms (`logs/rest.summary`).
-- The TraitWorld methods are the checker's (`TraitWorld.Bounds`). By the log's filter, 94 to 183 instances are of TraitWorld or name it or a box in their types; most are the compiler compiled for the checker.
+- The TraitWorld methods are the checker's (`TraitWorld.Bounds`). By the log's filter, for the last three tools 94 to 183 instances are of TraitWorld or name it or a box in their types; most are the compiler compiled for the checker.
 
 **A new trait declared, joined and called after the load** (three runs each, `logs/after-n-<tool>-<i>.log`):
 
