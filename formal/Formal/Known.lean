@@ -213,6 +213,15 @@ def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] ru
 #guard refused direct
 -- `tst(x::Vec{T}, y::M)::Vec{T} where {T} = x isa Vec{M} ? y : x`: the branch is taken where `T` is `M` (E-1031)
 #guard refused [.method { fn := "tst", vars := [{ name := "T" }], params := [("x", vec T), ("y", M)], result := vec T, body := .test "x" (vec M) (.arg "y") (.arg "x") }]
+-- `g(x::T)::T where {T} = x`, then `g(x::Adds)::Dynamic{Adds}`: a caller that knows its `T` gets a box. The build takes it (1314)
+def idg : Item := .method { fn := "g", vars := [{ name := "T" }], params := [("x", T)], result := T, body := .arg "x" }
+#guard refused [idg, .method { fn := "g", params := [("x", .con "Adds")], result := Ty.box "Adds", body := .new (Ty.box "Adds") [.arg "x"] }]
+-- `g(x::Col)::Col = x`, then `g(x::Vec{T})::Any where {T}`: they overlap at a `Vec` that is in the trait
+#guard refused (col ++ [.method { fn := "g", params := [("x", .con "Col")], result := .con "Col", body := .arg "x" },
+  .method { fn := "g", vars := [{ name := "T" }], params := [("x", vec T)], result := .any, body := .arg "x" }])
+-- `g(x::T, y::T)::T where {T} = x`, then `g(x::T, y::Adds)::Adds`: at two values of one type
+#guard refused [.method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", T)], result := T, body := .arg "x" },
+  .method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", .con "Adds")], result := .con "Adds", body := .arg "y" }]
 -- two methods that tie at every call, and two that tie at `M` alone: the check asks for a method at the stand-in, and `S4` is silent on a tie (E-1031)
 def tq : Ty := .var "Q"
 def tie (fn : String) (ps : List Ty) (body : Ex) : Item :=

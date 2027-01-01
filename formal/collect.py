@@ -15,10 +15,10 @@ for i in range(parts):
 print(open(f"{d}/head").read().strip()); print(f"parts done: {done} of {parts}; programs made before the later definitions: {made}")
 print(f"{'':4}{'accepted':>12}{'wrong, union':>14}{'wrong, box':>12}{'right, kept':>14}{'not defined':>13}{'not called':>12}{'two fit':>10}{'result':>9}{'no end':>9}")
 for o in order: c = count[o]; print(f"{o:4}{c['accepted']:>12}{c['wrong']:>14}{c['wrongbox']:>12}{c['kept']:>14}{c['notdefined']:>13}{c['notcalled']:>12}{c['tied']:>10}{c['result']:>9}{c['other']:>9}")
-for o in [o + x for o in order for x in ("", ",box", ",right")]:
+for o in [o + x for o in order for x in ("", ",box", ",result", ",right")]:
     seen = set()
     for n, _, x in sorted(worst.get(o, [])):
         # one example for each set of definitions
         k = x.rsplit("\n", 1)[0]
         if k in seen or len(seen) >= 5: continue
-        seen.add(k); print("\n" + (f"right today, and not taken by {o[:-6]}" if o.endswith(",right") else f"against {o[:-4]}, with a box" if o.endswith(",box") else f"against {o}") + f", size {n}\n{x}")
+        seen.add(k); print("\n" + (f"right today, and not taken by {o[:-6]}" if o.endswith(",right") else f"against {o[:-4]}, with a box" if o.endswith(",box") else f"ends where a value does not convert, under {o[:-7]}" if o.endswith(",result") else f"against {o}") + f", size {n}\n{x}")

@@ -186,14 +186,38 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
   w'.contract reading (m.member.subst σ) m.trait
 
-/-- Where a method is narrower than another, its result is within the other's. So a caller may rely on the wider one. -/
-def World.agreeAt (w : World) (a : Method) : Checked Unit :=
-    for b in w.methods do
-      if a.fn == b.fn && a != b then
-        let (w', σ) := w.withStandins a.vars (asOne := true)
-        match w'.applies b (a.argTypes.map (·.subst σ)) with
-        | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
-        | _ => pure ()
-def World.agree (w : World) : Checked Unit := for a in w.methods do w.agreeAt a
+/-- **Argument types at which the results of two methods are compared.** A call may know more of its types than the signatures do, so the
+signature's own stand-ins are not enough (E-1031). Each argument typed by a trait or by `Any` gets a type of its own; each variable stands
+for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; and two
+arguments may be of one type. This is a finite list, not all types. -/
+def World.meetings (w : World) (a : Method) : List (World × List Ty) :=
+  let own := a.params.zipIdx.filterMap fun ((_, t), i) => if w.isTrait t || t == .any then some (i, { name := s!"own{i}", bound := t : Var }) else none
+  let args := a.argTypes.zipIdx.map fun (t, i) => match own.lookup i with | some v => Ty.var v.name | none => t
+  let traits := w.types.filterMap fun d => if d.kind == .trait then some (Ty.con d.name) else none
+  let inside : Ty → List Ty := fun | .app _ ts => ts.filter (!·.hasVar) | _ => []
+  let known := ((w.types.filterMap fun d => if d.kind == .struct && d.params.isEmpty then some (Ty.con d.name) else none) ++ w.members.flatMap (inside ·.member)).eraseDups
+  let choices : Var → List (Sum Var Ty) := fun v =>
+    [.inl v] ++ (if v.bound == .any then traits.map fun t => .inl { v with bound := t } else []) ++ known.map .inr
+  let picks := (a.vars ++ own.map (·.2)).foldl (fun acc v => acc.flatMap fun l => (choices v).map fun c => l ++ [(v.name, c)]) [[]]
+  picks.flatMap fun l =>
+    let (w', σ) := w.withStandins (l.filterMap fun | (_, .inl v) => some v | _ => none) (asOne := true)
+    let ts := args.map (·.subst (σ ++ l.filterMap fun | (n, .inr t) => some (n, t) | _ => none))
+    let same := (List.range ts.length).flatMap fun i => (List.range ts.length).filterMap fun j => if i == j then none else ts[j]?.map fun t => ts.set i t
+    (ts :: same).eraseDups.map fun ts => (w', ts)
+
+/-- Where a method is narrower than another, its result is within the other's wherever both take a call. So a caller may rely on the
+wider one. -/
+def World.agreeTwo (w : World) (a b : Method) : Checked Unit :=
+  if a.fn == b.fn && a != b && w.narrower a b && !w.narrower b a then
+    for (w', ts) in w.meetings a do
+      match w'.applies a ts, w'.applies b ts with
+      | .yes σ, .yes τ => unless w'.sub (σ.result a.result) (τ.result b.result) do throw (.result a.fn a.result)
+      | _, _ => pure ()
+  else pure ()
+def World.agreeAt (w : World) (a : Method) : Checked Unit := for b in w.methods do w.agreeTwo a b
+/-- Every two methods; after a new method only its pairs, since a method changes no type's traits. -/
+def World.agree (w : World) (new : Option Method := none) : Checked Unit := match new with
+  | none => for a in w.methods do w.agreeAt a
+  | some m => do w.agreeAt m; for a in w.methods do w.agreeTwo a m
 
 end TraitBound

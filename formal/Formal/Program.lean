@@ -55,7 +55,10 @@ def World.accept (w : World) (i : Item) (written : List Item) : Checked World :=
     | .implement m => w'.checkMember m
     | _ => pure ()
   judge i
-  w'.agree
+  match i with
+  | .method m => w'.agree (some m)
+  | .implement _ => w'.agree
+  | _ => pure ()
   if w.rule.rejudge then for j in written do judge j
   return w'
 
