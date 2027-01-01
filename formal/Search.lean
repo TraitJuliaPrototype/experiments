@@ -42,6 +42,7 @@ def signatures : List (List Var × List (String × Ty)) :=
 
 /-- All bodies of each size up to `k` that today's check reads without a fault. -/
 partial def bodies (w : World) (env : Env Ty) (fns : List (String × Nat)) (k : Nat) : Array (List Ex) := Id.run do
+  let fns := ("Vec", 2) :: fns
   let ok := fun e => (w.infer reading env e) matches .ok _
   let mut out : Array (List Ex) := #[env.args.map fun (x, _) => .arg x]
   let narrowed := if k == 0 then [] else (env.args.flatMap fun (x, p) => [X, M].map fun t => (x, t, p.parts.map fun q => w.narrow q t)).filterMap fun (x, t, rs) =>
@@ -82,19 +83,19 @@ def values (w : World) : List Val :=
   let m := Val.obj M []; let s := Val.obj S []
   let box := fun v => Val.obj (.box "X") [v]
   let mixed := Val.obj (vec U) [m, s]
-  let vs := [m, s, .obj (vec M) [m, m], mixed, .obj (vec X) [m, s], box m, .obj (vec (.box "X")) [box m, box s], .obj (vec (.box "X")) [box m, box m], .obj (vec (vec U)) [mixed, mixed], box mixed, .obj (vec (vec M)) [.obj (vec M) [m, m], .obj (vec M) [m, m]]]
+  let vs := [m, s, .obj (vec M) [m, m], mixed, .obj (vec X) [m, s], box m, .obj (vec (.box "X")) [box m, box s], .obj (vec (.box "X")) [box m, box m], .obj (vec (vec U)) [mixed, mixed], box mixed, .obj (vec .any) [mixed, m], .obj (vec X) [mixed, m], .obj (vec (vec M)) [.obj (vec M) [m, m], .obj (vec M) [m, m]]]
   vs.filter (w.canMake depth)
 
 /-- B with its parts as the search shows they have to be: at a trait or `Any` the operations are checked at the value's own type, and a later definition is judged against the earlier verdicts. -/
-def B' : Rule := { atCall := true, entering := .contract, rejudge := true }
+def B' : Rule := { atCall := true, entering := .contract, rejudge := true, boxesAgain := true }
 /-- B as worded, with the earlier verdicts judged again. -/
 def Bj : Rule := { B with rejudge := true }
 /-- C, where a variable without a name is read at its bound, and a box is in its trait only where `Self` is alone. -/
-def C' : Rule := { C with openUnnamed := true, boxIsMember := false }
+def C' : Rule := { C with openUnnamed := true, boxIsMember := false, boxesAgain := true }
 /-- C, as worded but for the box. -/
 def Cb : Rule := { C with boxIsMember := false }
 /-- D, where a membership's variable stands for one type and a box is in its trait only where `Self` is alone. -/
-def D' : Rule := { B' with oneType := .annotated, memberOneType := .named, boxIsMember := false }
+def D' : Rule := { B' with oneType := .annotated, memberOneType := .named, openUnnamed := true, boxIsMember := false }
 
 def annotate (fn : String) : Item → Item
   | .method m => if m.fn == fn then .method { m with vars := m.vars.map fun v => { v with one := v.named } } else .method m
@@ -142,7 +143,7 @@ def judge (ts : Array Tally) (starts : Array (Checked World)) (size : Nat) (op :
       | .error _ => if today.isValue then t := { t with notDefined := t.notDefined + 1 }
       | .ok w =>
         let out := match w.pick f (args.map Val.type) with
-          | .one m σ => if w.standsFor m args then some (if i == 0 then today else w.runMethod 60 m σ.types args) else none
+          | .one m σ => if args.all (w.canMake depth) && w.standsFor m args then some (if i == 0 then today else w.runMethod 60 m σ.types args) else none
           | _ => none
         match out with
         | none => if today.isValue then t := { t with notCalled := t.notCalled + 1 }

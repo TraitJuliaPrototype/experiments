@@ -103,6 +103,8 @@ structure Rule where
   rejudge : Bool := false
   /-- a box of any trait is a member of the trait (today), or only where the trait has `Self` alone -/
   boxIsMember : Bool := true
+  /-- an operation with the plain result `Self`, at a box, gives a box again (today: the object that the member's method gives) -/
+  boxesAgain : Bool := false
   /-- the check reads a value of an unnamed variable's type at the variable's bound, not as one type -/
   openUnnamed : Bool := false
 deriving Repr, BEq, Inhabited

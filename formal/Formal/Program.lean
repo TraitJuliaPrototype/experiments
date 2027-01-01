@@ -30,7 +30,7 @@ def World.add (w : World) : Item → World
     let forward : String × List Ty × Ty → Method := fun (fn, args, result) =>
       let names := (List.range args.length).map fun i => s!"x{i}"
       -- of the object behind the box only the trait is known: a plain `Self` in the result is some member, and a `Vec{Self}` is not known at all
-      let seen : Ty := if result == Ty.var "Self" then .con name else if result.hasVar then .any else result
+      let seen : Ty := if result == Ty.var "Self" then (if w.rule.boxesAgain then box else .con name) else if result.hasVar then .any else result
       -- the other arguments are not looked at: the lookup at the object's own type judges them
       { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t.hasVar then Ty.any else t), result := seen
         body := .call fn (.field (.arg "x0") "held" :: names.tail.map Ex.arg) }
@@ -76,10 +76,11 @@ def D : Rule := { B with oneType := .annotated }
 
 /-! ## The statement -/
 
-/-- Is the value one that a program can make: each field's value is in its field's type? -/
+/-- Is the value one that a program can make: each field's value is in its field's type? Under a rule that looks at the places
+where a type is forgotten, the line that makes the value is checked too. -/
 def World.canMake (w : World) : Nat → Val → Bool
   | 0, _ => false
-  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft
+  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft && (w.enter reading v.type ft) matches .ok _
 
 /-- Is a pass final for this method, whatever it is called with? Under A and C for every method. Under B for none. Under D
 (types as sets, §5) where each variable is annotated or bounded by a trait with `Self` alone, and each trait that types an
