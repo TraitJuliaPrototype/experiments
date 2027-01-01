@@ -17,7 +17,7 @@
 | opt | a7867d742d | e5f10ba |
 | v1.13.2 | 45b6d15e34 | none |
 
-All runs are on a compute node, in the product's setting unless `--all` is named, strict mode off. The node and its load stand in the first line of each log.
+The tool's runs are on a compute node (the probes ran on the login node), in the product's setting unless `--all` is named, strict mode off. The node and its load stand in the first line of each log.
 
 ## How it is judged
 
@@ -101,6 +101,7 @@ Counts: the violations made small in the deep runs, 16 seeds on tjoin and 8 on w
 | **1255** | `typeintersect` overflows the stack at a variable bound that names itself under `Type` | answers | 0 | 0 |
 
 - Bold: new. 1253 and 1255 came in runs of other seeds, while the tool was built. Their programs stand in `probes/`, and their witnesses in `expected.jl`.
+- By hand, all ten new ones come out on wrap as on tjoin ([log](logs/probes-new.log)).
 - On wrap 1228 is gone, and 1273 holds what is left of it. 1236 also comes with memberships: 5 on tjoin, 1 on wrap.
 
 **The ones that give a wrong answer in ordinary code**, with memberships added only:
@@ -109,7 +110,7 @@ Counts: the violations made small in the deep runs, 16 seeds on tjoin and 8 on w
 - 1253: a membership for `Type{Type{X}}` ends the session ("Unreachable reached").
 - 1250: `Int isa All{X,Y}` is false, though `Int isa Y` and `Y <: All{X,Y}`.
 
-**1254 has a part that hides.** Base declares `typeintersect` as a question that cannot raise. So the compiler removes a `try` around it, and the error goes past the `catch`: [`probes/escape.jl`](probes/escape.jl).
+**1254 has a part that hides.** Base declares `typeintersect` as a question that cannot raise. So the compiler removes a `try` around it, and the error goes past the `catch`: [`probes/escape.jl`](probes/escape.jl), on tjoin. On wrap this example raises nothing.
 
 ## Plain Julia's own
 
@@ -162,7 +163,7 @@ What I would change in [the note](../../../writeup/plans/2027-01-01-types-as-set
 - **L4 needs a session to compare with.** After a removal the memberships may be a set that no fresh session can build: one whose own type needs a membership that is gone. The tool leaves these out.
 - **L5 with transitivity asks for more than wrap gives** (1273). `W{Int}` is under `W`, and `W` is under `A{<:X}`; L1 then wants `W{Int}` under `A{<:X}`.
 - **L7, "the element type of `[a, b]`".** `[a, b]` converts. The tool asks the element type that `map` works out.
-- **Plain Julia breaks L1 (transitivity), L5, L6 (hash) and L7 (join above both)**, at the cases above. The note should say that the aim is no violation beyond plain Julia's. Its premise for 1227, that equal types have equal hashes in v1.13.2, holds for closed types only.
+- **Plain Julia breaks L1 (transitivity), L5, L6 (hash) and L7 (join above both)**, at the cases above. The note should say that the aim is no violation beyond plain Julia's. Its premise for 1227, that equal types have equal hashes in v1.13.2, is false in general ("hash", above).
 
 ## Choices (mine)
 
