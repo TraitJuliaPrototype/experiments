@@ -111,7 +111,7 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 |---|---|---|
 | 1010: a wrong value raises with the operation, the member and the method, at a known type too | holds: a call, a splat, a boxed member, an operation at the type, a parameter's result | gate n410, `logs/gates-result-b5.log` |
 | 1163: a later method of another owner breaks no package | holds: over images, in three orders of loading, in both settings. On the base 7 of its checks fail | gate n411; `logs/gates-base-b2.log` |
-| the answer does not depend on what was loaded, or when | holds since the second part, for every way of loading; in `Main` the user's own `using` counts from then on | gates n412, n431, n432 |
+| the answer does not depend on what was loaded, or when | holds since the second part, for every way of loading; in `Main` the user's own `using` counts from then on | gates n412, n431 to n433 |
 | plain code compiled and run as before | 131,839 joins and equalities answer as v1.13.2; `first.jl` prints what v1.13.2 prints but for the candidates a `MethodError` lists, as on the base, and runs 19,920 M instructions, 19,930 on the base; of 19 run times 17 are within 0.89 to 1.09 of the base; the other two below | `logs/speed.log` |
 | fully typed packages | its own method that is not proved is **a fault** at the module's end, as before. Its call at the trait, where a member's method is not proved, is **settled by the test** | gate n413 |
 | builds keep 0 refusals | a result not proved is asserted in the binary, and only one that can never be right is refused | gate n413; oracle `mbuilds` |
@@ -176,13 +176,21 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 Trait code is bound by a trait's declared result
 - **where the trait's own package owns the operation it calls** (`area` of `Shape`): always, in any package, with no list;
-- **where the operation is another package's function** (Base's `length`): only where the caller's own package uses the trait's package. Base's own traits bind everyone, since every module uses Base.
+- **where the operation is another package's function** (Base's `length`): where the caller's own package uses the trait's package, and in a method whose own signature names the trait (finding 1280, mine, as the main session's choice). Base's own traits bind everyone, since every module uses Base.
+
+All three are what the caller's source says. A trait is not passed on through the packages' dependencies: then a dependency that gains a `using` would change another package's answer.
 
 What counts as use (`jl_declared_result_binds`, `jl_package_uses`, `datatype.c`):
 - **A `using` or `import` of the package in any form, written in any module of the caller's package.** `using P: x` counts. A submodule's counts for the whole package, as the cache header's `requires` does.
 - **A package extension is a package of its own.** It is bound by what it says itself, and its parent by nothing it says. A trait declared in an extension is used by nobody, since nobody can say `using` of it: it binds the extension, and who calls the extension's own operations.
 - **`Main` is one package:** the session's own `using`s, in any module made in it. A package that another one loads does not count.
-- **How it is known:** noted where a module asks for a package (Base's `require`), so the same from an image and from source. An image keeps its own packages' uses, and a system image all of them. The list of everything loaded at the build is gone.
+- **How it is known:** noted where a module asks for a package (Base's `require`), so the same from an image and from source. An image keeps its own packages' uses, and a system image all packages'. `Main`'s are in no image: the script that builds a system image may say `using P` there, and a session from that image says its own (gate n432). The list of everything loaded at the build is gone.
+
+What counts as named (`names_set`, `datatype.c`; gate n433):
+- **The trait, or a trait declared below it, in any position of the signature:** `v::Tbl`, `where {T<:Tbl}`, `Vector{<:Tbl}`, `Union{Nothing,Tbl}`, `Type{<:Tbl}`, `All{Tbl,Other}`, `v::Tbl...`, a method with keywords or defaults. `v::Sub` names `Tbl` where `Sub <: Tbl` is declared. A trait above it does not count, nor a membership that joins later.
+- **Why it is needed:** `UmP` declares `Tbl`, `UmU` uses it and hands it on, `UmQ` says `using UmU` only. Without this rule `pick(v::Tbl) = v[1]` in `UmQ` let a wrong value pass at a known type and raised from a box (`probe/umbrella.jl`).
+- **A type whose own bound names the trait counts too:** `f(w::W)` for `struct W{X<:Tbl}`. Julia can not tell `W` from `W{X} where X<:Tbl`.
+- **Limit: a closure is a method of its own.** One written inside `pick(v::Tbl)` has a signature that names nothing, so it goes by the `using`s. No cheap and exact way is seen: the closure's method does not know the method it is written in, and lowering would have to record it.
 
 ### A tuple that holds a type
 
@@ -231,21 +239,6 @@ A loop of trait code over a container of a trait **that has a type for a member*
 - **No trait of the library or of the demonstrators has a type for a member** (59 traits asked, `whohastypes.log`). So their loops pay nothing.
 - Most of the cost is that the tuple is made, which the loop else leaves out.
 - **Proposal, not built:** the callee's inferred result keeps its places through a union, as the test reads them (`places_type` joined over its `return`s). Then the loop is proved and the test is gone. The other way, to let such a place pass, lets a wrong value through at a known receiver only, which the review refused.
-
-### A case that shows the narrow rule too narrow (finding 1280), for the main session
-
-`UmP` declares `Tbl`. `UmU` says `using UmP` and hands `Tbl` on. `UmQ` says `using UmU` only (`probe/umbrella.jl`, `umbrella.log`):
-
-```julia
-module UmQ; using TraitWorld, UmU; @trait_module
-pick(v::Tbl) = v[1]          # Tbl declares getindex(x::Tbl, i::Int)::Int
-end
-```
-
-- At the known type `Vector{Any}`, `pick(Any["a"])` is `"a"`. From a box the same method raises. With `using UmU, UmP` both raise.
-- The signature names the trait, and its code is not held to it. An umbrella package is common (`DifferentialEquations`).
-- The answer is still the same however the packages are loaded.
-- **Proposal:** a trait also binds a method whose own signature names it. That too is what the source says. The review's count took it so (its class 3). Nothing of it is built: the brief asks to stop here.
 
 ### Not now
 
