@@ -30,7 +30,7 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 - Both builds are asked the same questions about the same worlds: `<:`, the declared relation, `isa`, whether a meet is empty, whether a join is above both types, whether it is `Any`. Once with the memberships in force, once after they are taken back.
 - A table counts the answers that went from yes to no and from no to yes. Below it, each kind of difference has a few smallest programs, with what A and B print.
 - It judges nothing: a repair changes answers too. Read the yes→no first.
-- It takes `--seed`, `--time`, `--jobs` and `--all`.
+- It takes `--seed`, `--time`, `--jobs`, `--all`, and `--show n`: how many programs of each kind of difference it prints (12).
 
 ## How to read a report
 
