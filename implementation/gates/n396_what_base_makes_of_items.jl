@@ -36,7 +36,7 @@ const PASS = [("<:Comparable", "(v::Vector{T})::Bool", ANY, "isless((v[1], 1), (
     # a comprehension over Julia's lazy containers, typed and not; a container made of another's items
     ("", "(v::Vector{T})::Vector{Tuple{Int,T}}", ANY, "Tuple{Int,T}[(i, z) for (i, z) in enumerate(v)]"), ("", "(v::Vector{T})::Vector{T}", ANY, "T[a for (a, b) in zip(v, 1:length(v)) if b > 1]"),
     ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for z in Iterators.reverse(v)]"), ("", "(v::Vector{T})::Vector{Int}", ANY, "[i for (i, z) in enumerate(v) if isequal(z, v[1])]"),
-    ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for z in skipmissing(v)]"), ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for x in (v, v) for z in x]"),
+    ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for x in (v, v) for z in x]"),
     ("", "(v::Vector{T})::Vector{Tuple{T,Int}}", ANY, "[(x, y) for x in v for y in 1:2]"), ("", "(v::Vector{T})::Matrix{Tuple{T,T}}", ANY, "Tuple{T,T}[(x, y) for x in v, y in v]"),
     ("", "(v::Vector{T})::Matrix{Tuple{T,T}}", ANY, "[(x, y) for x in v, y in v]"), ("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.flatten([v, v]))"),
     ("", "(v::Vector{T})::Dict{T,Int}", ANY, "Dict{T,Int}(z => i for (i, z) in enumerate(v))"), ("", "(v::Vector{T})::Set{T}", ANY, "Set{T}(z for z in v if isequal(z, z))"),
@@ -74,7 +74,12 @@ end
         # (what a constructor is given is converted to what the container holds)
         ("(v::Vector{T}, s::Vector{String})::Set{T} where {T}", "Set{T}(s)", "convert"), ("(v::Vector{T}, s::Vector{String})::Vector{T} where {T}", "Vector{T}(s)", "convert"), ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2)", "convert"),
         ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2 for z in v)", "convert"), ("(v::Vector{T})::Pair{T,Int} where {T}", "Pair{T,Int}(1, 1)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[1 for z in v if isequal(z, z)]", "convert"),
-        ("(v::Vector{T})::Vector{Int} where {T}", "Vector{Int}(v)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[z for z in v if z]", "collect")]
+        ("(v::Vector{T})::Vector{Int} where {T}", "Vector{Int}(v)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[z for z in v if z]", "collect"),
+        # (an `Option` is one value to a variable, and Base takes what it holds)
+        ("(v::Vector{T})::Vector{T} where {T}", "collect(skipmissing(v))", "may be an `Option`"), ("(v::Vector{T})::Union{T,Int} where {T}", "coalesce(v[1], 0)", "may be an `Option`"),
+        # (a function that the call itself gives, at known items it does not take: no build is sure that there is an item)
+        ("(v::Vector{T})::Int where {T}", "length(map(sqrt, [\"a\"]))", "`map` calls `sqrt(::String)`"), ("(v::Vector{T})::Nothing where {T}", "foreach(sqrt, [\"a\"])", "`foreach` calls `sqrt(::String)`"),
+        ("(v::Vector{T})::String where {T}", "foldl(+, [\"a\", \"b\"])", "`foldl` calls `+(::String, ::String)`"), ("(v::Vector{T})::Int where {T}", "get(abs, Dict(1 => 2), 3)", "`get` calls `abs()`")]
     s = load("function f$sig\n    return $body\nend")
     @test s isa String && occursin(call, s) && occursin("(string:6)", s)
 end
@@ -85,6 +90,13 @@ end
 end
 @testset "a value of a trait: $sig = $body" for (sig, body) in [("(x::Shape, y::Shape)::Vector{Shape}", "Shape[x, y]"), ("(x::Shape)::Base.RefValue{Shape}", "Ref{Shape}(x)"), ("(x::Shape)::Pair{String,Shape}", "\"a\" => x"), ("(x::Shape)::Dict{String,Shape}", "Dict(\"a\" => x)"), ("(v::Vector{Shape})::Vector{Shape}", "sort(v; by = area)")]
     @test load("@trait Shape begin\n area(s::Shape)::Float64\nend\nfunction f$sig\n    return $body\nend") isa Module
+end
+# what an array of `Option`s holds
+@testset "Option: $sig = $body" for (sig, v, body) in [("(v::Vector{Option{T}})::Vector{T}", Option{Int}[1, missing, 3], "collect(skipmissing(v))"), ("(v::Vector{Option{T}})::Vector{T}", Option{String}["a", missing], "T[z for z in skipmissing(v)]"),
+        ("(v::Vector{Union{T,Missing}})::Vector{T}", [1, missing], "collect(skipmissing(v))"), ("(v::Vector{Option{T}})::Vector{T}", Option{Int}[1, missing, 3], "T[coalesce(x, v[1][]) for x in v]"), ("(v::Vector{Union{T,Missing}})::Vector{T}", [1, missing], "(z = collect(skipmissing(v)); T[coalesce(x, z[1]) for x in v])")]
+    M = load("function f$sig where {T}\n    return $body\nend")
+    @test M isa Module
+    M isa Module && @test Base.invokelatest(M.f, v) == Base.invokelatest(Core.eval(Main, Meta.parse("v -> (T = eltype(v) <: Option ? fieldtype(eltype(v), 1) : Int; T = nonmissingtype(T); $body)")), v)
 end
 @testset "Random: $body" for (sig, body, ok) in [("(v::Vector{T})::T", "rand(v)", true), ("(r::Xoshiro, v::Vector{T})::Vector{T}", "shuffle(r, v)", true), ("(r::Xoshiro, v::Vector{T})::Vector{T}", "rand(r, v, 2)", true), ("(v::Vector{T})::T", "rand(\"a\", v)", false)]
     M = load("using Random\nfunction f$sig where {T}\n    return $body\nend")

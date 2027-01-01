@@ -12,6 +12,7 @@
 #   `Equatable` is, and compares as the value it holds.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n86_base_declared.jl
+# The methods are read in eight processes side by side (one takes twenty minutes); `n86_base_declared.jl <k> 8` is one of them, which prints what it read.
 using Test, TraitWorld
 const TW = TraitWorld
 for d in sort(readdir(Sys.STDLIB))
@@ -47,6 +48,21 @@ for name in names(Base; all = true)
     any(x -> x[1] === f, declared) || push!(declared, (f, ds))
 end
 
+const OF = 8
+if length(ARGS) == 2
+    for (k, (m, f, ds)) in enumerate([(m, f, ds) for (f, ds) in declared for m in methods(f) if julias(m)])
+        k % OF == parse(Int, ARGS[1]) || continue
+        for v in TW._declared_verdicts(m, ds)
+            v.entry[3] === :owed && continue                          # (no declaration of Base's: what a package's method owes)
+            println(join(("READ", nameof(f), replace(string(m.sig), r"var\"#s\d+\"" => "var\"#s\""), v.kind, v.rt === Union{}, v.rt, m.module, string(m.file, ":", m.line)), '\t'))
+        end
+        # (Base's code read as a package's own is 20 GB in all)
+        Base.gc_live_bytes() > 15 * 10^8 && (TW.Bounds.drop_code!(); GC.gc())
+    end
+    println("READ ALL")
+    exit()
+end
+const PARTS = [(c = `$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__) $k $OF`; Threads.@spawn read(c, String)) for k in 0:OF-1]
 @testset "Base's declared signatures" begin
     @test length(declared) >= 15
     @test Bool <: Base.BoolLike && Missing <: Base.BoolLike && Union{Bool, Missing} <: Base.BoolLike
@@ -81,17 +97,17 @@ end
     faults = Any[]
     seen = Set{Tuple{String,String,Symbol}}()
     counts = Dict{Symbol,Int}()
-    for (f, ds) in declared, m in methods(f)
-        m = m::Method
-        julias(m) || continue
-        for v in TW._declared_verdicts(m, ds)
-            v.entry[3] === :owed && continue                      # (no declaration of Base's: what a package's method owes)
-            counts[v.kind] = get(counts, v.kind, 0) + 1
-            v.kind === :within && continue
-            v.kind === :wider && v.rt === Union{} && continue     # only throws
-            key = (string(nameof(f)), replace(string(m.sig), r"var\"#s\d+\"" => "var\"#s\""), v.kind)
+    for p in PARTS
+        ls = split(fetch(p), '\n'; keepempty = false)
+        @test last(ls) == "READ ALL"
+        for l in ls
+            startswith(l, "READ\t") || continue
+            _, f, sig, kind, throws, rt, M, place = split(l, '\t')
+            counts[Symbol(kind)] = get(counts, Symbol(kind), 0) + 1
+            (kind == "within" || kind == "wider" && throws == "true") && continue     # (only throws)
+            key = (string(f), string(sig), Symbol(kind))
             push!(seen, key)
-            key in LISTED || push!(faults, (key, v.rt, string(m.module), string(m.file, ":", m.line)))
+            key in LISTED || push!(faults, (key, rt, M, place))
         end
     end
     println("verdicts of Julia's methods: ", join(["$k $v" for (k, v) in sort!(collect(counts))], ", "))

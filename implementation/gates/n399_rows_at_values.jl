@@ -18,7 +18,7 @@ sides(s::Triangle)::Int = 3
 @implement Sided Square
 @implement Sided Triangle
 const ALL = Any[Sided[Square(1), Triangle(2), Square(3)], [1, 2, 3], [1.5, 2.5, 0.5], Int8[1, 2, 3], [true, false, true], ["b", "a", "c"], ['a', 'b', 'c'], big.([1, 2, 3]), [1//2, 1//3, 2//1], [:a, :b, :c], [[1], [2, 3], [4]], [1 => "a", 2 => "b", 3 => "c"], [(1, "a"), (2, "b"), (0, "c")],
-    Union{Int, Missing}[1, missing, 3], Union{Int, Nothing}[nothing, 2, 3], [missing, missing, missing], Any[1, "a", missing], Any[1, 2.5, 3//2], Any[nothing, Some(1), :a], Real[1, 2.5, true], Integer[1, big(2), true], AbstractString["a", SubString("bc", 1, 1), "d"],
+    Union{Int, Missing}[1, missing, 3], Option{Int}[1, missing, 3], Union{Int, Nothing}[nothing, 2, 3], [missing, missing, missing], Any[1, "a", missing], Any[1, 2.5, 3//2], Any[nothing, Some(1), :a], Real[1, 2.5, true], Integer[1, big(2), true], AbstractString["a", SubString("bc", 1, 1), "d"],
     Any[Int, String, 1], DataType[Int, String, Float64], Vector[[1], ["a"], Any[2]], Union{Int, String}["a", 1, 2]]
 # (an array of a trait's members, of small integers, of any values with a `missing`, of a union)
 const ITEMS = SHARD === nothing ? Any[X for X in ALL if eltype(X) in (Int8, Any, Union{Int, Missing}, Sided) && !(X[1] isa Type || X[2] isa Some || X[2] === 2.5)] : ALL
