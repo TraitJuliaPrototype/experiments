@@ -20,6 +20,9 @@ const SI = unsafe_string(Base.JLOptions().image_file); const LB = joinpath(Sys.B
 b = both(env(`$J --startup-file=no --project=$PR --sysimage=$SI --output-o $W/s.o -e "Sys.__init_build(); Base.reinit_stdio(); Base.init_depot_path(); Base.init_load_path(); Base.init_active_project(); using KnP, KnQ, KnR; empty!(LOAD_PATH); empty!(DEPOT_PATH)"`))
 run(ignorestatus(`gcc -shared -o $W/s.so -Wl,--whole-archive $W/s.o -Wl,--no-whole-archive -L$LB -ljulia -ljulia-internal`))
 r = both(env(`$J --startup-file=no --project=$PR --sysimage=$W/s.so -e $ASK`)); ok(r == WANT, "all in a system image: $r$(isfile("$W/s.so") ? "" : b)")
+# the script that built the image said `using KnP` in its `Main`. A session from the image says its own
+const SM = "using TraitWorld; module S; using TraitWorld; @trait_module; pick(v) = v[1]; pick(v, i::Int) = v[i]; end; ans(f, xs...) = try; repr(Base.invokelatest(f, xs...)); catch e; string(nameof(typeof(e))); end; print(ans(S.pick, Any[\"a\"])); using KnP; print(' ', ans(S.pick, Any[\"a\"], 1))"
+r = both(env(`$J --startup-file=no --project=$PR --sysimage=$W/s.so -e $SM`)); ok(r == "\"a\" TypeError", "`Main` of a session from that image: $r")
 write("$W/prog.jl", """
 using TraitWorld, KnP, KnQ
 say(r) = r isa String ? "a" : r isa Int ? "an Int" : "other"

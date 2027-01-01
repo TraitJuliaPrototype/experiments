@@ -1,5 +1,5 @@
 # A trait that reaches a package through another one (finding 1280). UmP declares `Tbl` (Base's `getindex` gives an `Int`) and says, wrongly, that `Vector{Any}` is one. UmU says `using UmP` and hands `Tbl` on.
-# UmQ says `using UmU` only. Its `pick(v::Tbl)` names the trait in its signature, `bare(v)` does not. Asked at Any["a"]: at a known type, and from a box.
+# UmQ says `using UmU` only. Its `pick(v::Tbl)` names the trait in its signature, and is bound by it; `bare(v)` does not. (The gate: n433.) Asked at Any["a"]: at a known type, and from a box.
 #     julia --project=<TraitWorld> umbrella.jl
 using TraitWorld
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const PR = dirname(Base.active_project())
