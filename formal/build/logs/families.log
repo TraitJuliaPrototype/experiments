@@ -1,0 +1,21 @@
+node csp14c02, load 94.58 95.44 96.81, 2027-01-01T23:06:40+01:00, julia f8d7124bbc, TraitWorld eee5c84
+   module Base0                                        => passes the check
+--- the later method gives an `M` where the wider one promises the argument's own type
+   module Q1                                           => passes the check
+   run    pairit(S()), before                          => Vec{S}(S(), S())
+   module Q1later                                      => REFUSED PackageCheckError: PackageCheckError: the check of Main.Q1later refused 1 of 3 methods |   keep: result: returns M, outside the declared Dynamic{arg 1} (none:9)
+   run    pairit(S()), after                           => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+   module Q2                                           => passes the check
+   run    pairit(S()), both in one module              => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+   run    pairit(M()), both in one module              => Vec{M}(M(), M())
+   module Q2b                                          => passes the check
+   run    pairit(S()), the wide method written last    => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+   module Q2c                                          => passes the check
+   run    pairit(S()), the later method at one type    => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+--- a family whose method is plain, as Base's are, and a checked caller at the trait
+   module Plain                                        => passes the check
+   module Q3                                           => passes the check
+   module Q4                                           => passes the check
+   run    Vec{U} isa Col                               => true
+   run    usetwo(Vec{M}(M(), M()))                     => M()
+   run    usetwo(Vec{U}(M(), S()))                     => M()

@@ -196,7 +196,7 @@ def World.agree (w : World) : Checked Unit :=
   for a in w.methods do
     for b in w.methods do
       if a.fn == b.fn && a != b then
-        let (w', σ) := w.atSignature a
+        let (w', σ) := w.withStandins a.vars (asOne := true)
         for (w', ts) in w'.meetings (a.argTypes.map (·.subst σ)) do
           match w'.applies b ts with
           | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)

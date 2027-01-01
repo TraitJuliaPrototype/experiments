@@ -157,8 +157,7 @@ def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 def Method.diagonal (m : Method) (x : String) : Bool :=
   (m.argTypes.filter (· == .var x)).length > 1 && m.argTypes.all fun t => t == .var x || t.subst [(x, .any)] == t
 
-/-- A method's signature read at stand-ins, to compare it with others. A variable that takes unions stands for more than one
-type; so a checked `op(v::Vec{T})` is narrower than the plain one that is written the same. -/
+/-- A method's signature read at stand-ins, where a variable that takes unions stands for more than one type. -/
 def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
   let wide := fun (v : Var) => (m.plain || (w.rule.families != .asRule && !w.rule.oneType.restricts v)) && !m.diagonal v.name
   if m.vars.any wide then ({ w with rule := { w.rule with openUnnamed := true } } : World).withStandins (m.vars.map fun v => { v with named := !wide v })
@@ -168,10 +167,13 @@ def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
   if m.params.length == ts.length then w.fits depth (if m.plain then .nobody else w.rule.oneType) m.vars (ts.zip m.argTypes) else .no
 
-/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
+/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? The order is that of the signatures as
+they are written. Where two are written the same and one takes unions, the one that does not is the narrower: so a checked
+`op(v::Vec{T})` stands beside the plain one and does not take its place. -/
 def World.narrower (w : World) (a b : Method) : Bool :=
-  let (w', σ) := w.atSignature a
-  (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  let written := fun (a b : Method) => let (w', σ) := w.withStandins a.vars (asOne := true); (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  let covered := fun (a b : Method) => let (w', σ) := w.atSignature a; (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+  written a b && (!written b a || covered a b)
 
 /-- The outcome of looking up a method. -/
 inductive Pick where
