@@ -125,12 +125,12 @@ end
         @test convert(typeof(x), x) isa typeof(x)
     end
 end
-# `copy`'s declared result: an `Array` of the same item type and dimensions, a `Dict`, a `Set` (another array's copy is what its own `similar` makes: nothing is stated)
+# `copy`'s declared result: an `Array` of the same item type and dimensions (of a view of one too), a `Dict`, a `Set` (another array's copy is what its own `similar` makes: nothing is stated)
 @testset "copy keeps the item type and the dimensions" begin
-    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1)]
+    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1), view([1.0 2.0; 3.0 4.0], :, 1)]
         @test copy(x) isa Array{eltype(x), ndims(x)}
     end
-    @test all(e -> e[1] <: Tuple{typeof(copy), Union{Array,Dict,Set}}, ccall(:jl_declared_signatures, Any, (Any,), copy))
+    @test all(e -> e[1] <: Tuple{typeof(copy), Union{Array,Dict,Set,SubArray{<:Any,<:Any,<:Array}}}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")
 # The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"): each is met by a call at values, whose result is

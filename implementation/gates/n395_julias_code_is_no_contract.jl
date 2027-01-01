@@ -52,16 +52,17 @@ end
     @test occursin("undeclared", s) && occursin("measure", s)
 end
 @testset "another package's declared function at a value of a trait is its declaration" begin
-    # (`x::T` alone is read at its trait's box. With a keyword Julia puts the body in a method of a hidden function, which nothing declares)
+    # (with a keyword Julia puts the body in a method of a hidden function, which nothing declares)
     @eval module PK; using TraitWorld; @enforce_fully_typed @trait_module; export Sized, room, grown; @trait Sized begin; room(x::Sized)::Int; end
         @implement Sized Int begin; room(x) = x; end; grown(x::Sized; by::Int = 1)::Int = room(x) + by; end
     for call in ("grown(x)", "grown(x; by = n)", "n === nothing ? grown(x) : grown(x; by = n)")
         @test said("using Main.PK\nfunction f(x::T, n::$(occursin("nothing", call) ? "Union{Int, Nothing}" : "Int"))::Int where {T <: Sized}\n    return $call\nend") == ""
     end
-    @test occursin("a keyword outside its declared type", said("using Main.PK\nfunction f(x::T)::Int where {T <: Sized}\n    return grown(x; by = \"a\")\nend"))
+    @test occursin("a keyword outside its declared type", said("using Main.PK\nfunction f(x::Sized)::Int\n    return grown(x; by = \"a\")\nend"))
+    @test occursin("nothing states what `grown(::T; by::String)` returns", said("using Main.PK\nfunction f(x::T)::Int where {T <: Sized}\n    return grown(x; by = \"a\")\nend"))
 end
 @testset "what follows from a result nobody states is not said again" begin
-    s = said("function f(v::Vector{T})::Int where {T}\n    return length(collect(enumerate(rand(v))))\nend")
-    @test occursin("undeclared: nothing states what `rand(", s) && !occursin("not yet", s) && count("(string:", s) == 1
+    s = said("function f(v::Vector{T})::Int where {T}\n    return length(collect(enumerate(diff(v))))\nend")
+    @test occursin("undeclared: nothing states what `diff(", s) && !occursin("not yet", s) && count("(string:", s) == 1
 end
 println("n395_julias_code_is_no_contract: OK")

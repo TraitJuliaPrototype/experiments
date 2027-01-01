@@ -11,5 +11,5 @@ for t,x,y in (('LOST',b,n),('GAINED',n,b)):
     g=collections.defaultdict(lambda: collections.defaultdict(list))
     for k in x:
         if x[k]=='pass' and y.get(k)not in('pass',None): g[k[0]][k[1]].append(k[2].replace('T<:','') if k[2]!='T' else 'any')
-    print(t,sum(len(s) for s in g.values()),'of',len(g),'functions')
+    print(t,sum(len(w) for s in g.values() for w in s.values()),'calls of',len(g),'functions')
     for f in sorted(g): print('  ',f,'|',' ; '.join(f"({c})"+('' if len(w)>1 else ':'+w[0]) for c,w in sorted(g[f].items())))

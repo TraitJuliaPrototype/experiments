@@ -12,7 +12,7 @@ if ARGS[1] == "dump"
             for e in es
                 occursin("declared.jl", string(e[5])) || continue
                 vs = TypeVar[]; t = e[1]; while t isa UnionAll; push!(vs, t.var); t = t.body; end
-                any(v -> v.ub !== Any, vs) && (println("SKIP ", e[1]); continue)
+                (any(v -> occursin(r"Equatable|Comparable|Like", string(v.ub)), vs) || e[2] === Union{}) && (println("SKIP ", e[1]); continue)
                 txt = string("(", repr(string(n)), ", ", repr(string(foldr((v, s) -> UnionAll(v, s), vs; init = Tuple{t, e[2]}))), ")")
                 occursin("BoolLike", txt) && (txt = replace(txt, "Base.BoolLike" => "Union{Bool,Missing}", "BoolLike" => "Union{Bool,Missing}"))
                 println(io, txt)
