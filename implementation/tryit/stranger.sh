@@ -14,7 +14,7 @@ cd ~; git -C julia-trait-bound log --format='the clone: %h' -1; rm ~/.run
 echo "\$ $CMD"; t=\$(date +%s.%N)
 $CMD
 echo "exit \$?, \$(echo "\$(date +%s.%N) - \$t" | bc) s in all"
-echo "--- what the home folder holds"; find . -maxdepth 1 | sort; echo "--- what the folder holds"; du -sh trait-julia trait-julia/* 2> /dev/null; echo "--- /tmp"; ls -A /tmp; echo "--- the session's folder"; ls -l trait-julia/session 2> /dev/null
+echo "--- what the home folder holds"; find . -maxdepth 1 | sort; echo "--- what the folder holds"; du -sh trait-julia; du -sh trait-julia/* 2> /dev/null; echo "--- /tmp"; ls -A /tmp; echo "--- the session's folder"; ls -l trait-julia/session 2> /dev/null
 S
 echo "node $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), ${SLURM_CPUS_PER_TASK:-?} cores, $(date -Is)"
 exec env -i bwrap --dev-bind / / --tmpfs /p --tmpfs /home --bind "$X/home" /home/visitor --ro-bind "$X/dl" /home/dl --bind "$X/tmp" /tmp --die-with-parent --unshare-net \
