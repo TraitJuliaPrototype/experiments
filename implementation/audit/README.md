@@ -259,7 +259,7 @@ them).
 |---|---|---|---|
 | 2026-12-26 | the base 6ae09a5637 | 64 | 2: `typejoin`'s walk and its parameters |
 | 2026-12-26 | `tjoin` | 65 | 0 |
-| 2027-01-01 | `tjoin` 2ef79d93d0, the tool also reading `⊑(a, b) && ⊑(b, a)` | 66 | 0 |
+| 2027-01-01 | `tjoin` f8d7124bbc, the tool also reading `⊑(a, b) && ⊑(b, a)` | 66 | 0 |
 
 ## The type-equalities report (E-1017)
 
@@ -273,4 +273,4 @@ them).
 | Date | Julia | places | no verdict |
 |---|---|---|---|
 | 2027-01-01 | `tjoin` 0ffa0b48f0, before the repair (every `==`, also with constant types) | 108 | 16 that meant the same type, and are changed; two more by reading (`edges == edges`, a `⊑` asked both ways) |
-| 2027-01-01 | `tjoin` 2ef79d93d0 | 52 | 0 |
+| 2027-01-01 | `tjoin` f8d7124bbc | 52 | 0 |

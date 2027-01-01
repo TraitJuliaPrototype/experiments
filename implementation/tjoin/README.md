@@ -8,7 +8,7 @@ So the join of two members of a trait is what v1.13.2 says of the two types with
 
 **The fault.** `typejoin(S, D)`, with `@implement X S` and `struct D <: X`, saw `S <: X` and walked S's supertypes until it met `X`. `X` is not among them, so the walk did not end: `[S(), D()]` hung the session.
 
-**Base of the comparison:** julia `next` a7867d742d (`opt` merged), TraitWorld e5f10ba. **Built:** julia `tjoin` 2ef79d93d0, TraitWorld eee5c84. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared. (`logs/*-own.log` are of the first base, 6ae09a5637.)
+**Base of the comparison:** julia `next` a7867d742d (`opt` merged), TraitWorld e5f10ba. **Built:** julia `tjoin` f8d7124bbc, TraitWorld eee5c84. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared. (`logs/*-own.log` are of the first base, 6ae09a5637.)
 
 ## Results
 
@@ -17,7 +17,7 @@ So the join of two members of a trait is what v1.13.2 says of the two types with
 | The forms of P22 end, with the rule's types | **Met.** 64 probes: the base hangs in 20 and raises in 1; the stage in none | `logs/instances-{base,tjoin}.log` |
 | Plain code keeps v1.13.2's meaning | **Met.** `typejoin`, `promote_typejoin`, `promote_type`, `==` on 208,015 pairs of plain types: equal to v1.13.2's, line by line | `logs/plain.log` |
 | Julia's own tests as on the base | **Met.** 12 files, the same counts and the same failures (`broadcast`, `iterators`: undocumented names; `Compiler/invalidation`: 3). There is no `promotion` file: its tests are in `core` and `tuple` | `logs/jltests-{base,tjoin}.log` |
-| No slower | **Met for joins and inference.** `typejoin` is faster, inference the same. `==` of two types takes about 1 to 2 ns more (the table below); the runs of the two builds overlap, and the cause was not looked for | `logs/time.log` |
+| No slower | **Met for joins and inference.** `typejoin` is faster, inference the same. `==` of two types takes 0.3 to 0.5 ns more in the median (the table below) | `logs/time.log` |
 | New gates | **Met.** n405 to n409, in the product setting and under `all`; the base fails all five in both settings (n405 and n406 do not end) | `logs/gates-{base,tjoin}.log` |
 | The gates that failed in the first oracle run | **Met.** n41, n45, n49, n241, n297, n298 and `w155b/gate_d11` end well. On the base n241 alone fails: its allow list names the stage's questions | `logs/named-{base,tjoin}.log` |
 | The nine oracles | @@ORACLES | `../oracle-runs/tjoin/summary.md`, against `../oracle-runs/opt/` |
@@ -26,11 +26,11 @@ So the join of two members of a trait is what v1.13.2 says of the two types with
 
 | | Base | Stage |
 |---|---|---|
-| `typejoin`, pairs of 22 numeric types | 78.4 ns | 62.2 ns |
-| `typejoin`, pairs of 16 other types (arrays, tuples, `Dict`, unions) | 167.4 ns | 146.7 ns |
-| `==`, numeric types | 35.1 ns | 35.5 ns |
-| `==`, other types | 38.7 ns | 40.4 ns |
-| inference of 3,900 methods (LinearAlgebra; Base's sort, broadcast, iterators) | 21.02 s | 20.92 s |
+| `typejoin`, pairs of 22 numeric types | 78.4 ns | 62.3 ns |
+| `typejoin`, pairs of 16 other types (arrays, tuples, `Dict`, unions) | 169.3 ns | 147.8 ns |
+| `==`, numeric types | 35.0 ns | 35.5 ns |
+| `==`, other types | 40.0 ns | 40.3 ns |
+| inference of 3,900 methods (LinearAlgebra; Base's sort, broadcast, iterators) | 21.23 s | 21.24 s |
 
 ## n408: two records taken for one
 
@@ -57,6 +57,8 @@ So the join of two members of a trait is what v1.13.2 says of the two types with
 - **C has one equality,** `jl_types_equal`, by the declared types. All its callers mean the same type. `==` of types has a question of its own, `jl_types_equal_now`, and no other caller.
 - **Base has the same question,** `same_type(a, b)`. The compiler asks it in the 16 places that meant it, and asks `covers` in one more.
 - **A tool finds the places:** `../audit/type_equalities.jl` infers every method and lists each comparison whose operands can be types. 52 are left, with a verdict each (`../audit/type_equalities.tsv`, `logs/type_equalities.log`).
+
+**A fault of the repair itself, found by the oracles** (gate n337, `logs/n337.log`). On 2ef79d93d0 `same_edges` began with `a isa SimpleVector && b isa SimpleVector || return`. After that form inference no longer knows what `a` is, so the walk called `getindex` at a value of no known type. A package's `IteratorSize` of its own arrays then ended 401 pieces of the compiler's code. Two tests in two statements keep the types. f8d7124bbc differs from 2ef79d93d0 by these lines only; every check of this page was run again on it.
 
 **The instrument of n49** asked the C function behind `==` for its reference answer. It asks the new one where the build has it (`../audit/set_folds.jl`, `set_folds_images.jl`). The compiled `==` it checks is unchanged.
 
@@ -106,7 +108,7 @@ Reached through `typejoin`, and right with it: `collect_to!`, `grow_to!`, `Set`,
 
 ## The diff
 
-`git diff a7867d742d tjoin`: 20 files, +138 −93.
+`git diff a7867d742d tjoin`: 20 files, +139 −93.
 
 | File | Lines | Why |
 |---|---|---|
@@ -116,7 +118,7 @@ Reached through `typejoin`, and right with it: `collect_to!`, `grow_to!`, `Set`,
 | `base/operators.jl` | +2 −1 | `==` of types asks its own question |
 | `src/subtype.c` | +30 −21 | `jl_types_equal` takes over what `jl_types_equal_declared` said, which goes; `jl_types_equal_now`; a question in world 1 does not count as asking a membership, so it does not stop folding |
 | `src/jltypes.c`, `src/typemap.c`, `src/julia_internal.h` | +10 −11 | the renamed calls |
-| `Compiler/src/stmtinfo.jl`, `typeinfer.jl`, `reinfer.jl`, `tfuncs.jl` | +22 −12 | the records ask `same_type`; `same_edges` |
+| `Compiler/src/stmtinfo.jl`, `typeinfer.jl`, `reinfer.jl`, `tfuncs.jl` | +23 −12 | the records ask `same_type`; `same_edges` |
 | `Compiler/src/abstractlattice.jl` | +13 −1 | `covers`; `is_lattice_equal` asks it |
 | `Compiler/src/typelimits.jl`, `typelattice.jl`, `abstractinterpretation.jl`, `ssair/passes.jl` | +27 −27 | the joins, the tests of a fixpoint and the states |
 | `Compiler/src/Compiler.jl`, `typeutils.jl` | +2 −3 | `subtype_declared` and `same_type` are Base's |
