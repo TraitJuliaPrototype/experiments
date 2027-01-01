@@ -6,7 +6,7 @@
 
 **What would change the design:** code that is stale because "under its wrapper" is answered without an edge, or plain types answered otherwise than in v1.13.2.
 
-**Base of the comparison:** julia `next` f8d7124bbc, TraitWorld eee5c84. **Built:** julia `wrap` @HEAD@, the same TraitWorld. Before `tjoin`: a7867d742d. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared.
+**Base of the comparison:** julia `next` f8d7124bbc, TraitWorld eee5c84. **Built:** julia `wrap` 0e4d142833 (three commits), the same TraitWorld. Before `tjoin`: a7867d742d. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared.
 
 ## The rule
 
@@ -16,7 +16,7 @@
 - **What is built from types that exist asks no membership:** the join of two types, and a type with another name for a variable.
 - **Plain bounds are asked as in v1.13.2.** The rule acts only where an open set is involved.
 
-**Its place.** `equal_var` in `src/subtype.c`, where a variable of the wrapper takes the value of an invariant parameter (`made_bound`, `meets_by_making`). The meet has the same question at one place (`intersect_var_`), and the fast path one more (`obvious_subtype`). `typejoin` and `tmerge` apply the wrapper through `jl_apply_type_given`. @LINES@
+**Its place.** `equal_var` in `src/subtype.c`, where a variable of the wrapper takes the value of an invariant parameter (`made_bound`, `meets_by_making`). The meet has the same question at one place (`intersect_var_`), and the fast path one more (`obvious_subtype`). `typejoin` and `tmerge` apply the wrapper through `jl_apply_type_given`. In all 204 lines added and 15 removed; 169 of the changed lines are in `src/subtype.c`.
 
 ## The rule at each shape
 
@@ -39,7 +39,32 @@ On the base, `isa` and `<:` contradicted each other after the membership was tak
 
 ## Results
 
-@RESULTS@
+| Condition of the brief | Result | Log |
+|---|---|---|
+| `bound.jl`: `W`, `C1`/`AW` as with `D`; `V` unchanged | **Met.** All 11 shapes | `logs/bound-{base,wrap}.log` |
+| `ux2`'s programs: the element type is not `Any` | **Met.** `ODEProblem{Float64, P, …} where P` | `logs/models-{before,base,wrap}.log` |
+| The same: `main` fully typed, no dispatched call | **Fully typed: met. No dispatched call: not met as worded** (below) | the same |
+| New gates, which fail on the base | **Met.** n420 to n424 pass in the product setting and under `--compile-by-facts=all`. The base fails all five in both | `logs/named-{base,wrap}-own{,-all}.log` |
+| n405 to n409, n45, n41, n49, n297, `w155b/gate_d11` | **Met.** n241, n298, n336 too | `logs/named-wrap-tjoin.log` |
+| The pairs of plain types of E-1017 | **Met.** 131,839 and 76,176 pairs, equal to v1.13.2's | `logs/tjoin/plain.log` |
+| The pairs of `bound.jl` | **Met for the part that v1.13.2 can name.** `typejoin` of 190,969 pairs of 437 types of Base: none differs from v1.13.2. Of 13,417,569 pairs, 3 differ between the two ways to walk, on the base and on the stage | `logs/pairs.log`, `logs/bound-wrap.log` |
+| v1.13.2's answer for the 3 `ReinterpretArray` pairs | `AbstractArray`. The base and the stage say so too; it is kept | `logs/pairs.log` |
+| Inference no slower | **Met.** 3,900 methods in 21.21 s on the base and 21.09 s on the stage (medians) | `logs/tjoin/time.log` |
+| Joins no slower | **Nearly.** Numeric types 61.2 ns and 64.9 ns, other types 147.4 ns and 148.8 ns, `==` 35.9 ns and 37.4 ns on numeric types, 40.6 ns and 42.0 ns on others (base, stage; medians of five rounds; the table below) | `logs/tjoin/time.log`, `logs/join-copies.log` |
+| The random programs of `tjoin/random.sh` | **Met.** 0 stale answers, line by line the counts of `tjoin` | `logs/tjoin/random/` |
+| Random types against a declared model (new) | 48 seeds of 12 programs, 186,624 answers of compiled code, 0 wrong. The base has 39 to 58 wrong a seed | `logs/rand-{base,wrap}.log` |
+| Julia's own tests | The same counts and the same failures as `tjoin` | `logs/tjoin/jltests-wrap.log` |
+| The nine oracles | **Met: no failing item that `tjoin` does not have.** Gates 353 of 355 (n75, n130: known), corpus 479 of 484, lib 29 of 29; suites, base, scan, record: the known items only, the same; mbuilds and sagc pass. `record` read 423,056 calls (`tjoin`: 422,995) | `../oracle-runs/wrap/summary.md`, against `../oracle-runs/tjoin/` |
+
+**The time of a join.** The copy of `typejoin` in the stage's image takes 3.5 ns more on numeric types. In the runtime such a pair takes the path it took before, with one test more at most.
+
+| `typejoin`, pairs of 22 numeric types | Base | Stage |
+|---|---|---|
+| the copy in Julia's image | 61.8 to 62.1 ns | 64.8 to 64.9 ns |
+| the base's source, compiled again in a session, four copies | 60.5 to 63.2 ns | 62.0 to 64.7 ns |
+| the stage's source, the same way | | 62.1 to 62.9 ns |
+
+So most of the difference is where the code lies, not what it does; about 1 ns is left.
 
 ## Who else asks the declared relation
 
@@ -81,7 +106,7 @@ On the base, `isa` and `<:` contradicted each other after the membership was tak
 - **A variable is asked at every other place.** So no answer depends on the order of a walk.
 - **Joins and renamings ask nothing.** They build from types whose bounds were met.
 - **Gate n126 has a program of its own.** It needed a compiled method at `Base.Equatable` and found one by accident in Base's code, which inference now compiles otherwise. What it checks is unchanged, and it passes on the base too.
-- **Two words of the fast path are off for wrappers with variables** (`obvious_subtype`). The test there could never say yes, in v1.13.2 neither, and it asked memberships.
+- **A test of the fast path is left out for wrappers with variables** (`obvious_subtype`). It asked whether the wrapper is under the other side. For such a wrapper it can never say yes, in v1.13.2 neither.
 
 ## Left open
 
@@ -102,6 +127,7 @@ Nothing. The stage is handed in.
 | `probes/uses.jl`, `uses.sh` | who asks the declared relation |
 | `probes/random.jl`, `rand.sh` | random types and questions against a declared model, with memberships taken back |
 | `probes/pairs.jl`, `pairs.sh` | `typejoin` of Base's types against v1.13.2 |
+| `probes/join_copies.jl`, `join_copies.sh` | the time of `typejoin`, compiled several times from one source |
 | `named_gates.sh` | gates by name, on an arm |
 | `of_tjoin.sh` | the scripts of `tjoin` on this stage's arms; logs in `logs/tjoin/` |
 | `models.sh` | `ux2`'s programs with two models in one array |

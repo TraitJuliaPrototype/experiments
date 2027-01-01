@@ -1,0 +1,33 @@
+# oracle session c192-q2 script /p/projects/coen/julia-trait-bound/wt/wrap-root/experiments/implementation/c192/q2_callable.jl  | julia 07bb96eac8* record session 1 shadow /p/projects/coen/julia-trait-bound/wt/wrap-root/experiments/implementation/oracle-runs/wrap/record/c192-q2.shadow
+# q2: julia 07bb96eac8*
+(a) a session
+  code of call1 (Float64):
+    27: Core.typeassert(%26, Float64) :: Float64
+    30: φ (%25 => %24, %29 => %28) :: Float64
+    31: return %30 :: Any
+  phi sites: 0
+  call1(v, 1.0): checked (TypeError: in Callable, expected Float64, got a value of type Int64
+  The function was given where `Callable{A, Float64})
+  plain Julia's answer (the closure called as itself): 1
+(b) the build's check of PCall.main
+  faults the check lists: 0 DataType[]
+  the check's code of main:
+    29: $(Expr(:invoke, MethodInstance for Core._callable_result(::Any, ::Any), :(Core._callable_result), :(%28), Float64)) :: Float64
+    30: return %29 :: Any
+  phi sites: Tuple{Int64, Any, Any, Any, Symbol}[]
+  the check's code of main:
+    28: (isa)(%23, Main.PCall.var"#main##0#main##1") :: Bool
+    35: φ (%33 => 1, %34 => 2.0) :: Union{Float64, Int64}
+    36: $(Expr(:invoke, MethodInstance for Core._callable_result(::Any, ::Any), :(Core._callable_result), :(%35), Float64)) :: Float64
+    41: return %36 :: Any
+  phi sites: Tuple{Int64, Any, Any, Any, Symbol}[]
+  the check's code of main:
+    28: (isa)(%23, Main.PCall.var"#main##0#main##1") :: Bool
+    35: φ (%33 => 1, %34 => 2.0) :: Union{Float64, Int64}
+    36: $(Expr(:invoke, MethodInstance for Core._callable_result(::Any, ::Any), :(Core._callable_result), :(%35), Float64)) :: Float64
+    41: return %36 :: Any
+  phi sites: Tuple{Int64, Any, Any, Any, Symbol}[]
+q2: done
+the case ran (2.9 s)
+record-a c192-q2: 94101 code instances, 21904 with a record, 14406 read, 13 in I1's direction (9.9 s)
+LIMIT: peak 420 MB, 13 s
