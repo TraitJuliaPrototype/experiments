@@ -17,7 +17,7 @@ TraitDifferentialEquations aecc5dc, TraitCSV 6e96d88 and TraitMakie 54c8492 are 
 
 **State (2027-01-01).** Complete on these heads: the code, the gates, the conditions of the brief, the nine oracles.
 
-- The times, the load, plain code, upstream's packages, the random programs of `edge`, `drops`, `late` and `cycle`, the two audits, the messages and the 23 calls of the standard libraries were measured on TraitWorld e7e5394. The 24 lines after it change what a function given to Julia's code, `coalesce` and `skipmissing` are answered.
+- Measured on TraitWorld e7e5394, 24 lines before the head: upstream's packages with the library loaded, and the 23 calls of the standard libraries (1198). Those lines change only how the check answers `coalesce`, `skipmissing` and a function given to Julia's code. Everything else ran on the heads above, or asks Julia's tree alone.
 - **Not merged with stage `result`,** which goes first. To run on the merged heads: the nine oracles, `passes.sh`, n86 and n399 with every item type, `every_at.sh`, `random.sh`, `times.sh`.
 
 # Results
@@ -35,8 +35,8 @@ TraitDifferentialEquations aecc5dc, TraitCSV 6e96d88 and TraitMakie 54c8492 are 
 | The same calls that pass, run at 24 item types whose methods differ | A function at a shape: 2158 passed before, and 160 of them raise a `MethodError` at some type (66) or give a value the written result does not take (94). Now 1227 pass and 39 do (17 and 22), by three patterns: see "How a row is known to be right" | `logs/every-at.log`; `every_at.sh`, `every_at.jl` |
 | 427 single operations of `engrev` | 338 passed before, 369 now: 39 gained, 8 lost, each with a line in "What is refused now" | `logs/engrev/table-*.tsv`; `lost.py` |
 | The messages of a first package | See "The messages" | `logs/messages.log`; `messages.jl` |
-| Time of each package's check | 65.4 s in all, 78.4 s before (least of three rounds). Lab takes half; RingBuffers, the smallest, 1.6 s for 1.4 s | `logs/times.log` |
-| `using TraitWorld` | 0.28 s, 0.30 s before (median of 9) | `logs/load.log`; `load.sh` |
+| Time of each package's check | 64.7 s in all, 77.6 s before (least of three rounds). Lab needs half of what it did; RingBuffers 1.5 s for 1.4 s | `logs/times.log` |
+| `using TraitWorld` | 0.27 s, 0.28 s before (median of 9). A run on another node was uneven for both and is set aside: 0.34 s in seven rounds and 0.28 s in two, the base the other way round | `logs/load.log`; `load.sh` |
 | The rows hold for Julia's methods and upstream's | n86: 544 methods in its list, 354 before. n399: 375 rows, 385,000 calls at 27 item types, no row wrong. Upstream (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5 and what they load): 1784 methods stand within a row, 18 return another type, all of `show` and `showerror`, as before | gates n86, n399; `logs/census-base.log` |
 | Plain code as fast | Thirteen programs. The six short ones at 400 calls: -3.6 % to +1.2 % instructions against the base, within the spread of one head's runs. The longer seven: -3.6 % to +0.2 %. Upstream's four packages load and print the same, the library loaded first or not (`logs/upstream.log`) | `logs/plaincount.log`; `plaincount.sh` |
 | The random programs of `edge`, `drops`, `late`, `cycle` | No stale answer, and every count is the base's (`../tjoin/logs/random/`). The same three image runs of `late` (seed 25) crash on both | `logs/random/`; `random.sh` |
