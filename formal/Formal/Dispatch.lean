@@ -192,6 +192,13 @@ def Method.only (m : Method) (i : Nat) : Method :=
   let ps := (m.params.drop i).take 1
   { m with params := ps, vars := m.vars.filter fun v => ps.any fun (_, t) => t.subst [(v.name, .any)] != t }
 
+/-- A union as an argument comes before a type that takes one of its parts, if that type comes before none of them: `Union{M,S}` before
+an abstract type above `S` (`build/plain.jl`, the same in v1.13.2). Both methods have one argument. -/
+def World.partWithin (w : World) (a b : Method) : Bool :=
+  let split := fun (m : Method) => m.params.flatMap fun (x, t) => t.parts.map fun p => ({ m with params := [(x, p)] } : Method).only 0
+  let parts := split a
+  parts.length > 1 && parts.any (w.within · b) && !(split b).any fun q => parts.any (w.within q ·)
+
 /-- **Which of two methods is narrower,** as Julia decides it: the signature as a whole, or else argument by argument, each narrower or
 the same. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other. `T <: X` and `X` are the same
 there; `Any` comes after a variable (`build/plain.jl`, the same in v1.13.2). -/
@@ -199,7 +206,7 @@ def World.narrower (w : World) (a b : Method) : Bool :=
   w.within a b || (a.params.length == b.params.length && !w.within b a &&
     (List.range a.params.length).all fun i =>
       let (a, b) := (a.only i, b.only i)
-      w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a))
+      (w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a)) || w.partWithin a b)
 
 /-- The outcome of looking up a method. -/
 inductive Pick where

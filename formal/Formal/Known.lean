@@ -199,6 +199,13 @@ def tx : List Var := [{ name := "T", bound := .con "Adds" }]
 #guard order (sig tx [.con "Adds", M]) (sig tx [T, T]) == (true, false)
 #guard order (sig tv [M, .any]) (sig tv [T, T]) == (false, false)
 #guard order (sig tx [M, .any]) (sig tx [T, T]) == (false, false)
+-- a union that holds a part of an abstract type comes before it; of two unions that share a part, neither
+def w1 : World := (load A [.abstract "Ab", .struct "M", .struct "S" [] [] (.con "Ab"), .struct "N"]).toOption.getD {}
+def order1 (p q : List Ty) : Bool × Bool := (w1.narrower (sig [] p) (sig [] q), w1.narrower (sig [] q) (sig [] p))
+#guard order1 [U] [.con "Ab"] == (true, false)
+#guard order1 [U] [.union (.con "N") S] == (false, false)
+#guard order1 [.union (.con "N") S] [.union M (.con "Ab")] == (true, false)
+#guard order1 [U, .any] [.con "Ab", M] == (false, false)
 -- a box takes an operation's other `Self` only where the trait takes it: no method of `plus` at `(box, Vec{M})`
 #guard w0.pick "plus" [.box "Adds", vec M] matches .none
 #guard w0.pick "plus" [.box "Adds", M] matches .one ..

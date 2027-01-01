@@ -29,3 +29,20 @@ println("f(T,T) | f(Any,M)          at (M,M): ", w(f8, M(), M()))
 f9(x::T, y::T) where {T<:X} = 1
 f9(x::Q, y::M) where {Q<:X} = 2
 println("f(T,T) T<:X | f(Q,M) Q<:X  at (M,M): ", w(f9, M(), M()))
+# a union beside an abstract type or another union
+abstract type Ab end; struct P end; struct R <: Ab end
+g1(x::Union{P,R}) = 1
+g1(x::Ab) = 2
+println("f(Union{P,R}) | f(Ab)                at (R): ", w(g1, R()))
+g2(x::Union{P,R}) = 1
+g2(x::Union{N,R}) = 2
+println("f(Union{P,R}) | f(Union{N,R})        at (R): ", w(g2, R()))
+g3(x::Union{P,R}, y::Vec{T}) where {T} = 1
+g3(x::T, y::Vec{<:Any}) where {T<:Ab} = 2
+println("f(Union{P,R},Vec{T}) | f(T,Vec) T<:Ab at (R,Vec): ", w(g3, R(), Vec(1,1)))
+g4(x::Union{P,R}, y::Any) = 1
+g4(x::Ab, y::P) = 2
+println("f(Union{P,R},Any) | f(Ab,P)          at (R,P): ", w(g4, R(), P()))
+g5(x::Union{P,Ab}) = 1
+g5(x::Union{N,R}) = 2
+println("f(Union{P,Ab}) | f(Union{N,R})       at (R): ", w(g5, R()))
