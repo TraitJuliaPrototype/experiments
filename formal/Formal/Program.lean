@@ -74,6 +74,18 @@ def C : Rule := { oneType := .named, memberOneType := .named }
 /-- **D, the author says:** B, and C where `@enforce_concrete_only T` is written. -/
 def D : Rule := { B with oneType := .annotated }
 
+/-! Each with what the search showed to be missing (the README, "What each option needs"). -/
+
+/-- **B, repaired:** a later definition is judged against the earlier verdicts; where a type is forgotten, at `Any` too, the
+trait's operations are checked at the value's own type; a box gives a box for the result `Self`. -/
+def B' : Rule := { atCall := true, entering := .contract, rejudge := true, boxesAgain := true }
+/-- **C, repaired:** a value of an unnamed variable's type is read at its bound; a box is in its trait only where `Self` is
+alone, and gives a box for the result `Self`. -/
+def C' : Rule := { C with openUnnamed := true, boxIsMember := false, boxesAgain := true }
+/-- **D, repaired:** B repaired; an annotated variable stands for no type that holds a union either, and only the annotation
+makes a pass final. -/
+def D' : Rule := { B' with oneType := .annotated, deep := true }
+
 /-! ## The statement -/
 
 /-- Is the value one that a program can make: each field's value is in its field's type? Under a rule that looks at the places
@@ -84,9 +96,9 @@ def World.canMake (w : World) : Nat → Val → Bool
 
 /-- Is a pass final for this method, whatever it is called with? Under A and C for every method. Under B for none. Under D
 (types as sets, §5) where each variable is annotated or bounded by a trait with `Self` alone, and each trait that types an
-argument has `Self` alone. -/
+argument has `Self` alone; with `deep` only where each variable is annotated, and no trait types an argument. -/
 def World.final (w : World) (m : Method) : Bool :=
-  let alone := fun (t : Ty) => match t with | .app c [] => w.isConcrete t || ((w.typeDef? c).any (·.kind == .trait) && w.selfAlone c) | _ => false
+  let alone := fun (t : Ty) => match t with | .app c [] => w.isConcrete t || (!w.rule.deep && (w.typeDef? c).any (·.kind == .trait) && w.selfAlone c) | _ => false
   match w.rule.atCall, w.rule.oneType with
   | false, _ => true
   | true, .annotated => m.vars.all (fun v => v.one || alone v.bound) && m.argTypes.all fun t => t.hasVar || alone t

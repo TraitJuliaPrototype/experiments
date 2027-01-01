@@ -55,6 +55,14 @@ def OneType.restricts (o : OneType) (v : Var) : Bool :=
   | .named => v.named || v.one
   | .all => true
 
+/-- Is there a union, a trait or `Any` as a parameter somewhere in the type, or is the type a box whose trait does not have
+`Self` alone? At such a type a method's own pass says nothing (finding 1161, part 1). -/
+def World.mixed (w : World) : Nat → Ty → Bool
+  | 0, _ => true
+  | n+1, .app "Dynamic" [.app x _] => !w.selfAlone x || n == 0
+  | n+1, .app _ ts => ts.any fun t => !w.isConcrete t || w.mixed n t
+  | _, _ => false
+
 mutual
 /-- `s ≤ t`, where `t` may hold variables. -/
 def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → Ans Notes
@@ -118,7 +126,7 @@ def World.solve (w : World) : Nat → OneType → List Var → Notes → Solutio
       | none, [s] => .yes ⟨s, w.isConcrete s⟩
       | none, s :: ps => if w.isConcrete s then (ps.foldl (fun (r : Ans Unit) p => r.andThen fun _ => w.equal n p s) (.yes ())).andThen fun _ => .yes ⟨s, true⟩ else .no
     ).andThen fun s =>
-      if one.restricts v && s.exact && !w.isConcrete s.type then .no else
+      if one.restricts v && s.exact && (!w.isConcrete s.type || (w.rule.deep && w.mixed n s.type)) then .no else
         (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n one vs β ((v.name, s) :: σ)
 end
 

@@ -96,6 +96,8 @@ structure Rule where
   oneType : OneType := .nobody
   /-- the same for the variables of a membership -/
   memberOneType : OneType := .nobody
+  /-- such a variable stands for no type that holds a union, a trait or `Any` as a parameter either: no `Vec{Union{M,S}}` -/
+  deep : Bool := false
   /-- a call at known types where one is mixed is checked at the call's own types, through the methods it goes through -/
   atCall : Bool := false
   entering : Entering := .free

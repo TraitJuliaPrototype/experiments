@@ -33,14 +33,6 @@ def Solution.result (σ : Solution) (t : Ty) : Ty :=
   | .union a b => .union (σ.result a) (σ.result b)
   | _ => t.subst σ.types
 
-/-- Is there a union, a trait or `Any` as a parameter somewhere in the type, or is the type a box whose trait does not have
-`Self` alone? At such a type a method's own pass says nothing (finding 1161, part 1). -/
-def World.mixed (w : World) : Nat → Ty → Bool
-  | 0, _ => true
-  | n+1, .app "Dynamic" [.app x _] => !w.selfAlone x || n == 0
-  | n+1, .app _ ts => ts.any fun t => !w.isConcrete t || w.mixed n t
-  | _, _ => false
-
 /-- All ways to take one part of each union. -/
 def choices : List Ty → List (List Ty)
   | [] => [[]]

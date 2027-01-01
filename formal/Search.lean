@@ -7,9 +7,10 @@ All programs of a few shapes up to a size. Each is made once, by today's rule (A
 a method's declared result is the one that the check finds, so no program is refused only for a result written too narrowly.
 A definition's size is the number of calls, fields, structs made and tests in its body.
 
-    search <part> <parts> <size of f> <size of the others> <shapes>
+    search <part> <parts> <size of f> <size of what is before it> <size of what is after it> <shapes>
 
-prints for the part's programs one line per option (the counts), and per option the smallest programs found against S4.
+with the shapes `family` (the membership of `Vec{T}` in the trait, before `f`), `helper` (a method `g` before `f`, used by it)
+and `later` (after `f`: such a membership, or a narrower method of `g`). It prints for the part's programs one line per option (the counts), and per option the smallest programs found against S4.
 -/
 open TraitBound
 
@@ -86,16 +87,9 @@ def values (w : World) : List Val :=
   let vs := [m, s, .obj (vec M) [m, m], mixed, .obj (vec X) [m, s], box m, .obj (vec (.box "X")) [box m, box s], .obj (vec (.box "X")) [box m, box m], .obj (vec (vec U)) [mixed, mixed], box mixed, .obj (vec .any) [mixed, m], .obj (vec X) [mixed, m], .obj (vec (vec M)) [.obj (vec M) [m, m], .obj (vec M) [m, m]]]
   vs.filter (w.canMake depth)
 
-/-- B with its parts as the search shows they have to be: at a trait or `Any` the operations are checked at the value's own type, and a later definition is judged against the earlier verdicts. -/
-def B' : Rule := { atCall := true, entering := .contract, rejudge := true, boxesAgain := true }
-/-- B as worded, with the earlier verdicts judged again. -/
+/-- Halfway: B with the earlier verdicts judged again; C with the box repaired and not the unnamed variable. -/
 def Bj : Rule := { B with rejudge := true }
-/-- C, where a variable without a name is read at its bound, and a box is in its trait only where `Self` is alone. -/
-def C' : Rule := { C with openUnnamed := true, boxIsMember := false, boxesAgain := true }
-/-- C, as worded but for the box. -/
-def Cb : Rule := { C with boxIsMember := false }
-/-- D, where a membership's variable stands for one type and a box is in its trait only where `Self` is alone. -/
-def D' : Rule := { B' with oneType := .annotated, memberOneType := .named, openUnnamed := true, boxIsMember := false }
+def Cb : Rule := { C with boxIsMember := false, boxesAgain := true }
 
 def annotate (fn : String) : Item → Item
   | .method m => if m.fn == fn then .method { m with vars := m.vars.map fun v => { v with one := v.named } } else .method m
@@ -105,16 +99,28 @@ def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B
 
 structure Tally where
   programs : Nat := 0       -- accepted
-  wrong : Nat := 0          -- calls for which the rule stands that end in "no method"
+  wrong : Nat := 0          -- calls for which the rule stands that end in "no method", with no box in the program or the values
+  wrongBox : Nat := 0       -- the same, with a box
   kept : Nat := 0           -- calls right today that are still right
   notDefined : Nat := 0     -- calls right today whose program is refused
   notCalled : Nat := 0      -- calls right today whose line is refused, or whose method does not apply
   other : Nat := 0          -- calls that end otherwise: two methods fit, a wrong result, no field, out of fuel
   worst : List (Nat × String) := []
+  worstBox : List (Nat × String) := []
+  lost : List (Nat × String) := []   -- the smallest right calls that the option does not take
 deriving Inhabited
 
-def note (t : Tally) (size : Nat) (s : Unit → String) : Tally :=
-  if t.worst.length < 12 || t.worst.any (·.1 > size) then { t with worst := ((size, s ()) :: t.worst).mergeSort (fun a b => a.1 ≤ b.1) |>.take 12 } else t
+/-- Keep the smallest, and of one size the first. -/
+def note (l : List (Nat × String)) (size : Nat) (s : Unit → String) : List (Nat × String) :=
+  if l.length < 12 || l.any (·.1 > size) then
+    let x := s ()
+    -- one call for each set of definitions
+    let definitions := fun (x : String) => "\n".intercalate (x.splitOn "\n").dropLast
+    if l.any fun (_, y) => definitions x == definitions y then l else ((size, x) :: l).mergeSort (fun a b => a.1 ≤ b.1) |>.take 12
+  else l
+
+partial def Val.hasBox : Val → Bool | .obj t vs => (t.julia.splitOn "Dynamic").length > 1 || vs.any Val.hasBox
+def hasBox (items : List Item) (args : List Val) : Bool := args.any Val.hasBox || items.any fun i => (i.julia.splitOn "Dynamic").length > 1
 
 def text (items : List Item) (fn : String) (args : List Val) : String :=
   "\n".intercalate (items.map fun i => "      " ++ i.julia) ++ s!"\n      {fn}({commas (args.map Val.julia)})"
@@ -139,16 +145,19 @@ def judge (ts : Array Tally) (starts : Array (Checked World)) (size : Nat) (op :
     let w := if i == 0 then .ok wa else (load' rule i (items.map change)).2
     if w matches .ok _ then t := { t with programs := t.programs + 1 }
     for (f, args, today) in calls do
+      let gone := fun (t : Tally) (why : String) => { t with lost := note t.lost size fun _ => text (.trait "X" [op] :: items.map change) f args ++ "   # " ++ why }
       match w with
-      | .error _ => if today.isValue then t := { t with notDefined := t.notDefined + 1 }
+      | .error e => if today.isValue then t := gone { t with notDefined := t.notDefined + 1 } s!"refused at a definition: {reprStr e}"
       | .ok w =>
         let out := match w.pick f (args.map Val.type) with
           | .one m σ => if args.all (w.canMake depth) && w.standsFor m args then some (if i == 0 then today else w.runMethod 60 m σ.types args) else none
           | _ => none
         match out with
-        | none => if today.isValue then t := { t with notCalled := t.notCalled + 1 }
+        | none => if today.isValue then t := gone { t with notCalled := t.notCalled + 1 } "refused at the call"
         | some (.value _) => if today.isValue then t := { t with kept := t.kept + 1 }
-        | some (.noMethod g _) => t := note { t with wrong := t.wrong + 1 } size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
+        | some (.noMethod g _) => 
+          let s := fun (_ : Unit) => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
+          t := if hasBox items args then { t with wrongBox := t.wrongBox + 1, worstBox := note t.worstBox size s } else { t with wrong := t.wrong + 1, worst := note t.worst size s }
         | some _ => t := { t with other := t.other + 1 }
     ts := ts.set! i t
   return ts
@@ -159,8 +168,8 @@ def families (w : World) (op : String × List Ty × Ty) (k : Nat) : List (Nat ×
   (methods w "op" [("op", op.2.1.length)] k sigs).map fun (s, m) => (s, [.method m, .implement { trait := "X", member := vec T, vars := m.vars }])
 
 def main (argv : List String) : IO Unit := do
-  let [part, parts, k, j] := (argv.take 4).map String.toNat! | throw <| IO.userError "search <part> <parts> <size of f> <size of the others> <shapes>"
-  let shapes := argv.drop 4
+  let [part, parts, k, j, l] := (argv.take 5).map String.toNat! | throw <| IO.userError "search <part> <parts> <size of f> <size before> <size after> <shapes>"
+  let shapes := argv.drop 5
   let mut ts : Array Tally := Array.replicate options.length {}
   let mut made := 0
   for op in traits do
@@ -178,10 +187,12 @@ def main (argv : List String) : IO Unit := do
       let gs := [(0, none)] ++ if shapes.contains "helper" then (methods w1 "g" [("op", n)] j).map fun (s, m) => (s, some m) else []
       for (sg, g) in gs do
         i := i + 1
-        if !take i then continue
+        let alone := before.length == 1 && gs.length == 1
+        if !alone && !take i then continue
         let gi := g.toList.map Item.method
         let .ok w2 := add w1 gi | continue
-        for (s, m) in methods w2 "f" ([("op", n)] ++ g.toList.map fun m => ("g", m.params.length)) k do
+        for ((s, m), im) in (methods w2 "f" ([("op", n)] ++ g.toList.map fun m => ("g", m.params.length)) k).zipIdx do
+          if alone && !take im then continue
           -- a program without a use of `g` is another program's copy
           if g.isSome && !((m.body.julia.splitOn "g(").length > 1) then continue
           made := made + 1
@@ -189,11 +200,13 @@ def main (argv : List String) : IO Unit := do
           ts := judge ts starts (sb + sg + s) op (b ++ gi ++ [.method m]) fa
           -- what comes after the check: a membership, or a method of `g` that is narrower
           if shapes.contains "later" then
-            if b.isEmpty then for (sl, l) in families w2 op (min j 1) do ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l) fa
-            if let some g := g then for (sl, l) in methods w2 "g" [("op", n)] (min j 1) do
-              if l.params.length == g.params.length && w2.narrower l g && !w2.narrower g l then ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m, .method l]) fa
+            if b.isEmpty then for (sl, l') in families w2 op l do ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l') fa
+            if let some g := g then for (sl, l') in methods w2 "g" [("op", n)] l do
+              if l'.params.length == g.params.length && w2.narrower l' g && !w2.narrower g l' then ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m, .method l']) fa
   IO.println s!"made {made}"
   for ((name, _, _), t) in options.toArray.zip ts do
-    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} other {t.other}"
+    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} other {t.other}"
   for ((name, _, _), t) in options.toArray.zip ts do
     for (s, x) in t.worst do IO.println s!"AGAINST {name} size {s}\n{x}\nEND"
+    for (s, x) in t.worstBox do IO.println s!"AGAINST {name},box size {s}\n{x}\nEND"
+    for (s, x) in t.lost do IO.println s!"AGAINST {name},right size {s}\n{x}\nEND"

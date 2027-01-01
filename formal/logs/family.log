@@ -1,0 +1,276 @@
+2027-01-01T21:51:28+01:00 csp14c06 search 2 1 family in 120 parts, source 9f7cf7384
+parts done: 120 of 120; programs made before the later definitions: 41772
+        accepted       wrong   right, kept  not defined  not called  ends otherwise
+A          41772       28570        824768            0           0           15052
+B          40666          70        510344         8757      305667              30
+Bj         40666          70        510344         8757      305667              30
+B'         40823           0        776983         9811       37974               0
+C          41136        4752        352850          954      469875             179
+Cb         40272        1005        323049         9698      491086              30
+C'         39869           0        321760        13051      489957               0
+D          40666        3156        379521         8757      436490             179
+D'         40380           0        323029        12150      489589               0
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(y, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(y, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; op(x, x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # no method of op
+
+against A, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
+      f(Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, op(x)); end
+      f(Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(y), x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(y), y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, op(x)); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, op(y)); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
+      f(Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, op(x)); end
+      f(Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(y), x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(y), y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, op(x)); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against Bj, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, op(y)); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(y, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(y, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; op(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(M())), Dynamic{X}(M()))   # no method of op
+
+against C, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{<:X})::Any; op(v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Dynamic{X}; Dynamic{X}(v); end
+      f(Vec{X}(M(), S()))   # no method of convert
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Dynamic{X}; Dynamic{X}(v); end
+      f(Vec{X}(M(), S()))   # no method of convert
+
+against Cb, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v, v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v, v); end
+      f(Vec{X}(M(), S()))   # no method of op
+
+against Cb, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{<:X})::Dynamic{X}; Dynamic{X}(v); end
+      f(Vec{X}(M(), S()))   # no method of convert
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {@enforce_concrete_only T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {@enforce_concrete_only T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {@enforce_concrete_only T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {@enforce_concrete_only T <: X}; op(y, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {@enforce_concrete_only T <: X}; op(y, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::T where {@enforce_concrete_only T <: X}; op(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(M())), Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {@enforce_concrete_only T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+against D, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {@enforce_concrete_only T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
