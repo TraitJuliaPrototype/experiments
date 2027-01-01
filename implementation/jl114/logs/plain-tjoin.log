@@ -1,0 +1,17 @@
+Julia 1.13.2
+-- Tuple{Int} and Tuple{S} where S<:Int64
+U == T, U isa Type{T}, typeof(U)                          (true, true, UnionAll)
+Type{T} <: DataType                                       true
+isdt(U): inferred Bool, called                            true
+dis(U): inferred Symbol, called                           :DataType
+box(U): inferred Any, called                              :DataType
+nm(U): inferred Core.TypeName, called                     typename(Tuple)
+isdt at U through a call site that knows Type{T} only     :no
+-- Vector{Int} and Vector{S} where Int64<:S<:Int64
+U == T, U isa Type{T}, typeof(U)                          (true, true, UnionAll)
+Type{T} <: DataType                                       true
+isdt(U): inferred Bool, called                            true
+dis(U): inferred Symbol, called                           :DataType
+box(U): inferred Any, called                              :DataType
+nm(U): inferred Core.TypeName, called                     typename(Array)
+isdt at U through a call site that knows Type{T} only     :no
