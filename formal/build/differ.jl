@@ -112,3 +112,22 @@ mod("module D5\n$PX$MX\nfunction f(x::T)::M where {T<:X}; op(x, x); end\nend"); 
 println("== a variable bounded by a union, with Julia's own vectors")
 mod("module V1\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport g, f\nfunction g(v::Vector{T}, x::T)::Int where {T}; length(v); end\nfunction f(v::Vector{T})::Int where {T<:Union{Int,Float64}}; g(v, 1); end\nend"); tr("f([1.5])", () -> Base.invokelatest(Main.V1.f, [1.5]))
 mod("module V2\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport g, f\nfunction g(v::Vector{Union{Int,Float64}})::Int; length(v); end\nfunction f(v::Vector{T})::Int where {T<:Union{Int,Float64}}; g(v); end\nend"); tr("f([1])", () -> Base.invokelatest(Main.V2.f, [1]))
+println("== a value known by its trait, read at its box; M and S in X, no box among the values")
+i = 0
+for (what, (body, call)) in (
+   "g(::Dynamic{X}) at x::X" => ("function g(x::Dynamic{X})::M; M(); end\nfunction f(x::X)::M; g(x); end", A -> A.f(A.M())),
+   "g(::Dynamic{X}) at T<:X" => ("function g(x::Dynamic{X})::M; M(); end\nfunction f(x::T)::M where {T<:X}; g(x); end", A -> A.f(A.M())),
+   "g(::T, ::T) at x::X, y::X" => ("function g(x::T, y::T)::M where {T}; M(); end\nfunction f(x::X, y::X)::M; g(x, y); end", A -> A.f(A.M(), A.S())),
+   "g(::T, ::T) at T<:X, Q<:X" => ("function g(x::T, y::T)::M where {T}; M(); end\nfunction f(x::T, y::Q)::M where {T<:X, Q<:X}; g(x, y); end", A -> A.f(A.M(), A.S())),
+   "Vec(x, y) at x::X, y::X" => ("function f(x::X, y::X)::Vec; Vec(x, y); end", A -> A.f(A.M(), A.S())),
+   "Vec(x, y)::Vec{Dynamic{X}} at x::X, y::X" => ("function f(x::X, y::X)::Vec{Dynamic{X}}; Vec(x, y); end", A -> A.f(A.M(), A.S())),
+   "two fields typed X at g(T,T)" => ("struct C; a::X; b::X; end\nfunction g(x::T, y::T)::M where {T}; M(); end\nfunction f(x::C)::M; g(x.a, x.b); end", A -> A.f(A.C(A.M(), A.S()))),
+   "Vec{T}(x, x)::Vec{Dynamic{X}} at T<:X" => ("function f(x::T)::Vec{Dynamic{X}} where {T<:X}; Vec{T}(x, x); end", A -> A.f(A.M())),
+   "Vec{T} to Vec{Dynamic{X}}" => ("function g(x::Vec{Dynamic{X}})::M; M(); end\nfunction f(x::Vec{T})::M where {T<:X}; g(x); end", A -> A.f(A.Vec(A.M(), A.M()))),
+   ), op in ("op(x::X)::M", "op(x::X, y::Self)::M")
+    global i += 1; two = occursin("Self", op)
+    src = "module W$i\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport M, S, Vec, X, op, f, g\nstruct M end\nstruct S end\nstruct Vec{T}; a::T; b::T; end\n@trait X begin $op end\n" * join(("op(x::$t$(two ? ", y::$t" : ""))::M = M()\n@implement X $t" for t in ("M", "S")), "\n") * "\n$body\nend"
+    v = try Core.eval(Main, Meta.parse(src)); "PASSES " catch e; e isa Exception && occursin("refused 1", sprint(showerror, e)) ? "refused" : first(errline(e), 150) end
+    A = getfield(Main, Symbol("W$i")); r = try string(Base.invokelatest(call, A)) catch e; first(errline(e), 110) end
+    println(rpad(what, 42), rpad(op, 22), v, "  the run: ", r)
+end

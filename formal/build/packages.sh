@@ -20,16 +20,28 @@ oy(x::N, y::N)::M = M()
 pkg F1310 "" 'export g, f
 function g(v::Vector{T}, x::T)::Int where {T}; length(v); end
 function f(v::Vector{T})::Int where {T<:Union{Int,Float64}}; g(v, 1); end'
-pkg F1311 "" "$XY
+pkg F1312a "" "$XY
 function f(x::T)::X where {T<:Y}; x; end"
-pkg F1312 "" "$XY
+pkg F1312b "" "$XY
 function f(x::N)::Dynamic{X}; x; end"
 pkg F1313 "" "$XY
 @implement X Vec{T} where {T}
 function f(x::T)::M where {T<:X}; op(x); end"
-pkg F1314 "" "$XY
+pkg F1311a "" "$XY
+function g(x::Dynamic{X})::M; M(); end
+function f(x::X)::M; g(x); end"
+pkg F1311b "" "$XY
+op(x::Vec{M})::M = M()
+@implement X Vec{M}
+function g(x::T, y::T)::M where {T}; M(); end
+function f(x::X, y::X)::M; g(x, y); end"
+pkg F1311c "" "$XY
 function g(x::T)::T where {T}; x; end
 function g(x::X)::Dynamic{X}; Dynamic{X}(x); end
+function f(x::T)::T where {T}; g(x); end"
+pkg F1314 "" "$XY
+function g(x::T)::T where {T}; x; end
+function g(x::Union{M,N})::Union{M,N}; M(); end
 function f(x::T)::T where {T}; g(x); end"
 pkg F1319 "" "$XY
 function g(x::M, y::T)::M where {T}; x; end
@@ -62,10 +74,13 @@ $3
 run() { echo "try r = Base.invokelatest(() -> $1); println(\"   $2 gives \", r) catch e; println(\"   $2 raises \", first(replace(sprint(showerror, e), '\n' => \" | \"), 170)) end"; }
 { header
 call F1310 "a variable bounded by a union" "$(run 'F1310.f([1.5])' 'f([1.5])')"
-call F1311 "a value known by Y where X is asked" "$(run 'F1311.f(F1311.N())' 'f(N())')"
-call F1312 "a value not in X into a box of X" "$(run 'F1312.f(F1312.N())' 'f(N())')"
+call F1311a "a value known by X at a method for its box" "$(run 'F1311a.f(F1311a.M())' 'f(M())')"
+call F1311b "two values known by X at a method for two of one type" "$(run 'F1311b.f(F1311b.M(), F1311b.Vec(F1311b.M(), F1311b.M()))' 'f(M(), Vec(M(), M()))')"
+call F1311c "a narrower method gives a box" "$(run 'F1311c.f(F1311c.M())' 'f(M())')"
+call F1312a "a value known by Y where X is asked" "$(run 'F1312a.f(F1312a.N())' 'f(N())')"
+call F1312b "a value not in X into a box of X" "$(run 'F1312b.f(F1312b.N())' 'f(N())')"
 call F1313 "a family without its method" "$(run 'F1313.f(F1313.Vec(F1313.M(), F1313.M()))' 'f(Vec(M(), M()))')"
-call F1314 "a narrower method gives a box" "$(run 'F1314.f(F1314.M())' 'f(M())')"
+call F1314 "a narrower method at a union" "$(run 'F1314.f(F1314.N())' 'f(N())')"
 call F1319 "two methods tie" "$(run 'F1319.f(F1319.M(), F1319.M())' 'f(M(), M())')"
 call Q1315 "a second package adds a member" "$(run 'P1315.oz(Q1315.J())' 'oz(J())')" 14 P1315
 call Q1318 "a box that the code names, in a second package" "$(run 'Q1318.f(Dynamic{P1318.Z}(P1318.K()))' 'f(box)')" 14 P1318
