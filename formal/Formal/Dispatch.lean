@@ -192,18 +192,14 @@ def Method.only (m : Method) (i : Nat) : Method :=
   let ps := (m.params.drop i).take 1
   { m with params := ps, vars := m.vars.filter fun v => ps.any fun (_, t) => t.subst [(v.name, .any)] != t }
 
-/-- The same argument type, but for the names of the variables. -/
-def sameArgument (a b : Method) : Bool :=
-  a.vars.length == b.vars.length && (a.vars.zip b.vars).all (fun (u, v) => u.bound == v.bound)
-    && a.argTypes.map (·.subst (a.vars.zip b.vars |>.map fun (u, v) => (u.name, .var v.name))) == b.argTypes
-
-/-- **Which of two methods is narrower,** as Julia decides it: the signature as a whole, or else argument by argument, each the same
-or narrower. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other (v1.13.2 too, E-1031). -/
+/-- **Which of two methods is narrower,** as Julia decides it: the signature as a whole, or else argument by argument, each narrower or
+the same. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other. `T <: X` and `X` are the same
+there; `Any` comes after a variable (`build/plain.jl`, the same in v1.13.2). -/
 def World.narrower (w : World) (a b : Method) : Bool :=
   w.within a b || (a.params.length == b.params.length && !w.within b a &&
     (List.range a.params.length).all fun i =>
       let (a, b) := (a.only i, b.only i)
-      sameArgument a b || (w.within a b && !w.within b a))
+      w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a))
 
 /-- The outcome of looking up a method. -/
 inductive Pick where

@@ -1,0 +1,80 @@
+# The cases that the comparison (E-1031) brought, by hand on the build: what the check says of each, and what the run does.
+#     build/run.sh differ
+include("common.jl")
+readall(M, lines) = nothing          # everything here is exported, so the check reads it
+PREA = "using TraitWorld\n@enforce_fully_typed @trait_module\nexport M, S, N, Vec, X, op, f, g\nstruct M end\nstruct S end\nstruct N end\nstruct Vec{T}; a::T; b::T; end\n@trait X begin op(x::X)::M end\nop(x::N)::M = M()\n@implement X N\n"
+tA(n, body, call) = (mod("module A$n\n$PREA$body\nend"); A = getfield(Main, Symbol("A$n")); tr(body, () -> call(A)))
+println("== a box made of a value that is not in the trait")
+tA(1, "function f(x::M)::Dynamic{X}; x; end", A -> A.f(A.M()))
+tA(2, "function f(x::M)::Dynamic{X}; Dynamic{X}(x); end", A -> A.f(A.M()))
+tA(3, "function f(x::T)::Dynamic{X} where {T}; x; end", A -> A.f(A.M()))
+tA(4, "function f(x::T)::Dynamic{X} where {T}; Dynamic{X}(x); end", A -> A.f(A.M()))
+tA(5, "struct C; d::Dynamic{X}; end\nfunction f(x::M)::C; C(x); end", A -> A.f(A.M()))
+tA(6, "function f(x::M)::X; x; end", A -> A.f(A.M()))
+tA(7, "function f(x::Vec{T})::Dynamic{X} where {T}; x.a; end", A -> A.f(A.Vec(A.M(),A.M())))
+tA(8, "function g(x::Dynamic{X})::M; op(x); end\nfunction f(x::M)::M; g(x); end", A -> A.f(A.M()))
+println("== a variable bounded by a union")
+tA(11, "function f(x::T)::T where {T <: Union{M,S}}; x; end", A -> A.f(A.M()))
+tA(12, "function f(x::T)::Vec{T} where {T <: Union{M,S}}; Vec(x, x); end", A -> A.f(A.M()))
+tA(13, "function f(x::Vec{T})::T where {T <: Union{M,S}}; x.a; end", A -> A.f(A.Vec(A.M(),A.M())))
+tA(14, "function f(x::T, y::T)::Union{M,S} where {T <: Union{M,S}}; x; end", A -> A.f(A.M(), A.M()))
+println("== a struct made of values of a type with a variable in it")
+tA(21, "function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec(x, x); end", A -> A.f(A.Vec(A.M(),A.M())))
+tA(22, "function g(x::T, y::T)::T where {T}; x; end\nfunction f(x::Vec{T})::Vec{T} where {T}; g(x, x); end", A -> A.f(A.Vec(A.M(),A.M())))
+tA(23, "struct One{T}; a::T; end\nfunction f(x::Vec{T})::One{Vec{T}} where {T}; One(x); end", A -> A.f(A.Vec(A.M(),A.M())))
+tA(24, "function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec{Vec{T}}(x, x); end", A -> A.f(A.Vec(A.M(),A.M())))
+println("== the operation's own name as an argument's")
+mod("module E1\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport M, X, op\nstruct M end\n@trait X begin op(op::X)::M end\nop(x::M)::M = x\n@implement X M\nend")
+tr("op(Dynamic{X}(M()))", () -> Main.E1.op(Dynamic{Main.E1.X}(Main.E1.M())))
+PREB = "using TraitWorld\n@enforce_fully_typed @trait_module\nexport M, N, S, Vec, X, op, Y, oy, f, g, h\nstruct M end\nstruct N end\nstruct S end\nstruct Vec{T}; a::T; b::T; end\n@trait X begin op(x::X)::M end\nop(x::N)::M = M()\n@implement X N\n@trait Y begin oy(x::Y)::M end\noy(x::S)::M = M()\n@implement Y S\noy(x::N)::M = M()\n@implement Y N\n"
+tB(n, body, call) = (mod("module B$n\n$PREB$body\nend"); A = getfield(Main, Symbol("B$n")); tr(body, () -> call(A)))
+println("== a narrower method with another result, defined after and before")
+tB(11, "function f(x::T)::T where {T}; x; end\nfunction f(x::Vec{M})::M; x.a; end\nfunction g(x::T)::T where {T}; f(x); end", A -> A.g(A.Vec(A.M(),A.M())))
+tB(12, "function f(x::Vec{M})::M; x.a; end\nfunction f(x::T)::T where {T}; x; end\nfunction g(x::T)::T where {T}; f(x); end", A -> A.g(A.Vec(A.M(),A.M())))
+tB(13, "function f(x::T)::M where {T<:X}; op(x); end\nfunction f(x::N)::S; S(); end\nfunction g(x::T)::M where {T<:X}; f(x); end", A -> A.g(A.N()))
+println("== an exported helper that passes only because nothing is asked of the membership")
+tB(21, "@implement Y Vec{T} where {T}\nfunction f(x::Vec{T})::M where {T}; oy(x); end", A -> A.f(A.Vec(A.M(),A.M())))
+tB(22, "@implement Y Vec{T} where {T}\nfunction f(x::Vec{T})::M where {T}; g(x); end\nfunction g(x::T)::M where {T<:Y}; oy(x); end", A -> A.f(A.Vec(A.M(),A.M())))
+println("== a membership that comes after two methods, and brings their results into conflict")
+tB(31, "function f(x::M)::S; S(); end\nfunction f(x::T)::T where {T<:X}; x; end\nfunction g(x::T)::T where {T<:X}; f(x); end\nop(x::M)::M = x\n@implement X M", A -> A.g(A.M()))
+tB(32, "op(x::M)::M = x\n@implement X M\nfunction f(x::M)::S; S(); end\nfunction f(x::T)::T where {T<:X}; x; end\nfunction g(x::T)::T where {T<:X}; f(x); end", A -> A.g(A.M()))
+tB(33, "function f(x::M)::S; S(); end\nfunction f(x::X)::X; x; end\nfunction g(x::X)::X; f(x); end\nop(x::M)::M = x\n@implement X M", A -> A.g(A.M()))
+tB(34, "function f(x::M)::S; S(); end\nfunction f(x::X)::X; x; end\nfunction g(x::T)::X where {T<:X}; f(x); end\nop(x::M)::M = x\n@implement X M", A -> A.g(A.M()))
+tB(35, "op(x::M)::M = x\n@implement X M\nfunction f(x::M)::S; S(); end\nfunction f(x::X)::X; x; end\nfunction g(x::X)::X; f(x); end", A -> A.g(A.M()))
+tB(36, "op(x::M)::M = x\n@implement X M\nfunction f(x::X)::X; x; end\nfunction f(x::M)::S; S(); end\nfunction g(x::X)::X; f(x); end", A -> A.g(A.M()))
+println("== two right methods, in both orders")
+tB(41, "function f(x::Vec{T})::Vec{T} where {T}; x; end\nfunction f(x::T)::T where {T}; x; end", A -> A.f(A.M()))
+tB(42, "function f(x::T)::T where {T}; x; end\nfunction f(x::Vec{T})::Vec{T} where {T}; x; end", A -> A.f(A.M()))
+println("== a method replaced by one with another result")
+tB(51, "function f(x::M)::S; S(); end\nfunction f(x::M)::M; x; end", A -> A.f(A.M()))
+println("== x isa X, and then the value as its own type")
+tB(61, "function f(x::T)::T where {T}; x isa X ? x : x; end", A -> A.f(A.M()))
+println("== who adds a member: P and Q, each fully typed")
+P(n, own) = "module Pq$n\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport M, N, Y, oy\nstruct M end\nstruct N end\n@trait Y begin oy(x::Y)::M end\n$own\nend"
+Q(n, body) = "module Qq$n\nusing TraitWorld, ..Pq$n\n@enforce_fully_typed @trait_module\nimport ..Pq$n: oy\nexport S\nstruct S end\n$body\nend"
+const OWN = "oy(x::N)::M = M()\n@implement Y N"
+for (n, (own, body)) in enumerate([("", "oy(x::S)::M = M()\n@implement Y S"), (OWN, "oy(x::S)::M = M()\n@implement Y S"), ("oy(x::N) = M()\n@implement Y N", "oy(x::S)::M = M()\n@implement Y S"), (OWN, "oy(x::S) = M()\n@implement Y S"), (OWN, "@implement Y S\noy(x::S)::M = M()")])
+    println("-- P: ", replace(own, '\n' => "; "), "   Q: ", replace(body, '\n' => "; ")); mod(P(n, own)); mod(Q(n, body))
+end
+
+println("== a value known by Y where X is asked; N is in Y and not in X")
+# a value known by a trait Y put where the trait X is asked; N in Y and not in X, and Y has `Self` in two places or as its result
+i = 0
+for ops in ("oy(x::Y, y::Self)::M", "oy(x::Y)::Self", "oy(x::Y)::Vec{Self}", "oy(x::Y)::M"), (what, body) in (
+      "result ::X" => "function f(x::T)::X where {T<:Y}; x; end",
+      "field ::X" => "struct C; d::X; end\nfunction f(x::T)::C where {T<:Y}; C(x); end",
+      "Vec{X}(x, x)" => "function f(x::T)::Vec{X} where {T<:Y}; Vec{X}(x, x); end",
+      "argument ::X" => "function g(x::X)::M; M(); end\nfunction f(x::T)::M where {T<:Y}; g(x); end",
+      "argument T<:X" => "function g(x::T)::M where {T<:X}; M(); end\nfunction f(x::T)::M where {T<:Y}; g(x); end",
+      "box of X" => "function f(x::T)::Dynamic{X} where {T<:Y}; x; end",
+      "value known as Y" => "function f(x::Y)::X; x; end",
+      "no bound" => "function f(x::T)::X where {T}; x; end",
+      "no bound, box" => "function f(x::T)::Dynamic{X} where {T}; x; end")
+    global i += 1
+    two = occursin("y::Self", ops); res = occursin("::Self", ops) && !two ? "::N = x" : occursin("Vec{Self}", ops) ? "::Vec{N} = Vec(x, x)" : "::M = M()"
+    src = "module Pc$i\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport M, N, X, Y, op, oy, f, g, Vec\nstruct M end\nstruct N end\nstruct Vec{T}; a::T; b::T; end\n@trait X begin op(x::X)::M end\nop(x::M)::M = x\n@implement X M\n@trait Y begin $ops end\n" * (two ? "oy(x::N, y::N)" : "oy(x::N)") * res * "\n@implement Y N\n" * body * "\nend"
+    v = try Core.eval(Main, Meta.parse(src)); "PASSES " catch e; e = errline(e); occursin("refused 1", e) ? "refused" : first(e, 150) end
+    P = getfield(Main, Symbol("Pc$i"))
+    r = try Base.invokelatest(() -> P.f(P.N())); "gives a value" catch e; string(nameof(typeof(e))) end
+    println(rpad(ops, 24), rpad(what, 20), v, "   f(N()): ", r)
+end

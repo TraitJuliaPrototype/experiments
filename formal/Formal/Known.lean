@@ -183,6 +183,26 @@ def ft : Val := .obj (.con "Ft") []
 #guard gives ([add] ++ later) "add" [pair (.con "Ft") ft ft] ft
 #guard gives ([toint, nar] ++ later) "nar" [ft] (.obj int [])
 
+/-! ## What the comparison with the build corrected (E-1031): `build/differ.jl`, `build/plain.jl`
+
+Each rule of dispatch, by two methods `p` and `q` that both take the call: which one is narrower, or neither. -/
+
+def sig (vars : List Var) (params : List Ty) : Method := { fn := "p", vars, params := ["x", "y", "z"].zip params, body := .arg "x" }
+def w0 : World := (load A (base ++ col)).toOption.getD {}
+def order (p q : Method) : Bool × Bool := (w0.narrower p q, w0.narrower q p)
+def tv : List Var := [{ name := "T" }]
+def tx : List Var := [{ name := "T", bound := .con "Adds" }]
+#guard order (sig tv [vec T]) (sig tx [T]) == (true, false)             -- a closed type comes before a trait, whether it is in it or not (traits §6.2)
+#guard order (sig tv [vec (vec T)]) (sig tx [vec T]) == (true, false)   -- inside a parameter too
+#guard order (sig tv [T, .con "Adds"]) (sig tv [T, T]) == (true, false)   -- argument by argument, from here on as in v1.13.2
+#guard order (sig tv [M, M, T]) (sig tv [M, T, T]) == (true, false)
+#guard order (sig tx [.con "Adds", M]) (sig tx [T, T]) == (true, false)
+#guard order (sig tv [M, .any]) (sig tv [T, T]) == (false, false)
+#guard order (sig tx [M, .any]) (sig tx [T, T]) == (false, false)
+-- a box takes an operation's other `Self` only where the trait takes it: no method of `plus` at `(box, Vec{M})`
+#guard w0.pick "plus" [.box "Adds", vec M] matches .none
+#guard w0.pick "plus" [.box "Adds", M] matches .one ..
+
 /-! ## Wrong, and refused by the check -/
 
 def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] rule).isNone
@@ -191,6 +211,8 @@ def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] ru
 -- the union is written, and the pair without a method is seen
 #guard refused [.method { fn := "bad", params := [("v", vec U)], body := f "plus" [v "a", v "b"] }]
 #guard refused direct
+-- `tst(x::Vec{T}, y::M)::Vec{T} where {T} = x isa Vec{M} ? y : x`: the branch is taken where `T` is `M` (E-1031)
+#guard refused [.method { fn := "tst", vars := [{ name := "T" }], params := [("x", vec T), ("y", M)], result := vec T, body := .test "x" (vec M) (.arg "y") (.arg "x") }]
 -- a membership without its method
 #guard refused [.struct "Ft", .implement { trait := "Adds", member := .con "Ft" }]
 
