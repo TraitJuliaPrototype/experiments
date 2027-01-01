@@ -70,10 +70,10 @@ So the rule replaces the check for results and for missing methods. For fields, 
 
 ## Part 2. The build
 
-**State:** the second part is at work (2027-01-01), after the independent review ([REVIEW.md](REVIEW.md)): the place-by-place test (findings 1219, 1258), the narrow rule of whom a result binds (1257), the hint (1260). The code of all three is on the branches; next: build it, gates n430 to n432, the library's tests, the reviewers' random programs. The nine oracles come after `wrap` and `noread` are merged. The numbers below are of the first part's heads, julia f493fafdd4 and TraitWorld 2d0ddaa.
+**State:** the second part is built, after the independent review ([REVIEW.md](REVIEW.md)), and `next` with `wrap` is merged into it (2027-01-01): part 2b. Its gates and random programs pass. Next: the nine oracles on these heads; the merge of `noread` when the main session orders it; the main session's answer to finding 1280. The numbers of part 2 are of the first part's heads (julia f493fafdd4, TraitWorld 2d0ddaa).
 
-- julia `result`: on `next` f8d7124bbc (with `tjoin`), +332 −48 lines. TraitWorld `result`: on `unified` eee5c84, +27 −31. Experiments `result`: on `main` 0ce45e172.
-- The base of every comparison is those three heads (`wt/tjoin-julia`, `wt/tjoin-root`).
+- julia `result`: on `next` ad32c3a416 (with `tjoin` and `wrap`), +500 −58 lines. TraitWorld `result`: on `unified` eee5c84, +31 −32. Experiments `result`: on `main` bb8a49fba.
+- The base of every comparison is `next` f8d7124bbc, before `wrap`, with the same library (`wt/tjoin-julia`, `wt/tjoin-root`).
 
 ### What the code does
 
@@ -203,8 +203,51 @@ Under the error of an operation the hint names `check_fully_typed(M)`, which lis
 
 ### The checks
 
-CHECKS2
+On julia abcf9e7539 (the stage with `next` ad32c3a416, `wrap`, merged) and TraitWorld 5c1b041; the logs are in `logs/part2/`.
 
+| Check | Result | Log |
+|---|---|---|
+| every row of the review's §1 gives one answer: from an image, from source, in a system image, with an extension, with a dependency that gains a `using`, compiled ahead | holds, in both settings | gates n431, n432; `q1_who-result.log` |
+| KnP's `gsz` handed to KnQ's `each(f, x)` | tested | gate n431; `q1_who-result.log` |
+| no kept test is lost on the demonstration | 154 at a receiver known by its trait and 49 in the trait's own package, as in the review's count; 4 more, where the trait's package owns the operation | `q1_rule-result.log` |
+| `(Float64, 1)` is refused and `(Int, 1)` passes, known, at the trait, from a box, at a declared function | holds | gate n430 |
+| `for t in c::Iterable{Ty}` and `(t, n) = nx(p); nm(t)` pass the bounds check, and run | holds | gate n430; `q5_typed-result.log` |
+| random results and values against a model, the same code asked again after each of three memberships (new, `probe/places_random.jl`) | 20 seeds of 40 programs, 307,200 answers, 0 wrong; with a wrong model it finds 116 in 3,840 | `places.log` |
+| the reviewers' random programs | 2,100 programs, 46,142 calls, 0 not as the rule says | `fuzz.log` |
+| gates n241, n269, n35, n351 to n356, n410 to n413, n41, n420 to n424, n43, n430 to n432 | pass, product and `all`; n35 under `all` has the 10 failures it has on the base too | `gates.log`, `../gates-base-n35.log` |
+
+### What the place-by-place test costs (finding 1282)
+
+A loop of trait code over a container of a trait **that has a type for a member** tests each element. Inference does not prove it: in `iterate`'s union the tuple's places are lost, and its type says `Union{Ty,Type}`, which is also the type of a wrong element.
+
+| ns per element (`probe/typeloop.jl`, `typeloop-{base,result}.log`) | Base | Stage |
+|---|---|---|
+| `Vector{Ty}`, elements are types: counted; one call each | 0.4; 38 | 933; 1,016 |
+| `Vector{Ty}`, elements are structs | 0.4; 35 | 376; 479 |
+| `Vector{No}`, a trait with no type for a member | 0.4; 1.2 | 0.4; 0.8 |
+
+- **No trait of the library or of the demonstrators has a type for a member** (59 traits asked, `whohastypes.log`). So their loops pay nothing.
+- Most of the cost is that the tuple is made, which the loop else leaves out.
+- **Proposal, not built:** the callee's inferred result keeps its places through a union, as the test reads them (`places_type` joined over its `return`s). Then the loop is proved and the test is gone. The other way, to let such a place pass, lets a wrong value through at a known receiver only, which the review refused.
+
+### A case that shows the narrow rule too narrow (finding 1280), for the main session
+
+`UmP` declares `Tbl`. `UmU` says `using UmP` and hands `Tbl` on. `UmQ` says `using UmU` only (`probe/umbrella.jl`, `umbrella.log`):
+
+```julia
+module UmQ; using TraitWorld, UmU; @trait_module
+pick(v::Tbl) = v[1]          # Tbl declares getindex(x::Tbl, i::Int)::Int
+end
+```
+
+- At the known type `Vector{Any}`, `pick(Any["a"])` is `"a"`. From a box the same method raises. With `using UmU, UmP` both raise.
+- The signature names the trait, and its code is not held to it. An umbrella package is common (`DifferentialEquations`).
+- The answer is still the same however the packages are loaded.
+- **Proposal:** a trait also binds a method whose own signature names it. That too is what the source says. The review's count took it so (its class 3). Nothing of it is built: the brief asks to stop here.
+
+### Not now
+
+Finding 1259's union split and its test at a call left to dispatch; 1261; 1262.
 ## Part 3. A trial: without the check of a member at its first use
 
 **What it is:** a table for a decision, no part of the stage. The library without that check is TraitWorld's branch `result-nocheck` (90ad241, not for merging); the runtime's hook is then not set. Whether to delete it waits for the user's word. Log: `logs/nocheck.log`; cases `probe/firstuse.jl`.
