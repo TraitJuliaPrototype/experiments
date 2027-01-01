@@ -4,9 +4,10 @@ using Random, Serialization
 foreach(f -> include(joinpath(@__DIR__, f)), ("gen.jl", "laws.jl", "reduce.jl"))
 opt(n, d) = (i = findfirst(==("--$n"), ARGS); i === nothing ? d : ARGS[i+1]); flag(n) = "--$n" in ARGS
 const JULIA = opt("julia", ""); const LIB = opt("lib", ""); const SEED = parse(Int, opt("seed", "1")); const JOBS = parse(Int, opt("jobs", "8")); const TIME = parse(Float64, opt("time", "60"))
-const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", ""); const RECORD = opt("record", ""); const UNTIL = opt("until", "")
+const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", ""); const RECORD = opt("record", ""); const UNTIL = opt("until", ""); const AGAINST = opt("against", ""); const LIB2 = opt("lib2", LIB)
 const FACTS = flag("all") ? `--compile-by-facts=all` : ``; const KEEP = parse(Int, opt("keep", "30")); mkpath(OUT)
 const CMD = `$JULIA --startup-file=no $FACTS $(LIB == "" ? String[] : ["--project=$LIB"])`
+const CMD2 = addenv(`$AGAINST --startup-file=no $FACTS $(LIB2 == "" ? String[] : ["--project=$LIB2"])`, "JULIA_DEPOT_PATH" => get(ENV, "LAWS_DEPOT2", ""))      # the other build of a comparison
 BUILD.traits = TRAITS
 const T0 = time(); left() = TIME - (time() - T0)
 
@@ -17,7 +18,7 @@ mutable struct Worker; id::Int; p::Any; killed::Bool; prog::String; starts::Int;
 Worker(id) = Worker(id, nothing, false, joinpath(SHARED, "at-$id"), 0)
 function start!(w)
     w.starts += 1; write(w.prog, zeros(Int32, 4))
-    c = w.id < 0; w.p = open(pipeline(`$(c ? PLAINCMD : CMD) $(joinpath(@__DIR__, "worker.jl")) $(TRAITS && !c ? "traits" : "plain") $(w.prog)`; stderr = joinpath(OUT, "err-$SEED-$(w.id)")), "r+")
+    c = w.id < 0; w.p = open(pipeline(`$(c ? PLAINCMD : AGAINST != "" && iseven(w.id) ? CMD2 : CMD) $(joinpath(@__DIR__, "worker.jl")) $(TRAITS && !c ? "traits" : "plain") $(w.prog)`; stderr = joinpath(OUT, "err-$SEED-$(w.id)")), "r+")
     d = endswith(readline(w.p), "true"); c || (BUILD.declared = d); nothing
 end
 stop!(w) = (w.p === nothing || (kill(w.p, Base.SIGKILL); wait(w.p)); w.p = nothing)
@@ -181,7 +182,7 @@ function confirm(s::Small, k, inmodule)
     end
     true
 end
-include("expected.jl")
+include("expected.jl"); include("compare.jl")
 rule(s::Small) = s.plain ? classify(s.case, s.ans, PLAINS) : classify(s.case, s.ans)
 "The worlds in order, each world's violations made small at once, until the first of rule `UNTIL`: how soon a fault is found."
 function until!(ws)
@@ -199,17 +200,16 @@ function until!(ws)
 end
 function phase(f, ws); ts = [@async(try f(w) catch e; push!(NOTES, "task $(w[1].id): " * first(sprint(showerror, e, catch_backtrace()), 1500)) end) for w in ws]; foreach(wait, ts); end
 function main()
-    only = ONE == "" ? 0 : parse(Int, ONE); tgen = TIME * 0.5; ws = [(Worker(2k - 1), Worker(2k), Worker(-k)) for k in 1:JOBS]; UNTIL == "" || until!(ws)
+    only = ONE == "" ? 0 : parse(Int, ONE); tgen = TIME * 0.5; ws = [(Worker(2k - 1), Worker(2k), Worker(-k)) for k in 1:JOBS]; UNTIL == "" || until!(ws); AGAINST == "" || compare!(ws)
     phase(ws) do w; while time() - T0 < tgen && NEXT[] < WORLDS && (only == 0 || NEXT[] == 0); i = only == 0 ? (NEXT[] += 1) : (NEXT[] = 1; only); world!(w, i); end; end
     t1 = time() - T0; queue = plan(); nq = length(queue)
     phase(w -> while !isempty(queue) && left() > TIME * 0.12; small!(w, popfirst!(queue); stop = () -> left() < TIME * 0.1); end, ws)
     t2 = time() - T0; foreach(w -> foreach(stop!, w), ws); groups = sort!(collect(SMALL); by = first); ok = Dict{String,Symbol}(); todo = collect(enumerate(groups))
-    phase(w -> while !isempty(todo); (k, (key, v)) = popfirst!(todo); s = v[1]; ok[key] = confirm(s, k)
-        ok[key] != :no && !s.plain && classify(s.case, s.ans) == "" && alsoplain(s, k) && (v[1] = Small(s.case, s.ans, s.world, true, s.steps)); end, ws)
     rules = copy(TRAITS ? RULES : Rule[]); phase(w -> while !isempty(rules); r = popfirst!(rules); STANDS[r.id] = standing(r); end, ws)
+    phase(w -> while !isempty(todo); (k, (key, v)) = popfirst!(todo); s = v[1]; ok[key] = confirm(s, k)
+        ok[key] != :no && !s.plain && (c = classify(s.case, s.ans); c == "" || !STANDS[c]) && alsoplain(s, k) && (v[1] = Small(s.case, s.ans, s.world, true, s.steps)); end, ws)
     report(groups, ok, t1, t2, nq - length(queue), nq)
 end
-const STANDS = Dict{String,Bool}()
 function report(groups, ok, t1, t2, nsmall, nq)
     println("seed $SEED, $(TRAITS ? "traits" : "plain types")$(flag("all") ? ", --compile-by-facts=all" : ""): $(DONE[]) worlds ($(UNMADE[]) refused), $(ASKED[]) questions in $(round(Int, t1)) s; $nsmall of $nq violations made small in $(round(Int, t2 - t1)) s; $(round(Int, time() - T0)) s in all")
     println(rpad("law", 14), lpad("worlds", 8), lpad("times", 9), lpad("first", 7), lpad("looked at", 11), lpad("plain's", 8), lpad("ours", 6), lpad("neither", 8), "  what it says")

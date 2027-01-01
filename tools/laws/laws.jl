@@ -45,7 +45,7 @@ const TIMED = Dict{String,String}(
     "L7.world" => "typejoin does not depend on the memberships")
 const QUESTIONS = Dict{Symbol,Any}(
     :isa => (v, A) -> :($v isa $A), :sub => (A, B) -> :($A <: $B), :eq => (A, B) -> :($A == $B), :type => (A, B) -> :($A isa Type{$B}), :join => (A, B) -> :(typejoin($A, $B)),
-    :app => A -> A, :vec => A -> curly(:Vector, A), :decl => decl, :call => (sig, a...) -> Expr(:call, :g, a...), :applicable => (sig, a...) -> Expr(:call, :applicable, :g, a...),
+    :app => A -> A, :vec => A -> curly(:Vector, A), :meets => (A, B) -> :(typeintersect($A, $B) !== Union{}), :above => (A, B) -> :(($A <: typejoin($A, $B)) & ($B <: typejoin($A, $B))), :joined => (A, B) -> :(typejoin($A, $B) !== Any), :decl => decl, :call => (sig, a...) -> Expr(:call, :g, a...), :applicable => (sig, a...) -> Expr(:call, :applicable, :g, a...),
     :convert => (A, v) -> :(typeof(convert($A, $v))), :assert => (v, A) -> :(typeof($v::$A)), :map => (a, b) -> :(eltype(map(identity, Any[$a, $b]))), :meet => (v, A, B) -> :($v isa typeintersect($A, $B)),
     :same => same, :inter => (A, B) -> :(typeintersect($A, $B)), :promote => (A, B) -> :(Base.promote_typejoin($A, $B)), :tmerge => tmerge, :hash => (A, B) -> :(haskey(Dict{Any,Int}($B => 1), $A)))
 "The places of a question that hold values, which a compiled function may take as arguments."
@@ -73,10 +73,10 @@ end
 "The programs of a case: one, or two where a fresh session is asked too. A step is (:do, text) or (:ask, expression)."
 function script(c::Case)
     base = Any[(:do, l) for d in decs(c) for l in text(d)]; H = Any[(:do, l) for l in hist(c)]
-    if haskey(STATIC, c.law) || c.law == "answers"
+    if haskey(STATIC, c.law) || c.law in ("answers", "compare")
         c.law == "L6.method" && append!(base, Any[(:do, l) for l in methodlines(curly(:Tuple, curly(:Type, c.args[1])))])
-        asks(xs) = c.law == "answers" ? Any[(:ask, QUESTIONS[c.q](xs...))] : Any[(:ask, e) for e in STATIC[c.law][2](xs...)]
-        c.form === :kept || c.law == "answers" || return [vcat(base, H, asks(c.args))]
+        asks(xs) = c.law in ("answers", "compare") ? Any[(:ask, QUESTIONS[c.q](xs...))] : Any[(:ask, e) for e in STATIC[c.law][2](xs...)]
+        c.form === :kept || c.law in ("answers", "compare") || return [vcat(base, H, asks(c.args))]
         k = findlast(e -> e[1] === :add, c.hist); k = k === nothing ? 0 : k; ns = [Symbol(:t, i) for i in eachindex(c.args)]
         return [vcat(base, H[1:k], Any[(:do, "$n = $a") for (n, a) in zip(ns, c.args)], H[k+1:end], asks(ns))]
     end

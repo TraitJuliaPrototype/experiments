@@ -7,7 +7,7 @@ println("$(length(R)) runs, seeds $(join(sort([r.SEED for r in R]), " ")): $(sum
 println(rpad("law", 14), lpad("worlds", 8), lpad("times", 9), lpad("made small", 12), lpad("plain's", 8), lpad("ours", 6), lpad("neither", 8), "  what it says")
 for l in sort!(collect(union((keys(r.laws) for r in R)...))); x = [r.laws[l] for r in R if haskey(r.laws, l)]; k = sum(y[4] for y in x); println(rpad(l, 14), lpad(sum(y[1] for y in x), 8), lpad(sum(y[2] for y in x), 9), lpad(sum(k), 12), lpad(k[1], 8), lpad(k[2], 6), lpad(k[3], 8), "  ", x[1][5]); end
 G = Dict{String,Vector{Any}}(); for r in R, g in r.groups
-    id = g.id == "session" ? g.id : g.plain ? "plain " * classify(g.case, g.ans, PLAINS) : classify(g.case, g.ans); push!(get!(G, get(r.stands, id, true) ? id : "", []), (r.SEED, g)); end
+    id = g.id == "session" ? g.id : g.plain ? "plain " * classify(g.case, g.ans, PLAINS) : classify(g.case, g.ans, RULES, r.stands); push!(get!(G, get(r.stands, id, true) ? id : "", []), (r.SEED, g)); end
 title(id) = id == "" ? "NEW" : id == "session" ? "depends on what the session did before" : startswith(id, "plain ") && !haskey(SAYS, id) ? "plain Julia's, " * (id == "plain " ? "no rule named" : id[7:end] * ": " * SAYS[id[7:end]]) : id * ": " * SAYS[id]
 for (id, v) in sort!(collect(G); by = first)
     P = Dict{String,Vector{Any}}(); for x in v; push!(get!(P, x[2].text, []), x); end; laws = Dict{String,Int}(); for (_, g) in v; laws[g.law] = get(laws, g.law, 0) + length(g.worlds); end

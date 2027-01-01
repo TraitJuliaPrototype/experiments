@@ -106,12 +106,27 @@ function bulk(ds, adds, dels, ts, vs, spell, part)
     Mk = L(matrices, T1, V1, 300); L(static, f, T1, V1, nv, Mk, spell, part, 300, false)
     f, "acc " * join(acc, ",")
 end
+"The plain answers, for a comparison of two builds: a letter for each question, the memberships in force and then taken back."
+function bits(ds, adds, dels, ts, vs)
+    m = fresh(); for d in ds; try ev(m, d) catch; return "ERROR"; end; end
+    acc = Int[]; for (i, a) in enumerate(adds); try ev(m, a); push!(acc, i) catch; end; end
+    T = Any[try (t = ev(m, s); t isa Type && !(t isa Core.TypeofBottom) ? t : nothing) catch; nothing end for s in ts]; V = Any[try Ref{Any}(ev(m, s)) catch; nothing end for s in vs]
+    function one(f, A, B)
+        o = IOBuffer(); for j in eachindex(B), i in eachindex(A); a = A[i]; b = B[j]      # (loops over indices: no code made for each type)
+            write(o, a === nothing || b === nothing ? '-' : (x = try f(a, b) catch; nothing end; x === nothing ? 'E' : x ? '1' : '0')); end
+        String(take!(o))
+    end
+    ask() = [one(<:, T, T), one(decl, T, T), one((v, t) -> v[] isa t, V, T), one((a, b) -> typeintersect(a, b) !== Union{}, T, T), one((a, b) -> (j = typejoin(a, b); a <: j && b <: j), T, T), one((a, b) -> typejoin(a, b) !== Any, T, T)]
+    on = Base.invokelatest(ask); for i in reverse(acc); try ev(m, dels[i]) catch; return join([join(acc, ','); on], '\x1d'); end; end
+    join([join(acc, ','); on; Base.invokelatest(ask)], '\x1d')
+end
 pairs_(s) = [Tuple(parse.(Int, split(p, ','))) for p in split(s, '\x1e'; keepempty = false)]
 items(s) = split(s, '\x1e'; keepempty = false)
 println("ready ", DECLARED); flush(stdout)
 for line in eachline(stdin)
     r = split(line, '\x1d')
     if r[1] == "run"; println(join(Base.invokelatest(run, items(r[2])), '\x1e'))
+    elseif r[1] == "bits"; println(Base.invokelatest(bits, items(r[2]), items(r[3]), split(r[4], '\x1e'), items(r[5]), items(r[6])))
     elseif r[1] == "bulk"; f, s = Base.invokelatest(bulk, items(r[2]), items(r[3]), split(r[4], '\x1e'), items(r[5]), items(r[6]), pairs_(r[7]), pairs_(r[8]))
         println(s, '\x1d', join(f.v, '\x1e'), '\x1d', join(("$k=$v" for (k, v) in f.n), '\x1e'), '\x1d', f.asked)
     end

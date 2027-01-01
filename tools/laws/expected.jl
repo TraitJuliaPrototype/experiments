@@ -54,6 +54,8 @@ const RULES = [
         "@trait X; @implement X Tuple{Int}; println(typeintersect(Tuple{Any}, X))", "Union{}"),
     Rule("1228", "a type is not under its own wrapper by declared types where a membership meets the bound", (c, a) -> bounded(c) && (c.law in ("L5.under", "L5.under0", "L7.join", "L7.join0", "L7.tmerge", "L7.promote", "L1.trans", "L1.trans0", "L1.value", "L2.under", "L2.under0", "L2.above", "L2.above0", "L2.holds", "L3.back", "L1.meet")),
         "@trait X; struct W{T<:X} end; @implement X Int; println(Base.subtype_declared(W{Int}, W))", "false"),
+    Rule("1273", "what a type gives by being made is given at its own wrapper only: not at the wrapper's supertype, and not to another spelling of the type", (c, a) -> bounded(c) && (c.law in ("L1.trans", "L1.trans0", "L1.value", "L2.under", "L2.under0", "L2.above", "L2.above0", "L2.holds", "L7.join", "L7.join0", "L7.tmerge", "L7.promote", "L3.back", "L1.meet", "L5.under", "L5.under0")),
+        "@trait X; abstract type A{T} end; struct W{T<:X} <: A{T} end; @implement X Int; println((Base.subtype_declared(W{Int}, W), Base.subtype_declared(W, A{<:X}), Base.subtype_declared(W{Int}, A{<:X})))", "(true, true, false)"),
     Rule("1236", "Type{T}, a member, lies under the trait, and holds a spelling of T that is no member", (c, a) -> kindly(c) || c.law in ("L1.value", "L2.holds") && !isvalue(c.args[1]) && !any(x -> anywhere(all_, x), c.args) && any(m -> bare(m.member) === :Type, members(c)) && any(x -> anywhere(y -> y isa Expr && y.args[1] === :Type, x), c.args[2:end]),
         "@trait X; @implement X Type{Any}; println(((Union{T,Int} where T) isa Type{Any}, Type{Any} <: X, (Union{T,Int} where T) isa X))", "(true, true, false)"),
     Rule("1250", "a type, as a value, is in no intersection of traits", (c, a) -> !isempty(c.args) && !isvalue(c.args[1]) && (c.law in ("L1.value", "L2.holds", "L1.meet") && any(x -> anywhere(all_, x), c.args[2:end]) || c.law == "L1.meet" && all(x -> x isa Symbol && trait(c, x), c.args[2:end])),
@@ -87,6 +89,10 @@ const PLAINS = [
     Rule("Type", "Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under", (c, a) -> inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Type, c), "", ""),
     Rule("union", "a union with a variable in it", (c, a) -> openunion(c) || any(d -> any(p -> p.ub isa Expr && p.ub.args[1] === :Union, d.pars), decs(c)), "", ""),
 ]
-classify(c, a, rules = RULES) = (k = findfirst(r -> r.test(c, a) === true, rules); k === nothing ? "" : rules[k].id)
+"The rule that takes a case: the first whose fault this build has (`stands`); else the first whose fault is gone."
+function classify(c, a, rules = RULES, stands = STANDS)
+    ids = [r.id for r in rules if r.test(c, a) === true]; k = findfirst(id -> get(stands, id, true), ids); isempty(ids) ? "" : ids[k === nothing ? 1 : k]
+end
+const STANDS = Dict{String,Bool}()      # rule => whether its witness still shows the fault
 "Whether the witness still prints what it prints with the fault; `nothing`: not for this build."
 standing(r::Rule) = (a = alone(CMD, joinpath(OUT, "witness-$SEED-$(r.id).jl"), (TRAITS ? "using TraitWorld\n" : "") * join(split(r.witness, "; "), "\n") * "\n", 20); r.prints == "" ? a isa Symbol : a == [r.prints])
