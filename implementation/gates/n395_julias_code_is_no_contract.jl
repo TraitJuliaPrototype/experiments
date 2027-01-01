@@ -39,11 +39,11 @@ end
 end
 @testset "an assumption is asked at run time" begin
     M = N[] + 1
-    @test said("function f(v::Vector{T})::Vector{T} where {T}\n    return @assume reverse!(v)::Vector{T}\nend") == ""
+    @test said("function f(v::Vector{T})::Vector{T} where {T}\n    return @assume circshift!(v, 1)::Vector{T}\nend") == ""
     f = Base.invokelatest(getglobal, getglobal(Main, Symbol("M", M)), :f)
     @test Base.invokelatest(f, [1, 2]) == [2, 1]
     @eval struct Cell; x::Int; end
-    @eval Base.reverse!(v::Vector{Cell}) = nothing
+    @eval Base.circshift!(v::Vector{Cell}, n::Integer) = nothing
     @test_throws TraitWorld.AssumptionError Base.invokelatest(f, [Base.invokelatest(Cell, 1)])
 end
 @testset "another package's undeclared function at an abstract type" begin

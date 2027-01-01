@@ -8,7 +8,7 @@ right(ACaller.run(1) === 2.0 && ACaller.both(1:3) === 1, "the shims run")
 L = assumptions(ACaller); own = assumptions(ACaller; own = true)
 right(length(L) == 5 && isempty(own) && all(a -> a.mod === AShim, L), "ACaller rests on AShim's 5 assumptions, and makes none: $(length(L)), $(length(own))")
 a = only(filter(a -> a.method.name === :total, L))
-right(a.site.text == "reverse!(v)::Vector{F}" && a.site.line == 8 && endswith(string(a.site.file), "AShim.jl") && a.call <: Tuple{typeof(reverse!), Vector} && a.result <: Vector, "each with its place, call and types: $a")
+right(a.site.text == "circshift!(v, -1)::Vector{F}" && a.site.line == 8 && endswith(string(a.site.file), "AShim.jl") && a.call <: Tuple{typeof(circshift!), Vector, Int} && a.result <: Vector, "each with its place, call and types: $a")
 # (2) a checked module over them, and what its report says
 include_string(Main, "module Down\nusing TraitWorld, ACaller\n@enforce_fully_typed @trait_module\nexport d\n(d(v::Vector{F})::F) where {F <: FloatLike} = calc(v)\nend")
 right(B.passed(ACaller) && B.passed(AShim) && B.RECHECKED[] == 0, "both pass by their images' verdicts")

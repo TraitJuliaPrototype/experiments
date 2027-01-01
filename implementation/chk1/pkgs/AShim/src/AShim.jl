@@ -5,10 +5,10 @@ import APlain
 @enforce_fully_typed @trait_module
 export total, uniq, mag, lie, steps
 function total(v::Vector{F})::F where {F <: FloatLike}
-    return last(@assume reverse!(v)::Vector{F})
+    return last(@assume circshift!(v, -1)::Vector{F})
 end
 function uniq(v::Vector{T})::Vector{T} where {T}
-    return @assume sizehint!(v, 10)::Vector{T}
+    return @assume permute!(v, collect(1:length(v)))::Vector{T}
 end
 function mag(x::T)::T where {T}
     return @assume APlain.mag(x)::T
