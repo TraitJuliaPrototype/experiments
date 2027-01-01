@@ -79,4 +79,24 @@ for (m, s, f, a) in (("U2", "name(v::Vector{Nx})::String = (s = \"\"; for p in v
 end
 # a declared function's call, in fully typed code
 M.GIVES[] = Float64; ok(bad(ans(U4.name, box(Int))), "a declared function's wrong value: $(ans(U4.name, box(Int)))"); M.GIVES[] = M.S1(); ok(ans(U4.name, box(Int)) == "S1", "its right value")
+# a part of a union that has a `where` of its own (finding 1284: inference ended with an error at each of these)
+module H
+using TraitWorld
+@trait_module
+@trait Ty begin; nm(t::Ty)::String; end
+nm(::Type{Int}) = "Int"; @implement Ty Type{Int}
+@trait Src begin
+    got(x::Src)::Union{Nothing,Tuple{T,Int} where T<:Ty}
+    both(x::Src)::(Tuple{T,Union{Nothing,Tuple{S,T} where S<:Ty}} where T<:Ty)
+end
+struct A; v::Any; end; got(x::A) = x.v; both(x::A) = x.v; @implement Src A
+f(x::A) = got(x); g(x::A) = both(x); vf(x::Src) = got(x); vg(x::Src) = both(x)
+bf(r) = vf(r[]); bg(r) = vg(r[])
+end
+for (known, boxed, v, right) in ((H.f, H.bf, nothing, true), (H.f, H.bf, (Int, 1), true), (H.f, H.bf, (Float64, 1), false), (H.g, H.bg, (Int, (Int, Int)), true),
+                                 (H.g, H.bg, (Int, nothing), true), (H.g, H.bg, (Int, (Float64, Int)), false), (H.g, H.bg, (Int, (Int, Float64)), false))
+    for (w, x) in (("known", ans(known, H.A(v))), ("from a box", ans(boxed, Ref{Any}(H.A(v)))))
+        ok(right ? x === v : bad(x), "a union with a `where` inside, $w, at $v: $x")
+    end
+end
 println(fails == 0 ? "n430_a_place_that_holds_a_type: OK" : "n430_a_place_that_holds_a_type: FAILED: $fails"); fails == 0 || exit(1)
