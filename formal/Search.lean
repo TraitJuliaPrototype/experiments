@@ -87,15 +87,15 @@ def values (w : World) : List Val :=
   let vs := [m, s, .obj (vec M) [m, m], mixed, .obj (vec X) [m, s], box m, .obj (vec (.box "X")) [box m, box s], .obj (vec (.box "X")) [box m, box m], .obj (vec (vec U)) [mixed, mixed], box mixed, .obj (vec .any) [mixed, m], .obj (vec X) [mixed, m], .obj (vec (vec M)) [.obj (vec M) [m, m], .obj (vec M) [m, m]]]
   vs.filter (w.canMake depth)
 
-/-- Halfway: B with the earlier verdicts judged again; C with the box repaired and not the unnamed variable. -/
-def Bj : Rule := { B with rejudge := true }
+/-- C repaired the other way: an unnamed variable is one type too. And halfway: C with the box repaired and not the unnamed variable. -/
+def Cu : Rule := { C' with oneType := .all, memberOneType := .all, openUnnamed := false }
 def Cb : Rule := { C with boxIsMember := false, boxesAgain := true }
 
 def annotate (fn : String) : Item → Item
   | .method m => if m.fn == fn then .method { m with vars := m.vars.map fun v => { v with one := v.named } } else .method m
   | i => i
 
-def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Bj", Bj, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f")]
+def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Cu", Cu, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f")]
 
 structure Tally where
   programs : Nat := 0       -- accepted

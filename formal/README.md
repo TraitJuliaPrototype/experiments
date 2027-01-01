@@ -1,7 +1,109 @@
 # formal (E-1027): a model of a small core, in Lean
 
-Being built. What stands: the core (`Formal/Syntax.lean`, `Dispatch.lean`, `Run.lean`, `Check.lean`, `Program.lean`), the known cases in the model (`Formal/Known.lean`) and on the build (`build/known.jl`, `build/logs/known.log`).
+The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
-**Next:** the search for a counterexample to S4 under each option.
+**In short**
+- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 37 programs that were run on both.
+- **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
+- Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
+- **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
+- **Only C gives a pass that no later definition can break.** B and D have to judge earlier verdicts again, or refuse the later package (§4).
 
-To run: `source env.sh; lake build` (seconds).
+## 1. What is where
+
+| File | What |
+|---|---|
+| `Formal/Syntax.lean` | types, expressions, methods, the world, and `Rule`: the choices that make the options |
+| `Formal/Dispatch.lean` | subtyping and matching (`≤₀`, `≤w`), which method a call takes |
+| `Formal/Run.lean` | running a program; how a call ends |
+| `Formal/Check.lean` | the package check in small |
+| `Formal/Program.lean` | definitions at the top level; the options; **S4** |
+| `Formal/Known.lean` | the known cases, wrong and right |
+| `Formal/Options.lean` | the proofs that S4 is false, and what each repair needs and costs |
+| `Formal/Show.lean` | a program of the model as Julia source |
+| `Search.lean`, `search.sh`, `collect.py` | the search |
+| `build/` | the same programs on the build: `known.jl`, `found.jl` |
+
+To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example fails). The build: `tools-local/onnode.sh -c 4 -- build/run.sh known`. The search: the head of `search.sh`.
+
+## 2. The model is held to the build
+
+`build/logs/known.log`, `build/logs/found.log`: julia f8d7124bbc, TraitWorld eee5c84, product setting. `Vec{T}`, a struct with two fields of type `T`, stands for a vector.
+
+- **Wrong, 8 programs:** 1118 (with a bound and without), 1181, 1206, 1182, 1184, each also through a checked caller, and two that the work brought (1263, 1264). All pass the package check and end in `MethodError`. The model says the same of each.
+- **Right, 18 programs,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
+- **Three programs are refused** by the model's check, so that it does not pass everything. They were not run on the build.
+- **What the build corrected in the model.** A box hands an operation on by unwrapping the receiver alone, so `plus(box, M())` works and `plus(box, box)` does not. A declared result converts: `again(box)::T` is a box again. And a call at a box is settled by the declaration, which I had expected to be refused (1263).
+
+## 3. The options
+
+**S4 in Lean** (`Formal/Program.lean`): for every program whose definitions are all accepted, every call, and every amount of fuel: once the method is entered, the run does not end in "no method". A call that finds no method itself is the caller's fault and is left out.
+
+**Which calls the promise covers:**
+- A and C: every call.
+- B: a call whose own line passes the check.
+- D: every call, where each variable is annotated or bounded by a trait with `Self` alone (types as sets, §5); any other call as in B.
+
+TABLE
+
+**What the repaired options are** (`B'`, `C'`, `D'` in `Formal/Program.lean`). No part can be left out: `Options.lean` has a counterexample for each part taken away.
+
+- **B'** is B, and:
+  - a later definition is judged against the earlier verdicts;
+  - at a place typed by a trait, *and at `Any`*, the trait's operations are checked at the value's own type. This takes more than 1161 as worded, which refuses every mixed type there: in the shape `family` B keeps BKEEP of the right calls and B' keeps B1KEEP.
+- **C'** is C, and a value of an unnamed variable's type is known only by the bound: in `f(v::Vec{<:Adds})`, `v.a` is an `Adds` and no more.
+- **D'** is B', and an annotated variable stands for no type that *holds* a union either. Only the annotation makes a pass final, not "`Self` alone".
+- All three: the two rules for boxes (§4); B' and D' need only the second.
+
+**What is refused that runs right,** smallest cases, no boxes:
+- **B':** a method that needs two values of one type, at a union whose two values happen to agree: `Vec(v.a, x)` at `Vec{Union{M,S}}(M(), S())` and `M()`. In the smallest twelve cases of each shape I saw no other kind.
+- **C':** every method with a named variable at a union, `f(v::Vec{T}) = v` too; and `anon(v::Vec{<:Adds}) = plus(v.a, v.b)` at its definition, at one type too.
+- **D':** where annotated, as C', and `f(x::T)` at a `Vec{Union{M,S}}` as well. Where not annotated, as B'.
+
+The shares of right calls that are kept depend on the values tried, and half of those hold a union or a box. They compare the options; they say nothing about real code.
+
+## 4. What the plan and the notes had wrong
+
+1. **"`Self` alone" is not enough** (types as sets, §5). The note allows a plain result `Self`, and says that the same holds for a box. At a box it does not: the operation gives the object, not a box, and `Vec(again(x), x)` raises (1264). And for a trait with `Self` alone, a member *family* breaks it: `both(v::Vec{T})` may need two values of one type (1181). The criterion covers the union of members. It does not cover a member that holds a union.
+2. **Option C is two options.** As worded it speaks of a type variable. A variable without a name (`Vec{<:Adds}`) is then open, and 1206 stands. Either it is one type too (`Cu`), or the check reads its values at the bound (`C'`). Both had no counterexample. `Cu` refuses each column with a missing cell at `c::Vec{<:X}`; `C'` takes it and refuses, at the definition, a method that uses two such values as one type.
+3. **Option D's annotation does not do what the note says.** `T = Vec{Union{M,S}}` is one type, so `ann(c::T) where {@enforce_concrete_only T <: Col}` takes it, and the method inside raises (1265).
+4. **B's promise is not "whatever is accepted later"** unless a later definition is judged against earlier verdicts (1266). On the build, a second package with a trait of its own adds a narrower method, both packages pass, and the first one's checked call then raises. C needs no such judging, since no checked call reaches a method at a mixed type.
+5. **Finding 1161, part 3, leaves out `Any`** (1267): a field `held::Any`, and a test `x isa Col` later.
+6. **The boxes are not part of the union decision.** A, B, C and D all fail at a box. Two rules close it:
+   - a box of a trait is in its trait only where `Self` is alone. (Traits §10.6 says less: that a *variable* is not bound to it. It leaves the test `a isa Adds` open, 1182, and the box that code names, 1263.) B' does without this rule, since it reads each such call;
+   - an operation with the plain result `Self` gives a box again at a box.
+
+## 5. What the search covers
+
+- **Types:** structs `M`, `S` and `Vec{T}`, a trait `X` with one operation `op`, its box, unions, `Any`. `M` and `S` are in `X`.
+- **Four traits,** by where `Self` stands: `op(x)::M`, `op(x)::Self`, `op(x, y::Self)::Self`, `op(x)::Vec{Self}`.
+- **17 signatures** for each method: `Vec{T}`, `T`, `(T, T)` and `(Vec{T}, T)`, each with no bound and with `T <: X`; `Vec{<:X}`, `Vec{<:Any}`, `X`, `Any`, `Vec{Union{M,S}}`, `Vec{X}`, `Dynamic{X}`, `Union{M,S}`, `(M, S)`.
+- **All bodies up to the size named** that today's check reads without a fault. The size counts calls, fields, structs made and tests (`x isa X`, `x isa M`).
+- **The declared result** is the one the check finds.
+- **Calls:** the last method at up to 13 values, or at all pairs of them. `M()`, `S()`, `Vec`s at one type, at the union, at `X` and at `Any`, of `Vec`s, and boxes.
+- **Shapes:** `f` alone; `family`, a membership `X Vec{T} where T` before it; `helper`, a method `g` that it calls; `later`, after `f` such a membership or a narrower `g`.
+
+COVER
+
+**Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
+
+## 6. What the model leaves out
+
+- Of the plan's §3: **tuples** (a method's argument list is the only one), and abstract types and declared supertypes are defined but in no example. Bounds on a struct's own parameters, so finding 1228 is not in it.
+- A type as a value (`zero(Type{Self})`), mutation, Julia's numeric conversions, who owns a method, definitions inside a running call.
+- Patterns such as `Vec{Union{Missing,T}}` in a signature: matching says "no" there.
+- When a program runs, running out of fuel is an end of its own. In the check it counts as a fault, and a subtype question that runs out counts as "no".
+
+## 7. Chosen here (mine)
+
+- **The check at a known type reads the method table,** and the trait's declaration only where no method covers the call. The build asks the declaration first. No known case tells the two apart.
+- **A method narrower than another has a result within the other's,** or it is refused (`agree`). The build holds methods to declared signatures (traits §6.5); without this rule a later method breaks every option.
+- **A test `x isa X` of a type that is not in `X`** is read as if it were, since it may join later.
+- **An argument typed by a union is read part by part.**
+- **"Mixed" in B is read at any depth:** `Vec{Union{M,S}}` as an argument's type counts.
+- **In C as worded a box is one type,** since Julia's concrete types hold it.
+
+## 8. Next
+
+- The user's decision. Then step 2 of the plan, the comparison by random programs: `Formal/Show.lean` already writes a program as Julia source, so what is missing is a run of many in one process.
+- S4 for C' looks provable first: its check looks at no caller.

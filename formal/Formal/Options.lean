@@ -16,9 +16,6 @@ def fate (rule : Rule) (items : List Item) (fn : String) (args : List Val) : Fat
       | .value _ => .right | .noMethod .. => .lacksMethod | _ => .other
     | _ => .noSuchMethod
 
-/-- a checked caller that writes its argument's type: `caller(x::t) = fn(x)` -/
-def caller (fn : String) (t : Ty) : Item := .method { fn := "caller", params := [("x", t)], body := f fn [.arg "x"] }
-
 def cases : List (String × List Item × String × List Val) := [
   ("1118 add", [add], "add", [mixed]), ("1118 two", [same1, two], "two", [mixed]), ("1181 usetwo", col ++ [usetwo], "usetwo", [mixed]),
   ("1206 anon", [anon], "anon", [mixed]), ("1182 nar", [toint, nar], "nar", [box "Adds" m]),
@@ -58,22 +55,6 @@ theorem refutes {rule program fn args n} (h : against rule program fn args n = t
     · contradiction
 
 /-! Each program below was run on the build too, in `build/known.jl` or `build/found.jl`. -/
-
-/-- `selfres(x::T)::Vec{T} where {T<:Again} = Vec(again(x), x)`: an operation with the plain result `Self`, at a box -/
-def selfres : List Item := [.method { fn := "selfres", vars := [{ name := "T", bound := .con "Again" }], params := [("x", T)], result := vec T, body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
-/-- `g` takes the first of two; `callg(x::M, y::S) = g(Vec{Union{M,S}}(x, y))`; later a narrower `g` needs two of one type. -/
-def narrowerLater : List Item := [
-  .method { fn := "g", vars := [{ name := "T" }], params := [("v", vec T)], result := T, body := v "a" },
-  .method { fn := "callg", params := [("x", M), ("y", S)], result := U, body := f "g" [.new (vec U) [.arg "x", .arg "y"]] },
-  .method { fn := "g", vars := [{ name := "T", bound := .con "Adds" }], params := [("v", vec T)], result := T, body := f "plus" [v "a", v "b"] }]
-/-- A cell of `Any` forgets that its `Vec{Union{M,S}}` holds a union; `look` then finds it in `Col`. -/
-def forgotten : List Item := col ++ [.struct "Cell" [] [("held", .any)],
-  .method { fn := "ask", params := [("x", .any)], body := .test "x" (.con "Col") (f "both" [.arg "x"]) (.arg "x") },
-  .method { fn := "look", params := [("c", .con "Cell")], body := f "ask" [.field (.arg "c") "held"] },
-  .method { fn := "put", params := [("v", vec U)], result := .con "Cell", body := .new (.con "Cell") [.arg "v"] },
-  .method { fn := "through", params := [("v", vec U)], body := f "look" [f "put" [.arg "v"]] }]
-/-- `ann(c::T) where {@enforce_concrete_only T <: Col} = both(c)`: `T` is one type, `Vec{Union{M,S}}` -/
-def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bound := .con "Col", one := true }], params := [("c", T)], body := f "both" [.arg "c"] }]
 
 /-- **S4 is false under A,** today's rule: 1118. -/
 theorem A_fails : ¬ S4 A := refutes (program := base ++ [add]) (fn := "add") (args := [mixed]) (n := 100) (by decide +kernel)

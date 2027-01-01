@@ -67,11 +67,34 @@ def first1 : Item := .method { fn := "first1", vars := [{ name := "T" }], params
 def dup : Item := .method { fn := "dup", vars := [{ name := "T" }], params := [("x", T)], result := vec T, body := .new (vec T) [.arg "x", .arg "x"] }
 def nsp : Item := .method { fn := "nsp", vars := [{ name := "T" }], params := [("a", T)], result := int, body := .test "a" (.con "Speaks") (f "speak" [.arg "a"]) (.new int []) }
 
+/-! ## Programs that the work on S4 brought -/
+
+def U : Ty := .union M S
+/-- `selfres(x::T)::Vec{T} where {T<:Again} = Vec(again(x), x)`: an operation with the plain result `Self`, at a box -/
+def selfres : List Item := [.method { fn := "selfres", vars := [{ name := "T", bound := .con "Again" }], params := [("x", T)], result := vec T, body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
+/-- `g` takes the first of two; `callg(x::M, y::S) = g(Vec{Union{M,S}}(x, y))`; later a narrower `g` needs two of one type. -/
+def narrowerLater : List Item := [
+  .method { fn := "g", vars := [{ name := "T" }], params := [("v", vec T)], result := T, body := v "a" },
+  .method { fn := "callg", params := [("x", M), ("y", S)], result := U, body := f "g" [.new (vec U) [.arg "x", .arg "y"]] },
+  .method { fn := "g", vars := [{ name := "T", bound := .con "Adds" }], params := [("v", vec T)], result := T, body := f "plus" [v "a", v "b"] }]
+/-- A cell of `Any` forgets that its `Vec{Union{M,S}}` holds a union; `look` then finds it in `Col`. -/
+def forgotten : List Item := col ++ [.struct "Cell" [] [("held", .any)],
+  .method { fn := "ask", params := [("x", .any)], body := .test "x" (.con "Col") (f "both" [.arg "x"]) (.arg "x") },
+  .method { fn := "look", params := [("c", .con "Cell")], body := f "ask" [.field (.arg "c") "held"] },
+  .method { fn := "put", params := [("v", vec U)], result := .con "Cell", body := .new (.con "Cell") [.arg "v"] },
+  .method { fn := "through", params := [("v", vec U)], body := f "look" [f "put" [.arg "v"]] }]
+/-- `ann(c::T) where {@enforce_concrete_only T <: Col} = both(c)`: `T` is one type, `Vec{Union{M,S}}` -/
+def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bound := .con "Col", one := true }], params := [("c", T)], body := f "both" [.arg "c"] }]
+
+/-- the same as `selfres`, at a box that the code names -/
+def direct : List Item := [.method { fn := "direct", params := [("x", .box "Again")], result := vec (.box "Again"), body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
+/-- `pairup(v::Vec{<:Adds})::Adds = Vec(v.a, v.b).a` -/
+def pairup : List Item := [.method { fn := "pairup", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], result := .con "Adds", body := .field (f "Vec" [v "a", v "b"]) "a" }]
+
 /-! ## Values -/
 
 def m : Val := .obj M []
 def s : Val := .obj S []
-def U : Ty := .union M S
 def pair (t : Ty) (a b : Val) : Val := .obj (vec t) [a, b]
 /-- `Vec{Union{M,S}}(M(), S())` -/
 def mixed : Val := pair U m s
@@ -94,7 +117,21 @@ def gives (items : List Item) (fn : String) (args : List Val) (x : Val) (rule : 
 #guard lacks [anon] "anon" [mixed] "plus"                                 -- 1206
 #guard lacks [toint, nar] "nar" [box "Adds" m] "plus"                            -- 1182
 #guard lacks [pk, ps] "ps" [pair (.box "Splits") (box "Splits" m) (box "Splits" m)] "pk"   -- 1184
-#guard lacks [cplus] "cplus" [box "Adds" m] "plus"                        -- new: a box that the code names
+#guard lacks [cplus] "cplus" [box "Adds" m] "plus"                        -- 1263: a box that the code names
+#guard lacks selfres "selfres" [box "Again" m] "Vec"                      -- 1264: a plain result `Self`, at a box
+#guard lacks direct "direct" [box "Again" m] "Vec"                        -- the same, and no variable
+#guard lacks pairup "pairup" [mixed] "Vec"                                -- 1206, and no operation
+#guard lacks ann "ann" [mixed] "same1"                                    -- 1181, at a variable
+#guard lacks narrowerLater "callg" [m, s] "plus"                          -- 1266: a narrower method that comes later
+#guard lacks forgotten "through" [mixed] "same1"                          -- 1267: a field typed `Any`
+/-! The same through a checked caller, `caller(x::t) = fn(x)`, at the types of the values. -/
+def caller (fn : String) (t : Ty) : Item := .method { fn := "caller", params := [("x", t)], body := f fn [.arg "x"] }
+#guard lacks [add, caller "add" (vec U)] "caller" [mixed] "plus"
+#guard lacks [same1, two, caller "two" (vec U)] "caller" [mixed] "same1"
+#guard lacks (col ++ [usetwo, caller "usetwo" (vec U)]) "caller" [mixed] "same1"
+#guard lacks [anon, caller "anon" (vec U)] "caller" [mixed] "plus"
+#guard lacks [toint, nar, caller "nar" (.box "Adds")] "caller" [box "Adds" m] "plus"
+#guard lacks [pk, ps, caller "ps" (vec (.box "Splits"))] "caller" [pair (.box "Splits") (box "Splits" m) (box "Splits" m)] "pk"
 
 /-! ## Right: each passes the check and gives its value, as on the build -/
 
@@ -112,6 +149,12 @@ def gives (items : List Item) (fn : String) (args : List Val) (x : Val) (rule : 
 #guard gives [nsp] "nsp" [box "Speaks" s] (.obj int [])
 #guard gives [first1] "first1" [mixed] m
 #guard gives [dup] "dup" [m] (pair M m m)
+#guard gives [say, caller "say" (vec U)] "caller" [mixed] (.obj int [])
+#guard gives selfres "selfres" [m] (pair M m m)
+#guard gives pairup "pairup" [pair M m m] m
+#guard gives ann "ann" [pair M m m] m
+#guard gives forgotten "through" [pair U m m] m
+#guard gives (narrowerLater.take 2) "callg" [m, s] m                      -- before the narrower method
 #guard gives [ag] "ag" [box "Again" m] (box "Again" m)                -- the declared result `T` boxes it again
 
 /-- The union held in one type is a member of its own (finding 1211), and the four methods that failed run at it. -/

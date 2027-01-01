@@ -92,23 +92,27 @@ def World.infer (w : World) : Nat → Env Ty → Ex → Checked Ty
         let rs := rs.flatten
         return rs.tail.foldl w.join (rs.headD .any)
 
-/-- A call at types that are no unions, and its result. A method that covers them answers; the one the lookup takes, and a
-method that is narrower has a result within (`agree`). Else the operation that a trait declares answers: for a stand-in, for a
-value known by the trait, and for a type that a test has just shown to be in the trait. -/
+/-- A call at types that are no unions, and its result. As in the build, the operation that a trait declares settles the call:
+for a stand-in, for a value known by the trait, and for every type in the trait, a box too. Else a method that covers the types
+answers, and a method narrower than it has a result within (`agree`). Under a rule that looks at calls, one at a mixed type is
+not settled so: the method is looked up, and read at the call's own types. -/
 def World.answer (w : World) : Nat → String → List Ty → Checked Ty
   | 0, _, _ => .error .outOfFuel
-  | n+1, f, ts => match w.pick f ts with
-    | .fuel => .error .outOfFuel
-    | .one m σ => do
-      for (s, t) in ts.zip m.argTypes do w.enter n s (t.subst σ.types)
-      if w.rule.atCall && ts.any (w.mixed depth) then w.readAt n m σ.types ts
-      return σ.result m.result
-    | .tied => .error (.unanswered f ts)   -- the run may end in two methods that fit; the check refuses it
-    | .none =>
-      let declared := w.operations.filterMap fun o => match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with
-        | .yes σ => if o.fn == f && o.args.length == ts.length then some (σ.result o.result) else none
-        | _ => none
-      match declared with | r :: _ => .ok r | [] => .error (.unanswered f ts)
+  | n+1, f, ts => do
+    let declared := w.operations.filterMap fun o =>
+      if o.fn == f && o.args.length == ts.length then
+        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => some (σ.result o.result) | _ => none
+      else none
+    let read := w.rule.atCall && ts.any (w.mixed depth)
+    if let (false, r :: _) := (read, declared) then return r
+    match w.pick f ts, declared with
+      | .one m σ, _ =>
+        for (s, t) in ts.zip m.argTypes do w.enter n s (t.subst σ.types)
+        if read then w.readAt n m σ.types ts
+        return σ.result m.result
+      | .none, r :: _ => return r
+      | .fuel, _ => throw .outOfFuel
+      | _, _ => throw (.unanswered f ts)   -- no method, or two that fit: the check refuses both
 
 /-- Read a method's body at these argument types. -/
 def World.readAt (w : World) : Nat → Method → List (String × Ty) → List Ty → Checked Unit
