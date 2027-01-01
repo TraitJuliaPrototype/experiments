@@ -40,6 +40,12 @@ for (i, (a, b)) in enumerate(tight(D)); i in (2, 3) || @assert declared(a, b) "t
 @assert !declared(Dep{A,M} where A, Dep) && !((W{Int,X} where X) <: W)
 # two types of one wrapper stay two, and what is not under it stays so
 @assert !(W{Int,M} <: W{Float64}) && !declared(W{Int,M}, W{Int,D}) && !declared(W{Int,M}, W{Int,Marked}) && !(C1{M} <: W) && !declared(W, W{Int,M})
+# a bound that names an open variable is asked at the parameter: the variable need only hold it, not the wrapper's bound
+struct Op{X<:Marked, Y} end; struct Po{Y, X<:Marked} end; struct Lo{X>:M, Y} end
+open_(T) = [Op{T,T} => (Op{<:A,A} where A), Op{T,T} => (Op{X,A} where {A, X<:A}), Op{T,Vector{T}} => (Op{<:A,Vector{A}} where A), Op{T,T} => (Op{<:A,A} where A<:Marked), Po{T,T} => (Po{A,<:A} where A),
+    Op{T,Int} => (Op{<:Union{A,T},A} where A), Vector{Op{T,T}} => (Vector{<:Op{<:A,A}} where A), Tuple{Op{T,T},T} => (Tuple{Op{X,A},A} where {A, X<:A})]
+for (T, name) in ((D, "D"), (M, "M")), (i, (a, b)) in enumerate(open_(T)); @assert a <: b "$name, open row $i"; end
+@assert Lo{Marked,Marked} <: (Lo{>:A,A} where A) && !(Op{M,Int} <: (Op{<:A,A} where A)) && !(Op{M,M} <: (Op{<:A,A} where A<:Int))
 # the normal forms and "the same type" follow
 @assert Union{W{Int,M}, W} === W && Ref{Union{W{Int,M}, W}} === Ref{W} && Union{C1{M}, AW} === AW && Base.same_type(Tuple{Union{W{Int,M},W}}, Tuple{W}) && All{W{Int}, W{Int,M}} === W{Int,M}
 @assert length(Base.uniontypes(Union{V{Int,M}, V{P,X} where {P, X<:Marked}})) == 2
