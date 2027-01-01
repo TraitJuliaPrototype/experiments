@@ -113,7 +113,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 | `family helper later`, 1 1 1 | 1,759,033 | 1,705,111 | 1,571,246 | 1,613,615 | 1,705,111 |
 | `family helper`, 1 2 (model of E-1027) | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
 | `helper later`, 1 1 3 (model of E-1027) | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
-| the same, 13 of 600 parts (`later-part.log`) | 601,762 | 579,897 | 535,856 | 564,042 | 579,897 |
+| the same, 13 of 600 parts (model of E-1031, `later-part.log`) | 601,762 | 579,897 | 535,856 | 564,042 | 579,897 |
 
 - Searched with the model of both stages, but for the rows marked. Under A, B, C, D, B', C', D' and `Cu` each count is the one that the model of E-1031 alone gave.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
@@ -362,7 +362,7 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 | `family plain`, 2 1 | 128,933 | 124,640 | 126,627 | 126,627 |
 | `family plain`, 1 3 | 474,760 | 461,274 | 469,708 | 469,708 |
 | `helper plain`, 2 1 | 284,327 | 270,654 | 271,190 | 280,490 |
-| `helper plain`, 1 3 | 3,973,622 | 3,928,548 | 3,928,548 | 3,936,373 |
+| `helper plain`, 1 3 | 3,972,262 | 3,927,838 | 3,927,838 | 3,935,663 |
 | `later plain`, 2 0 1 | 133,695 | 132,125 | 132,125 | 132,125 |
 | `family later plain`, 2 1 1 | 4,519,141 | 4,366,582 | 4,426,967 | 4,426,967 |
 | `helper later plain`, 2 1 1 | 15,972,973 | 15,531,018 | 15,541,962 | 14,109,754 |
