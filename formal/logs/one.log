@@ -1,15 +1,15 @@
-2027-01-01T22:07:43+01:00 csp14c05 search 3 0 0 in 120 parts, source c0049c279
-parts done: 120 of 120; programs made before the later definitions: 165319
+2027-01-01T23:20:23+01:00 csp14c10 search 3 0 0 in 40 parts, source dedc404f1+dirty
+parts done: 40 of 40; programs made before the later definitions: 165079
         accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result   no end
-A         165319          7732        9161       1836510            0           0         0    12710        0
-B         164210             0         396       1792812         3435       40263         0      326        0
-Cu        164162             0           0       1193954         3570      638986         0        0        0
-B'        163348             0           0       1773537         8777       54196         0        0        0
-C         165319            52        5417       1235757            0      600753         0     1130        0
-Cb        164162            52           0       1199517         3570      633423         0        0        0
-C'        164118             0           0       1199341         3770      633399         0        0        0
-D         164210             8        4788       1232784         3435      600291         0      902        0
-D'        163348             0           0        689014         8777     1138719         0        0        0
+A         165079          7732        8683       1836684            0           0         0    12267        0
+B         164298             0         364       1793475         2834       40375         0      205        0
+Cu        164130             0           0       1194018         3655      639011         0        0        0
+B'        163446             0           0       1774338         8150       54196         0        0        0
+C         165079            52        5102       1235914            0      600770         0      811        0
+Cb        164130            52           0       1199581         3655      633448         0        0        0
+C'        164086             0           0       1199405         3855      633424         0        0        0
+D         164298             8        4772       1233320         2834      600530         0      811        0
+D'        163446             0           0        689338         8150     1139196         0        0        0
 
 against A, size 2
       @trait X begin op(x0::X)::M end
@@ -38,12 +38,12 @@ against A, size 2
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
@@ -73,17 +73,17 @@ against B, with a box, size 2
 
 against B, with a box, size 2
       @trait X begin op(x0::X)::Self end
-      function f(x::Dynamic{X})::Vec{Dynamic{X}}; Vec(op(x), x); end
-      f(Dynamic{X}(M()))   # no method of Vec
-
-against B, with a box, size 2
-      @trait X begin op(x0::X)::Self end
-      function f(x::Dynamic{X})::Vec{Dynamic{X}}; Vec(x, op(x)); end
-      f(Dynamic{X}(M()))   # no method of Vec
-
-against B, with a box, size 2
-      @trait X begin op(x0::X)::Self end
       function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, with a box, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(x), y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
+
+against B, with a box, size 2
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(op(y), x); end
       f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of Vec
 
 right today, and not taken by B, size 2
@@ -188,12 +188,12 @@ against C, size 3
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1

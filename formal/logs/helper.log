@@ -1,15 +1,15 @@
-2027-01-01T22:08:03+01:00 csp14c05 search 2 1 0 helper in 240 parts, source c0049c279
-parts done: 240 of 240; programs made before the later definitions: 147242
+2027-01-01T23:20:40+01:00 csp14c05 search 2 1 0 helper in 40 parts, source dedc404f1+dirty
+parts done: 40 of 40; programs made before the later definitions: 146869
         accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result   no end
-A         147242         14072       11352       1114454            0           0         0    23371        0
-B         145571             0        1086       1086328         1313       26813         0       31        0
-Cu        134814             0           0        676972        55621      381861         0        0        0
-B'        145474             0           0       1082150         1663       30641         0        0        0
-C         138154          2460        5235        735611        47042      329353         0      957        0
-Cb        136398          2460          48        693533        48925      369548         0        0        0
-C'        135250             0           0        689925        55737      368792         0        0        0
-D         145571             0        4671        765891         1313      347250         0      746        0
-D'        145474             0           0        481942         1663      630849         0        0        0
+A         146869         14072       10970       1114634            0           0         0    23158        0
+B         145543             0         886       1086484         1290       26860         0       26        0
+Cu        134689             0           0        676972        55801      381861         0        0        0
+B'        145453             0           0       1082360         1633       30641         0        0        0
+C         137781          2460        4883        735756        47042      329388         0      779        0
+Cb        136273          2460          48        693533        49105      369548         0        0        0
+C'        135125             0           0        689925        55917      368792         0        0        0
+D         145543             0        4551        766055         1290      347289         0      741        0
+D'        145453             0           0        482081         1633      630920         0        0        0
 
 against A, size 2
       @trait X begin op(x0::X)::M end
@@ -38,12 +38,12 @@ against A, size 2
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
@@ -102,12 +102,12 @@ right today, and not taken by B, size 2
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
 right today, and not taken by B, size 2
-      @trait X begin op(x0::X)::Self end
-      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; (v isa X ? Vec(x, x) : v); end
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? Vec(x, x) : x); end
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
 right today, and not taken by B, size 2
-      @trait X begin op(x0::X)::M end
+      @trait X begin op(x0::X)::Self end
       function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? Vec(x, x) : x); end
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
@@ -152,12 +152,12 @@ right today, and not taken by B', size 2
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
 right today, and not taken by B', size 2
-      @trait X begin op(x0::X)::Self end
-      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; (v isa X ? Vec(x, x) : v); end
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? Vec(x, x) : x); end
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
 right today, and not taken by B', size 2
-      @trait X begin op(x0::X)::M end
+      @trait X begin op(x0::X)::Self end
       function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? Vec(x, x) : x); end
       f(Vec{Union{M, S}}(M(), S()), M())   # refused at the call
 
@@ -193,12 +193,12 @@ against C, size 1
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
