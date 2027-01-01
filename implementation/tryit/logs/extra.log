@@ -1,0 +1,282 @@
+node csp14c05, load 31.19 34.18 37.79, 8 cores, 2027-01-01T23:43:33+01:00
+
+
+julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, TraitWorld, Statistics
+  (0.94 s)
+
+
+julia> t = TraitCSV.read("visit1.csv");
+  (0.07 s)
+
+# the struct and its definition in one step
+julia> @schema Visit t
+struct Visit
+    group::String
+    hour::Int
+    conc::Option{Float64}
+end
+  (0.35 s)
+
+
+julia> ?TraitCSV.read
+  │ Warning
+  │
+  │  The following bindings may be internal; they may change or be removed in future versions:
+  │
+  │    •  TraitCSV.read
+
+  TraitCSV.read(path, S; delim = ',') -> Table{S}
+
+  Read a CSV file of a known schema: S is a struct, one row's fields.
+
+  struct Visit
+      group::String
+      hour::Int
+      conc::Option{Float64}
+  end
+  t = TraitCSV.read("visit1.csv", Visit)
+
+    •  A field is the column of its name, in any order; a column that no field names is not read.
+    •  A cell may be empty only where the field's type allows it: Option{T}.
+    •  t.conc is a Vector{Option{Float64}}, in a session and in a built program; t[i] is a Visit.
+    •  A file that does not fit raises a CSVError: one line with the file, the line, the column and the
+       cell.
+    •  A field's type is String, or any type with tryparse that is declared a cell type: @implement
+       CSVCell T.
+
+  To find the struct for a file, read it without one, t = TraitCSV.read("visit1.csv"): at the prompt @schema
+  Visit t defines it, and schema(t, :Visit) prints it.
+
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  TraitCSV.read(path; delim = ',', types = nothing) -> Table
+
+  Read a CSV file to look at it. Each column gets the first column type in types whose cells all parse: by
+  default Int, Float64, Option{Int}, Option{Float64} (an empty cell is missing), String. types lists empty
+  columns of the candidate types, in order, for instance [Int[], Float64[], String15[], String[]].
+
+  The file decides the types here, so a program that is built or reads more than one file states them:
+  TraitCSV.read(path, Visit).
+  (0.55 s)
+
+
+julia> t = TraitCSV.read("visit1.csv", Visit);
+  (0.02 s)
+
+
+julia> d = dropmissing(t, :conc);
+  (0.05 s)
+
+
+julia> d.conc[1:3], t.conc[1:3]
+([0.4672, 0.1943, 0.9111], Option{Float64}[0.4672, 0.1943, missing])
+  (0.16 s)
+
+# an optional cell is no number
+julia> t.conc[1] + 1
+ERROR: MethodError: no method matching +(::Option{Float64}, ::Int64)
+The function `+` exists, but no method is defined for this combination of argument types.
+An `Option` may be missing, so only `==`, `<`, `<=`, `>` and `>=` take one as they take its value. Take the value out: `x[]`, `coalesce(x, d)`, `skipmissing(v)`; or `map(f, x)`.
+Hint: `+` is declared `+(n::Int, a::IntegerLike)::IntegerLike` by IntegerLike
+
+Closest candidates are:
+  +(::Any, ::Any, ::Any, ::Any...)
+   @ Base operators.jl:654
+  +(::Complex{Bool}, ::Real)
+   @ Base complex.jl:316
+  +(::Missing, ::Number)
+   @ Base missing.jl:120
+  ...
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[8]:1
+  (0.75 s)
+
+
+julia> vcat(d.conc, t.conc)[1:2]
+2-element Vector{Any}:
+ 0.4672
+ 0.1943
+  (0.1 s)
+
+
+julia> mean(t.conc)
+ERROR: MethodError: no method matching /(::Option{Float64}, ::Int64)
+The function `/` exists, but no method is defined for this combination of argument types.
+An `Option` may be missing, so only `==`, `<`, `<=`, `>` and `>=` take one as they take its value. Take the value out: `x[]`, `coalesce(x, d)`, `skipmissing(v)`; or `map(f, x)`.
+
+Closest candidates are:
+  /(::Graphics.Vec2, ::Real)
+   @ Graphics ~/trait-julia/depot/packages/Graphics/MapF4/src/Graphics.jl:112
+  /(::BigInt, ::Union{Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8})
+   @ Base gmp.jl:569
+  /(::BigFloat, ::Union{Int16, Int32, Int64, Int8})
+   @ Base mpfr.jl:640
+  ...
+
+Stacktrace:
+ [1] _mean(f::typeof(identity), A::Vector{Option{Float64}}, dims::Colon)
+   @ Statistics ~/trait-julia/depot/packages/Statistics/2IU8F/src/Statistics.jl:191
+ [2] mean(A::Vector{Option{Float64}}; dims::Function)
+   @ Statistics ~/trait-julia/depot/packages/Statistics/2IU8F/src/Statistics.jl:179
+ [3] top-level scope
+   @ REPL[10]:1
+  (0.1 s)
+
+
+julia> mean(skipmissing(t.conc))
+1.743915844700944
+  (0.04 s)
+
+
+julia> groupmeans(d) = [mean(d.conc[d.group .== g]) for g in unique(d.group)]
+groupmeans (generic function with 1 method)
+  (0.02 s)
+
+
+julia> groupmeans(d)
+3-element Vector{Float64}:
+ 0.8957680701754386
+ 1.6720447592067993
+ 2.5918288888888887
+  (0.15 s)
+
+
+julia> function report(path)
+           d = dropmissing(TraitCSV.read(path, Visit), :conc)
+           for (g, m) in zip(unique(d.group), groupmeans(d))
+               println(g, ": ", round(m; digits = 3))
+           end
+       end
+report (generic function with 1 method)
+  (0.01 s)
+
+
+julia> main(args::Vector{String}) = report(args[1])
+main (generic function with 1 method)
+  (0.0 s)
+
+
+julia> fully_typed(main)
+ERROR: MethodError: no method matching fully_typed(::typeof(main))
+The function `fully_typed` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  fully_typed(::Any, ::Tuple)
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/fullytyped.jl:145
+  fully_typed(::Any, ::Type{<:Tuple})
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/fullytyped.jl:146
+
+Stacktrace:
+ [1] top-level scope
+   @ REPL[16]:1
+  (0.13 s)
+
+# without a schema
+julia> look(args::Vector{String}) = println(length(TraitCSV.read(args[1]).conc))
+look (generic function with 1 method)
+  (0.0 s)
+
+
+julia> make_executable(look, "look")
+[ Info: make_executable: the build replays the 2 definitions of the session that look depends on; 15 other statements are not replayed
+[ Info: look runs only with this Julia, /home/visitor/trait-julia/julia and the depot /home/visitor/trait-julia/depot; `bundle = true` writes a directory that runs without them
+"/home/visitor/trait-julia/session/look"
+  (33.83 s)
+
+# quick: no C compiler
+julia> make_executable(main, "report-quick"; quick = true)
+[ Info: report-quick is written in 6.1 s, for the work: it runs only with this Julia, /home/visitor/trait-julia/julia, and the depot /home/visitor/trait-julia/depot. Without `quick` a build takes longer and the program is small and starts faster. An image of its packages is being written in the background, some minutes and 300 MB, to /home/visitor/trait-julia/depot/quick/v1.13 (delete it at any time): the next quick build that finds it is faster
+"/home/visitor/trait-julia/session/report-quick"
+  (6.28 s)
+
+
+julia> run(`./report-quick visit1.csv`)
+low: 0.896
+medium: 1.672
+high: 2.592
+Process(`./report-quick visit1.csv`, ProcessExited(0))
+  (1.19 s)
+
+
+julia> make_executable(main, "report")
+[ Info: main(::Vector{String}) is fully typed, given 2 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 5 definitions of the session that main depends on; 16 other statements are not replayed
+[ Info: report runs only with this Julia, /home/visitor/trait-julia/julia and the depot /home/visitor/trait-julia/depot; `bundle = true` writes a directory that runs without them
+"/home/visitor/trait-julia/session/report"
+  (33.64 s)
+
+
+julia> run(`./report visit1.csv`)
+low: 0.896
+medium: 1.672
+high: 2.592
+Process(`./report visit1.csv`, ProcessExited(0))
+  (0.08 s)
+
+
+julia> make_executable(main, "report-app"; bundle = true)
+[ Info: main(::Vector{String}) is fully typed, given 2 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 5 definitions of the session that main depends on; 18 other statements are not replayed
+[ Info: the build has no images of this session's packages in its own setting yet: they are made first, once
+ERROR: BuildError: the build's process failed
+WARNING: Imported binding TraitTables.Table was undeclared at import time during import to TraitCSV.
+
+[725044] signal 11 (1): Segmentation fault
+in expression starting at /home/visitor/trait-julia/depot/packages/Colors/T8lBV/src/conversions.jl:630
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 2923690859 (Pool: 2923663586; Big: 27273); GC: 273
+
+Stacktrace:
+ [1] _run_build(driver::String, out::String, kind::Symbol; project::String, trim::Symbol, keep::Bool, bundle::Bool)
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/build.jl:145
+ [2] _run_build
+   @ ~/trait-julia/depot/dev/TraitWorld/src/build.jl:120 [inlined]
+ [3] 
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/build.jl:256
+ [4] top-level scope
+   @ REPL[27]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+  (513.05 s)
+
+
+julia> run(`./report-app/bin/report-app visit1.csv`)
+ERROR: IOError: could not spawn `./report-app/bin/report-app visit1.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[34]:1
+  (0.02 s)
+
+
+julia> run(`du -sh report report-app`)
+8.1M	report
+du: cannot access 'report-app': No such file or directory
+ERROR: failed process: Process(`du -sh report report-app`, ProcessExited(1)) [1]
+
+Stacktrace:
+ [1] pipeline_error
+   @ ./process.jl:610 [inlined]
+ [2] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:525
+ [3] run(::Cmd)
+   @ Base ./process.jl:522
+ [4] top-level scope
+   @ REPL[35]:1
+  (0.28 s)
+
+From the start of Julia to the last line: 592.2 s. The times: ../extra.tsv

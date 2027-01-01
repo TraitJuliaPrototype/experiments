@@ -1,0 +1,24 @@
+node csp14c05, load 39.03 35.65 37.97, 4 cores, 2027-01-01T23:44:58+01:00
+
+
+julia> using TraitCSV, TraitTables, TraitWorld, Statistics
+  (0.35 s)
+
+
+julia> peek(args::Vector{String}) = println(mean(TraitCSV.read(args[1]).hour))
+peek (generic function with 1 method)
+  (0.07 s)
+
+
+julia> peek(["visit1.csv"])
+11.835
+  (0.12 s)
+
+
+julia> make_executable(peek, "peek")
+[ Info: make_executable: the build replays the 2 definitions of the session that peek depends on; 2 other statements are not replayed
+[ Info: peek runs only with this Julia, /home/visitor/trait-julia/julia and the depot /home/visitor/trait-julia/depot; `bundle = true` writes a directory that runs without them
+"/home/visitor/trait-julia/session/peek"
+  (31.78 s)
+
+From the start of Julia to the last line: 32.7 s. The times: ../ns.tsv

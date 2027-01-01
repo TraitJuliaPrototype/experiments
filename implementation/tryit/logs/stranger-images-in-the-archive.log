@@ -1,0 +1,363 @@
+node csp14c07, load 51.21 51.49 54.04, 8 cores, 2027-01-01T23:33:56+01:00
+the clone: 6edc84e
+$ julia-trait-bound/try/one-session.sh ~/trait-julia
+== downloading trait-julia-ad32c3a416-linux-x86_64.tar.gz
+####################                                                      28.2%#########################################                                 58.2%##############################################################            87.1%######################################################################## 100.0%
+== checking and unpacking into /home/visitor/trait-julia
+== the session, typed for you: /home/visitor/trait-julia/session/session.jl
+
+# One session, from a CSV file to a program. Paste it into the prompt a paragraph at a time.
+# The comment above each paragraph says what to look at.
+
+# Load the packages. They come compiled: this is most of the wait before the first result.
+julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, TraitWorld, Statistics
+  (1.19 s)
+
+# 1. Load a CSV file. Under each column's name is its type; `conc` has gaps, so its cells are optional.
+julia> t = TraitCSV.read("visit1.csv")
+1000×3 Table
+group   hour  conc           
+String  Int   Option{Float64}
+low     18    0.4672         
+medium  24    0.1943         
+high    12    missing        
+medium  13    0.9111         
+low     22    0.242          
+low     10    missing        
+low     20    0.2638         
+low     13    0.6059         
+⋮ (992 more rows)
+  (0.11 s)
+
+# The schema that was found, as Julia code. Copy it.
+julia> schema(t)
+struct Row
+    group::String
+    hour::Int
+    conc::Option{Float64}
+end
+  (0.06 s)
+
+# 2. State the schema. From here on it is the type of the table's rows.
+julia> struct Visit
+           group::String
+           hour::Int
+           conc::Option{Float64}
+       end
+  (0.02 s)
+
+# Load the file again with it. A file that does not fit is an error that names the column.
+julia> t = TraitCSV.read("visit1.csv", Visit)
+1000×3 Table{Visit}
+group   hour  conc           
+String  Int   Option{Float64}
+low     18    0.4672         
+medium  24    0.1943         
+high    12    missing        
+medium  13    0.9111         
+low     22    0.242          
+low     10    missing        
+low     20    0.2638         
+low     13    0.6059         
+⋮ (992 more rows)
+  (0.02 s)
+
+# 3. Look at the data: a line for each column, and the number of gaps.
+julia> describe(t)
+3-element Vector{ColSummary}:
+ group: 1000 of String, 3 distinct
+ hour: 1000 of Int64, mean 11.84, std 7.194, min 0.0, max 24.0
+ conc: 953 of Option{Float64}, 47 missing, mean 1.744, std 1.959, min 0.1342, max 11.9311
+  (0.13 s)
+
+# Leave out the rows with a gap. The cells of `conc` are plain numbers now: see its type.
+julia> d = dropmissing(t, :conc)
+953×3 Table
+group   hour  conc   
+String  Int   Float64
+low     18    0.4672 
+medium  24    0.1943 
+medium  13    0.9111 
+low     22    0.242  
+low     20    0.2638 
+low     13    0.6059 
+high    7     3.0551 
+medium  7     1.5774 
+⋮ (945 more rows)
+  (0.06 s)
+
+# A histogram, as a function of your own.
+julia> histogram(d; bins) = hist(d.conc; bins, xlabel = "concentration (mg/L)")
+histogram (generic function with 1 method)
+  (0.02 s)
+
+# Open hist.png.
+julia> save("hist.png", histogram(d; bins = 30))
+"hist.png"
+  (0.12 s)
+
+# 4. Fit c0 * exp(-k * hour) to a table: a straight line through log(conc). Ordinary Julia.
+julia> function fitdecay(d)
+           k = -cov(d.hour, log.(d.conc)) / var(d.hour)
+           c0 = exp(mean(log.(d.conc)) + k * mean(d.hour))
+           return (; c0, k)
+       end
+fitdecay (generic function with 1 method)
+  (0.0 s)
+
+# One fit for each group.
+julia> fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+3-element Vector{@NamedTuple{c0::Float64, k::Float64}}:
+ (c0 = 2.1629163496223156, k = 0.09190327011982005)
+ (c0 = 5.2088614660508785, k = 0.13033300013303672)
+ (c0 = 9.812687375907682, k = 0.17054899266293005)
+  (0.49 s)
+
+# 5. Simulate: the equation's right-hand side.
+julia> function decay!(du, u, p, t)
+           @. du = -p * u
+       end
+decay! (generic function with 1 method)
+  (0.01 s)
+
+# The parameters come from the fits.
+julia> simulate(fits) = solve(ODEProblem(decay!, [f.c0 for f in fits], (0.0, 24.0), [f.k for f in fits]), Tsit5(); saveat = 1.0)
+simulate (generic function with 1 method)
+  (0.01 s)
+
+# Solve it.
+julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  10 steps, 62 calls of the right-hand side
+  at the end: [0.238301, 0.22818, 0.163746]
+  (0.12 s)
+
+# 6. The data and the solution in one figure.
+julia> function fitplot(d, sol)
+           fig = Figure()
+           ax = Axis(fig[1, 1]; xlabel = "hours", ylabel = "concentration (mg/L)", title = "data and model")
+           for (i, g) in enumerate(unique(d.group))
+               s = d[d.group .== g, :]
+               scatter!(ax, s.hour, s.conc; label = g)
+               lines!(ax, sol.t, sol[i, :])
+           end
+           axislegend(ax)
+           return fig
+       end
+fitplot (generic function with 1 method)
+  (0.01 s)
+
+# Open fit.png.
+julia> save("fit.png", fitplot(d, sol))
+"fit.png"
+  (0.12 s)
+
+# 7. Change the model: the decay saturates at high concentrations.
+julia> function decay!(du, u, p, t)
+           @. du = -p * u / (1 + u / 20)
+       end
+decay! (generic function with 1 method)
+  (0.0 s)
+
+# Solve again. Only what depends on `decay!` is compiled again.
+julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  8 steps, 50 calls of the right-hand side
+  at the end: [0.262061, 0.291777, 0.263948]
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  8 steps, 50 calls of the right-hand side
+  at the end: [0.262061, 0.291777, 0.263948]
+  (0.15 s)
+
+# Plot again. Nothing is compiled. Look at fit.png again.
+julia> save("fit.png", fitplot(d, sol))
+"fit.png"
+  (0.02 s)
+
+# 8. The steps as one function of a path.
+julia> function analyze(path)
+           d = dropmissing(TraitCSV.read(path, Visit), :conc)
+           fits = [fitdecay(d[d.group .== g, :]) for g in unique(d.group)]
+           sol = simulate(fits)
+           save("hist.png", histogram(d; bins = 60))
+           save("fit.png", fitplot(d, sol))
+           for (g, f, c) in zip(unique(d.group), fits, sol.u[end])
+               println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+           end
+       end
+analyze (generic function with 1 method)
+  (0.01 s)
+
+# Run it on the first file.
+julia> analyze("visit1.csv")
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+  (0.2 s)
+
+# A program is a function `main` of the arguments.
+julia> main(args::Vector{String}) = analyze(args[1])
+main (generic function with 1 method)
+  (0.0 s)
+
+# 9. Make the program, from what you typed. This takes about a minute: the whole program is checked and compiled.
+julia> make_executable(main, "decay")
+[ Info: main(::Vector{String}) is fully typed, given 3 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 9 definitions of the session that main depends on; 14 other statements are not replayed
+ERROR: BuildError: the build's process failed
+ERROR: LoadError: SystemError: opening file "/mnt/trait-julia/depot/dev/TraitWorld/src/build_errors.jl": No such file or directory
+Stacktrace:
+ [1] include(mapexpr::Function, mod::Module, _path::String)
+   @ Base ./Base.jl:324
+ [2] IncludeInto
+   @ ./Base.jl:325 [inlined]
+ [3] #20
+   @ ~/trait-julia/julia/share/julia/juliac/juliac-buildscript.jl:127 [inlined]
+ [4] foreach(f::#20#21, itr::Array{String, 1})
+   @ Base ./abstractarray.jl:3212
+ [5] top-level scope
+   @ ~/trait-julia/julia/share/julia/juliac/juliac-buildscript.jl:127
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:323
+ [7] exec_options(opts::JLOptions)
+   @ Base ./client.jl:344
+ [8] _start()
+   @ Base ./client.jl:577
+in expression starting at /home/visitor/trait-julia/julia/share/julia/juliac/juliac-buildscript.jl:123
+
+Stacktrace:
+ [1] _run_build(driver::String, out::String, kind::Symbol; project::String, trim::Symbol, keep::Bool, bundle::Bool)
+   @ TraitWorld /mnt/trait-julia/depot/dev/TraitWorld/src/build.jl:145
+ [2] _run_build
+   @ /mnt/trait-julia/depot/dev/TraitWorld/src/build.jl:120 [inlined]
+ [3] 
+   @ TraitWorld /mnt/trait-julia/depot/dev/TraitWorld/src/build.jl:256
+ [4] make_executable(main::Any, path::String)
+   @ TraitWorld /mnt/trait-julia/depot/dev/TraitWorld/src/build.jl:220
+ [5] top-level scope
+   @ REPL[23]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+  (15.64 s)
+
+# 10. Run the program on another file. It starts no Julia.
+julia> run(`./decay visit2.csv`)
+ERROR: IOError: could not spawn `./decay visit2.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[24]:1
+  (0.05 s)
+
+# The session gives the same numbers.
+julia> analyze("visit2.csv")
+low: c0 = 2.314, k = 0.078, after a day 0.392
+high: c0 = 10.9, k = 0.1392, after a day 0.644
+medium: c0 = 4.639, k = 0.1492, after a day 0.162
+  (0.03 s)
+
+# A file with a column missing: one line that says which.
+julia> run(ignorestatus(`./decay wrong-column.csv`))
+ERROR: IOError: could not spawn `./decay wrong-column.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[26]:1
+  (0.01 s)
+
+# A cell of the wrong type: the line and the column.
+julia> run(ignorestatus(`./decay wrong-type.csv`))
+ERROR: IOError: could not spawn `./decay wrong-type.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[27]:1
+  (0.01 s)
+
+# No such file.
+julia> run(ignorestatus(`./decay nowhere.csv`))
+ERROR: IOError: could not spawn `./decay nowhere.csv`: no such file or directory (ENOENT)
+Stacktrace:
+ [1] _spawn_primitive(file::String, cmd::Cmd, stdio::Memory{Union{RawFD, Base.IOServer, Base.SyncCloseFD, IO}})
+   @ Base ./process.jl:148
+ [2] _spawn
+   @ ./process.jl:165 [inlined]
+ [3] #_spawn##0
+   @ ./process.jl:157 [inlined]
+ [4] setup_stdios(f::Base.var"#_spawn##0#_spawn##1"{Cmd}, stdios::Vector{Union{RawFD, Base.FileRedirect, Base.IOServer, IO}})
+   @ Base ./process.jl:244
+ [5] _spawn
+   @ ./process.jl:156 [inlined]
+ [6] run(::Cmd; wait::Bool)
+   @ Base ./process.jl:524
+ [7] run(::Cmd)
+   @ Base ./process.jl:522
+ [8] top-level scope
+   @ REPL[28]:1
+  (0.01 s)
+
+From the start of Julia to the last line: 19.0 s. The times: ../times.tsv
+one-session.sh: the session did not make the program: a step above shows an error
+exit 1, 44.955647909 s in all
+--- what the home folder holds
+.
+./julia-trait-bound
+./trait-julia
+--- what the folder holds
+1.9G	trait-julia
+512	trait-julia/VERSIONS
+323K	trait-julia/cache
+305M	trait-julia/depot
+1.6G	trait-julia/julia
+130K	trait-julia/session
+512	trait-julia/start
+512	trait-julia/times.tsv
+1.5K	trait-julia/tmp
+--- /tmp
+--- the session's folder
+total 129
+-rw-rw---- 1 hellmann users 44237 Jan  1 23:34 fit.png
+-rw-rw---- 1 hellmann users 10477 Jan  1 23:34 hist.png
+-rw-rw---- 1 hellmann users  3781 Jan  1 23:34 session.jl
+-rw-rw---- 1 hellmann users 14759 Jan  1 23:34 visit1.csv
+-rw-rw---- 1 hellmann users 11788 Jan  1 23:34 visit2.csv
+-rw-rw---- 1 hellmann users  4721 Jan  1 23:34 wrong-column.csv
+-rw-rw---- 1 hellmann users  4541 Jan  1 23:34 wrong-type.csv

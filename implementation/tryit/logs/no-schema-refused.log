@@ -1,0 +1,63 @@
+node csp14c05, load 39.57 36.34 38.09, 4 cores, 2027-01-01T23:45:50+01:00
+
+
+julia> using TraitCSV, TraitTables, TraitWorld, Statistics
+  (0.38 s)
+
+
+julia> groupmeans(d) = [mean(d.conc[d.group .== g]) for g in unique(d.group)]
+groupmeans (generic function with 1 method)
+  (0.09 s)
+
+
+julia> function report(path)
+           d = dropmissing(TraitCSV.read(path), :conc)
+           for (g, m) in zip(unique(d.group), groupmeans(d))
+               println(g, ": ", round(m; digits = 3))
+           end
+       end
+report (generic function with 1 method)
+  (0.02 s)
+
+
+julia> main(args::Vector{String}) = report(args[1])
+main (generic function with 1 method)
+  (0.0 s)
+
+
+julia> main(["visit1.csv"])
+low: 0.896
+medium: 1.672
+high: 2.592
+  (0.32 s)
+
+
+julia> make_executable(main, "report-any")
+ERROR: BuildError: main(::Vector{String}) is not fully typed: a build refuses 8 calls it cannot resolve, for 3 causes
+
+  REPL[3]:3  `d.group` is a `Column`, known only by its trait
+      → write `d.group::T`, with `T` the type it must have
+      5 calls are refused because of it, as `Core.kwcall(::@NamedTuple{digits::Int64}, ::typeof(round), ::Any)`
+
+  REPL[2]:1  `d.group` is a `Column`, known only by its trait
+      → write `d.group::T`, with `T` the type it must have
+      2 calls are refused because of it, as `Base.Generator(::var"#groupmeans##0#groupmeans##1"{Table{Any}}, ::Any)`
+
+  REPL[3]:4  `stdout` is a global that is not constant: another type may be assigned to it
+      → pass it as an argument, or write `const stdout = …`, or `stdout::Base.TTY = …` where it is assigned
+      1 call is refused because of it: `println(::Any, ::String, ::Any)`
+
+  each refused call: `fully_typed(main, (Vector{String},)).sites`; not refused: 34 without a method in other code (`nomethods_elsewhere`), 20 dispatched in a session only (`session_sites`)
+Stacktrace:
+ [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/build.jl:189
+ [2] 
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/build.jl:236
+ [3] make_executable(main::Any, path::String)
+   @ TraitWorld ~/trait-julia/depot/dev/TraitWorld/src/build.jl:220
+ [4] top-level scope
+   @ REPL[6]:1
+Some type information was truncated. Use `show(err)` to see complete types.
+  (7.0 s)
+
+From the start of Julia to the last line: 8.2 s. The times: ../ns.tsv
