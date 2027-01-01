@@ -24,7 +24,7 @@ The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The qu
 | `Search.lean`, `search.sh`, `collect.py` | the search |
 | `build/` | the same programs on the build: `known.jl`, `found.jl` |
 
-To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example fails). The build: `tools-local/onnode.sh -c 4 -- build/run.sh known`. The search: the head of `search.sh`.
+To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example fails). The build: `tools-local/onnode.sh -c 4 -- build/run.sh known`. The search: the head of `search.sh`; all eight shapes take about 25 minutes on 30 cores.
 
 ## 2. The model is held to the build
 
@@ -106,10 +106,12 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 | `helper`, 2 1 | 147,242 | 145,474 | 135,250 | 134,814 | 145,474 |
 | `family helper later`, 1 1 1 | 815,391 | 760,712 | 693,092 | 712,373 | 760,712 |
 | `family helper`, 1 2 | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
-MORE
+| `helper`, 1 3 | 1,987,185 | 1,958,757 | 1,957,497 | 1,956,618 | 1,958,757 |
+| `helper later`, 1 1 3 | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
 
+- The logs name three commits: the model is the same in all of them, and the later ones changed examples and this page. "dirty" is this page and the logs.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
-- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.8 to 2.3 % of the calls did.
+- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.5 to 2.3 % of the calls did. This is no proof, and only up to these sizes.
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
 
