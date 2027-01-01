@@ -8,7 +8,7 @@ function total(v::Vector{F})::F where {F <: FloatLike}
     return last(@assume reverse!(v)::Vector{F})
 end
 function uniq(v::Vector{T})::Vector{T} where {T}
-    return @assume unique!(v)::Vector{T}
+    return @assume sizehint!(v, 10)::Vector{T}
 end
 function mag(x::T)::T where {T}
     return @assume APlain.mag(x)::T

@@ -29,7 +29,15 @@ const PASS = [("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(
     ("<:Comparable", "(v::Vector{T})::Vector{Int}", ANY, "sortperm(v)"), ("<:Base.Equatable", "(v::Vector{T})::Bool", ANY, "v == reverse(v)"),
     ("<:Base.Equatable", "(v::Vector{T})::Int", ANY, "something(findfirst(==(v[1]), v), 0)"),
     ("<:FloatLike", "(v::Vector{T})::T", Any[[2.5, 0.5]], "sum(z -> z * z, v)"), ("<:Arithmetic", "(v::Vector{T})::T", NUMBERS, "foldl(+, v; init = zero(T))"),
-    ("<:Arithmetic", "(v::Vector{T})::Vector{T}", NUMBERS, "map(+, v, v)")]
+    ("<:Arithmetic", "(v::Vector{T})::Vector{T}", NUMBERS, "map(+, v, v)"),
+    # a comprehension over Julia's lazy containers, typed and not; a container made of another's items
+    ("", "(v::Vector{T})::Vector{Tuple{Int,T}}", ANY, "Tuple{Int,T}[(i, z) for (i, z) in enumerate(v)]"), ("", "(v::Vector{T})::Vector{T}", ANY, "T[a for (a, b) in zip(v, 1:length(v)) if b > 1]"),
+    ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for z in Iterators.reverse(v)]"), ("", "(v::Vector{T})::Vector{Int}", ANY, "[i for (i, z) in enumerate(v) if isequal(z, v[1])]"),
+    ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for z in skipmissing(v)]"), ("", "(v::Vector{T})::Vector{T}", ANY, "T[z for x in (v, v) for z in x]"),
+    ("", "(v::Vector{T})::Vector{Tuple{T,Int}}", ANY, "[(x, y) for x in v for y in 1:2]"), ("", "(v::Vector{T})::Matrix{Tuple{T,T}}", ANY, "Tuple{T,T}[(x, y) for x in v, y in v]"),
+    ("", "(v::Vector{T})::Matrix{Tuple{T,T}}", ANY, "[(x, y) for x in v, y in v]"), ("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.flatten([v, v]))"),
+    ("", "(v::Vector{T})::Dict{T,Int}", ANY, "Dict{T,Int}(z => i for (i, z) in enumerate(v))"), ("", "(v::Vector{T})::Set{T}", ANY, "Set{T}(z for z in v if isequal(z, z))"),
+    ("", "(v::Vector{T})::Vector{Union{T,Nothing}}", ANY, "Vector{Union{T,Nothing}}(v)"), ("", "(v::Vector{T})::Pair{T,Int}", ANY, "Pair{T,Int}(v[1], 1)")]
 @testset "$body" for (bound, sig, vs, body) in PASS
     M = load("function f$sig where {T$bound}\n    return $body\nend")
     @test M isa Module
@@ -44,9 +52,22 @@ end
     M = load("g(x::Vector{Vector{Float64}}, y::Vector{Vector{Float64}})::Int = length(x) + length(y)\nfunction f(w::Vector{Int}, v::Vector{T})::Int where {T}\n    return $body\nend")
     @test M isa Module && Base.invokelatest(M.f, [1, 2], ["a"]) === 4 && Base.invokelatest(M.f, Int[], ["a"]) === 0
 end
+# the rest of a call's arguments, a tuple of any length
+@testset "x::T...: $body" for (bound, R, body) in [("", "T", "x[1]"), ("", "T", "last(x)"), ("", "Tuple{T,T}", "(a, b) = x; (b, a)"), ("", "Bool", "isempty(x)"), ("", "Vector{T}", "T[z for z in x]"),
+        ("", "Vector{Tuple{Int,T}}", "Tuple{Int,T}[(i, z) for (i, z) in enumerate(x)]"), ("", "Tuple", "map(z -> (z, 1), x)"), ("<:Comparable", "T", "maximum(x)"), ("", "Set{T}", "Set(x)"), ("", "String", "join(x, \",\")")]
+    M = load("function f(x::T...)::$R where {T$bound}\n    $body\nend")
+    @test M isa Module
+    M isa Module && for v in ANY
+        @test isequal(Base.invokelatest(M.f, v[1], v[2]), Base.invokelatest(Core.eval(Main, Meta.parse("function (x...); T = typeof(x[1]); $body; end")), v[1], v[2]))
+    end
+end
 @testset "refused: $body" for (sig, body, call) in [("(v::Vector{T})::Vector{T} where {T}", "sort(v)", "isless"), ("(v::Vector{T})::T where {T}", "maximum(v)", "isless"),
         ("(v::Vector{T})::T where {T}", "sum(v)", "+"), ("(v::Vector{T})::T where {T<:Arithmetic}", "sum(v)", "write `foldl(+, …)`"),
-        ("(v::Vector{T})::T where {T<:IntegerLike}", "prod(v)", "write `foldl(*, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "cumsum(v)", "write `accumulate(+, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless")]
+        ("(v::Vector{T})::T where {T<:IntegerLike}", "prod(v)", "write `foldl(*, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "cumsum(v)", "write `accumulate(+, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless"),
+        # (what a constructor is given is converted to what the container holds)
+        ("(v::Vector{T}, s::Vector{String})::Set{T} where {T}", "Set{T}(s)", "convert"), ("(v::Vector{T}, s::Vector{String})::Vector{T} where {T}", "Vector{T}(s)", "convert"), ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2)", "convert"),
+        ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2 for z in v)", "convert"), ("(v::Vector{T})::Pair{T,Int} where {T}", "Pair{T,Int}(1, 1)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[1 for z in v if isequal(z, z)]", "convert"),
+        ("(v::Vector{T})::Vector{Int} where {T}", "Vector{Int}(v)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[z for z in v if z]", "collect")]
     s = load("function f$sig\n    return $body\nend")
     @test s isa String && occursin(call, s) && occursin("(string:6)", s)
 end

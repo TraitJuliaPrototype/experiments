@@ -402,7 +402,6 @@ Set{Tuple{String,String,Symbol}}([
     ("vcat", "Tuple{typeof(vcat), Vararg{Union{AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:520
     ("vcat", "Tuple{typeof(vcat), Vararg{Union{Number, AbstractArray, LinearAlgebra.AbstractQ, LinearAlgebra.UniformScaling}}}", :wider),   # Any, LinearAlgebra, special.jl:522
     ("vcat", "Tuple{typeof(vcat), Vararg{T}} where T", :disjoint),   # "Vector{Vector{T}}", Base, abstractarray.jl:1688
-    ("zeros", "Tuple{typeof(zeros), Type{T}, Vararg{Union{Integer, AbstractUnitRange}}} where T", :wider),   # Vector, Base, array.jl:622
     # `Option` (E-1013): methods that meet a declaration of `Option`'s only where a more specific method answers: `<` of
     # `missing` and an `Option` is a method of its own, and so is `coalesce` at an `Option` first or a second of its type
     ("<", "Tuple{typeof(<), Missing, Any}", :disjoint),   # missing.jl:84
@@ -419,13 +418,9 @@ Set{Tuple{String,String,Symbol}}([
     ("pairs", "Tuple{typeof(pairs), AbstractArray}", :disjoint),   # iterators.jl:286
     ("pairs", "Tuple{typeof(pairs), Any}", :disjoint),   # abstractdict.jl:178
     ("values", "Tuple{typeof(values), Any}", :disjoint),   # essentials.jl:1161
+    ("circshift", "Tuple{typeof(circshift), AbstractArray, Any}", :vacuous),   # abstractarraymath.jl:407
     # (and those whose code calls a function that Base does not declare: at the row's variables the check says nothing of it since it reads no code of Julia's,
     # so the method's result is `Any` there. The calls at values in the gate hold these rows)
-    ("Dict", "Tuple{Type{Dict}, Vararg{Pair}}", :wider),   # dict.jl:115
-    ("Dict", "Tuple{Type{Dict}, Any}", :wider),   # dict.jl:117
-    ("Dict", "Tuple{Type{Dict}, Any}", :wider),   # dict.jl:117
-    ("LinearIndices", "Tuple{Type{LinearIndices}, Union{Core.SimpleVector, AbstractArray}}", :wider),   # indices.jl:533
-    ("Set", "Tuple{Type{Set}, Any}", :wider),   # set.jl:58
     ("_array_for", "Tuple{typeof(Base._array_for), Type{T}, Any, Any} where T", :wider),   # array.jl:704
     ("_array_for", "Tuple{typeof(Base._array_for), Type{T}, Any, Any} where T", :wider),   # array.jl:704
     ("allequal", "Tuple{typeof(allequal), Union{AbstractDict, AbstractSet}}", :wider),   # set.jl:653
@@ -434,6 +429,7 @@ Set{Tuple{String,String,Symbol}}([
     ("allunique", "Tuple{typeof(allunique), AbstractRange}", :wider),   # set.jl:546
     ("append!", "Tuple{typeof(append!), Vector{T}, Union{Tuple, AbstractVector{<:T}}} where T", :wider),   # array.jl:1408
     ("append!", "Tuple{typeof(append!), AbstractVector, Any}", :wider),   # array.jl:1416
+    ("ceil", "Tuple{typeof(ceil), Type{T}, Any} where T", :wider),   # rounding.jl:485
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, Base.CodeUnits, Integer}", :wider),   # basic.jl:795
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, AbstractMatrix, LinearAlgebra.BandIndex}", :wider),   # LinearAlgebra.jl:546
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, AbstractArray, Base.LogicalIndex}", :wider),   # multidimensional.jl:899
@@ -444,6 +440,9 @@ Set{Tuple{String,String,Symbol}}([
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, StepRange{<:Union{Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8}, <:Union{Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8}}, Union{Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8}}", :wider),   # range.jl:964
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, AbstractArray, Any}", :wider),   # abstractarray.jl:690
     ("checkbounds", "Tuple{typeof(checkbounds), Type{Bool}, AbstractArray, Vararg{Any}}", :wider),   # abstractarray.jl:682
+    ("circshift", "Tuple{typeof(circshift), AbstractArray, NTuple{N, Integer} where N}", :wider),   # abstractarraymath.jl:334
+    ("circshift", "Tuple{typeof(circshift), AbstractArray, Real}", :wider),   # abstractarraymath.jl:331
+    ("clamp", "Tuple{typeof(clamp), X, L, H} where {X, L, H}", :wider),   # intfuncs.jl:1403
     ("cmp", "Tuple{typeof(cmp), Base.AnnotatedString, Base.AnnotatedString}", :wider),   # annotated.jl:196
     ("cmp", "Tuple{typeof(cmp), AbstractString, Base.AnnotatedString}", :wider),   # annotated.jl:194
     ("cmp", "Tuple{typeof(cmp), Base.AnnotatedString, AbstractString}", :wider),   # annotated.jl:193
@@ -455,12 +454,20 @@ Set{Tuple{String,String,Symbol}}([
     ("collect", "Tuple{typeof(collect), Any}", :wider),   # array.jl:759
     ("collect", "Tuple{typeof(collect), Any}", :wider),   # array.jl:759
     ("collect", "Tuple{typeof(collect), Any}", :wider),   # array.jl:759
+    ("collect", "Tuple{typeof(collect), AbstractRange}", :wider),   # range.jl:1411
+    ("collect", "Tuple{typeof(collect), Base.LogicalIndex}", :wider),   # multidimensional.jl:842
+    ("collect", "Tuple{typeof(collect), CartesianIndices{N, R}} where {N, R<:NTuple{N, AbstractUnitRange}}", :wider),   # multidimensional.jl:634
+    ("collect", "Tuple{typeof(collect), CartesianIndices}", :wider),   # multidimensional.jl:637
+    ("collect", "Tuple{typeof(collect), Union{SparseArrays.AbstractSparseMatrix, SparseArrays.AbstractSparseVector}}", :wider),   # sparsevector.jl:1117
     ("convert", "Tuple{typeof(convert), Type{LinearAlgebra.AbstractQ{T}}, LinearAlgebra.AdjointQ} where T", :wider),   # abstractq.jl:41
     ("convert", "Tuple{typeof(convert), Type{LinearAlgebra.AbstractRotation{T}}, LinearAlgebra.AdjointRotation} where T", :wider),   # givens.jl:49
     ("copy", "Tuple{typeof(copy), Array}", :wider),   # array.jl:379
     ("copy", "Tuple{typeof(copy), Dict}", :wider),   # dict.jl:110
     ("delete!", "Tuple{typeof(delete!), WeakKeyDict, Any}", :wider),   # weakkeydict.jl:164
     ("deleteat!", "Tuple{typeof(deleteat!), Vector, AbstractVector{Bool}}", :wider),   # array.jl:1979
+    ("Dict", "Tuple{Type{Dict}, Vararg{Pair}}", :wider),   # dict.jl:115
+    ("Dict", "Tuple{Type{Dict}, Any}", :wider),   # dict.jl:117
+    ("Dict", "Tuple{Type{Dict}, Any}", :wider),   # dict.jl:117
     ("get", "Tuple{typeof(get), Base.Pairs, Any, Any}", :wider),   # iterators.jl:325
     ("get", "Tuple{typeof(get), Base.PersistentDict{K, V}, K, Any} where {K, V}", :wider),   # dict.jl:991
     ("get", "Tuple{typeof(get), WeakKeyDict{K}, Any, Any} where K", :wider),   # weakkeydict.jl:140
@@ -472,6 +479,7 @@ Set{Tuple{String,String,Symbol}}([
     ("isassigned", "Tuple{typeof(isassigned), AbstractArray, Vararg{Integer}}", :wider),   # multidimensional.jl:1632
     ("isassigned", "Tuple{typeof(isassigned), AbstractArray, Vararg{Union{Integer, CartesianIndex}}}", :wider),   # multidimensional.jl:1629
     ("iterate", "Tuple{typeof(iterate), T, Int64} where T<:Union{Base.KeySet{<:Any, <:Dict}, Base.ValueIterator{<:Dict}}", :wider),   # dict.jl:712
+    ("LinearIndices", "Tuple{Type{LinearIndices}, Union{Core.SimpleVector, AbstractArray}}", :wider),   # indices.jl:533
     ("lpad", "Tuple{typeof(lpad), Union{AbstractChar, AbstractString}, Integer, Union{AbstractChar, AbstractString}}", :wider),   # util.jl:513
     ("lpad", "Tuple{typeof(lpad), Union{AbstractChar, AbstractString}, Integer}", :wider),   # util.jl:513
     ("lpad", "Tuple{typeof(lpad), Any, Integer, Union{AbstractChar, AbstractString}}", :wider),   # util.jl:498
@@ -499,13 +507,24 @@ Set{Tuple{String,String,Symbol}}([
     ("rpad", "Tuple{typeof(rpad), Union{AbstractChar, AbstractString}, Integer}", :wider),   # util.jl:550
     ("rpad", "Tuple{typeof(rpad), Any, Integer, Union{AbstractChar, AbstractString}}", :wider),   # util.jl:548
     ("rpad", "Tuple{typeof(rpad), Any, Integer}", :wider),   # util.jl:548
+    ("Set", "Tuple{Type{Set}, Any}", :wider),   # set.jl:58
+    ("setdiff", "Tuple{typeof(setdiff), Any, Vararg{Any}}", :wider),   # array.jl:3183
+    ("show", "Tuple{typeof(show), Any}", :wider),   # show.jl:513
+    ("size", "Tuple{typeof(size), AbstractArray, Any}", :wider),   # abstractarray.jl:42
+    ("splice!", "Tuple{typeof(splice!), Vector, Integer}", :wider),   # array.jl:2044
+    ("splice!", "Tuple{typeof(splice!), Vector, AbstractUnitRange{<:Integer}}", :wider),   # array.jl:2099
+    ("splice!", "Tuple{typeof(splice!), Vector, Any}", :wider),   # array.jl:2127
+    ("splice!", "Tuple{typeof(splice!), Vector, Any}", :wider),   # array.jl:2127
+    ("trunc", "Tuple{typeof(trunc), Type{T}, Any} where T", :wider),   # rounding.jl:483
     ("tryparse", "Tuple{typeof(tryparse), Type{T}, AbstractString} where T<:Dates.TimeType", :wider),   # parse.jl:310
     ("tryparse", "Tuple{typeof(tryparse), Type{T}, AbstractString} where T<:Integer", :wider),   # parse.jl:248
     ("tryparse", "Tuple{typeof(tryparse), Type{Complex{S}}, AbstractString} where S<:Real", :wider),   # parse.jl:399
+    ("union", "Tuple{typeof(union), Any, Vararg{Any}}", :wider),   # abstractset.jl:57
     ("unique", "Tuple{typeof(unique), AbstractArray}", :wider),   # multidimensional.jl:1755
     ("unique", "Tuple{typeof(unique), Any}", :wider),   # set.jl:224
     ("vcat", "Tuple{typeof(vcat), Vararg{Vector}}", :wider),   # array.jl:2340
     ("vcat", "Tuple{typeof(vcat), Vararg{AbstractArray}}", :wider),   # abstractarray.jl:2143
     ("vcat", "Tuple{typeof(vcat), Vararg{Union{Number, AbstractArray}}}", :wider),   # abstractarray.jl:2144
     ("vcat", "Tuple{typeof(vcat), Vararg{Any}}", :wider),   # abstractarray.jl:1969
+    ("view", "Tuple{typeof(view), AbstractArray, Vararg{Any, M}} where M", :wider),   # subarray.jl:213
 ])

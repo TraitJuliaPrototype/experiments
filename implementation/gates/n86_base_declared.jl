@@ -167,7 +167,7 @@ println("n86_base_declared: OK")
         (objectid, v()), (minmax, 2, 1), (circshift, v(), 1), (circshift, m(), (1, 0)), (reshape, v(), 1, length(v())), (reshape, m(), length(m())), (splice!, v(), 1), (splice!, v(), 1:1),
         (extrema, v()), (extrema, m()), (findmax, v()), (findmin, v()), (view, v(), 1:1), (getindex, view(v(), 1:1), 1), (setindex!, view(v(), 1:1), 0.5, 1), (length, view(v(), 1:1)), (size, view(v(), 1:1)),
         (eachindex, view(v(), 1:1)), (lastindex, view(v(), 1:1)), (iterate, view(v(), 1:1)), (iterate, view(v(), 1:1), 2),
-        (size, 1:3, 1), (size, trues(2, 2), 3), (collect, 1:3), (collect, trues(2, 2)), (collect, view(v(), 1:2)), (last, 1:3), (last, trues(2)), (vcat, m(), m()), (hcat, v(), v()), (hcat, m(), v()), (hcat, v()),
+        (size, 1:3, 1), (size, trues(2, 2), 3), (collect, 1:3), (collect, trues(2, 2)), (collect, view(v(), 1:2)), (collect, CartesianIndices((2, 3))), (collect, CartesianIndices((1:2:3, 1:1))), (collect, Base.LogicalIndex([true, false])), (collect, Base.LogicalIndex([true false])), (collect, big(1):big(2)), (collect, 0.5:1.5), (last, 1:3), (last, trues(2)), (vcat, m(), m()), (hcat, v(), v()), (hcat, m(), v()), (hcat, v()),
         (permutedims, v()), (permutedims, m()), (vec, m()), (vec, v()), (reshape, m(), :), (reshape, m(), :, 2), (reshape, m(), 2, :), (unique!, v()), (union, v(), v()), (union, v()), (intersect, v(), v()), (setdiff, v(), v()), (union, u(), u()),
         (first, v(), 2), (last, v(), 9), (get, v(), 1, nothing), (get, v(), 9, nothing), (length, zip(v(), 1:2)), (length, enumerate(v())), (length, Iterators.reverse(m())),
         (round, Int, 1.5), (trunc, Int8, 1.5f0), (floor, BigInt, 1.5), (ceil, Int, big"1.5"), (round, Bool, 1.0)]
