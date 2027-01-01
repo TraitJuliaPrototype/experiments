@@ -19,7 +19,10 @@ Base.hash(a::Card, h::UInt)::UInt = hash(a.n, h)
 @implement Base.Equatable Card
 const ANY = Any[[3, 1, 2], [2.5, 0.5], ["b", "a"], [Card(2), Card(1)]]
 const NUMBERS = Any[[3, 1, 2], [2.5, 0.5], [big(2), big(1)]]
-const PASS = [("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(v))"), ("", "(v::Vector{T})::Vector{Tuple{Int,T}}", ANY, "collect(enumerate(v))"),
+const PASS = [("<:Comparable", "(v::Vector{T})::Bool", ANY, "isless((v[1], 1), (v[2], 1))"), ("<:Comparable", "(v::Vector{T})::Bool", ANY, "isless(v[1] => 1, v[2] => 1)"), ("<:Comparable", "(v::Vector{T})::Bool", ANY, "isless(v, [v[1]])"),
+    ("<:Comparable", "(v::Vector{T})::Tuple{T,Int}", ANY, "maximum(z -> (z, 1), v)"), ("<:Comparable", "(v::Vector{T})::Vector{Tuple{T,Int}}", ANY, "sort(Tuple{T,Int}[(z, 1) for z in v])"),
+    ("<:Arithmetic", "(v::Vector{T})::Vector{T}", NUMBERS, "zeros(T, 2)"), ("<:Arithmetic", "(v::Vector{T})::Matrix{T}", NUMBERS, "ones(T, (2, 3))"), ("", "(v::Vector{T})::Matrix{T}", ANY, "hcat(v, v)"), ("", "(v::Vector{T})::Matrix{T}", ANY, "[hcat(v, v) v]"),
+    ("", "(v::Vector{T})::Vector{T}", ANY, "collect(Iterators.reverse(v))"), ("", "(v::Vector{T})::Vector{Tuple{Int,T}}", ANY, "collect(enumerate(v))"),
     ("", "(v::Vector{T})::Vector{String}", ANY, "map(z -> string(z), v)"), ("", "(v::Vector{T})::Int", ANY, "count(z -> isequal(z, v[1]), v)"),
     ("", "(v::Vector{T})::Vector{T}", ANY, "filter(z -> !isequal(z, v[1]), v)"), ("", "(v::Vector{T})::Union{Nothing,Int}", ANY, "findfirst(z -> isequal(z, v[2]), v)"),
     ("", "(v::Vector{T})::Dict{T,Int}", ANY, "Dict(zip(v, 1:length(v)))"), ("", "(v::Vector{T})::T", ANY, "(z = iterate(v); z === nothing ? v[1] : z[1])"),
@@ -64,11 +67,30 @@ end
 @testset "refused: $body" for (sig, body, call) in [("(v::Vector{T})::Vector{T} where {T}", "sort(v)", "isless"), ("(v::Vector{T})::T where {T}", "maximum(v)", "isless"),
         ("(v::Vector{T})::T where {T}", "sum(v)", "+"), ("(v::Vector{T})::T where {T<:Arithmetic}", "sum(v)", "write `foldl(+, …)`"),
         ("(v::Vector{T})::T where {T<:IntegerLike}", "prod(v)", "write `foldl(*, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "cumsum(v)", "write `accumulate(+, …)`"), ("(v::Vector{T})::Vector{T} where {T<:Arithmetic}", "sort(v)", "isless"),
+        # (tuples, pairs and vectors are in the order of their items; what an array is filled with is asked of its type)
+        ("(v::Vector{T})::Bool where {T}", "isless((v[1], 1), (v[2], 1))", "isless"), ("(v::Vector{T})::Bool where {T}", "isless(v[1] => 1, v[2] => 1)", "isless"), ("(v::Vector{T})::Bool where {T}", "isless(v, [v[1]])", "isless"),
+        ("(v::Vector{T})::Tuple{T,Int} where {T}", "maximum(z -> (z, 1), v)", "isless"), ("(v::Vector{T})::Vector{Tuple{T,Int}} where {T}", "sort(Tuple{T,Int}[(z, 1) for z in v])", "isless"), ("(d::Dict{Int,T})::Pair{Int,T} where {T}", "maximum(d)", "isless"),
+        ("(v::Vector{T})::Vector{T} where {T}", "zeros(T, 2)", "zero"), ("(v::Vector{T})::Matrix{T} where {T<:Comparable}", "ones(T, 2, 2)", "one"),
         # (what a constructor is given is converted to what the container holds)
         ("(v::Vector{T}, s::Vector{String})::Set{T} where {T}", "Set{T}(s)", "convert"), ("(v::Vector{T}, s::Vector{String})::Vector{T} where {T}", "Vector{T}(s)", "convert"), ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2)", "convert"),
         ("(v::Vector{T})::Dict{T,Int} where {T}", "Dict{T,Int}(1 => 2 for z in v)", "convert"), ("(v::Vector{T})::Pair{T,Int} where {T}", "Pair{T,Int}(1, 1)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[1 for z in v if isequal(z, z)]", "convert"),
         ("(v::Vector{T})::Vector{Int} where {T}", "Vector{Int}(v)", "convert"), ("(v::Vector{T})::Vector{T} where {T}", "T[z for z in v if z]", "collect")]
     s = load("function f$sig\n    return $body\nend")
     @test s isa String && occursin(call, s) && occursin("(string:6)", s)
+end
+# a variable bounded by a trait is one type, where it stands at arguments alone too: what is made of its values names it
+@testset "$sig = $body" for (sig, body) in [("(x::T, y::T)::Vector{T}", "[x, y]"), ("(x::T, y::T)::Vector{T}", "T[x, y]"), ("(x::T)::Dict{T,Int}", "Dict{T,Int}(x => 1)"), ("(x::T, y::T)::Set{T}", "Set([x, y])"), ("(x::T)::Base.RefValue{T}", "Ref(x)"), ("(x::T)::Base.RefValue{T}", "Ref{T}(x)"),
+        ("(x::T)::Pair{String,T}", "\"a\" => x"), ("(x::T)::Dict{String,T}", "Dict(\"a\" => x)"), ("(x::T, n::Int)::Vector{T}", "fill(x, n)"), ("(x::T, y::T)::Bool", "any(z -> isequal(z, x), map(identity, [x, y]))")], bound in ("Shape", "Base.Equatable")
+    @test load("@trait Shape begin\n area(s::Shape)::Float64\nend\nfunction f$sig where {T<:$bound}\n    return $body\nend") isa Module
+end
+@testset "a value of a trait: $sig = $body" for (sig, body) in [("(x::Shape, y::Shape)::Vector{Shape}", "Shape[x, y]"), ("(x::Shape)::Base.RefValue{Shape}", "Ref{Shape}(x)"), ("(x::Shape)::Pair{String,Shape}", "\"a\" => x"), ("(x::Shape)::Dict{String,Shape}", "Dict(\"a\" => x)"), ("(v::Vector{Shape})::Vector{Shape}", "sort(v; by = area)")]
+    @test load("@trait Shape begin\n area(s::Shape)::Float64\nend\nfunction f$sig\n    return $body\nend") isa Module
+end
+@testset "Random: $body" for (sig, body, ok) in [("(v::Vector{T})::T", "rand(v)", true), ("(r::Xoshiro, v::Vector{T})::Vector{T}", "shuffle(r, v)", true), ("(r::Xoshiro, v::Vector{T})::Vector{T}", "rand(r, v, 2)", true), ("(v::Vector{T})::T", "rand(\"a\", v)", false)]
+    M = load("using Random\nfunction f$sig where {T}\n    return $body\nend")
+    @test M isa (ok ? Module : String)
+end
+@testset "an item of a tuple" for (bound, R) in [("Base.Equatable", "Bool"), ("IntegerLike", "Bool"), ("Any", "Base.BoolLike")]
+    @test load("function f(x::T, y::T)::$R where {T<:$bound}\n    return x in (y, x)\nend") isa Module
 end
 println("n396_what_base_makes_of_items: OK")

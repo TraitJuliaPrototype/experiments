@@ -1,6 +1,7 @@
 # every.jl [<shard> <of>]: each exported function of Base (and of `Iterators`), called once at each shape of arguments below that Julia's method takes and answers,
 # in a fully typed body at an open item type that returns it, at the result's type (read off a run at `Item`, `Key` or `Float32`): one line each,
-# `<function> <shape> <bound> <result> pass|<the first refusal>`. every.py compares two arms.
+# `<function> <shape> <bound> <result> pass|<the first refusal> <what Julia says at items and keys with no operation of their own>`. every.py compares two arms,
+# and lists the calls that pass at any type and raise a MethodError at such an item: a row, or a rule of the check, that leaves out what the function asks of it.
 #     [A=base] tools-local/onnode.sh -c 24 -m 120G -t 1:00:00 -- bash every.sh
 using TraitWorld
 const SH, OF = length(ARGS) >= 2 ? (parse(Int, ARGS[1]), parse(Int, ARGS[2])) : (0, 1)
@@ -28,18 +29,23 @@ const SHAPES = [
     ("d::Dict{K,T}, k::K, x::T", "d, k, x", 0), ("d::Dict{K,T}, k::K, x::T", "d, x, k", 0), ("d::Dict{K,T}, e::Dict{K,T}, h::Dict{K,T}", "d, e, h", 0), ("s::Set{T}, u::Set{T}, h::Set{T}", "s, u, h", 0), ("d::Dict{K,T}, e::Dict{K,T}", "(a, b) -> a, d, e", 0), ("d::Dict{K,T}, k::K", "d, k, nothing", 0)]
 struct Item; n::Int; end
 struct Key; n::Int; end
+struct Bare; n::Int; end
+struct BareKey; n::Int; end
 Base.isless(a::Item, b::Item) = isless(a.n, b.n)
 Base.isless(a::Key, b::Key) = isless(a.n, b.n)
-const A_KEY, B_KEY, C_KEY = Key(1), Key(2), Key(3)
-values(X) = Dict{Symbol,Any}(:T => eltype(X), :v => copy(X), :w => copy(X), :u => copy(X), :m => [X[1] X[2]; X[3] X[1]], :q => [X[1] X[2]; X[3] X[1]], :s => Set(X), :h => Set(X), :d => Dict(A_KEY => X[1], B_KEY => X[2]), :e => Dict(B_KEY => X[1]), :p => A_KEY => X[1], :k => A_KEY,
+function values(X)
+    A_KEY, B_KEY = (eltype(X) === Bare ? BareKey : Key).(1:2)
+    return Dict{Symbol,Any}(:T => eltype(X), :v => copy(X), :w => copy(X), :u => copy(X), :m => [X[1] X[2]; X[3] X[1]], :q => [X[1] X[2]; X[3] X[1]], :s => Set(X), :h => Set(X), :d => Dict(A_KEY => X[1], B_KEY => X[2]), :e => Dict(B_KEY => X[1]), :p => A_KEY => X[1], :k => A_KEY,
     :t => (X[1], X[2]), :x => X[1], :y => X[2], :z => X[3], :i => 1, :j => 2, :r => 1:2, :b => [true, false, true])
+end
 # the type of Julia's answer at a concrete item type, as a signature writes it; `nothing`: none, or a type of no name there
-function answers(f, call, X)
+function answers(f, call, X; raised = false)
     d = values(X)
-    occursin("d, e, h", call) && (d[:h] = Dict(C_KEY => X[2])); occursin("s, u", call) && (d[:u] = Set(X[1:1]))
+    occursin("d, e, h", call) && (d[:h] = Dict((eltype(X) === Bare ? BareKey : Key)(3) => X[2])); occursin("s, u", call) && (d[:u] = Set(X[1:1]))
     M = Module()
     for (k, x) in d; Core.eval(M, :($k = $x)); end
-    R = try typeof(Core.eval(M, Expr(:call, f, Meta.parse("($call,)").args...))) catch; return nothing end
+    R = try typeof(Core.eval(M, Expr(:call, f, Meta.parse("($call,)").args...))) catch e; return raised && e isa MethodError ? string("raises: no ", e.f) : nothing end
+    raised && return "answers"
     r = replace(string(R), r"\b(Main\.)?Item\b" => "T", r"\b(Main\.)?Key\b" => "K", (X[1] isa Float32 ? (r"\bFloat32\b" => "T",) : ())...)
     return occursin(r"#|Anonymous|typeof\(Main", r) ? nothing : r
 end
@@ -53,22 +59,23 @@ for (M, pre) in ((Base, "Base."), (Base.Iterators, "Iterators."))
     end
 end
 const ORDERS = redirect_stdout(() -> [(name, f, sig, call) for (name, f) in FS for (sig, call, _) in SHAPES], devnull)
-const todo = NTuple{5,String}[]
+const todo = NTuple{6,String}[]
 for (i, (name, f, sig, call)) in enumerate(ORDERS)
     i % OF == SH || continue
     at(X) = redirect_stdio(() -> answers(f, call, X); stdout = devnull, stderr = devnull)
     R = at([Item(1), Item(2), Item(3)])
     if R === nothing
         R = at([1.5f0, 2.5f0, 3.5f0])
-        R === nothing || push!(todo, (name, sig, call, "<:FloatLike", R))
+        R === nothing || push!(todo, (name, sig, call, "<:FloatLike", R, "-"))
     else
-        push!(todo, (name, sig, call, "", R), (name, sig, call, "<:Comparable", R))
+        B = redirect_stdio(() -> answers(f, call, [Bare(1), Bare(2), Bare(3)]; raised = true); stdout = devnull, stderr = devnull)
+        push!(todo, (name, sig, call, "", R, something(B, "raises another error")), (name, sig, call, "<:Comparable", R, "-"))
     end
 end
 row(x...) = println(join(x, '\t'))
 # a module of them, or, where it is refused, what it says of each
 function ask(ts, n)
-    body = join(["function g$i($sig)::$R where {" * (occursin("K", sig) ? "K,T$w" : "T$w") * "}\n    return $name($call)\nend" for (i, (name, sig, call, w, R)) in enumerate(ts)], "\n")
+    body = join(["function g$i($sig)::$R where {" * (occursin("K", sig) ? "K,T$w" : "T$w") * "}\n    return $name($call)\nend" for (i, (name, sig, call, w, R, B)) in enumerate(ts)], "\n")
     said = try
         redirect_stderr(() -> include_string(Main, "module $n\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport $(join(["g$i" for i in eachindex(ts)], ", "))\n$body\nend", "$n.jl"), devnull); ""
     catch e
@@ -79,9 +86,9 @@ function ask(ts, n)
         h = length(ts) ÷ 2
         return (ask(ts[1:h], n * "a"); ask(ts[h+1:end], n * "b"))
     end
-    for (i, (name, sig, call, w, R)) in enumerate(ts)
+    for (i, (name, sig, call, w, R, B)) in enumerate(ts)
         m = match(Regex("^  g$i: (.*)\$", "m"), said)
-        row(name, call, "T" * w, R, m === nothing ? (occursin("PackageCheckError", said) || said == "" ? "pass" : first(replace(said, '\n' => ' ', '\t' => ' '), 200)) : first(m[1], 300))
+        row(name, call, "T" * w, R, m === nothing ? (occursin("PackageCheckError", said) || said == "" ? "pass" : first(replace(said, '\n' => ' ', '\t' => ' '), 200)) : first(m[1], 300), B)
     end
 end
 for (j, ts) in enumerate(Iterators.partition(todo, 40)); ask(collect(ts), "Q$(SH)x$j"); end
