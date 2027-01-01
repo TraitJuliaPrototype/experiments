@@ -132,6 +132,7 @@ function genmem(r, w)
     elseif x < 0.95; s = curly(:Type, gent(r, w, 1)); ps = Par[]
     else; s = curly(:Tuple, gent(r, w, 0)); ps = Par[]; end
     s == t.name && return nothing
+    d = find(w, bare(s)); d !== nothing && d.kind !== :trait && bare(d.super) === t.name && return nothing      # (declared with its definition)
     a = isempty(t.pars) ? t.name : curly(t.name, !isempty(ps) && chance(r, 0.6) ? ps[1].name : arg0(r, w, t))
     Mem(a, s, ps)
 end
@@ -142,7 +143,8 @@ function paths(x, p = Int[], out = Vector{Int}[])
     if x.head === :where; paths(x.args[1], vcat(p, 1), out); for i in 2:length(x.args); b = x.args[i]; b isa Expr && for j in eachindex(b.args); b.head in (:<:, :>:) && j == 1 && continue; b.head === :comparison && !(j in (1, 5)) && continue; paths(b.args[j], vcat(p, i, j), out); end; end
     elseif x.head === :curly; for i in 2:length(x.args); a = x.args[i]; a isa Expr && a.head in (:<:, :>:) && length(a.args) == 1 ? paths(a.args[1], vcat(p, i, 1), out) : paths(a, vcat(p, i), out); end
     elseif x.head === :tuple; for i in eachindex(x.args); paths(x.args[i], vcat(p, i), out); end
-    elseif x.head === :call; paths(x.args[1], vcat(p, 1), out); end
+    elseif x.head === :call; paths(x.args[1], vcat(p, 1), out)
+    elseif x.head === :(::); paths(x.args[1], vcat(p, 1), out); paths(x.args[2], vcat(p, 2), out); end
     out
 end
 at(x, p) = isempty(p) ? x : at(x.args[p[1]], p[2:end])
@@ -225,3 +227,7 @@ function genval(r, w, n = 1)
     if x < 0.45 || isempty(ds); return chance(r, 0.6) ? 1 : :nothing; end
     d = pick(r, ds); t = app(r, w, d, 1, Symbol[]); Expr(:call, t isa Symbol || any(a -> a isa Expr && a.head === :<:, t.args) || length(t.args) - 1 < length(d.pars) ? (isempty(d.pars) ? d.name : curly(d.name, (p.ub === nothing ? :Int : :S for p in d.pars)...)) : t)
 end
+"The type of a value, as written."
+tyof(v) = v === 1 ? :Int : v === :nothing ? :Nothing : v isa Expr && v.head === :tuple ? curly(:Tuple, map(tyof, v.args)...) : v isa Expr && v.head === :call ? v.args[1] : :Any
+"The value behind an assertion of a wider type: what code knows of it."
+known(r, w, v) = (t = tyof(v); for _ in 1:rand(r, 1:3); t = widen(r, w, t); end; Expr(:(::), v, t))

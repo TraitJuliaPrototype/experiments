@@ -82,16 +82,18 @@ function script(c::Case)
     end
     c.q in (:call, :applicable) && append!(base, Any[(:do, l) for l in methodlines2(c.args[1])])
     e = QUESTIONS[c.q](c.args...)
-    c.law == "L4.ref" && return [vcat(base, H, (:ask, e)), vcat(base, Any[(:do, text(c.world.mems[i])) for i in inforce(c.hist)], (:ask, e))]
-    c.law in ("L3.back", "L7.world") && return [vcat(base, (:ask, e), H, (:ask, e))]
+    each(h) = reduce(vcat, Any[Any[x, (:ask, e)] for x in h]; init = Any[]); asked = c.form === :asked      # `:asked`: the question is asked after every step
+    c.law == "L4.ref" && return [asked ? vcat(base, (:ask, e), each(H)) : vcat(base, H, (:ask, e)), vcat(base, Any[(:do, text(c.world.mems[i])) for i in inforce(c.hist)], (:ask, e))]
+    c.law in ("L3.back", "L7.world") && return [asked ? vcat(base, (:ask, e), each(H)) : vcat(base, (:ask, e), H, (:ask, e))]
     c.law == "L3.grow" && return [vcat(base, H[1:end-1], (:ask, e), H[end:end], (:ask, e))]
     f, call = compiled(c, :f); [vcat(base, H[1:c.at], (:do, f), (:ask, call), reduce(vcat, Any[Any[h, (:ask, call)] for h in H[c.at+1:end]]; init = Any[]), (:ask, e))]
 end
-"The question as a function: the values written in it, taken as arguments, or read from a `Ref{Any}`."
+"The question as a function: the values written in it, taken as arguments, or read from a `Ref{Any}`. A value may stand behind an assertion, `v::T`: then the code knows `T` of it."
 function compiled(c, f, g = :g)
     vs = c.form === :lit ? Int[] : valueargs(c.q, c.args); a = copy(c.args); ns = [Symbol(:x, i) for i in vs]
-    for (n, i) in zip(ns, vs); a[i] = c.form === :ref ? :($n[]) : n; end
-    string(Expr(:call, f, ns...), " = ", subst(QUESTIONS[c.q](a...), Dict{Symbol,Any}(:g => g))), Expr(:call, f, (c.form === :ref ? :(Ref{Any}($(c.args[i]))) : c.args[i] for i in vs)...)
+    val(x) = x isa Expr && x.head === :(::) ? x.args[1] : x; typ(x, y) = x isa Expr && x.head === :(::) ? Expr(:(::), y, x.args[2]) : y
+    for (n, i) in zip(ns, vs); a[i] = typ(a[i], c.form === :ref ? :($n[]) : n); end
+    string(Expr(:call, f, ns...), " = ", subst(QUESTIONS[c.q](a...), Dict{Symbol,Any}(:g => g))), Expr(:call, f, (c.form === :ref ? :(Ref{Any}($(val(c.args[i])))) : val(c.args[i]) for i in vs)...)
 end
 "Whether the answers (a vector per program) break the law."
 function broken(c::Case, ans)
@@ -99,7 +101,7 @@ function broken(c::Case, ans)
     c.law == "answers" && return startswith(ans[1][1], "raises")
     haskey(STATIC, c.law) && return !any(startswith("raises"), ans[1]) && STATIC[c.law][3](ans[1])      # (a type that cannot be made breaks nothing)
     a = ans[1]
-    c.law == "L4.ref" ? a[1] != ans[2][1] : c.law == "L4.old" ? a[end-1] != a[end] : c.law == "L3.grow" ? a[1] == T && a[2] != T : a[1] != a[2]
+    c.law == "L4.ref" ? a[end] != ans[2][end] : c.law == "L4.old" ? a[end-1] != a[end] : c.law == "L3.grow" ? a[1] == T && a[2] != T : a[1] != a[end]
 end
 says(law) = haskey(STATIC, law) ? STATIC[law][1] : get(TIMED, law, "every question at types that can be made ends, raises nothing and ends no session")
 "The program as a user runs it. `ans`: the answers, written beside the questions."
@@ -115,18 +117,19 @@ function program(c::Case, k = 1; ans = nothing)
 end
 
 """
-The case with no trait in it: a trait becomes an abstract type, a membership by `@implement` a declared supertype, where the type has none.
-It is what v1.13.2 is asked, to tell plain Julia's violations from ours. `nothing`: a law that needs a history.
+The case with no trait in it, which v1.13.2 is asked, to tell plain Julia's violations from ours: a trait becomes an abstract type, and a
+membership in force when the question is asked a declared supertype, where the type has none. A law about the declared relation is asked with no
+membership: a type that only a membership admits cannot be made then, and its violation is ours. `nothing`: a violation that needs a history.
 """
 function analog(c::Case)
-    c.law in ("L1.refl0", "L1.trans0", "L2.under0", "L2.above0", "L5.under0", "L7.join0") && return analog(Case(chop(c.law), c.world, c.hist, c.args, c.q, c.form, c.at))
-    (haskey(STATIC, c.law) && c.law != "L1.contains") || c.law == "answers" || return nothing
+    zero = endswith(c.law, "0"); c.law == "L1.contains" && return nothing; haskey(TIMED, c.law) && (c.law != "L4.old" || !isempty(c.hist) || c.q === :decl) && return nothing
     ds = [Dec(d.kind === :trait ? :abstract : d.kind, d.name, d.pars, d.super, false) for d in c.world.decs]
-    for i in unique(last.(c.hist)); m = c.world.mems[i]; n = bare(m.member); k = findfirst(d -> d.name === n && d.super === nothing, ds); k === nothing && continue
+    for i in (zero ? Int[] : inforce(c.hist)); m = c.world.mems[i]; n = bare(m.member); k = findfirst(d -> d.name === n && d.super === nothing, ds); k === nothing && continue
         t = findfirst(d -> d.name === bare(m.trait), ds); d = ds[k]; isempty(d.pars) == (m.member isa Symbol) || continue
-        sub = Dict{Symbol,Any}(); m.member isa Symbol || (any(a -> !(a isa Symbol), m.member.args[2:end]) && continue; sub = Dict{Symbol,Any}(a => p.name for (a, p) in zip(m.member.args[2:end], d.pars)))
-        new = Dec(d.kind, d.name, d.pars, subst(m.trait, sub), false); t < k ? (ds[k] = new) : d.kind === :struct ? (deleteat!(ds, k); insert!(ds, t, new)) : nothing
+        m.member isa Symbol || all(a -> a isa Symbol, m.member.args[2:end]) || continue
+        sub = m.member isa Symbol ? Dict{Symbol,Any}() : Dict{Symbol,Any}(a => p.name for (a, p) in zip(m.member.args[2:end], d.pars))
+        new = Dec(d.kind, d.name, d.pars, subst(m.trait, sub), false); t < k ? (ds[k] = new) : d.kind === :struct && !isempty(ds) && (deleteat!(ds, k); insert!(ds, t, new))
     end
-    Case(c.law, World(ds, Mem[]), Tuple{Symbol,Int}[], c.args, c.q, c.law == "answers" ? c.form : :none, 0)
+    Case(zero ? chop(c.law) : c.law, World(ds, Mem[]), Tuple{Symbol,Int}[], c.args, c.q, c.law in ("answers", "L4.old") ? c.form : :none, 0)
 end
 hastrait(c) = !isempty(c.hist) || any(d -> d.kind === :trait, decs(c))

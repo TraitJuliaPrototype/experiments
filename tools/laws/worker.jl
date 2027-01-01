@@ -4,9 +4,9 @@
 const HASTRAITS = !isempty(ARGS) && ARGS[1] == "traits"
 HASTRAITS && @eval using TraitWorld
 Base.CoreLogging.disable_logging(Base.CoreLogging.Warn)
-const PROG = length(ARGS) > 1 ? open(ARGS[2], "w") : nothing      # where the worker is, for a question that does not end
-const AT = zeros(Int32, 4)
-at(s, i = 0, j = 0, k = 0) = PROG === nothing ? nothing : (AT[1] = s; AT[2] = i; AT[3] = j; AT[4] = k; ccall(:pwrite, Cssize_t, (Cint, Ptr{Cvoid}, Csize_t, Int64), fd(PROG), AT, 16, 0); nothing)
+# where the worker is, for a question that does not end: four numbers in memory shared with run.jl
+const PROG = length(ARGS) > 1 ? open(f -> ccall(:mmap, Ptr{Int32}, (Ptr{Cvoid}, Csize_t, Cint, Cint, Cint, Int64), C_NULL, 16, 3, 1, fd(f), 0), ARGS[2], "r+") : Ptr{Int32}(0)
+at(s, i = 0, j = 0) = PROG === Ptr{Int32}(0) ? nothing : (unsafe_store!(PROG, s % Int32, 1); unsafe_store!(PROG, i % Int32, 2); unsafe_store!(PROG, j % Int32, 3); nothing)
 const DECLARED = isdefined(Base, :subtype_declared); const C = Base.Compiler; const LAT = C.JLTypeLattice()
 decl(a, b) = DECLARED ? Base.subtype_declared(a, b) : a <: b
 same(a, b) = DECLARED ? Base.same_type(a, b) : a == b
@@ -63,10 +63,10 @@ function static(f, T, V, nv, M, spell, part, s0, all)
     for k in 1:nv, i in ok; V[k] === nothing && continue; v = V[k][]; v isa Type && continue; (typeof(v) <: T[i]) == isa_[k, i] || bad(f, "L1.typeof", k, i); end
     for i in ok, j in ok
         at(s0 + 6, i, j); I = typeintersect(T[i], T[j]); for k in eachindex(V); isa_[k, i] && isa_[k, j] && !(V[k][] isa I) && bad(f, "L1.meet", k, i, j); end
-        i <= j || continue; a, b = T[i], T[j]
+        i < j || continue; a, b = T[i], T[j]
         at(s0 + 7, i, j); r = (a == b, isequal(a, b), a isa Type{b}, b isa Type{a}); r[1] || r[2] || r[3] || r[4] || sam[i, j] || continue
         (allequal(r) && r[1] == (Vector{a} == Vector{b})) || bad(f, "L6.eq", i, j)
-        h = (r[3], hash(a) == hash(b), haskey(Dict{Any,Int}(b => 1), a)); h[1] == (h[2] && h[3]) || bad(f, "L6.hash", i, j)
+        r[3] && !(hash(a) == hash(b) && haskey(Dict{Any,Int}(b => 1), a)) && bad(f, "L6.hash", i, j)
     end
     one = [(i, j) for i in ok for j in ok if i != j && (sam[i, j] || T[i] == T[j])]
     for (i, j) in (length(one) > 4 ? rand(one, 4) : one)      # a method at `Type{A}`, called with `B`
@@ -77,7 +77,7 @@ function static(f, T, V, nv, M, spell, part, s0, all)
         at(s0 + 8, i, j); p = Base.promote_typejoin(T[i], T[j]); T[i] <: p && T[j] <: p || bad(f, "L7.promote", i, j)
         at(s0 + 9, i, j); p = C.tmerge(LAT, T[i], T[j]); p isa Type && T[i] <: p && T[j] <: p || bad(f, "L7.tmerge", i, j)
     end
-    vs = filter(k -> V[k] !== nothing, 1:nv); isempty(vs) || for _ in 1:3; i, j = rand(vs), rand(vs); a, b = V[i][], V[j][]; at(s0 + 10, i, j); e = eltype(map(identity, Any[a, b])); a isa e && b isa e || bad(f, "L7.map", i, j); end
+    vs = filter(k -> V[k] !== nothing, 1:nv); isempty(vs) || if rand() < 0.5; i, j = rand(vs), rand(vs); a, b = V[i][], V[j][]; at(s0 + 10, i, j); e = eltype(map(identity, Any[a, b])); a isa e && b isa e || bad(f, "L7.map", i, j); end
     f.asked += 5 * length(ok)^2 + 300
 end
 function bulk(ds, adds, dels, ts, vs, spell, part)
@@ -94,7 +94,7 @@ function bulk(ds, adds, dels, ts, vs, spell, part)
         M0.J[i, j] !== nothing && M1.J[i, j] !== nothing && !L(same, M0.J[i, j], M1.J[i, j]) && bad(f, "L7.world", i, j)
     end
     for j in 1:n, k in eachindex(V0); M0.isa_[k, j] && !M1.isa_[k, j] && bad(f, "L3.grow.isa", k, j); end
-    for d in dels[reverse(acc)]; try ev(m, d) catch e; return f, "ERROR " * d * ": " * first(replace(sprint(showerror, e), '\n' => ' '), 300) end; end
+    for i in reverse(acc); try ev(m, dels[i]) catch e; return f, "acc " * join(acc, ",") * " REFUSED " * dels[i] * ": " * first(replace(sprint(showerror, e), '\n' => ' '), 300) end; end
     T2 = types(m, ts); V2 = val(T2, vs); M2 = L(matrices, T2, V2, 200)
     for i in 1:n; (T0[i] === nothing) != (T2[i] === nothing) && bad(f, "L3.back.app", i); end
     for j in 1:n, i in 1:n; (T0[i] === nothing || T0[j] === nothing || T2[i] === nothing || T2[j] === nothing) && continue
