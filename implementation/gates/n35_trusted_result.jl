@@ -193,8 +193,8 @@ for f in fforms
     expect("wrapper", Traits, f, :vwrap, :Callable, (:checked, :own))
 end
 expect("wrapper", Traits, :wrap_own, :vf, :Callable, (:own,))
-expect("operation", Traits, :op_direct, :vm, :typeassert, (:checked,))
-expect("operation", Traits, :op_passed, :vm, :typeassert, (:checked,))
+expect("operation", Traits, :op_direct, :vm, :declared, (:checked,))      # (the error names the operation, the member and the method)
+expect("operation", Traits, :op_passed, :vm, :declared, (:checked,))
 Base.invokelatest(getglobal, Ops, :OBHELP_REFUSED) || (println("Ops: a method below the body outside the declared result was not refused"); global nfail += 1)
 for f in (:where_op, :family_op, :abstract_op, :forward_op, :field_op, :kept_op)
     r = run1(Ops, f, :vbo)

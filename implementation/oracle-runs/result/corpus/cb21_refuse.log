@@ -1,0 +1,12 @@
+WARNING: Detected access to binding `N_CB21.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+CB21  a member's method breaks its contract, called at a box                     must refuse PASS  [bounds, own reason; dispatch,result]  refused at its package: PackageCheckError: the check of Main.N_CB21 refused 1 of 3 methods vb: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: T
+  tripwire: 4 frames, 0 statements at a stand-in, 0 hits
+  past the edges: 0 frames with faults; undecided: 0 answers
+        vb: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Float64} (string:9)
+        vb: result: Float64 is a member of Main.N_CB21.Vb (`Tuple{typeof(Core.implements), Type{Main.N_CB21.Vb}, Type{Float64}}`, Main.N_CB21), and with this method it does not keep the contract: returns Any, outside the contract's Int64 
+LIMIT: peak 286 MB, 2 s

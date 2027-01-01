@@ -1,0 +1,13 @@
+node csp14c02, load 105.19 102.79 102.90, 2027-01-01T21:48:35+01:00, julia f8d7124bbc, TraitWorld eee5c84
+a fully typed member: refused: ImplementError: Main.F.P cannot be a member of Main.F.Nx2 /   - nx's method at Main.F.P infers its result as Tuple{DataType, Int64}, outside the declared Tuple{Ty2, Int} = Tuple{Main.F.Ty2, Int64}
+the traits, their members in no mode: refused: ImplementError: Main.G.P cannot be a member of Main.G.Nx /   - nx's method at Main.G.P infers its result as Tuple{DataType, Int64}, outside the declared Tuple{Ty, Int} = Tuple{Main.G.Ty, Int64}
+nm(nx(p)[1]) at the trait: refused: PackageCheckError: the check of Main.U1 refused 1 of 1 methods /   name1: nomethod: no method for a part of the call's type, Tuple{typeof(Main.G.nm), Int64}: Tuple{typeof(Main.G.nm), Union{Int64, Main.G.Ty}} (string:6)
+the same, unpacked:        passes
+a loop over Iterable{Ty}:  passes
+WARNING: Imported binding G.df was undeclared at import time during import to U4.
+a declared function:       refused: PackageCheckError: the check of Main.U4 refused 1 of 1 methods /   name4: dispatch: left to dispatch: a call of a value of type Any, whose function is not known: Tuple{Any, Main.G.Nx} (string:6) /   name4: dispatch: left to dispatch: Tuple{typeof(Base.indexed_iterate), Any, Int64} (string:6) /   name4: dispatch: left to dispatch: Tuple{typeof(Base.indexed_iterate), Any, Int64, Any} (string:6) /   name4: dispatch: left to dispatch: Tuple{typeof(Main.G.nm), Any} (string:6) /   name4: notyet: not yet: an obligation on another package's code that no check discharged: Tuple{typeof(Main.G.nm), Any} (string:6)
+run, name1(P()): MethodError: no method matching name1(::Main.G.P) / The function `name1` exists, but no method is defined for this combination of argument types. / Hint: `P` is not a member of `Nx`; `@implement Nx P`
+run, name2(mk()): UndefVarError: `mk` not defined in `Main.G` / Suggestion: check for spelling errors or missing imports.
+run, name3(Ty[Int, Int]): 6
+run, name4(mk()): UndefVarError: `mk` not defined in `Main.G` / Suggestion: check for spelling errors or missing imports.
+exit 0
