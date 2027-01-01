@@ -46,6 +46,7 @@ The second way, by the instances that the process compiled for itself (`--trace-
    - The reading: `closed_build_reinfer!` ends every instance that met a split. `closed_outgrown`, the check's rule, ends only those that read a set with other members now.
    - In a build "no set grew" is asked of all sets together (`closed_candidates_grew`).
    - The check of the same program takes 5.4 s in all (`logs/one.log`), but it infers no `__init__` and no code of the build script.
+   - The compiler's check alone, from nothing and without what the library gives it: 4 rounds in 9.3, 9.6 and 3.4 s (`logs/check-rounds.log`, one process; it reports 49 errors so, and why the third is faster is not known). So the gain of its rule is not read from this.
 4. Smaller: `_start`'s `precompile(main)` in a trimmed build, 1.69 s, whose result nothing reads (`logs/under-compile_hint.txt`); the verifier for a file was in no image, 0.8 s (`logs/parts.log`).
 
 **What is serial but independent.** LLVM already runs in 4 threads. Inference is serial. The process starts only after the check has passed; its first 4.5 s do not depend on the check (proposal 2).
@@ -137,7 +138,8 @@ Gains are read from the profiles. None is measured.
   - n75 failed on the base too. With repair 6 it passes (`logs/n75.log`).
   - n144 needs the directory `w352/logs`, which git does not hold; with it the gate passes (`logs/gates-again.log`).
   - n246 and n271 were **changed by this stage**, and pass since (`logs/gates-again.log`). n246 matched the letter `o` in the word `none`: before, `_start`'s hint had always inferred the function first. n271 read a trace file that Julia makes only where an instance is compiled: now none is.
-- Not run: `corpus`, `suites`, `base`, `scan`, `record`; Julia's own tests.
+- On the final heads, 4be04f48fe and 1104f54 (`../oracle-runs/btime2/`): the library's files 29 of 29; `corpus` 479 of 484 with 5 expected failures, and `base`, both equal to the reference run `wrap2`. `scan` and `record` were still running at this commit.
+- Not run: `suites`; the gates again after repair 6, but for n75.
 
 ## 6. How to run
 
@@ -174,4 +176,4 @@ Ready to paste into `writeup/record/findings.md`:
 ## Next
 
 1. Judge proposal 1 once `result` is merged: count per round what grew, and test finding 1304 first.
-2. Before a merge: the oracles not run (§5).
+2. Before a merge: `suites`, and the gates on the final heads (§5).
