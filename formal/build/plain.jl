@@ -57,3 +57,6 @@ println("f(Va{T},Any) | f(Am{X},M)                 at (Va{X},M): ", w(k2, Va{X}(
 k3(x::Vec{Va{T}}) where {T} = 1
 k3(x::Vec{<:Am{X}}) = 2
 println("f(Vec{Va{T}}) | f(Vec{<:Am{X}})           at (Vec{Va{X}}): ", w(k3, Vec(Va{X}(M()), Va{X}(M()))))
+k4(x::T) where {T<:Union{P,R}} = 1
+k4(x::Ab) = 2
+println("f(T) T<:Union{P,R} | f(Ab)                at (R): ", w(k4, R()))

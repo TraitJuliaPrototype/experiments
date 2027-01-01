@@ -3,7 +3,7 @@
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
-- The model is about 900 lines, longer than the plan's "some hundred"; the known cases and the proofs are 350 more. It agrees with the build on all 50 calls written by hand, 21 wrong and 29 right, and on every call and subtype test of the random programs (§8). Where the two differ is the package check: the build's passes some wrong programs, and refuses some right ones (§8).
+- The model is about 1,000 lines, longer than the plan's "some hundred"; the known cases, the families and the proofs are 550 more. It agrees with the build on all 50 calls written by hand, 21 wrong and 29 right, and on every call and subtype test of the random programs (§8). Where the two differ is the package check: the build's passes some wrong programs, and refuses some right ones (§8).
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
@@ -145,7 +145,10 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 
 **In short**
 - **The nine refutations hold,** read again on the build with every method checked (below), and after each repair of the model. One of them, C's at a box, needs its caller in a module of its own (1318).
-- **Which method a call takes, how the run ends, and every subtype test agree** in all programs of the last run: 36,225 calls, 36,159 runs, 41,448 tests (`logs/bulk4.log`). Before that the comparison found eight faults of the model, five in dispatch and three in the check; they are repaired.
+- **Which method a call takes, how the run ends, and every subtype test agree** in the last two runs, with the model of both stages: 5,760 programs, 115,737 calls, 115,583 runs, 132,372 tests (`logs/bulk5.log`, `logs/bulk6.log`), **but for three calls and one run.**
+  - The three calls, and how they end, are two pairs of methods that the model called ambiguous (fault 8 below). Repaired. Of the 5,760 programs the repair changes six; asked again, they agree (`logs/again.log`).
+  - The run ends in the build's `ImplementError`: a family is judged there at its first use (traits §5.10), and in the model where it is stated.
+  - Before these runs the comparison found eight other faults of the model, five in dispatch and three in the check; they are repaired.
 - **The repaired options stand, with one rule put right.** S4 speaks of "no method" and was never broken. But with later definitions a checked call could still end with a value that does not convert to its declared result: 20,413 calls under B', 35,168 under C' (commit `48af8b7e7`, `logs/laterfamily.log`), a `MethodError` too on the build. The model compared the results of two methods at the signature only. Now it compares them wherever both take a call, and no option ends so (§5).
 - **The package check is where the two differ.** On the build it passes programs that raise **with no union and no box at hand,** in six ways (1310 to 1314, 1319), and it refuses right programs in three others (1315 to 1317).
 
@@ -162,24 +165,24 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 - **Made small by machine:** every program one step smaller is tried while the same kind of disagreement stays (`step`).
 - **To run:** `tools-local/onnode.sh -c 12 -- compare.sh <name> <seed> <parts> <programs in a part>`; one program: `.lake/build/bin/compare gen <seed> <n> <n+1>`.
 
-**Counts** (`logs/bulk4.log`, julia ad32c3a416, TraitWorld eee5c84, product setting; the run was stopped after the parts named in its log; `try1.log`, `try2.log` and `bulk3.log` are runs before the last repairs):
+**Counts of the last run** (`logs/bulk6.log`, julia ad32c3a416, TraitWorld eee5c84, product setting; the other logs, `try1`, `try2` and `bulk3` to `bulk5`, are runs before the last repairs):
 
 | What | Asked | The same | How they are distributed |
 |---|---|---|---|
-| (a) which method | 36,225 | 36,225 | a method 14,508, a box's own 2,579, none 19,084, ambiguous 54 |
-| (b) `A <: B` | 20,724 | 20,724 | yes 3,819, no 16,905 |
-| (b) by declared types alone | 20,724 | 20,724 | yes 3,104, no 17,620 |
-| (d) how the run ends | 36,159 | 36,159 | a value 14,082, no method 20,291, a value does not convert 1,648, no such field 84, ambiguous 54 |
+| (a) which method | 58,155 | 58,154 | a method 23,007, a box's own 4,098, none 30,946, ambiguous 103 |
+| (b) `A <: B` | 33,115 | 33,115 | yes 6,106, no 27,009 |
+| (b) by declared types alone | 33,115 | 33,115 | yes 4,968, no 28,147 |
+| (d) how the run ends | 58,071 | 58,069 | a value 22,575, no method 32,767, a value does not convert 2,478, no such field 143, ambiguous 106 |
 
 | (c) The check says of | taken by both | refused by both | model takes, build refuses | model refuses, build takes |
 |---|---|---|---|---|
-| a method | 5,714 | 652 | 323 | 41 |
-| a membership | 3,411 | 164 | 0 | 0 |
+| a method | 9,146 | 962 | 531 | 61 |
+| a membership | 5,555 | 216 | 0 | 1 |
 
-- 1,800 programs: 1,370 with fully typed signatures, 430 without. The calls of 471 were asked in a module that passed the build's check, of 1,329 in a plain one.
-- 266 calls of a checked module entered the method and lacked one inside, in the model and on the build: S4 is false under today's rule, and random programs meet it.
-- 66 runs were not asked: endless recursion.
-- Two methods' results: neither narrower: model taken, build refused: 75; one narrower: model taken, build refused: 39; model refused, build refused: 32; model refused, build taken: 5.
+- 2,880 programs: 2,121 with fully typed signatures, 759 without. The calls of 751 were asked in a module that passed the build's check, of 2,128 in a plain one.
+- 427 calls of a checked module entered the method and lacked one inside, in the model and on the build: S4 is false under today's rule, and random programs meet it.
+- 84 runs were not asked: endless recursion.
+- Two methods' results: neither narrower: model taken, build refused: 122; one narrower: model taken, build refused: 43; model refused, build refused: 52; model refused, build taken: 5.
 
 ### The nine refutations, read again
 
@@ -199,6 +202,7 @@ Each is pinned by an example in `Formal/Known.lean`; v1.13.2's order of two meth
 5. **`x isa Vec{M}` at `x::Vec{T}`** was read as never true.
 6. **A method with an equal signature replaces** the earlier one.
 7. **The results of two methods are compared wherever both take a call** (`meetings` in `Check.lean`): at a member behind `x::X`, at each part of a union, at a family that is in the trait for some parameters, at two arguments of one type. Before: at the signature's own stand-ins. So `g(x::X)::Dynamic{X}` passed beside `g(x::T)::T where {T}`.
+8. **The order of two methods, argument by argument, had two gaps:** a type comes before an abstract type that it is declared under, at other parameters too (`h(x::Vec{T})` before `h(x::Am{X})` with `Vec{T} <: Am{T}`); and a variable bounded by a union is read like the union. Both as in v1.13.2.
 
 ### Faults of the build's check
 

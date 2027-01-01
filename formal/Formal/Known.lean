@@ -203,6 +203,7 @@ def tx : List Var := [{ name := "T", bound := .con "Adds" }]
 def w1 : World := (load A [.abstract "Ab", .struct "M", .struct "S" [] [] (.con "Ab"), .struct "N"]).toOption.getD {}
 def order1 (p q : List Ty) : Bool × Bool := (w1.narrower (sig [] p) (sig [] q), w1.narrower (sig [] q) (sig [] p))
 #guard order1 [U] [.con "Ab"] == (true, false)
+#guard (w1.narrower (sig [{ name := "T", bound := U }] [T]) (sig [] [.con "Ab"]), w1.narrower (sig [] [.con "Ab"]) (sig [{ name := "T", bound := U }] [T])) == (true, false)   -- a variable bounded by it too
 #guard order1 [U] [.union (.con "N") S] == (false, false)
 #guard order1 [.union (.con "N") S] [.union M (.con "Ab")] == (true, false)
 #guard order1 [U, .any] [.con "Ab", M] == (false, false)

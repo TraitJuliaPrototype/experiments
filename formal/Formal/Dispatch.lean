@@ -203,9 +203,12 @@ def Method.only (m : Method) (i : Nat) : Method :=
   { m with params := ps, vars := m.vars.filter fun v => ps.any fun (_, t) => t.subst [(v.name, .any)] != t }
 
 /-- A union as an argument comes before a type that takes one of its parts, if that type comes before none of them: `Union{M,S}` before
-an abstract type above `S` (`build/plain.jl`, the same in v1.13.2). Both methods have one argument. -/
+an abstract type above `S` (`build/plain.jl`, the same in v1.13.2); so does a variable bounded by the union. Both methods have one argument. -/
 def World.partWithin (w : World) (a b : Method) : Bool :=
-  let split := fun (m : Method) => m.params.flatMap fun (x, t) => t.parts.map fun p => ({ m with params := [(x, p)] } : Method).only 0
+  let known := fun (m : Method) (t : Ty) => match m.vars.find? (fun v => t == .var v.name) with
+    | some v => if (v.bound matches .union ..) then v.bound else t
+    | none => t
+  let split := fun (m : Method) => m.params.flatMap fun (x, t) => (known m t).parts.map fun p => ({ m with params := [(x, p)] } : Method).only 0
   let parts := split a
   parts.length > 1 && parts.any (w.within · b) && !(split b).any fun q => parts.any (w.within q ·)
 
