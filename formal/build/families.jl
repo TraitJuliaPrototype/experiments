@@ -50,6 +50,22 @@ function pairit(x::T)::Vec{T} where {T}; Vec(keep(x), x); end
 function keep(x::S)::M; M(); end
 end""")
 tr("pairit(S()), the later method at one type", () -> Q2c.pairit(S()))
+mod("""module Q2d
+using TraitWorld, ..Base0
+@enforce_fully_typed @trait_module
+export keep
+function keep(x::T)::T where {T}; x; end
+function pairit(x::T)::Vec{T} where {T}; Vec(keep(x), x); end
+function keep(x::S)::M; M(); end
+end""")
+mod("""module Q2e
+using TraitWorld, ..Base0
+@enforce_fully_typed @trait_module
+function keep(x::T)::T where {T}; x; end
+function keep(x::S)::M; M(); end
+function pairit(x::T)::Vec{T} where {T <: Adds}; Vec(keep(x), x); end
+end""")
+tr("pairit(S()), bounded by a trait", () -> Q2e.pairit(S()))
 println("--- a family whose method is plain, as Base's are, and a checked caller at the trait")
 mod("""module Plain
 using ..Base0

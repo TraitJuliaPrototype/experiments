@@ -1,4 +1,4 @@
-node csp14c02, load 94.58 95.44 96.81, 2027-01-01T23:06:40+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c02, load 94.62 95.28 96.62, 2027-01-01T23:08:18+01:00, julia f8d7124bbc, TraitWorld eee5c84
    module Base0                                        => passes the check
 --- the later method gives an `M` where the wider one promises the argument's own type
    module Q1                                           => passes the check
@@ -12,6 +12,9 @@ node csp14c02, load 94.58 95.44 96.81, 2027-01-01T23:06:40+01:00, julia f8d7124b
    run    pairit(S()), the wide method written last    => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
    module Q2c                                          => passes the check
    run    pairit(S()), the later method at one type    => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+   module Q2d                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.Q2d refused 1 of 2 methods |   keep: result: returns M, outside the declared S (none:7)
+   module Q2e                                          => passes the check
+   run    pairit(S()), bounded by a trait              => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
 --- a family whose method is plain, as Base's are, and a checked caller at the trait
    module Plain                                        => passes the check
    module Q3                                           => passes the check
