@@ -1,0 +1,38 @@
+node csp14c03, load 77.92 81.45 92.31, 2027-01-01T21:47:24+01:00, julia f493fafdd4, TraitWorld 2d0ddaa
+* a search that may find nothing (Union{Nothing,Int})
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C1): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: the check of Main.C1 refused 1 of 1 methods /   pos: result: Main.C1.T is a member of Main.Lib.Idx (`Tuple{typeof(Core.implements), Type{Main.Lib.Idx}, Type{Main.C1.T}}`, Main.C1), and with this method it does not keep the contract: returns Union{Nothing, Int64}, outside the contract's Int64 (string:1)
+    the call: TypeError: in the declared result: the call `pos(::Main.C1.T, ::Int64)` ran the method `pos(t::Main.C1.T, i::Int64) @ Main.C1 string:1`; `Main.C1.T` is a member of `Idx`, which declares `pos(::Main.Lib.Idx, ::Int64)::Int64`, expected Int64, got a value of type Nothing /   The method breaks the declaration, and the code that called it takes a result only within it. Return within Int64, or write the method's result; `c
+* an Int in one branch, a Float64 in the other
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C2): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: the check of Main.C2 refused 1 of 1 methods /   area: result: Main.C2.T is a member of Main.Lib.Area (`Tuple{typeof(Core.implements), Type{Main.Lib.Area}, Type{Main.C2.T}}`, Main.C2), and with this method it does not keep the contract: returns Union{Float64, Int64}, outside the contract's Float64 (string:1)
+    the call: TypeError: in the declared result: the call `area(::Main.C2.T)` ran the method `area(t::Main.C2.T) @ Main.C2 string:1`; `Main.C2.T` is a member of `Area`, which declares `area(::Main.Lib.Area)::Float64`, expected Float64, got a value of type Int64 /   The method breaks the declaration, and the code that called it takes a result only within it. Return within Float64, or write the method's result; `check_declared(M)` l
+* a String or missing
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C3): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: the check of Main.C3 refused 1 of 1 methods /   label: result: Main.C3.T is a member of Main.Lib.Named (`Tuple{typeof(Core.implements), Type{Main.Lib.Named}, Type{Main.C3.T}}`, Main.C3), and with this method it does not keep the contract: returns Union{Missing, String}, outside the contract's String (string:1)
+    the call: TypeError: in the declared result: the call `label(::Main.C3.T)` ran the method `label(t::Main.C3.T) @ Main.C3 string:1`; `Main.C3.T` is a member of `Named`, which declares `label(::Main.Lib.Named)::String`, expected String, got a value of type Missing /   The method breaks the declaration, and the code that called it takes a result only within it. Return within String, or write the method's result; `check_declared(M
+* a field typed Any
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C4): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: the check of Main.C4 refused 1 of 1 methods /   label: result: Main.C4.T is a member of Main.Lib.Named (`Tuple{typeof(Core.implements), Type{Main.Lib.Named}, Type{Main.C4.T}}`, Main.C4), and with this method it does not keep the contract: returns Any, outside the contract's String (string:1)
+    the call: TypeError: in the declared result: the call `label(::Main.C4.T)` ran the method `label(t::Main.C4.T) @ Main.C4 string:1`; `Main.C4.T` is a member of `Named`, which declares `label(::Main.Lib.Named)::String`, expected String, got a value of type Symbol /   The method breaks the declaration, and the code that called it takes a result only within it. Return within String, or write the method's result; `check_declared(M)
+* a non-const global
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C5): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: the check of Main.C5 refused 1 of 1 methods /   area: dispatch: left to dispatch: Tuple{typeof(*), Any, Int64} (string:1) /   area: result: Main.C5.T is a member of Main.Lib.Area (`Tuple{typeof(Core.implements), Type{Main.Lib.Area}, Type{Main.C5.T}}`, Main.C5), and with this method it does not keep the contract: returns Any, outside the contract's Float64 (string:1)
+    the call: TypeError: in the declared result: the call `area(::Main.C5.T)` ran the method `area(t::Main.C5.T) @ Main.C5 string:1`; `Main.C5.T` is a member of `Area`, which declares `area(::Main.Lib.Area)::Float64`, expected Float64, got a value of type Int64 /   The method breaks the declaration, and the code that called it takes a result only within it. Return within Float64, or write the method's result; `check_declared(M)` l
+* a type that is not the module's, another's function
+    it prints: ┌ Warning: @implement HasTLength Vector{Any} in Main.C6: Main.C6 owns neither the trait (owned by Julia) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the t
+    `@implement`: accepted, nothing said
+    check_declared: check_declared(Main.C6): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: Main.C6: fully typed; 0 entries
+    the call: 1
+* always an Int, declared Float64
+    at the declaration: ImplementError: Main.C7.T cannot be a member of Main.Lib.Area /   - area's method at Main.C7.T infers its result as Int64, outside the declared Float64
+    check_declared: check_declared(Main.C7): 0 methods within their declared signatures, 0 not
+    check_fully_typed: check_fully_typed, mode off: Main.C7: fully typed; 1 entries /   1 passes and builds
+    the call: MethodError: Cannot `convert` an object of type Main.C7.T to an object of type Main.Lib.Area / The function `convert` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   convert(::Type{T}, !Matched::T) where T /    @ Base Base_compiler.jl:141 / 
+exit 0

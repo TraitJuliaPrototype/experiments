@@ -70,7 +70,7 @@ So the rule replaces the check for results and for missing methods. For fields, 
 
 ## Part 2. The build
 
-**State:** done and handed in, not merged. Built; the gates and all nine oracles are run on the final heads, julia f493fafdd4 and TraitWorld 2d0ddaa.
+**State:** the second part is at work (2027-01-01), after the independent review ([REVIEW.md](REVIEW.md)): the place-by-place test (findings 1219, 1258), the narrow rule of whom a result binds (1257), the hint (1260). The code of all three is on the branches; next: build it, gates n430 to n432, the library's tests, the reviewers' random programs. The nine oracles come after `wrap` and `noread` are merged. The numbers below are of the first part's heads, julia f493fafdd4 and TraitWorld 2d0ddaa.
 
 - julia `result`: on `next` f8d7124bbc (with `tjoin`), +332 −48 lines. TraitWorld `result`: on `unified` eee5c84, +27 −31. Experiments `result`: on `main` 0ce45e172.
 - The base of every comparison is those three heads (`wt/tjoin-julia`, `wt/tjoin-root`).
