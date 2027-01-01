@@ -20,6 +20,7 @@ end
 struct P; x::Any; end; nx(p::P) = (p.x, 1); nu(p::P) = p.x === nothing ? nothing : (p.x, 1); nn(p::P) = ((p.x,), 1); nv(p::P) = (p.x, p.x); @implement Nx P
 struct Q; x::Any; end; nx(p::Q) = (p.x, 1); nu(p::Q) = (p.x, 1); nn(p::Q) = ((p.x,), 1); nv(p::Q) = (); @implement Nx Q
 struct C; end; nx(::C) = (Int, 1); nu(::C) = (Int, 1); nn(::C) = ((Int,), 1); nv(::C) = (Int,); @implement Nx C
+struct W; end; nx(::W) = (Float64, 1); nu(::W) = nothing; nn(::W) = ((Int,), 1); nv(::W) = (); @implement Nx W     # never right, and accepted: inference says `Tuple{DataType,Int}`
 mk()::Vector{Nx} = Nx[C(), P(Int), Q(Int)]
 @declare df(x::Nx)::Tuple{Ty,Int}
 df(x::Nx) = (x.x, 1)
@@ -37,6 +38,8 @@ name3(v::Vector{Nx}) = (r = nu(v[1]); r === nothing ? "" : nm(r[1]))
 decl(v::Vector{Nx}) = df(v[1])
 pair(v::Vector{Nx}) = nx(v[1]) isa Tuple{Ty,Int}      # Julia's own question keeps Julia's answer
 const1() = nx(C())
+const2() = nx(W())
+const3() = (nx(W()); 1)
 @trait Later begin; lt(x::Later)::String; end
 struct S2; end; lt(::S2) = "S2"; @implement Later S2
 @trait Ly begin; ly(x::Ly)::Tuple{Later,Int}; end
@@ -57,6 +60,7 @@ end
 ok(ans(M.known_nu, M.P(nothing)) === nothing && ans(M.boxed_nu, box(nothing)) === nothing, "a union's other part")
 ok(ans(M.name1, M.P(Int)) == "Int" && ans(M.name2, box(Int)) == "Int" && ans(M.name3, box(Int)) == "Int" && ans(M.name2, box(M.S1())) == "S1", "the places read after the test")
 ok(ans(M.const1) === (Int, 1) && ans(M.boxed_nx, M.Nx[M.C()]) === (Int, 1), "a constant")
+ok(bad(ans(M.const2)) && bad(ans(M.boxed_nx, M.Nx[M.W()])) && ans(M.const3) === 1, "a wrong constant: $(ans(M.const2)), $(ans(M.const3))")
 ok(ans(M.decl, box(Int)) === (Int, 1) && bad(ans(M.decl, box(Float64))), "a declared function: $(ans(M.decl, box(Int)))")
 ok(ans(M.pair, box(Int)) === false && ans(M.pair, box(M.S1())) === true, "`isa` is Julia's")
 # a trait that gets such a member after the code ran

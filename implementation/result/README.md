@@ -90,19 +90,18 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 | What | Why |
 |---|---|
-| **a caller is held only to the traits its module knows** (`jl_module_knows`, about 35 lines in C) | a package's wrong claim on a foreign type broke every trait module that reads such a value, and only in code compiled after both were loaded (gate n412) |
+| **a caller is held only to some traits**, not to all that are loaded (in its present form `jl_declared_result_binds`, the second part) | a package's wrong claim on a foreign type broke every trait module that reads such a value, and only in code compiled after both were loaded (gate n412) |
 | trait code is asked of the method's own declaration, not of its compile policy | a trimmed build compiles nothing by facts, so a binary had no test at a known type and its value was typed `Any` (gate n413) |
 | a splat's call is tested | the found code looked for an info that inference never gives (gate n410) |
 | a call at a parametric trait records its absences position by position | a `UnionAll` signature recorded nothing: a membership declared later left the old code in force |
 | an operation at a type known by a bound only, or at a box's type, is no member's | the trait itself and its box have no such operation (finding 754; gate n269) |
 | what the declared types prove is asked first (`subtype_declared`), and only then whether a membership carries the answer | a loop over a `Vector` of a trait kept a test that the types settle: 98 needless ones in the demonstrators' code. The first run of the oracles showed it (`record`) |
-| a tuple position that may hold a type takes every type (`held_result`) | a tuple that holds a type is a `Tuple{DataType,…}`, never a `Tuple{Type{Int},…}`. A right `iterate` over a vector of types was refused, and the fork of CSV did not load. The first run of the oracles showed it (`suites`) |
+| a tuple position that may hold a type is asked otherwise (in its present form the second part's) | a tuple that holds a type is a `Tuple{DataType,…}`, never a `Tuple{Type{Int},…}`. A right `iterate` over a vector of types was refused, and the fork of CSV did not load. The first run of the oracles showed it (`suites`) |
 | the marks of a limited inference are kept; the error's context is a GC root; a splat's context reads only plain collections again | faults of the found code; the root was found by the static check |
 
 ### Choices made here (mine)
 
-- **Whom a declared result binds.** Code of a module that declares the trait, or whose image was built with the trait's module. An image's list of modules is kept at its load. `Main` and a package being precompiled know all that is loaded. No image knows `Main`'s traits.
-  - Rejected: an absence edge on every membership of a type (each new trait on `Vector` would end right code); the method's world age (depends on the order of loading).
+- **Whom a declared result binds:** the second part's rule, below. The first part bound a package by every module that was loaded when its image was built.
 - **Absences are recorded strictly**, for parametric traits too. The cost is below.
 - **The fallback to the plain frame is gone** (open issue 157, GT-35): a result that is only not proved needs no second opinion.
 
@@ -112,7 +111,7 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 |---|---|---|
 | 1010: a wrong value raises with the operation, the member and the method, at a known type too | holds: a call, a splat, a boxed member, an operation at the type, a parameter's result | gate n410, `logs/gates-result-b5.log` |
 | 1163: a later method of another owner breaks no package | holds: over images, in three orders of loading, in both settings. On the base 7 of its checks fail | gate n411; `logs/gates-base-b2.log` |
-| the answer does not depend on what was loaded, or when | holds between packages and between `Main` and a package; limits below | gate n412 |
+| the answer does not depend on what was loaded, or when | holds since the second part, for every way of loading; in `Main` the user's own `using` counts from then on | gates n412, n431, n432 |
 | plain code compiled and run as before | 131,839 joins and equalities answer as v1.13.2; `first.jl` prints what v1.13.2 prints but for the candidates a `MethodError` lists, as on the base, and runs 19,920 M instructions, 19,930 on the base; of 19 run times 17 are within 0.89 to 1.09 of the base; the other two below | `logs/speed.log` |
 | fully typed packages | its own method that is not proved is **a fault** at the module's end, as before. Its call at the trait, where a member's method is not proved, is **settled by the test** | gate n413 |
 | builds keep 0 refusals | a result not proved is asserted in the binary, and only one that can never be right is refused | gate n413; oracle `mbuilds` |
@@ -139,13 +138,12 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 ### Limits
 
-- **Where inference does not know the call's types, there is no test:** an argument typed `Any`, `invokelatest`, a splat of unknown length or of several tuple types, the interpreter. So whether a wrong value raises there depends on what inference knows.
+- **A declared result is tested at the calls a trait method writes itself, as `f(x)`, at values the compiler knows to be members; a function handed to another function is called by that one** (the review's sentence, §3; finding 1259). So trait code can go on with a wrong value:
+  - at an argument typed `Any`, `Real` or an abstract type, at a union with a part that is no member, at a keyword the method adds;
+  - in `invokelatest`, a splat of a vector, the interpreter.
 - `map(area, v)` and a broadcast call the operation from Base's code: that is plain code's call, by part 1's choice.
-- Code of `Main` knows the traits that are loaded when it is compiled. One that is loaded later binds it only where the code is compiled again.
+- Code of `Main` compiled before a `using` keeps its answer; compiled after it, it is bound.
 - At an abstract argument type a later membership can not always be recorded.
-- **A fault left open: a right value raises at a boxed receiver** (`probe/type_in_tuple.jl`, its log). `nx(::P2) = (Int, 1)`, declared `Tuple{Ty,Int}` where the trait `Ty` has `Type{Int}` for a member. The value is a `Tuple{DataType,Int}`, by `isa` no `Tuple{Ty,Int}`.
-  - At a known receiver and at `x::Nx` the value is taken (`held_result`). From a `Vector{Nx}` the call raises in the declared result: `declared_operation_result` is not widened. The base refuses the method at its `@implement`, so no code that ran before breaks.
-  - The fix is to widen there too, and in the bounds check, which reads the same function (`bounds.jl`). That file is another stage's now, so it is left.
 - `positive_fold_blocked` calls some answers a membership's that the declared types prove: `Union{Nothing,Tuple{X,Int}} <: Union{Nothing,Tuple{X,Any}}`. The stage asks the declared types first; its other callers do not.
 
 ### The oracles, on the final heads
@@ -166,6 +164,38 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 - They ran twice. The first run, on julia d2df52a4d2, showed the two faults of the stage that the table above names. The second is on the final heads.
 - **The binaries are 38 to 49 kB larger**, 0.6 to 0.8 %: the ODE's 6,819,456 → 6,868,856 bytes (`mbuilds.txt` of both runs). The cause was not examined.
+
+## Part 2b. After the independent review
+
+[REVIEW.md](REVIEW.md) found the rule right and two faults of the stage (findings 1257; 1258 with 1219). The main session made both choices below; **they are marked "mine" as its and mine**. The numbers above are of the first part's heads.
+
+### Whom a declared result binds
+
+Trait code is bound by a trait's declared result
+- **where the trait's own package owns the operation it calls** (`area` of `Shape`): always, in any package, with no list;
+- **where the operation is another package's function** (Base's `length`): only where the caller's own package uses the trait's package. Base's own traits bind everyone, since every module uses Base.
+
+What counts as use (`jl_declared_result_binds`, `jl_package_uses`, `datatype.c`):
+- **A `using` or `import` of the package in any form, written in any module of the caller's package.** `using P: x` counts. A submodule's counts for the whole package, as the cache header's `requires` does.
+- **A package extension is a package of its own.** It is bound by what it says itself, and its parent by nothing it says. A trait declared in an extension is used by nobody, since nobody can say `using` of it: it binds the extension, and who calls the extension's own operations.
+- **`Main` is one package:** the session's own `using`s, in any module made in it. A package that another one loads does not count.
+- **How it is known:** noted where a module asks for a package (Base's `require`), so the same from an image and from source. An image keeps its own packages' uses, and a system image all of them. The list of everything loaded at the build is gone.
+
+### A tuple that holds a type
+
+`(Int, 1)` is a `Tuple{DataType,Int}`, and so no `Tuple{Ty,Int}` at a trait `Ty` with `Type{Int}` for a member.
+- **The test asks place by place** (`jl_result_within`, `builtins.c`): where the value's own type is outside, its elements are asked as dispatch asks a call's arguments, `Tuple{Type{Int},Int} <: Tuple{Ty,Int}`. So `(Float64, 1)` is refused.
+- **The value after it is a tuple whose places keep their declared types** (`held_result`): its own type is `Tuple{Union{Ty,Type},Int}`, its places `Ty` and `Int`. In a union (`iterate`'s result) Julia's lattice keeps no places, so there a place is `Union{Ty,Type}`.
+- **One function** for a call at known types, at a receiver known by its trait, and of a declared function. `declared_operation_result` and the bounds check are unchanged.
+- **The fast path is as before.** Only a value whose own type is outside is asked by places.
+
+### The hint
+
+Under the error of an operation the hint names `check_fully_typed(M)`, which lists it; `check_declared(M)` did not (finding 1260).
+
+### The checks
+
+CHECKS2
 
 ## Part 3. A trial: without the check of a member at its first use
 
