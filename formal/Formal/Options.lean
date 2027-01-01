@@ -57,11 +57,47 @@ theorem refutes {rule program fn args n} (h : against rule program fn args n = t
       exact absurd h.2 (by decide)
     · contradiction
 
+/-! Each program below was run on the build too, in `build/known.jl` or `build/found.jl`. -/
+
+/-- `selfres(x::T)::Vec{T} where {T<:Again} = Vec(again(x), x)`: an operation with the plain result `Self`, at a box -/
+def selfres : List Item := [.method { fn := "selfres", vars := [{ name := "T", bound := .con "Again" }], params := [("x", T)], result := vec T, body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
+/-- `g` takes the first of two; `callg(x::M, y::S) = g(Vec{Union{M,S}}(x, y))`; later a narrower `g` needs two of one type. -/
+def narrowerLater : List Item := [
+  .method { fn := "g", vars := [{ name := "T" }], params := [("v", vec T)], result := T, body := v "a" },
+  .method { fn := "callg", params := [("x", M), ("y", S)], result := U, body := f "g" [.new (vec U) [.arg "x", .arg "y"]] },
+  .method { fn := "g", vars := [{ name := "T", bound := .con "Adds" }], params := [("v", vec T)], result := T, body := f "plus" [v "a", v "b"] }]
+/-- A cell of `Any` forgets that its `Vec{Union{M,S}}` holds a union; `look` then finds it in `Col`. -/
+def forgotten : List Item := col ++ [.struct "Cell" [] [("held", .any)],
+  .method { fn := "ask", params := [("x", .any)], body := .test "x" (.con "Col") (f "both" [.arg "x"]) (.arg "x") },
+  .method { fn := "look", params := [("c", .con "Cell")], body := f "ask" [.field (.arg "c") "held"] },
+  .method { fn := "put", params := [("v", vec U)], result := .con "Cell", body := .new (.con "Cell") [.arg "v"] },
+  .method { fn := "through", params := [("v", vec U)], body := f "look" [f "put" [.arg "v"]] }]
+/-- `ann(c::T) where {@enforce_concrete_only T <: Col} = both(c)`: `T` is one type, `Vec{Union{M,S}}` -/
+def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bound := .con "Col", one := true }], params := [("c", T)], body := f "both" [.arg "c"] }]
+
 /-- **S4 is false under A,** today's rule: 1118. -/
 theorem A_fails : ¬ S4 A := refutes (program := base ++ [add]) (fn := "add") (args := [mixed]) (n := 100) (by native_decide)
+/-- **S4 is false under B:** a box at an operation with the plain result `Self`. -/
+theorem B_fails_box : ¬ S4 B := refutes (program := base ++ selfres) (fn := "selfres") (args := [box "Again" m]) (n := 100) (by native_decide)
+/-- **S4 is false under B:** a narrower method that comes later. -/
+theorem B_fails_later : ¬ S4 B := refutes (program := base ++ narrowerLater) (fn := "callg") (args := [m, s]) (n := 100) (by native_decide)
+/-- **S4 is false under B:** a value's type forgotten at a field typed `Any`. -/
+theorem B_fails_any : ¬ S4 B := refutes (program := base ++ forgotten) (fn := "through") (args := [mixed]) (n := 100) (by native_decide)
 /-- **S4 is false under C:** 1206, a variable without a name. -/
 theorem C_fails : ¬ S4 C := refutes (program := base ++ [anon]) (fn := "anon") (args := [mixed]) (n := 100) (by native_decide)
+/-- **S4 is false under C:** 1182, a box. -/
+theorem C_fails_box : ¬ S4 C := refutes (program := base ++ [cplus]) (fn := "cplus") (args := [box "Adds" m]) (n := 100) (by native_decide)
 /-- **S4 is false under D:** 1181, a trait with `Self` alone. -/
-theorem D_fails : ¬ S4 D := refutes (program := base ++ col ++ [usetwo]) (fn := "usetwo") (args := [mixed]) (n := 100) (by native_decide)
+theorem D_fails_alone : ¬ S4 D := refutes (program := base ++ col ++ [usetwo]) (fn := "usetwo") (args := [mixed]) (n := 100) (by native_decide)
+/-- **S4 is false under D:** the annotation, and a union one level down. -/
+theorem D_fails_annotated : ¬ S4 D := refutes (program := base ++ ann) (fn := "ann") (args := [mixed]) (n := 100) (by native_decide)
+
+/-! The repaired options take none of these, and take the same methods at one type. -/
+def wrong : List (List Item × String × List Val) := [([add], "add", [mixed]), ([same1, two], "two", [mixed]), (col ++ [usetwo], "usetwo", [mixed]), ([anon], "anon", [mixed]),
+  ([pk, ps], "ps", [pair (.box "Splits") (box "Splits" m) (box "Splits" m)]), ([cplus], "cplus", [box "Adds" m]),
+  (narrowerLater, "callg", [m, s]), (forgotten, "through", [mixed]), (ann, "ann", [mixed])]
+#guard wrong.all fun (p, fn, args) => [B', C', D'].all fun r => !against r (base ++ p) fn args 100
+#guard [A, B, C, D, B', C', D'].all fun r => [([add], "add"), ([same1, two], "two"), (col ++ [usetwo], "usetwo"), ([pk, ps], "ps"), (ann, "ann")].all fun (p, fn) => fate r p fn [pair M m m] == .right
+#guard [B', C', D'].all fun r => fate r selfres "selfres" [box "Again" m] == .right     -- the operation gives a box again
 
 end TraitBound

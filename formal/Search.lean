@@ -39,7 +39,7 @@ def signatures : List (List Var × List (String × Ty)) :=
   let hidden := fun b : Ty => ({ name := "_1", bound := b, named := false } : Var)
   [free, bound].flatMap (fun v => [([v], [("v", vec T)]), ([v], [("x", T)]), ([v], [("x", T), ("y", T)]), ([v], [("v", vec T), ("x", T)])])
   ++ [([hidden X], [("v", vec (.var "_1"))]), ([hidden .any], [("v", vec (.var "_1"))]),
-      ([], [("x", X)]), ([], [("x", .any)]), ([], [("v", vec U)]), ([], [("x", .box "X")]), ([], [("x", U)]), ([], [("v", vec X)])]
+      ([], [("x", X)]), ([], [("x", .any)]), ([], [("v", vec U)]), ([], [("x", .box "X")]), ([], [("x", U)]), ([], [("v", vec X)]), ([], [("x", M), ("y", S)])]
 
 /-- All bodies of each size up to `k` that today's check reads without a fault. -/
 partial def bodies (w : World) (env : Env Ty) (fns : List (String × Nat)) (k : Nat) : Array (List Ex) := Id.run do
@@ -54,7 +54,7 @@ partial def bodies (w : World) (env : Env Ty) (fns : List (String × Nat)) (k : 
   for s in List.range k do
     let pairs := (List.range (s + 1)).flatMap fun i => (out[i]!).flatMap fun a => (out[s - i]!).map fun b => (a, b)
     let mut es : List Ex := (out[s]!).flatMap fun e => ["a", "b", "held"].map (.field e) ++ [.new (.box "X") [e]] ++ (fns.filter (·.2 == 1)).map fun (f, _) => .call f [e]
-    es := es ++ pairs.flatMap fun (a, b) => (if env.vars.any (·.1 == "T") then [.new (vec T) [a, b]] else []) ++ (fns.filter (·.2 == 2)).map fun (f, _) => .call f [a, b]
+    es := es ++ pairs.flatMap fun (a, b) => (if env.vars.any (·.1 == "T") then [.new (vec T) [a, b]] else []) ++ [.new (vec U) [a, b], .new (vec .any) [a, b]] ++ (fns.filter (·.2 == 2)).map fun (f, _) => .call f [a, b]
     for (x, t, yes) in narrowed do
       es := es ++ (List.range (s + 1)).flatMap fun i => (yes[i]!).flatMap fun a => (out[s - i]!).map fun b => .test x t a b
     out := out.push (es.filter ok)
@@ -104,7 +104,8 @@ structure Tally where
   kept : Nat := 0           -- calls right today that are still right
   notDefined : Nat := 0     -- calls right today whose program is refused
   notCalled : Nat := 0      -- calls right today whose line is refused, or whose method does not apply
-  other : Nat := 0          -- calls that end otherwise: two methods fit, a wrong result, no field, out of fuel
+  tied : Nat := 0           -- calls that end where two methods fit
+  other : Nat := 0          -- calls that end otherwise: a wrong result, no field, out of fuel
   worst : List (Nat × String) := []
   worstBox : List (Nat × String) := []
   lost : List (Nat × String) := []   -- the smallest right calls that the option does not take
@@ -125,24 +126,26 @@ def hasBox (items : List Item) (args : List Val) : Bool := args.any Val.hasBox |
 def text (items : List Item) (fn : String) (args : List Val) : String :=
   "\n".intercalate (items.map fun i => "      " ++ i.julia) ++ s!"\n      {fn}({commas (args.map Val.julia)})"
 
-/-- Give one program to every option, and call the methods named at every value. -/
-def judge (ts : Array Tally) (starts : Array (Checked World)) (size : Nat) (op : String × List Ty × Ty) (items : List Item) (fns : List (String × Nat)) : Array Tally := Id.run do
-  let load' := fun (rule : Rule) (i : Nat) (items : List Item) => Id.run do
-    let mut w := starts[i]!; let mut before := (start op).reverse
-    for it in items do
-      w := w.bind fun w => w.accept it before
-      before := it :: before
-    return (rule, w)
-  let (_, .ok wa) := load' A 0 items | return ts
+/-- What each option has accepted so far: its world, and the definitions, the last first. -/
+abbrev State := Array (Checked (World × List Item))
+
+/-- Give definitions to every option. -/
+def give (st : State) (items : List Item) : State :=
+  (options.toArray.zip st).map fun ((_, _, change), w) =>
+    items.foldl (fun w i => w.bind fun (w, before) => let i := change i; (w.accept i before).map fun w => (w, i :: before)) w
+
+/-- Call the methods named at every value, in every option's world. `items` are the definitions, to be shown. -/
+def judge (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty × Ty) (items : List Item) (fns : List (String × Nat)) : Array Tally := Id.run do
+  let .ok (wa, _) := st[0]! | return ts
   let mut ts := ts
   let vs := values wa
   let calls := fns.flatMap fun (f, n) => (if n == 1 then vs.map ([·]) else vs.flatMap fun a => vs.map fun b => [a, b]).filterMap fun args =>
     match wa.pick f (args.map Val.type) with
     | .one m σ => some (f, args, wa.runMethod 60 m σ.types args)
     | _ => none
-  for ((_, rule, change), i) in options.zipIdx do
+  for ((_, _, change), i) in options.zipIdx do
     let mut t := ts[i]!
-    let w := if i == 0 then .ok wa else (load' rule i (items.map change)).2
+    let w := st[i]!.map (·.1)
     if w matches .ok _ then t := { t with programs := t.programs + 1 }
     for (f, args, today) in calls do
       let gone := fun (t : Tally) (why : String) => { t with lost := note t.lost size fun _ => text (.trait "X" [op] :: items.map change) f args ++ "   # " ++ why }
@@ -158,6 +161,7 @@ def judge (ts : Array Tally) (starts : Array (Checked World)) (size : Nat) (op :
         | some (.noMethod g _) => 
           let s := fun (_ : Unit) => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
           t := if hasBox items args then { t with wrongBox := t.wrongBox + 1, worstBox := note t.worstBox size s } else { t with wrong := t.wrong + 1, worst := note t.worst size s }
+        | some (.tied ..) => t := { t with tied := t.tied + 1 }
         | some _ => t := { t with other := t.other + 1 }
     ts := ts.set! i t
   return ts
@@ -173,39 +177,43 @@ def main (argv : List String) : IO Unit := do
   let mut ts : Array Tally := Array.replicate options.length {}
   let mut made := 0
   for op in traits do
-    let starts := options.toArray.map fun (_, rule, _) => load rule (start op)
-    let .ok w := starts[0]! | throw <| IO.userError "the start is refused"
+    let st0 : State := give (options.toArray.map fun (_, rule, _) => Except.ok (World.start rule, [])) (start op)
+    let .ok (w, _) := st0[0]! | throw <| IO.userError "the start is refused"
     let n := op.2.1.length
     let take := fun (i : Nat) => i % parts == part
-    let add := fun (w : World) (items : List Item) => items.foldl (fun (w : Checked World) i => w.bind (·.accept i [])) (.ok w)
     -- what stands before `f`: nothing, a membership of `Vec{T}`, a method `g`, or both
     let fams := families w op j
     let before : List (Nat × List Item) := [(0, [])] ++ (if shapes.contains "family" then fams else [])
     let mut i := 0
     for (sb, b) in before do
-      let .ok w1 := add w b | continue
+      let st1 := give st0 b
+      let .ok (w1, _) := st1[0]! | continue
       let gs := [(0, none)] ++ if shapes.contains "helper" then (methods w1 "g" [("op", n)] j).map fun (s, m) => (s, some m) else []
       for (sg, g) in gs do
         i := i + 1
         let alone := before.length == 1 && gs.length == 1
         if !alone && !take i then continue
         let gi := g.toList.map Item.method
-        let .ok w2 := add w1 gi | continue
+        let st2 := give st1 gi
+        let .ok (w2, _) := st2[0]! | continue
+        let later : List (Nat × List Item) := if !shapes.contains "later" then [] else
+          (if b.isEmpty then families w2 op l else []) ++ match g with
+            | none => []
+            | some g => (methods w2 "g" [("op", n)] l).filterMap fun (sl, l') =>
+              if l'.params.length == g.params.length && w2.narrower l' g && !w2.narrower g l' then some (sl, [.method l']) else none
         for ((s, m), im) in (methods w2 "f" ([("op", n)] ++ g.toList.map fun m => ("g", m.params.length)) k).zipIdx do
           if alone && !take im then continue
           -- a program without a use of `g` is another program's copy
           if g.isSome && !((m.body.julia.splitOn "g(").length > 1) then continue
           made := made + 1
           let fa := [("f", m.params.length)]
-          ts := judge ts starts (sb + sg + s) op (b ++ gi ++ [.method m]) fa
+          let st3 := give st2 [.method m]
+          ts := judge ts st3 (sb + sg + s) op (b ++ gi ++ [.method m]) fa
           -- what comes after the check: a membership, or a method of `g` that is narrower
-          if shapes.contains "later" then
-            if b.isEmpty then for (sl, l') in families w2 op l do ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l') fa
-            if let some g := g then for (sl, l') in methods w2 "g" [("op", n)] l do
-              if l'.params.length == g.params.length && w2.narrower l' g && !w2.narrower g l' then ts := judge ts starts (sb + sg + s + sl) op (b ++ gi ++ [.method m, .method l']) fa
+          for (sl, l') in later do ts := judge ts (give st3 l') (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l') fa
   IO.println s!"made {made}"
   for ((name, _, _), t) in options.toArray.zip ts do
-    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} other {t.other}"
+    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} tied {t.tied} other {t.other}"
   for ((name, _, _), t) in options.toArray.zip ts do
     for (s, x) in t.worst do IO.println s!"AGAINST {name} size {s}\n{x}\nEND"
     for (s, x) in t.worstBox do IO.println s!"AGAINST {name},box size {s}\n{x}\nEND"

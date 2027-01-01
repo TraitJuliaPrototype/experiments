@@ -22,10 +22,10 @@ using TraitWorld, ..Base0
 @enforce_fully_typed @trait_module
 export g, f
 function g(v::Vec{T})::T where {T}; v.a; end
-function f(v::Vec{Union{M,S}})::Union{M,S}; g(v); end
+function f(x::M, y::S)::Union{M,S}; g(Vec{Union{M,S}}(x, y)); end
 end""")
 using .P2
-tr("f(Vec{U}(M(), S())), before", () -> P2.f(v))
+tr("f(M(), S()), before", () -> P2.f(M(), S()))
 mod("""module P2later
 using TraitWorld, ..Base0
 import ..P2: g
@@ -36,7 +36,7 @@ both2(x::S, y::S)::S = x
 @implement Mine M; @implement Mine S
 function g(v::Vec{T})::T where {T <: Mine}; both2(v.a, v.b); end
 end""")
-tr("f(Vec{U}(M(), S())), after", () -> P2.f(v))
+tr("f(M(), S()), after", () -> P2.f(M(), S()))
 println("--- against C: the variable without a name and without a bound")
 mod("""module P3
 using TraitWorld, ..Base0

@@ -13,8 +13,8 @@ for i in range(parts):
         for k, v in zip(w[1::2], w[2::2]): c[k] = c.get(k, 0) + int(v)
     for o, n, x in re.findall(r"^AGAINST (\S+) size (\d+)\n(.*?)\nEND", s, re.M | re.S): worst.setdefault(o, []).append((int(n), len(x), x))
 print(open(f"{d}/head").read().strip()); print(f"parts done: {done} of {parts}; programs made before the later definitions: {made}")
-print(f"{'':4}{'accepted':>12}{'wrong, union':>14}{'wrong, box':>12}{'right, kept':>14}{'not defined':>13}{'not called':>12}{'ends otherwise':>16}")
-for o in order: c = count[o]; print(f"{o:4}{c['accepted']:>12}{c['wrong']:>14}{c['wrongbox']:>12}{c['kept']:>14}{c['notdefined']:>13}{c['notcalled']:>12}{c['other']:>16}")
+print(f"{'':4}{'accepted':>12}{'wrong, union':>14}{'wrong, box':>12}{'right, kept':>14}{'not defined':>13}{'not called':>12}{'two fit':>10}{'otherwise':>11}")
+for o in order: c = count[o]; print(f"{o:4}{c['accepted']:>12}{c['wrong']:>14}{c['wrongbox']:>12}{c['kept']:>14}{c['notdefined']:>13}{c['notcalled']:>12}{c['tied']:>10}{c['other']:>11}")
 for o in [o + x for o in order for x in ("", ",box", ",right")]:
     seen = set()
     for n, _, x in sorted(worst.get(o, [])):
