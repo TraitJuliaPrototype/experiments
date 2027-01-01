@@ -1,0 +1,53 @@
+node csp14c03, load 78.70 82.70 97.51, 2027-01-01T21:41:36+01:00, julia f8d7124bbc, TraitWorld eee5c84
+   module Base0                                        => passes the check
+   module Pk                                           => passes the check
+   module Ca                                           => passes the check
+--- the wrong cases
+   run    1118 add(Vec{U}(M(), S()))                   => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
+   run    1118 through the checked caller              => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
+   run    1118 two(Vec{U}(M(), S()))                   => RAISES MethodError: MethodError: no method matching same1(::M, ::S) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk none:6 | 
+   run    1118 through the checked caller              => RAISES MethodError: MethodError: no method matching same1(::M, ::S) | The function `same1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   same1(::T, !Matched::T) where T |    @ Main.Pk none:6 | 
+   run    1181 usetwo(Vec{U}(M(), S()))                => RAISES MethodError: MethodError: no method matching yes(::M, ::S) | The function `yes` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   yes(::T, !Matched::T) where T |    @ Main.Pk none:9 | 
+   run    1181 through the checked caller              => RAISES MethodError: MethodError: no method matching yes(::M, ::S) | The function `yes` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   yes(::T, !Matched::T) where T |    @ Main.Pk none:9 | 
+   run    1206 anon(Vec{U}(M(), S()))                  => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
+   run    1206 through the checked caller              => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
+   run    1182 nar(Dynamic{Adds}(M()))                 => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
+   run    1182 through the checked caller              => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
+   run    1184 ps(Vec of boxes)                        => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Splits}, ::M) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Splits |    @ Main.Pk none:16 | 
+   run    1184 through the checked caller              => RAISES MethodError: MethodError: no method matching pk(::Dynamic{Splits}, ::M) | The function `pk` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   pk(::T, !Matched::T) where T<:Splits |    @ Main.Pk none:16 | 
+   run    nar at a member's union: nar(v) for v no Adds => 0
+--- the right cases
+   run    add(Vec{M}(M(), M()))                        => M()
+   run    two(Vec{M}(M(), M()))                        => M()
+   run    two(Vec{U}(M(), M()))                        => M()
+   run    usetwo(Vec{M}(M(), M()))                     => true
+   run    anon(Vec{M}(M(), M()))                       => M()
+   run    nar(M())                                     => 1
+   run    nar(1)                                       => 0
+   run    ps(Vec{M}(M(), M()))                         => M()
+   run    say(Vec{U}(M(), S()))                        => 2
+   run    csay, the same through the checked caller    => 2
+   run    sayanon(Vec{U}(M(), S()))                    => 2
+   run    say(Vec of boxes of Speaks)                  => 2
+   run    nsp(Dynamic{Speaks}(S()))                    => 2
+   run    first1(Vec{U}(M(), S()))                     => M()
+   run    dup(M())                                     => Vec{M}(M(), M())
+--- what a box does with each kind of operation
+   run    plus(box, box)                               => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
+   run    plus(box, M())                               => M()
+   run    plus(M(), box)                               => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
+   run    again(box)                                   => M()
+   run    pieces(box)                                  => Vec{M}(M(), M())
+   run    ag(box)                                      => Dynamic{Again}(M())
+   run    Dynamic{Adds} <: Adds                        => true
+   run    Vec{U} <: Col                                => true
+   run    Union{M,S} <: Adds                           => true
+--- the union held in one type (finding 1211)
+   run    add, two, usetwo, anon at OneOf{U}           => (OneOf{Union{M, S}}(M()), OneOf{Union{M, S}}(M()), true, OneOf{Union{M, S}}(M()))
+--- a box at an operation with `Self` twice, in checked code that names the box
+   module Cb                                           => passes the check
+   run    cplus(box): no variable, no test             => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
+   run    cagain(box)                                  => Dynamic{Again}(M())
+--- a member that joins after the check
+   module Later                                        => passes the check
+   run    add(Vec{Ft}), nar(Ft)                        => (Main.Later.Ft(), 1)

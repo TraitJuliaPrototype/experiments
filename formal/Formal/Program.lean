@@ -1,0 +1,99 @@
+import Formal.Check
+/-!
+# Programs, and the statement S4
+-/
+namespace TraitBound
+
+/-- A definition at the top level. -/
+inductive Item where
+  | struct (name : String) (params : List String := []) (fields : List (String × Ty) := []) (super : Ty := .any)
+  /-- a trait and its operations; each has the receiver, typed `Self`, first -/
+  | trait (name : String) (operations : List (String × List Ty × Ty))
+  | method (m : Method)
+  | implement (m : Membership)
+deriving Repr, BEq, Inhabited
+
+/-- What Julia and the library define beside a definition: the constructor `Vec(a::T, b::T) where T`, and for a trait its
+box, which hands each operation to the value it holds. Only the receiver is unwrapped, as on the build. -/
+def World.add (w : World) : Item → World
+  | .struct name params fields super =>
+    let T := Ty.app name (params.map Ty.var)
+    let maker : Method := { fn := name, vars := params.map fun p => { name := p }, params := fields, result := T, body := .new T (fields.map fun p => .arg p.1) }
+    let found := params.all fun p => fields.any fun (_, t) => t.subst [(p, .any)] != t
+    let d : TypeDef := { name, params, super, fields }
+    { w with types := d :: w.types, methods := if found then maker :: w.methods else w.methods }
+  | .trait name ops =>
+    let box := Ty.box name
+    let d : TypeDef := { name, kind := .trait }
+    let stated : List Operation := ops.map fun (fn, args, result) => { fn, trait := name, args, result }
+    let w := { w with types := d :: w.types, operations := stated ++ w.operations }
+    let forward : String × List Ty × Ty → Method := fun (fn, args, result) =>
+      let names := (List.range args.length).map fun i => s!"x{i}"
+      -- of the object behind the box only the trait is known: a plain `Self` in the result is some member, and a `Vec{Self}` is not known at all
+      let seen : Ty := if result == Ty.var "Self" then .con name else if result.hasVar then .any else result
+      -- the other arguments are not looked at: the lookup at the object's own type judges them
+      { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t.hasVar then Ty.any else t), result := seen
+        body := .call fn (.field (.arg "x0") "held" :: names.tail.map Ex.arg) }
+    { w with
+      methods := ops.map forward ++ w.methods
+      members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
+  | .method m => { w with methods := m :: w.methods }
+  | .implement m => { w with members := m :: w.members }
+
+/-- Is the definition accepted? It is read in the world that has it. Under `rejudge` every earlier verdict has to hold there too. -/
+def World.accept (w : World) (i : Item) (written : List Item) : Checked World := do
+  let w' := w.add i
+  let judge := fun (i : Item) => match i with
+    | .method m => w'.checkMethod m
+    | .implement m => w'.checkMember m
+    | _ => pure ()
+  judge i
+  w'.agree
+  if w.rule.rejudge then for j in written do judge j
+  return w'
+
+/-- The world of `Dynamic{X}`, whose field `held` has the type `X`. -/
+def World.start (rule : Rule) : World := { rule, types := [{ name := "Dynamic", params := ["X"], fields := [("held", .var "X")] }] }
+
+/-- Accept the definitions in order, or say at the first fault what it is. -/
+def load (rule : Rule) (program : List Item) : Checked World :=
+  go (World.start rule) [] program
+where
+  go (w : World) (before : List Item) : List Item → Checked World
+    | [] => .ok w
+    | i :: rest => do go (← w.accept i before) (i :: before) rest
+
+/-- A call at the top level, `fn(args…)`, whose arguments are values already made. It is one that the rule stands for: under a
+rule that looks at calls, its own line is checked too. -/
+def World.callChecked (w : World) (fn : String) (args : List Val) : Bool :=
+  !w.rule.atCall || (w.answer reading fn (args.map Val.type)) matches .ok _
+
+/-- Is the value one that a program can make: each field's value is in its field's type? -/
+def World.canMake (w : World) : Nat → Val → Bool
+  | 0, _ => false
+  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft
+
+/-- **S4.** Take any program whose definitions are all accepted under the rule, and any call of one of its methods. Once the
+method is entered, the run never ends in "no method". A call that finds no method itself is the caller's fault, not the
+method's: `cast` leaves it out. `promised` says for which methods the rule makes the promise. -/
+def S4 (rule : Rule) (promised : World → Method → Bool := fun _ _ => true) : Prop :=
+  ∀ (program : List Item) (w : World) (fn : String) (args : List Val) (m : Method) (σ : Solution) (n : Nat),
+    load rule program = .ok w → args.all (w.canMake n) → w.callChecked fn args →
+    w.pick fn (args.map Val.type) = .one m σ → promised w m →
+    (w.runMethod n m σ.types args).lacksMethod = false
+
+/-! ## The options -/
+
+/-- **A, today:** a method is read once, each variable as one type. -/
+def A : Rule := {}
+/-- **B, checked where mixed** (finding 1161, parts 2 and 3, as worded). -/
+def B : Rule := { atCall := true, entering := .oneType }
+/-- **C, one type always:** a named variable, of a method or a membership, is no union. -/
+def C : Rule := { oneType := .named }
+/-- **D, the author says:** B, and C where `@enforce_concrete_only T` is written. -/
+def D : Rule := { B with oneType := .annotated }
+
+/-- D promises a pass that is final where every variable is annotated. -/
+def annotated (_ : World) (m : Method) : Bool := m.vars.all (·.one)
+
+end TraitBound

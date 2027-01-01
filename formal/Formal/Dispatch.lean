@@ -1,0 +1,174 @@
+import Formal.Syntax
+/-!
+# Subtyping and matching a signature
+
+One function does both: it asks whether a type without variables lies under a type of a signature, and notes what each
+variable has to be. Two relations, as in the note on types as sets (§1): with `members := false` it is the declared one,
+`≤₀`, which does not know the world's memberships; with `members := true` it is `≤w`.
+
+Recursion is bounded by fuel. Running out of it is an answer of its own.
+-/
+namespace TraitBound
+
+/-- An answer: yes with what was found, no, or out of fuel. -/
+inductive Ans (α : Type) where
+  | yes (a : α) | no | fuel
+deriving Repr, BEq, Inhabited
+
+namespace Ans
+def andThen : Ans α → (α → Ans β) → Ans β
+  | .yes a, f => f a
+  | .no, _ => .no
+  | .fuel, _ => .fuel
+def orElse : Ans α → Ans α → Ans α
+  | .no, b => b
+  | a, _ => a
+def isYes : Ans α → Bool | .yes _ => true | _ => false
+end Ans
+
+/-- What is known of one variable: the types seen at plain places (`x::T`), and the type fixed by a place inside a
+parameter (`v::Vec{T}`), which has to be met exactly. -/
+structure Found where
+  plain : List Ty := []
+  fixed : Option Ty := none
+deriving Repr, Inhabited
+
+abbrev Notes := List (String × Found)
+
+def Notes.at (β : Notes) (x : String) : Found := (β.lookup x).getD {}
+def Notes.set (β : Notes) (x : String) (f : Found) : Notes := (x, f) :: β.filter (·.1 != x)
+
+/-- A variable's type. `exact := false`: only a trait or `Any` is known of the value, and its own type is something below. -/
+structure Solved where
+  type : Ty
+  exact : Bool
+deriving Repr, BEq, Inhabited
+
+abbrev Solution := List (String × Solved)
+def Solution.types (σ : Solution) : List (String × Ty) := σ.map fun (x, s) => (x, s.type)
+
+/-- Does the variable stand for one type only, under the world's rule? -/
+def World.restricts (w : World) (v : Var) : Bool :=
+  match w.rule.oneType with
+  | .nobody => false
+  | .annotated => v.one
+  | .named => v.named || v.one
+  | .all => true
+
+mutual
+/-- `s ≤ t`, where `t` may hold variables. -/
+def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → Ans Notes
+  | 0, _, _, _ => .fuel
+  | n+1, s, t, β =>
+    match t, s with
+    | .any, _ => .yes β
+    | .var x, _ => .yes (β.set x { β.at x with plain := s :: (β.at x).plain })
+    | _, .union a b => (w.under members n a t β).andThen (w.under members n b t ·)
+    | .union a b, _ => (w.under members n s a β).orElse (w.under members n s b β)
+    | .app d bs, .app c as =>
+      if c == d then w.sameParams n as bs β else
+        -- one step up: the supertype that the type's definition declares, then the memberships
+        let up : Ans Notes := match w.typeDef? c with
+          | some ⟨_, ps, _, super, _⟩ => if super == Ty.any then .no else w.under members n (super.subst (ps.zip as)) t β
+          | none => .no
+        up.orElse <| if members && bs.isEmpty then w.isMember n s d w.members |>.andThen fun _ => .yes β else .no
+    | .app .., _ => .no
+
+/-- Is `s` in the trait by one of these memberships? -/
+def World.isMember (w : World) : Nat → Ty → String → List Membership → Ans Solution
+  | 0, _, _, _ => .fuel
+  | _+1, _, _, [] => .no
+  | n+1, s, trait, m :: ms =>
+    (if m.trait == trait then w.fits n m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
+
+/-- Parameters are compared by equality, and equality does not know the world (finding 1227, law L6). -/
+def World.sameParams (w : World) : Nat → List Ty → List Ty → Notes → Ans Notes
+  | 0, _, _, _ => .fuel
+  | _+1, [], [], β => .yes β
+  | n+1, a :: as, b :: bs, β =>
+    (show Ans Notes from match b, a with
+      | .var x, _ => match (β.at x).fixed with
+        | none => .yes (β.set x { β.at x with fixed := some a })
+        | some u => w.equal n a u |>.andThen fun _ => .yes β
+      | .app d bs', .app c as' => if b.hasVar then (if c == d then w.sameParams n as' bs' β else .no) else w.equal n a b |>.andThen fun _ => .yes β
+      | _, _ => if b.hasVar then .no else w.equal n a b |>.andThen fun _ => .yes β).andThen (w.sameParams n as bs ·)
+  | _+1, _, _, _ => .no
+
+/-- `a ≡₀ b`: each is declared to be under the other. -/
+def World.equal (w : World) : Nat → Ty → Ty → Ans Unit
+  | 0, _, _ => .fuel
+  | n+1, a, b => if a == b then .yes () else (w.under false n a b []).andThen fun _ => (w.under false n b a []).andThen fun _ => .yes ()
+
+/-- Do types fit a signature with variables, and what does each variable stand for? -/
+def World.fits (w : World) : Nat → List Var → List (Ty × Ty) → Ans Solution
+  | 0, _, _ => .fuel
+  | n+1, vars, pairs =>
+    (pairs.foldl (fun (β : Ans Notes) (s, t) => β.andThen (w.under true n s t ·)) (.yes [])).andThen fun β => w.solve n vars β []
+
+/-- Each variable in turn, against its bound. A variable at two plain places and no other has to be one type, the same at
+both (Julia's diagonal rule). A variable that the rule restricts is no union, trait or open stand-in. -/
+def World.solve (w : World) : Nat → List Var → Notes → Solution → Ans Solution
+  | 0, _, _, _ => .fuel
+  | _+1, [], _, σ => .yes σ
+  | n+1, v :: vs, β, σ =>
+    let f := β.at v.name
+    (show Ans Solved from match f.fixed, f.plain with
+      | some u, ps => (ps.foldl (fun (r : Ans Notes) s => r.andThen fun _ => w.under true n s u []) (.yes [])).andThen fun _ => .yes ⟨u, true⟩
+      | none, [] => .no
+      | none, [s] => .yes ⟨s, w.isConcrete s⟩
+      | none, s :: ps => if w.isConcrete s then (ps.foldl (fun (r : Ans Unit) p => r.andThen fun _ => w.equal n p s) (.yes ())).andThen fun _ => .yes ⟨s, true⟩ else .no
+    ).andThen fun s =>
+      if w.restricts v && s.exact && !w.isConcrete s.type then .no else
+        (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n vs β ((v.name, s) :: σ)
+end
+
+/-- Enough for every type in this project: a step goes to a part of a type, or one step up. -/
+def depth : Nat := 40
+
+/-- `s ≤w t` for types without variables. -/
+def World.sub (w : World) (s t : Ty) : Bool := (w.under true depth s t []).isYes
+/-- `s ≤₀ t`. -/
+def World.sub₀ (w : World) (s t : Ty) : Bool := (w.under false depth s t []).isYes
+
+/-- May a value known as `s` go to a place typed `t`? A box takes any member of its trait: Julia converts it. -/
+def World.goesTo (w : World) (s t : Ty) : Bool :=
+  w.sub s t || match t with | .app "Dynamic" [x] => w.sub s x | _ => false
+
+/-! ## Which method a call takes -/
+
+/-- The world with a fresh stand-in `#T` under its bound for each variable, and what each variable is then. -/
+def World.withStandins (w : World) (vars : List Var) (asOne : Bool := false) : World × List (String × Ty) :=
+  vars.foldl (fun (w, σ) v =>
+    let name := "#" ++ v.name
+    let kind := if w.rule.openUnnamed && !v.named && !asOne then .openStandin else .standin
+    ({ w with types := { name, kind, super := v.bound.subst σ } :: w.types }, (v.name, .con name) :: σ)) (w, [])
+
+def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
+
+/-- The method's variables at these argument types, if it applies. -/
+def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
+  if m.params.length == ts.length then w.fits depth m.vars (ts.zip m.argTypes) else .no
+
+/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
+def World.narrower (w : World) (a b : Method) : Bool :=
+  let (w', σ) := w.withStandins a.vars (asOne := true)
+  (w'.applies b (a.argTypes.map (·.subst σ))).isYes
+
+/-- The outcome of looking up a method. -/
+inductive Pick where
+  | one (m : Method) (σ : Solution) | none | tied | fuel
+deriving Repr, Inhabited
+
+/-- The method that applies and is narrower than every other one that does. -/
+def World.pick (w : World) (fn : String) (ts : List Ty) : Pick :=
+  let found := (w.methods.filter (·.fn == fn)).map fun m => (m, w.applies m ts)
+  if found.any fun (_, a) => a matches .fuel then .fuel else
+    let fit := found.filterMap fun | (m, .yes σ) => some (m, σ) | _ => Option.none
+    match fit with
+    | [] => .none
+    | [(m, σ)] => .one m σ
+    | _ => match fit.filter fun (m, _) => fit.all fun (m', _) => m == m' || w.narrower m m' with
+      | [(m, σ)] => .one m σ
+      | _ => .tied
+
+end TraitBound

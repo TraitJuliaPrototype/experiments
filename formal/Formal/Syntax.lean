@@ -1,0 +1,167 @@
+/-!
+# The language: types, expressions, methods, and the world they live in
+
+The names are those of the glossary. Where Julia writes `Vec{T}`, the model writes `.app "Vec" [T]`.
+-/
+namespace TraitBound
+
+/-- A type. Structs, abstract types, traits and boxes are all a name with parameters: `M` is `.app "M" []`, a box of the
+trait `X` is `.app "Dynamic" [X]`. A variable (`T`) occurs only in signatures and bodies, never in the type of a value. -/
+inductive Ty where
+  | any
+  | app (name : String) (params : List Ty)
+  | union (a b : Ty)
+  | var (name : String)
+deriving Repr, BEq, Inhabited
+
+/-- An expression: the body of a method, or an argument of a call at the top level. -/
+inductive Ex where
+  /-- an argument, by its name -/
+  | arg (name : String)
+  /-- `e.a` -/
+  | field (e : Ex) (name : String)
+  /-- `Vec{T}(x, y)`: a struct with its parameters written -/
+  | new (type : Ty) (fields : List Ex)
+  /-- `f(x, y)` -/
+  | call (fn : String) (args : List Ex)
+  /-- `x isa X ? yes : no`, where `x` is an argument -/
+  | test (arg : String) (type : Ty) (yes no : Ex)
+deriving Repr, BEq, Inhabited
+
+/-- A variable of a `where`. `named := false` is the variable Julia makes for `Vec{<:Adds}`: no code can name it.
+`one := true` is the author's `@enforce_concrete_only T`. -/
+structure Var where
+  name : String
+  bound : Ty := .any
+  named : Bool := true
+  one : Bool := false
+deriving Repr, BEq, Inhabited
+
+/-- A method: `fn(params…)::result where {vars…} = body`. -/
+structure Method where
+  fn : String
+  vars : List Var := []
+  params : List (String × Ty)
+  result : Ty := .any
+  body : Ex
+deriving Repr, BEq, Inhabited
+
+/-- What a type's name stands for. A stand-in is the fresh type that the check puts in a variable's place; it is `open`
+where the check must not take it for one type. -/
+inductive Kind where
+  | struct | abstract | trait | standin | openStandin
+deriving Repr, BEq, Inhabited
+
+/-- `struct Vec{T} <: super; a::T; b::T; end`, or an abstract type, or a trait. -/
+structure TypeDef where
+  name : String
+  params : List String := []
+  kind : Kind := .struct
+  super : Ty := .any
+  fields : List (String × Ty) := []
+deriving Repr, BEq, Inhabited
+
+/-- An operation that a trait states: `plus(x::Adds, y::Self)::Self`. The receiver is written `Self` too. -/
+structure Operation where
+  fn : String
+  trait : String
+  args : List Ty
+  result : Ty
+deriving Repr, BEq, Inhabited
+
+/-- `@implement trait member where {vars…}` -/
+structure Membership where
+  trait : String
+  member : Ty
+  vars : List Var := []
+deriving Repr, BEq, Inhabited
+
+/-- Whose variables stand for one type only, so that a method or a membership does not apply at a union. -/
+inductive OneType where
+  | nobody | annotated | named | all
+deriving Repr, BEq, Inhabited
+
+/-- What the check asks where a value enters a place typed by a trait or `Any`, and its type is forgotten. -/
+inductive Entering where
+  /-- nothing -/
+  | free
+  /-- at a trait: the membership's variables stand for one type each (finding 1161, part 3, as worded) -/
+  | oneType
+  /-- at a trait, and at `Any` for every trait it is in: the trait's operations are checked at the value's own type -/
+  | contract
+deriving Repr, BEq, Inhabited
+
+/-- The choices that the options A to D make. The default is today's rule, A. -/
+structure Rule where
+  oneType : OneType := .nobody
+  /-- a call at known types where one is mixed is checked at the call's own types, through the methods it goes through -/
+  atCall : Bool := false
+  entering : Entering := .free
+  /-- a definition is refused if an earlier verdict would fail with it -/
+  rejudge : Bool := false
+  /-- a box of any trait is a member of the trait (today), or only where the trait has `Self` alone -/
+  boxIsMember : Bool := true
+  /-- the check reads a value of an unnamed variable's type at the variable's bound, not as one type -/
+  openUnnamed : Bool := false
+deriving Repr, BEq, Inhabited
+
+/-- A world: all that has been defined so far, and the rule it was accepted under. -/
+structure World where
+  rule : Rule := {}
+  types : List TypeDef := []
+  operations : List Operation := []
+  members : List Membership := []
+  methods : List Method := []
+deriving Repr, Inhabited
+
+/-- A value carries its full type, parameters included: `Vec{Union{M,S}}(M(), S())`. -/
+inductive Val where
+  | obj (type : Ty) (fields : List Val)
+deriving Repr, BEq, Inhabited
+
+def Val.type : Val → Ty | .obj t _ => t
+def Val.fields : Val → List Val | .obj _ vs => vs
+
+/-- The type `name` with no parameter. -/
+def Ty.con (name : String) : Ty := .app name []
+/-- The box of a trait: `Dynamic{X}`. -/
+def Ty.box (trait : String) : Ty := .app "Dynamic" [.con trait]
+
+/-- Put types in the place of variables. -/
+def Ty.subst (σ : List (String × Ty)) : Ty → Ty
+  | .any => .any
+  | .app c ts => .app c (ts.attach.map fun ⟨t, _⟩ => t.subst σ)
+  | .union a b => .union (a.subst σ) (b.subst σ)
+  | .var x => (σ.lookup x).getD (.var x)
+
+def Ty.hasVar : Ty → Bool
+  | .any => false
+  | .app _ ts => ts.attach.any fun ⟨t, _⟩ => t.hasVar
+  | .union a b => a.hasVar || b.hasVar
+  | .var _ => true
+
+/-- The parts of a union; any other type is its own only part. -/
+def Ty.parts : Ty → List Ty
+  | .union a b => a.parts ++ b.parts
+  | t => [t]
+
+def World.typeDef? (w : World) (name : String) : Option TypeDef := w.types.find? (·.name == name)
+
+/-- Do values have this very type? Structs, and the stand-in, which is read as one. -/
+def World.isConcrete (w : World) : Ty → Bool
+  | .app c _ => match w.typeDef? c with
+    | some d => d.kind == .struct || d.kind == .standin
+    | none => false
+  | _ => false
+
+def World.isStandin (w : World) : Ty → Bool
+  | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin || d.kind == .openStandin
+  | _ => false
+
+/-- **`Self` alone** (types as sets, §5): in every operation of the trait, `Self` is the type of one plain argument, or of
+that and the plain result, and appears nowhere else. -/
+def World.selfAlone (w : World) (trait : String) : Bool :=
+  (w.operations.filter (·.trait == trait)).all fun o =>
+    (o.args.filter Ty.hasVar) == [.var "Self"] && (o.result == .var "Self" || !o.result.hasVar)
+
+end TraitBound
