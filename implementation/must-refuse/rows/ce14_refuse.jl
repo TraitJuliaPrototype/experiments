@@ -47,7 +47,7 @@ end
 function total(b::Box{T})::Float64 where {T}
     return area(b) + twice(b) + scaled(b, 2.0)
 end
-function srt(v::Vector{T})::Vector{T} where {T}
+function srt(v::Vector{T})::Vector{T} where {T<:Comparable}
     return sort(v)
 end
 struct P1; a::Int; end

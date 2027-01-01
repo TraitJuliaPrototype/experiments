@@ -25,8 +25,9 @@ SortedMap(pairs::Iterable{Pair{K,V}}) where {K,V} = SortedMap{K,V}(pairs)
 SortedMap(pairs::Pair{K,V}...) where {K,V} = SortedMap{K,V}(Pair{K,V}[pairs...])        # F: SortedMap{K,V}(pairs)
 
 # F: one function, `i, found = locate(m, k)`
-"Where `k` is or belongs."
-place(m::SortedMap, k) = searchsortedfirst(m.ks, k)
+"Where `k` is or belongs; and the last place no greater than it. (Keys are compared by `isless`, which no bound of `K` states.)"
+place(m::SortedMap, k) = @assume searchsortedfirst(m.ks, k)::Int
+upto(m::SortedMap, k) = @assume searchsortedlast(m.ks, k)::Int
 "Whether `k` is at its place `i`."
 holds(m::SortedMap, i::Int, k) = i <= length(m.ks) && isequal(m.ks[i], k)
 
@@ -79,8 +80,8 @@ function Base.delete!(m::SortedMap, k)
     end
     return m
 end
-function Base.pop!(m::SortedMap, k)
-    v = m[k]
+function Base.pop!(m::SortedMap{K,V}, k) where {K,V}
+    v = @assume m[k]::V        # (`getindex` at a key of any type: the key's owner may have a method)
     delete!(m, k)
     return v
 end
@@ -93,18 +94,18 @@ Base.last(m::SortedMap{K,V}) where {K,V} = Pair{K,V}(last(m.ks), last(m.vs))
 
 "The greatest key that is no greater than `k`, or `nothing`."
 function floorkey(m::SortedMap, k)
-    i = searchsortedlast(m.ks, k)
+    i = upto(m, k)
     return i == 0 ? nothing : m.ks[i]
 end
 "The least key that is no less than `k`, or `nothing`."
 function ceilkey(m::SortedMap, k)
-    i = searchsortedfirst(m.ks, k)
+    i = place(m, k)
     return i > length(m.ks) ? nothing : m.ks[i]
 end
 "The part of `m` whose keys lie from `lo` to `hi`, both included."
 function between(m::SortedMap{K,V}, lo, hi) where {K,V}
     out = SortedMap{K,V}()
-    r = searchsortedfirst(m.ks, lo):searchsortedlast(m.ks, hi)
+    r = place(m, lo):upto(m, hi)
     append!(out.ks, m.ks[r])
     append!(out.vs, m.vs[r])
     return out

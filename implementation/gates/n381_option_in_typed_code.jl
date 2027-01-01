@@ -26,7 +26,9 @@ v = O[1, missing, 3]
         @test isequal(runs(:Stored, "(f(v::Vector{T})::Vector{Option{T}}) where {T} = (o = Option{T}[]; for x in v; push!(o, x); push!(o, missing); end; o)", [1.0]), O[1, missing])
         @test runs(:Largest, "function f(v::Vector{T})::T where {T <: Base.Comparable}\n b = v[1]\n for x in v\n  isless(b, x) && (b = x)\n end\n return b\nend", v[[1, 3]]) == 3
         @test runs(:Count, "function f(v::Vector{T}, y::T)::Int where {T <: Base.Equatable}\n n = 0\n for x in v\n  x == y && (n += 1)\n end\n return n\nend", v, O(missing)) == 1
-        @test isequal(runs(:Twice, "(f(v::Vector{T})::Vector{T}) where {T} = (w = [v[1]]; push!(w, v[2]); w)", v), v[1:2])           # finding 1118's case: the cells have one type
+        @test isequal(runs(:Twice, "(f(v::Vector{T})::Vector{T}) where {T} = (w = T[v[1]]; push!(w, v[2]); w)", v), v[1:2])          # finding 1118's case: the cells have one type
+        # (`[x]` holds items of `x`'s own type: at a `Vector{Real}` the same code raises, `push!([1], 2.5)`)
+        @test occursin("`T[x]` holds any `T`", refused(:Own, "(f(v::Vector{T})::Vector{T}) where {T} = (w = [v[1]]; push!(w, v[2]); w)"))
     end
     @testset "forgotten" begin
         @test occursin(r"typeof\(\+\), Float64, .*Option\{Float64\}", refused(:Forgot, "f(v::Vector{Option{Float64}})::Float64 = (s = 0.0; for x in v; s += x; end; s)"))

@@ -1,5 +1,5 @@
-# CB86 (chk1): `sort` of an open type, whose report names `isless`
-(id = "CB86", way = "`sort` of an open type, whose report names `isless`", finding = "chk1", expect = :pass,
+# CB86 (chk1): `sort` of an open type, whose report names `isless` (stage noread: refused; its report was a note)
+(id = "CB86", way = "`sort` of an open type, whose report names `isless`", finding = "chk1", expect = :refuse,
  package = raw"""
 module N_CB86
 using TraitWorld

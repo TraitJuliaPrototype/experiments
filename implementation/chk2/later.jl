@@ -45,7 +45,7 @@ function verdicts(l)
 end
 function ended()
     K = B.kept_of(P); w = Base.get_world_counter()
-    return Any[(e.method, [q for q in K.asks[e.rests] if !B.same_answer(q.answer, B.answer_of(q.kind, q.a, q.b, w))]) for e in B.ended_entries(K)[1]]
+    return Any[(e.method, [q for q in K.asks[e.rests] if !B.same_answer(q.answer, B.answer_of(q.kind, q.a, q.b, w))]) for e in B.ended_entries(K)]
 end
 e0 = Base.invokelatest(ended); a = verdicts("before")
 include_string(Main, src)

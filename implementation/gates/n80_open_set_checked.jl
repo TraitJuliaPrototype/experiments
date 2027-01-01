@@ -28,7 +28,7 @@ r = check_fully_typed(P1)
 entry(name) = only(v for v in r.check.verdicts if v.method.name === name)
 text(name) = join((string(x.kind, ": ", x.what) for x in entry(name).faults), "; ")
 for n in (:use1, :ok1, :cb1); println("package, ", n, ": ", entry(n).verdict, " ", text(n)); end
-@test entry(:use1).verdict === :refused && occursin("+", text(:use1)) && occursin("Any", text(:use1))
+@test entry(:use1).verdict === :refused && occursin("no method for some type of the call: Tuple{typeof(+)", text(:use1))
 @test !occursin("val1", text(:use1))            # the operation's call is resolved, by its declared result
 @test entry(:ok1).verdict === :pass
 @test entry(:cb1).verdict === :refused && occursin("+", text(:cb1))

@@ -305,15 +305,15 @@ names `report` (a pirate's method reported to it, the package not refused).
 | CB82 | `sort` of the module's own type, which has no `isless` | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB83 | the same through the module's own function of any type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB84 | the same through another package's function of any type, whose check passed | refuse | stage chk1 (`../chk1`) |
-| CB85 | the same, the type has an `isless` | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
-| CB86 | `sort` of an open type, whose report names `isless` | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB85 | the same, the bound states the order | pass | stage chk1 (`../chk1`); the bound is stage noread's (`../noread`) |
+| CB86 | `sort` of an open type, whose report names `isless` | refuse: a sort at any type is refused where it is written | stage chk1 (`../chk1`), stage noread (`../noread`) |
 | CB87 | a declared function of a package whose check failed, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB88 | an operation of a trait whose package's check failed, at its box | refuse | stage chk1 (`../chk1`) |
 | CB89 | a default body returns another type than `Self` | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB90 | a default body returns no member of its declared trait | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
 | CB91 | an entry returns no member of its declared trait | refuse | stage chk1 (`../chk1`) |
 | CB92 | a default body returns `Self`, an entry a member of its declared trait | pass | stage chk1 (`../chk1`) |
-| CB93 | `@assume` of a plain package's function that raises at every type, at an open type | refuse; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |
+| CB93 | `@assume` of a plain package's function that raises at every type, at an open type | pass: what a plain package's function does is not read, the run raises | stage chk1 (`../chk1`), stage noread (`../noread`) |
 | CB94 | `sum` of the module's own type with a parameter, which has no `+` at any | refuse | stage chk1 (`../chk1`) |
 | CB95 | a `Dict` and a `Set` of the module's own type, whose code names fields of other types | pass | stage chk1 (`../chk1`) |
 | CB96 | `sortperm` of the module's own type with a parameter, which has an `isless`; a branch for integers is not taken | pass; T-247's expected failure (the present check) | stage chk1 (`../chk1`) |

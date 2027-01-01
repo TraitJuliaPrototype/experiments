@@ -1,6 +1,6 @@
 # Gate (findings 711, 712, 716, 725; stage chk3): fully typed packages that pass alone compose. A method of a trait's operation at a type that is a member, by
 # whosever declaration, is held to the contract where it is defined, whichever package came first; no other package's verdict asks for it; and what a
-# package's check named is settled at the types by the consumer's. Chosen cases of ../chk3's twins, each a session of its own (../chk3/load.jl).
+# package's bound asks is settled at the types by the consumer's. Chosen cases of ../chk3's twins, each a session of its own (../chk3/load.jl).
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n263_composition.jl
 const J = joinpath(Sys.BINDIR, Base.julia_exename()); const P = dirname(Base.active_project()); const D = abspath(joinpath(@__DIR__, ".."))

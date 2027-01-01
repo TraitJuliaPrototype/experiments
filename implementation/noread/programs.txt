@@ -1,0 +1,547 @@
+function f(v::Vector{T}, k::Callable{Tuple{T},K})::Dict{K,Vector{T}} where {T,K}\n    return (d = Dict{K,Vector{T}}(); for x in v; push!(get!(() -> T[], d, k(x)), x); end; d)\nend
+function f(v::Vector{T}, k::Callable{Tuple{T},K})::Dict{K,Vector{T}} where {T,K}\n    return (d = Dict{K,Vector{T}}(); for x in v; push!(get!(d, k(x), T[]), x); end; d)\nend
+function f(v::Vector{T})::Dict{T,Int} where {T}\n    return (d = Dict{T,Int}(); for x in v; d[x] = get(d, x, 0) + 1; end; d)\nend
+function f(d::Dict{K,V})::Vector{K} where {K<:Comparable,V}\n    return sort(collect(keys(d)))\nend
+function f(d::Dict{K,V})::Vector{Pair{K,V}} where {K<:Comparable,V}\n    return sort(collect(d); by = first)\nend
+function f(d::Dict{K,V})::Vector{V} where {K<:Comparable,V}\n    return [d[k] for k in sort!(collect(keys(d)))]\nend
+function f(d::Dict{K,V})::Dict{V,K} where {K,V}\n    return Dict(v => k for (k, v) in d)\nend
+function f(d::Dict{K,V})::Dict{V,K} where {K,V}\n    return Dict{V,K}(v => k for (k, v) in d)\nend
+function f(d::Dict{K,V}, e::Dict{K,V})::Dict{K,V} where {K,V}\n    return merge(d, e)\nend
+function f(d::Dict{K,V}, e::Dict{K,V})::Dict{K,V} where {K,V}\n    return merge!(copy(d), e)\nend
+function f(d::Dict{K,V}, k::K)::Union{V,Nothing} where {K,V}\n    return get(d, k, nothing)\nend
+function f(d::Dict{K,V}, k::K)::V where {K,V}\n    return (haskey(d, k) || throw(KeyError(k)); d[k])\nend
+function f(d::Dict{K,Int}, k::K)::Int where {K}\n    return (d[k] += 1; d[k])\nend
+function f(d::Dict{K,V})::Dict{K,V} where {K,V}\n    return filter(p -> isequal(p.first, p.first), d)\nend
+function f(d::Dict{K,V})::Dict{K,V} where {K,V}\n    return filter(((k, v),) -> isequal(k, k), d)\nend
+function f(d::Dict{K,Int})::K where {K}\n    return argmax(d)\nend
+function f(d::Dict{K,Int})::Int where {K}\n    return maximum(values(d))\nend
+function f(d::Dict{K,V})::Int where {K,V}\n    return sum(length(string(v)) for v in values(d); init = 0)\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[:, 1]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[1, :]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return permutedims(m)\nend
+function f(m::Matrix{T})::Vector{Vector{T}} where {T}\n    return [m[:, j] for j in axes(m, 2)]\nend
+function f(m::Matrix{T})::Vector{T} where {T<:FloatLike}\n    return [sum(m[:, j]) for j in 1:size(m, 2)]\nend
+function f(m::Matrix{T}, x::Vector{T})::Vector{T} where {T<:FloatLike}\n    return m * x\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n    return (r = similar(m); for i in eachindex(m); r[i] = 2 * m[i]; end; r)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (r = similar(m); for j in axes(m, 2), i in axes(m, 1); r[i, j] = m[i, j]; end; r)\nend
+function f(m::Matrix{T})::Nothing where {T}\n    return (for c in eachcol(m); println(c); end)\nend
+function f(v::Vector{T}, x::T)::Int where {T<:Comparable}\n    return (lo = 1; hi = length(v) + 1; while lo < hi; mid = (lo + hi) >>> 1; isless(v[mid], x) ? (lo = mid + 1) : (hi = mid); end; lo)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return v[2:end]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return v[end:-1:1]\nend
+function f(v::Vector{T}, b::Vector{Bool})::Vector{T} where {T}\n    return v[b]\nend
+function f(v::Vector{T}, i::Vector{Int})::Vector{T} where {T}\n    return v[i]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return v[findall(x -> isequal(x, v[1]), v)]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return [v; v]\nend
+function f(v::Vector{T}, x::T)::Vector{T} where {T}\n    return T[v; x]\nend
+function f(v::Vector{T}, x::T)::Vector{T} where {T}\n    return T[x, v...]\nend
+function f(v::Vector{T})::Vector{Vector{T}} where {T}\n    return [v[i:min(i + 1, end)] for i in 1:2:length(v)]\nend
+function f(v::Vector{T})::Tuple{Vector{T},Vector{T}} where {T}\n    return (v[1:1], v[2:end])\nend
+function f(v::Vector{T})::NamedTuple{(:a, :b),Tuple{T,Int}} where {T}\n    return (a = v[1], b = length(v))\nend
+function f(v::Vector{T})::String where {T}\n    return "[$(length(v))] $(v[1])"\nend
+function f(v::Vector{T})::String where {T}\n    return join(map(string, v), ", ")\nend
+function f(v::Vector{T})::String where {T}\n    return sprint(io -> print(io, v[1]))\nend
+function f(v::Vector{T})::String where {T}\n    return repr(v[1])\nend
+function f(io::IO, v::Vector{T})::Nothing where {T}\n    return (foreach(x -> println(io, x), v); nothing)\nend
+function f(v::Vector{T})::Nothing where {T}\n    return (@info "n" n = length(v); nothing)\nend
+function f(v::Vector{T})::String where {T}\n    return lpad(string(v[1]), 8)\nend
+function f(v::Vector{T})::T where {T<:FloatLike}\n    return sum(v) / length(v)\nend
+function f(v::Vector{T})::T where {T<:FloatLike}\n    return (m = sum(v) / length(v); sqrt(sum(x -> (x - m)^2, v) / (length(v) - 1)))\nend
+function f(v::Vector{T}, w::Vector{T})::T where {T<:FloatLike}\n    return sum(a * b for (a, b) in zip(v, w))\nend
+function f(v::Vector{T}, w::Vector{T})::T where {T<:FloatLike}\n    return sum(v .* w)\nend
+function f(v::Vector{T})::Vector{T} where {T<:FloatLike}\n    return v ./ sum(v)\nend
+function f(v::Vector{T}, a::T)::Vector{T} where {T<:FloatLike}\n    return a .* v .+ one(T)\nend
+function f(v::Vector{T})::Vector{T} where {T<:FloatLike}\n    return cumsum(v)\nend
+function f(v::Vector{T})::Vector{T} where {T<:FloatLike}\n    return diff(v)\nend
+function f(v::Vector{T})::Tuple{T,T} where {T<:FloatLike}\n    return extrema(v)\nend
+function f(x::T)::T where {T<:FloatLike}\n    return clamp(x, zero(T), one(T))\nend
+function f(x::T, n::Int)::T where {T<:FloatLike}\n    return x^n\nend
+function f(x::T)::Int where {T<:FloatLike}\n    return floor(Int, x)\nend
+function f(a::T, b::T, n::Int)::Vector{T} where {T<:FloatLike}\n    return collect(range(a, b; length = n))\nend
+function f(a::T, b::T, n::Int)::Vector{T} where {T<:FloatLike}\n    return [a + (b - a) * i / n for i in 0:n]\nend
+function f(v::Vector{T})::T where {T<:FloatLike}\n    return maximum(abs, v)\nend
+function f(v::Vector{T})::Bool where {T<:FloatLike}\n    return all(isfinite, v)\nend
+function f(v::Vector{T})::Vector{Int} where {T<:Comparable}\n    return sortperm(v; rev = true)\nend
+function f(v::Vector{T})::Vector{T} where {T<:Comparable}\n    return sort!(unique(v))\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return unique(x -> string(x), v)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return reverse(v)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return deleteat!(copy(v), 1)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return filter!(x -> !isequal(x, v[1]), copy(v))\nend
+function f(v::Vector{T}, x::T)::Vector{T} where {T}\n    return insert!(copy(v), 1, x)\nend
+function f(v::Vector{T}, x::T)::Union{Int,Nothing} where {T}\n    return findfirst(isequal(x), v)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return fill(v[1], 3)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return fill!(similar(v), v[1])\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return copyto!(similar(v), v)\nend
+function f(v::Vector{Union{T,Missing}})::Vector{T} where {T}\n    return collect(skipmissing(v))\nend
+function f(v::Vector{Union{T,Nothing}})::Vector{T} where {T}\n    return T[x for x in v if x !== nothing]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return mapreduce(x -> T[x], vcat, v; init = T[])\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return foldl((a, x) -> push!(a, x), v; init = T[])\nend
+function f(v::Vector{T})::Vector{Int} where {T}\n    return accumulate((n, x) -> n + 1, v; init = 0)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return vcat(v, v, v)\nend
+function f(v::Vector{Vector{T}})::Vector{T} where {T}\n    return reduce(vcat, v; init = T[])\nend
+function f(v::Vector{Vector{T}})::Vector{T} where {T}\n    return vcat(v...)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return sort(v; by = hash)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return sort(v; lt = (a, b) -> hash(a) < hash(b))\nend
+function f(x::Union{T,Nothing}, d::T)::T where {T}\n    return x === nothing ? d : x\nend
+function f(x::Union{T,Nothing}, d::T)::T where {T}\n    return something(x, d)\nend
+function f(x::Union{T,Nothing})::Int where {T}\n    return isnothing(x) ? 0 : 1\nend
+function f(x::T)::Base.RefValue{T} where {T}\n    return Ref(x)\nend
+function f(x::T)::Vector{T} where {T}\n    return push!(T[], x)\nend
+function f(x::T, y::T)::Bool where {T<:Base.Equatable}\n    return x == y\nend
+function f(x::T, y::T)::UInt where {T}\n    return hash(x, hash(y))\nend
+function f(x::T)::DataType where {T}\n    return typeof(x)\nend
+function f(::Type{T})::Vector{T} where {T}\n    return Vector{T}()\nend
+function f(::Type{T}, s::String)::T where {T<:FloatLike}\n    return parse(T, s)\nend
+function f(x::T)::T where {T}\n    return deepcopy(x)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return deepcopy(v)\nend
+function f(s::String, x::T)::String where {T}\n    return s * string(x)\nend
+function f(v::Vector{T}, io::IOBuffer)::String where {T}\n    return (print(io, v); String(take!(io)))\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[:]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[1:2, :]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[:, 1:2]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[1:2, 1:2]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[:, [1, 2]]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[[2, 1], :]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[1:2, 1]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[end, 1:end-1]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[:, :]\nend
+function f(m::Matrix{T})::T where {T}\n    return m[end, end]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[:, end]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[:, 1] = m[:, 2]; m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[1, :] .= m[2, :]; m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[1, 2] = m[2, 1]; m)\nend
+function f(m::Matrix{T})::Int where {T}\n    return length(axes(m, 1))\nend
+function f(m::Matrix{T})::Int where {T}\n    return (n = 0; for i in axes(m, 1); n += i; end; n)\nend
+function f(m::Matrix{T})::Int where {T}\n    return length(axes(m))\nend
+function f(m::Matrix{T})::Tuple{Int,Int} where {T}\n    return size(m)\nend
+function f(m::Matrix{T})::Int where {T}\n    return size(m, 1) * size(m, 2)\nend
+function f(m::Matrix{T})::Int where {T}\n    return ((a, b) = size(m); a * b)\nend
+function f(m::Matrix{T})::Int where {T}\n    return ((r, c) = axes(m); length(r) * length(c))\nend
+function f(m::Matrix{T})::Vector{String} where {T}\n    return [string(c) for c in eachcol(m)]\nend
+function f(m::Matrix{T})::Vector{String} where {T}\n    return [string(r) for r in eachrow(m)]\nend
+function f(m::Matrix{T})::Vector{Int} where {T}\n    return [length(r) for r in eachrow(m)]\nend
+function f(m::Matrix{T})::Vector{T} where {T<:FloatLike}\n    return [sum(c) for c in eachcol(m)]\nend
+function f(m::Matrix{T})::Vector{T} where {T<:FloatLike}\n    return map(sum, eachcol(m))\nend
+function f(m::Matrix{T})::Vector{Vector{T}} where {T}\n    return map(collect, eachcol(m))\nend
+function f(m::Matrix{T})::Vector{Vector{T}} where {T}\n    return [collect(c) for c in eachcol(m)]\nend
+function f(m::Matrix{T})::Vector{Vector{T}} where {T}\n    return [m[i, :] for i in 1:size(m, 1)]\nend
+function f(m::Matrix{T})::T where {T}\n    return (@view m[:, 1])[1]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return collect(view(m, :, 1))\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return T[x for x in view(m, :, 1)]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return T[x for x in view(m, 1, :)]\nend
+function f(m::Matrix{T})::Int where {T}\n    return length(view(m, :, 1))\nend
+function f(m::Matrix{T})::T where {T<:FloatLike}\n    return sum(view(m, :, 1))\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return copy(view(m, :, 1))\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return copy(m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return [m[j, i] for i in 1:size(m, 2), j in 1:size(m, 1)]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return [m[i, j] for i in axes(m, 1), j in axes(m, 2)]\nend
+function f(m::Matrix{T})::Matrix{String} where {T}\n    return map(string, m)\nend
+function f(m::Matrix{T})::T where {T<:FloatLike}\n    return sum(m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n    return sum(m; dims = 1)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return Matrix{T}(undef, 2, 2)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return fill(m[1, 1], 2, 3)\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n    return zeros(T, size(m))\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return similar(m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return similar(m, 2, 3)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return similar(m, (2, 3))\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return similar(m, 3)\nend
+function f(m::Matrix{T})::Matrix{Int} where {T}\n    return similar(m, Int)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return Array{T}(undef, size(m))\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return Matrix{T}(undef, size(m, 1), 2)\nend
+function f(m::Matrix{T})::Int where {T}\n    return (n = 0; for I in CartesianIndices(m); n += I[1]; end; n)\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return T[m[I] for I in CartesianIndices(m)]\nend
+function f(m::Matrix{T})::Int where {T}\n    return (n = 0; for (i, x) in enumerate(m); n += i; end; n)\nend
+function f(m::Matrix{T})::Int where {T}\n    return (n = 0; for (i, x) in pairs(m); n += 1; end; n)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return hcat(m, m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return [m m]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return [m; m]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return reverse(m; dims = 1)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return reduce(hcat, [m[:, j] for j in 1:2])\nend
+function f(m::Matrix{T})::Vector{T} where {T<:Comparable}\n    return sort(m[:, 1])\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:Comparable}\n    return sort(m; dims = 1)\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return vec(m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return Matrix(transpose(m))\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n    return m + m\nend
+function f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n    return 2 * m\nend
+function f(m::Matrix{T})::Bool where {T}\n    return isempty(m)\nend
+function f(m::Matrix{T})::Bool where {T}\n    return m === m\nend
+function f(m::Matrix{T})::Bool where {T}\n    return isequal(m, m)\nend
+function f(a::Array{T,3})::T where {T}\n    return a[1, 2, 3]\nend
+function f(a::Array{T,3})::Matrix{T} where {T}\n    return a[:, :, 1]\nend
+function f(a::Array{T,3})::Vector{T} where {T}\n    return a[:, 1, 1]\nend
+function f(a::Array{T,N})::Int where {T,N}\n    return size(a, 1)\nend
+function f(a::Array{T,N})::Vector{T} where {T,N}\n    return a[:]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return v[:]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return v[begin:end-1]\nend
+function f(v::Vector{T})::Int where {T}\n    return (n = 0; for i in axes(v, 1); n += i; end; n)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return (v[1:2] = v[2:3]; v)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return (w = copy(v); w[2:end] .= v[1]; w)\nend
+function f(v::Vector{T}, x::T)::Vector{T} where {T}\n    return (v[:] .= x; v)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return collect(@view v[2:end])\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return collect(Iterators.rest(v, 2))\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return collect(Iterators.drop(v, 1))\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return T[x for x in @view v[2:end]]\nend
+function f(v::Vector{T})::Vector{Vector{T}} where {T}\n    return collect(Iterators.partition(v, 2))\nend
+function f(v::Vector{T})::Int where {T}\n    return (n = 0; for p in Iterators.partition(v, 2); n += length(p); end; n)\nend
+function f(p::Pair{K,V})::K where {K,V}\n    return first(p)\nend
+function f(p::Pair{K,V})::V where {K,V}\n    return last(p)\nend
+function f(p::Pair{K,V})::V where {K,V}\n    return p[2]\nend
+function f(p::Pair{K,V})::V where {K,V}\n    return ((k, v) = p; v)\nend
+function f(p::Pair{K,V})::Pair{V,K} where {K,V}\n    return reverse(p)\nend
+function f(v::Vector{Pair{K,V}})::Vector{K} where {K,V}\n    return map(first, v)\nend
+function f(v::Vector{Pair{K,V}})::Vector{V} where {K,V}\n    return last.(v)\nend
+function f(v::Vector{Pair{K,V}})::Vector{V} where {K,V}\n    return [last(p) for p in v]\nend
+function f(v::Vector{Tuple{K,V}})::Vector{K} where {K,V}\n    return map(first, v)\nend
+function f(v::Vector{Tuple{K,V}})::Vector{Tuple{K,V}} where {K<:Comparable,V}\n    return sort(v; by = first)\nend
+function f(v::Vector{Pair{K,V}})::Vector{Pair{K,V}} where {K<:Comparable,V}\n    return sort(v; by = first)\nend
+function f(v::Vector{Pair{K,V}})::Vector{Pair{K,V}} where {K,V<:Comparable}\n    return sort!(v; by = last, rev = true)\nend
+function f(v::Vector{Pair{K,V}})::Vector{Pair{K,V}} where {K<:Comparable,V}\n    return sort(v; by = p -> p.first)\nend
+function f(v::Vector{Pair{K,V}})::Vector{Pair{K,V}} where {K,V<:Comparable}\n    return sort(v; by = p -> last(p))\nend
+function f(v::Vector{Pair{K,V}})::Dict{K,V} where {K,V}\n    return Dict(v)\nend
+function f(v::Vector{Tuple{K,V}})::Dict{K,V} where {K,V}\n    return Dict(v)\nend
+function f(d::Dict{K,V}, e::Dict{K,V})::Dict{K,V} where {K,V}\n    return merge!(d, e)\nend
+function f(d::Dict{K,V})::K where {K,V<:Comparable}\n    return argmax(d)\nend
+function f(d::Dict{K,Int})::Tuple{Int,K} where {K}\n    return findmax(d)\nend
+function f(d::Dict{K,Int})::K where {K}\n    return findmin(d)[2]\nend
+function f(d::Dict{K,Int}, e::Dict{K,Int})::Dict{K,Int} where {K}\n    return mergewith(+, d, e)\nend
+function f(d::Dict{K,Int}, e::Dict{K,Int})::Dict{K,Int} where {K}\n    return mergewith!(+, d, e)\nend
+function f(d::Dict{K,V}, k::K)::V where {K,V}\n    return pop!(d, k)\nend
+function f(d::Dict{K,V}, k::K, x::V)::V where {K,V}\n    return pop!(d, k, x)\nend
+function f(d::Dict{K,V})::Pair{K,V} where {K,V}\n    return first(d)\nend
+function f(d::Dict{K,V})::K where {K,V}\n    return first(keys(d))\nend
+function f(d::Dict{K,V})::Bool where {K,V}\n    return isempty(d)\nend
+function f(d::Dict{K,V}, e::Dict{K,V})::Bool where {K,V}\n    return isequal(d, e)\nend
+function f(d::Dict{K,V}, k::K)::Bool where {K,V}\n    return k in keys(d)\nend
+function f(d::Dict{K,V})::Vector{String} where {K,V}\n    return [string(k, v) for (k, v) in d]\nend
+function f(d::Dict{K,V})::Dict{K,String} where {K,V}\n    return Dict{K,String}(k => string(v) for (k, v) in d)\nend
+function f(d::Dict{K,V})::Dict{K,V} where {K,V}\n    return Dict(p for p in d)\nend
+function f(d::Dict{K,V})::Vector{Pair{K,V}} where {K<:Comparable,V}\n    return sort(collect(d); by = p -> p.first)\nend
+function f(d::Dict{K,V})::Vector{Tuple{K,V}} where {K,V}\n    return [(k, v) for (k, v) in d]\nend
+function f(d::Dict{K,V})::Vector{Tuple{K,V}} where {K,V}\n    return [(k, d[k]) for k in keys(d)]\nend
+function f(d::Dict{K,Vector{V}}, k::K, x::V)::Vector{V} where {K,V}\n    return push!(get!(d, k, V[]), x)\nend
+function f(d::Dict{K,V})::Int where {K,V}\n    return count(p -> isequal(p.first, p.first), d)\nend
+function f(d::Dict{K,V})::Dict{K,V} where {K,V}\n    return filter!(p -> isequal(p.first, p.first), d)\nend
+function f(d::Dict{K,V})::Dict{K,V} where {K,V}\n    return empty(d)\nend
+function f(s::Set{T})::Vector{T} where {T<:Comparable}\n    return sort(collect(s))\nend
+function f(s::Set{T}, t::Set{T})::Set{T} where {T}\n    return union(s, t)\nend
+function f(s::Set{T}, t::Set{T})::Set{T} where {T}\n    return intersect(s, t)\nend
+function f(s::Set{T}, t::Set{T})::Set{T} where {T}\n    return setdiff(s, t)\nend
+function f(s::Set{T}, t::Set{T})::Bool where {T}\n    return issubset(s, t)\nend
+function f(s::Set{T}, x::T)::Set{T} where {T}\n    return delete!(s, x)\nend
+function f(s::Set{T}, x::T)::Bool where {T}\n    return x in s\nend
+function f(s::Set{T})::T where {T}\n    return first(s)\nend
+function f(s::Set{T})::Int where {T}\n    return length(s)\nend
+function f(s::Set{T}, v::Vector{T})::Set{T} where {T}\n    return union!(s, v)\nend
+function f(s::Set{T})::Set{T} where {T}\n    return filter(x -> isequal(x, x), s)\nend
+function f(s::Set{T})::Set{String} where {T}\n    return Set(string(x) for x in s)\nend
+function f(s::Set{T})::Bool where {T}\n    return isempty(s)\nend
+function f(s::Set{T})::T where {T}\n    return pop!(s)\nend
+function f(v::Vector{T})::Set{T} where {T}\n    return Set{T}(v)\nend
+function f(::Type{T})::Set{T} where {T}\n    return Set{T}()\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Tuple{Int,T}} where {T}\n return Tuple{Int,T}[(i, y) for (i, y) in enumerate(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Tuple{T,T}} where {T}\n return Tuple{T,T}[(a, b) for (a, b) in zip(v, w)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[a for (a, b) in zip(v, w)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[v[i] for i in eachindex(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[v[i] for i in 1:length(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for y in v if isequal(y, y)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for (i, y) in enumerate(v) if i > 1]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for y in Iterators.reverse(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for x in (v, w) for y in x]\nend
+function f(v::Vector{T}, w::Vector{T})::Matrix{T} where {T}\n return T[v[i] for i in 1:2, j in 1:2]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return [y for (i, y) in enumerate(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return [a for (a, b) in zip(v, w)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return collect(Iterators.take(v, 2))\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for y in Iterators.take(v, 2)]\nend
+function f(v::Vector{T}, w::Vector{T})::Dict{T,Int} where {T}\n return Dict{T,Int}(y => i for (i, y) in enumerate(v))\nend
+function f(v::Vector{T}, w::Vector{T})::Set{T} where {T}\n return Set{T}(y for y in v)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for y in Set(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[k for k in keys(Dict{T,Int}())]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[k for (k, n) in Dict{T,Int}()]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return [k for (k, n) in Dict{T,Int}()]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Int} where {T}\n return Int[i for (i, y) in pairs(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[y for y in skipmissing(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[v[i] for i in 2:2:length(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::Int where {T}\n return sum(1 for y in v; init = 0)\nend
+function f(v::Vector{T}, w::Vector{T})::Bool where {T}\n return any(isequal(y, w[1]) for y in v)\nend
+function f(v::Vector{T}, w::Vector{T})::Bool where {T}\n return all(isequal(a, b) for (a, b) in zip(v, w))\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return reduce(vcat, [v, w])\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return vcat(v, w)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return append!(copy(v), w)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return filter(y -> isequal(y, y), v)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[z for x in [v, w] for z in x]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Tuple{T,T}} where {T}\n return Tuple{T,T}[(x, y) for x in v for y in w]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Tuple{T,T}} where {T}\n return [(x, y) for x in v for y in w]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Tuple{T,T}} where {T}\n return [(x, y) for x in v for y in w if isequal(x, y)]\nend
+function f(v::Vector{T}, w::Vector{T})::Matrix{Tuple{T,T}} where {T}\n return [(x, y) for x in v, y in w]\nend
+function f(v::Vector{T}, w::Vector{T})::Matrix{Tuple{T,T}} where {T}\n return Tuple{T,T}[(x, y) for x in v, y in w]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return collect(Iterators.flatten([v, w]))\nend
+function f(v::Vector{T}, w::Vector{T})::Int where {T}\n return count(isequal(x, y) for (x, y) in zip(v, w) if !isequal(x, v[1]))\nend
+function f(v::Vector{T}, w::Vector{T})::Int where {T}\n return sum(1 for x in v for y in w; init = 0)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return foreach(println, Iterators.flatten([v, w]))\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for (i, (x, y)) in enumerate(zip(v, w)); println(i, x, y); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for (i, x) in Iterators.drop(enumerate(v), 1); println(i, x); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for (x, y) in Iterators.product(v, w); println(x, y); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for x in Iterators.flatten([v, w]); println(x); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for x in Iterators.reverse(v); println(x); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n return (for x in Iterators.filter(y -> isequal(y, y), v); println(x); end)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Int} where {T}\n return [i for (i, x) in enumerate(v) if isequal(x, w[1])]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Int} where {T}\n return Int[i for (i, x) in enumerate(v) if isequal(x, w[1])]\nend
+function f(v::Vector{T}, w::Vector{T})::Dict{T,Vector{Int}} where {T}\n return Dict{T,Vector{Int}}(x => Int[i] for (i, x) in enumerate(v))\nend
+function f(v::Vector{T}, w::Vector{T})::Dict{T,T} where {T}\n return Dict(x => y for (x, y) in zip(v, w))\nend
+function f(v::Vector{T}, w::Vector{T})::Set{T} where {T}\n return Set(x for x in v if isequal(x, x))\nend
+function f(v::Vector{T}, w::Vector{T})::Set{T} where {T}\n return Set{T}(x for x in v if isequal(x, x))\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return collect(T, zip(v, w))\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[string(x) for x in v if isequal(x, x)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{String} where {T}\n return String[string(x) for x in v if isequal(x, x)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n return T[x for x in v if x]\nend
+function f(v::Vector{T}, w::Vector{T})::Dict{T,Int} where {T}\n return Dict{T,Int}(string(x) => 1 for x in v)\nend
+function f(v::Vector{T}, w::Vector{T})::Dict{T,Int} where {T}\n return Dict{T,Int}(x for x in v)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{String} where {T}\n return [string(i, x) for (i, x) in enumerate(v)]\nend
+function f(v::Vector{T}, w::Vector{T})::String where {T}\n return join([string(x) for x in v], ", ")\nend
+function f(v::Vector{T}, w::Vector{T})::String where {T}\n return join((string(x) for x in v), ", ")\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Vector{T}} where {T}\n return [T[x, y] for (x, y) in zip(v, w)]\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{Vector{T}} where {T}\n return Vector{T}[T[x, y] for (x, y) in zip(v, w)]\nend
+function f(v::Vector{T})::Int where {T}\n    return sum(x -> isequal(x, x), v)\nend
+function f(v::Vector{T})::Int where {T}\n    return sum(x -> length(string(x)), v)\nend
+function f(v::Vector{T})::Int where {T}\n    return sum(length(string(x)) for x in v)\nend
+function f(v::Vector{T})::Float64 where {T}\n    return sum(x -> 1.5, v)\nend
+function f(v::Vector{T})::Int where {T}\n    return sum(x -> isequal(x, x), v; init = 0)\nend
+function f(v::Vector{T})::Int where {T}\n    return sum(x -> Int32(1), v)\nend
+function f(v::Vector{T}, w::Vector{T})::T where {T<:FloatLike}\n    return mapreduce(*, +, v, w)\nend
+function f(v::Vector{T}, w::Vector{T})::Nothing where {T}\n    return foreach((a, b) -> println(a, b), v, w)\nend
+function f(v::Vector{T}, w::Vector{T})::Vector{T} where {T}\n    return append!(v, (x for x in w if isequal(x, x)))\nend
+function f(v::Vector{T}, s::Set{T})::Vector{T} where {T}\n    return append!(v, s)\nend
+function f(s::Set{T}, v::Vector{T})::Set{T} where {T}\n    return union!(s, (x for x in v))\nend
+function f(v::Vector{T})::Dict{Int,T} where {T}\n    return Dict(1 => v[1])\nend
+function f(v::Vector{T})::Dict{Int,String} where {T}\n    return Dict(i => string(x) for (i, x) in enumerate(v))\nend
+function f(v::Vector{T})::Dict{T,Vector{Int}} where {T}\n    return Dict(x => [1] for x in v)\nend
+function f(t::Tuple{T,T})::T where {T}\n    return t[end]\nend
+function f(t::Tuple{T,T})::Int where {T}\n    return (n = 0; for i in eachindex(t); n += i; end; n)\nend
+function f(xs::T...)::T where {T}\n    return xs[end]\nend
+function f(xs::T...)::Int where {T}\n    return length(eachindex(xs))\nend
+function f(v::Vector{T})::Tuple{Int,Int} where {T}\n    return extrema(x -> length(string(x)), v)\nend
+function f(v::Vector{T})::Tuple{Int,Int} where {T}\n    return findmax(x -> length(string(x)), v)\nend
+function f(v::Vector{T})::T where {T}\n    return argmax(x -> length(string(x)), v)\nend
+function f(v::Vector{T}, s::Set{T})::Vector{T} where {T}\n    return setdiff(v, s)\nend
+function f(v::Vector{T}, s::Set{T})::Vector{T} where {T}\n    return T[x for x in v if x ∉ s]\nend
+function f(v::Vector{T}, s::Set{T})::Vector{T} where {T}\n    return T[x for x in v if !(x in s)]\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return unique(string, v)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return reverse(m; dims = 2)\nend
+function f(m::Matrix{T})::CartesianIndex{2} where {T<:Comparable}\n    return argmax(m)\nend
+function f(m::Matrix{T})::Vector{CartesianIndex{2}} where {T}\n    return findall(x -> isequal(x, x), m)\nend
+function f(m::Matrix{T})::Tuple{T,T} where {T<:Comparable}\n    return extrema(m)\nend
+function f(v::Vector{T})::UnitRange{Int} where {T<:Comparable}\n    return searchsorted(v, v[1])\nend
+function f(v::Vector{Vector{T}})::Matrix{T} where {T}\n    return reduce(hcat, v)\nend
+function f(v::Vector{T})::Vector{Vector{T}} where {T}\n    return [collect(p) for p in Iterators.partition(v, 2)]\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return [c[1] for c in eachcol(m)]\nend
+function f(v::Vector{T}, x::T, y::T)::Vector{T} where {T}\n    return replace(v, x => y)\nend
+function f(d::Dict{K,Int}, e::Dict{K,Int})::Dict{K,Int} where {K}\n    return mergewith((a, b) -> a + b, d, e)\nend
+function f(v::Vector{T})::Some{T} where {T}\n    return Some(v[1])\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return fill(m[1], size(m))\nend
+function f(m::Matrix{T})::Array{Int,2} where {T}\n    return zeros(Int, size(m))\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{Int} where {T}\n    return [length(string(x)) for x in b]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{T} where {T}\n    return T[x for x in b]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{T} where {T}\n    return collect(b)\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{T} where {T}\n    return [x for x in b]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::T where {T<:FloatLike}\n    return sum(b)\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{Tuple{T,T}} where {T}\n    return [(x, y) for (x, y) in zip(b, b)]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Dict{T,Int} where {T}\n    return Dict(x => 1 for x in b)\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T}, v::Vector{T})::Vector{T} where {T}\n    return append!(v, b)\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::T where {T<:Comparable}\n    return maximum(b)\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Matrix{T} where {T}\n    return [x for x in b, y in 1:2]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{T} where {T}\n    return [x for x in b if isequal(x, x)]\nend
+struct Stk{T}; v::Vector{T}; end\nfunction Base.iterate(b::Stk{T})::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v)\nend\nfunction Base.iterate(b::Stk{T}, s::Int)::Union{Nothing,Tuple{T,Int}} where {T}\n return iterate(b.v, s)\nend\nfunction Base.length(b::Stk{T})::Int where {T}\n return length(b.v)\nend\nfunction Base.eltype(::Type{Stk{T}})::Type where {T}\n return T\nend\nfunction f(b::Stk{T})::Vector{String} where {T}\n    return collect(b)\nend
+function f(v::Vector{T})::Bool where {T}\n    return sum(x -> isequal(x, x), v)\nend
+function f(v::Vector{T})::Int32 where {T}\n    return sum(x -> Int32(1), v)\nend
+function f(v::Vector{T}, w::Vector{Int})::Vector{T} where {T}\n    return append!(v, (x for x in w))\nend
+function f(v::Vector{T}, s::Set{Int})::Vector{T} where {T}\n    return append!(v, s)\nend
+function f(s::Set{T}, v::Vector{String})::Set{T} where {T}\n    return union!(s, v)\nend
+function f(m::Matrix{T})::Vector{T} where {T}\n    return m[:, 1:2]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return m[:, 1]\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[1, 1] = [m[1, 2]]; m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[:, 1] = [1, 2]; m)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return (m[:, 1] = m[1, 1]; m)\nend
+function f(v::Vector{T}, w::Vector{Int})::T where {T}\n    return argmax(x -> length(string(x)), w)\nend
+function f(d::Dict{K,V})::V where {K,V<:Comparable}\n    return argmax(d)\nend
+function f(d::Dict{K,V})::K where {K,V}\n    return argmax(d)\nend
+function f(m::Matrix{T})::Int where {T<:Comparable}\n    return argmax(m)\nend
+function f(m::Matrix{T})::Tuple{T,T} where {T}\n    return extrema(m)\nend
+function f(s::Set{T})::Vector{T} where {T}\n    return filter(x -> isequal(x, x), s)\nend
+function f(m::Matrix{T})::Matrix{T} where {T}\n    return filter(x -> isequal(x, x), m)\nend
+function f(p::Pair{K,V})::K where {K,V}\n    return last(p)\nend
+function f(x::T)::Pair{DataType,T} where {T}\n    return T => x\nend
+function f(v::Vector{T}, x::Int)::Vector{T} where {T}\n    return replace(v, v[1] => x)\nend
+function f(d::Dict{K,V}, k::K)::V where {K,V}\n    return pop!(d, k, nothing)\nend
+function f(d::Dict{K,Int}, e::Dict{K,Int})::Dict{K,Int} where {K}\n    return mergewith((a, b) -> string(a), d, e)\nend
+function f(v::Vector{T}, x::T)::Bool where {T}\n    return x ∉ v\nend
+function f(v::Vector{T})::String where {T}\n    return string(v[1])\nend
+function f(v::Vector{T})::Dict{Int,String} where {T}\n    return Dict(i => string(x) for (i, x) in zip(1:3, v))\nend
+function f(t::Tuple{K,V})::K where {K,V}\n    return t[end]\nend
+function f(x::T)::Array{T,0} where {T}\n    return fill(x, 2)\nend
+function f(v::Vector{T})::Matrix{T} where {T}\n    return similar(v, 2)\nend
+function f(v::Vector{T})::Vector{T} where {T}\n    return reduce(hcat, [v, v])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Vector{Shape}\n return Shape[x, y]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Vector{Shape}\n return push!(Shape[x], y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Vector{T} where {T<:Shape}\n return [x, y]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Vector{T} where {T<:Shape}\n return T[x, y]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::S)::Tuple{T,S} where {T<:Shape,S<:Shape}\n return (x, y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Dict{T,Int} where {T<:Shape}\n return Dict{T,Int}(x => 1)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Set{T} where {T<:Shape}\n return Set([x, y])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::T where {T<:Shape}\n return area(x) < area(y) ? y : x\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::T where {T<:Shape}\n return argmax(area, (x, y))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::T where {T<:Shape}\n return argmax(area, [x, y])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::String where {T<:Shape}\n return string(x, " ", y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Bool where {T<:Shape}\n return isequal(x, y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Float64 where {T<:Shape}\n return sum(area, [x, y])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Vector{Float64} where {T<:Shape}\n return [area(z) for z in (x, y)]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, n::Int)::Vector{T} where {T<:Shape}\n return fill(x, n)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Vector{Float64}\n return [area(z) for z in (x, y)]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Shape\n return area(x) < area(y) ? y : x\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, n::Int)::Vector{T} where {T<:Base.Equatable}\n return fill(x, n)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Bool where {T<:Base.Equatable}\n return x in [y]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Bool where {T<:Base.Equatable}\n return x == y || x in (x, y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::T where {T<:Shape}\n return rand((x, y))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Base.RefValue{T} where {T<:Shape}\n return Ref(x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Pair{T,Int} where {T<:Shape}\n return x => 1\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::T where {T<:Shape}\n return identity(x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Vector{Tuple{Int,T}} where {T<:Shape}\n return collect(enumerate([x, x]))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Vector{Shape}\n return [x, y]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, v::Vector{Shape})::Vector{Shape}\n return push!(v, x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, v::Vector{Shape})::Shape\n return (v[1] = x; v[1])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Dict{String,Shape}\n return Dict{String,Shape}("a" => x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::String\n return string(x, 1)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Bool\n return isequal(x, y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Base.RefValue{Shape}\n return Ref{Shape}(x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Vector{Shape}\n return fill(x, 3)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Pair{String,Shape}\n return "a" => x\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Float64\n return sum(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Float64}\n return map(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return sort(v; by = area)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Float64\n return maximum(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return filter(s -> area(s) > 1, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Union{Nothing,Int}\n return findfirst(s -> area(s) > 1, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return copy(v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Float64\n return (a = 0.0; for s in v; a += area(s); end; a)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::String\n return join(v, ", ")\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return unique(v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::UInt\n return hash(x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Shape\n return argmax(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Float64}\n return [area(s) for s in v if area(s) > 1]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape}, w::Vector{Shape})::Vector{Shape}\n return vcat(v, w)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape}, x::Shape)::Vector{Shape}\n return Shape[v; x]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape}, x::Shape)::Vector{Shape}\n return [v; x]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(d::Dict{String,Shape}, x::Shape)::Shape\n return get(d, "a", x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(d::Dict{String,Shape})::Float64\n return sum(area, values(d))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(d::Dict{String,Shape})::Vector{Shape}\n return collect(values(d))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(d::Dict{String,Shape})::Vector{String}\n return [k for (k, s) in d if area(s) > 1]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Tuple{Shape,Shape}\n return minmax(x, y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Union{Nothing,Shape})::Shape\n return y === nothing ? x : y\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Shape\n return first(v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Shape\n return pop!(v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{<:Shape})::Float64\n return sum(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T})::Float64 where {T<:Shape}\n return sum(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T})::Vector{T} where {T<:Shape}\n return sort(v; by = area)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T})::T where {T<:Shape}\n return argmin(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Vector{Shape}\n return [x]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, n::Int)::Vector{Shape}\n return Shape[x for i in 1:n]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Vector{Shape}\n return vcat(Shape[x], x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Tuple{Int,Shape}}\n return collect(enumerate(v))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return reverse(v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Shape}\n return v[2:end]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Bool\n return any(s -> area(s) > 1, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Vector{Int}\n return sortperm(v; by = area)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape})::Tuple{Float64,Int}\n return findmax(area, v)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Shape\n return argmax(area, (x, y))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Float64\n return sum(area, (x, y))\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Float64\n return mapreduce(area, +, [x, y])\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Base.RefValue{T} where {T}\n return Ref{T}(x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, n::Int)::Base.RefValue{T} where {T}\n return Ref{T}(n)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Pair{String,Union{Nothing,T}} where {T}\n return "a" => x\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Pair{String,T} where {T}\n return "a" => 1\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{Shape}, x::Shape)::Vector{Shape}\n return [v; Shape[x]]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T}, x::T)::Vector{T} where {T}\n return [v; T[x]]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T}, x::T)::Vector{T} where {T}\n return [v; [x]]\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(v::Vector{T}, x::T)::Vector{T} where {T}\n return push!(copy(v), x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape)::Dict{String,Shape}\n return Dict("a" => x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T)::Dict{String,T} where {T<:Shape}\n return Dict("a" => x)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::T, y::T)::Dict{Int,T} where {T<:Shape}\n return Dict(1 => x, 2 => y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Dict{Int,Shape}\n return Dict{Int,Shape}(1 => x, 2 => y)\nend
+@trait Shape begin\n area(s::Shape)::Float64\nend\nexport Shape, area\nfunction f(x::Shape, y::Shape)::Dict{Int,Shape}\n return Dict(1 => x, 2 => y)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, y::T)::Bool where {T<:Base.Equatable}\n return x in (x, y)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, y::T)::Bool where {T<:IntegerLike}\n return x ∈ (y, x) || x ∉ (x, y)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, y::T)::Base.BoolLike where {T}\n return x in (x, y)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T}\n return rand(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::Vector{T} where {T}\n return shuffle(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::Vector{T} where {T}\n return shuffle!(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(r::Xoshiro, v::Vector{T})::T where {T}\n return rand(r, v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T}, n::Int)::Vector{T} where {T}\n return rand(v, n)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T)::T where {T<:FloatLike}\n return rand(T)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, n::Int)::Vector{T} where {T<:FloatLike}\n return rand(T, n)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, n::Int)::Vector{T} where {T<:FloatLike}\n return randn(T, n)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return mean(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return std(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return var(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return median(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return quantile(v, 0.5)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T}, w::Vector{T})::T where {T<:FloatLike}\n return cor(v, w)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T}, w::Vector{T})::T where {T<:FloatLike}\n return dot(v, w)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T})::T where {T<:FloatLike}\n return norm(v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T}, v::Vector{T})::Vector{T} where {T<:FloatLike}\n return m * v\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T}, v::Vector{T})::Vector{T} where {T<:FloatLike}\n return m \\ v\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T})::Matrix{T} where {T<:FloatLike}\n return inv(m)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T})::T where {T<:FloatLike}\n return tr(m)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T}, q::Matrix{T})::Matrix{T} where {T<:FloatLike}\n return m * q\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T}, v::Vector{T}, w::Vector{T})::Vector{T} where {T<:FloatLike}\n return mul!(w, m, v)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T)::String where {T<:FloatLike}\n return @sprintf("%.2f", x)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(d::Dict{Date,T}, k::Date)::T where {T}\n return d[k + Day(1)]\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(m::Matrix{T})::Matrix{T} where {T}\n return permutedims(m)\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(x::T, v::Vector{T})::Vector{T} where {T<:FloatLike}\n return x * v\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T}, w::Vector{T})::Vector{T} where {T<:FloatLike}\n return v + w\nend
+using Random, Statistics, LinearAlgebra, Printf, Dates\nfunction f(v::Vector{T}, w::Vector{T})::Vector{T} where {T<:FloatLike}\n return v .+ w\nend
+function f(x::T, y::T)::Bool where {T<:Base.Equatable}\n return any(z -> z == x, [x, y])\nend
+function f(x::T, y::T)::Vector{T} where {T<:Base.Equatable}\n return [x, y]\nend
+function f(x::T, y::T)::Vector{T} where {T<:Base.Equatable}\n return T[x, y]\nend
+function f(x::T, y::T)::Bool where {T<:Base.Equatable}\n return any(z -> z == x, T[x, y])\nend
+function f(x::T, y::T)::Bool where {T<:Base.Equatable}\n w = [x, y]\n return w[1] == w[2]\nend
+function f(x::T, y::T)::Bool where {T<:Base.Equatable}\n w = [x, y]\n return any(z -> isequal(z, x), w)\nend
+function f(x::T, y::T)::Bool where {T<:IntegerLike}\n return any(z -> z == x, [x, y])\nend
+function f(x::T, v::Vector{T})::Bool where {T<:Base.Equatable}\n return any(z -> z == x, map(identity, v))\nend
+function f(x::T, y::T)::Int where {T<:Base.Equatable}\n return count(==(x), [x, y])\nend
+function f(x::T, y::Union{Nothing,T})::T where {T}\n return something(y, x)\nend
+function f(x::T, y::T)::Vector{T} where {T}\n w = [x]\n push!(w, y)\n return w\nend
+function f(x::T, y::T)::Vector{T} where {T}\n w = T[x]\n push!(w, y)\n return w\nend
+function f(x::T, y::T)::T where {T}\n return splice!([x, y], 1, x)\nend
+function f(x::T, y::T)::Bool where {T}\n return any(z -> isequal(z, x), [x, y])\nend
+function f(x::T, y::T)::Bool where {T}\n return any(z -> isequal(z, x), T[x, y])\nend
+function f(x::T, y::T)::Int where {T}\n return count(z -> isequal(z, x), [x, y])\nend
+function f(x::T, y::T)::Vector{T} where {T}\n return filter(z -> isequal(z, x), [x, y])\nend
+function f(x::T, y::T)::Bool where {T}\n w = [x, y]\n return all(z -> isequal(z, x), w)\nend
+function f(x::T, y::T)::Bool where {T}\n return any(z -> z == x, [x, y])\nend
+function f(x::T, y::T)::Bool where {T<:Comparable}\n return any(z -> z == x, [x, y])\nend
+function f(x::T, y::T)::Bool where {T}\n return isless((x, 1), (y, 1))\nend
+function f(x::T, y::T)::Bool where {T}\n return (x, 1) < (y, 1)\nend
+function f(x::T, y::T)::Bool where {T}\n return isless(x => 1, y => 1)\nend
+function f(x::T, y::T)::Bool where {T}\n return isless([x], [y])\nend
+function f(v::Vector{T}, w::Vector{T})::Bool where {T}\n return isless(v, w)\nend
+function f(v::Vector{Tuple{T,Int}})::Vector{Tuple{T,Int}} where {T}\n return sort(v)\nend
+function f(v::Vector{Tuple{T,Int}})::Vector{Tuple{T,Int}} where {T<:Comparable}\n return sort(v)\nend
+function f(v::Vector{Pair{T,Int}})::Vector{Pair{T,Int}} where {T<:Comparable}\n return sort(v)\nend
+function f(x::T, y::T)::Int where {T}\n return cmp((x, 1), (y, 1))\nend
+function f(x::T, y::T)::Tuple{T,Int} where {T}\n return max((x, 1), (y, 1))\nend
+function f(x::T, y::T)::Bool where {T<:Comparable}\n return isless((x, 1), (y, 1)) && isless(x => 1, y => 1)\nend
+function f(v::Vector{T}, w::Vector{T})::Bool where {T<:Comparable}\n return isless(v, w)\nend
+function f(x::T, y::T)::Int where {T<:Comparable}\n return cmp((x, 1), (y, 1))\nend
+function f(x::T, y::T)::Bool where {T<:Comparable}\n return isless((x, [x], 1 => y), (y, [y, y], 2 => x))\nend
+function f(v::Vector{T})::Tuple{T,Int} where {T}\n return maximum(y -> (y, 1), v)\nend
+function f(v::Dict{K,T})::Pair{K,T} where {K<:Comparable,T<:Comparable}\n return maximum(v)\nend
+function f(v::Vector{Tuple{T,Union{Int,Missing}}})::Vector{Tuple{T,Union{Int,Missing}}} where {T<:Comparable}\n return sort(v)\nend
+function f(x::T, y::T)::Bool where {T<:Comparable}\n return isless((x, y), (y,)) || isless((), (x, y))\nend
+function f(v::Vector{T}, n::Vector{String})::Vector{Tuple{T,String}} where {T<:Comparable}\n return sort(collect(zip(v, n)); rev = true)\nend
+function f(v::Vector{Vector{T}})::Vector{Vector{T}} where {T<:IntegerLike}\n return sort(v)\nend
+function f(v::Vector{Vector{T}}, y::T)::Vector{Vector{T}} where {T<:IntegerLike}\n return sort(v; by = x -> (length(x), y))\nend
+using Random\nfunction f(v::Vector{T})::T where {T}\n return rand("a", v)\nend
+using Random\nfunction f(r::AbstractRNG, v::Vector{T})::T where {T}\n return rand(r, v)\nend
+using Random\nfunction f(r::MersenneTwister, v::Vector{T})::Vector{T} where {T}\n return rand(r, v, 3)\nend
+using Random\nfunction f(r::AbstractRNG, v::Vector{T})::Vector{T} where {T}\n return shuffle(r, v)\nend
+using Random\nfunction f(s::Set{T})::Vector{T} where {T}\n return unique(s)\nend
+using Random\nfunction f(m::Matrix{T})::Matrix{T} where {T}\n return rot180(repeat(m, 2))\nend
+using Random\nfunction f(x::T, v::Vector{T})::T where {T}\n return rand(x, v)\nend

@@ -3,7 +3,7 @@
 # - P1 is checked, prints the type of a cell, and runs that in its own precompile: no warning that a build refuses it;
 # - P2, checked, adds a member of P1's trait: the second net (rule 19) reads P1's code at it and refuses nothing;
 # - in a session, `fully_typed` of the entry at P2's member holds;
-# - control: P3's cells print by code of P3's own that no build resolves, below Julia's `summary`: the second net names it.
+# - control: P3 is plain, and its cells print by an assumption of P1's, which is asserted where it runs: P3 is refused nothing.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n296_a_type_printed_while_an_image_is_written.jl
 using Test, TraitWorld
@@ -54,5 +54,5 @@ for p in ("P1", "P2")
 end
 ok, out = jl("using TraitWorld, P1, P2; r = fully_typed(named, (Words,)); println(all(M -> all(v -> v.verdict === :pass, check_bounds(M).verdicts), (P1, P2)), \" \", isfullytyped(r), \" \", named(Words([\"a\"])))")
 println(out); @test ok && contains(out, "true true a column of String")
-ok, out = image("P3"); println("--- P3 ---\n", first(out, 2500)); @test ok && contains(out, "the second net (rule 19)") && contains(out, "shown(::Tags)")
+ok, out = image("P3"); println("--- P3 ---\n", first(out, 2500)); @test ok && !contains(out, "refuses")
 println("n296_a_type_printed_while_an_image_is_written: OK")

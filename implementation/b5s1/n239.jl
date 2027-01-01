@@ -6,7 +6,7 @@ check(ok, what) = (println(ok ? "right " : "WRONG ", what); ok || push!(BAD, wha
 state(r, n) = (es = filter(e -> e.verdict.method.name === n, r.entries); isempty(es) ? :none : es[1].state)
 
 # (1) each written entry's state against the closed check of the entry whole
-include("gaps.jl")
+n0 = B.ASKED[]; include("gaps.jl"); const AT_END = B.ASKED[] - n0
 # (in one statement: a new global moves the world on, and the verdicts and the answers are kept per world)
 r, again = let x = check_fully_typed(Gaps); (x, check_fully_typed(Gaps)); end
 A = B.Asking(Base.get_world_counter(), TW._build_base())
@@ -17,8 +17,8 @@ for e in r.entries
 end
 check(count(e -> e.state === :refused, r.entries) == 8, "8 entries do not build, and are refused")     # (what prints an unknown value builds)
 check(count(e -> e.state === :builds, r.entries) == 19, "19 entries pass and build")      # (`logs`, `@info`, passes: unbacked, it splits over `IO`)
-# (2) asked once in a world
-check(r.asked > 40 && again.asked == 0, "asked once: $(r.asked), then $(again.asked)")
+# (2) asked once in a world: at the module's end, or, where the world has moved on since, by the first report
+check(AT_END + r.asked > 40 && again.asked == 0, "asked once: $AT_END at the module's end, $(r.asked) by the report, then $(again.asked)")
 
 # (3) what only a program answers: a call at a type the entry leaves open, and one that splits over a trait's members
 module Lib
@@ -27,7 +27,7 @@ using TraitWorld
 export Shape, area, twice, firstlen, shows, lines
 @trait Shape begin; area(s::Shape)::Float64; end
 twice(s::Shape)::Float64 = 2 * area(s)
-firstlen(v::Vector{T}) where {T} = isassigned(v, 1)      # (of Base, with no row)
+firstlen(v::Vector{T}) where {T} = @assume Base.mightalias(v, v)::Bool      # (of Base, with no row)
 shows(v::Vector{Any})::String = string(length(sort(v)))
 lines(x::Int)::String = string(x, "!")
 end

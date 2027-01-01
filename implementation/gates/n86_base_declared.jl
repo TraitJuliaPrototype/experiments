@@ -12,6 +12,7 @@
 #   `Equatable` is, and compares as the value it holds.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n86_base_declared.jl
+# The methods are read in eight processes side by side (one takes twenty minutes); `n86_base_declared.jl <k> 8` is one of them, which prints what it read.
 using Test, TraitWorld
 const TW = TraitWorld
 for d in sort(readdir(Sys.STDLIB))
@@ -47,6 +48,21 @@ for name in names(Base; all = true)
     any(x -> x[1] === f, declared) || push!(declared, (f, ds))
 end
 
+const OF = 8
+if length(ARGS) == 2
+    for (k, (m, f, ds)) in enumerate([(m, f, ds) for (f, ds) in declared for m in methods(f) if julias(m)])
+        k % OF == parse(Int, ARGS[1]) || continue
+        for v in TW._declared_verdicts(m, ds)
+            v.entry[3] === :owed && continue                          # (no declaration of Base's: what a package's method owes)
+            println(join(("READ", nameof(f), replace(string(m.sig), r"var\"#s\d+\"" => "var\"#s\""), v.kind, v.rt === Union{}, v.rt, m.module, string(m.file, ":", m.line)), '\t'))
+        end
+        # (Base's code read as a package's own is 20 GB in all)
+        Base.gc_live_bytes() > 15 * 10^8 && (TW.Bounds.drop_code!(); GC.gc())
+    end
+    println("READ ALL")
+    exit()
+end
+const PARTS = [(c = `$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) $(@__FILE__) $k $OF`; Threads.@spawn read(c, String)) for k in 0:OF-1]
 @testset "Base's declared signatures" begin
     @test length(declared) >= 15
     @test Bool <: Base.BoolLike && Missing <: Base.BoolLike && Union{Bool, Missing} <: Base.BoolLike
@@ -69,11 +85,11 @@ end
         ps = Any[u.parameters[2:end]...]
         any(p -> p === Any || (Base.isvarargtype(p) && Base.unwrapva(p) === Any), ps) || continue
         any(p -> p isa TypeVar, ps) && continue
-        args = Any[p === Any || Base.isvarargtype(p) ? Fresh : p for p in ps]
+        args = Any[(q = Base.unwrapva(p); q === Any ? Fresh : q) for p in ps]
         hasmethod(f, Tuple{args...}) || (nameof(f) in partial || push!(partial, nameof(f)))
     end
     println("Base's partial declarations (no method at a fresh type): ", sort(partial))
-    @test sort(partial) == [:get, :isless, :ndims, :show, :sprint]   # `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`)
+    @test sort(partial) == [:delete!, :get, :isless, :ndims, :rand, :show, :sprint]   # `delete!`: a dictionary type with no method of its own has none; `get`: the form that takes a function first; `show`: its `MIME` form (`show(io, ::MIME"image/png", x)`); `rand`: its first argument is a generator
     # the entries nest (rule 22): `TraitWorld._check_nesting` raises where two do not
     for (f, ds) in declared, e in ds
         @test (TW._check_nesting(f, e[1], e[2], e[3]); true)
@@ -81,17 +97,17 @@ end
     faults = Any[]
     seen = Set{Tuple{String,String,Symbol}}()
     counts = Dict{Symbol,Int}()
-    for (f, ds) in declared, m in methods(f)
-        m = m::Method
-        julias(m) || continue
-        for v in TW._declared_verdicts(m, ds)
-            v.entry[3] === :owed && continue                      # (no declaration of Base's: what a package's method owes)
-            counts[v.kind] = get(counts, v.kind, 0) + 1
-            v.kind === :within && continue
-            v.kind === :wider && v.rt === Union{} && continue     # only throws
-            key = (string(nameof(f)), replace(string(m.sig), r"var\"#s\d+\"" => "var\"#s\""), v.kind)
+    for p in PARTS
+        ls = split(fetch(p), '\n'; keepempty = false)
+        @test last(ls) == "READ ALL"
+        for l in ls
+            startswith(l, "READ\t") || continue
+            _, f, sig, kind, throws, rt, M, place = split(l, '\t')
+            counts[Symbol(kind)] = get(counts, Symbol(kind), 0) + 1
+            (kind == "within" || kind == "wider" && throws == "true") && continue     # (only throws)
+            key = (string(f), string(sig), Symbol(kind))
             push!(seen, key)
-            key in LISTED || push!(faults, (key, v.rt, string(m.module), string(m.file, ":", m.line)))
+            key in LISTED || push!(faults, (key, rt, M, place))
         end
     end
     println("verdicts of Julia's methods: ", join(["$k $v" for (k, v) in sort!(collect(counts))], ", "))
@@ -125,16 +141,16 @@ end
         @test convert(typeof(x), x) isa typeof(x)
     end
 end
-# `copy`'s declared result: an `Array` of the same item type and dimensions (another array's copy is what its own `similar` makes: nothing is stated)
+# `copy`'s declared result: an `Array` of the same item type and dimensions (of a view of one too), a `Dict`, a `Set` (another array's copy is what its own `similar` makes: nothing is stated)
 @testset "copy keeps the item type and the dimensions" begin
-    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1)]
+    for x in Any[[1.0 2.0; 3.0 4.0], [1, 2], Any[1, "a"], zeros(2, 0, 3), fill(1), view([1.0 2.0; 3.0 4.0], :, 1)]
         @test copy(x) isa Array{eltype(x), ndims(x)}
     end
-    @test all(e -> e[1] <: Tuple{typeof(copy), Array}, ccall(:jl_declared_signatures, Any, (Any,), copy))
+    @test all(e -> e[1] <: Tuple{typeof(copy), Union{Array,Dict,Set,SubArray{<:Any,<:Any,<:Array}}}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")
-# The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"): each is met by a call at values, whose result is
-# of the row's type there. The methods listed above as wider or vacuous are read at an abstract signature; these are the same rows at concrete ones.
+# The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"), at values: a call's result is
+# of the row's type there (n399 meets every such row by a call). The methods listed above as wider or vacuous are read at an abstract signature; these are the same rows at concrete ones.
 @testset "the rows at Julia's own containers, at values" begin
     F64, D0, O = Float64, Dict{Symbol,Float64}, Base.OneTo
     v() = [1.0, 2.0, 3.0]; m() = [1.0 2.0; 3.0 4.0]; d() = Dict(:a => 1.0, :b => 2.0); st() = Set([1, 2]); w() = Vector{Float64}[[1.0], [2.0]]
@@ -154,26 +170,34 @@ println("n86_base_declared: OK")
         (iterate, d()), (iterate, D0()), (iterate, d(), last(iterate(d()))), (push!, st(), 3), (iterate, st()), (iterate, st(), last(iterate(st()))),
         (in, 1, [1, 2]), (in, 1.0, [1, 2]), (in, missing, [1]), (in, 1, Any[missing]), (in, "a", ["a"]), (in, 1, st()), (in, v(), st()), (in, :a, keys(d())), (in, 1, (1, 2)), (in, 3, 1:2),
         (any, isodd, [1, 2]), (all, isodd, Int[]), (any, [true, false]), (all, Union{Missing,Bool}[true, missing]), (any, isodd, (1, 2)), (all, isodd, 1:2),
-        (sum, v()), (sum, m()), (sum, Float32[1]), (sum, F64[]), (sort, v()), (sort!, v())]
+        (sum, v()), (sum, m()), (sum, Float32[1]), (sum, F64[]), (sort, v()), (sort!, v()), (sort, w()), (partialsort, v(), 2),
+        (LinearIndices, v()), (LinearIndices, m()), (eachindex, v(), v()), (firstindex, m()), (isassigned, v(), 9), (isassigned, m(), 1, 2), (checkbounds, v(), 1), (checkbounds, Bool, m(), 7, 1),
+        (only, [1.0]), (only, fill(1.0)), (maximum, v()), (maximum, m()), (minimum, Int8[1, 2]), (maximum, u()), (repeat, v(), 2), (unique, v()), (unique, u()), (collect, v()), (collect, m()), (collect, F64, v()), (collect, F64, m()),
+        (pairs, v()), (iterate, pairs(v())), (iterate, pairs(v()), last(iterate(pairs(v())))), (first, Iterators.reverse(v())), (last, Iterators.reverse(v())),
+        (copy, d()), (merge, d()), (merge, d(), d()), (Dict, :a => 1.0), (Dict, :a => 1.0, :b => 2.0), (Dict, pairs(v())), (collect, d()), (keys, d()), (values, d()), (collect, keys(d())), (collect, values(d())),
+        (iterate, keys(d())), (iterate, values(d())), (iterate, keys(D0())), (Set, v()), (Set, m()), (copy, st()), (collect, st()), (allunique, v()), (allequal, v()),
+        (getindex, IdDict(1 => 2), 1), (get, IdDict(1 => 2), 3, nothing), (haskey, IdDict(1 => 2), 1), (delete!, IdDict(1 => 2), 1),
+        (max, 1, 2), (min, "a", "b"), (clamp, 1.0, 2.0, 3.0), (cmp, "a", "b"), (cmp, 1.0, NaN), (isnothing, 1), (ismissing, missing), (==, 1), (isequal, missing), (<, 1.0), (in, v()),
+        (string, 1), (string, :a), (string, Int), (string, SubString("ab", 1, 1)), (string, "a", 1), (string, 1, "a", :b), (string, 1, 2), (*, "a", 'b'), (*, 'a', 'b', "c"), (lpad, 1, 4), (rpad, "a", 4, '.'),
+        (convert, String, SubString("ab", 1, 1)), (join, v(), ","), (join, (1, "a")), (join, devnull, v()), (parse, Int, "1"), (parse, F64, "1"), (tryparse, Int, "a"), (sizeof, Int), (isbitstype, Int), (nonmissingtype, Union{Int,Missing}),
+        (objectid, v()), (minmax, 2, 1), (circshift, v(), 1), (circshift, m(), (1, 0)), (reshape, v(), 1, length(v())), (reshape, m(), length(m())), (splice!, v(), 1), (splice!, v(), 1:1),
+        (extrema, v()), (extrema, m()), (findmax, v()), (findmin, v()), (view, v(), 1:1), (getindex, view(v(), 1:1), 1), (setindex!, view(v(), 1:1), 0.5, 1), (length, view(v(), 1:1)), (size, view(v(), 1:1)),
+        (eachindex, view(v(), 1:1)), (lastindex, view(v(), 1:1)), (iterate, view(v(), 1:1)), (iterate, view(v(), 1:1), 2),
+        (size, 1:3, 1), (size, trues(2, 2), 3), (collect, 1:3), (collect, trues(2, 2)), (collect, view(v(), 1:2)), (collect, CartesianIndices((2, 3))), (collect, CartesianIndices((1:2:3, 1:1))), (collect, Base.LogicalIndex([true, false])), (collect, Base.LogicalIndex([true false])), (collect, big(1):big(2)), (collect, 0.5:1.5), (last, 1:3), (last, trues(2)), (vcat, m(), m()), (hcat, m(), m()), (hcat, m(), [1.0, 2.0]), (hcat, [1.0, 2.0], m()),
+        (permutedims, v()), (permutedims, m()), (vec, m()), (vec, v()), (reshape, m(), :), (reshape, m(), :, 2), (reshape, m(), 2, :), (unique!, v()), (union, v(), v()), (union, v()), (intersect, v(), v()), (setdiff, v(), v()), (union, u(), u()),
+        (first, v(), 2), (last, v(), 9), (get, v(), 1, nothing), (get, v(), 9, nothing), (length, zip(v(), 1:2)), (length, enumerate(v())), (length, Iterators.reverse(m())),
+        (round, Int, 1.5), (trunc, Int8, 1.5f0), (floor, BigInt, 1.5), (ceil, Int, big"1.5"), (round, Bool, 1.0)]
     # (a row that names a function's signature holds where the function keeps it: inference asks the function)
     unsure(v) = any(x -> missing, v)
     @test unsure([1]) === missing && Base.infer_return_type(unsure, (Vector{Int},)) === Union{Missing,Bool}
-    met = IdSet{Any}()
     for c in calls
         f, as = c[1], c[2:end]; T = Tuple{Core.Typeof(f), map(Core.Typeof, as)...}
-        rows = Any[e for e in ccall(:jl_declared_signatures, Any, (Any,), f) if e[3] === nothing && T <: e[1]]
+        rows = Any[e for e in ccall(:jl_declared_signatures, Any, (Any,), f) if T <: e[1]]
         @test !isempty(rows)
         r = f(as...)
         for e in rows
-            push!(met, e)
             r isa Base.Compiler.declared_result_at(e[1], e[2], T) || println("NOT OF ITS ROW: ", nameof(f), as, " is a ", typeof(r), ", its row says ", Base.Compiler.declared_result_at(e[1], e[2], T))
             @test r isa Base.Compiler.declared_result_at(e[1], e[2], T)
         end
     end
-    # (each such row of Base's file is met by one)
-    own = Any[(f, e) for (f, ds) in declared for e in ds if e[3] === nothing && e[6] isa Int && endswith(string(e[5]), "declared.jl") &&
-              any(p -> (q = Base.unwrap_unionall(Base.unwrapva(p)); q isa DataType && q.name in (Array.body.body.name, Dict.body.body.name, Set.body.name)), (Base.unwrap_unionall(e[1])::DataType).parameters)]
-    unmet = Any[(nameof(f), e[1]) for (f, e) in own if !(e in met)]
-    foreach(x -> println("NOT MET BY A CALL: ", x), unmet)
-    @test length(own) > 40 && isempty(unmet)
 end

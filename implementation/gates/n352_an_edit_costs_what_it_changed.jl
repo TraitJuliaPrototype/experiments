@@ -9,7 +9,7 @@ ev(s) = include_string(Main, s)
 quiet(f) = Base.with_logger(f, Base.CoreLogging.NullLogger())
 refused(s) = try quiet(() -> ev(s)); false catch e; println(first(sprint(showerror, e), 300)); true end
 quiet() do
-    ev("module S; using TraitWorld; @enforce_fully_typed @trait_module; public top, twice, larger, plus\n(top(v::Vector{K})::Vector{K}) where {K} = sort(v)\ntwice(x::Int)::Int = 2x\n" *
+    ev("module S; using TraitWorld; @enforce_fully_typed @trait_module; public top, twice, larger, plus\n(top(v::Vector{K})::Vector{K}) where {K <: Comparable} = sort(v)\ntwice(x::Int)::Int = 2x\n" *
        "larger(a::Float64, b::Float64)::Float64 = isless(a, b) ? b : a\nplus(a::Int, b::Int)::Int = a + b\nend")
     ev("module T; using TraitWorld; using ..S: S; @enforce_fully_typed @trait_module; public four\nfour(x::Int)::Int = S.twice(S.twice(x))\nend")
 end
