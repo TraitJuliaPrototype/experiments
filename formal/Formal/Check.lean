@@ -1,0 +1,176 @@
+import Formal.Run
+/-!
+# The check
+
+The package check in small: a method is read once, with a stand-in for each variable. The same reading, at a call's own
+types, is what option B adds. Every fault is a reason to refuse the definition.
+-/
+namespace TraitBound
+
+inductive Fault where
+  /-- no method is known to take the call -/
+  | unanswered (fn : String) (types : List Ty)
+  /-- the body's result is not within the declared one -/
+  | result (fn : String) (type : Ty)
+  | field (type : Ty) (name : String)
+  /-- a value's type is forgotten at this place, and it may not be -/
+  | forgotten (type place : Ty)
+  /-- a later definition with which an earlier verdict would fail -/
+  | earlier (fn : String)
+  | outOfFuel
+deriving Repr, BEq, Inhabited
+
+abbrev Checked := Except Fault
+
+/-- The union of two types, without repeating a part that the other covers. -/
+def World.join (w : World) (a b : Ty) : Ty := if w.sub₀ a b then b else if w.sub₀ b a then a else .union a b
+
+/-- A result type, as the caller may rely on it. Where only a trait is known of an argument, `T` is that trait, and a type
+that holds `T` as a parameter is not known at all: `dup(x)::Vec{T}` of a value known as `Adds` is no `Vec{Adds}`. -/
+def Solution.result (σ : Solution) (t : Ty) : Ty :=
+  match t with
+  | .app _ _ => if σ.any (fun (x, s) => !s.exact && (t.subst [(x, .any)] != t)) then .any else t.subst σ.types
+  | .union a b => .union (σ.result a) (σ.result b)
+  | _ => t.subst σ.types
+
+/-- All ways to take one part of each union. -/
+def choices : List Ty → List (List Ty)
+  | [] => [[]]
+  | t :: ts => t.parts.flatMap fun p => (choices ts).map (p :: ·)
+
+/-- What is known of `x` where `x isa t` holds and `x` was known as `p` (no union): the world and the type to read the
+branch with. None: the branch is never taken. -/
+def World.narrow (w : World) (p t : Ty) : Option (World × Ty) :=
+  if w.sub p t then some (w, p) else
+  match t with
+  | .app c [] => if (w.typeDef? c).any (·.kind == .trait) then
+      -- a type that is not in the trait now may join it later, and then it has the trait's operations; a box never does
+      if w.isConcrete p then (if p matches .app "Dynamic" _ then none else some ({ w with members := { trait := c, member := p, assumed := true } :: w.members }, p))
+      else some (w, t)
+    else narrowTo
+  | _ => narrowTo
+where narrowTo :=
+  match p with
+  | .app c [] => if w.sub t p || (w.typeDef? c).any (fun d => d.kind == .standin || d.kind == .openStandin) then some (w, t) else none
+  | _ => if w.sub t p then some (w, t) else none
+
+mutual
+/-- The type of an expression, or a fault. -/
+def World.infer (w : World) : Nat → Env Ty → Ex → Checked Ty
+  | 0, _, _ => .error .outOfFuel
+  | n+1, env, e => match e with
+    | .arg x => match env.args.lookup x with | some t => .ok t | none => .error (.field .any x)
+    | .field e x => do
+      let t ← w.infer n env e
+      let ts ← t.parts.mapM fun p => match (w.fieldsOf p).lookup x with
+        | some (.app c []) => .ok <| match w.typeDef? c with
+            | some d => if d.kind == .openStandin then d.super else .con c   -- the value of an unnamed variable's type: its bound is all we know
+            | none => .con c
+        | some ft => .ok ft
+        | none => .error (Fault.field p x)
+      return ts.tail.foldl w.join (ts.headD .any)
+    | .new t es => do
+      let t := t.subst env.vars
+      let ts ← es.mapM (w.infer n env)
+      let fts := (w.fieldsOf t).map (·.2)
+      if fts.length != ts.length || !(ts.zip fts).all (fun (s, ft) => s.parts.all (w.goesTo · ft)) then throw (.unanswered "convert" ts)
+      for (s, ft) in ts.zip fts do w.enter n s ft
+      return t
+    | .call f es => do
+      let ts ← es.mapM (w.infer n env)
+      let rs ← (choices ts).mapM (w.answer n f ·)
+      return rs.tail.foldl w.join (rs.headD .any)
+    | .test x t yes no => match env.args.lookup x with
+      | none => .error (.field .any x)
+      | some s => do
+        let t := t.subst env.vars
+        let rs ← s.parts.mapM fun p => do
+          let here := fun (q : Ty) => { env with args := (x, q) :: env.args }
+          let a ← match w.narrow p t with | some (w', q) => (w'.infer n (here q) yes).map (some ·) | none => pure none
+          let b ← if w.sub p t then pure none else (w.infer n (here p) no).map (some ·)
+          return [a, b].filterMap id
+        let rs := rs.flatten
+        return rs.tail.foldl w.join (rs.headD .any)
+
+/-- A call at types that are no unions, and its result. As in the build, the operation that a trait declares settles the call:
+for a stand-in, for a value known by the trait, and for every type in the trait, a box too. Else a method that covers the types
+answers, and a method narrower than it has a result within (`agree`). Under a rule that looks at calls, one at a mixed type is
+not settled so: the method is looked up, and read at the call's own types. -/
+def World.answer (w : World) : Nat → String → List Ty → Checked Ty
+  | 0, _, _ => .error .outOfFuel
+  | n+1, f, ts => do
+    let declared := w.operations.filterMap fun o =>
+      if o.fn == f && o.args.length == ts.length then
+        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => some (σ.result o.result) | _ => none
+      else none
+    let read := w.rule.atCall && ts.any (w.mixed depth)
+    if let (false, r :: _) := (read, declared) then return r
+    match w.pick f ts, declared with
+      | .one m σ, _ =>
+        for (s, t) in ts.zip m.argTypes do w.enter n s (t.subst σ.types)
+        if read then w.readAt n m σ.types ts
+        return σ.result m.result
+      | .none, r :: _ => return r
+      | .fuel, _ => throw .outOfFuel
+      | _, _ => throw (.unanswered f ts)   -- no method, or two that fit: the check refuses both
+
+/-- Read a method's body at these argument types. -/
+def World.readAt (w : World) : Nat → Method → List (String × Ty) → List Ty → Checked Unit
+  | 0, _, _, _ => .error .outOfFuel
+  | n+1, m, σ, ts => do
+    let r ← w.infer n { args := (m.params.map (·.1)).zip ts, vars := σ } m.body
+    let declared := m.result.subst σ
+    unless r.parts.all (w.goesTo · declared) do throw (.result m.fn r)
+    for p in r.parts do w.enter n p declared
+
+/-- A value of the known type `s` enters a place typed `t`. Where `t` is a trait or `Any`, nobody can ask for `s` later. -/
+def World.enter (w : World) : Nat → Ty → Ty → Checked Unit
+  | 0, _, _ => .error .outOfFuel
+  | n+1, s, t => match w.rule.entering with
+    | .free => .ok ()
+    | how => for p in s.parts do
+      if w.isConcrete p && !w.isStandin p && !t.parts.any (fun q => w.isConcrete q && w.sub p q) then
+        for d in w.types do
+          if d.kind == .trait && (how == .contract || t.parts.contains (.con d.name)) then
+            if (w.sub p (.con d.name)) then match how with
+              | .oneType => unless ({ w with rule := { w.rule with memberOneType := .all } }).sub p (.con d.name) && !(p matches .app "Dynamic" _ && w.mixed depth p) do throw (.forgotten p t)
+              | _ => unless w.members.any (fun m => m.assumed && m.trait == d.name && m.member == p) do w.contract n p d.name
+
+/-- **The membership check** at one type: each operation of the trait, at `Self := s`, is answered by a method, with a
+result within the declared one. -/
+def World.contract (w : World) : Nat → Ty → String → Checked Unit
+  | 0, _, _ => .error .outOfFuel
+  | n+1, s, trait => for o in w.operations do
+    if o.trait == trait then
+      let ts := o.args.map (·.subst [("Self", s)])
+      match w.pick o.fn ts with
+      | .one m σ =>
+        if w.rule.atCall && ts.any (w.mixed depth) then w.readAt n m σ.types ts
+        unless (s matches .app "Dynamic" _) || w.sub (σ.result m.result) (o.result.subst [("Self", s)]) do throw (.result o.fn (σ.result m.result))
+      | _ => throw (.unanswered o.fn ts)
+end
+
+/-- Enough for the bodies in this project; a reading that goes around in a circle runs out of it, and is refused. -/
+def reading : Nat := 60
+
+/-- A method, read once: each variable at a fresh stand-in. -/
+def World.checkMethod (w : World) (m : Method) : Checked Unit :=
+  let (w', σ) := w.withStandins m.vars
+  w'.readAt reading m σ (m.argTypes.map (·.subst σ))
+
+/-- A membership, read once in the same way. -/
+def World.checkMember (w : World) (m : Membership) : Checked Unit :=
+  let (w', σ) := w.withStandins m.vars
+  w'.contract reading (m.member.subst σ) m.trait
+
+/-- Where one method is narrower than another, its result is within the other's. So a caller may rely on the wider one. -/
+def World.agree (w : World) : Checked Unit :=
+  for a in w.methods do
+    for b in w.methods do
+      if a.fn == b.fn && a != b then
+        let (w', σ) := w.withStandins a.vars (asOne := true)
+        match w'.applies b (a.argTypes.map (·.subst σ)) with
+        | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
+        | _ => pure ()
+
+end TraitBound

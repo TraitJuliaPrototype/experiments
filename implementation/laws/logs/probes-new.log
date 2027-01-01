@@ -1,0 +1,122 @@
+== julia wt/tjoin-julia f8d7124bbc, TraitWorld eee5c84, login03, 2027-01-01T22:10:03+01:00
+-- new.jl
+1247  typeintersect(Tuple{Any}, A1), (1,) isa A1                                    (Union{}, true)
+1247  the method for (1,): compiled behind ::Tuple{Any}, and by itself              (:other, :member)
+1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (true, false)
+1248  the same by declared types                                                    (false, true)
+1249  B3 <: A3, W3{B3}                                                              (true, W3{B3})
+1249  after @implement A3 B3 and delete_membership(A3, B3)                          (false, :TypeError)
+1250  Int isa B4, B4 <: All{A4,B4}, Int isa All{A4,B4}                              (true, true, false)
+1251  S5 <: A5, A5 <: B5{Float64}, S5 <: B5{Float64}                                (true, true, false)
+1251  the method at B5{Float64} for S5(): compiled behind ::A5, and by itself       (:float, :other)
+1251  W5{Any} <: W5, W5 <: (C5{T} where T), W5{Any} <: (C5{T} where T)              (true, true, false)
+1252  Vector{All{A6,W6{Int}}} <: Vector{All{A6,W6}}, a value of it isa that         (true, false)
+1252  (1,) isa Tuple{All{T,Int}} where T; tmerge above both                         (true, false)
+1253  W7{Type{Any}} after the membership is taken back: old code, and fresh         (W7{Type{Any}}, :TypeError)
+1254  Vector{W8{T} where Int<:T<:Int}; with a plain bound, Vector{P8{T} where String<:T<:String}(:TypeError, Vector{P8{T} where String<:T<:String})
+1254  types made before the removal, as a parameter: V8{Int}, and Tuple{V8{Int},T} where T(Vector{V8{Int64}}, :TypeError)
+1256  typejoin(BA{T} where T>:Int, SA)                                              BA
+1256  the same after @implement AA Int                                              BA{T} where T>:Int64
+1256  by declared types: SA, and its supertype BA{AA}, under BA{T} where T>:Int     (true, false)
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+1255  typeintersect(W9, W9{Type{T},Type{Union{T,A9}}} where T<:B9)                  StackOverflowError
+-- escape.jl
+caught
+escapes the catch around it: TypeError
+-- crash.jl
+before: (:TypeError, false), the edges of f's code: svec()
+after:  g false, asked fresh true
+Unreachable reached at 0x7f282788bce2
+
+[531790] signal 4 (2): Illegal instruction
+in expression starting at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:10
+f at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:5
+r at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:4
+unknown function (ip: 0x7f282788be4f) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/interpreter.c:695
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/toplevel.c:834
+eval at ./boot.jl:573
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:323
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_63027 at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/julia.h:2405 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/julia (unknown line)
+Allocations: 691672 (Pool: 691617; Big: 55); GC: 1
+/p/tmp/hellmann/tw/laws/try/one.sh: line 6: 531789 Illegal instruction     timeout -s KILL 60 $JT/julia --startup-file=no $P "$@" $f
+== julia wt/wrap-julia ad32c3a416, TraitWorld eee5c84, login03, 2027-01-01T22:10:09+01:00
+-- new.jl
+1247  typeintersect(Tuple{Any}, A1), (1,) isa A1                                    (Union{}, true)
+1247  the method for (1,): compiled behind ::Tuple{Any}, and by itself              (:other, :member)
+1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (true, false)
+1248  the same by declared types                                                    (false, true)
+1249  B3 <: A3, W3{B3}                                                              (true, W3{B3})
+1249  after @implement A3 B3 and delete_membership(A3, B3)                          (false, :TypeError)
+1250  Int isa B4, B4 <: All{A4,B4}, Int isa All{A4,B4}                              (true, true, false)
+1251  S5 <: A5, A5 <: B5{Float64}, S5 <: B5{Float64}                                (true, true, false)
+1251  the method at B5{Float64} for S5(): compiled behind ::A5, and by itself       (:float, :other)
+1251  W5{Any} <: W5, W5 <: (C5{T} where T), W5{Any} <: (C5{T} where T)              (true, true, false)
+1252  Vector{All{A6,W6{Int}}} <: Vector{All{A6,W6}}, a value of it isa that         (true, false)
+1252  (1,) isa Tuple{All{T,Int}} where T; tmerge above both                         (true, false)
+1253  W7{Type{Any}} after the membership is taken back: old code, and fresh         (W7{Type{Any}}, :TypeError)
+1254  Vector{W8{T} where Int<:T<:Int}; with a plain bound, Vector{P8{T} where String<:T<:String}(:TypeError, Vector{P8{T} where String<:T<:String})
+1254  types made before the removal, as a parameter: V8{Int}, and Tuple{V8{Int},T} where T(Vector{V8{Int64}}, :TypeError)
+1256  typejoin(BA{T} where T>:Int, SA)                                              BA
+1256  the same after @implement AA Int                                              BA{T} where T>:Int64
+1256  by declared types: SA, and its supertype BA{AA}, under BA{T} where T>:Int     (true, false)
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+1255  typeintersect(W9, W9{Type{T},Type{Union{T,A9}}} where T<:B9)                  StackOverflowError
+-- escape.jl
+W{A, Q} where Q<:Int64
+W{A, Q} where Q<:Int64
+-- crash.jl
+before: (:TypeError, false), the edges of f's code: svec()
+after:  g false, asked fresh true
+Unreachable reached at 0x7f20212a3e42
+
+[531900] signal 4 (2): Illegal instruction
+in expression starting at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:10
+f at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:5
+r at /p/projects/coen/julia-trait-bound/wt/laws-exp/implementation/laws/probes/crash.jl:4
+unknown function (ip: 0x7f20212a3def) at (unknown file)
+do_call at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:130
+eval_value at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:251
+eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:202 [inlined]
+eval_body at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:695
+jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:907
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:777
+jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:603
+jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:701
+ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:789
+ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:834
+eval at ./boot.jl:573
+include_string at ./loading.jl:3071
+_include at ./loading.jl:3131
+include at ./Base.jl:323
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_53617 at /p/projects/coen/julia-trait-bound/wt/wrap-julia/usr/lib/julia/sys.so (unknown line)
+jl_apply at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/julia.h:2405 [inlined]
+true_main at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/jlapi.c:985
+jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/jlapi.c:1152
+main at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+_start at /p/projects/coen/julia-trait-bound/wt/wrap-julia/julia (unknown line)
+Allocations: 692595 (Pool: 692544; Big: 51); GC: 1
+/p/tmp/hellmann/tw/laws/try/one.sh: line 6: 531899 Illegal instruction     timeout -s KILL 60 $JT/julia --startup-file=no $P "$@" $f
