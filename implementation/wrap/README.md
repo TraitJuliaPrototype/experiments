@@ -51,7 +51,7 @@ On the base, `isa` and `<:` contradicted each other after the membership was tak
 | v1.13.2's answer for the 3 `ReinterpretArray` pairs | `AbstractArray`. The base and the stage say so too; it is kept | `logs/pairs.log` |
 | Inference no slower | **Met.** 3,900 methods in 21.21 s on the base and 21.09 s on the stage (medians) | `logs/tjoin/time.log` |
 | Joins no slower | **Nearly.** Numeric types 61.2 ns and 64.9 ns, other types 147.4 ns and 148.8 ns, `==` 35.9 ns and 37.4 ns on numeric types, 40.6 ns and 42.0 ns on others (base, stage; medians of five rounds; the table below) | `logs/tjoin/time.log`, `logs/join-copies.log` |
-| The random programs of `tjoin/random.sh` | **Met.** 0 stale answers, line by line the counts of `tjoin` | `logs/tjoin/random/` |
+| The random programs of `tjoin/random.sh` | **Met.** 0 stale answers. The counts of `tjoin`, line by line; in one run two image programs left no result ("Left open") | `logs/tjoin/random/`, `logs/late-again.log` |
 | Random types against a declared model (new) | 48 seeds of 12 programs, 186,624 answers of compiled code, 0 wrong. The base has 39 to 58 wrong a seed | `logs/rand-{base,wrap}.log` |
 | Julia's own tests | The same counts and the same failures as `tjoin` | `logs/tjoin/jltests-wrap.log` |
 | The nine oracles | **Met: no failing item that `tjoin` does not have.** Gates 353 of 355 (n75, n130: known), corpus 479 of 484, lib 29 of 29; suites, base, scan, record: the known items only, the same; mbuilds and sagc pass. `record` read 423,056 calls (`tjoin`: 422,995) | `../oracle-runs/wrap/summary.md`, against `../oracle-runs/tjoin/` |
@@ -111,7 +111,8 @@ So most of the difference is where the code lies, not what it does; about 1 ns i
 ## Left open
 
 - **A stored normal form is not recognised as given.** `Val(s)` with `s = Tuple{W{Int,M},X} where X<:Marked` raises after the membership is taken back, or in an older world, while inference takes it as not raising. The base has it too.
-- **Image seed 25 of `late` crashes** in three orders of loading. It stands in `tjoin`'s logs, on its build and on its base.
+- **Image seed 25 of `late` crashes** in three orders of loading, on the base as well; it stands in `tjoin`'s logs too. A package image's code calls `W8(y1)` with `y1::All{X,Y}`, and `jl_subtype_env` gets an address that is no type. Not looked into.
+- **One run of `late` counted two image programs fewer** than `tjoin`'s, one in each setting: a line with the result is missing, and no crash was reported. Ten more runs on the stage and five on the base gave the counts of `tjoin` (`logs/late-again.log`). The cause was not found.
 
 ## Next
 
