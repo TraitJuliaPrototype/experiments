@@ -12,8 +12,8 @@
 
 | Name | Julia | TraitWorld |
 |---|---|---|
-| tjoin (`next`) | f8d7124bbc | eee5c84 |
-| wrap | ad32c3a416 | eee5c84 |
+| tjoin | f8d7124bbc | eee5c84 |
+| wrap (`next`) | ad32c3a416 | eee5c84 |
 | opt | a7867d742d | e5f10ba |
 | v1.13.2 | 45b6d15e34 | none |
 

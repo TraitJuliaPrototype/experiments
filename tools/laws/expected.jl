@@ -89,8 +89,8 @@ const PLAINS = [
     Rule("Type", "Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under", (c, a) -> inargs(x -> x isa Expr && x.head === :curly && x.args[1] === :Type, c), "", ""),
     Rule("union", "a union with a variable in it", (c, a) -> openunion(c) || any(d -> any(p -> p.ub isa Expr && p.ub.args[1] === :Union, d.pars), decs(c)), "", ""),
 ]
-"Findings repaired on `next`. Their rules stay, to name the fault on an older build; where a witness shows the fault again, the run fails. Add 1228 when its repair is on `next`."
-const REPAIRED = ["1164"]
+"Findings repaired on `next`. Their rules stay, to name the fault on an older build; where a witness shows the fault again, the run fails."
+const REPAIRED = ["1164", "1228"]
 state(id, stands, listed = 0) = stands ? (id in REPAIRED ? "BACK: it is repaired on next, and its witness shows it again" : "stands") : "gone: its witness in expected.jl answers otherwise" * (listed > 0 ? "; $listed programs of its shape are listed as new" : "")
 "The rule that takes a case: the first whose fault this build has (`stands`); else the first whose fault is gone."
 function classify(c, a, rules = RULES, stands = STANDS)
