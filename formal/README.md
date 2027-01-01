@@ -3,7 +3,7 @@
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
-- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 45 calls that were run on both, 19 wrong and 26 right.
+- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 46 calls that were run on both, 19 wrong and 27 right.
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
@@ -31,7 +31,7 @@ To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example f
 `build/logs/known.log`, `build/logs/found.log`: julia f8d7124bbc, TraitWorld eee5c84, product setting. `Vec{T}`, a struct with two fields of type `T`, stands for a vector.
 
 - **Wrong, 19 calls:** 1118 (with a bound and without), 1181, 1206, 1182 and 1184, each also through a checked caller, and seven that the work brought (§4). All pass the package check and end in `MethodError`. The model says the same of each.
-- **Right, 26 calls,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
+- **Right, 27 calls,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
 - **Three programs are refused** by the model's check, so that it does not pass everything. They were not run on the build.
 - **What the build corrected in the model.** A box hands an operation on by unwrapping the receiver alone, so `plus(box, M())` works and `plus(box, box)` does not. A declared result converts: `again(box)::T` is a box again. And a trait's declaration settles a call at a box too; I had expected the check to refuse it (1263).
 
@@ -44,28 +44,43 @@ To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example f
 - B: a call whose own line passes the check.
 - D: every call, where each variable is annotated or bounded by a trait with `Self` alone (types as sets, §5); any other call as in B.
 
-TABLE
+**The table.** `M` and `S` are two members of the traits `Adds` (`plus(x, y::Self)::Self`), `Again` (`again(x)::Self`) and `Col` (`both(c)`, `Self` alone). `U` is `Union{M,S}`.
+
+| | Smallest counterexample as worded, with a union | with a box | Repaired | Right today and refused, when repaired | What the promise leaves out |
+|---|---|---|---|---|---|
+| **A** | `f(v::Vec{T}, x::T) = Vec(v.a, x)` at `Vec{U}(M(), S())`, `S()` | `f(x::T) where {T<:Adds} = plus(x, x)` at a box | | | everything at a union or a box |
+| **B** | none by the search. By hand: a narrower method that comes later; a field of `Any` | `f(x::T) where {T<:Again} = Vec(again(x), x)` | B', none | two places for one variable, where the values happen to agree (§3 below) | a call in a script, unless its own line is checked; the verdict rests on no later definition being in the way |
+| **C** | `f(v::Vec{<:Adds}) = g(v)` with `g(v::Vec{T}) = v`. **It runs today:** C takes `g` away at the union, and `f` still passes | as A | C', none; `Cu`, none | every use of a named variable at a union | nothing: it holds for each call that finds the method |
+| **D** | `usetwo(c::Col) = both(c)` (1181); where annotated, `ann(c::T) where {T<:Col} = both(c)` at `Vec{U}` | as A, annotated too | D', none | where annotated, each type that holds a union; elsewhere as B' | as B, where nothing is annotated; with the annotation, later definitions |
+
+Of the right calls that today's rule takes, these are kept (`logs/family.log`, `logs/helper.log`; the values are chosen to be hard):
+
+| Shape | today | B | B' | C' | Cu | D, annotated | D', annotated |
+|---|---|---|---|---|---|---|---|
+| `family` 2 1 | 1,321,374 | 61 % | 91 % | 36 % | 36 % | 43 % | 21 % |
+| `helper` 2 1 | 1,114,454 | 97 % | 97 % | 62 % | 61 % | 69 % | 43 % |
+
 
 **What the repaired options are** (`B'`, `C'`, `D'` in `Formal/Program.lean`). No part can be left out: `Options.lean` has a counterexample for each part taken away.
 
 - **B'** is B, and:
   - a later definition is judged against the earlier verdicts;
-  - at a place typed by a trait, *and at `Any`*, the trait's operations are checked at the value's own type. This takes more than 1161 as worded, which refuses every mixed type there: in the shape `family` B keeps BKEEP of the right calls and B' keeps B1KEEP.
+  - at a place typed by a trait, *and at `Any`*, the trait's operations are checked at the value's own type. This takes more than 1161 as worded, which refuses every mixed type there: in the shape `family` B keeps 61 % of the right calls and B' keeps 91 %.
 - **C'** is C, and a value of an unnamed variable's type is known only by the bound: in `f(v::Vec{<:Adds})`, `v.a` is an `Adds` and no more.
 - **D'** is B', and an annotated variable stands for no type that *holds* a union either. Only the annotation makes a pass final, not "`Self` alone".
 - All three: the two rules for boxes (§4); B' and D' need only the second.
 
 **What is refused that runs right,** smallest cases, no boxes:
-- **B':** a method that needs two values of one type, at a union whose two values happen to agree: `Vec(v.a, x)` at `Vec{Union{M,S}}(M(), S())` and `M()`. In the smallest twelve cases of each shape I saw no other kind.
+- **B':** a method with two places for one variable, at a union: the two values happen to agree (`Vec(v.a, x)` at `Vec{U}(M(), S())` and `M()`), are the same value (`Vec(x, x)`), or the branch is not taken. Two kinds more come from the check as written here: a method that calls itself at a mixed type (the reading goes around until its fuel is out; a check that remembers what it is reading need not refuse it), and a later method with a wider result. I saw no other kind among the smallest cases listed in the logs.
 - **C':** every method with a named variable at a union, `f(v::Vec{T}) = v` too; and `anon(v::Vec{<:Adds}) = plus(v.a, v.b)` at its definition, at one type too.
 - **D':** where annotated, as C', and `f(x::T)` at a `Vec{Union{M,S}}` as well. Where not annotated, as B'.
 
-The shares of right calls that are kept depend on the values tried, and half of those hold a union or a box. They compare the options; they say nothing about real code.
+The shares depend on the values tried, and most of those hold a union, `Any` or a box. They compare the options; they say nothing about real code.
 
 ## 4. What the plan and the notes had wrong
 
 1. **"`Self` alone" is not enough** (types as sets, §5). The note allows a plain result `Self`, and says that the same holds for a box. At a box it does not: the operation gives the object, not a box, and `Vec(again(x), x)` raises (1264). And for a trait with `Self` alone, a member *family* breaks it: `both(v::Vec{T})` may need two values of one type (1181). The criterion covers the union of members. It does not cover a member that holds a union.
-2. **Option C is two options.** As worded it speaks of a type variable. A variable without a name (`Vec{<:Adds}`) is then open, and 1206 stands. Either it is one type too (`Cu`), or the check reads its values at the bound (`C'`). Both had no counterexample. `Cu` refuses each column with a missing cell at `c::Vec{<:X}`; `C'` takes it and refuses, at the definition, a method that uses two such values as one type.
+2. **Option C is two options, and as worded it makes right programs raise** (1268). It speaks of a type variable. A variable without a name (`Vec{<:Adds}`) is then open: 1206 stands, and `f(v::Vec{<:Adds}) = g(v)`, right today, passes and finds no `g`. Either it is one type too (`Cu`), or the check reads its values at the bound (`C'`). Both had no counterexample. `Cu` refuses each column with a missing cell at `c::Vec{<:X}`; `C'` takes it and refuses, at the definition, a method that uses two such values as one type.
 3. **Option D's annotation does not do what the note says.** `T = Vec{Union{M,S}}` is one type, so `ann(c::T) where {@enforce_concrete_only T <: Col}` takes it, and the method inside raises (1265).
 4. **B's promise is not "whatever is accepted later"** unless a later definition is judged against earlier verdicts (1266). On the build, a second package with a trait of its own adds a narrower method, both packages pass, and the first one's checked call then raises. C needs no such judging, since no checked call reaches a method at a mixed type.
 5. **Finding 1161, part 3, leaves out `Any`** (1267): a field `held::Any`, and a test `x isa Col` later.
@@ -83,7 +98,17 @@ The shares of right calls that are kept depend on the values tried, and half of 
 - **Calls:** the last method at up to 13 values, or at all pairs of them. `M()`, `S()`, `Vec`s at one type, at the union, at `X` and at `Any`, of `Vec`s, and boxes.
 - **Shapes:** `f` alone; `family`, a membership `X Vec{T} where T` before it; `helper`, a method `g` that it calls; `later`, after `f` such a membership or a narrower `g`.
 
-COVER
+| Shape, sizes of `f`, before it, after it | accepted today | by B' | by C' | by Cu | by D' |
+|---|---|---|---|---|---|
+| `f` alone, 3 | 165,319 | 163,348 | 164,118 | 164,162 | 163,348 |
+| `family`, 2 1 | 69,304 | 67,002 | 66,016 | 66,575 | 67,002 |
+| `family`, 1 3 | 236,998 | 226,576 | 225,884 | 229,622 | 226,576 |
+| `helper`, 2 1 | 147,242 | 145,474 | 135,250 | 134,814 | 145,474 |
+| `family helper later`, 1 1 1 | 815,391 | 760,712 | 693,092 | 712,373 | 760,712 |
+MORE
+
+- Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
+- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.8 to 2.3 % of the calls did.
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
 

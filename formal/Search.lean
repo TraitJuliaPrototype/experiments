@@ -87,8 +87,7 @@ def values (w : World) : List Val :=
   let vs := [m, s, .obj (vec M) [m, m], mixed, .obj (vec X) [m, s], box m, .obj (vec (.box "X")) [box m, box s], .obj (vec (.box "X")) [box m, box m], .obj (vec (vec U)) [mixed, mixed], box mixed, .obj (vec .any) [mixed, m], .obj (vec X) [mixed, m], .obj (vec (vec M)) [.obj (vec M) [m, m], .obj (vec M) [m, m]]]
   vs.filter (w.canMake depth)
 
-/-- C repaired the other way: an unnamed variable is one type too. And halfway: C with the box repaired and not the unnamed variable. -/
-def Cu : Rule := { C' with oneType := .all, memberOneType := .all, openUnnamed := false }
+/-- Halfway: C with the box repaired and not the unnamed variable. -/
 def Cb : Rule := { C with boxIsMember := false, boxesAgain := true }
 
 def annotate (fn : String) : Item → Item

@@ -66,6 +66,8 @@ theorem B_fails_later : ¬ S4 B := refutes (program := base ++ narrowerLater) (f
 theorem B_fails_any : ¬ S4 B := refutes (program := base ++ forgotten) (fn := "through") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under C:** 1206, a variable without a name. -/
 theorem C_fails : ¬ S4 C := refutes (program := base ++ [anon]) (fn := "anon") (args := [mixed]) (n := 100) (by decide +kernel)
+/-- **S4 is false under C,** by a program that is right today: `same2` no longer applies at the union, and `handon` still passes. -/
+theorem C_fails_right_today : ¬ S4 C := refutes (program := base ++ handon) (fn := "handon") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under C:** 1182, a box. -/
 theorem C_fails_box : ¬ S4 C := refutes (program := base ++ [cplus]) (fn := "cplus") (args := [box "Adds" m]) (n := 100) (by decide +kernel)
 /-- **S4 is false under D:** 1181, a trait with `Self` alone. -/
@@ -87,11 +89,16 @@ def fails (r : Rule) (p : List Item) (fn : String) (args : List Val) : Bool := a
 #guard fails { B' with entering := .oneType } forgotten "through" [mixed]
 #guard fails { B' with boxesAgain := false } selfres "selfres" [box "Again" m]
 #guard fails { C' with openUnnamed := false } [anon] "anon" [mixed]
+#guard fails { C' with openUnnamed := false } handon "handon" [mixed]
 #guard fails { C' with memberOneType := .nobody } (col ++ [usetwo]) "usetwo" [mixed]
 #guard fails { C' with boxIsMember := true } [cplus] "cplus" [box "Adds" m]
 #guard fails { C' with boxesAgain := false } selfres "selfres" [box "Again" m]
 #guard fails { D' with deep := false } ann "ann" [mixed]
 #guard fails { D' with rejudge := false } narrowerLater "callg" [m, s]
+/-- C repaired the other way: an unnamed variable is one type too. It takes none of the wrong ones either. -/
+def Cu : Rule := { C' with oneType := .all, memberOneType := .all, openUnnamed := false }
+#guard (wrong ++ [(handon, "handon", [mixed])]).all fun (p, fn, args) => !fails Cu p fn args && !fails C' p fn args
+#guard fate Cu [sayanon] "sayanon" [mixed] != .right && fate Cu [anon] "anon" [pair M m m] == .right      -- and refuses the column, not the definition
 /-! And what the repairs cost: right today, and not taken. -/
 #guard [B', C', D'].all fun r => fate r [same1, two] "two" [pair U m m] != .right          -- a union whose two values happen to agree: all three
 #guard fate B' [say] "say" [mixed] == .right && fate C' [say] "say" [mixed] != .right        -- `Self` alone, at a union: C refuses it

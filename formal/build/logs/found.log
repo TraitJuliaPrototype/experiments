@@ -1,4 +1,4 @@
-node csp14c02, load 95.15 97.06 99.80, 2027-01-01T21:58:13+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c03, load 110.34 108.15 99.94, 2027-01-01T22:13:11+01:00, julia f8d7124bbc, TraitWorld eee5c84
    module Base0                                        => passes the check
 --- against B, C and D: an operation with the plain result `Self`, at a box
    module P1                                           => passes the check
@@ -14,6 +14,8 @@ node csp14c02, load 95.15 97.06 99.80, 2027-01-01T21:58:13+01:00, julia f8d7124b
    module P3                                           => passes the check
    run    pairup(Vec{U}(M(), S()))                     => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
    run    pairup(Vec{M}(M(), M()))                     => M()
+   module P3b                                          => passes the check
+   run    handon(Vec{U}(M(), S())): right today        => M()
 --- against D: the annotation, and a union one level down
    module P4                                           => passes the check
    run    ann(Vec{M}(M(), M()))                        => true

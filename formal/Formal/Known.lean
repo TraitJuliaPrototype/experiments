@@ -86,6 +86,9 @@ def forgotten : List Item := col ++ [.struct "Cell" [] [("held", .any)],
 /-- `ann(c::T) where {@enforce_concrete_only T <: Col} = both(c)`: `T` is one type, `Vec{Union{M,S}}` -/
 def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bound := .con "Col", one := true }], params := [("c", T)], body := f "both" [.arg "c"] }]
 
+/-- `same2(v::Vec{T}) = v`, and `handon(v::Vec{<:Adds})::Any = same2(v)`: nothing here needs two values of one type -/
+def handon : List Item := [.method { fn := "same2", vars := [{ name := "T" }], params := [("v", vec T)], result := vec T, body := .arg "v" },
+  .method { fn := "handon", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], body := f "same2" [.arg "v"] }]
 /-- the same as `selfres`, at a box that the code names -/
 def direct : List Item := [.method { fn := "direct", params := [("x", .box "Again")], result := vec (.box "Again"), body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
 /-- `pairup(v::Vec{<:Adds})::Adds = Vec(v.a, v.b).a` -/
@@ -151,6 +154,7 @@ def caller (fn : String) (t : Ty) : Item := .method { fn := "caller", params := 
 #guard gives [dup] "dup" [m] (pair M m m)
 #guard gives [say, caller "say" (vec U)] "caller" [mixed] (.obj int [])
 #guard gives selfres "selfres" [m] (pair M m m)
+#guard gives handon "handon" [mixed] mixed                                -- 1268: right today, and not under C as worded
 #guard gives pairup "pairup" [pair M m m] m
 #guard gives ann "ann" [pair M m m] m
 #guard gives forgotten "through" [pair U m m] m
