@@ -33,7 +33,7 @@ function program(rng, k)
     f = ev(:f); ps = [(a, b) for a in vs for b in vs]
     ev(:(call(a, b) = try f(a, b) catch e; e isa MethodError ? -1 : rethrow() end)); ev(:(part(r, s) = try f(r[], s[]) catch e; e isa MethodError ? -1 : rethrow() end)); ev(:(is(a, ::Val{S}) where S = a isa S))
     call, part, is = ev(:call), ev(:part), ev(:is); i8 = ev(:(Base.RefValue)); n = 0
-    us = [Ref{Union{typeof(a),Int}}(a) for a in vs]; singles = [body1(s) for s in sigs]
+    us = [Ref{Union{typeof(a),Int}}(a) for a in vs]; singles = [body1(s) for s in sigs]; vals = [s === nothing ? nothing : Base.invokelatest(Val, s) for s in singles] # (applied while M is a member)
     afresh(a, b) = (T = Tuple{typeof(f), typeof(a), typeof(b)}; r = Base._methods_by_ftype(T, nothing, -1, Base.get_world_counter()); ms = [x for x in r if x.fully_covers]; top = [x for x in ms if all(y -> y === x || Base.morespecific(x.method, y.method), ms)]; length(top) == 1 ? top[1].method : nothing)
     function ask(where_)
         for (a, b) in ps
@@ -46,7 +46,7 @@ function program(rng, k)
                 now && (typeintersect(Tuple{typeof(a),Any}, s) === Union{} || typeintersect(Tuple{Any,typeof(b)}, s) === Union{}) && say(where_, ": under it, and no meet where one place is open: ", T, ", ", s)
             end
         end
-        for a in vs, s in singles; s === nothing && continue; x = Base.invokelatest(is, a, Val(s)); n += 1; x == (typeof(a) <: s) == Base.invokelatest(isa, a, s) || say(where_, ": ", typeof(a), " isa ", s, " (", tvs(s), "): compiled ", x, ", <: ", typeof(a) <: s, ", isa ", Base.invokelatest(isa, a, s)); end
+        for a in vs, (s, vl) in zip(singles, vals); s === nothing && continue; x = Base.invokelatest(is, a, vl); n += 1; x == (typeof(a) <: s) == Base.invokelatest(isa, a, s) || say(where_, ": ", typeof(a), " isa ", s, " (", tvs(s), "): compiled ", x, ", <: ", typeof(a) <: s, ", isa ", Base.invokelatest(isa, a, s)); end
         for s in sigs, t in sigs, (a, b) in ps # 3
             T = Tuple{typeof(a), typeof(b)}; T <: s && T <: t && !(T <: typeintersect(s, t)) && !(hasmeet(s, t)) && say(where_, ": under both, and the two do not meet: ", T, ": ", s, ", ", t)
         end

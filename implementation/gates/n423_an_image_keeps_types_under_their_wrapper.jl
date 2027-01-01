@@ -54,7 +54,7 @@ end
 ok, out, err = session("using TUse"); @assert ok "the images: $err"
 const ASK = """
 function ask(member)
-    WM, WF, CM = typeof(TUse.w), typeof(TUse.wf), typeof(TUse.c); WP = TMk.W{P,TMem.M} where P
+    WM, WF, CM = typeof(TUse.w), typeof(TUse.wf), typeof(TUse.c)
     rel = [WM <: TMk.W, CM <: TMk.AW, Base.subtype_declared(WM, TMk.W), Base.subtype_declared(CM, TMk.AW), typejoin(WM, WF) == TUse.J, TUse.J == TUse.E, TUse.U === TMk.W, Union{WM,TMk.W} === TMk.W, fieldtype(TUse.H, 1) === TMk.W,
         typeintersect(Tuple{WM,Any}, Tuple{TMk.W,Int}) === Tuple{WM,Int}, [TUse.w, TUse.wf] isa Vector{TUse.J}]
     all(rel) || error("the relation: ", rel)

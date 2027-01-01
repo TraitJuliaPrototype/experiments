@@ -9,7 +9,7 @@ struct W{P, X<:Marked}; p::P; x::X; end
 struct V{P, X}; p::P; x::X; end
 abstract type AW{X<:Marked} end
 struct C1{X<:Marked} <: AW{X}; x::X; end
-const w = W(1, M()); const wf = W(1.0, M()); const c = C1(M()); const u = V(1, M()); const WM = typeof(w); const VS = V{P,X} where {P, X<:Marked}
+const w = W(1, M()); const wf = W(1.0, M()); const c = C1(M()); const u = V(1, M()); const WM = typeof(w); const VS = V{P,X} where {P, X<:Marked}; const WP = W{P,M} where P; const CM = C1{M}; const W8 = W{Int8,M}   # (written while M is a member)
 f(::W) = :wrapper; f(::Any) = :any
 g(::W{P,X}, ::P) where {P, X<:Marked} = :both; g(::Any, ::Any) = :any
 h(::AW) = :super; h(::Any) = :any
@@ -18,16 +18,15 @@ v(::V{P,X}) where {P, X<:Marked} = :tighter; v(::Any) = :any
 wx(::W{Int,X}, ::X) where X<:Marked = :bound; wx(::Any, ::Any) = :any
 xw(::X, ::W{Int,X}) where X<:Marked = :bound; xw(::Any, ::Any) = :any
 @noinline some(r) = r[]
-held() = (f(w), f(wf), g(w, 1), h(c), k(w), k(wf), w isa W, c isa AW, WM <: W, WM <: W{Int}, [w, wf] isa Vector{W{P,M} where P}, W[w, wf] isa Vector{W}, typeassert(w, W) === w, convert(W, w) === w)
+held() = (f(w), f(wf), g(w, 1), h(c), k(w), k(wf), w isa W, c isa AW, WM <: W, WM <: W{Int}, [w, wf] isa Vector{WP}, W[w, wf] isa Vector{W}, typeassert(w, W) === w, convert(W, w) === w)
 split(r) = (f(some(r)), h(some(r)), some(r) isa W, some(r) isa AW, g(some(r), 1))      # types known in part: the lookup meets
 wide(r, s) = g(some(r), some(s))
 asked() = (v(u), u isa VS, M() isa Marked, wx(w, M()), xw(M(), w))
 body(r) = (x = some(r); x isa W ? f(x) : :none)
-rw = Ref{Union{WM,Int}}(w); rc = Ref{Union{typeof(c),Int}}(c); rj = Ref{W{P,M} where P}(w); ra = Ref{Any}(1); rn = Ref{Union{Int,String}}(1)
-relation() = [WM <: W, typeof(c) <: AW, Tuple{WM} <: Tuple{W}, Vector{WM} <: Vector{<:W}, Base.subtype_declared(WM, W), Union{WM, W} === W, typejoin(WM, typeof(wf)) === (W{P,M} where P),
+rw = Ref{Union{WM,Int}}(w); rc = Ref{Union{typeof(c),Int}}(c); rj = Ref{WP}(w); ra = Ref{Any}(1); rn = Ref{Union{Int,String}}(1)
+relation() = [WM <: W, typeof(c) <: AW, Tuple{WM} <: Tuple{W}, Vector{WM} <: Vector{<:W}, Base.subtype_declared(WM, W), Union{WM, W} === W, typejoin(WM, typeof(wf)) === (WP),
     typeintersect(WM, W) === WM, typeintersect(Tuple{WM,Any}, Tuple{W,Int}) === Tuple{WM,Int}, typeintersect(Tuple{WM,Any}, Tuple{W{P,X},P} where {P,X<:Marked}) === Tuple{WM,Int},
-    typeintersect(W{P,M} where P, W{Int}) === WM, typeintersect(W{P,M} where P, W{Int8}) === (@isdefined(W8) ? W8 : W{Int8,M}), typeintersect(C1{M}, AW) === C1{M}, typeintersect(Vector{WM}, Vector{<:W}) === Vector{WM}]
-const W8 = W{Int8,M}
+    typeintersect(WP, W{Int}) === WM, typeintersect(WP, W{Int8}) === W8, typeintersect(CM, AW) === CM, typeintersect(Vector{WM}, Vector{<:W}) === Vector{WM}]
 H = (:wrapper, :wrapper, :both, :super, :exact, :wrapper, true, true, true, true, true, true, true, true)
 say() = (held(), split(rw), split(rc), wide(rw, rn), wide(rj, ra), body(rw), body(rj))
 fresh() = (Base.invokelatest(f, w), Base.invokelatest(g, w, 1), Base.invokelatest(h, c), Base.invokelatest(k, w), Base.invokelatest(isa, w, W), which(f, (WM,)).sig === Tuple{typeof(f), W}, which(g, (WM, Int)).sig <: Tuple{typeof(g), W, Any})
