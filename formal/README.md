@@ -3,7 +3,7 @@
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
-- The model is 790 lines, longer than the plan's "some hundred"; the known cases and the proofs are 300 more. It agrees with the build on all 46 calls that were run on both, 19 wrong and 27 right.
+- The model is 790 lines, longer than the plan's "some hundred"; the known cases and the proofs are 300 more. It agrees with the build on all 50 calls that were run on both, 21 wrong and 29 right.
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
@@ -30,8 +30,8 @@ To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example f
 
 `build/logs/known.log`, `build/logs/found.log`: julia f8d7124bbc, TraitWorld eee5c84, product setting. `Vec{T}`, a struct with two fields of type `T`, stands for a vector.
 
-- **Wrong, 19 calls:** 1118 (with a bound and without), 1181, 1206, 1182 and 1184, each also through a checked caller, and seven that the work brought (§4). All pass the package check and end in `MethodError`. The model says the same of each.
-- **Right, 27 calls,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
+- **Wrong, 21 calls:** 1118 (with a bound and without), 1181, 1206, 1182 and 1184, each also through a checked caller, and nine that the work brought (§3, §4). All pass the package check and end in `MethodError`. The model says the same of each.
+- **Right, 29 calls,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
 - **Three programs are refused** by the model's check, so that it does not pass everything. They were not run on the build.
 - **What the build corrected in the model.** A box hands an operation on by unwrapping the receiver alone, so `plus(box, M())` works and `plus(box, box)` does not. A declared result converts: `again(box)::T` is a box again. And a trait's declaration settles a call at a box too; I had expected the check to refuse it (1263).
 
@@ -73,6 +73,7 @@ Of the right calls that today's rule takes, these are kept (`logs/family.log`, `
 - **B':** a method with two places for one variable, at a union: the two values happen to agree (`Vec(v.a, x)` at `Vec{U}(M(), S())` and `M()`), are the same value (`Vec(x, x)`), or the branch is not taken. Two kinds more come from the check as written here: a method that calls itself at a mixed type (the reading goes around until its fuel is out; a check that remembers what it is reading need not refuse it), and a later method with a wider result. I saw no other kind among the smallest cases listed in the logs.
 - **C':** every method with a named variable at a union, `f(v::Vec{T}) = v` too; and `anon(v::Vec{<:Adds}) = plus(v.a, v.b)` at its definition, at one type too.
 - **D':** where annotated, as C', and `f(x::T)` at a `Vec{Union{M,S}}` as well. Where not annotated, as B'.
+- **With boxes, B' and C':** a box of a trait where `Self` is not alone, at a place typed by the trait: `f(x::Adds) = x` at `Dynamic{Adds}(M())`. C' refuses it at `T <: Adds` too; B' takes it there where the body is right.
 
 The shares depend on the values tried, and most of those hold a union, `Any` or a box. They compare the options; they say nothing about real code.
 
@@ -104,6 +105,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 | `family`, 1 3 | 236,998 | 226,576 | 225,884 | 229,622 | 226,576 |
 | `helper`, 2 1 | 147,242 | 145,474 | 135,250 | 134,814 | 145,474 |
 | `family helper later`, 1 1 1 | 815,391 | 760,712 | 693,092 | 712,373 | 760,712 |
+| `family helper`, 1 2 | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
 MORE
 
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.

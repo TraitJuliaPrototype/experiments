@@ -7,6 +7,15 @@ using .Base0
 const U = Union{M,S}
 v, vm = Vec{U}(M(), S()), Vec{M}(M(), M())
 box(X, x) = Dynamic{X}(x)
+println("--- against A: the smallest that the search found")
+mod("""module P0
+using TraitWorld, ..Base0
+@enforce_fully_typed @trait_module
+function beside(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.a, x); end
+function double(x::T)::T where {T <: Adds}; plus(x, x); end
+end""")
+tr("beside(Vec{M}(M(), M()), M())", () -> P0.beside(vm, M())); tr("beside(Vec{U}(M(), S()), S())", () -> P0.beside(v, S()))
+tr("double(M())", () -> P0.double(M())); tr("double(Dynamic{Adds}(M()))", () -> P0.double(box(Adds, M())))
 println("--- against B, C and D: an operation with the plain result `Self`, at a box")
 mod("""module P1
 using TraitWorld, ..Base0

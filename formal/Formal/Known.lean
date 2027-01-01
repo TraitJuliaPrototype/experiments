@@ -89,6 +89,9 @@ def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bo
 /-- `same2(v::Vec{T}) = v`, and `handon(v::Vec{<:Adds})::Any = same2(v)`: nothing here needs two values of one type -/
 def handon : List Item := [.method { fn := "same2", vars := [{ name := "T" }], params := [("v", vec T)], result := vec T, body := .arg "v" },
   .method { fn := "handon", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], body := f "same2" [.arg "v"] }]
+/-- The smallest that the search found against A: `beside(v::Vec{T}, x::T)::Vec{T} = Vec(v.a, x)`, and `double(x::T)::T where {T<:Adds} = plus(x, x)`. -/
+def beside : List Item := [.method { fn := "beside", vars := [{ name := "T" }], params := [("v", vec T), ("x", T)], result := vec T, body := f "Vec" [v "a", .arg "x"] }]
+def double : List Item := [.method { fn := "double", vars := [{ name := "T", bound := .con "Adds" }], params := [("x", T)], result := T, body := f "plus" [.arg "x", .arg "x"] }]
 /-- the same as `selfres`, at a box that the code names -/
 def direct : List Item := [.method { fn := "direct", params := [("x", .box "Again")], result := vec (.box "Again"), body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
 /-- `pairup(v::Vec{<:Adds})::Adds = Vec(v.a, v.b).a` -/
@@ -121,6 +124,8 @@ def gives (items : List Item) (fn : String) (args : List Val) (x : Val) (rule : 
 #guard lacks [toint, nar] "nar" [box "Adds" m] "plus"                            -- 1182
 #guard lacks [pk, ps] "ps" [pair (.box "Splits") (box "Splits" m) (box "Splits" m)] "pk"   -- 1184
 #guard lacks [cplus] "cplus" [box "Adds" m] "plus"                        -- 1263: a box that the code names
+#guard lacks beside "beside" [mixed, s] "Vec"
+#guard lacks double "double" [box "Adds" m] "plus"
 #guard lacks selfres "selfres" [box "Again" m] "Vec"                      -- 1264: a plain result `Self`, at a box
 #guard lacks direct "direct" [box "Again" m] "Vec"                        -- the same, and no variable
 #guard lacks pairup "pairup" [mixed] "Vec"                                -- 1206, and no operation
@@ -153,6 +158,8 @@ def caller (fn : String) (t : Ty) : Item := .method { fn := "caller", params := 
 #guard gives [first1] "first1" [mixed] m
 #guard gives [dup] "dup" [m] (pair M m m)
 #guard gives [say, caller "say" (vec U)] "caller" [mixed] (.obj int [])
+#guard gives beside "beside" [pair M m m, m] (pair M m m)
+#guard gives double "double" [m] m
 #guard gives selfres "selfres" [m] (pair M m m)
 #guard gives handon "handon" [mixed] mixed                                -- 1268: right today, and not under C as worded
 #guard gives pairup "pairup" [pair M m m] m

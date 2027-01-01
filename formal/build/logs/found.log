@@ -1,5 +1,11 @@
-node csp14c03, load 110.34 108.15 99.94, 2027-01-01T22:13:11+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c02, load 97.87 97.65 98.09, 2027-01-01T22:18:05+01:00, julia f8d7124bbc, TraitWorld eee5c84
    module Base0                                        => passes the check
+--- against A: the smallest that the search found
+   module P0                                           => passes the check
+   run    beside(Vec{M}(M(), M()), M())                => Vec{M}(M(), M())
+   run    beside(Vec{U}(M(), S()), S())                => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
+   run    double(M())                                  => M()
+   run    double(Dynamic{Adds}(M()))                   => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
 --- against B, C and D: an operation with the plain result `Self`, at a box
    module P1                                           => passes the check
    run    selfres(M())                                 => Vec{M}(M(), M())
