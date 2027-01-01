@@ -7,7 +7,7 @@
 # All of it:                          git sparse-checkout disable
 set -eu
 [ $# -ge 2 ] || { sed -n '2,7p' "$0"; exit 1; }
-D=$1; S=$2; V=${3:-origin/main}; shift $(( $# > 3 ? 3 : $# ))
+D=$(realpath -m "$1"); S=$2; V=${3:-origin/main}; shift $(( $# > 3 ? 3 : $# ))
 R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 if git -C "$R" rev-parse -q --verify "refs/heads/$S" > /dev/null; then git -C "$R" worktree add -q --no-checkout "$D" "$S"
 else git -C "$R" worktree add -q --no-checkout --no-track -b "$S" "$D" "$V"; fi
