@@ -60,7 +60,8 @@ quick(f, name; kw...) = Base.invokelatest(make_executable, f, joinpath(dir, name
         write(t, replace(read(program, String), "--startup-file=no" => "--startup-file=no --trace-compile=$(joinpath(dir, "trace"))"))
         chmod(t, 0o755); rm(joinpath(dir, "trace"); force = true)
         @test ran(`$t $args`)[3] == 0
-        return Set(eachline(joinpath(dir, "trace")))
+        # (Julia makes the file at the first instance compiled: where there is none, nothing was)
+        return isfile(joinpath(dir, "trace")) ? Set(eachline(joinpath(dir, "trace"))) : Set{String}()
     end
     @test setdiff(trace(exe, "dose"), trace(exe)) == Set{String}()
     write(joinpath(dir, "control"), replace(read(exe, String), r"\"\$here\"/\S+" => "-e 'println(sum(big, [0x01, 0x02]))'"))

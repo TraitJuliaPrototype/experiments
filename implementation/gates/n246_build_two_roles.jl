@@ -110,7 +110,7 @@ Threads.@threads for order in [:before, :runs_first, :output_first]
             "w+" in split(s, ',') || bad("the process ran `$n`, and no code of a session's rules has machine code: $s")
             "o+" in split(s, ',') && bad("the process compiled the output's code of `$n` for itself: $s")
         end
-        order === :runs_first && l === gen[1] && occursin(r"before f:\S*[o+]", l) && bad("the output's code of `f`, or machine code, was there before the generator ran it")
+        order === :runs_first && l === gen[1] && occursin(r"before f:(?!none )\S*[o+]", l) && bad("the output's code of `f`, or machine code, was there before the generator ran it")
         order === :output_first && l === gen[1] && !occursin(r"before f:\S*o", l) && bad("the output's code of `f` was not there when the generator ran")
     end
     t = maximum(parse(Float64, m[1]) for m in (match(r"#=\s*([\d.]+) ms", l) for l in eachline(tr)) if m !== nothing; init = 0.0) / 1000
