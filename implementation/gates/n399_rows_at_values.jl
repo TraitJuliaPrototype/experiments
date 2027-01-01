@@ -4,7 +4,7 @@
 # A wrong row shows at a container of an abstract type: `pop!(d::Dict{Any,Any})` is a pair of its values' own types, no `Pair{Any,Any}`.
 # project: TraitWorld
 #     julia --project=<TraitWorld tree> n399_rows_at_values.jl [<shard> <of>]      four item types, four minutes; with a shard's number: every item type, a part of the functions (16 shards with -O0: three minutes)
-using Test, TraitWorld
+using Test, TraitWorld, Random
 const CC = Base.Compiler
 const SHARD = length(ARGS) == 2 ? parse.(Int, (ARGS[1], ARGS[2])) : nothing
 @trait_module
@@ -28,10 +28,13 @@ fresh(X, K) = (T = eltype(X); S = eltype(K); m() = reshape(T[X[1], X[2], X[3], X
         "p" => Pair{S,T}(K[1], X[1]), "r2" => Pair{T,T}(X[1], X[2]), "k" => K[1], "l" => K[3], "x" => X[1], "y" => X[2], "z" => X[3], "i" => 1, "j" => 2, "0" => 0, "-" => -1, "I" => CartesianIndex(1, 2), "r" => 1:2, "R" => Base.OneTo(2), "S" => 1:2:3, "b" => [true, false, true], "B" => BitVector([true, false, true]), "a" => [1, 2], ":" => Colon(),
         "n" => nothing, "D" => (2, 1), "N" => String, "1/2" => 1.5, "vv" => Vector{T}[copy(X), X[1:2], T[]], "ww" => Vector{T}[copy(X), copy(X)], "V" => view(copy(X), 1:2), "C" => view(m(), :, 1), "L" => view(m(), 1, :), "M" => view(m(), :, 1:2), "cs" => eachcol(m()), "rs" => eachrow(m()), "ps" => Iterators.partition(copy(X), 2),
         "ks" => keys(Dict{S,T}(K[1] => X[1])), "vs" => values(Dict{S,T}(K[1] => X[1])), "vr" => Iterators.reverse(copy(X)), "ve" => enumerate(copy(X)), "vz" => zip(copy(X), 1:3), "vp" => pairs(copy(X)), "t" => (X[1], X[2]), "io" => IOBuffer(), "st" => "ab", "hc" => hcat, "vc" => vcat, "lin" => LinearIndices(copy(X)),
-        "F1" => x -> x, "F2" => x -> isequal(x, x), "F3" => (x, y) -> x, "F0" => () -> X[2], "P" => (S, X[1])))
+        "F1" => x -> x, "F2" => x -> isequal(x, x), "F3" => (x, y) -> x, "F0" => () -> X[2], "P" => (S, X[1]),
+        "A" => reshape(T[X[1], X[2], X[3], X[3], X[1], X[2]], 2, 1, 3), "x1" => X[1:1], "r1" => 1:1, "rng" => Xoshiro(1), "H1" => Base.HasShape{1}(), "H2" => Base.HasShape{2}(), "HL" => Base.HasLength()))
 const ONE = split("v m s d p x t T o V C L M cs rs ps ks vs vr ve vz vp lin r st ww vv")
 const SHAPES = [[[a] for a in ONE]; [[a, b] for a in ONE for b in split("v w u o x y i j 0 - r R S b B a : k l s h e d p r2 D N T t st I vv ww V n F1")]; [["F1", a] for a in ONE]; [["F2", a] for a in ONE]; [["F3", a] for a in ONE]; [["hc", "ww"], ["vc", "vv"], ["vc", "ww"]]; [[a, b] for a in ("x", "k", "T", "io", "N", "i") for b in ONE];
-    [split(a, ',') for a in split("m,:,i m,i,: m,r,i m,i,r m,r,r m,r,: m,:,r m,:,: m,i,j m,i,I m,a,: m,:,b m,B,: m,S,i m,x,i,j m,w,:,i m,w,i,: m,q,:,: m,q,r,: m,x,: m,w,: v,x,i v,w,r v,u,a v,w,b v,x,r v,w,: v,i,x v,i,j v,w,u v,w,s s,h,v v,u,h s,h,h d,e,g d,k,x d,x,k d,k,n d,l,y d,k,i F0,d,k F0,d,l F0,d,l,i F3,d,e F3,d,e,g x,y,z x,y,x T,i,j T,i,i N,i,j v,N,i m,N,i m,N,D m,i,j,i v,i,x,y v,r2,r2 v,r2 v,i,1/2 v,0,x v,j,w,i,i v,j,w,i m,q,i,j V,x,i C,x,i M,x,i,j M,i,j x,i,j st,x,y x,st,y T,v,HS io,x,y io,p,p v,1/2")]]
+    [split(a, ',') for a in split("m,:,i m,i,: m,r,i m,i,r m,r,r m,r,: m,:,r m,:,: m,i,j m,i,I m,a,: m,:,b m,B,: m,S,i m,x,i,j m,w,:,i m,w,i,: m,q,:,: m,q,r,: m,x,: m,w,: v,x,i v,w,r v,u,a v,w,b v,x,r v,w,: v,i,x v,i,j v,w,u v,w,s s,h,v v,u,h s,h,h d,e,g d,k,x d,x,k d,k,n d,l,y d,k,i F0,d,k F0,d,l F0,d,l,i F3,d,e F3,d,e,g x,y,z x,y,x T,i,j T,i,i N,i,j v,N,i m,N,i m,N,D m,i,j,i v,i,x,y v,r2,r2 v,r2 v,i,1/2 v,0,x v,j,w,i,i v,j,w,i m,q,i,j V,x,i C,x,i M,x,i,j M,i,j x,i,j st,x,y x,st,y io,x,y io,p,p v,1/2 u,m rng,v rng,v,i v,D m,D o,T N,v,H1 N,m,H2 N,V,H1 N,r,H1 N,cs,H1 N,d,HL x1 u,i,j m,x1,r1,i v,N,i,j")];
+    # (a part of an array of three dimensions, and a store into one: each place a number or a range)
+    [[[a..., ix[1:n]...] for a in (["A"], ["A", "x1"]) for n in 1:3 for ix in vec(collect(Iterators.product(("i", "r1"), ("i", "r1"), ("i", "r1"))))]...]]
 declared = Any[]
 for name in names(Base; all = true)
     isdefinedglobal(Base, name) || continue
@@ -48,10 +51,11 @@ function check()
         SHARD === nothing || i % SHARD[2] == SHARD[1] || continue
         rows = Any[e for e in ds if e[3] !== :owed && !callable(e[1])]
         F = f isa Type ? Type{f} : typeof(f)
-        for X in ITEMS, K in (eltype(X) === Any ? KEYS[1:2] : KEYS[1:1])
+        # (a row for floats alone)
+        float = SHARD === nothing && any(e -> occursin("FloatLike", string(e[1])), rows) ? Any[[1.5, 2.5, 0.5]] : Any[]
+        for X in Any[ITEMS; float], K in (eltype(X) === Any ? KEYS[1:2] : KEYS[1:1])
             all = fresh(X, K)
             for s in SHAPES
-                "HS" in s && continue
                 at(e, ts) = Tuple{F, ts...} <: e[1]
                 ts = Any[Core.Typeof(all[String(a)]) for a in s]
                 mine = Any[e for e in rows if at(e, ts)]
@@ -73,6 +77,11 @@ end
     for ((f, l), w) in wrong; println("WRONG ROW: ", f, " (declared.jl:", l, ") ", join(w, " | ")); end
     @test isempty(wrong)
     all_rows = [(f, e) for (f, ds) in declared for e in ds if e[3] !== :owed && !callable(e[1])]
+    # (a row at one of Julia's containers is met by a call; the others say what a function of numbers, text or a stream gives)
+    container(@nospecialize(p)) = (q = Base.unwrap_unionall(Base.unwrapva(p)); q isa DataType && q.name in (Array.body.body.name, Dict.body.body.name, Set.body.name))
+    unmet = [(f, e[1]) for (f, e) in all_rows if !(e in met) && any(container, (Base.unwrap_unionall(e[1])::DataType).parameters)]
+    SHARD === nothing && foreach(x -> println("NOT MET BY A CALL: ", x), unmet)
+    @test SHARD !== nothing || isempty(unmet)
     println(length(all_rows), " rows, ", length(met), " met by ", calls[], " calls; not met: ", join(sort(unique(string(f, ":", e[6]) for (f, e) in all_rows if !(e in met))), " "))
     @test SHARD !== nothing || calls[] > 20000
 end

@@ -133,8 +133,8 @@ end
     @test all(e -> e[1] <: Tuple{typeof(copy), Union{Array,Dict,Set,SubArray{<:Any,<:Any,<:Array}}}, ccall(:jl_declared_signatures, Any, (Any,), copy))
 end
 println("n86_base_declared: OK")
-# The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"): each is met by a call at values, whose result is
-# of the row's type there. The methods listed above as wider or vacuous are read at an abstract signature; these are the same rows at concrete ones.
+# The rows at Julia's own containers (compiler §1.2; `base/declared.jl`, "Julia's own containers"), at values: a call's result is
+# of the row's type there (n399 meets every such row by a call). The methods listed above as wider or vacuous are read at an abstract signature; these are the same rows at concrete ones.
 @testset "the rows at Julia's own containers, at values" begin
     F64, D0, O = Float64, Dict{Symbol,Float64}, Base.OneTo
     v() = [1.0, 2.0, 3.0]; m() = [1.0 2.0; 3.0 4.0]; d() = Dict(:a => 1.0, :b => 2.0); st() = Set([1, 2]); w() = Vector{Float64}[[1.0], [2.0]]
@@ -167,29 +167,21 @@ println("n86_base_declared: OK")
         (objectid, v()), (minmax, 2, 1), (circshift, v(), 1), (circshift, m(), (1, 0)), (reshape, v(), 1, length(v())), (reshape, m(), length(m())), (splice!, v(), 1), (splice!, v(), 1:1),
         (extrema, v()), (extrema, m()), (findmax, v()), (findmin, v()), (view, v(), 1:1), (getindex, view(v(), 1:1), 1), (setindex!, view(v(), 1:1), 0.5, 1), (length, view(v(), 1:1)), (size, view(v(), 1:1)),
         (eachindex, view(v(), 1:1)), (lastindex, view(v(), 1:1)), (iterate, view(v(), 1:1)), (iterate, view(v(), 1:1), 2),
-        (size, 1:3, 1), (size, trues(2, 2), 3), (collect, 1:3), (collect, trues(2, 2)), (collect, view(v(), 1:2)), (collect, CartesianIndices((2, 3))), (collect, CartesianIndices((1:2:3, 1:1))), (collect, Base.LogicalIndex([true, false])), (collect, Base.LogicalIndex([true false])), (collect, big(1):big(2)), (collect, 0.5:1.5), (last, 1:3), (last, trues(2)), (vcat, m(), m()), (hcat, v(), v()), (hcat, m(), v()), (hcat, v()),
+        (size, 1:3, 1), (size, trues(2, 2), 3), (collect, 1:3), (collect, trues(2, 2)), (collect, view(v(), 1:2)), (collect, CartesianIndices((2, 3))), (collect, CartesianIndices((1:2:3, 1:1))), (collect, Base.LogicalIndex([true, false])), (collect, Base.LogicalIndex([true false])), (collect, big(1):big(2)), (collect, 0.5:1.5), (last, 1:3), (last, trues(2)), (vcat, m(), m()), (hcat, m(), m()), (hcat, m(), [1.0, 2.0]), (hcat, [1.0, 2.0], m()),
         (permutedims, v()), (permutedims, m()), (vec, m()), (vec, v()), (reshape, m(), :), (reshape, m(), :, 2), (reshape, m(), 2, :), (unique!, v()), (union, v(), v()), (union, v()), (intersect, v(), v()), (setdiff, v(), v()), (union, u(), u()),
         (first, v(), 2), (last, v(), 9), (get, v(), 1, nothing), (get, v(), 9, nothing), (length, zip(v(), 1:2)), (length, enumerate(v())), (length, Iterators.reverse(m())),
         (round, Int, 1.5), (trunc, Int8, 1.5f0), (floor, BigInt, 1.5), (ceil, Int, big"1.5"), (round, Bool, 1.0)]
     # (a row that names a function's signature holds where the function keeps it: inference asks the function)
     unsure(v) = any(x -> missing, v)
     @test unsure([1]) === missing && Base.infer_return_type(unsure, (Vector{Int},)) === Union{Missing,Bool}
-    met = IdSet{Any}()
     for c in calls
         f, as = c[1], c[2:end]; T = Tuple{Core.Typeof(f), map(Core.Typeof, as)...}
-        rows = Any[e for e in ccall(:jl_declared_signatures, Any, (Any,), f) if e[3] === nothing && T <: e[1]]
+        rows = Any[e for e in ccall(:jl_declared_signatures, Any, (Any,), f) if T <: e[1]]
         @test !isempty(rows)
         r = f(as...)
         for e in rows
-            push!(met, e)
             r isa Base.Compiler.declared_result_at(e[1], e[2], T) || println("NOT OF ITS ROW: ", nameof(f), as, " is a ", typeof(r), ", its row says ", Base.Compiler.declared_result_at(e[1], e[2], T))
             @test r isa Base.Compiler.declared_result_at(e[1], e[2], T)
         end
     end
-    # (each such row of Base's file is met by one)
-    own = Any[(f, e) for (f, ds) in declared for e in ds if e[3] === nothing && e[6] isa Int && endswith(string(e[5]), "declared.jl") &&
-              any(p -> (q = Base.unwrap_unionall(Base.unwrapva(p)); q isa DataType && q.name in (Array.body.body.name, Dict.body.body.name, Set.body.name)), (Base.unwrap_unionall(e[1])::DataType).parameters)]
-    unmet = Any[(nameof(f), e[1]) for (f, e) in own if !(e in met)]
-    foreach(x -> println("NOT MET BY A CALL: ", x), unmet)
-    @test length(own) > 40 && isempty(unmet)
 end

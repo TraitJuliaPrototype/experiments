@@ -5,7 +5,7 @@
 - at known types: the build's question;
 - otherwise the call is refused at its line, and the message says what to write.
 
-Julia's code is read at an open value nowhere. So a pass rests on nothing that another fully typed package changes by a method at its own type.
+Julia's code is read at an open value nowhere. A pass rests on declarations, which another fully typed package is held to by its own check. Where no declaration can stand, a gap is left: see "The holes that are left".
 
 | | Base of the comparison ("before", `A=base`) | Built (`A=noread`, branch `noread` of each) |
 |---|---|---|
@@ -15,7 +15,7 @@ Julia's code is read at an open value nowhere. So a pass rests on nothing that a
 
 TraitDifferentialEquations aecc5dc, TraitCSV 6e96d88 and TraitMakie 54c8492 are unchanged. The base is the merge of stage `tjoin`, which this branch holds: no head before it is compared.
 
-**State (2027-01-01).** The code and the gates are done. The measurements on these heads are running; then come the random programs of the older stages and the nine oracles.
+**State (2027-01-01).** The code, the gates and the measurements are done on these heads. The nine oracles are the last step; `../oracle-runs/noread/summary.md` holds them once they have run.
 
 # Results
 
@@ -24,18 +24,18 @@ TraitDifferentialEquations aecc5dc, TraitCSV 6e96d88 and TraitMakie 54c8492 are 
 | No right entry of the twelve modules is lost | **Met.** 651 of 657 pass, as before, and the same entries | `logs/times.log`; `passes.sh`, `times.sh` |
 | Lines changed in packages | 1 in TraitTables (`@assume sortperm(v)::Vector{Int}`); in `comp`, 13 in SortedMaps (one `@assume` more at `m[k]` in `pop!`), one `@assume` less in RingBuffers | the diffs |
 | **Lines deleted** | TraitWorld `src/`: 1474 deleted, 968 added (28,717 lines before, 28,211 now). `bounds.jl` is 661 lines shorter, `composing.jl` 275, `rows.jl` 513 longer. Julia: 12 deleted, 268 added, all but 9 of them rows | `git diff f8d7124bbc`, `git diff eee5c84` |
-| The holes of `override.sh` | being measured on the final heads | `logs/engrev/override-*.tsv`; `holes.py` |
-| Random programs: wrong ones that pass | being measured on the final heads | `logs/engrev/gen-*.tsv`; `gens.py` |
-| Random programs: right ones refused, by call | being measured on the final heads | the same |
-| Usual programs, written by hand | being measured on the final heads | `logs/programs-*.tsv`; `programs.sh`, `programs.py` |
-| Each exported function of Base at 71 shapes of arguments | being measured on the final heads | `logs/every.log`; `every.sh`, `every.py` |
-| 427 single operations of `engrev` | being measured on the final heads | `logs/engrev/table-*.tsv`; `lost.py` |
+| The holes of `override.sh` | 78 with the calls of the head before, 95 there. 21 of them are at a call of the entry itself, 57 inside Julia's code. 5 templates of 327 crash Julia, 24 before | `logs/engrev/override-*.tsv`; `holes.py` |
+| Random programs: wrong ones that pass | Of the 2280 groups that both heads checked, 17 wrong ones passed before and 27 pass now: 3 are refused now, 13 are new. All 13 raise, or do not build, at `T = Union{Int,String}` alone, but one (10012, a captured variable that Julia boxes). The base refused them for another call. See "The holes that are left". No group passes wrongly by a row | `logs/engrev/gen-*.tsv`; `gens.py` |
+| Random programs: right ones refused, by call | Of the 2280 groups, 346 right ones are no longer refused in the first package, and 63 right ones are refused now: see "What is refused now" | the same |
+| Usual programs, written by hand | 547 programs at any type: 390 passed before, 436 pass now (74 gained, 28 lost). 321 of them at `T <: Shape`: 241 before, 257 now (43 gained, 27 lost). Of the 28 lost, 14 raise at some type, 2 at a union, 12 are right | `logs/programs.log`; `programs.sh`, `programs.py` |
+| Each exported function of Base at 71 shapes of arguments | 5369 calls of 393 functions. 3987 passed before, 2311 now: 1813 refused now (179 functions), 137 gained (44). **Of the passes before, 52 raise at a type with no operation; now none does.** Most of the 1813 are shapes nobody writes (`promote(d)`, `issubset(m, x)`) | `logs/every.log`; `every.sh`, `every.py` |
+| 427 single operations of `engrev` | 338 passed before, 370 now: 40 gained, 8 lost, each with a line in "What is refused now" | `logs/engrev/table-*.tsv`; `lost.py` |
 | The messages of a first package | See "The messages" | `logs/messages.log`; `messages.jl` |
-| Time of each package's check | being measured on the final heads | `logs/times.log` |
-| `using TraitWorld` | being measured on the final heads | `logs/load.log`; `load.sh` |
-| The rows hold for Julia's methods and upstream's | being measured on the final heads | gates n86, n399; `logs/census-base.log` |
-| Plain code as fast | being measured on the final heads | `logs/plaincount.log`; `plaincount.sh` |
-| The random programs of `edge`, `drops`, `late`, `cycle` | being measured on the final heads | `logs/random/`; `random.sh` |
+| Time of each package's check | 65.4 s in all, 78.4 s before (least of three rounds). Lab takes half; RingBuffers, the smallest, 1.6 s for 1.4 s | `logs/times.log` |
+| `using TraitWorld` | 0.28 s, 0.30 s before (median of 9) | `logs/load.log`; `load.sh` |
+| The rows hold for Julia's methods and upstream's | n86: 544 methods in its list, 354 before. n399: 375 rows, 358,000 calls at 26 item types, no row wrong. Upstream (CSV, DataFrames, CairoMakie, OrdinaryDiffEqTsit5 and what they load): 1784 methods stand within a row, 18 return another type, all of `show` and `showerror`, as before | gates n86, n399; `logs/census-base.log` |
+| Plain code as fast | Thirteen programs. The six short ones at 400 calls: -3.6 % to +1.2 % instructions against the base, within the spread of one head's runs. The longer seven: -3.6 % to +0.2 %. Upstream's four packages load and print the same, the library loaded first or not (`logs/upstream.log`) | `logs/plaincount.log`; `plaincount.sh` |
+| The random programs of `edge`, `drops`, `late`, `cycle` | No stale answer, and every count is the base's (`../tjoin/logs/random/`). The same three image runs of `late` (seed 25) crash on both | `logs/random/`; `random.sh` |
 | The audits of chains of types and of equalities of types | The same as the base's: 66 places and 0 verdicts gone; 52 places | `logs/chain_walks.log`, `logs/type_equalities.log` |
 | The nine oracles | being measured on the final heads | `../oracle-runs/noread/summary.md` |
 
@@ -62,13 +62,13 @@ Also kept: the reading of the module's own functions (the third answer of the ru
 
 ## How a row is known to be right
 
-1. **n86** reads Julia's methods against the rows. Most methods stand at abstract types, where inference says `Any`, so its list of "wider" ones is long (being measured on the final heads) and proves little.
+1. **n86** reads Julia's methods against the rows. Most methods stand at abstract types, where inference says `Any`, so its list of "wider" ones is long (544) and proves little.
 2. **n399, new, calls them.** Each declared function at 1300 shapes of arguments and 26 item types: concrete ones, small integers, a trait's members, unions with `missing`, abstract types. What a call returns must lie in every row that takes the call. It found five wrong rows that n86 had listed or passed: `pop!(d)` (a pair of the values' own types), `isdisjoint` of two arrays (`missing`), `getindex` and `haskey` of any `AbstractDict` at any key (`pairs(v)[[1, 2]]` is a vector), `hcat` of vectors (a comprehension). All five were rows of this stage.
-3. **`every.jl` checks the requirements.** A row states a result, not what it needs. So a program could pass and raise a `MethodError` at a type with no operation. The script calls each exported function at such a type too. Before this it found `zeros(T, n)`, and the order of tuples, pairs and vectors (`maximum(x -> (x, 1), v)`). Both pass on the base as well. Now none of its being measured on the final heads passes raises so.
+3. **`every.jl` checks the requirements.** A row states a result, not what it needs. So a program could pass and raise a `MethodError` at a type with no operation. The script calls each exported function at such a type too. Before this it found `zeros(T, n)`, and the order of tuples, pairs and vectors (`maximum(x -> (x, 1), v)`). Both pass on the base as well. Now none of its 1086 passes raises so.
 
 ## A named variable
 
-The brief's first builder opened a value at a trait's box, as `something(x, 2)` at the box said what is not so at `Nothing` (1190). Two arguments `x::T, y::T` at the box then became two different members. So `[x, y]`, `T[x]`, `Set([x])`, `Ref(x)`, `x => 1`, `fill(x, n)` were refused at `x::T where {T <: Shape}`, where no other argument named `T`. No gate, no random program and no package saw it: each has a `Vector{T}` beside. The repair is a simpler rule: a variable is a stand-in everywhere, and the box is what an argument with no variable is (`x::Shape`). `programs.sh` asks each program at a trait's bound too, and finds no such loss (being measured on the final heads).
+The brief's first builder opened a value at a trait's box, as `something(x, 2)` at the box said what is not so at `Nothing` (1190). Two arguments `x::T, y::T` at the box then became two different members. So `[x, y]`, `T[x]`, `Set([x])`, `Ref(x)`, `x => 1`, `fill(x, n)` were refused at `x::T where {T <: Shape}`, where no other argument named `T`. No gate, no random program and no package saw it: each has a `Vector{T}` beside. The repair is a simpler rule: a variable is a stand-in everywhere, and the box is what an argument with no variable is (`x::Shape`). `programs.sh` asks each program at a trait's bound too, and finds no such loss (Of 321 programs that pass or not at any `T`, one passes there and not at `T <: Shape`: `typeof(x)::DataType`).
 
 # ODECore's two entries
 
@@ -94,15 +94,41 @@ Four calls of other entries are stated too:
 
 `override.sh`: a package A passes. A second fully typed package B passes too, and adds a method at its own type to a function that A calls, with another result. Then A's function is called at B's type. A hole: it raises, and a third package C that makes the call passes.
 
-being measured on the final heads
+| Holes | B adds a method to | At | Why it is still open |
+|---|---|---|---|
+| 14 | `foldl`, `reduce`, `argmax(f, v)`, `minimum(f, v)` | `Vector{Mine}` | The result depends on the code given, so no row can state it. A table of the library answers |
+| 5 | `getproperty` | A's own `Box1{Mine}`, a pair | A field's read is a call, and B's type is in its signature |
+| 2 | `ifelse` | two values of `Mine` | The same |
+| 57 | what Julia's own code calls inside: `getproperty` of a `Generator`, `Memory`'s `getindex`, `mapfoldl_impl`, `Iterators.rest`, `Order.lt`, `partialsort!`, … | `Mine`, or a container of it | A's check does not look there, by the rule. A row says what the whole call returns, and B breaks Julia's method under it |
+
+The first three kinds, 21, are of the calls that an entry's own check asks (`override`). The last are found with the calls that the head before asked (`with`: the same list on both heads). None is new: each call was a hole before, or was refused. One change of the ownership rule would close all but six (1194).
+
+A second kind stands beside them, found by the random programs: at `T = Union{Int,String}` a constructor that infers its parameter, `Box1(x, n)`, takes the value's own type, and the result is no `Box1{T}`. This is the open question of findings 1118, 1141 and 1161, and this stage does not touch it.
 
 # What is refused now, and passed before
 
-being measured on the final heads
+Counts: right random groups of 2280, and right ones of the 547 usual programs.
+
+| The call | Groups | Programs | Why | What the message says to write |
+|---|---|---|---|---|
+| `something(y, x)` | 22 | 0 | At `T = Nothing` or `Some` the answer is no `T` | `y === nothing ? x : y` |
+| `sum(v)`, `prod(v)`, `cumsum(v)` at `IntegerLike`, `Arithmetic` | 15 | 0 | Small integers give an `Int` | `foldl(+, v)`, `accumulate(+, v)`, or a bound by `FloatLike` |
+| `push!([x], y)`, `copyto!([x, x], v)`, `insert!`, `sort!` of `[x, y]` | 8 | 0 | `[x]` holds items of `x`'s own type, which may be below `T` | `T[x]` |
+| `count(==(x), v)` at `Comparable`, `Arithmetic` | 7 | 0 | `==` may be `missing`: neither trait says it is a `Bool` (1196) | `isequal(x)`, or a bound by `Base.Equatable` |
+| `isless`, `sort`, `maximum` at a `T` with no bound | 5 | 0 | They raise at a type with no order | a bound by `Comparable` |
+| `x < y`, `clamp` at `Comparable` | 3 | 0 | The trait states `isless` only (1196) | `isless(x, y)`, or `FloatLike` |
+| a `T` or `nothing` given as a `T` | 3 | 0 | The run may raise | a test before it |
+| `rand(T)`, `mean`, `quantile`, `tr`, `@sprintf` | 0 | 5 | The standard libraries declare nothing (1198) | `@assume` |
+| `pairs(m)`, `sort(m; dims)`, `Iterators.rest`, `Iterators.partition`, `rand((x, y))` | 0 | 5 | No row. Each is rare; each could have one | `@assume` |
+| `Shape[v; x]`, `mapreduce(area, +, [x, y])` at two `Shape`s | 0 | 2 | A `Shape` may be an array itself; `[x, y]` of two types has no stated item type | `push!(copy(v), x)` passes, the message offers `@assume` only; `Shape[x, y]` |
+
+Not counted there: 14 of the lost programs are wrong at some type (the order of `(x, 1)` with no order of `x`, `m[:, 1] = x`, `Ref{T}(n)`), and the message names the call that raises.
+
+`typeof(x)::DataType` passed at `x::T where {T <: Shape}` and is refused; with no bound it passes.
 
 # The messages
 
-As a user of a first package reads them, for the ten most frequent refusals of the random programs and three more (`logs/messages.log`). being measured on the final heads
+As a user of a first package reads them, for the ten most frequent refusals of the random programs and three more (`logs/messages.log`). Each names its line. Written as the message says, each of the 13 passes.
 
 # Findings
 
@@ -112,11 +138,11 @@ Ready for the findings list.
 - **1191** `something(findfirst(…), 0)::Int` was refused where the union came from a declaration. Repaired (`by_parts`; gate n396).
 - **1192** A declared result at a call's types (`declared_result_at`): a union was not narrowed member by member, so `z === nothing ? … : z[1]` on `iterate([x, x])` was refused; a variable bounded by another was given bare, and raised a `TypeError`. Both repaired (gates n396, n86).
 - **1193** `KEEP_ANSWERS` held the types of functions where the functions are compared, so it never matched, since 2074ee6. It cost ODECore's two entries on this branch. Repaired.
-- **1194** being measured on the final heads
+- **1194** Open. A package may still add a method at its own type that changes what a passed one rests on: 78 cases of the override test, 95 before. 72 are at a container of Julia's or of the first package with the type among its parameters (`foldl(g, ::Vector{Mine})`, `getindex(::Memory{Mine}, ::Int)`, a field of `Box1{Mine}`). Proposal: a method there is the container's owner's alone, unless a declaration opens the function. The other six are `ifelse` and `Base.Order.lt` at values of `Mine`: Base closes them.
 - **1195** Open, and older. The question of a build at known types takes the conversion of an `Any` to the declared result. So C passes in some cases of the override test, and the program raises.
 - **1196** Open. `Comparable` states neither `<` nor `==` to a `Bool`. `x < y`, `clamp` and `count(==(x), v)` are refused at it, with messages that name `isless`, `isequal` and the traits that state them. Proposal: `Comparable` extends `Base.Equatable` and states `<` as `isless` does.
 - **1197** Wrong programs passed, before this stage too, and raised or gave another type: `sum`, `prod`, `cumsum` at `IntegerLike` or `Arithmetic` (small integers give an `Int`); `zeros(T, n)` at any `T`; the order of tuples, pairs and vectors of a `T` with no order; conversions in a constructor (`Vector{Int}(v)`, `Dict{T,Int}(1 => 2)`). Repaired: each is refused, and the message names what to write (gate n396).
-- **1198** Open, a tension. **The rule needs a statement for every function of Julia's over an open container.** Base's most used ones have it. being measured on the final heads
+- **1198** Open, a tension. **The rule needs a statement for every function of Julia's over an open container.** Base's most used ones have it. Of 23 usual calls of `Random`, `Statistics`, `LinearAlgebra` and `Printf`, 10 passed before, 5 pass now (by rows this stage adds for `Random`), 13 never did. Broadcasting, `v + w` and `x * v` have no statement, before as now. Proposal: each standard library declares its functions beside them, and a declaration also says what it asks of the items (`maximum` asks `isless`); then the library's tables go.
 - **1199** `substitute` left a stand-in in the bound of a variable of a result. A right program was refused with "a statement typed outside the engine's rules". Repaired (gate n395).
 
 Finding 1200 (a join reads declared supertypes only) changes no row of this stage: each row's containers have one item type, and the join of a type with itself is the type. n399 has a `Vector` of a trait's members among its items.
@@ -130,7 +156,9 @@ Deviations: none new. C-331 to C-333 and T-289 to T-291 are free.
 | n93, n95 | rule 19's net at a load | deleted | The net is gone. What they guarded, a later method that changes a passed function, is n397's |
 | n376 | "given N calls read from Julia's code" | deleted | No such residual |
 | n80, n83 (rules 9, 14, 16, P1), n263 | the words "left to dispatch", "undeclared function at an open value", "read from" | "no method for some type of the call", "nothing states what …", no note | The one message of the rule. Each program is refused as before |
-| n86's list | methods wider than their row | being measured on the final heads | More rows. Each new one holds at values (n399) |
+| n86's list | 354 methods wider than their row | 544 | More rows. Each new one holds at values (n399) |
+| n86 "each row is met by a call" | its own calls | n399's, whose calls meet every row at a container | One place for it. n86 keeps its 567 checks at values |
+| n86 "copy keeps the item type" | rows of `copy` at `Array` alone | at `Dict`, `Set` and a view too | More rows |
 | n86's partial declarations | five functions | `delete!`, `rand` too | A row with an `Any` place, and no method at a type that has none: the check asks for the method |
 | n239 | the counts of kept questions | asks counted at the module's end | The reading's questions are gone |
 | n250, n251 | four known false refusals, `sort!` by a key, `ntuple` with `Val`, `extrema` | they pass | A gain |
