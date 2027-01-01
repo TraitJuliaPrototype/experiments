@@ -1,0 +1,36 @@
+node csp14c02, load 93.17 94.99 100.78, 2027-01-01T18:05:17+01:00, julia f8d7124bbc, TraitWorld eee5c84, TraitTables 1167d9a TraitCSV 6e96d88 TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
+node csp14c02, load 93.17 94.99 100.78, 2027-01-01T18:05:18+01:00, julia 59d42459f3, TraitWorld 4040613, TraitTables 1167d9a+dirty TraitCSV 6e96d88+dirty TraitMakie 54c8492+dirty TraitDifferentialEquations aecc5dc 
+case (the least of the processes)	vanilla	base	result	result/base
+describe, 100000 rows, µs	-	2698	2708	1.00
+solve, 8 states, µs	-	13.85	14.07	1.02
+a loop over boxed members, ns each	-	1.112	1.112	1.00
+a loop over one known member, ns each	-	0.8004	0.8004	1.00
+a loop, a field of type Any asserted in the method, ns each	-	0.8028	0.8038	1.00
+a loop, a result not proved, ns each	-	13.23	0.988	0.07
+the same read and assertion written by hand, ns each	-	0.9852	0.9903	1.01
+first describe, s	-	0.003	0.003	1.00
+first solve, s	-	0.056	0.057	1.02
+sum(skipmissing), union	1.09	1.09	1.09	1.00
+count(ismissing), union	2e-05	2e-05	2e-05	1.00
+count(ismissing), Any	0.267	1.41	1.36	0.96
+==, Any beside Any	23	23.5	23.9	1.02
+==, mixed kinds	25.7	30.2	30.1	1.00
+==, a known type beside Any	4.36	22.3	15.2	0.68
+isequal, Any	23.7	24.2	24.4	1.01
+<, Any beside Int	10.8	11.1	10.8	0.97
+<=, Any beside Any	27.7	28.4	27	0.95
+sort, Any	14.7	14.6	14.7	1.01
+sort, Float64	9.46	8.6	8.6	1.00
+sort, union	12.3	12.4	12.1	0.98
+coalesce.(union, 0)	0.428	0.379	0.399	1.05
+union .> 0.5	0.233	0.237	0.234	0.99
+unique, String	16.2	16.1	15.9	0.99
+Dict{Any,Int}	96.8	101	95.2	0.94
+in, Any	16.3	16.6	16.9	1.02
+convert to a union	0.539	0.509	0.56	1.10
+printing 1000 structs (a struct)	770	820	817	1.00
+first.jl, M instructions	1.791e+04	1.991e+04	1.995e+04	1.00
+/p/tmp/hellmann/tw/result/tmp/tmp.c8wZ8FNUDo/first-vanilla /p/tmp/hellmann/tw/result/tmp/tmp.c8wZ8FNUDo/first-base differ: char 533, line 15
+tjoin/probes/plain.jl: base answers what v1.13.2 answers (131839 lines)
+/p/tmp/hellmann/tw/result/tmp/tmp.c8wZ8FNUDo/first-vanilla /p/tmp/hellmann/tw/result/tmp/tmp.c8wZ8FNUDo/first-result differ: char 533, line 15
+tjoin/probes/plain.jl: result answers what v1.13.2 answers (131839 lines)
