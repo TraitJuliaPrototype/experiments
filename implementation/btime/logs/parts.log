@@ -1,0 +1,103 @@
+node csp14c03, load 100.37 97.46 98.25, 8 cores, 2027-01-01T22:51:55+01:00
+julia ad32c3a416 (0e4d142833*), TraitWorld eee5c84 TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
+object 1: exit 0, 50.42 s, 13846060 bytes
+object 2: exit 0, 49.89 s, 13845932 bytes
+Trim verify counted 9 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 6, CompilerSupportLibraries_jll 2, Fontconfig_jll 1 (listed with JULIA_CLOSED_BUILD_REPORT).
+===-------------------------------------------------------------------------===
+                  Time to optimize and emit LLVM module sysimg
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0021 seconds (0.0021 wall clock)
+   ---User Time---   --System Time--   --User+System--   ---Wall Time---  --- Name ---
+   0.0021 (100.0%)   0.0000 (100.0%)   0.0021 (100.0%)   0.0021 (100.0%)  Add outputs
+   0.0021 (100.0%)   0.0000 (100.0%)   0.0021 (100.0%)   0.0021 (100.0%)  Total
+===-------------------------------------------------------------------------===
+                  shard_0 : Timings for sysimg module shard 0                  
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.000  optimize_0  Optimize shard
+0.001  obj_0  Emit object file
+0.002  total  Total time taken
+===-------------------------------------------------------------------------===
+                   Time to optimize and emit LLVM module text
+===-------------------------------------------------------------------------===
+  Total Execution Time: 14.2022 seconds (4.0375 wall clock)
+   ---User Time---   --System Time--   --User+System--   ---Wall Time---  --- Name ---
+  13.7370 ( 98.0%)   0.1700 ( 95.0%)  13.9069 ( 97.9%)   3.7408 ( 92.7%)  Add outputs
+   0.2491 (  1.8%)   0.0090 (  5.0%)   0.2581 (  1.8%)   0.2593 (  6.4%)  Serialize module
+   0.0372 (  0.3%)   0.0000 (  0.0%)   0.0372 (  0.3%)   0.0374 (  0.9%)  Partition module
+  14.0233 (100.0%)   0.1789 (100.0%)  14.2022 (100.0%)   4.0375 (100.0%)  Total
+===-------------------------------------------------------------------------===
+                   shard_0 : Timings for text module shard 0                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.009  deserialize_0  Deserialize module
+0.123  materialize_0  Materialize declarations
+0.001  construct_0  Construct partitioned definitions
+1.552  optimize_0  Optimize shard
+1.661  obj_0  Emit object file
+3.344  total  Total time taken
+===-------------------------------------------------------------------------===
+                   shard_1 : Timings for text module shard 1                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.009  deserialize_1  Deserialize module
+0.124  materialize_1  Materialize declarations
+0.001  construct_1  Construct partitioned definitions
+1.580  optimize_1  Optimize shard
+1.732  obj_1  Emit object file
+3.446  total  Total time taken
+===-------------------------------------------------------------------------===
+                   shard_2 : Timings for text module shard 2                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.009  deserialize_2  Deserialize module
+0.123  materialize_2  Materialize declarations
+0.001  construct_2  Construct partitioned definitions
+1.752  optimize_2  Optimize shard
+1.837  obj_2  Emit object file
+3.720  total  Total time taken
+===-------------------------------------------------------------------------===
+                   shard_3 : Timings for text module shard 3                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.009  deserialize_3  Deserialize module
+0.123  materialize_3  Materialize declarations
+0.001  construct_3  Construct partitioned definitions
+1.564  optimize_3  Optimize shard
+1.699  obj_3  Emit object file
+3.396  total  Total time taken
+Partition weights: [122059, 122059, 122058, 122059]
+===-------------------------------------------------------------------------===
+                   Time to optimize and emit LLVM module data
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0056 seconds (0.0057 wall clock)
+   ---User Time---   --System Time--   --User+System--   ---Wall Time---  --- Name ---
+   0.0056 (100.0%)   0.0000 (100.0%)   0.0056 (100.0%)   0.0057 (100.0%)  Add outputs
+   0.0056 (100.0%)   0.0000 (100.0%)   0.0056 (100.0%)   0.0057 (100.0%)  Total
+===-------------------------------------------------------------------------===
+                   shard_0 : Timings for data module shard 0                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.001  optimize_0  Optimize shard
+0.004  obj_0  Emit object file
+0.005  total  Total time taken
+julia-config: 0.58 s
+link: exit 0, 0.10 s, 10203200 bytes
+with trace: 48.71 s, 249 instances compiled for the process, 21943 ms
+sampled: 49.54 s
+-rw------- 1 hellmann users  7510976 Jan  1 22:55 /p/tmp/hellmann/tw/btime/parts/o.perf
+-rw-rw---- 1 hellmann users 76879080 Jan  1 22:55 /p/tmp/hellmann/tw/btime/parts/o.script
+# 29637 samples over 49.2 s
+ 11.01 s   22.4 %  before the output: start, packages, program, script
+ 10.31 s   20.9 %  LLVM: optimize and write the machine code
+  8.26 s   16.8 %  before the output: LLVM, code for the process
+  6.72 s   13.6 %  inference
+  6.46 s   13.1 %  optimization (Julia)
+  2.89 s    5.9 %  garbage collection
+  1.90 s    3.9 %  around LLVM: write the files
+  0.62 s    1.3 %  in inference: code for the process
+  0.56 s    1.1 %  code generation (to LLVM)
+  0.43 s    0.9 %  write the image's data
+  0.07 s    0.1 %  verifier
+node csp14c03, load 101.42 99.98 99.14, 8 cores, 2027-01-01T22:55:17+01:00
+julia ad32c3a416 (0e4d142833*), TraitWorld eee5c84 TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 

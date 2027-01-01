@@ -1,0 +1,104 @@
+node csp14c03, load 96.43 98.22 99.04, 8 cores, 2027-01-01T23:31:27+01:00
+julia 4be04f48fe (ad32c3a416*), TraitWorld 703a44e TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
+object 1: exit 0, 31.78 s, 13668336 bytes
+object 2: exit 0, 28.30 s, 13668272 bytes
+┌ Error: Error during loading of extension FixedPointNumbersStatisticsExt of FixedPointNumbers, use `Base.retry_load_extensions()` to retry.
+│   exception = 1-element ExceptionStack:
+Precompiled image Base.PkgId(Base.UUID("19f43f86-0a47-5ef9-80cd-104f7bba2747"), "FixedPointNumbersStatisticsExt") not available with flags CacheFlags(; use_pkgimages=true, debug_level=1, check_bounds=0, inline=true, opt_level=2)
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] __require_prelocked(pkg::Base.PkgId, env::Nothing)
+    @ Base ./loading.jl:2804
+  [3] _require_prelocked(uuidkey::Base.PkgId, env::Nothing)
+    @ Base ./loading.jl:2647
+  [4] _require_prelocked
+    @ ./loading.jl:2641 [inlined]
+  [5] run_extension_callbacks(extid::Base.ExtensionId)
+    @ Base ./loading.jl:1662
+  [6] run_extension_callbacks(pkgid::Base.PkgId)
+    @ Base ./loading.jl:1699
+  [7] run_package_callbacks(modkey::Base.PkgId)
+    @ Base ./loading.jl:1507
+  [8] _require_prelocked(uuidkey::Base.PkgId, env::String)
+    @ Base ./loading.jl:2655
+  [9] macro expansion
+    @ ./loading.jl:2575 [inlined]
+ [10] macro expansion
+    @ ./lock.jl:376 [inlined]
+ [11] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2539
+ [12] require
+    @ ./loading.jl:2515 [inlined]
+ [13] eval_import_path
+    @ ./module.jl:36 [inlined]
+ [14] eval_import_path_all(at::Module, path::Expr, keyword::String)
+    @ Base ./module.jl:60
+ [15] _eval_using(to::Module, path::Expr)
+    @ Base ./module.jl:137
+ [16] top-level scope
+    @ /p/tmp/hellmann/tw/btime/after/p/driver.jl:1
+ [17] include(mod::Module, _path::String)
+    @ Base ./Base.jl:323
+ [18] top-level scope
+    @ /p/projects/coen/julia-trait-bound/wt/btime-julia/test/trimming/juliac-buildscript.jl:79
+ [19] include(mod::Module, _path::String)
+    @ Base ./Base.jl:323
+ [20] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [21] _start()
+    @ Base ./client.jl:577
+└ @ Base loading.jl:1672
+Trim verify counted 9 calls that no method takes at the types known, in code of no fully typed mode that is not the program's (each raises `MethodError` as in a session), by owner: Base 6, CompilerSupportLibraries_jll 2, Fontconfig_jll 1 (listed with JULIA_CLOSED_BUILD_REPORT).
+===-------------------------------------------------------------------------===
+                  Time to optimize and emit LLVM module sysimg
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0019 seconds (0.0019 wall clock)
+   ---User Time---   --System Time--   --User+System--   ---Wall Time---  --- Name ---
+   0.0009 (100.0%)   0.0010 (100.0%)   0.0019 (100.0%)   0.0019 (100.0%)  Add outputs
+   0.0009 (100.0%)   0.0010 (100.0%)   0.0019 (100.0%)   0.0019 (100.0%)  Total
+===-------------------------------------------------------------------------===
+                  shard_0 : Timings for sysimg module shard 0                  
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.000  optimize_0  Optimize shard
+0.001  obj_0  Emit object file
+0.002  total  Total time taken
+===-------------------------------------------------------------------------===
+                   Time to optimize and emit LLVM module text
+===-------------------------------------------------------------------------===
+  Total Execution Time: 14.1645 seconds (4.0676 wall clock)
+   ---User Time---   --System Time--   --User+System--   ---Wall Time---  --- Name ---
+  13.6774 ( 98.0%)   0.2004 ( 96.2%)  13.8778 ( 98.0%)   3.7795 ( 92.9%)  Add outputs
+   0.2474 (  1.8%)   0.0079 (  3.8%)   0.2553 (  1.8%)   0.2566 (  6.3%)  Serialize module
+   0.0314 (  0.2%)   0.0000 (  0.0%)   0.0314 (  0.2%)   0.0316 (  0.8%)  Partition module
+  13.9562 (100.0%)   0.2084 (100.0%)  14.1645 (100.0%)   4.0676 (100.0%)  Total
+===-------------------------------------------------------------------------===
+                   shard_0 : Timings for text module shard 0                   
+===-------------------------------------------------------------------------===
+Time (s)  Name  Description
+0.010  deserialize_0  Deserialize module
+0.128  materialize_0  Materialize declarations
+0.001  construct_0  Construct partitioned definitions
+1.559  optimize_0  Optimize shard
+1.695  obj_0  Emit object file
+julia-config: 0.58 s
+link: exit 0, 0.10 s, 10031584 bytes
+with trace: 28.26 s, 155 instances compiled for the process, 3802.7 ms
+sampled: 28.76 s
+-rw------- 1 hellmann users  4336564 Jan  1 23:33 /p/tmp/hellmann/tw/btime/after/o.perf
+-rw-rw---- 1 hellmann users 42972766 Jan  1 23:33 /p/tmp/hellmann/tw/btime/after/o.script
+# 19040 samples over 28.3 s
+  8.98 s   31.7 %  LLVM: optimize and write the machine code
+  5.95 s   21.0 %  optimization (Julia)
+  5.76 s   20.4 %  inference
+  2.02 s    7.1 %  before the output: start, packages, program, script
+  1.82 s    6.4 %  garbage collection
+  1.60 s    5.6 %  around LLVM: write the files
+  0.96 s    3.4 %  before the output: LLVM, code for the process
+  0.50 s    1.8 %  code generation (to LLVM)
+  0.34 s    1.2 %  write the image's data
+  0.31 s    1.1 %  in inference: code for the process
+  0.06 s    0.2 %  verifier
+node csp14c03, load 99.08 98.41 99.00, 8 cores, 2027-01-01T23:33:27+01:00
+julia 4be04f48fe (ad32c3a416*), TraitWorld 703a44e TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
