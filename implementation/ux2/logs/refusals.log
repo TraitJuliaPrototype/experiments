@@ -1,0 +1,202 @@
+julia> julia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statisticsjulia> using TraitWorld, TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, Statistics
+
+julia> julia> julia> struct Visit
+    group::String
+    hour::Int
+    conc::Option{Float64}
+endjulia> struct Visit
+    group::String
+    hour::Int
+    conc::Option{Float64}
+end
+
+julia> julia> julia> main1(args::Vector{String}) = (d = TraitCSV.raed(args[1], Visit); 0)julia> main1(args::Vector{String}) = (d = TraitCSV.raed(args[1], Visit); 0)
+main1 (generic function with 1 method)
+
+julia> julia> julia> make_executable(main1, "m1")julia> make_executable(main1, "m1")
+ERROR: BuildError: main1(::Vector{String}) is not fully typed: a build refuses 1 call it cannot resolve
+
+  REPL[3]:1  `raed` is not defined in `TraitCSV`
+      → did you mean `read`?
+      1 call is refused because of it: `(::Any)(::String, ::Type{Visit})`
+
+  each refused call: `fully_typed(main1, (Vector{String},)).sites`
+Stacktrace:
+ [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:189
+ [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool, quick::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:236
+ [3] make_executable(main::Any, path::String)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:220
+ [4] top-level scope
+   @ REPL[4]:1
+
+julia> julia> julia> main2(args::Vector{String}) = (t = TraitCSV.read(args[1]); println(unique(t.group)); 0)julia> main2(args::Vector{String}) = (t = TraitCSV.read(args[1]); println(unique(t.group)); 0)
+main2 (generic function with 1 method)
+
+julia> julia> julia> make_executable(main2, "m2")julia> make_executable(main2, "m2")
+ERROR: BuildError: main2(::Vector{String}) is not fully typed: a build refuses 2 calls it cannot resolve, for 1 cause
+
+  REPL[5]:1  `t.group` is a `Column`, known only by its trait
+      → write `t.group::T`, with `T` the type it must have
+      2 calls are refused because of it, as `println(::Any)`
+
+  each refused call: `fully_typed(main2, (Vector{String},)).sites`; not refused: 34 without a method in other code (`nomethods_elsewhere`), 6 dispatched in a session only (`session_sites`)
+Stacktrace:
+ [1] _check_before_build(f::Any, argtypes::Tuple; beside::Vector{Any})
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:189
+ [2] make_executable(main::Any, path::String; project::String, trim::Symbol, keep::Bool, session::Nothing, bundle::Bool, quick::Bool)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:236
+ [3] make_executable(main::Any, path::String)
+   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/tjoin-root/TraitWorld/src/build.jl:220
+ [4] top-level scope
+   @ REPL[6]:1
+
+julia> julia> julia> function covs(path)
+    d = dropmissing(TraitCSV.read(path, Visit), :conc)
+    r = map(g -> (s = d[d.group .== g, :]; cov(s.hour, log.(s.conc))), unique(d.group))
+    println(r[1] + 1)
+endjulia> function covs(path)
+    d = dropmissing(TraitCSV.read(path, Visit), :conc)
+    r = map(g -> (s = d[d.group .== g, :]; cov(s.hour, log.(s.conc))), unique(d.group))
+    println(r[1] + 1)
+end
+covs (generic function with 1 method)
+
+julia> julia> julia> main3(args::Vector{String}) = (covs(args[1]); 0)julia> main3(args::Vector{String}) = (covs(args[1]); 0)
+main3 (generic function with 1 method)
+
+julia> julia> julia> make_executable(main3, "m3")julia> make_executable(main3, "m3")
+[ Info: main3(::Vector{String}) is fully typed, given 2 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 4 definitions of the session that main3 depends on; 5 other statements are not replayed
+[ Info: m3 runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/tjoin-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+"/p/tmp/hellmann/tw/ux2/frictions/refusals/m3"
+
+julia> julia> julia> main4(args::Vector{String}) = (@error "the file is not right" file = args[1]; 1)julia> main4(args::Vector{String}) = (@error "the file is not right" file = args[1]; 1)
+main4 (generic function with 1 method)
+
+julia> julia> julia> make_executable(main4, "m4")julia> make_executable(main4, "m4")
+[ Info: make_executable: the build replays the 2 definitions of the session that main4 depends on; 9 other statements are not replayed
+[ Info: m4 runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/tjoin-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+"/p/tmp/hellmann/tw/ux2/frictions/refusals/m4"
+
+julia> julia> julia> run(ignorestatus(`./m4 visit2.csv`))julia> run(ignorestatus(`./m4 visit2.csv`))
+Error: the file is not right (file = "visit2.csv")
+Process(`./m4 visit2.csv`, ProcessExited(1))
+
+julia> julia> julia> t = TraitCSV.read("visit1.csv", Visit)julia> t = TraitCSV.read("visit1.csv", Visit)
+1000×3 Table{Visit}
+group   hour  conc           
+String  Int   Option{Float64}
+low     18    0.4672         
+medium  24    0.1943         
+high    12    missing        
+medium  13    0.9111         
+low     22    0.242          
+low     10    missing        
+low     20    0.2638         
+low     13    0.6059         
+⋮ (992 more rows)
+
+julia> julia> julia> t.conc[.!ismissing.(t.conc)]julia> t.conc[.!ismissing.(t.conc)]
+953-element Vector{Option{Float64}}:
+ 0.4672
+ 0.1943
+ 0.9111
+ 0.242
+ 0.2638
+ 0.6059
+ 3.0551
+ 1.5774
+ 1.8042
+ 5.5673
+ 2.2948
+ 0.6954
+ 0.7081
+ 0.6543
+ 1.2404
+ 0.9434
+ 0.6652
+ 0.5181
+ 0.2727
+ 11.9311
+ 0.3278
+ 3.6592
+ 2.1408
+ ⋮
+ 0.4791
+ 0.9521
+ 1.5515
+ 2.464
+ 4.4429
+ 0.4877
+ 0.8667
+ 0.2421
+ 1.0784
+ 0.3055
+ 0.4504
+ 4.8027
+ 2.0329
+ 0.3165
+ 5.6688
+ 0.6458
+ 0.5172
+ 0.2402
+ 0.6402
+ 1.9376
+ 0.2834
+ 1.9052
+
+julia> julia> julia> log.(t.conc)julia> log.(t.conc)
+ERROR: MethodError: no method matching log(::Option{Float64})
+The function `log` exists, but no method is defined for this combination of argument types.
+An `Option` may be missing, so only `==`, `<`, `<=`, `>` and `>=` take one as they take its value. Take the value out: `x[]`, `coalesce(x, d)`, `skipmissing(v)`; or `map(f, x)`.
+
+Closest candidates are:
+  log(::BigFloat)
+   @ Base mpfr.jl:873
+  log(::Float16)
+   @ Base math.jl:1324
+  log(::ComplexF16)
+   @ Base math.jl:1325
+  ...
+
+Stacktrace:
+ [1] _broadcast_getindex_evalf
+   @ ./broadcast.jl:708 [inlined]
+ [2] _broadcast_getindex
+   @ ./broadcast.jl:681 [inlined]
+ [3] _getindex
+   @ ./broadcast.jl:625 [inlined]
+ [4] getindex
+   @ ./broadcast.jl:621 [inlined]
+ [5] copy
+   @ ./broadcast.jl:942 [inlined]
+ [6] materialize(bc::Base.Broadcast.Broadcasted{Base.Broadcast.DefaultArrayStyle{1}, Nothing, typeof(log), Tuple{Vector{Option{Float64}}}})
+   @ Base.Broadcast ./broadcast.jl:903
+ [7] top-level scope
+   @ REPL[15]:1
+
+julia> julia> julia> mean(t.conc)julia> mean(t.conc)
+ERROR: MethodError: no method matching /(::Option{Float64}, ::Int64)
+The function `/` exists, but no method is defined for this combination of argument types.
+An `Option` may be missing, so only `==`, `<`, `<=`, `>` and `>=` take one as they take its value. Take the value out: `x[]`, `coalesce(x, d)`, `skipmissing(v)`; or `map(f, x)`.
+
+Closest candidates are:
+  /(::BigFloat, ::Union{Int16, Int32, Int64, Int8})
+   @ Base mpfr.jl:640
+  /(::Missing, ::Number)
+   @ Base missing.jl:120
+  /(::BigInt, ::Union{Int16, Int32, Int64, Int8, UInt16, UInt32, UInt64, UInt8})
+   @ Base gmp.jl:569
+  ...
+
+Stacktrace:
+ [1] _mean(f::typeof(identity), A::Vector{Option{Float64}}, dims::Colon)
+   @ Statistics /p/projects/coen/julia-trait-bound/wt/tjoin-julia/usr/share/julia/stdlib/v1.13/Statistics/src/Statistics.jl:191
+ [2] mean(A::Vector{Option{Float64}}; dims::Function)
+   @ Statistics /p/projects/coen/julia-trait-bound/wt/tjoin-julia/usr/share/julia/stdlib/v1.13/Statistics/src/Statistics.jl:179
+ [3] top-level scope
+   @ REPL[16]:1
+
+julia> julia> 
