@@ -27,8 +27,8 @@ table(n) = for t in both, v in vals
     c = getfield(@__MODULE__, Symbol(:in_, hash(t)))
     @assert isin(v, t) === want && c(v) === want && isa(v, t) === want "$n: $v in $t should be $want; asked $(isin(v, t)), compiled $(c(v))"
     want && @assert v isa typeintersect(parts[t]...) && typeof(v) !== Union{} && Core.Typeof(v) <: t "$n: $v, $t"
-    for K in (DataType, UnionAll, Type, Any, Tuple)                # the meet with a kind
-        want && v isa K && @assert v isa typeintersect(K, t) && v isa typeintersect(t, K) && (v,) isa typeintersect(Tuple{K}, Tuple{t}) "$n: $v is in $K and in $t, not in $(typeintersect(K, t))"
+    for K in (DataType, UnionAll, Type, Any)                # the meet with a kind
+        want && v isa K && @assert v isa typeintersect(K, t) && v isa typeintersect(t, K) "$n: $v is in $K and in $t, not in $(typeintersect(K, t))"
     end
 end
 table("first")

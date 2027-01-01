@@ -10,10 +10,11 @@ struct W{T<:X} end
 struct Two{A,B} end
 const pairs = Any[(Vector{T} where X<:T<:X, Vector{X}), (Vector{T} where Union{X,Int}<:T<:Union{X,Int}, Vector{Union{X,Int}}), (W{T} where X<:T<:X, W{X}),
     (Tuple{T,Vector{T}} where X<:T<:X, Tuple{X,Vector{X}}), (Two{T,T} where X<:T<:X, Two{X,X}), (Two{T,Q} where Q where X<:T<:X, Two{X,Q} where Q),
-    (Vector{Vector{T}} where X<:T<:X, Vector{Vector{X}}), (Type{T} where X<:T<:X, Type{X}), (Vector{T} where In{Int}<:T<:In{Int}, Vector{In{Int}}), (Vector{T} where Vector{X}<:T<:Vector{X}, Vector{Vector{X}})]
+    (Vector{Vector{T}} where X<:T<:X, Vector{Vector{X}}), (Type{T} where X<:T<:X, Type{X}), (Vector{T} where In{Int}<:T<:In{Int}, Vector{In{Int}}), (Vector{T} where Vector{X}<:T<:Vector{X}, Vector{Vector{X}}),
+    (Vector{T} where Vector{<:X}<:T<:Vector{<:X}, Vector{Vector{<:X}})]
 const others = Any[Vector{X}, Vector{Union{X,Int}}, Vector{Union{X,Y}}, Vector{Int}, Vector{Y}, Vector{<:X}, Vector{T} where T>:X, Vector{T} where T>:Int, Vector{T} where Y<:T<:X, Vector, Vector{Any}, W{X}, W{Union{X,Int}}, W{Int}, W,
     Tuple{X,Vector{X}}, Tuple{Int,Vector{X}}, Tuple{Int,Vector{Int}}, Tuple{Int,Vector{Union{X,Int}}}, Tuple{T,Vector{T}} where T, Two{X,X}, Two{X,Union{X,Int}}, Two{Union{X,Int},Union{X,Int}}, Two{T,T} where T, Two{X,Int},
-    Vector{Vector{X}}, Vector{Vector{Union{X,Int}}}, Vector{Vector{T} where X<:T<:X}, Vector{<:Vector}, Type{X}, Type{Union{X,Int}}, Type{Int}, DataType, Vector{In{Int}}, Vector{Union{In{Int},Int}}, first.(pairs)..., Any]
+    Vector{Vector{X}}, Vector{Vector{Union{X,Int}}}, Vector{Vector{T} where X<:T<:X}, Vector{<:Vector}, Vector{Vector{<:X}}, Vector{Vector{<:Union{X,Int}}}, Vector{Vector{<:Union{X,Y}}}, Type{X}, Type{Union{X,Int}}, Type{Int}, Type, Vector{In{Int}}, Vector{Union{In{Int},Int}}, first.(pairs)..., Any]
 const values = Any[X[], Union{X,Int}[], Int[], Vector{X}[], Vector{Union{X,Int}}[], X, Union{X,Int}, Int, Two{X,X}(), Two{X,Union{X,Int}}(), Two{Union{X,Int},X}(), (1, X[]), (1, Union{X,Int}[]), W{X}(), W{Union{X,Int}}()]
 for (R, P) in pairs
     @assert Base.same_type(R, P) && R == P "$R, $P"

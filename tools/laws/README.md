@@ -40,7 +40,7 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 - **plain Julia's.** v1.13.2 breaks the law too, at the same case with no trait: a trait becomes an abstract type, a membership a declared supertype or nothing. These fail no run.
 - **depends on what the session did before.** Broken in the tool's long session, twice, and not by the program alone. These fail no run: look at them by hand.
 - **finding ID: stands / gone.** Each rule has a witness, a program that shows the fault. "Gone" means that it prints something else now. What it would have taken goes to the next rule that fits and still stands. What no rule takes is listed as new.
-- **finding ID: BACK.** The fault is in the list `REPAIRED` of `expected.jl`, and its witness shows it again. This fails the run. Add an ID to the list when its repair is on `next`: 1164 and 1228 are there, so a build older than ad32c3a416 fails.
+- **finding ID: BACK.** The fault is in the list `REPAIRED` of `expected.jl`, and its witness shows it again. This fails the run. Add an ID to the list when its repair is on `next`: 1164, 1228, 1247 to 1250, 1253 and 1256 are there, so a build without them fails.
 
 The names: `<:` asks the memberships, `Base.subtype_declared` the declared types only. Laws that end in `0` ask the second.
 
