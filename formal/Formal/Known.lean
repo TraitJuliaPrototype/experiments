@@ -92,7 +92,7 @@ def handon : List Item := [.method { fn := "same2", vars := [{ name := "T" }], p
 /-- The smallest that the search found against A: `beside(v::Vec{T}, x::T)::Vec{T} = Vec(v.a, x)`, and `double(x::T)::T where {T<:Adds} = plus(x, x)`. -/
 def beside : List Item := [.method { fn := "beside", vars := [{ name := "T" }], params := [("v", vec T), ("x", T)], result := vec T, body := f "Vec" [v "a", .arg "x"] }]
 def double : List Item := [.method { fn := "double", vars := [{ name := "T", bound := .con "Adds" }], params := [("x", T)], result := T, body := f "plus" [.arg "x", .arg "x"] }]
-/-- the same as `selfres`, at a box that the code names -/
+/-- the same as `selfres`, at a box that the code names: the check sees an `Again` and a box, and refuses it -/
 def direct : List Item := [.method { fn := "direct", params := [("x", .box "Again")], result := vec (.box "Again"), body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
 /-- `pairup(v::Vec{<:Adds})::Adds = Vec(v.a, v.b).a` -/
 def pairup : List Item := [.method { fn := "pairup", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], result := .con "Adds", body := .field (f "Vec" [v "a", v "b"]) "a" }]
@@ -127,7 +127,6 @@ def gives (items : List Item) (fn : String) (args : List Val) (x : Val) (rule : 
 #guard lacks beside "beside" [mixed, s] "Vec"
 #guard lacks double "double" [box "Adds" m] "plus"
 #guard lacks selfres "selfres" [box "Again" m] "Vec"                      -- 1264: a plain result `Self`, at a box
-#guard lacks direct "direct" [box "Again" m] "Vec"                        -- the same, and no variable
 #guard lacks pairup "pairup" [mixed] "Vec"                                -- 1206, and no operation
 #guard lacks ann "ann" [mixed] "same1"                                    -- 1181, at a variable
 #guard lacks narrowerLater "callg" [m, s] "plus"                          -- 1266: a narrower method that comes later
@@ -191,6 +190,7 @@ def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] ru
 #guard refused [.method { fn := "bad", vars := [{ name := "T" }], params := [("v", vec T)], body := f "plus" [v "a", v "b"] }]
 -- the union is written, and the pair without a method is seen
 #guard refused [.method { fn := "bad", params := [("v", vec U)], body := f "plus" [v "a", v "b"] }]
+#guard refused direct
 -- a membership without its method
 #guard refused [.struct "Ft", .implement { trait := "Adds", member := .con "Ft" }]
 

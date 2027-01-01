@@ -131,7 +131,16 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 - **In C as worded a box is one type,** since Julia's concrete types hold it.
 - **The model's annotation takes no union.** The build's `@enforce_concrete_only` takes small ones: `addc(v::Vec{T})` with the annotation passes at `Vec{Union{M,S}}` and raises (`found.log`), which is question 2 of the unions note.
 
-## 8. Next
+## 8. The comparison by random programs (E-1031)
+
+**Read first (2027-01-01): the nine refutations hold, and the record of why was thinner than it said.**
+- The package check reads a module's entries only: what it exports, and what it adds to others' functions. The modules of `found.jl` export little, so "passes the check" said nothing of `beside`, `double`, `selfres`, `direct`, `pairup`, `handon`, `addc`, the three of `P5` and `cplus`.
+- `build/common.jl` now has every method read and prints how many. Of those eleven the build refuses one: **`direct(x::Dynamic{Again}) = Vec(again(x), x)`.** The model took it. An operation at a box gives the object, and the check knows it by the trait only. The model is repaired (`atBox` in `Check.lean`).
+- `direct` is in no refutation. All nine programs pass the build's check with every method read, and raise; the nine theorems still build.
+
+Next: the generator and the two readers.
+
+## 9. Next
 
 - The user's decision. Then step 2 of the plan, the comparison by random programs: `Formal/Show.lean` already writes a program as Julia source, so what is missing is a run of many in one process.
 - S4 for C' looks provable first: its check looks at no caller.

@@ -57,7 +57,7 @@ mod("""module P3b
 using TraitWorld, ..Base0
 @enforce_fully_typed @trait_module
 function same2(v::Vec{T})::Vec{T} where {T}; v; end
-function handon(v::Vec{<:Adds})::Union{M,S}; same2(v).a; end
+function handon(v::Vec{<:Adds})::Adds; same2(v).a; end
 end""")
 tr("handon(Vec{U}(M(), S())): right today", () -> P3b.handon(v))
 println("--- against D: the annotation, and a union one level down")

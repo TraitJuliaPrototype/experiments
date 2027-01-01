@@ -33,6 +33,11 @@ def Solution.result (σ : Solution) (t : Ty) : Ty :=
   | .union a b => .union (σ.result a) (σ.result b)
   | _ => t.subst σ.types
 
+/-- An operation at a box gives the object that the member's method gives, and of that only the trait is known (the build refuses
+`Vec(again(box), box)`, E-1031). Under `boxesAgain` it gives a box. -/
+def World.atBox (w : World) (σ : Solution) : Solution :=
+  if w.rule.boxesAgain then σ else σ.map fun (x, s) => match s.type with | .app "Dynamic" [t] => (x, ⟨t, false⟩) | _ => (x, s)
+
 /-- All ways to take one part of each union. -/
 def choices : List Ty → List (List Ty)
   | [] => [[]]
@@ -101,7 +106,7 @@ def World.answer (w : World) : Nat → String → List Ty → Checked Ty
   | n+1, f, ts => do
     let declared := w.operations.filterMap fun o =>
       if o.fn == f && o.args.length == ts.length then
-        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => some (σ.result o.result) | _ => none
+        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => some ((w.atBox σ).result o.result) | _ => none
       else none
     let read := w.rule.atCall && ts.any (w.mixed depth)
     if let (false, r :: _) := (read, declared) then return r
