@@ -124,6 +124,17 @@ def ordered : List Item := [.method { fn := "g", vars := one, params := [("v", v
   .method { fn := "g", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], body := v "b" }]
 #guard both ordered "callg2" [pair M m m] .right
 
+/-! **A joint method that is one type's settles no ambiguity at a union.** Two methods of `k` overlap at two vectors, and a third one
+covers what both take. Under each form of C it is not taken at the union, and there the two are left: ambiguous, a `MethodError` in
+Julia, in a caller that passes its check and is right today. Not "no method", so S4 does not see it. -/
+def joint : List Item := [same1, .method { fn := "k", vars := [anyV], params := [("v", vec (.var "_1")), ("y", .any)], body := .arg "y" },
+  .method { fn := "k", vars := [anyV], params := [("v", .any), ("y", vec (.var "_1"))], body := .arg "v" },
+  .method { fn := "k", vars := [{ name := "T" }, { name := "R" }], params := [("v", vec T), ("y", vec (.var "R"))], body := f "same1" [v "a", v "b"] },
+  .method { fn := "callk", params := [("v", vec U), ("y", .any)], body := f "k" [.arg "v", .arg "y"] }]
+def atUnion : List Val := [pair U m m, pair U m m]
+#guard [A, B'].all fun r => run joint "callk" atUnion r == some (.value m)
+#guard [C', Cf, Cg, Ck, Ci].all fun r => run joint "callk" atUnion r == some (.tied "k" [vec U, vec U])
+
 /-! ## A checked method that the library's own ports write: `Column{T} Vector{T}`
 
 TraitTables states `@implement Column{T} Vector{T} where {T} begin nrows(c) = length(c); cell(c, i) = c[i] end` in a checked module.
