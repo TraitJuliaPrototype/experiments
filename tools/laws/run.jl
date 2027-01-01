@@ -18,7 +18,7 @@ mutable struct Worker; id::Int; p::Any; killed::Bool; prog::String; starts::Int;
 Worker(id) = Worker(id, nothing, false, joinpath(SHARED, "at-$id"), 0)
 function start!(w)
     w.starts += 1; write(w.prog, zeros(Int32, 4))
-    c = w.id < 0; w.p = open(pipeline(`$(c ? PLAINCMD : AGAINST != "" && iseven(w.id) ? CMD2 : CMD) $(joinpath(@__DIR__, "worker.jl")) $(TRAITS && !c ? "traits" : "plain") $(w.prog)`; stderr = joinpath(OUT, "err-$SEED-$(w.id)")), "r+")
+    c = w.id < 0; w.p = open(pipeline(`$(c ? PLAINCMD : AGAINST != "" && iseven(w.id) ? CMD2 : CMD) $(joinpath(@__DIR__, "worker.jl")) $(TRAITS && !c ? "traits" : "plain") $(w.prog)`; stderr = joinpath(OUT, "err-$SEED-$(w.id)"), append = true), "r+")
     d = endswith(readline(w.p), "true"); c || (BUILD.declared = d); nothing
 end
 stop!(w) = (w.p === nothing || (kill(w.p, Base.SIGKILL); wait(w.p)); w.p = nothing)
@@ -77,13 +77,14 @@ function static!(ws, i, r, w)
     s, v, n, asked = split(a, '\x1d'); ASKED[] += parse(Int, asked); ASKEDAT[i] = parse(Int, asked); startswith(s, "ERROR") && (UNMADE[] += 1)
     (x = findfirst(" REFUSED ", s)) === nothing || (push!(NOTES, "world $i: a removal is refused: $(s[x[end]+1:end])"); s = s[1:x[1]-1])
     acc = startswith(s, "acc ") ? parse.(Int, split(s[5:end], ','; keepempty = false)) : Int[]; A = add.(acc); back = vcat(A, del.(reverse(acc)))
-    for kv in split(n, '\x1e'; keepempty = false); k, m = split(kv, '='); k = replace(k, "kept:" => "", ".vec" => "", r"^(L3\.\w+)\..*" => s"\1"); RAW[k] = get(RAW, k, 0) + parse(Int, m); end
+    for kv in split(n, '\x1e'; keepempty = false); k, m = split(kv, '='); k = replace(k, "kept:" => "", ".vec" => "", ".inter" => "", r"^(L3\.\w+)\..*" => s"\1"); RAW[k] = get(RAW, k, 0) + parse(Int, m); end
     for l in split(v, '\x1e'; keepempty = false)
         f = split(l, ' '); law = String(f[1]); ix = parse.(Int, f[2:end]); kept = startswith(law, "kept:"); law = replace(law, "kept:" => "")
         if law == "L7.world"; c = Case(law, w, A, Any[ts[k] for k in ix], :join, :none, 0)
         elseif startswith(law, "L3"); _, e, k = split(law, '.'); k = Symbol(k); c = Case("L3.$e", w, e == "grow" ? A : back, k === :isa ? Any[arg(ix[1]), ts[ix[2]]] : Any[ts[k] for k in ix], k, e == "back" ? :asked : :none, 0)
         elseif law in ("L1.value", "L1.meet", "L2.holds", "L1.typeof"); c = Case(law, w, kept ? back : A, Any[arg(ix[1]), (ts[k] for k in ix[2:end])...])
         elseif law == "answers.vec"; law = "answers"; c = Case(law, w, kept ? back : A, Any[ts[ix[1]]], :vec, :none, 0)
+        elseif law == "answers.inter"; law = "answers"; c = Case(law, w, kept ? back : A, Any[ts[k] for k in ix], :inter, :none, 0)
         elseif law == "L7.map"; c = Case(law, w, A, Any[vs[k] for k in ix])
         else; c = Case(law, w, kept ? back : A, Any[ts[k] for k in ix]); end
         hit!(i, kept ? with(c; form = :kept) : c)

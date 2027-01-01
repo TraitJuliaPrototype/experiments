@@ -26,6 +26,7 @@ function run(steps)
     end
     out
 end
+const INTERSECT = Ref{Any}(typeintersect)      # (the compiler takes typeintersect for a question that cannot raise, and leaves out the catch around it)
 const LIMIT = 40
 mutable struct Found; v::Vector{String}; n::Dict{String,Int}; asked::Int; end
 function bad(f, law, ix...)
@@ -60,11 +61,12 @@ function static(f, T, V, nv, M, spell, part, s0, all)
         i < j && sam[i, j] && for k in eachindex(V); isa_[k, i] == isa_[k, j] || bad(f, pre * "L2.holds", k, i, j); end
     end
     for (i, j) in part; (T[i] === nothing || T[j] === nothing) && continue; sub[i, j] || bad(f, pre * "L5.under", i, j); DECLARED && !dec[i, j] && bad(f, pre * "L5.under0", i, j); end
-    f.asked += 4 * length(ok)^2 + length(ok) * count(!isnothing, V); all || return
+    f.asked += 4 * length(ok)^2 + length(ok) * count(!isnothing, V)
+    all || (for i in ok, j in ok; at(s0 + 6, i, j); try INTERSECT[](T[i], T[j]) catch; bad(f, "kept:answers.inter", i, j) end; end; return)
     for (i, j) in spell; (T[i] === nothing || T[j] === nothing) && continue; sam[i, j] || bad(f, "L2.same", i, j); end
     for k in 1:nv, i in ok; V[k] === nothing && continue; v = V[k][]; v isa Type && continue; (typeof(v) <: T[i]) == isa_[k, i] || bad(f, "L1.typeof", k, i); end
     for i in ok, j in ok
-        at(s0 + 6, i, j); I = typeintersect(T[i], T[j]); for k in eachindex(V); isa_[k, i] && isa_[k, j] && !(V[k][] isa I) && bad(f, "L1.meet", k, i, j); end
+        at(s0 + 6, i, j); I = try INTERSECT[](T[i], T[j]) catch; bad(f, "answers.inter", i, j); continue end; for k in eachindex(V); isa_[k, i] && isa_[k, j] && !(V[k][] isa I) && bad(f, "L1.meet", k, i, j); end
         i < j || continue; a, b = T[i], T[j]
         at(s0 + 7, i, j); r = (a == b, isequal(a, b), a isa Type{b}, b isa Type{a}); r[1] || r[2] || r[3] || r[4] || sam[i, j] || continue
         (allequal(r) && r[1] == (try Vector{a} == Vector{b} catch; r[1] end)) || bad(f, "L6.eq", i, j)
@@ -116,7 +118,7 @@ function bits(ds, adds, dels, ts, vs)
             write(o, a === nothing || b === nothing ? '-' : (x = try f(a, b) catch; nothing end; x === nothing ? 'E' : x ? '1' : '0')); end
         String(take!(o))
     end
-    ask() = [one(<:, T, T), one(decl, T, T), one((v, t) -> v[] isa t, V, T), one((a, b) -> typeintersect(a, b) !== Union{}, T, T), one((a, b) -> (j = typejoin(a, b); a <: j && b <: j), T, T), one((a, b) -> typejoin(a, b) !== Any, T, T)]
+    ask() = [one(<:, T, T), one(decl, T, T), one((v, t) -> v[] isa t, V, T), one((a, b) -> INTERSECT[](a, b) !== Union{}, T, T), one((a, b) -> (j = typejoin(a, b); a <: j && b <: j), T, T), one((a, b) -> typejoin(a, b) !== Any, T, T)]
     on = Base.invokelatest(ask); for i in reverse(acc); try ev(m, dels[i]) catch; return join([join(acc, ','); on], '\x1d'); end; end
     join([join(acc, ','); on; Base.invokelatest(ask)], '\x1d')
 end

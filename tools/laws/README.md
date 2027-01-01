@@ -23,6 +23,15 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 
 **The exit code** is 1 if a violation is new, 0 if all are known or plain Julia's.
 
+**Compare two builds** before a merge:
+
+    tools-local/onnode.sh -c 30 -- bash experiments/tools/laws/compare.sh <julia A> <julia B> <TraitWorld tree> [<TraitWorld tree of B>]
+
+- Both builds are asked the same questions about the same worlds: `<:`, the declared relation, `isa`, whether a meet is empty, whether a join is above both types, whether it is `Any`. Once with the memberships in force, once after they are taken back.
+- A table counts the answers that went from yes to no and from no to yes. Below it, each kind of difference has a few smallest programs, with what A and B print.
+- It judges nothing: a repair changes answers too. Read the yes→no first.
+- It takes `--seed`, `--time`, `--jobs` and `--all`.
+
 ## How to read a report
 
 - **The table.** One line per law: in how many worlds it failed, how often, the first world; then how many of these were made small, and how many of them v1.13.2 breaks as well ("plain's"), only the build does ("ours"), or neither when asked alone.
@@ -30,7 +39,7 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 - **expected, ID.** A rule we know. Three programs of it at most.
 - **plain Julia's.** v1.13.2 breaks the law too, at the same case with no trait: a trait becomes an abstract type, a membership a declared supertype or nothing. These fail no run.
 - **depends on what the session did before.** Broken in the tool's long session, twice, and not by the program alone. These fail no run: look at them by hand.
-- **finding ID: stands / gone.** Each rule has a witness, a program that shows the fault. "Gone" means that it prints something else now: take the rule out. What the rule would have taken is then listed as new.
+- **finding ID: stands / gone.** Each rule has a witness, a program that shows the fault. "Gone" means that it prints something else now: take the rule out. What it would have taken goes to the next rule that fits and still stands. What no rule takes is listed as new.
 
 The names: `<:` asks the memberships, `Base.subtype_declared` the declared types only. Laws that end in `0` ask the second.
 
@@ -53,6 +62,7 @@ The names: `<:` asks the memberships, `Base.subtype_declared` the declared types
 | `reduce.jl` | makes a case small and gives it one order and one set of names |
 | `expected.jl` | the rules we know, with their witnesses |
 | `merge.jl`, `deep.sh`, `laws.sh` | one report from many runs; many runs; one run |
+| `compare.jl`, `compare.sh` | two builds asked the same questions |
 
 - A new law about types in one world: a line in `STATIC` (`laws.jl`), and where the bulk check finds it (`static` in `worker.jl`). A law over a history of memberships: `TIMED`.
 - A question that does not end, or ends the session, is a violation of its own (law `answers`, or `L4`). The worker writes its place to shared memory before each question.
