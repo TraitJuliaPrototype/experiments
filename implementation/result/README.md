@@ -188,9 +188,10 @@ What counts as use (`jl_declared_result_binds`, `jl_package_uses`, `datatype.c`)
 
 What counts as named (`names_set`, `datatype.c`; gate n433):
 - **The trait, or a trait declared below it, in any position of the signature:** `v::Tbl`, `where {T<:Tbl}`, `Vector{<:Tbl}`, `Union{Nothing,Tbl}`, `Type{<:Tbl}`, `All{Tbl,Other}`, `v::Tbl...`, a method with keywords or defaults. `v::Sub` names `Tbl` where `Sub <: Tbl` is declared. A trait above it does not count, nor a membership that joins later.
+  - `@trait Sub <: Tbl` is stored as a membership of `Sub` that `Sub`'s own package declares; its supertype is `Any`. So "declared below" is read from those entries (`declared_below`), and another package's `@implement Tbl Oth` is none. The first build read the supertype, and gate n433 showed it.
 - **Why it is needed:** `UmP` declares `Tbl`, `UmU` uses it and hands it on, `UmQ` says `using UmU` only. Without this rule `pick(v::Tbl) = v[1]` in `UmQ` let a wrong value pass at a known type and raised from a box (`probe/umbrella.jl`).
 - **A type whose own bound names the trait counts too:** `f(w::W)` for `struct W{X<:Tbl}`. Julia can not tell `W` from `W{X} where X<:Tbl`.
-- **Limit: a closure is a method of its own.** One written inside `pick(v::Tbl)` has a signature that names nothing, so it goes by the `using`s. No cheap and exact way is seen: the closure's method does not know the method it is written in, and lowering would have to record it.
+- **Limit: a closure is a method of its own.** One written inside `pick(v::Tbl)` has a signature that names nothing, so at a known type it goes by the `using`s. Where the code for the trait itself runs, its receiver's trait holds it. No cheap and exact way is seen: the closure's method does not know the method it is written in, and lowering would have to record it.
 
 ### A tuple that holds a type
 
