@@ -1,0 +1,26 @@
+node csp14c05, load 32.91 34.06 36.52, 8 cores, 2027-01-01T23:54:15+01:00
+
+# how long a bundle takes where Julia is built for the release's processors: one package, a program of a few lines.
+# Typed at a prompt, since a script that builds itself would run its own build lines
+julia> using TraitWorld, TraitCSV
+  (0.41 s)
+
+
+julia> main(args::Vector{String}) = println(length(TraitCSV.read(args[1])))
+main (generic function with 1 method)
+  (0.12 s)
+
+
+julia> make_executable(main, "small")
+[ Info: make_executable: the build replays the 2 definitions of the session that main depends on; 1 other statements are not replayed
+[ Info: small runs only with this Julia, /home/visitor/trait-julia/julia and the depot /home/visitor/trait-julia/depot; `bundle = true` writes a directory that runs without them
+"/home/visitor/trait-julia/session/small"
+  (28.37 s)
+
+
+julia> make_executable(main, "small-app"; bundle = true)
+[ Info: make_executable: the build replays the 2 definitions of the session that main depends on; 2 other statements are not replayed
+[ Info: the build has no images of this session's packages in its own setting yet: they are made first, once
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[2027-01-01T23:58:17.766] error: *** STEP 4244890.0 ON csp14c05 CANCELLED AT 2027-01-01T23:58:17 DUE to SIGNAL Terminated ***
+srun: error: csp14c05: task 0: Terminated

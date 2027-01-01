@@ -1,0 +1,9 @@
+# packages compiled for the machine alone; what the bundle's build does with them
+$ julia -C sysimage --compiled-modules=strict --output-o o.a --output-incremental=no … (the build), JULIA_DEBUG=loading, `using Statistics`
+┌ Debug: Rejecting cache file /p/tmp/hellmann/tw/tryit/x5/home/trait-julia/depot/compiled/v1.13/Statistics/ERcPL_4MqBe.ji for Base.PkgId(Base.UUID("10745b16-79ce-11e8-11f9-7d13ad32a3b2"), "Statistics"
+│   Reasons = Unable to find compatible target in cached code image.
+Target 0 (znver4): Rejecting this target due to use of runtime-disabled features
+│   Image Targets = Base.ImageTarget[znver4; flags=0; features_en=(sse3, pclmul, ssse3, fma, cx16, sse4.1, sse4.2, movbe, popcnt, aes, xsave, avx, f16c, fsgsbase, bmi, avx2, bmi2, avx512f, avx512dq, a
+│   Current Targets = Base.ImageTarget[generic; flags=0; features_en=(cx16); features_dis=(UInt8[0x03, 0x12, 0xd8, 0x76, 0x00, 0x00, 0x00, 0x00, 0x29, 0x09, 0xaf, 0xf1, 0xf2, 0x5f, 0x40, 0x3a, 0x20, 0
+$ julia -C sysimage -e "using Statistics"    (the step that is to make the images)
+More than one command line CPU targets specified without a `--output-` flag specifiedexit 1

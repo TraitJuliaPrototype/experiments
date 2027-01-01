@@ -1,8 +1,8 @@
-node csp14c06, load 61.30 65.34 63.34, 8 cores, 2027-01-01T23:39:34+01:00
-the clone: 715f864
+node csp14c05, load 32.77 33.76 35.83, 8 cores, 2027-01-01T23:58:22+01:00
+the clone: 26842c8
 $ julia-trait-bound/try/one-session.sh ~/trait-julia
 == downloading trait-julia-ad32c3a416-linux-x86_64.tar.gz
-######################                                                    30.6%#############################################                             62.7%####################################################################      95.0%######################################################################## 100.0%
+######################################################################## 100.0%
 == checking and unpacking into /home/visitor/trait-julia
 == compiling the packages, once: one to three minutes (setup.log)
 == the session, typed for you: /home/visitor/trait-julia/session/session.jl
@@ -12,7 +12,7 @@ $ julia-trait-bound/try/one-session.sh ~/trait-julia
 
 # Load the packages. They are compiled already: this is most of the wait before the first result.
 julia> using TraitCSV, TraitTables, TraitMakie, TraitDifferentialEquations, TraitWorld, Statistics
-  (0.87 s)
+  (0.88 s)
 
 # 1. Load a CSV file. Under each column's name is its type; `conc` has gaps, so its cells are optional.
 julia> t = TraitCSV.read("visit1.csv")
@@ -95,7 +95,7 @@ histogram (generic function with 1 method)
 # Open hist.png.
 julia> save("hist.png", histogram(d; bins = 30))
 "hist.png"
-  (0.03 s)
+  (0.04 s)
 
 # 4. Fit c0 * exp(-k * hour) to a table: a straight line through log(conc). Ordinary Julia.
 julia> function fitdecay(d)
@@ -146,7 +146,7 @@ julia> function fitplot(d, sol)
            return fig
        end
 fitplot (generic function with 1 method)
-  (0.0 s)
+  (0.01 s)
 
 # Open fit.png.
 julia> save("fit.png", fitplot(d, sol))
@@ -158,10 +158,13 @@ julia> function decay!(du, u, p, t)
            @. du = -p * u / (1 + u / 20)
        end
 decay! (generic function with 1 method)
-  (0.0 s)
+  (0.01 s)
 
 # Solve again. Only what depends on `decay!` is compiled again.
 julia> sol = simulate(fits)
+ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
+  8 steps, 50 calls of the right-hand side
+  at the end: [0.262061, 0.291777, 0.263948]
 ODESolution: Success, 25 saved times from 0.0 to 24.0, 3 state variables
   8 steps, 50 calls of the right-hand side
   at the end: [0.262061, 0.291777, 0.263948]
@@ -204,7 +207,7 @@ julia> make_executable(main, "decay")
 [ Info: make_executable: the build replays the 9 definitions of the session that main depends on; 14 other statements are not replayed
 [ Info: decay runs only with this Julia, /home/visitor/trait-julia/julia and the depot /home/visitor/trait-julia/depot; `bundle = true` writes a directory that runs without them
 "/home/visitor/trait-julia/session/decay"
-  (47.23 s)
+  (47.18 s)
 
 # 10. Run the program on another file. It starts no Julia.
 julia> run(`./decay visit2.csv`)
@@ -212,14 +215,14 @@ low: c0 = 2.314, k = 0.078, after a day 0.392
 high: c0 = 10.9, k = 0.1392, after a day 0.644
 medium: c0 = 4.639, k = 0.1492, after a day 0.162
 Process(`./decay visit2.csv`, ProcessExited(0))
-  (0.23 s)
+  (0.24 s)
 
 # The session gives the same numbers.
 julia> analyze("visit2.csv")
 low: c0 = 2.314, k = 0.078, after a day 0.392
 high: c0 = 10.9, k = 0.1392, after a day 0.644
 medium: c0 = 4.639, k = 0.1492, after a day 0.162
-  (0.03 s)
+  (0.02 s)
 
 # A file with a column missing: one line that says which.
 julia> run(ignorestatus(`./decay wrong-column.csv`))
@@ -231,7 +234,7 @@ Process(`./decay wrong-column.csv`, ProcessExited(1))
 julia> run(ignorestatus(`./decay wrong-type.csv`))
 ERROR: wrong-type.csv, line 2, column hour: "9h" is no Int
 Process(`./decay wrong-type.csv`, ProcessExited(1))
-  (0.07 s)
+  (0.06 s)
 
 # No such file.
 julia> run(ignorestatus(`./decay nowhere.csv`))
@@ -239,18 +242,18 @@ ERROR: SystemError: opening file "nowhere.csv": No such file or directory
 Process(`./decay nowhere.csv`, ProcessExited(1))
   (0.06 s)
 
-From the start of Julia to the last line: 50.6 s. The times: ../times.tsv
+From the start of Julia to the last line: 50.5 s. The times: ../times.tsv
 == the plots and the program are in /home/visitor/trait-julia/session. To type it yourself: /home/visitor/trait-julia/start
-exit 0, 164.919504944 s in all
+exit 0, 205.078579641 s in all
 --- what the home folder holds
 .
 ./julia-trait-bound
 ./trait-julia
 --- what the folder holds
-1.8G	trait-julia
+1.9G	trait-julia
 512	trait-julia/VERSIONS
 323K	trait-julia/cache
-261M	trait-julia/depot
+306M	trait-julia/depot
 1.6G	trait-julia/julia
 9.9M	trait-julia/session
 512	trait-julia/setup.log
@@ -260,11 +263,11 @@ exit 0, 164.919504944 s in all
 --- /tmp
 --- the session's folder
 total 10097
--rwxrwx--x 1 hellmann users 10194680 Jan  1 23:42 decay
--rw-rw---- 1 hellmann users    44237 Jan  1 23:42 fit.png
--rw-rw---- 1 hellmann users    10477 Jan  1 23:42 hist.png
--rw-rw---- 1 hellmann users     3788 Jan  1 23:39 session.jl
--rw-rw---- 1 hellmann users    14759 Jan  1 23:39 visit1.csv
--rw-rw---- 1 hellmann users    11788 Jan  1 23:39 visit2.csv
--rw-rw---- 1 hellmann users     4721 Jan  1 23:39 wrong-column.csv
--rw-rw---- 1 hellmann users     4541 Jan  1 23:39 wrong-type.csv
+-rwxrwx--x 1 hellmann users 10196472 Jan  2 00:01 decay
+-rw-rw---- 1 hellmann users    44237 Jan  2 00:01 fit.png
+-rw-rw---- 1 hellmann users    10477 Jan  2 00:01 hist.png
+-rw-rw---- 1 hellmann users     3788 Jan  1 23:58 session.jl
+-rw-rw---- 1 hellmann users    14759 Jan  1 23:58 visit1.csv
+-rw-rw---- 1 hellmann users    11788 Jan  1 23:58 visit2.csv
+-rw-rw---- 1 hellmann users     4721 Jan  1 23:58 wrong-column.csv
+-rw-rw---- 1 hellmann users     4541 Jan  1 23:58 wrong-type.csv
