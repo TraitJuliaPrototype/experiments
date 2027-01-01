@@ -1,1 +1,160 @@
 node csp14c11, load 30.56 35.52 33.01, 2027-01-01T22:19:26+01:00, julia 45b6d15e34, TraitWorld none, tool 251d2edbc
+seed 1, plain types: 1637 worlds (44 refused), 16710977 questions in 30 s; 190 of 190 violations made small in 7 s; 39 s in all
+law             worlds    times  first  looked at plain's  ours neither  what it says
+L1.contains          0        0      -          0       0     0       0  what holds by declared types holds
+L1.meet              6       48    317         30      30     0       0  a value in A and in B is in typeintersect(A, B)
+L1.refl              0        0      -          0       0     0       0  A <: A
+L1.refl0             0        0      -          0       0     0       0  A is under A, by declared types
+L1.trans            16       35     19         30      30     0       0  A <: B and B <: C give A <: C
+L1.trans0            0        0      -          0       0     0       0  A under B and B under C give A under C, by declared types
+L1.typeof            0        0      -          0       0     0       0  typeof(v) <: A and v isa A agree
+L1.value             3        3    535          3       3     0       0  v isa A and A <: B give v isa B
+L2.above             1        1    512          1       1     0       0  two spellings lie above the same types
+L2.above0            0        0      -          0       0     0       0  two spellings lie above the same types, by declared types
+L2.holds             0        0      -          0       0     0       0  two spellings hold the same values
+L2.same              0        0      -          0       0     0       0  two spellings are one type
+L2.under            14       31     19         30      30     0       0  two spellings lie under the same types
+L2.under0            0        0      -          0       0     0       0  two spellings lie under the same types, by declared types
+L3.back              0        0      -          0       0     0       0  memberships taken back give the answers from before
+L3.grow              0        0      -          0       0     0       0  a membership added turns no yes into no
+L4.old               2        2     57          2       2     0       0  code compiled earlier answers as the question in a fresh session with the same memberships
+L4.ref               0        0      -          0       0     0       0  the answer is a fresh session's with the same memberships
+L5.under             3        3    266          3       3     0       0  an application lies under its wrapper
+L5.under0            0        0      -          0       0     0       0  an application lies under its wrapper, by declared types
+L6.eq               58      211     92         30       3    15      12  ==, isequal, Type{T} and a type parameter agree
+L6.hash            202      739      2         30      30     0       0  types that are one have one hash and are one key
+L6.method            0        0      -          0       0     0       0  a method at Type{A} takes B where B isa Type{A}
+L7.join            477     4060      2         30      30     0       0  typejoin is above both
+L7.join0             0        0      -          0       0     0       0  typejoin is above both, by declared types
+L7.map               0        0      -          0       0     0       0  the element type that map works out holds both
+L7.promote           1        1    385          1       1     0       0  promote_typejoin is above both
+L7.tmerge            0        0      -          0       0     0       0  inference's join is above both
+L7.world             0        0      -          0       0     0       0  typejoin does not depend on the memberships
+seconds: histories 38.2 for 545, worlds 153.2 for 1092
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind   26 smallest programs, from 86 violations
+-- L1.meet (a value in A and in B is in typeintersect(A, B))  seed 1 worlds 317 470
+println(Int isa DataType)   # true
+println(Int isa (Type{Union{T, Int}} where T))   # true
+println(Int isa typeintersect(DataType, Type{Union{T, Int}} where T))   # false
+-- L1.meet (a value in A and in B is in typeintersect(A, B))  seed 1 worlds 1265 1391 932
+println((Union{T, Int} where T) isa UnionAll)   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println((Union{T, Int} where T) isa typeintersect(UnionAll, Type{Any}))   # false
+-- L1.value (v isa A and A <: B give v isa B)  seed 1 worlds 1577
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: DataType)   # true
+println((Union{T, Int} where T) isa DataType)   # false
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under   1 smallest programs, from 2 violations
+-- L1.meet (a value in A and in B is in typeintersect(A, B))  seed 1 worlds 1084
+abstract type A end
+struct S <: A end
+println(S isa Type{<:A})   # true
+println(S isa (Type{Union{T, S}} where T))   # true
+println(S isa typeintersect(Type{<:A}, Type{Union{T, S}} where T))   # false
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), call: a compiled call at types or open unions picks another method than the call at top level   2 smallest programs, from 2 violations
+-- L4.old (code compiled earlier answers as the question in a fresh session with the same memberships)  seed 1 worlds 1296
+g(::T, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+f() = g(T where T, Int)
+println(f())   # 0
+println(g(T where T, Int))   # 1
+-- L4.old (code compiled earlier answers as the question in a fresh session with the same memberships)  seed 1 worlds 57
+struct S end
+g(::Type{<:T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+f(x2, x3) = g(x2[], x3[]::S)
+println(f(Ref{Any}(Int), Ref{Any}(S())))   # 0
+println(g(Int, S()::S))   # 1
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), hash: types that are == and isa Type{} of each other have two hashes   2 smallest programs, from 30 violations
+-- L6.hash (types that are one have one hash and are one key)  seed 1 worlds 752 95 871 1565
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(hash(Union{T, Int} where T) == hash(Any))   # false
+println(haskey(Dict{Any, Int}(Any => 1), Union{T, Int} where T))   # false
+-- L6.hash (types that are one have one hash and are one key)  seed 1 worlds 290 11 1531 109 124 214 283 284 737 781 313 806 1460 371 439 688 1226 1555 1391 715 965 1454 1418 164 1469 740
+println(Any isa Type{Union{T, Int} where T})   # true
+println(hash(Any) == hash(Union{T, Int} where T))   # false
+println(haskey(Dict{Any, Int}((Union{T, Int} where T) => 1), Any))   # false
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), join: typejoin gives the bare wrapper and does not ask its bounds   17 smallest programs, from 31 violations
+-- L7.join (typejoin is above both)  seed 1 worlds 277 751
+struct W{T <: Int} end
+println(W <: typejoin(W, W{<:W}))   # false
+println(W{<:W} <: typejoin(W, W{<:W}))   # true
+-- L7.join (typejoin is above both)  seed 1 worlds 1517 529
+struct W{T <: Int} end
+println(W <: typejoin(W, W{<:Float64}))   # true
+println(W{<:Float64} <: typejoin(W, W{<:Float64}))   # false
+-- L7.join (typejoin is above both)  seed 1 worlds 938
+struct W{T <: Int} end
+println(W <: typejoin(W, W{<:DataType}))   # true
+println(W{<:DataType} <: typejoin(W, W{<:DataType}))   # false
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), range: a variable with a lower bound that is not under its upper bound, or equal to it   3 smallest programs, from 3 violations
+-- L1.trans (A <: B and B <: C give A <: C)  seed 1 worlds 512
+println((Type{T} where Int <: T <: Int) <: Type{Int})   # true
+println(Type{Int} <: (Type{T} where Any <: T <: Int))   # true
+println((Type{T} where Int <: T <: Int) <: (Type{T} where Any <: T <: Int))   # false
+-- L2.above (two spellings lie above the same types)  seed 1 worlds 512
+println(Type{Int} == (Type{T} where Any <: T <: Int))   # true
+println((Type{T} where Int <: T <: Int) <: Type{Int})   # true
+println((Type{T} where Int <: T <: Int) <: (Type{T} where Any <: T <: Int))   # false
+-- L2.under (two spellings lie under the same types)  seed 1 worlds 512
+println(Type{Int} == (Type{T} where Int <: T <: Int))   # true
+println(Type{Int} <: (Type{T} where Any <: T <: Int))   # true
+println((Type{T} where Int <: T <: Int) <: (Type{T} where Any <: T <: Int))   # false
+
+====================================================================================================
+plain Julia's (v1.13.2 breaks it too), union: a union with a variable in it   5 smallest programs, from 6 violations
+-- L5.under (an application lies under its wrapper)  seed 1 worlds 266 1436
+struct W{T, Q <: Union{Int, T}} end
+println(W{W} <: W)   # false
+-- L5.under (an application lies under its wrapper)  seed 1 worlds 992
+abstract type A{T} end
+struct W{T, Q <: Union{Int, T}} end
+println(W{A} <: W)   # false
+-- L1.trans (A <: B and B <: C give A <: C)  seed 1 worlds 535
+struct W{T} end
+println(W{W} <: W)   # true
+println(W <: ((W{Union{T, Q}} where Q) where T))   # true
+println(W{W} <: ((W{Union{T, Q}} where Q) where T))   # false
+
+====================================================================================================
+the answer depends on what the session did before: not broken by the program alone   2 smallest programs, from 18 violations
+-- L6.eq (==, isequal, Type{T} and a type parameter agree)  seed 1 worlds 1531 1460 1454 1466 1079 988 1373 1478 1187 1510 1133 1265 1397 1310 1279
+println(Any == (Union{T, Int} where T))   # true
+println(isequal(Any, Union{T, Int} where T))   # true
+println(Any isa Type{Union{T, Int} where T})   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Vector{Any} == Vector{Union{T, Int} where T})   # false
+-- L6.eq (==, isequal, Type{T} and a type parameter agree)  seed 1 worlds 1121 1151 1588
+println(Any == (Union{T, Int} where T))   # true
+println(isequal(Any, Union{T, Int} where T))   # true
+println(Any isa Type{Union{T, Int} where T})   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Vector{Any} == Vector{Union{T, Int} where T})   # false
+
+notes: 12
+  world 1391: L6.eq is not broken when asked alone: println((T where T) == (Union{UnionAll, T} where T)); println(isequal(T where T, Union{UnionAll, T} where T)); println((T where T) isa Type{Union{UnionAll, T} where T}); println((Union{UnionAll, T} where T) isa Type{T where T}); println(Vector{T where T} == Vector{Union{UnionAll, T} where T});  => Any[["true", "true", "true", "true", "true"]]
+  world 871: L6.eq is not broken when asked alone: println((Union{Q, Nothing} where Q) == (T where T)); println(isequal(Union{Q, Nothing} where Q, T where T)); println((Union{Q, Nothing} where Q) isa Type{T where T}); println((T where T) isa Type{Union{Q, Nothing} where Q}); println(Vector{Union{Q, Nothing} where Q} == Vector{T where T});  => Any[["true", "true", "true", "true", "true"]]
+  world 1565: L6.eq is not broken when asked alone: println((Union{Int, T, Int} where T) == (T where T)); println(isequal(Union{Int, T, Int} where T, T where T)); println((Union{Int, T, Int} where T) isa Type{T where T}); println((T where T) isa Type{Union{Int, T, Int} where T}); println(Vector{Union{Int, T, Int} where T} == Vector{T where T});  => Any[["true", "true", "true", "true", "true"]]
+  world 1469: L6.eq is not broken when asked alone: println((T where T) == (Union{UnionAll, Float64, T} where T)); println(isequal(T where T, Union{UnionAll, Float64, T} where T)); println((T where T) isa Type{Union{UnionAll, Float64, T} where T}); println((Union{UnionAll, Float64, T} where T) isa Type{T where T}); println(Vector{T where T} == Vector{Union{UnionAll, Float64, T} where T});  => Any[["true", "true", "true", "true", "true"]]
+  world 1402: L6.eq is not broken when asked alone: println((T where T) == ((Union{T, Q} where T) where Q)); println(isequal(T where T, (Union{T, Q} where T) where Q)); println((T where T) isa Type{(Union{T, Q} where T) where Q}); println(((Union{T, Q} where T) where Q) isa Type{T where T}); println(Vector{T where T} == Vector{(Union{T, Q} where T) where Q});  => Any[["true", "true", "true", "true", "true"]]
+  world 1637: L6.eq is not broken when asked alone: abstract type X end; println((Union{X, T} where T) == Any); println(isequal(Union{X, T} where T, Any)); println((Union{X, T} where T) isa Type{Any}); println(Any isa Type{Union{X, T} where T}); println(Vector{Union{X, T} where T} == Vector{Any});  => Any[["true", "true", "true", "true", "true"]]
+  world 875: L6.eq is not broken when asked alone: struct D end; println((T where T) == (Union{D, Q} where Q)); println(isequal(T where T, Union{D, Q} where Q)); println((T where T) isa Type{Union{D, Q} where Q}); println((Union{D, Q} where Q) isa Type{T where T}); println(Vector{T where T} == Vector{Union{D, Q} where Q});  => Any[["true", "true", "true", "true", "true"]]
+  world 1450: L6.eq is not broken when asked alone: struct D end; println((T where T) == (Union{Q, D} where Q)); println(isequal(T where T, Union{Q, D} where Q)); println((T where T) isa Type{Union{Q, D} where Q}); println((Union{Q, D} where Q) isa Type{T where T}); println(Vector{T where T} == Vector{Union{Q, D} where Q});  => Any[["true", "true", "true", "true", "true"]]
+  world 1616: L6.eq is not broken when asked alone: struct D end; println((T where T) == (Union{Q, D} where Q)); println(isequal(T where T, Union{Q, D} where Q)); println((T where T) isa Type{Union{Q, D} where Q}); println((Union{Q, D} where Q) isa Type{T where T}); println(Vector{T where T} == Vector{Union{Q, D} where Q});  => Any[["true", "true", "true", "true", "true"]]
+  world 1630: L6.eq is not broken when asked alone: abstract type A end; println((T where T) == (Union{Q, A} where Q)); println(isequal(T where T, Union{Q, A} where Q)); println((T where T) isa Type{Union{Q, A} where Q}); println((Union{Q, A} where Q) isa Type{T where T}); println(Vector{T where T} == Vector{Union{Q, A} where Q});  => Any[["true", "true", "true", "true", "true"]]
+  world 1156: L6.eq is not broken when asked alone: struct S end; println(Any == (Union{T, T, Float64} where T >: S)); println(isequal(Any, Union{T, T, Float64} where T >: S)); println(Any isa Type{Union{T, T, Float64} where T >: S}); println((Union{T, T, Float64} where T >: S) isa Type{Any}); println(Vector{Any} == Vector{Union{T, T, Float64} where T >: S});  => Any[["true", "true", "true", "true", "true"]]
+  world 1520: L6.eq is not broken when asked alone: struct D end; println((Union{D, T, T} where T) == (T where T)); println(isequal(Union{D, T, T} where T, T where T)); println((Union{D, T, T} where T) isa Type{T where T}); println((T where T) isa Type{Union{D, T, T} where T}); println(Vector{Union{D, T, T} where T} == Vector{T where T});  => Any[["true", "true", "true", "true", "true"]]
+no new violation
+exit 0

@@ -119,7 +119,25 @@ Two answers depend on more than the program:
 
 ## Two builds side by side
 
-`compare.sh` asks two builds the same questions about the same worlds. tjoin against wrap: COMPARE_LINE
+`compare.sh` asks two builds the same questions about the same worlds. tjoin against wrap, seed 1: 1,798 worlds in 30 s, 58 s in all ([log](logs/compare-tjoin-wrap.log)).
+
+| Question | Memberships | Asked | Yes to no | No to yes | One raises |
+|---|---|---:|---:|---:|---:|
+| `A <: B` | in force | 3,447,602 | 0 | 0 | 0 |
+| | taken back | 3,409,745 | 0 | 3,777 | 0 |
+| `A` under `B`, declared | in force | 3,447,602 | 0 | 4,641 | 0 |
+| | taken back | 3,409,745 | 0 | 4,596 | 0 |
+| `v isa A` | in force | 830,415 | 0 | 0 | 0 |
+| | taken back | 821,943 | 0 | 1,133 | 0 |
+| `A` and `B` meet | in force | 3,447,602 | 0 | 13 | 9 |
+| | taken back | 3,409,745 | 0 | 10,028 | 28 |
+| `typejoin` is above both | in force | 3,447,602 | 756 | 1 | 0 |
+| | taken back | 3,409,745 | 1,054 | 5,590 | 0 |
+| `typejoin` is not `Any` | in force | 3,447,602 | 0 | 8,406 | 0 |
+| | taken back | 3,409,745 | 0 | 8,340 | 0 |
+
+- wrap answers yes where tjoin answers no, as its repair intends. No `<:` and no `isa` goes from yes to no.
+- Every yes→no is `typejoin`. `typejoin(W{Int}, W{<:Float64})` was `Any` and is `W`, which is not above `W{<:Float64}`. It is plain Julia's rule "join": v1.13.2 gives the bare wrapper too.
 
 ## The note's laws
 
