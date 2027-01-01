@@ -87,7 +87,7 @@ def World.infer (w : World) : Nat → Env Ty → Ex → Checked Ty
       let t ← w.infer n env e
       let ts ← t.parts.mapM fun p => match (w.fieldsOf p).lookup x with
         | some (.app c []) => .ok <| match w.typeDef? c with
-            | some d => if d.kind == .openStandin then d.super else .con c   -- the value of an unnamed variable's type: its bound is all we know
+            | some d => if d.kind == .openStandin && !w.rule.keepOpen then d.super else .con c   -- the value of an unnamed variable's type: its bound is all we know
             | none => .con c
         | some ft => .ok ft
         | none => .error (Fault.field p x)
@@ -140,7 +140,7 @@ def World.answer (w : World) : Nat → String → List Ty → Checked Ty
 /-- Read a method's body at these argument types. -/
 def World.readAt (w : World) : Nat → Method → List (String × Ty) → List Ty → Checked Unit
   | 0, _, _, _ => .error .outOfFuel
-  | n+1, m, σ, ts => do
+  | n+1, m, σ, ts => if m.plain then .ok () else do
     let r ← w.infer n { args := (m.params.map (·.1)).zip ts, vars := σ } m.body
     let declared := m.result.subst σ
     unless r.parts.all (w.goesTo · declared) do throw (.result m.fn r)
@@ -164,7 +164,7 @@ result within the declared one. -/
 def World.contract (w : World) : Nat → Ty → String → Checked Unit
   | 0, _, _ => .error .outOfFuel
   | n+1, s, trait => for o in w.operations do
-    if o.trait == trait then
+    if w.isAbove o.trait trait then
       let ts := o.args.map (·.subst [("Self", s)])
       match w.pick o.fn ts with
       | .one m σ =>
@@ -181,6 +181,38 @@ def World.checkMethod (w : World) (m : Method) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
   w'.readAt reading m σ (m.argTypes.map (·.subst σ))
 
+/-- **A membership covers a union where the member's methods do** (unions note, §9). A variable of the membership takes unions
+where each operation of the trait has a method at the member with the variable not one type, and the result is right there. The
+variables are taken in the order written, each beside those that take unions already; the rest stand for one type. The question
+is asked in the world that has the membership so: a method at the trait itself serves every member. A supertrait's operations
+count as the trait's own. -/
+def World.decide (w : World) (m : Membership) : Membership :=
+  m.vars.foldl (init := { m with vars := m.vars.map fun v => { v with one := v.named } }) fun m v =>
+    if !v.named then m else
+    let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
+    let w := { w with rule := { w.rule with openUnnamed := true }, members := try' :: w.members }
+    let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
+    if (w'.contract reading (m.member.subst σ) m.trait) matches .ok _ then try' else m
+
+/-- Every membership decided again, one after another; twice, since one may rest on another. -/
+def World.decideAll (w : World) : World :=
+  let once := fun (w : World) => { w with members := w.members.map fun m => if m.vars.isEmpty then m else w.decide m }
+  once (once w)
+
+/-- **A checked method's variable is one type only where the method's own check needs it.** The body is read with the variable open;
+if it passes, the variable takes unions. The variables in the order written, as in `decide`; one that the author annotates stays
+one type. A method is read in the world that has it. -/
+def World.decideMethod (w : World) (m : Method) : Method :=
+  if w.rule.inferred == .never || m.plain then m else
+  let start := { m with vars := m.vars.map fun v => { v with one := v.named } }
+  if w.rule.inferred == .inBlocks && !m.inBlock then start else
+  m.vars.foldl (init := start) fun m v =>
+    if !v.named || v.one then m else
+    let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
+    let w := { w with rule := { w.rule with openUnnamed := true }, methods := try' :: w.methods }
+    let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
+    if (w'.readAt reading try' σ (try'.argTypes.map (·.subst σ))) matches .ok _ then try' else m
+
 /-- A membership, read once in the same way. -/
 def World.checkMember (w : World) (m : Membership) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
@@ -188,9 +220,9 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
 
 /-- **Argument types at which the results of two methods are compared.** A call may know more of its types than the signatures do, so the
 signature's own stand-ins are not enough (E-1031). Each argument typed by a trait or by `Any` gets a type of its own; each variable stands
-for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; two
-arguments may be of one type; and of an argument typed by a union each part is asked. This is a finite list, not all types. -/
-def World.meetings (w : World) (a : Method) : List (World × List Ty) :=
+for anything in its bound, for a member of each trait, for each plain struct, and for each type that a membership names; and two
+arguments may be of one type. This is a finite list, not all types. -/
+def World.tries (w : World) (a : Method) : List (World × List Ty) :=
   let own := a.params.zipIdx.filterMap fun ((_, t), i) => if w.isTrait t || t == .any then some (i, { name := s!"own{i}", bound := t : Var }) else none
   let args := a.argTypes.zipIdx.map fun (t, i) => match own.lookup i with | some v => Ty.var v.name | none => t
   let traits := w.types.filterMap fun d => if d.kind == .trait then some (Ty.con d.name) else none
@@ -203,19 +235,28 @@ def World.meetings (w : World) (a : Method) : List (World × List Ty) :=
     let (w', σ) := w.withStandins (l.filterMap fun | (_, .inl v) => some v | _ => none) (asOne := true)
     let ts := args.map (·.subst (σ ++ l.filterMap fun | (n, .inr t) => some (n, t) | _ => none))
     let same := (List.range ts.length).flatMap fun i => (List.range ts.length).filterMap fun j => if i == j then none else ts[j]?.map fun t => ts.set i t
-    ((ts :: same).flatMap fun ts => ts.foldr (fun t acc => t.parts.flatMap fun p => acc.map (p :: ·)) [[]]).eraseDups.map fun ts => (w', ts)
+    (ts :: same).eraseDups.map fun ts => (w', ts)
+
+/-- The argument types at which two signatures meet: one part of each union at a time, and where only a trait or `Any` is known,
+some type below it, the same one in the arguments and in the result. Read at the trait itself, `g(x::X)::M` would be within
+`g(x::T)::T`, and a caller that was told `T` gets an `M`. -/
+def World.meetings (w : World) (ts : List Ty) : List (World × List Ty) :=
+  (choices ts).map fun ts => ts.zipIdx.foldl (init := (w, [])) fun (w, done) (t, i) =>
+    if w.isConcrete t || w.isStandin t then (w, done ++ [t]) else
+      let name := s!"#arg{i}"
+      ({ w with types := { name, kind := .standin, super := t } :: w.types }, done ++ [.con name])
 
 /-- Where a method is narrower than another, its result is within the other's wherever both take a call. So a caller may rely on the
 wider one. -/
 def World.agreeTwo (w : World) (a b : Method) : Checked Unit :=
-  if a.fn == b.fn && a != b && w.narrower a b && !w.narrower b a then
-    for (w', ts) in w.meetings a do
+  if a.fn == b.fn && a != b && w.narrower a b then
+    for (w', ts) in (w.tries a).flatMap fun (w', ts) => w'.meetings ts do
       match w'.applies a ts, w'.applies b ts with
       | .yes σ, .yes τ => unless w'.sub (σ.result a.result) (τ.result b.result) do throw (.result a.fn a.result)
       | _, _ => pure ()
   else pure ()
 def World.agreeAt (w : World) (a : Method) : Checked Unit := for b in w.methods do w.agreeTwo a b
-/-- Every two methods; after a new method only its pairs, since a method changes no type's traits. -/
+/-- Every two methods; after a new method only its pairs, where a method changes no type's traits. -/
 def World.agree (w : World) (new : Option Method := none) : Checked Unit := match new with
   | none => for a in w.methods do w.agreeAt a
   | some m => do w.agreeAt m; for a in w.methods do w.agreeTwo a m

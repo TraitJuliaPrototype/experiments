@@ -34,7 +34,7 @@ def Item.julia : Item → String
   | .abstract c ps super => s!"abstract type {c}{if ps.isEmpty then "" else "{" ++ commas ps ++ "}"}{if super == .any then "" else " <: " ++ super.julia} end"
   | .struct c ps fs super => s!"struct {c}{if ps.isEmpty then "" else "{" ++ commas ps ++ "}"}{if super == .any then "" else " <: " ++ super.julia}; {"; ".intercalate (fs.map fun (x, t) => x ++ "::" ++ t.julia)} end"
   | .trait x ops => s!"@trait {x} begin {"; ".intercalate (ops.map fun (f, as, r) => s!"{f}({commas ((List.range as.length).zip as |>.map fun (i, a) => s!"x{i}::{if i == 0 then x else a.julia}")})::{r.julia}")} end"
-  | .method m => s!"function {m.fn}({commas (m.params.map fun (x, t) => x ++ "::" ++ (t.subst (unnamed m.vars)).julia)})::{m.result.julia}{whereJulia m.vars}; {m.body.julia}; end"
+  | .method m => s!"function {m.fn}({commas (m.params.map fun (x, t) => x ++ "::" ++ (t.subst (unnamed m.vars)).julia)})::{m.result.julia}{whereJulia m.vars}; {m.body.julia}; end" ++ (if m.plain then "   # plain" else "")
   | .implement m => s!"@implement {m.trait} {m.member.julia}{whereJulia m.vars}"
 
 end TraitBound

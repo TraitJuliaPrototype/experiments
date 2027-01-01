@@ -67,13 +67,17 @@ structure Var where
   one : Bool := false
 deriving Repr, BEq, Inhabited
 
-/-- A method: `fn(params…)::result where {vars…} = body`. -/
+/-- A method: `fn(params…)::result where {vars…} = body`. `plain` is Julia's own kind: no check reads it, no option restricts its
+variables, and only its declared result is relied on. -/
 structure Method where
   fn : String
   vars : List Var := []
   params : List (String × Ty)
   result : Ty := .any
   body : Ex
+  plain : Bool := false
+  /-- written in the block of an `@implement`, where nobody writes a `where` -/
+  inBlock : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- What a type's name stands for. A stand-in is the fresh type that the check puts in a variable's place; it is `open`
@@ -123,6 +127,17 @@ inductive Entering where
   | contract
 deriving Repr, BEq, Inhabited
 
+/-- Which unions a membership's variable takes: as `memberOneType` says; or where the member's methods do, decided where the
+membership is stated, or again at each later definition (`World.decide`). -/
+inductive Families where
+  | asRule | stated | again
+deriving Repr, BEq, Inhabited
+
+/-- For which checked methods the check itself finds whether a named variable takes unions (`World.decideMethod`). -/
+inductive Inferred where
+  | never | inBlocks | always
+deriving Repr, BEq, Inhabited
+
 /-- The choices that the options A to D make. The default is today's rule, A. -/
 structure Rule where
   oneType : OneType := .nobody
@@ -141,6 +156,10 @@ structure Rule where
   boxesAgain : Bool := false
   /-- the check reads a value of an unnamed variable's type at the variable's bound, not as one type -/
   openUnnamed : Bool := false
+  families : Families := .asRule
+  inferred : Inferred := .never
+  /-- a value read at an open variable's type is known as one of the variable's, and not only by the bound -/
+  keepOpen : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- A world: all that has been defined so far, and the rule it was accepted under. -/
@@ -210,6 +229,8 @@ def World.isStandin (w : World) : Ty → Bool
 result, and appears nowhere else. -/
 def selfAloneIn (args : List Ty) (result : Ty) : Bool :=
   args.filter Ty.hasVar == [.var "Self"] && (result == .var "Self" || !result.hasVar)
+/-- Is it the trait itself or its supertrait? Joining a trait joins its supertrait too, with that one's operations. -/
+def World.isAbove (w : World) (trait sub : String) : Bool := trait == sub || (w.typeDef? sub).any (·.super == .app trait [])
 /-- `Self` is alone in every operation of the trait. -/
 def World.selfAlone (w : World) (trait : String) : Bool :=
   (w.operations.filter (·.trait == trait)).all fun o => selfAloneIn o.args o.result

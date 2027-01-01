@@ -14,10 +14,10 @@ inductive Item where
   | implement (m : Membership)
 deriving Repr, BEq, Inhabited
 
-/-- Is it one signature, by declared types? -/
+/-- Is it one signature, by declared types, and do both take the same unions? -/
 def World.sameSignature (w : World) (a b : Method) : Bool :=
-  let w := { w with members := [], rule := {} }
-  w.narrower a b && w.narrower b a
+  let w₀ := { w with members := [], rule := {} }
+  w₀.written a b && w₀.written b a && w.narrower a b && w.narrower b a
 
 /-- What Julia and the library define beside a definition: the constructor `Vec(a::T, b::T) where T`, and for a trait its
 box, which hands each operation to the value it holds. Only the receiver is unwrapped, as on the build. -/
@@ -44,19 +44,24 @@ def World.add (w : World) : Item → World
     { w with
       methods := (ops.filter fun (_, args, result) => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
       members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
-  | .method m => { w with methods := m :: w.methods.filter fun o => !(o.fn == m.fn && w.sameSignature o m) }   -- an equal signature: the later replaces the earlier
-  | .implement m => { w with members := m :: w.members }
+  -- a method with the same signature takes the earlier one's place, as in Julia
+  | .method m =>
+    let m := w.decideMethod m
+    { w with methods := m :: w.methods.filter fun o => !(o.fn == m.fn && w.sameSignature o m) }
+  | .implement m => { w with members := (if w.rule.families == .asRule then m else w.decide m) :: w.members }
 
 /-- Is the definition accepted? It is read in the world that has it. Under `rejudge` every earlier verdict has to hold there too. -/
 def World.accept (w : World) (i : Item) (written : List Item) : Checked World := do
-  let w' := w.add i
+  let w' := if w.rule.families == .again then (w.add i).decideAll else w.add i
   let judge := fun (i : Item) => match i with
     | .method m => w'.checkMethod m
     | .implement m => w'.checkMember m
     | _ => pure ()
   judge i
   match i with
-  | .method m => w'.agree (some m)
+  | .method _ =>   -- the method that is replaced counts too: callers were read with its result
+    let all := { w' with methods := w'.methods.take 1 ++ w.methods }
+    if w.rule.families == .again then all.agree else all.agree w'.methods.head?
   | .implement _ => w'.agree
   | _ => pure ()
   if w.rule.rejudge then for j in written do judge j

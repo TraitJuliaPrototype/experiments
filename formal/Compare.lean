@@ -323,6 +323,7 @@ def Prog.text (p : Prog) (id : String) : String := Id.run do
     let out := match w.call 80 f args with
       | .value v => "value " ++ v.julia
       | .noMethod g _ => if g == "convert" then "convert" else "nomethod " ++ g
+      | .inPlain g _ => "plain " ++ g   -- no method is plain here
       | .tied g _ => "tied " ++ g
       | .wrongResult .. => "convert"
       | .noField .. => "nofield"

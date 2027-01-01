@@ -1,4 +1,4 @@
-import Formal.Options
+import Formal.Families
 import Formal.Show
 /-!
 # The search
@@ -10,7 +10,9 @@ A definition's size is the number of calls, fields, structs made and tests in it
     search <part> <parts> <size of f> <size of what is before it> <size of what is after it> <shapes>
 
 with the shapes `family` (the membership of `Vec{T}` in the trait, before `f`), `helper` (a method `g` before `f`, used by it)
-and `later` (after `f`: such a membership, or a narrower method of `g`). It prints for the part's programs one line per option (the counts), and per option the smallest programs found against S4.
+and `later` (after `f`: such a membership, or a narrower method of `g`). With `plain` the options are A, C' and the two with the rule
+for families (`Formal/Families.lean`), the methods before `f` are tried checked and plain, a membership's method with an unnamed
+variable too, and `later` after a membership is one more method of the operation. It prints for the part's programs one line per option (the counts), and per option the smallest programs found against S4.
 -/
 open TraitBound
 
@@ -94,7 +96,9 @@ def annotate (fn : String) : Item → Item
   | .method m => if m.fn == fn then .method { m with vars := m.vars.map fun v => { v with one := v.named } } else .method m
   | i => i
 
-def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Cu", Cu, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f")]
+def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Cu", Cu, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f"), ("Cf", Cf, id), ("Ck", Ck, id), ("Ci", Ci, id)]
+def familyOptions : List (String × Rule × (Item → Item)) := [("A", A, id), ("C'", C', id), ("Cf", Cf, id), ("Cg", Cg, id), ("Ck", Ck, id), ("Ci", Ci, id)]
+abbrev Options := List (String × Rule × (Item → Item))
 
 structure Tally where
   programs : Nat := 0       -- accepted
@@ -105,10 +109,11 @@ structure Tally where
   notCalled : Nat := 0      -- calls right today whose line is refused, or whose method does not apply
   tied : Nat := 0           -- calls that end where two methods fit
   result : Nat := 0         -- calls that end with a result outside the declared one, or at a field that is not there
+  inPlain : Nat := 0        -- calls that end in "no method" in the body of a plain method
   other : Nat := 0          -- calls that run out of fuel: nearly all are methods that call themselves for ever
   worst : List (Nat × String) := []
   worstBox : List (Nat × String) := []
-  worstResult : List (Nat × String) := []   -- the smallest calls that end with a value that does not convert
+  worstResult : List (Nat × String) := []
   lost : List (Nat × String) := []   -- the smallest right calls, with no box, that the option does not take
 deriving Inhabited
 
@@ -131,12 +136,12 @@ def text (items : List Item) (fn : String) (args : List Val) : String :=
 abbrev State := Array (Checked (World × List Item))
 
 /-- Give definitions to every option. -/
-def give (st : State) (items : List Item) : State :=
+def give (options : Options) (st : State) (items : List Item) : State :=
   (options.toArray.zip st).map fun ((_, _, change), w) =>
     items.foldl (fun w i => w.bind fun (w, before) => let i := change i; (w.accept i before).map fun w => (w, i :: before)) w
 
 /-- Call the methods named at every value, in every option's world. `items` are the definitions, to be shown. -/
-def judge (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty × Ty) (items : List Item) (fns : List (String × Nat)) : Array Tally := Id.run do
+def judge (options : Options) (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty × Ty) (items : List Item) (fns : List (String × Nat)) : Array Tally := Id.run do
   let .ok (wa, _) := st[0]! | return ts
   let mut ts := ts
   let vs := values wa
@@ -162,20 +167,29 @@ def judge (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty �
         | some (.noMethod g _) => 
           let s := fun (_ : Unit) => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
           t := if hasBox items args then { t with wrongBox := t.wrongBox + 1, worstBox := note t.worstBox size s } else { t with wrong := t.wrong + 1, worst := note t.worst size s }
-        | some (.tied ..) => t := { t with tied := t.tied + 1 }
+        | some (.tied g _) => t := { t with tied := t.tied + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # two methods of {g} fit" }
+        | some (.inPlain ..) => t := { t with inPlain := t.inPlain + 1 }
         | some .outOfFuel => t := { t with other := t.other + 1 }
-        | some e => t := { t with result := t.result + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # {(reprStr e).replace "\n" " "}" }
+        | some r => t := { t with result := t.result + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # {reprStr r}" }
     ts := ts.set! i t
   return ts
 
 /-- The membership of `Vec{T}` in the trait `X`, with the method that it needs. -/
-def families (w : World) (op : String × List Ty × Ty) (k : Nat) : List (Nat × List Item) :=
-  let sigs := [{ name := "T" }, { name := "T", bound := X }].map fun (v : Var) => ([v], (op.2.1.zip ["x", "y"]).map fun (_, x) => (x, vec T))
-  (methods w "op" [("op", op.2.1.length)] k sigs).map fun (s, m) => (s, [.method m, .implement { trait := "X", member := vec T, vars := m.vars }])
+def families (w : World) (op : String × List Ty × Ty) (k : Nat) (plain := false) : List (Nat × List Item) :=
+  let at' := fun (v : Var) => ([v], (op.2.1.zip ["x", "y"]).map fun (_, x) => (x, vec (.var v.name)))
+  let sigs := [{ name := "T" }, { name := "T", bound := X }].map at' ++ if plain then [{ name := "_1", named := false }, { name := "_1", bound := X, named := false }].map at' else []
+  let ms := methods w "op" [("op", op.2.1.length)] k sigs
+  let ms := if plain then ms ++ ms.filterMap fun (s, m) => if m.vars.all (·.named) then some (s, { m with plain := true }) else none else ms
+  ms.map fun (s, m) => (s, [.method { m with inBlock := !m.plain }, .implement { trait := "X", member := vec T, vars := m.vars.map fun v => { v with name := "T", named := true } }])
 
 def main (argv : List String) : IO Unit := do
   let [part, parts, k, j, l] := (argv.take 5).map String.toNat! | throw <| IO.userError "search <part> <parts> <size of f> <size before> <size after> <shapes>"
   let shapes := argv.drop 5
+  let plain := shapes.contains "plain"
+  let options := if plain then familyOptions else options
+  let give := give options
+  let judge := judge options
+  let families := fun w op k => families w op k plain
   let mut ts : Array Tally := Array.replicate options.length {}
   let mut made := 0
   for op in traits do
@@ -190,7 +204,7 @@ def main (argv : List String) : IO Unit := do
     for (sb, b) in before do
       let st1 := give st0 b
       let .ok (w1, _) := st1[0]! | continue
-      let gs := [(0, none)] ++ if shapes.contains "helper" then (methods w1 "g" [("op", n)] j).map fun (s, m) => (s, some m) else []
+      let gs := [(0, none)] ++ if shapes.contains "helper" then (methods w1 "g" [("op", n)] j).flatMap fun (s, m) => (s, some m) :: if plain then [(s, some { m with plain := true })] else [] else []
       for (sg, g) in gs do
         i := i + 1
         let alone := before.length == 1 && gs.length == 1
@@ -199,7 +213,7 @@ def main (argv : List String) : IO Unit := do
         let st2 := give st1 gi
         let .ok (w2, _) := st2[0]! | continue
         let later : List (Nat × List Item) := if !shapes.contains "later" then [] else
-          (if b.isEmpty then families w2 op l else []) ++ match g with
+          (if b.isEmpty then families w2 op l else if plain then (families w2 op l).map (fun (s, l') => (s, l'.take 1)) |>.filter fun (_, l') => l' != b.take 1 else []) ++ match g with
             | none => []
             | some g => (methods w2 "g" [("op", n)] l).filterMap fun (sl, l') =>
               if l'.params.length == g.params.length && w2.narrower l' g && !w2.narrower g l' then some (sl, [.method l']) else none
@@ -215,7 +229,7 @@ def main (argv : List String) : IO Unit := do
           for (sl, l') in later do ts := judge ts (give st3 l') (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l') fa
   IO.println s!"made {made}"
   for ((name, _, _), t) in options.toArray.zip ts do
-    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} tied {t.tied} result {t.result} other {t.other}"
+    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} tied {t.tied} result {t.result} inplain {t.inPlain} other {t.other}"
   for ((name, _, _), t) in options.toArray.zip ts do
     for (s, x) in t.worst do IO.println s!"AGAINST {name} size {s}\n{x}\nEND"
     for (s, x) in t.worstBox do IO.println s!"AGAINST {name},box size {s}\n{x}\nEND"

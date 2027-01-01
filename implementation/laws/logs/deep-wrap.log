@@ -1,0 +1,416 @@
+node csp14c11, load 7.67 11.56 20.67, 2027-01-01T22:30:16+01:00, julia ad32c3a416, TraitWorld eee5c84, tool c4f13fadf
+8 runs, seeds 501 502 503 504 505 506 507 508: 7221 worlds, 113370708 questions, 1927 s of runs side by side
+law             worlds    times  made small plain's  ours neither  what it says
+L1.contains          0        0           0       0     0       0  what holds by declared types holds
+L1.meet             42      312          41      22    19       0  a value in A and in B is in typeintersect(A, B)
+L1.refl              0        0           0       0     0       0  A <: A
+L1.refl0             0        0           0       0     0       0  A is under A, by declared types
+L1.trans           178      682          41      16    25       0  A <: B and B <: C give A <: C
+L1.trans0          127      836          40      23    17       0  A under B and B under C give A under C, by declared types
+L1.typeof            0        0           0       0     0       0  typeof(v) <: A and v isa A agree
+L1.value            84      342          40      12    28       0  v isa A and A <: B give v isa B
+L2.above            87      258          40       4    36       0  two spellings lie above the same types
+L2.above0           42      286          39      10    29       0  two spellings lie above the same types, by declared types
+L2.holds            24       72          32      12    20       0  two spellings hold the same values
+L2.same              5        5           5       4     1       0  two spellings are one type
+L2.under            69      267          38      35     3       0  two spellings lie under the same types
+L2.under0           71      335          37      32     5       0  two spellings lie under the same types, by declared types
+L3.back            113     2370          37       0    37       0  memberships taken back give the answers from before
+L3.grow              0        0           0       0     0       0  a membership added turns no yes into no
+L4.old             547      681          36       0    35       1  code compiled earlier answers as the question in a fresh session with the same memberships
+L4.ref             124      159          36       0    31       5  the answer is a fresh session's with the same memberships
+L5.under            13       15          15       4    11       0  an application lies under its wrapper
+L5.under0           15       31          23       3    20       0  an application lies under its wrapper, by declared types
+L6.eq             1582     5393          35       1    32       2  ==, isequal, Type{T} and a type parameter agree
+L6.hash            946     3621          34      33     1       0  types that are one have one hash and are one key
+L6.method            0        0           0       0     0       0  a method at Type{A} takes B where B isa Type{A}
+L7.join           2474    37800          34      32     2       0  typejoin is above both
+L7.join0          2551    43000          34      28     6       0  typejoin is above both, by declared types
+L7.map               0        0           0       0     0       0  the element type that map works out holds both
+L7.promote           3        7           7       0     7       0  promote_typejoin is above both
+L7.tmerge            0        0           0       0     0       0  inference's join is above both
+L7.world             0        0           0       0     0       0  typejoin does not depend on the memberships
+answers            173      296          33       0    29       4  every question at types that can be made ends, raises nothing and ends no session
+
+====================================================================================================
+1227: == of types asks the memberships; isa Type{T}, a parameter and hash do not
+   4 smallest programs, from 28 violations, in 8 of 8 runs; by law: L6.eq 28
+-- L6.eq   seed 501 world 238,835,590; seed 502 world 302,403; seed 503 world 413,1004,161,170,397,500,532; seed 504 world 236
+using TraitWorld
+@trait X
+@implement X Int
+println(X == Union{X, Int})   # true
+println(isequal(X, Union{X, Int}))   # true
+println(X isa Type{Union{X, Int}})   # false
+println(Union{X, Int} isa Type{X})   # false
+println(Vector{X} == Vector{Union{X, Int}})   # false
+-- L6.eq   seed 501 world 625; seed 505 world 256; seed 506 world 920; seed 508 world 893
+using TraitWorld
+@trait X
+@implement X Int
+println(Tuple{X} == Tuple{Union{X, Int}})   # true
+println(isequal(Tuple{X}, Tuple{Union{X, Int}}))   # true
+println(Tuple{X} isa Type{Tuple{Union{X, Int}}})   # false
+println(Tuple{Union{X, Int}} isa Type{Tuple{X}})   # false
+println(Vector{Tuple{X}} == Vector{Tuple{Union{X, Int}}})   # false
+
+====================================================================================================
+1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind
+   1 smallest programs, from 1 violations, in 1 of 8 runs; by law: L1.value 1
+-- L1.value   seed 508 world 749
+using TraitWorld
+@trait X
+@implement X Type{Any}
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: X)   # true
+println((Union{T, Int} where T) isa X)   # false
+
+====================================================================================================
+1247: typeintersect loses a member that is a tuple type
+   5 smallest programs, from 15 violations, in 6 of 8 runs; by law: L1.meet 15
+-- L1.meet   seed 507 world 1,323
+using TraitWorld
+@trait X
+@implement X Tuple{Int}
+println((1,) isa X)   # true
+println((1,) isa Tuple{Any})   # true
+println((1,) isa typeintersect(X, Tuple{Any}))   # false
+-- L1.meet   seed 504 world 358,292; seed 507 world 407,19; seed 508 world 427
+using TraitWorld
+@trait X
+struct S end
+@implement X Tuple{S}
+println((S(),) isa X)   # true
+println((S(),) isa Tuple{Any})   # true
+println((S(),) isa typeintersect(X, Tuple{Any}))   # false
+
+====================================================================================================
+1248: a variable between X and X admits Union{X,S}, the parameter X does not
+   17 smallest programs, from 69 violations, in 8 of 8 runs; by law: L2.above 33, L1.trans 23, L2.holds 10, L1.value 3
+-- L2.above   seed 501 world 215,392,230; seed 502 world 215,154; seed 503 world 170,259,226,431,283; seed 504 world 74,254,163
+using TraitWorld
+@trait X
+@implement X Int
+println(Base.same_type(Vector{X}, Vector{T} where X <: T <: X))   # true
+println(Vector{Union{X, Int}} <: Vector{X})   # false
+println(Vector{Union{X, Int}} <: (Vector{T} where X <: T <: X))   # true
+-- L2.holds   seed 501 world 692
+using TraitWorld
+@trait X
+@implement X Int
+println(Base.same_type(Vector{X}, Vector{T} where X <: T <: X))   # true
+println(Vector{Union{X, Int}}() isa Vector{X})   # false
+println(Vector{Union{X, Int}}() isa (Vector{T} where X <: T <: X))   # true
+
+====================================================================================================
+1249: delete_membership(X, Y) ends the supertrait that Y was declared with
+   3 smallest programs, from 37 violations, in 8 of 8 runs; by law: L3.back 36, L4.ref 1
+-- L3.back   seed 501 world 608,610,743; seed 502 world 326,500; seed 503 world 733,884,604,340,683,737,275,499; seed 504 world 650,7,374
+using TraitWorld
+@trait X
+@trait Y <: X
+println(Y <: X)   # true
+@implement X Y
+delete_membership(X, Y)
+println(Y <: X)   # false
+-- L3.back   seed 501 world 88; seed 502 world 61
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+println(Y{Y})   # Y{Y}
+@implement X Y
+delete_membership(X, Y)
+println(try Y{Y} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+
+====================================================================================================
+1250: a type, as a value, is in no intersection of traits
+   9 smallest programs, from 21 violations, in 8 of 8 runs; by law: L1.value 21
+-- L1.value   seed 507 world 853
+using TraitWorld
+@trait X
+@implement X Type{Int}
+println(Int isa X)   # true
+println(X <: (All{T, X} where T))   # true
+println(Int isa (All{T, X} where T))   # false
+-- L1.value   seed 502 world 569
+using TraitWorld
+@trait X
+abstract type A end
+@implement X Type{A}
+println(A isa X)   # true
+println(X <: (All{T, X} where T))   # true
+println(A isa (All{T, X} where T))   # false
+
+====================================================================================================
+1251: @implement accepts an instance that its trait does not allow: a second one of a type, or one outside the bound of the trait's parameter
+   2 smallest programs, from 2 violations, in 1 of 8 runs; by law: L2.holds 1, L1.value 1
+-- L2.holds   seed 508 world 41
+using TraitWorld
+@trait X{T}
+@implement X{T} Vector{T} where {T}
+println(Base.same_type(X, X{<:Union{T, Int}} where T))   # true
+println(Vector{X}() isa X)   # true
+println(Vector{X}() isa (X{<:Union{T, Int}} where T))   # false
+-- L1.value   seed 508 world 41
+using TraitWorld
+@trait X{T}
+@implement X{T} Vector{T} where {T}
+println(Vector{X}() isa X)   # true
+println(X <: (X{<:Union{T, Int}} where T))   # true
+println(Vector{X}() isa (X{<:Union{T, Int}} where T))   # false
+
+====================================================================================================
+1252: an intersection of traits with a variable or a bare wrapper in it: ==, <: and isa do not fit together
+   6 smallest programs, from 10 violations, in 6 of 8 runs; by law: L7.promote 7, L2.same 1, L1.meet 1, L6.hash 1
+-- L7.promote   seed 506 world 776
+using TraitWorld
+abstract type A{T} end
+println(Int <: Base.promote_typejoin(Int, All{T, Union{Int, A{T}}} where T))   # true
+println((All{T, Union{Int, A{T}}} where T) <: Base.promote_typejoin(Int, All{T, Union{Int, A{T}}} where T))   # false
+-- L7.promote   seed 503 world 68
+using TraitWorld
+abstract type A{T} end
+println(Int <: Base.promote_typejoin(Int, Union{Int, All{T, A{T}}} where T))   # true
+println((Union{Int, All{T, A{T}}} where T) <: Base.promote_typejoin(Int, Union{Int, All{T, A{T}}} where T))   # false
+
+====================================================================================================
+1254: a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin
+   14 smallest programs, from 29 violations, in 8 of 8 runs; by law: answers 29
+-- answers   seed 502 world 32
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{Vector{T}} where T >: Any
+println(try Vector{t1} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+-- answers   seed 503 world 242,751; seed 506 world 725; seed 507 world 418; seed 508 world 752
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where Int <: T <: Int
+println(try Vector{t1} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+
+====================================================================================================
+1273: what a type gives by being made is given at its own wrapper only: not at the wrapper's supertype, and not to another spelling of the type
+   44 smallest programs, from 108 violations, in 8 of 8 runs; by law: L2.above0 28, L5.under0 20, L1.trans0 16, L5.under 11, L2.holds 8, L7.join0 6, L2.under0 5, L2.above 3, L2.under 3, L1.trans 2, L1.value 2, L7.join 2, L1.meet 2
+-- L7.join   seed 504 world 806
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+println(Y <: typejoin(Y, Y{<:Y}))   # false
+println(Y{<:Y} <: typejoin(Y, Y{<:Y}))   # true
+-- L5.under0   seed 501 world 11; seed 502 world 287,112,212; seed 504 world 436,212,38; seed 505 world 295
+using TraitWorld
+@trait X
+struct W{T <: X, Q <: T} end
+@implement X Int
+println(Base.subtype_declared(W{Int}, W))   # false
+
+====================================================================================================
+442: after a removal, convert(X, v) and a method with a diagonal variable answer as before it
+   8 smallest programs, from 48 violations, in 8 of 8 runs; by law: L4.old 34, L4.ref 14
+-- L4.old   seed 501 world 279,678; seed 503 world 642,399; seed 504 world 357; seed 505 world 363,534,687
+using TraitWorld
+@trait X
+f() = typeof(convert(X, 1))
+println(try f() catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X Int
+println(f())   # Int64
+delete_membership(X, Int)
+println(f())   # Int64
+# and in a fresh session:
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+-- L4.ref   seed 502 world 18; seed 505 world 600
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X Int
+println(typeof(convert(X, 1)))   # Int64
+delete_membership(X, Int)
+println(typeof(convert(X, 1)))   # Int64
+# and in a fresh session:
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+
+====================================================================================================
+470: after a removal, a type whose bound is an application of a type with a bound comes from the cache
+   1 smallest programs, from 1 violations, in 1 of 8 runs; by law: L3.back 1
+-- L3.back   seed 505 world 578
+using TraitWorld
+@trait X
+struct W{T <: X} end
+struct V{T, Q <: W{T}} end
+println(try V{Int, <:Int} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+@implement X Int
+println(V{Int, <:Int})   # V{Int64, <:Int64}
+delete_membership(X, Int)
+println(V{Int, <:Int})   # V{Int64, <:Int64}
+
+====================================================================================================
+934: after a removal, a method that relates two arguments by a variable answers as before it
+   7 smallest programs, from 16 violations, in 7 of 8 runs; by law: L4.ref 16
+-- L4.ref   seed 503 world 684; seed 506 world 924
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, 1))   # 0
+@implement X Int
+println(g(X, 1))   # 1
+delete_membership(X, Int)
+println(g(X, 1))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, 1))   # 0
+-- L4.ref   seed 502 world 528; seed 508 world 711
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, Int))   # 0
+@implement X Type{Int}
+println(g(X, Int))   # 1
+delete_membership(X, Type{Int})
+println(g(X, Int))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, Int))   # 0
+
+====================================================================================================
+plain Julia's, 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind
+   43 smallest programs, from 64 violations, in 8 of 8 runs; by law: L2.under 14, L2.under0 13, L1.trans0 10, L1.meet 10, L1.trans 10, L1.value 6, L2.same 1
+-- L1.meet   seed 501 world 790; seed 502 world 293; seed 505 world 859; seed 506 world 124
+using TraitWorld
+println(Int isa DataType)   # true
+println(Int isa (Type{Union{T, Int}} where T))   # true
+println(Int isa typeintersect(DataType, Type{Union{T, Int}} where T))   # false
+-- L1.value   seed 501 world 313,310; seed 503 world 548; seed 505 world 160; seed 508 world 428
+using TraitWorld
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: DataType)   # true
+println((Union{T, Int} where T) isa DataType)   # false
+
+====================================================================================================
+plain Julia's, Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under
+   5 smallest programs, from 5 violations, in 2 of 8 runs; by law: L2.under0 1, L2.holds 1, L1.trans0 1, L2.under 1, L1.value 1
+-- L2.holds   seed 508 world 769
+using TraitWorld
+println(Base.same_type(Vector{T} where T, Vector{<:Union{T, Int}} where T))   # true
+println(Vector{Type{<:Int}}() isa (Vector{T} where T))   # true
+println(Vector{Type{<:Int}}() isa (Vector{<:Union{T, Int}} where T))   # false
+-- L1.value   seed 508 world 769
+using TraitWorld
+println(Vector{Type{<:Int}}() isa (Vector{T} where T))   # true
+println((Vector{T} where T) <: (Vector{<:Union{T, Int}} where T))   # true
+println(Vector{Type{<:Int}}() isa (Vector{<:Union{T, Int}} where T))   # false
+
+====================================================================================================
+plain Julia's, hash: types that are == and isa Type{} of each other have two hashes
+   3 smallest programs, from 16 violations, in 8 of 8 runs; by law: L6.hash 16
+-- L6.hash   seed 504 world 589; seed 505 world 797
+using TraitWorld
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(hash(Union{T, Int} where T) == hash(Any))   # false
+println(haskey(Dict{Any, Int}(Any => 1), Union{T, Int} where T))   # false
+-- L6.hash   seed 501 world 122,434; seed 502 world 542,319; seed 503 world 805,913; seed 504 world 13
+using TraitWorld
+println(Any isa Type{Union{T, Int} where T})   # true
+println(hash(Any) == hash(Union{T, Int} where T))   # false
+println(haskey(Dict{Any, Int}((Union{T, Int} where T) => 1), Any))   # false
+
+====================================================================================================
+plain Julia's, join: typejoin gives the bare wrapper and does not ask its bounds
+   22 smallest programs, from 32 violations, in 8 of 8 runs; by law: L7.join 16, L7.join0 16
+-- L7.join0   seed 506 world 499
+using TraitWorld
+struct W{T <: Int} end
+println(Base.subtype_declared(W, typejoin(W, W{<:Float64})))   # true
+println(Base.subtype_declared(W{<:Float64}, typejoin(W, W{<:Float64})))   # false
+-- L7.join   seed 506 world 499
+using TraitWorld
+struct W{T <: Int} end
+println(W <: typejoin(W, W{<:Float64}))   # true
+println(W{<:Float64} <: typejoin(W, W{<:Float64}))   # false
+
+====================================================================================================
+plain range: plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound
+   26 smallest programs, from 29 violations, in 6 of 8 runs; by law: L2.above0 8, L1.trans0 5, L2.holds 4, L2.above 3, L2.same 3, L1.trans 2, L2.under0 1, L2.under 1, L1.meet 1, L1.value 1
+-- L2.same   seed 502 world 311,710; seed 506 world 76
+using TraitWorld
+struct S end
+println(Base.same_type(Vector{Vector{Union{S, Int}}}, Vector{Vector{T} where Union{S, Int} <: T <: Union{S, Int}}))   # false
+-- L2.above   seed 502 world 172
+using TraitWorld
+println(Base.same_type(Type{Int}, Type{T} where Any <: T <: Int))   # true
+println((Type{T} where Int <: T <: Int) <: Type{Int})   # true
+println((Type{T} where Int <: T <: Int) <: (Type{T} where Any <: T <: Int))   # false
+
+====================================================================================================
+plain union: plain Julia's, where v1.13.2 cannot be asked: a union with a variable in it
+   17 smallest programs, from 21 violations, in 6 of 8 runs; by law: L2.holds 5, L1.value 4, L5.under 4, L5.under0 3, L1.meet 2, L2.above0 2, L2.above 1
+-- L5.under0   seed 507 world 110
+using TraitWorld
+struct W{T, Q <: Union{Int, T}} end
+println(Base.subtype_declared(W{W}, W))   # false
+-- L5.under   seed 507 world 110
+using TraitWorld
+struct W{T, Q <: Union{Int, T}} end
+println(W{W} <: W)   # false
+
+====================================================================================================
+plain vararg: plain Julia's: the intersection with Tuple{Vararg{T}} bounds T by every element's type, also by one that need not be there
+   1 smallest programs, from 1 violations, in 1 of 8 runs; by law: L1.meet 1
+-- L1.meet   seed 504 world 325
+using TraitWorld
+println((Int,) isa (Tuple{Union{T, Int}, Vararg{T}} where T))   # true
+println((Int,) isa (Tuple{Vararg{T}} where T))   # true
+println((Int,) isa typeintersect(Tuple{Union{T, Int}, Vararg{T}} where T, Tuple{Vararg{T}} where T))   # false
+
+====================================================================================================
+depends on what the session did before
+   2 smallest programs, from 6 violations, in 5 of 8 runs; by law: L6.eq 5, L4.old 1
+-- L6.eq   seed 503 world 805; seed 505 world 421; seed 507 world 890,626; seed 508 world 539
+using TraitWorld
+println(Any == (Union{T, Int} where T))   # true
+println(isequal(Any, Union{T, Int} where T))   # true
+println(Any isa Type{Union{T, Int} where T})   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Vector{Any} == Vector{Union{T, Int} where T})   # false
+-- L4.old   seed 506 world 786
+using TraitWorld
+struct W{T, Q <: T} end
+f() = W{Vector{<:Real}}
+println(f())   # W{Vector{<:Real}, Q} where Q<:(Vector{<:T} where T<:Real)
+println(W{Vector{<:Real}})   # W{Vector{<:Real}, Q} where Q<:(Vector{<:Real})
+
+finding 1164: gone: its witness in expected.jl answers otherwise
+finding 1227: stands
+finding 1228: gone: its witness in expected.jl answers otherwise
+finding 1236: stands
+finding 1247: stands
+finding 1248: stands
+finding 1249: stands
+finding 1250: stands
+finding 1251: stands
+finding 1252: stands
+finding 1253 added: stands
+finding 1253 taken back: stands
+finding 1254: stands
+finding 1255: stands
+finding 1256: stands
+finding 1273: stands
+finding 442: stands
+finding 470: stands
+finding 934: stands
+finding plain range: stands
+finding plain union: stands
+finding plain vararg: stands
+no new violation
