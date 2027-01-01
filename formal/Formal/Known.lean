@@ -231,6 +231,12 @@ def idg : Item := .method { fn := "g", vars := [{ name := "T" }], params := [("x
   .method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", .con "Adds")], result := .con "Adds", body := .arg "y" }]
 -- `g(x::T)::T where {T} = x`, then `g(x::Union{M,S})::Union{M,S}`: a caller with an `M` may get an `S`
 #guard refused [idg, .method { fn := "g", params := [("x", U)], result := U, body := .arg "x" }]
+-- the same with an abstract type: `g(x::Ab)::Ab`, where a caller with a `K` may get an `L`
+#guard refused [.abstract "Ab", .struct "K" [] [] (.con "Ab"), .struct "L" [] [] (.con "Ab"), idg, .method { fn := "g", params := [("x", .con "Ab")], result := .con "Ab", body := f "L" [] }]
+-- and where a variable stands for a trait: `g(x::Vec{<:Adds}, y::T)::T`, then `g(x::Vec{T}, y::T)::T = x.a`, at a `Vec{Adds}` with an `S` and an `M`
+def addsT : Var := { name := "T", bound := .con "Adds" }
+#guard refused [.method { fn := "g", vars := [{ name := "_1", bound := .con "Adds", named := false }, addsT], params := [("x", vec (.var "_1")), ("y", T)], result := T, body := .arg "y" },
+  .method { fn := "g", vars := [addsT], params := [("v", vec T), ("y", T)], result := T, body := v "a" }]
 -- two methods that tie at every call, and two that tie at `M` alone: the check asks for a method at the stand-in, and `S4` is silent on a tie (E-1031)
 def tq : Ty := .var "Q"
 def tie (fn : String) (ps : List Ty) (body : Ex) : Item :=
