@@ -58,13 +58,13 @@ The two relations: `≤₀`, the declared types alone; `≤w`, with the membersh
 | `laws.sh … plain` | nothing new | `logs/laws-plain.log` |
 | `compare.sh` without traits, 12,822 worlds, 24.6 million pairs for each question | no answer differs | `logs/compare-plain.log` |
 | `tjoin`'s pairs of plain types | 131,839 and 76,452 lines, equal to v1.13.2's | `logs/tjoin/plain.log` |
-| `typejoin` of numeric types, in the image | 63.0 ns on the base, 64.5 ns on rel (medians of five) | `logs/tjoin/time.log` |
+| `typejoin` of numeric types, in the image | 62.9 ns on the base, 64.5 ns on rel (medians of five) | `logs/tjoin/time.log` |
 | the same source compiled anew in a session, four copies | 62.1 to 64.3 ns on both; one round of three on rel 69 to 70 ns | `logs/join-copies.log` |
 | `typejoin` of other types; `==` | 148.0 and 150.2 ns; 36.6 and 35.4 ns on numeric types, 41.6 and 41.1 ns on others | `logs/tjoin/time.log` |
 | Inference of 3,900 methods | 21.1 s and 20.9 s | `logs/tjoin/time.log` |
 | The static check of GC roots, `subtype.c`, `gf.c`, `jltypes.c`, `builtins.c` | 0 findings | by hand, in scratch; the oracle `sagc` runs it again |
 
-So the 1.5 ns of a numeric join in the image is where the code lies: compiled anew it takes the same time on both.
+So the 1.6 ns of a numeric join in the image is where the code lies: compiled anew it takes the same time on both.
 
 @@COMPARE@@
 ## Choices made here ("mine")
@@ -80,7 +80,7 @@ So the 1.5 ns of a numeric join in the image is where the code lies: compiled an
 - **The nine oracles.** They run once on the merged head. What to look at there: `record`, since a no for a type value is recorded at more places.
 - **1252, 1254, 1255** do not fall to these rules. 1254 in part: the normal form of `W{T} where Int<:T<:Int` is made without asking the bound, so `Tuple{W{T} where Int<:T<:Int}` gives `Tuple{W{Int}}` with `Int` not in X; a type made around it then asks the bound of `W{Int}` and raises. Why a plain bound keeps the variable there was not looked at.
 - **934 and 442** stand: a method that relates two arguments keeps its yes after a removal. Gate n443 leaves that question out after the removal, and says so.
-- **Found and not repaired (1322):** with `@implement P{T} Tuple{T,T} where {T<:Number}`, `(1, 2.0) isa P` is true, though no T has it, and a method that reads T raises `UndefVarError`. The base too.
+- **Found and not repaired (1322):** with `@implement P{T} Tuple{T,T} where {T<:Number}`, `(1, 2.0) isa P` is true, though it is no `Tuple{T,T} where T<:Number`; and a method that reads T raises `UndefVarError`, at `(1, 2)` too, which is in `P{Int}` and in `P{Number}`. Shown on the base (`probes/diagonal.jl`).
 
 ## For the merge
 
@@ -100,6 +100,8 @@ So the 1.5 ns of a numeric join in the image is where the code lies: compiled an
 | `probe.sh` | a program on an arm |
 | `gates_by_name.sh` | the gates n440 to n445 on an arm, in both settings |
 | `probes/supers.jl` | a type whose supertype names a set |
+| `probes/changed.jl` | the answers that changed from no to yes |
+| `probes/diagonal.jl` | finding 1322 |
 | `of_tjoin.sh`, `join_copies.sh`, `named_gates.sh` | `wrap`'s scripts on these arms |
 
 ## Next
