@@ -148,7 +148,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 **The answer**
 - **Yes, as far as the search goes** (`Cf`): no call of a checked method ended in "no method".
 - **From a script that hands `[1.0, missing]` to checked code it takes:** each method with the vector's element type as a named variable, `f(v::Vector{T}) where {T}`; and each trait whose methods a checked package wrote, TraitTables' `Column` first. It leaves `f(xs::Iterable)` and the other traits that Base's own methods serve.
-- **The second loss is too much:** a table could hold no column with a missing cell. Read by the signature alone, the rule is too strict, not wrong.
+- **The second loss is a raw union's alone.** (Corrected by the main session: `Option{T}` is a struct, one type. So `Vector{Option{Int}}`, a table's column with missing cells, stays a `Column`. A script's `Vector{Union{Missing,Float64}}` does not.)
 - **The repair: one type only where the body needs it** (`Ci`, "C by need"). The check reads a method with its variable open. If that passes, the variable takes unions. The search found no counterexample to it either, and in the shapes below it keeps 75 to 91 % of the right calls, where C' keeps 29 to 65 %.
 
 ### The rule, exactly
@@ -210,7 +210,7 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 | `Solvable` of 14 factorizations | the union | LinearAlgebra's `ldiv!`; by the signature only, a factorization with such an element type does not occur | the same |
 | **TraitTables `Column{T} Vector{T}`** | **one type** | the block's `nrows`, `cell` | the union |
 | TraitCSV `CSVColumn{T} Vector{T}`, `T <: CSVCell` | one type | the block's `parsecell!`, `tryparse(T, …)` | one type, and rightly: no `tryparse(Union{Int,Float64}, …)` |
-| **TraitCSV `CSVColumn{Option{T}} Vector{Option{T}}`** | `T` one type, but **refused as a whole**: its supertrait `Column` has no method at `Vector{Option{T}}` | `Column`'s `nrows`, `cell` | `T` one type, and accepted |
+| TraitCSV `CSVColumn{Option{T}} Vector{Option{T}}` | one type, and a member: `Option{T}` is a struct (corrected by the main session) | `Column`'s `nrows`, `cell` | the same |
 | TraitMakie `Positions AbstractVector{P}`, `P <: AbstractVector{<:Floatable}` | one type | the block's `npoints`, `pointx`, `pointy` | the union: each coordinate is read alone |
 | TraitMakie `Sample Vector{T}`, `T <: Floatable` | one type | the block's `nvalues`, `value` | the union |
 | TraitArrayTools' `Trajectory DiffEqArray{E}` | one type | the block's `times`, `state`, `at` | one type: `at` adds two states |
@@ -223,7 +223,7 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 ### Found on the way
 
 - **The model of stage `formal` took a later definition that breaks every option, the repaired ones too.** `keep(x::T)::T where {T} = x` and `pairit(x::T) where {T} = Vec(keep(x), x)` pass. A later `keep(x::Adds)::M = M()` was accepted, and `pairit(S())` ended in "no method of `Vec`". It has nothing to do with unions. The model compared the two results at the trait, where `M` lies within `Adds`; the methods meet at a type below it. Repaired (`World.meetings`). The earlier search was one call too small to see it, and it showed: 26,034 calls under C' in `family helper later` ended with a result outside the declared one. They are 0 now.
-- **The build has the same hole for a function that is not exported** (finding 1332, `build/logs/families.log`, modules Q2, Q2c, Q2e): one fully typed module with `keep(x::T)::T`, `pairit` and `keep(x::S)::M` passes the package check, and `pairit(S())` raises `MethodError`. One type, no union, no box. Where `keep` is exported (Q2d), or the later method is in another module (Q1later), it is refused.
+- **The build's check reads only what an exported or public function reaches** (finding 1332, corrected by the main session: `build/surface.jl`, `build/logs/surface.log`). Modules Q2, Q2c and Q2e of `build/families.jl` export nothing, so nothing of them was read, and `pairit(S())` raises `MethodError`. With `pairit` exported the same module is refused. So this is no hole of the check. But a module that exports nothing passes in silence.
 
 ### What was searched, and what was not
 
