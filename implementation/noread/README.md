@@ -7,103 +7,119 @@
 
 Julia's code is read at an open value nowhere. So a pass rests on nothing that another fully typed package changes by a method at its own type.
 
-**Base of the comparison ("before"):** julia `next` 6ae09a5637, TraitWorld `unified` 4a29fc0, TraitTables 0d513fd. **Built:** julia `noread` @@J, TraitWorld `noread` @@TW, TraitTables `noread` 4b1bfad. TraitDifferentialEquations aecc5dc, TraitCSV 932bb3f and TraitMakie 4afcfe0 are unchanged.
+| | Base of the comparison ("before", `A=base`) | Built (`A=noread`, branch `noread` of each) |
+|---|---|---|
+| julia | f8d7124bbc (`tjoin`) | 520eafd917 |
+| TraitWorld | eee5c84 | e7e5394 |
+| TraitTables | 1167d9a | 21f595b |
 
-**State (2027-01-01, taken over):** ODECore's two entries are repaired (TraitWorld 0cfc82a), the gates n239, n253, n257, n260, n261, n290, n293, n297, n395, n396 are settled. Open: the measurements on the final heads (the `@@` below), the random programs of `edge`, `drops`, `late`, `cycle`, the nine oracles.
+TraitDifferentialEquations aecc5dc, TraitCSV 6e96d88 and TraitMakie 54c8492 are unchanged. The base is the merge of stage `tjoin`, which this branch holds: no head before it is compared.
+
+**State (2027-01-01).** The code and the gates are done. The measurements on these heads are running; then come the random programs of the older stages and the nine oracles.
 
 # Results
 
 | Condition of the brief | Result | Logs |
 |---|---|---|
-| No right entry of the twelve modules is lost | **Met.** 651 of 657 pass, as before; the same in each module. Without reading, 635 passed before | `logs/times.log`, `logs/passes/`; `passes.sh` |
-| Lines added to packages | 2 changed and 1 added in TraitTables, 5 changed and 1 added in `comp`'s SortedMaps, 1 shorter in `comp`'s RingBuffers. See "The 22 entries" | the diffs |
-| **Lines deleted** | TraitWorld `src/`: @@LINES. Julia: @@JLINES | `git diff` |
-| The holes of `override.sh` | @@HOLES | `logs/engrev/override-run`; `holes.py` |
-| Random programs: no new wrong one passes | @@WRONG | `logs/engrev/gen`, `logs/engrev-own/gen`; `gens.py` |
-| Random programs: right ones refused, by call | @@RIGHT. See "What is refused now" | the same |
-| 427 single operations | @@TABLE | `logs/engrev/table-on`, `lost.py` |
-| The messages of a first package | Each names its line and one thing to write. See "The messages" | `logs/messages.log` |
-| Time of each package's check | @@TIMES | `logs/times.log`; `times.sh` |
-| `using TraitWorld` | @@LOAD | `logs/load.log`; `load.sh` |
-| The rows hold for Julia's methods and upstream's | @@CENSUS | `logs/census-base.log`; gate n86 |
-| Plain code as fast | @@PLAIN | `logs/plaincount.log`; `plaincount.sh` |
-| The nine oracles | @@ORACLES | `../oracle-runs/noread/summary.md` |
-| New gates | n395 to n398 | `../gates/` |
+| No right entry of the twelve modules is lost | **Met.** 651 of 657 pass, as before, and the same entries | `logs/times.log`; `passes.sh`, `times.sh` |
+| Lines changed in packages | 1 in TraitTables (`@assume sortperm(v)::Vector{Int}`); in `comp`, 13 in SortedMaps (one `@assume` more at `m[k]` in `pop!`), one `@assume` less in RingBuffers | the diffs |
+| **Lines deleted** | TraitWorld `src/`: 1474 deleted, 968 added (28,717 lines before, 28,211 now). `bounds.jl` is 661 lines shorter, `composing.jl` 275, `rows.jl` 513 longer. Julia: 12 deleted, 268 added, all but 9 of them rows | `git diff f8d7124bbc`, `git diff eee5c84` |
+| The holes of `override.sh` | being measured on the final heads | `logs/engrev/override-*.tsv`; `holes.py` |
+| Random programs: wrong ones that pass | being measured on the final heads | `logs/engrev/gen-*.tsv`; `gens.py` |
+| Random programs: right ones refused, by call | being measured on the final heads | the same |
+| Usual programs, written by hand | being measured on the final heads | `logs/programs-*.tsv`; `programs.sh`, `programs.py` |
+| Each exported function of Base at 71 shapes of arguments | being measured on the final heads | `logs/every.log`; `every.sh`, `every.py` |
+| 427 single operations of `engrev` | being measured on the final heads | `logs/engrev/table-*.tsv`; `lost.py` |
+| The messages of a first package | See "The messages" | `logs/messages.log`; `messages.jl` |
+| Time of each package's check | being measured on the final heads | `logs/times.log` |
+| `using TraitWorld` | being measured on the final heads | `logs/load.log`; `load.sh` |
+| The rows hold for Julia's methods and upstream's | being measured on the final heads | gates n86, n399; `logs/census-base.log` |
+| Plain code as fast | being measured on the final heads | `logs/plaincount.log`; `plaincount.sh` |
+| The random programs of `edge`, `drops`, `late`, `cycle` | being measured on the final heads | `logs/random/`; `random.sh` |
+| The audits of chains of types and of equalities of types | The same as the base's: 66 places and 0 verdicts gone; 52 places | `logs/chain_walks.log`, `logs/type_equalities.log` |
+| The nine oracles | being measured on the final heads | `../oracle-runs/noread/summary.md` |
 
 # What went
 
-- **The reading** (`read_call`, `readable`, `read_arm!`, `OpenCall`, the depth and arm limits, what a read frame noted): 58 functions and constants of `bounds.jl`.
+- **The reading** (`read_call`, `readable`, `read_arm!`, `OpenCall`, the depth and arm limits, what a read frame noted).
 - **The `lacks`** of a read call, and their second check at the caller (`note_lacks!`, `lacks_through!`, `say_lacks!`).
 - **`read_again!`:** a frame read a second time when an answer it used had changed.
 - **Rule 14's residual,** and its words "given N calls read from Julia's code".
-- **Rule 19's net,** all of it (`check_added_behaviour`, `AddedBehaviour`, `AddedBehaviourError`, the residuals kept in an image, `JULIA_TW_SECOND_NET`): 275 lines of `composing.jl`. It asked again what a pass read from Julia's code. Nothing is left to ask. A package's image is smaller by it, and a load does no such work.
-- **The kept questions** that are lookups of Julia's functions at open types.
+- **Rule 19's net,** all of it (`check_added_behaviour`, `AddedBehaviour`, the residuals kept in an image, `JULIA_TW_SECOND_NET`): 275 lines of `composing.jl`. It asked again what a pass read from Julia's code. Nothing is left to ask, and a load does no such work.
+- **Two ways to read a variable bounded by a trait.** `x::T where {T <: Shape}` was read at the trait's box where `T` stood at arguments alone, and at a stand-in elsewhere. It is read at a stand-in everywhere (see "A named variable").
 
-# What stayed, and why
+**What stays: one lookup for each call at an open value.** The call's own signature is still looked up (`lm` in `call_rule`, for the library's methods at a box). It is kept with the verdict. So a later package's method at its own item type makes that entry be checked again; it passes again. Dropping it would save work, and is not done.
 
-- **Reading the module's own function** (`read_own!`). It is the module's code: the third answer of the rule.
-- **`lacks_at` and the `:lacks` of `bounds_builds.jl`.** A build's question at known types says there what a value of a box may lack. This is no code of Julia's at an open value.
-- **What the code an owner is given runs** (`reach_of`, `given_code`). It is asked at known types.
-- **`collected`'s one question of Julia:** what a comprehension's array is made of where it has no item. Julia's inference decides this by the language's own rule, and the code asked is the module's.
-- **Residuals of three other kinds:** an `@assume`; another package's own check; Base's declaration that every type under an abstract one is a member.
+Also kept: the reading of the module's own functions (the third answer of the rule); a build's question at known types, and what a box may lack there; `collected`'s one question, what a comprehension's array is made of where it has no item, which the language decides; the residuals of an `@assume`, of another package's check, and of an abstract type's membership.
 
 # What is in its place
 
-**In the library** (`rows.jl`, +238 lines): what Base's functions make of a container's items, a function in one table each. They ask the calls that Base's function makes, one after the other, each as any other call at an open value: `maximum(v)` asks `isless(T, T)`, `map(f, v)` asks `f(T)`, `v == w` asks `==` of the items. A table's line is no reading: it says what the function means. The test below shows where a line is more than a declaration.
+**In Base, rows** (`base/declared.jl`, 251 lines added). A row says what a function returns: text (`string`, `join`, `parse`), containers (`collect`, `copy`, `m[:, j]`, `append!`, `reverse`, `union`, `merge`, `similar`, `zeros`), tests, and the order's functions (`max`, `sort`, `maximum`). `Random` declares `shuffle`; Base declares `rand(v)`. **A method of another package is held to a row:** a fully typed package whose `maximum(::Vector{Mine})` states nothing is refused (gate n398).
 
-**In Base** (`base/declared.jl`): rows for text (`string`, `join`, `lpad`, `*`, `parse`), for containers (`collect`, `keys`, `pairs`, `unique`, `copy`, `Dict(pairs)`, any `AbstractDict`), for tests, and for the order's functions (`max`, `sort`, `maximum`, `cmp`). A row says the result. **A method of another package is held to it:** a fully typed package whose `maximum(::Vector{Mine})` states nothing is refused (gate n398).
+**In the library, tables of what Base does with the items** (`src/rows.jl`). They ask the calls that Base's function makes, each as any other call at an open value: `maximum(v)` asks `isless(T, T)`, `map(f, v)` asks `f(T)`, `v == w` asks `==` of the items, `zeros(T, n)` asks `zero(T)`, `T[x for x in c]` asks the conversion to `T`. A line of a table says what the function means; it reads no code.
 
-**In the compiler,** two repairs of a declared result at a call's types (`declared_result_at`):
-- a union result is narrowed member by member. So `z = iterate([x, x]); z === nothing ? … : z[1]` passes. Before, it was refused falsely (1192);
-- a variable bounded by another variable is that one's bound.
+**In the compiler, two repairs of a declared result at a call's types** (`declared_result_at`, 1192).
+
+## How a row is known to be right
+
+1. **n86** reads Julia's methods against the rows. Most methods stand at abstract types, where inference says `Any`, so its list of "wider" ones is long (being measured on the final heads) and proves little.
+2. **n399, new, calls them.** Each declared function at 1300 shapes of arguments and 26 item types: concrete ones, small integers, a trait's members, unions with `missing`, abstract types. What a call returns must lie in every row that takes the call. It found five wrong rows that n86 had listed or passed: `pop!(d)` (a pair of the values' own types), `isdisjoint` of two arrays (`missing`), `getindex` and `haskey` of any `AbstractDict` at any key (`pairs(v)[[1, 2]]` is a vector), `hcat` of vectors (a comprehension). All five were rows of this stage.
+3. **`every.jl` checks the requirements.** A row states a result, not what it needs. So a program could pass and raise a `MethodError` at a type with no operation. The script calls each exported function at such a type too. Before this it found `zeros(T, n)`, and the order of tuples, pairs and vectors (`maximum(x -> (x, 1), v)`). Both pass on the base as well. Now none of its being measured on the final heads passes raises so.
+
+## A named variable
+
+The brief's first builder opened a value at a trait's box, as `something(x, 2)` at the box said what is not so at `Nothing` (1190). Two arguments `x::T, y::T` at the box then became two different members. So `[x, y]`, `T[x]`, `Set([x])`, `Ref(x)`, `x => 1`, `fill(x, n)` were refused at `x::T where {T <: Shape}`, where no other argument named `T`. No gate, no random program and no package saw it: each has a `Vector{T}` beside. The repair is a simpler rule: a variable is a stand-in everywhere, and the box is what an argument with no variable is (`x::Shape`). `programs.sh` asks each program at a trait's bound too, and finds no such loss (being measured on the final heads).
+
+# ODECore's two entries
+
+`solve_core` and `init_core` were refused because a list never matched. `KEEP_ANSWERS` names the functions whose answers a call at known types keeps. It held their types (`typeof(map)`), and `isfn` compares functions. So it has been empty in effect since 2074ee6. It did no harm until this stage's 2330ac6, which asks Base's tables at known types for a function that is given code, and excepts the list. Repair: the list holds the functions (TraitWorld 0cfc82a, 1193).
 
 # The 22 entries that did not pass without reading
 
 16 of them passed by the reading, 6 did not pass at all. Without reading:
 
-| Entries | The call | What answers it now | Lines in the package |
-|---|---|---|---|
-| RingBuffers `copy`, `pop!`, `pushfirst!`; SortedMaps `countmap`, `mergewith!`, `pop!` | Base's fallback for a container of one's own (`lastindex(v)`, `eachindex(v)`, `isempty(d)`, `get!(d, k, x)`) | `by_shape` in `rows.jl`: Base's method asks the container's own `size`, `getindex`, `iterate`; rows at `AbstractDict{K,V}` | 0 |
-| RingBuffers `show`; SortedMaps `show`; ODECore's two `show` | `join(io, v, ", ")`, `IOContext(io, …)` | rows of Base's | 1 `@assume` less |
-| Uncertain `hypot`, two `parse` | `typemax(T)`, `tryparse(T, s)` | rows of Base's | 0 |
-| TableCore `summarize`, `typetext` | `&` of tests, `nonmissingtype(T)` | rows of Base's | 0 |
-| TableCore `takecomplete` | `convert(Vector{E}, v)` at a column of any items | an `@assume` in a function of one's own | 1 changed, 1 added |
-| Lab 1, SortedMaps 2, TextTables 2, ODECore 1 | as before: not Julia's code | refused as before | 0 |
+| Entries | The call | What answers it now |
+|---|---|---|
+| RingBuffers `copy`, `pop!`, `pushfirst!`; SortedMaps `countmap`, `mergewith!`, `pop!` | Base's fallback for a container of one's own (`lastindex(v)`, `isempty(d)`, `get!(d, k, x)`) | `by_shape`: Base's method asks the container's own `size`, `getindex`, `iterate`; rows at `AbstractDict{K,V}` |
+| RingBuffers `show`; SortedMaps `show`; ODECore's two `show` | `join(io, v, ", ")`, `IOContext(io, …)` | rows |
+| Uncertain `hypot`, two `parse` | `typemax(T)`, `tryparse(T, s)` | rows |
+| TableCore `summarize`, `typetext`, `takecomplete` | `&` of tests, `nonmissingtype(T)`, a conversion at a column of any items | rows |
+| Lab 1, SortedMaps 2, TextTables 2, ODECore 1 | not Julia's code | refused as before |
 
-Three calls of entries that passed otherwise are stated too, since they pass no order's function at a type with no order:
-- TableCore `sortperm_col`: `@assume sortperm(v)::Vector{Int}` (1 changed). A column's cells are compared by `isless`, and no bound says so.
-- SortedMaps `searchsortedfirst`, `searchsortedlast` at keys with no order: two functions, `place` and `upto`, each an `@assume` (5 lines changed, 1 added).
+Four calls of other entries are stated too:
+- three sort at a type with no order: TableCore `sortperm_col` (an `@assume`), and SortedMaps' `searchsortedfirst` and `searchsortedlast`, now `place` and `upto`, each with an `@assume`;
+- SortedMaps `pop!(m, k)` at a key of any type: `m[k]` has an `@assume`. Every argument of `getindex` counts for whose a method is, so the key's owner may have a method there, and the module's own code is not the whole answer.
 
 # The holes that are left
 
 `override.sh`: a package A passes. A second fully typed package B passes too, and adds a method at its own type to a function that A calls, with another result. Then A's function is called at B's type. A hole: it raises, and a third package C that makes the call passes.
 
-@@HOLETEXT
+being measured on the final heads
 
 # What is refused now, and passed before
 
-@@REFUSED
+being measured on the final heads
 
 # The messages
 
-As a user of a first package reads them (`logs/messages.log`).
-
-@@MESSAGES
+As a user of a first package reads them, for the ten most frequent refusals of the random programs and three more (`logs/messages.log`). being measured on the final heads
 
 # Findings
 
 Ready for the findings list.
 
-- **1190** A value at a trait's box, or typed by its set, was answered by Julia's code at the box: `something(x, 2)::T` at `x::T where {T<:Base.Equatable}` passed, and at `Nothing` gives 2 for a `T`. Repaired: the value is open (gate n395).
+- **1190** A value at a trait's box, or typed by its set, was answered by Julia's code at the box: `something(x, 2)::T` at `x::T where {T<:Base.Equatable}` passed, and at `Nothing` gives 2 for a `T`. Repaired: the value is open, and a named variable is read at a stand-in, never at the box (gates n395, n396).
 - **1191** `something(findfirst(…), 0)::Int` was refused where the union came from a declaration. Repaired (`by_parts`; gate n396).
-- **1192** A declared result that is a union was not narrowed member by member at a call's types, so `z === nothing ? … : z[1]` on `iterate([x, x])` was refused. Repaired in `declared_result_at` (gate n396).
-- **1193** `declared_result_at` gave a bare variable where a row's result is a variable bounded by another, and raised a `TypeError`. Repaired: its bound (gate n86).
-- **1194** Open. The holes that are left are of two kinds (see "The holes that are left"). Proposal: (a) a method of another package's at a function that the library's tables answer (`foldl`, `reduce`, `sum`, `minimum(f, v)`, `argmax(f, v)`) is held to the table's answer when its module is checked, as a method at a row is; (b) for `getproperty`, `setproperty!` and `propertynames` the name of the first argument's type says who owns the method, not its parameters.
-- **1195** Open, and older. The question of a build at known types takes the conversion of an `Any` to the declared result. So C passes in 19 cases of the override test, and the program raises.
-- **1196** Open. `Comparable` does not state `<`. `x < y` and `clamp` are refused at it, with a message that names `isless` and the two number traits. Proposal: `Comparable` states `<` as `isless` does, or the refusal stands as it is.
-- **1197** `sum`, `prod` and `cumsum` at `IntegerLike` or `Arithmetic` were typed as the item's type, though a sum of small integers is an `Int`. A wrong pass. Repaired: refused, and the message names `foldl(+, …)`, `accumulate(+, …)` or the bound `FloatLike` (gate n396).
-- **1198** Open. A test by `==` at `Comparable` gives no `Bool`, as `Comparable` does not bring `Base.Equatable`. `count(==(x), v)` is refused, with a message that names `isequal`. Proposal: `Comparable` extends `Base.Equatable`.
+- **1192** A declared result at a call's types (`declared_result_at`): a union was not narrowed member by member, so `z === nothing ? … : z[1]` on `iterate([x, x])` was refused; a variable bounded by another was given bare, and raised a `TypeError`. Both repaired (gates n396, n86).
+- **1193** `KEEP_ANSWERS` held the types of functions where the functions are compared, so it never matched, since 2074ee6. It cost ODECore's two entries on this branch. Repaired.
+- **1194** being measured on the final heads
+- **1195** Open, and older. The question of a build at known types takes the conversion of an `Any` to the declared result. So C passes in some cases of the override test, and the program raises.
+- **1196** Open. `Comparable` states neither `<` nor `==` to a `Bool`. `x < y`, `clamp` and `count(==(x), v)` are refused at it, with messages that name `isless`, `isequal` and the traits that state them. Proposal: `Comparable` extends `Base.Equatable` and states `<` as `isless` does.
+- **1197** Wrong programs passed, before this stage too, and raised or gave another type: `sum`, `prod`, `cumsum` at `IntegerLike` or `Arithmetic` (small integers give an `Int`); `zeros(T, n)` at any `T`; the order of tuples, pairs and vectors of a `T` with no order; conversions in a constructor (`Vector{Int}(v)`, `Dict{T,Int}(1 => 2)`). Repaired: each is refused, and the message names what to write (gate n396).
+- **1198** Open, a tension. **The rule needs a statement for every function of Julia's over an open container.** Base's most used ones have it. being measured on the final heads
 - **1199** `substitute` left a stand-in in the bound of a variable of a result. A right program was refused with "a statement typed outside the engine's rules". Repaired (gate n395).
+
+Finding 1200 (a join reads declared supertypes only) changes no row of this stage: each row's containers have one item type, and the join of a type with itself is the type. n399 has a `Vector` of a trait's members among its items.
 
 Deviations: none new. C-331 to C-333 and T-289 to T-291 are free.
 
@@ -113,34 +129,47 @@ Deviations: none new. C-331 to C-333 and T-289 to T-291 are free.
 |---|---|---|---|
 | n93, n95 | rule 19's net at a load | deleted | The net is gone. What they guarded, a later method that changes a passed function, is n397's |
 | n376 | "given N calls read from Julia's code" | deleted | No such residual |
-| n83 rule 9, rule 16, P1 | "left to dispatch" | "no method for some type of the call" | An abstract value at Julia's function is open. The words name the call and the bound |
-| n83 rule 14 | "undeclared function at an open value" | "undeclared: nothing states what …" | The one message of the rule |
-| n83 line 96 | `read from` in the note | its absence | No such residual |
-| n86's list | Base's methods wider than their row | 94 more, 2 fewer | The check of Base's methods against the rows reads no Julia code at the rows' variables, so more of them are "wider". Each new row is met by a call at values instead (gate n86, last part) |
-| n86 `copy` | rows for `Array` alone | for `Dict` and `Set` too | New rows |
-| n86's partial declarations | five functions | `delete!` too | The row for any `AbstractDict` |
-| `engrev/override.jl` | calls the net | calls it where it exists | The net is gone |
+| n80, n83 (rules 9, 14, 16, P1), n263 | the words "left to dispatch", "undeclared function at an open value", "read from" | "no method for some type of the call", "nothing states what …", no note | The one message of the rule. Each program is refused as before |
+| n86's list | methods wider than their row | being measured on the final heads | More rows. Each new one holds at values (n399) |
+| n86's partial declarations | five functions | `delete!`, `rand` too | A row with an `Any` place, and no method at a type that has none: the check asks for the method |
+| n239 | the counts of kept questions | asks counted at the module's end | The reading's questions are gone |
+| n250, n251 | four known false refusals, `sort!` by a key, `ntuple` with `Val`, `extrema` | they pass | A gain |
+| n250 "a type test by identity in it" | refused where a branch asks `sizeof` | two rows: `sizeof` passes, a call of no method is refused | `sizeof` of any value has a row |
+| n252 | a later plain method of `isassigned` ends 5 verdicts | 4 | `isassigned` has a row: its method is held to it |
+| n253, n395 | assume `reverse!`, `append!` | assume `circshift!`, `permute!` | The former have rows, so an assumption of them is none |
+| n257 | 16 checks, two by `lacks` | 15 | `lacks` is gone: a sort at any type is refused at its line. `CLack` is bounded by `Comparable`; `foldr` is the assumed one, since `sum` passes |
+| n296 | P3, the net's place | deleted from it | No net |
+| n297 | TableCore has no assumption | one, `sortperm` | See "The 22 entries" |
+| n352, `settle.jl`, `turn/*.jl`, CE07 to CE20's `srt` | sorts at any `T` | bounded by `Comparable` | They raise at a `T` with no order |
+| n369, `own/probes/rows.jl` | a variant that reads and one that does not | the one that does not | The rule |
+| `asks-allowed.txt` | places that ask Julia's inference | fewer | Code deleted |
+| corpus CB77, CB93 | refused | pass | What a plain function given to an `@assume`d call does is not read. The run raises, and the corpus says so |
+| corpus CB85, CB86 | passes | a bound added; refused | A sort at any type |
+| `chk2/later.jl`, `comp/compose.jl`, `comp/member-ends.jl`, `engrev/override.jl` | call the net | call it where it exists | The net is gone |
 
 # Choices of this stage (mine)
 
-- **A value of a trait's box, of a type typed by its set, or of an abstract type is an open value.** Julia's code took the box for the value: `something(x, 2)::T` at `x::T where {T<:Equatable}` passed, and at `Nothing` returned 2 for a `T`.
-- **A constructor of Julia's makes one of its type.** `Vector{T}(undef, n)` is a `Vector{T}`: by its name, with no row for each.
-- **`clamp` asks `<`,** as it does. `Comparable` does not state `<`. So `clamp` at `Comparable` is refused; the message names the bound that states it.
+- **A value of a trait's box, of a type typed by its set, or of an abstract type is an open value.**
+- **A named variable is a stand-in everywhere** (above).
+- **A constructor of Julia's makes one of its type,** and converts what it is given: `Vector{T}(s)` asks `convert(T, String)`.
+- **A row states a result, a table states what the function asks.** Where a function asks an operation of its items, it has a line in a table: `zeros`, `maximum`, `sort`. A row alone would pass a wrong program.
+- **`sum` at known number types is what Julia adds them to** (`Base.add_sum`). At an open type with small members it is refused.
+- **A row may stand at any `AbstractDict` or `AbstractArray`** where every one must answer so: `get`, `delete!`, `collect`, `size`. An array of one's own with other answers is refused by its own check (n398).
 - **Rule 19's net is deleted whole,** not kept for the other residuals: none of them is changed by a later method.
 - **A result nobody states is told once:** what follows from it in the same function is not said again.
-- **No row for `argmax(f, v)`, `foldl`, `reduce`, `sum`, `prod`:** their results follow from the code given, or widen. The library's tables answer them.
-- **Rows left out:** `startswith`, `occursin`, `textwidth`, `strip` at open strings. No program of the counts makes them.
 
 # My doubts about the rule
 
-- **The tables of `rows.jl` are a second statement of what Base does,** written by hand. A change of Base's makes one wrong, and no gate reads both. Gate n396 and the random programs compare them at values; that finds a wrong line only where a program meets it. Rows with a condition ("`maximum` asks `isless`") declared in Base beside the function would be the principled home.
-- **The rule moves work to the user where `T` has no bound.** Most of the new refusals are right ones: the program worked at the types it was tried at, and not at every `T`. But a user reads "nothing states what `something(::T, ::T)` returns" without learning that `Nothing` and `Some` are why.
-- **`@assume` is the easy answer to every such message.** The packages have 3 more than before. A package written in haste would have many, and the note "given N assumptions" is all that shows it.
-- **A row holds fully typed packages only.** A plain package's method outside a row is not refused; the build's question finds it at known types (the 18 of the census are of this kind).
+- **It needs a row for each function, and the list has no end** (1198). Base's rows are 110 lines more than they were and cover the usual calls. The rest is refused with `@assume` as the answer. The standard libraries have next to none.
+- **`@assume` is the easy answer to every such message.** A package written in haste would have many. The note "given N assumptions" is all that shows it.
+- **The tables of `rows.jl` are a second statement of what Base does,** written by hand. A change of Base's makes one wrong. Gate n396, `every.jl` and the random programs compare them with Julia at values; that finds a wrong line only where a program meets it. Requirements declared in Base beside the function ("`maximum` asks `isless`") would be the principled home.
+- **A row at an abstract container binds packages that never heard of it.** A plain package's method outside a row is not refused: the build's question finds it at known types.
+- **Some refusals teach a fine point:** `something(y, x)` is refused as `T` may be `Nothing` or `Some`; `push!([x], y)` as `[x]` holds `x`'s own type. They are right, and a first user will not expect them. The messages now say why.
 
 # How to run
 
-`common.sh` names the trees. Each script says its command. `A=own` runs the head before, `A=noread` the stage.
-- `passes.sh`, `times.sh`: the entries of the twelve modules, and the time.
+`common.sh` names the trees. Each script says its command. `A=base` runs the head before, `A=noread` the stage, `A=plain` v1.13.2.
+- `passes.sh`, `times.sh`: the entries of the twelve modules, and the time. `load.sh`: the load. `plaincount.sh`: plain code.
+- `programs.sh`, `programs.py`: the usual programs of `programs.txt`. `every.sh`, `every.py`: each function of Base. `messages.jl`: the messages.
 - `engrev.sh table|gen|override`: the programs of `../engrev/` on these trees. `lost.py`, `gens.py`, `holes.py` read them.
-- `census-base.sh`: Base's rows against upstream's packages. `plaincount.sh`: plain code. `load.sh`: the load.
+- `random.sh`: the random programs of `edge`, `drops`, `late` and `cycle`. `census-base.sh`: Base's rows against upstream's packages. `upstream.sh`: upstream's packages.
