@@ -8,3 +8,6 @@ println("Tuple{X} and X, Tuple{Real} in X: ", typeintersect(Tuple{X}, X), " ", t
 @trait Z; struct W{T<:Int,Q<:Z} end
 @implement Z Type{Type{Z}}
 println("typeintersect(W{T,Type{Type{Z}}} where T, W): ", try typeintersect(W{T,Type{Type{Z}}} where T, W) catch e; sprint(showerror, e) end)
+println("the two wrong ranges, at X and at A: ", (Vector{X} <: (Vector{T} where X<:T<:Int), (Vector{T} where X<:T<:X) <: (Vector{T} where X<:T<:Int), Vector{A} <: (Vector{T} where A<:T<:Int), (Vector{T} where A<:T<:A) <: (Vector{T} where A<:T<:Int)))
+@trait V{T}
+println("finding 1252, Vector{All{A,V{Int}}} under Vector{All{A,V}}, and under the variable between All{A,V} and itself: ", (Vector{All{A,V{Int}}} <: Vector{All{A,V}}, Vector{All{A,V{Int}}} <: (Vector{T} where All{A,V}<:T<:All{A,V}), Vector{All{A,V{Int}}}() isa Vector{All{A,V}}, Vector{All{A,V{Int}}}() isa (Vector{T} where All{A,V}<:T<:All{A,V})))

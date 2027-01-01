@@ -1,22 +1,22 @@
-the second build: julia dd689440c5, TraitWorld 4183862
-node csp14c10, load 43.42 35.59 36.67, 2027-01-02T00:08:42+01:00, julia ad32c3a416, TraitWorld eee5c84, tool cab995731
-seed 1: 3905 worlds on two builds in 101 s, 160 s in all; not answered by the first build 0, by the second 0, other memberships accepted 79
+the second build: julia 296fe8f1d9, TraitWorld 4183862
+node csp14c06, load 56.22 58.55 57.75, 2027-01-02T00:42:36+01:00, julia ad32c3a416, TraitWorld eee5c84, tool cc3d19b41
+seed 1: 3774 worlds on two builds in 101 s, 171 s in all; not answered by the first build 0, by the second 0, other memberships accepted 75
 question                  memberships         asked  yes to no  no to yes  one raises
-A <: B                    in force          7351588         61          6           0
-A <: B                    taken back        7278907         13         12           0
-A under B, declared       in force          7351588          0         16           0
-A under B, declared       taken back        7278907          0         16           0
-v isa A                   in force          1764067          4          0           0
-v isa A                   taken back        1747645          2          0           0
-A and B meet              in force          7351588          0       1046           9
-A and B meet              taken back        7278907          0        367           9
-typejoin is above both    in force          7351588          0          2           0
-typejoin is above both    taken back        7278907          0          2           0
-typejoin is not Any       in force          7351588          0          2           0
-typejoin is not Any       taken back        7278907          0          2           0
+A <: B                    in force          7108626         59          6           0
+A <: B                    taken back        7035945         13         12           0
+A under B, declared       in force          7108626          0         12           0
+A under B, declared       taken back        7035945          0         12           0
+v isa A                   in force          1705983          4          0           0
+v isa A                   taken back        1689561          2          0           0
+A and B meet              in force          7108626          0       1028           9
+A and B meet              taken back        7035945          0        355           9
+typejoin is above both    in force          7108626          0          2           0
+typejoin is above both    taken back        7035945          0          2           0
+typejoin is not Any       in force          7108626          0          2           0
+typejoin is not Any       taken back        7035945          0          2           0
 
 ====================================================================================================
-YES on the first build, NO on the second   13 smallest programs
+YES on the first build, NO on the second   14 smallest programs
 -- worlds 23 51 54 201 382 499 961 1495 1594 1897 2223 2242 3104 3183 3403 3457 3471
 using TraitWorld
 @trait X
@@ -31,7 +31,7 @@ using TraitWorld
 t1 = Vector{Union{X, Int}}()
 t2 = Vector{T} where X <: T <: X
 println(t1 isa t2)   # first: true, second: false
--- worlds 800 990 2579 2905 3215 3294 3839
+-- worlds 800 990 2579 2905 3215 3294
 using TraitWorld
 @trait X
 @implement X Int
@@ -81,6 +81,14 @@ struct W{T} end
 t1 = W{Union{X, Int}}
 t2 = W{T} where X <: T <: X
 println(t1 <: t2)   # first: true, second: false
+-- worlds 572
+using TraitWorld
+@trait X
+abstract type A end
+@implement X A
+t1 = Vector{Union{A, X}}
+t2 = Vector{T} where X <: T <: X
+println(t1 <: t2)   # first: true, second: false
 -- worlds 1133
 using TraitWorld
 @trait X
@@ -103,6 +111,14 @@ using TraitWorld
 t1 = Vector{Vector{<:Union{X, Y}}}
 t2 = Vector{T} where Vector{<:X} <: T <: Vector{<:X}
 println(t1 <: t2)   # first: true, second: false
+-- worlds 3403
+using TraitWorld
+@trait X
+@trait Y <: X
+struct S <: Y end
+t1 = Vector{Union{S, X}}()
+t2 = Vector{T} where X <: T <: X
+println(t1 isa t2)   # first: true, second: false
 
 ====================================================================================================
 one of the two raises, or does not end   2 smallest programs
@@ -137,7 +153,7 @@ using TraitWorld
 t1 = All{X, Union{Int, DataType}}
 t2 = Int
 println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
--- worlds 482 840 1816 1822 2792 3501
+-- worlds 482 602 840 1816 1822 2792 3501
 using TraitWorld
 @trait X
 @implement X Tuple{Int}
@@ -158,28 +174,28 @@ using TraitWorld
 t1 = Tuple{Vararg{Int}}
 t2 = X
 println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
--- worlds 1953 2118 2329 2887 2891 2925 3023 3669 3811
+-- worlds 793 1953 2118 2329 2887 2891 2925 3023 3669
 using TraitWorld
 @trait X
 struct S end
 t1 = All{X, Union{S, Int}}
 t2 = Int
 println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
--- worlds 793 1638 1908 1953 2118 2299 2313 2329 2887 2891 2925 3023 3669 3811
+-- worlds 793 1638 1908 1953 2118 2299 2313 2329 2887 2891 2925 3023 3669
 using TraitWorld
 @trait X
 struct S end
 t1 = All{X, Union{S, Int}}
 t2 = Int
 println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
--- worlds 114 530 823 1596 1619 1820 1908 2264 3290 3810
+-- worlds 114 530 823 1596 1619 1820 1908 2264 3290
 using TraitWorld
 @trait X
 struct S end
 t1 = All{X, Union{S, Int}}
 t2 = S
 println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
--- worlds 10 114 530 808 823 1596 1619 1820 1927 2264 2986 3234 3290 3331 3810
+-- worlds 10 114 530 808 823 1596 1619 1820 1927 2264 2273 2419 2986 3234 3290 3331
 using TraitWorld
 @trait X
 struct S end
@@ -206,8 +222,152 @@ using TraitWorld
 t1 = Vector{T} where X <: T <: X
 t2 = Vector{T} where Int <: T <: X
 println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 3596
+using TraitWorld
+@trait X
+t1 = Vector{T} where X <: T <: X
+t2 = Vector{T} where Int <: T <: X
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 3620
+using TraitWorld
+@trait X
+t1 = Vector{Vector{T}} where X <: T <: X
+t2 = Vector{Vector{T}} where Int <: T <: X
+println(t1 <: t2)   # first: false, second: true
+-- worlds 3620
+using TraitWorld
+@trait X
+t1 = Vector{Vector{T}} where X <: T <: X
+t2 = Vector{Vector{T}} where Int <: T <: X
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 3620
+using TraitWorld
+@trait X
+t1 = Vector{Vector{T}} where X <: T <: X
+t2 = Vector{Vector{T}} where Int <: T <: X
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 2186
+using TraitWorld
+@trait X
+@trait Y <: X
+@implement Y Type{Int}
+t1 = All{X, Y}
+t2 = UnionAll
+println(typeintersect(t1, t2) !== Union{})   # first: false, second: true
+-- worlds 1164
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where Int <: T <: X
+println(t1 <: t2)   # first: false, second: true
+-- worlds 1164
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where Int <: T <: X
+println(t1 <: t2)   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println(t1 <: t2)   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println(t1 <: t2)   # first: false, second: true
+-- worlds 1164
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where Int <: T <: X
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 1164
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where Int <: T <: X
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where X <: T <: Int
+t2 = W{T} where X <: T <: X
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where X <: T <: Int
+t2 = W{T} where X <: T <: X
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 3274
+using TraitWorld
+@trait X{T}
+abstract type A end
+t1 = Tuple{Vector{All{A, X{Int}}}, Int}
+t2 = Tuple{Vector{T}, Int} where All{A, X} <: T <: All{A, X}
+println(t1 <: t2)   # first: false, second: true
+-- worlds 3274
+using TraitWorld
+@trait X{T}
+abstract type A end
+t1 = Tuple{Vector{All{A, X{Int}}}, Int}
+t2 = Tuple{Vector{T}, Int} where All{A, X} <: T <: All{A, X}
+println(t1 <: t2)   # first: false, second: true
+-- worlds 3274
+using TraitWorld
+@trait X{T}
+abstract type A end
+t1 = Tuple{Vector{All{A, X{Int}}}, Int}
+t2 = Tuple{Vector{T}, Int} where All{A, X} <: T <: All{A, X}
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 3274
+using TraitWorld
+@trait X{T}
+abstract type A end
+t1 = Tuple{Vector{All{A, X{Int}}}, Int}
+t2 = Tuple{Vector{T}, Int} where All{A, X} <: T <: All{A, X}
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: false, second: true
+-- worlds 720
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where X <: T <: X
+t2 = W{T} where X <: T <: Int
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: false, second: true
 
-notes: 79
+notes: 75
   world 33: the two builds accept other memberships or removals: 1,2,3 and 1,2,3
   world 85: the two builds accept other memberships or removals: 1,2,3 and 1,2,3
   world 277: the two builds accept other memberships or removals: 1,2,3 and 1,2,3
