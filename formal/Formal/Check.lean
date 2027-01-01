@@ -182,14 +182,24 @@ def World.checkMember (w : World) (m : Membership) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
   w'.contract reading (m.member.subst σ) m.trait
 
+/-- The argument types at which two signatures meet: one part of each union at a time, and where only a trait or `Any` is known,
+some type below it, the same one in the arguments and in the result. Read at the trait itself, `g(x::X)::M` would be within
+`g(x::T)::T`, and a caller that was told `T` gets an `M`. -/
+def World.meetings (w : World) (ts : List Ty) : List (World × List Ty) :=
+  (choices ts).map fun ts => ts.zipIdx.foldl (init := (w, [])) fun (w, done) (t, i) =>
+    if w.isConcrete t || w.isStandin t then (w, done ++ [t]) else
+      let name := s!"#arg{i}"
+      ({ w with types := { name, kind := .standin, super := t } :: w.types }, done ++ [.con name])
+
 /-- Where one method is narrower than another, its result is within the other's. So a caller may rely on the wider one. -/
 def World.agree (w : World) : Checked Unit :=
   for a in w.methods do
     for b in w.methods do
       if a.fn == b.fn && a != b then
         let (w', σ) := w.atSignature a
-        match w'.applies b (a.argTypes.map (·.subst σ)) with
-        | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
-        | _ => pure ()
+        for (w', ts) in w'.meetings (a.argTypes.map (·.subst σ)) do
+          match w'.applies b ts with
+          | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
+          | _ => pure ()
 
 end TraitBound

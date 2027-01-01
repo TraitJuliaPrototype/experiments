@@ -167,7 +167,7 @@ def judge (options : Options) (ts : Array Tally) (st : State) (size : Nat) (op :
         | some (.noMethod g _) => 
           let s := fun (_ : Unit) => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
           t := if hasBox items args then { t with wrongBox := t.wrongBox + 1, worstBox := note t.worstBox size s } else { t with wrong := t.wrong + 1, worst := note t.worst size s }
-        | some (.tied ..) => t := { t with tied := t.tied + 1 }
+        | some (.tied g _) => t := { t with tied := t.tied + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # two methods of {g} fit" }
         | some (.inPlain ..) => t := { t with inPlain := t.inPlain + 1 }
         | some .outOfFuel => t := { t with other := t.other + 1 }
         | some r => t := { t with result := t.result + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # {reprStr r}" }
