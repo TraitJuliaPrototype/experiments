@@ -1,0 +1,40 @@
+WARNING: Detected access to binding `Bags.fc` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Bags.fc0` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+PROBE declare gsum: ok nothing
+PROBE generated method under the declaration: ok nothing
+PROBE generated method, no declaration: ok nothing
+PROBE generated method, result annotation, no declaration: ok nothing
+PROBE trait method calls declared: ok nothing
+PROBE trait method calls undeclared: ok nothing
+PROBE trait method calls annotated: ok nothing
+PROBE use_gsum at a known member: ok 7.0
+PROBE use_gsum at the box: ok 7.0
+PROBE use_gsum, the generator wrong for the member: ERROR MethodError: MethodError: no method matching +(::String, ::Float64) / The function `+` exists, but no method is defined for this combination of argument types. / Hint: `+` is declared `+(n::Int, a::FloatLike)::Self` by FloatLike / Hint: `+` is declared `+(n::Float64, a::FloatLike)::Union{Self, Float64}` by FloatLike /  / Closest candidates are:
+PROBE use_gsum0 at a known member: ok 7.0
+PROBE use_gsum0 at the box: ok 7.0
+PROBE use_gsum0, the generator wrong for the member: ERROR MethodError: MethodError: no method matching +(::String, ::Float64) / The function `+` exists, but no method is defined for this combination of argument types. / Hint: `+` is declared `+(n::Int, a::FloatLike)::Self` by FloatLike / Hint: `+` is declared `+(n::Float64, a::FloatLike)::Union{Self, Float64}` by FloatLike /  / Closest candidates are:
+PROBE use_gann at a known member: ok 7.0
+PROBE use_gann at the box: ok 7.0
+PROBE use_gann, the generator wrong for the member: ERROR MethodError: MethodError: no method matching +(::String, ::Float64) / The function `+` exists, but no method is defined for this combination of argument types. / Hint: `+` is declared `+(n::Int, a::FloatLike)::Self` by FloatLike / Hint: `+` is declared `+(n::Float64, a::FloatLike)::Union{Self, Float64}` by FloatLike /  / Closest candidates are:
+PROBE plain call gsum at a wrong type: ok "not a number"
+PROBE fully typed, concrete tuple, declared: ERROR MethodError: MethodError: no method matching fc(::Tuple{Float64, Float64, Float64}) / The function `fc` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   fc(::Tuple{Float64, Float64, Float64}) (method too new to be called from this world context.) /    @ Main.Bags /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen.jl:46
+PROBE fully typed, concrete tuple, undeclared: ERROR MethodError: MethodError: no method matching fc0(::Tuple{Float64, Float64, Float64}) / The function `fc0` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   fc0(::Tuple{Float64, Float64, Float64}) (method too new to be called from this world context.) /    @ Main.Bags /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen.jl:47
+PROBE fully typed at the trait, declared, definition: ok nothing
+PROBE fully typed at the trait, declared, run at the box: ERROR NotFullyTypedError: NotFullyTypedError: not fully typed: ft_gsum(::Dynamic{Bag}) /   a build refuses 2 calls it cannot resolve, for 1 cause: /  /   /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen.jl:9  `items(b)` is a `Tuple`, not a concrete type /       → write `items(b)::T`, with `T` the type it must have /       2 calls are refused because of it, as `Main.Bags.gsum(::Tuple)`
+PROBE fully typed at the trait, declared, isfullytyped: ERROR MethodError: MethodError: no method matching isfullytyped(::Main.Bags.var"#ft_gsum", ::Type{Tuple{Dynamic{Bag}}}) / The function `isfullytyped` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   isfullytyped(!Matched::FullyTypedReport; session) /    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/result-tw/src/fullytyped.jl:118
+PROBE fully typed at the trait, undeclared, definition: ok nothing
+PROBE fully typed at the trait, undeclared, run at the box: ERROR NotFullyTypedError: NotFullyTypedError: not fully typed: ft_gsum0(::Dynamic{Bag}) /   a build refuses 2 calls it cannot resolve, for 1 cause: /  /   /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen.jl:9  `items(b)` is a `Tuple`, not a concrete type /       → write `items(b)::T`, with `T` the type it must have /       2 calls are refused because of it, as `Main.Bags.gsum0(::Tuple)`
+PROBE fully typed at the trait, undeclared, isfullytyped: ERROR MethodError: MethodError: no method matching isfullytyped(::Main.Bags.var"#ft_gsum0", ::Type{Tuple{Dynamic{Bag}}}) / The function `isfullytyped` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   isfullytyped(!Matched::FullyTypedReport; session) /    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/result-tw/src/fullytyped.jl:118
+PROBE fully typed at the trait, annotated, definition: ok nothing
+PROBE fully typed at the trait, annotated, run at the box: ERROR NotFullyTypedError: NotFullyTypedError: not fully typed: ft_gann(::Dynamic{Bag}) /   a build refuses 2 calls it cannot resolve, for 1 cause: /  /   /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen.jl:9  `items(b)` is a `Tuple`, not a concrete type /       → write `items(b)::T`, with `T` the type it must have /       2 calls are refused because of it, as `Main.Bags.gann(::Tuple)`
+PROBE fully typed at the trait, annotated, isfullytyped: ERROR MethodError: MethodError: no method matching isfullytyped(::Main.Bags.var"#ft_gann", ::Type{Tuple{Dynamic{Bag}}}) / The function `isfullytyped` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   isfullytyped(!Matched::FullyTypedReport; session) /    @ TraitWorld /p/projects/coen/julia-trait-bound/wt/result-tw/src/fullytyped.jl:118
