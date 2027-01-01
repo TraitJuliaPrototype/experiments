@@ -12,7 +12,7 @@ println(combine(groupby(kept, :site), :count => mean, :temp => (t -> mean(skipmi
 println(combine(groupby(df, :site), [:count, :temp] .=> (x -> sum(skipmissing(x)))))
 j = leftjoin(kept, sites; on = :site); println(first(j, 5))
 println(first(sort(j, [:region, :count]), 5), nrow(innerjoin(df, sites; on = :site)))
-hist = combine(groupby(dropmissing(df, :count), :count => ByRow(c -> min(5, 1 + c ÷ 8)) => :bin), nrow); println(sort(hist, :bin))
+d2 = dropmissing(df, :count); d2.bin = [min(5, 1 + c ÷ 8) for c in d2.count]; println(sort(combine(groupby(d2, :bin), nrow), :bin))
 df.temp2 = coalesce.(df.temp, mean(skipmissing(df.temp)))
 df.flag = ifelse.(df.temp2 .> 20, "warm", nothing)
 println(unique(df.flag), unstack(combine(groupby(df, [:site, :flag]), nrow), :site, :flag, :nrow))

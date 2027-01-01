@@ -5,9 +5,10 @@ export JULIA_DEPOT_PATH=$S/depot:$R/.julia-depot: JULIA_PKG_GC_AUTO=false UDIR=$
 export JULIA_NUM_PRECOMPILE_TASKS=${SLURM_CPUS_PER_TASK:-4}
 unset JULIA_CPU_THREADS
 mode=$1; shift
+sfx=; [ $mode = nowl ] && sfx=-nowl
 flag=(); [ $mode = nocache ] && flag=(--compiled-modules=no)
 for w in "$@"; do
-  env=$S/env; case $w in e_*) env=$S/env-ode;; esac
+  env=$S/env$sfx; case $w in e_*) env=$S/env-ode$sfx;; esac
   export SCR=$S/scr/$mode-$w; mkdir -p $SCR $S/rows $D/logs/$mode
   { echo "# $($R/julia-vanilla/julia --version), $mode, $w, node $(hostname), $(date -Is)"
     ulimit -c 0
