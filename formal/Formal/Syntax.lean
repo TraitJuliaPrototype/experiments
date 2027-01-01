@@ -76,6 +76,8 @@ structure Method where
   result : Ty := .any
   body : Ex
   plain : Bool := false
+  /-- written in the block of an `@implement`, where nobody writes a `where` -/
+  inBlock : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- What a type's name stands for. A stand-in is the fresh type that the check puts in a variable's place; it is `open`
@@ -131,6 +133,11 @@ inductive Families where
   | asRule | stated | again
 deriving Repr, BEq, Inhabited
 
+/-- For which checked methods the check itself finds whether a named variable takes unions (`World.decideMethod`). -/
+inductive Inferred where
+  | never | inBlocks | always
+deriving Repr, BEq, Inhabited
+
 /-- The choices that the options A to D make. The default is today's rule, A. -/
 structure Rule where
   oneType : OneType := .nobody
@@ -150,6 +157,9 @@ structure Rule where
   /-- the check reads a value of an unnamed variable's type at the variable's bound, not as one type -/
   openUnnamed : Bool := false
   families : Families := .asRule
+  inferred : Inferred := .never
+  /-- a value read at an open variable's type is known as one of the variable's, and not only by the bound -/
+  keepOpen : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- A world: all that has been defined so far, and the rule it was accepted under. -/

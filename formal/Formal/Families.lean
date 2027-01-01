@@ -12,6 +12,10 @@ open Known
 def Cf : Rule := { C' with memberOneType := .annotated, families := .stated }
 /-- The same, and every membership is decided again at each later definition. -/
 def Cg : Rule := { Cf with families := .again }
+/-- **C, where a method needs it:** a checked method's variable is one type only where its own check fails with the variable open. -/
+def Ci : Rule := { Cf with oneType := .annotated, inferred := .always, keepOpen := true }
+/-- The same for the methods in an `@implement`'s block alone; any other named variable is one type. -/
+def Ck : Rule := { Ci with inferred := .inBlocks }
 
 end TraitBound
 

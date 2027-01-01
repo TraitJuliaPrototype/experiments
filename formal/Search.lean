@@ -96,8 +96,8 @@ def annotate (fn : String) : Item → Item
   | .method m => if m.fn == fn then .method { m with vars := m.vars.map fun v => { v with one := v.named } } else .method m
   | i => i
 
-def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Cu", Cu, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f")]
-def familyOptions : List (String × Rule × (Item → Item)) := [("A", A, id), ("C'", C', id), ("Cf", Cf, id), ("Cg", Cg, id)]
+def options : List (String × Rule × (Item → Item)) := [("A", A, id), ("B", B, id), ("Cu", Cu, id), ("B'", B', id), ("C", C, id), ("Cb", Cb, id), ("C'", C', id), ("D", D, annotate "f"), ("D'", D', annotate "f"), ("Cf", Cf, id), ("Ck", Ck, id), ("Ci", Ci, id)]
+def familyOptions : List (String × Rule × (Item → Item)) := [("A", A, id), ("C'", C', id), ("Cf", Cf, id), ("Cg", Cg, id), ("Ck", Ck, id), ("Ci", Ci, id)]
 abbrev Options := List (String × Rule × (Item → Item))
 
 structure Tally where
@@ -180,7 +180,7 @@ def families (w : World) (op : String × List Ty × Ty) (k : Nat) (plain := fals
   let sigs := [{ name := "T" }, { name := "T", bound := X }].map at' ++ if plain then [{ name := "_1", named := false }, { name := "_1", bound := X, named := false }].map at' else []
   let ms := methods w "op" [("op", op.2.1.length)] k sigs
   let ms := if plain then ms ++ ms.filterMap fun (s, m) => if m.vars.all (·.named) then some (s, { m with plain := true }) else none else ms
-  ms.map fun (s, m) => (s, [.method m, .implement { trait := "X", member := vec T, vars := m.vars.map fun v => { v with name := "T", named := true } }])
+  ms.map fun (s, m) => (s, [.method { m with inBlock := !m.plain }, .implement { trait := "X", member := vec T, vars := m.vars.map fun v => { v with name := "T", named := true } }])
 
 def main (argv : List String) : IO Unit := do
   let [part, parts, k, j, l] := (argv.take 5).map String.toNat! | throw <| IO.userError "search <part> <parts> <size of f> <size before> <size after> <shapes>"

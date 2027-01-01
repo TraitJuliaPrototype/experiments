@@ -64,7 +64,7 @@ def World.infer (w : World) : Nat → Env Ty → Ex → Checked Ty
       let t ← w.infer n env e
       let ts ← t.parts.mapM fun p => match (w.fieldsOf p).lookup x with
         | some (.app c []) => .ok <| match w.typeDef? c with
-            | some d => if d.kind == .openStandin then d.super else .con c   -- the value of an unnamed variable's type: its bound is all we know
+            | some d => if d.kind == .openStandin && !w.rule.keepOpen then d.super else .con c   -- the value of an unnamed variable's type: its bound is all we know
             | none => .con c
         | some ft => .ok ft
         | none => .error (Fault.field p x)
@@ -175,6 +175,20 @@ def World.decide (w : World) (m : Membership) : Membership :=
 def World.decideAll (w : World) : World :=
   let once := fun (w : World) => { w with members := w.members.map fun m => if m.vars.isEmpty then m else w.decide m }
   once (once w)
+
+/-- **A checked method's variable is one type only where the method's own check needs it.** The body is read with the variable open;
+if it passes, the variable takes unions. The variables in the order written, as in `decide`; one that the author annotates stays
+one type. A method is read in the world that has it. -/
+def World.decideMethod (w : World) (m : Method) : Method :=
+  if w.rule.inferred == .never || m.plain then m else
+  let start := { m with vars := m.vars.map fun v => { v with one := v.named } }
+  if w.rule.inferred == .inBlocks && !m.inBlock then start else
+  m.vars.foldl (init := start) fun m v =>
+    if !v.named || v.one then m else
+    let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
+    let w := { w with rule := { w.rule with openUnnamed := true }, methods := try' :: w.methods }
+    let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
+    if (w'.readAt reading try' σ (try'.argTypes.map (·.subst σ))) matches .ok _ then try' else m
 
 /-- A membership, read once in the same way. -/
 def World.checkMember (w : World) (m : Membership) : Checked Unit :=
