@@ -26,8 +26,8 @@ Cells: methods / instances. `work`: made by the workload; `load`: present after 
 | nowl-b_dataframes, packages | 101 / 189 | 13 / 17 | 13 / 16 | 1 / 1 | 4 / 6 | 0 / 0 | 0 / 0 | 0 / 0 |
 | nowl-c_stats, Base+stdlib | 234 / 947 | 70 / 164 | 70 / 164 | 0 / 0 | 31 / 79 | 4 / 10 | 7 / 9 | 1 / 4 |
 | nowl-c_stats, packages | 37 / 73 | 6 / 8 | 6 / 8 | 0 / 0 | 2 / 3 | 1 / 1 | 0 / 0 | 0 / 0 |
-| nowl-d_makie, Base+stdlib | 212 / 1554 | 31 / 43 | 24 / 31 | 10 / 12 | 10 / 14 | 13 / 46 | 16 / 18 | 31 / 84 |
-| nowl-d_makie, packages | 183 / 557 | 1 / 1 | 0 / 0 | 1 / 1 | 1 / 1 | 1 / 9 | 12 / 29 | 26 / 51 |
+| nowl-d_makie, Base+stdlib | 319 / 5820 | 56 / 159 | 40 / 105 | 29 / 54 | 20 / 62 | 25 / 218 | 41 / 76 | 55 / 338 |
+| nowl-d_makie, packages | 328 / 1962 | 2 / 5 | 0 / 0 | 2 / 5 | 2 / 5 | 2 / 25 | 14 / 106 | 43 / 153 |
 
 ## load
 
@@ -55,8 +55,8 @@ Cells: methods / instances. `work`: made by the workload; `load`: present after 
 | nowl-b_dataframes, packages | 9 / 13 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | nowl-c_stats, Base+stdlib | 1056 / 9900 | 78 / 635 | 42 / 230 | 68 / 405 | 33 / 197 | 131 / 377 | 81 / 453 | 59 / 156 |
 | nowl-c_stats, packages | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| nowl-d_makie, Base+stdlib | 738 / 6462 | 72 / 304 | 49 / 136 | 54 / 168 | 28 / 98 | 89 / 246 | 68 / 270 | 54 / 218 |
-| nowl-d_makie, packages | 206 / 972 | 1 / 3 | 1 / 1 | 1 / 2 | 1 / 3 | 3 / 5 | 13 / 23 | 37 / 92 |
+| nowl-d_makie, Base+stdlib | 1229 / 24182 | 121 / 1140 | 82 / 468 | 97 / 672 | 51 / 376 | 168 / 939 | 123 / 1025 | 92 / 828 |
+| nowl-d_makie, packages | 383 / 3842 | 2 / 7 | 1 / 2 | 2 / 5 | 2 / 7 | 3 / 20 | 19 / 95 | 55 / 347 |
 
 ## by package: methods at a union / methods with a named variable (work, nocache)
 

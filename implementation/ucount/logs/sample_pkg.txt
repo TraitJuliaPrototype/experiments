@@ -1,4 +1,4 @@
-# methods at a union made by a workload: 99 of Base and stdlib, 20 of packages
+# methods at a union made by a workload: 103 of Base and stdlib, 22 of packages
 
 ## 1. CSV._stringvector  sDJIi/src/core.jl:2588  (b_dataframes)
     T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 0]
@@ -97,16 +97,25 @@
     ELT = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
       Base.copy(v::StringVector{ELT}) where {ELT} = StringVector{ELT}(copy(v.payloads),v.buffers)
 
-## 11. Missings.disallowmissing  k2ZMQ/src/Missings.jl:47  (b_dataframes,c_stats)
+## 11. Makie.observable_type  src/makielayout/blocks.jl:611  (d_makie)
+    T = Union{Bool, Makie.Keyboard.Button, Makie.Mouse.Button, Tuple, Makie.BooleanOperator, Set, Vector} [union; in sig 1, outside Type{} 0]
+    T = Union{Bool, Tuple{Bool, Bool}} [union; in sig 1, outside Type{} 0]
+      observable_type(x::Type{Observable{T}}) where {T} = T
+
+## 12. Missings.disallowmissing  k2ZMQ/src/Missings.jl:47  (b_dataframes,c_stats)
     T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
       disallowmissing(x::AbstractArray{T}) where {T} = convert(AbstractArray{nonmissingtype(T)}, x)
 
-## 12. Observables._  YdEbO/src/Observables.jl:78  (d_makie)
+## 13. Observables.Observable  YdEbO/src/Observables.jl:78  (d_makie)
     T = Union{Inside, Outside, Mixed} [union; in sig 1, outside Type{} 0]
           function Observable{T}(@nospecialize(val); ignore_equal_values::Bool=false) where {T}
 
-## 13. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:38  (b_dataframes)
+## 14. Observables._  YdEbO/src/Observables.jl:78  (d_makie)
+    T = Union{Inside, Outside, Mixed} [union; in sig 1, outside Type{} 0]
+          function Observable{T}(@nospecialize(val); ignore_equal_values::Bool=false) where {T}
+
+## 15. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:38  (b_dataframes)
     T = Union{Missing, String} [option; in sig 3, outside Type{} 2]
           function PooledArray{T,R,N,RA}(rs::RefArray{RA}, invpool::Dict{T, R},
                                          pool::Vector{T}=_invert(invpool),
@@ -117,7 +126,7 @@
                   if first(ax) != 1
                       throw(ArgumentError("offset arrays are not supported but got an array with index other than 1"))
 
-## 14. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:87  (b_dataframes)
+## 16. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:87  (b_dataframes)
     T = Union{Missing, String} [option; in sig 2, outside Type{} 2]
       @inline PooledArray(refs::RefArray{RA}, invpool::Dict{T,R}, pool::Vector{T}=_invert(invpool),
                   refcount::Threads.Atomic{Int}=Threads.Atomic{Int}(1)) where {T,R,RA<:AbstractArray{R}} =
@@ -128,15 +137,15 @@
       
       function _our_copy(x::SubArray{<:Any, 0})
 
-## 15. StatsBase.#_addcounts!#128  xQgEK/src/counts.jl:272  (c_stats)
+## 17. StatsBase.#_addcounts!#128  xQgEK/src/counts.jl:272  (c_stats)
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
       function _addcounts!(::Type{T}, cm::Dict, x; alg = :auto) where T
 
-## 16. StatsBase._addcounts!  xQgEK/src/counts.jl:272  (c_stats)
+## 18. StatsBase._addcounts!  xQgEK/src/counts.jl:272  (c_stats)
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
       function _addcounts!(::Type{T}, cm::Dict, x; alg = :auto) where T
 
-## 17. StatsBase.addcounts_dict!  xQgEK/src/counts.jl:286  (c_stats)
+## 19. StatsBase.addcounts_dict!  xQgEK/src/counts.jl:286  (c_stats)
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
       function addcounts_dict!(cm::Dict{T}, x) where T
           for v in x
@@ -147,11 +156,11 @@
                   Base._setindex!(cm, 1, v, -index)
               end
 
-## 18. StatsBase.radixsort_safe  xQgEK/src/counts.jl:348  (c_stats)
+## 20. StatsBase.radixsort_safe  xQgEK/src/counts.jl:348  (c_stats)
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
       radixsort_safe(::Type{T}) where T = T<:BaseRadixSortSafeTypes
 
-## 19. StatsBase.rle  xQgEK/src/misc.jl:21  (c_stats)
+## 21. StatsBase.rle  xQgEK/src/misc.jl:21  (c_stats)
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
       function rle(v::AbstractVector{T}) where T
           n = length(v)
@@ -162,7 +171,7 @@
       
           cv = v[1]
 
-## 20. StatsBase.summarystats  xQgEK/src/scalarstats.jl:980  (c_stats)
+## 22. StatsBase.summarystats  xQgEK/src/scalarstats.jl:980  (c_stats)
     T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
     T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
       function summarystats(a::AbstractArray{T}) where T<:Union{Real,Missing}
