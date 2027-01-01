@@ -1,8 +1,7 @@
-# programs.py [before after]: programs.sh's two tables: what passes on each, what the stage alone refuses, and where a trait's bound loses what no bound passes
-import os,sys,collections
-d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'logs')
-def rows(x): return {(int(a[0]),a[1]):a for a in (l.rstrip('\n').split('\t') for l in open(x if os.path.exists(x) else f'{d}/programs-{x}.tsv')) if len(a)>3}
-b,n=[rows(x) for x in (sys.argv[1:3] if len(sys.argv)>2 else ('base','noread'))]
+# programs.py <before> <after>: programs.sh's two tables: what passes on each, what the stage alone refuses, and where a trait's bound loses what no bound passes
+import sys,collections
+def rows(x): return {(int(a[0]),a[1]):a for a in (l.rstrip('\n').split('\t') for l in open(x)) if len(a)>3}
+b,n=[rows(x) for x in sys.argv[1:3]]
 P=lambda r,k: r.get(k,['']*3)[2].startswith('pass') or 'fully typed, given' in r.get(k,['']*3)[2]
 for w in ('any','Shape'):
     k=[q for q in n if q[1]==w and q in b]; c=collections.Counter((P(b,q),P(n,q)) for q in k)
