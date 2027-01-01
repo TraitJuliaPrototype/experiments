@@ -103,6 +103,13 @@ function outcome(f, args)
 end
 class(s) = String(first(split(s, ' ')))
 
+# what a refusal is about, so that each sort is looked at: the function of the build's first fault; the place of the model's
+about(says) = (m = match(r"Tuple\{(typeof\(convert\)|Type\{|[^,]*Core|[^,}]*)", says); m === nothing ? "" : m.captures[1] == "typeof(convert)" ? ", a conversion" : m.captures[1] == "Type{" ? ", a constructor" : ", a function")
+function place(d)
+    m = match(r"\)::(\w+)(\{?)", d.src)
+    (class(d.why) == "result" && m !== nothing) || return occursin("convert(", d.why) ? ", a conversion" : ""
+    return " at " * (m.captures[1] == "Dynamic" ? "a box" : m.captures[1] in ("X", "Y") ? "a trait" : m.captures[1] in ("T", "Q") ? "a variable" : m.captures[1] == "Union" ? "a union" : m.captures[2] == "{" ? "a type with parameters" : "a type")
+end
 isrule22(e) = e isa TW.DeclarationError && occursin("do not nest", sprint(showerror, e))
 places(e) = Int[parse(Int, m.captures[1]) for m in eachmatch(r"prog:(\d+)", sprint(showerror, e))]
 
@@ -142,7 +149,7 @@ function ask(p::Prog, counting::Bool)
             d.tag == "METHOD" && v[1] == "taken" && any(x -> x isa Exception, values(raised)) && !(atend isa TW.PackageCheckError) && continue
             what = d.tag == "MEMBER" ? "member" : "method"
             count!("$what: model $(mine[k]), build $theirs", counting)
-            mine[k] == theirs || d.verdict == "replaced" || push!(out, Dis("$what: model $(mine[k]) ($(class(d.why))), build $(v[1]) $(v[2])", :def, k, v[3]))
+            mine[k] == theirs || d.verdict == "replaced" || push!(out, Dis(theirs == "taken" ? "$what: model refused ($(class(d.why))$(place(d))), build taken" : "$what: model taken, build $(v[1]) $(v[2])$(about(v[3]))", :def, k, v[3]))
         end
     end
     if refused

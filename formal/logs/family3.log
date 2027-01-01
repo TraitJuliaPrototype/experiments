@@ -1,15 +1,15 @@
-2027-01-01T22:08:48+01:00 csp14c05 search 1 3 0 family in 600 parts, source c0049c279+dirty
-parts done: 600 of 600; programs made before the later definitions: 236998
+2027-01-01T23:26:29+01:00 csp14c06 search 1 3 0 family in 300 parts, source 13d8026eb+dirty
+parts done: 300 of 300; programs made before the later definitions: 236998
         accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result   no end
-A         236998          1822       32873       3989233            0           0         0    86843    48352
-B         231442             0           0       2367429         6124     1615680         0        0     6630
-Cu        229622             0           0       1284602         8854     2695777         0        0    10684
-B'        226576             0           0       3097419       103450      788364         0        0     6630
-C         231998          4353       13689       1510720         6480     2464503         0      186    15028
-Cb        229622          4353        4361       1317865         8854     2654984         0        0    10684
-C'        225884             0           0       1307763        36072     2645398         0        0     9340
-D         231442           316        8155       1676005         6124     2307104         0      423    19321
-D'        226576             0           0        781187       103450     3104596         0        0     6030
+A         236998          1822       32873       3989288            0           0         0    86788    48352
+B         231473             0           0       2367460         6124     1615704         0        0     6630
+Cu        229622             0           0       1284602         8909     2695777         0        0    10684
+B'        226607             0           0       3097474       103450      788364         0        0     6630
+C         231998          4353       13689       1510751         6480     2464527         0      155    15028
+Cb        229622          4353        4361       1317865         8909     2654984         0        0    10684
+C'        225884             0           0       1307763        36127     2645398         0        0     9340
+D         231473           316        8155       1676036         6124     2307128         0      423    19321
+D'        226607             0           0        781242       103450     3104596         0        0     6030
 
 against A, size 4
       @trait X begin op(x0::X)::Self end
@@ -48,12 +48,12 @@ against A, size 4
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
@@ -203,12 +203,12 @@ against C, size 1
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::Dynamic{X})::Dynamic{X}; op(x, x); end
+      function f(x::T)::T where {T <: X}; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1

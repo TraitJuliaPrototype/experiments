@@ -213,6 +213,12 @@ def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] ru
 #guard refused direct
 -- `tst(x::Vec{T}, y::M)::Vec{T} where {T} = x isa Vec{M} ? y : x`: the branch is taken where `T` is `M` (E-1031)
 #guard refused [.method { fn := "tst", vars := [{ name := "T" }], params := [("x", vec T), ("y", M)], result := vec T, body := .test "x" (vec M) (.arg "y") (.arg "x") }]
+-- two methods that tie at every call, and two that tie at `M` alone: the check asks for a method at the stand-in, and `S4` is silent on a tie (E-1031)
+def tq : Ty := .var "Q"
+def tie (fn : String) (ps : List Ty) (body : Ex) : Item :=
+  .method { fn, vars := ["T", "Q"].filterMap fun n => if ps.any (fun p => p == .var n || p == vec (.var n)) then some { name := n } else none, params := ["x", "y"].zip ps, result := M, body }
+#guard refused [tie "p" [vec T, tq] (f "M" []), tie "p" [T, vec tq] (f "M" []), tie "q" [vec T, M] (f "p" [.arg "x", .arg "x"])]
+#guard run [tie "p" [M, T] (f "M" []), tie "p" [T, M] (f "M" []), tie "q" [T, M] (f "p" [.arg "x", .arg "y"])] "q" [m, m] == some (.tied "p" [M, M])
 -- a membership without its method
 #guard refused [.struct "Ft", .implement { trait := "Adds", member := .con "Ft" }]
 

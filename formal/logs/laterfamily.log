@@ -1,15 +1,15 @@
-2027-01-01T22:08:08+01:00 csp14c05 search 1 1 1 family helper later in 600 parts, source c0049c279
-parts done: 600 of 600; programs made before the later definitions: 59722
+2027-01-01T23:22:09+01:00 csp14c05 search 1 1 1 family helper later in 300 parts, source dedc404f1+dirty
+parts done: 300 of 300; programs made before the later definitions: 59722
         accepted  wrong, union  wrong, box   right, kept  not defined  not called   two fit   result   no end
-A         815391             0      134283      11228560            0           0         0   363615        0
-B         767452             0           0       6579354       439105     4210101         0    25758        0
-Cu        712373             0           0       3432921       830927     6964712         0    26034        0
-B'        760712             0           0       9803057       409144     1016359         0    14335        0
-C         750441         28592       49711       4211636       573872     6402267         0    38449        0
-Cb        726183         28592        9908       3592776       811124     6785936         0    26258        0
-C'        693092             0           0       3468392      1208233     6551935         0    26034        0
-D         767452             0       31429       4752730       439105     6036725         0    44155        0
-D'        760712             0           0       2933308       409144     7886108         0    14335        0
+A        2463075             0      212015      31545987            0           0         0  3626721        0
+B        2407499             0           0      19622054       409718    11514215         0    35148        0
+Cu       2284058             0           0      11336718       900192    19309077         0    35424        0
+B'       2361235             0           0      28257414       423605     2864968         0    20413        0
+C        2344761        102076       88356      13753134       636982    17027119         0    58398        0
+Cb       2297868        102076       25816      11751978       880389    18786544         0    36080        0
+C'       2225465             0           0      11502530      1601138    18442319         0    35168        0
+D        2407499             0       52845      15529788       409718    15606481         0   331377        0
+D'       2361235             0           0       8914589       423605    22207793         0    20413        0
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
@@ -28,16 +28,16 @@ against A, with a box, size 1
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
       function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
       @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against A, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
       function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end
       @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 right today, and not taken by B, size 0
@@ -182,16 +182,16 @@ against C, with a box, size 1
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
       function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
       @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 against C, with a box, size 1
       @trait X begin op(x0::X, x1::Self)::Self end
-      function f(x::T)::T where {T <: X}; op(x, x); end
       function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end
       @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::X; op(x, x); end
       f(Dynamic{X}(M()))   # no method of op
 
 right today, and not taken by C, size 0

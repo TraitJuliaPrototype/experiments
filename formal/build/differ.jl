@@ -47,6 +47,16 @@ tB(41, "function f(x::Vec{T})::Vec{T} where {T}; x; end\nfunction f(x::T)::T whe
 tB(42, "function f(x::T)::T where {T}; x; end\nfunction f(x::Vec{T})::Vec{T} where {T}; x; end", A -> A.f(A.M()))
 println("== a method replaced by one with another result")
 tB(51, "function f(x::M)::S; S(); end\nfunction f(x::M)::M; x; end", A -> A.f(A.M()))
+println("== two methods of the module that tie")
+VT, TV = "function f(x::Vec{T}, y::Q)::M where {T,Q}; M(); end", "function f(x::T, y::Vec{Q})::M where {T,Q}; M(); end"
+MT, TM = "function f(x::M, y::T)::M where {T}; M(); end", "function f(x::T, y::M)::M where {T}; M(); end"
+v(A) = A.Vec(A.M(), A.M())
+tB(71, "$VT\n$TV\nfunction g(x::Vec{T})::M where {T}; f(x, x); end", A -> A.g(v(A)))
+tB(72, "$VT\n$TV\nfunction g(x::Vec{M})::M; f(x, x); end", A -> A.g(v(A)))
+tB(73, "$MT\n$TM\nfunction g(x::M)::M; f(x, x); end", A -> A.g(A.M()))
+tB(74, "$MT\n$TM\nfunction g(x::T, y::M)::M where {T}; f(x, y); end", A -> A.g(A.M(), A.M()))
+tB(75, "$MT\n$TM\nfunction g(x::T, y::T)::M where {T}; f(M(), x); end", A -> A.g(A.M(), A.M()))
+tB(76, "function f(x::M, y::X)::M; M(); end\nfunction f(x::X, y::M)::M; M(); end\nfunction g(x::T, y::M)::M where {T<:X}; f(x, y); end\nop(x::M)::M = x\n@implement X M", A -> A.g(A.M(), A.M()))
 println("== x isa X, and then the value as its own type")
 tB(61, "function f(x::T)::T where {T}; x isa X ? x : x; end", A -> A.f(A.M()))
 println("== who adds a member: P and Q, each fully typed")
