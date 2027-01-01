@@ -14,5 +14,5 @@ for (id, v) in sort!(collect(G); by = first)
     println("\n", "="^100, "\n", title(id), "\n   ", length(P), " smallest programs, from ", sum(x -> length(x[2].worlds), v), " violations, in ", length(unique(first.(v))), " of ", length(R), " runs; by law: ", join(("$k $n" for (k, n) in sort!(collect(laws); by = x -> -x[2])), ", "))
     q = sort!(collect(values(P)); by = x -> (x[1][2].size, x[1][2].text)); for x in (id in ("", "session", "plain ") ? q : first(q, 2)); println("-- ", x[1][2].law, "   seed ", join(("$s world $(join(unique(g.worlds), ","))" for (s, g) in first(x, 4)), "; seed ")); print(x[1][2].text); end
 end
-println(); for id in sort!(collect(keys(R[1].stands))); println("finding $id: ", R[1].stands[id] ? "stands" : "gone: its witness in expected.jl answers otherwise"); end
-n = haskey(G, "") ? length(unique(x[2].text for x in G[""])) : 0; println(n == 0 ? "no new violation" : "$n NEW smallest programs"); exit(n == 0 ? 0 : 1)
+println(); for id in sort!(collect(keys(R[1].stands))); println("finding $id: ", state(id, R[1].stands[id])); end; back = count(id -> get(R[1].stands, id, false), REPAIRED)
+n = haskey(G, "") ? length(unique(x[2].text for x in G[""])) : 0; println(n == 0 ? "no new violation" : "$n NEW smallest programs"); exit(n + back == 0 ? 0 : 1)

@@ -227,7 +227,7 @@ function report(groups, ok, t1, t2, nsmall, nq)
     RECORD == "" || serialize(RECORD, (; SEED, worlds = DONE[], refused = UNMADE[], asked = ASKED[], seconds = time() - T0, laws = Dict(l => (length(get(IN, l, ())), get(RAW, l, length(get(HITS, l, ()))), get(FIRST, l, 0), get(LOOKED, l, [0, 0, 0]), says(l)) for l in union(keys(STATIC), keys(TIMED), keys(HITS))), stands = copy(STANDS), 
         groups = [(; id, case = v[1].case, ans = v[1].ans, plain = v[1].plain, law = v[1].case.law, size = size_(v[1].case), worlds = [x.world for x in v], text = join((program(v[1].case, j; ans = v[1].ans, inmodule = ok[key] == :module) for j in eachindex(v[1].ans)), "# and in a fresh session:\n")) for (id, gs) in byid for (key, v) in gs]))
     isempty(NOTES) || (println("\nnotes: $(length(NOTES))"); foreach(n -> println("  ", first(n, 1600)), first(unique(NOTES), 12)))
-    for r in RULES; TRAITS && println("finding $(r.id): ", STANDS[r.id] ? "stands" : "gone: its witness in expected.jl answers otherwise" * (haskey(GONE, r.id) ? "; $(GONE[r.id]) programs of its shape are listed as new" : "")); end
-    println(new == 0 ? "no new violation" : "$new NEW smallest programs"); exit(new == 0 ? 0 : 1)
+    for r in RULES; TRAITS && println("finding $(r.id): ", state(r.id, STANDS[r.id], get(GONE, r.id, 0))); end; back = TRAITS ? count(id -> STANDS[id], REPAIRED) : 0
+    println(new == 0 ? "no new violation" : "$new NEW smallest programs"); exit(new + back == 0 ? 0 : 1)
 end
 haskey(ENV, "LAWS_LOAD_ONLY") || main()      # (a probe loads the functions alone)

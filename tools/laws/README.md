@@ -21,7 +21,7 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 | `--until ID` | takes the worlds in order and stops at the first violation of the rule `ID`: how soon a fault is found |
 | `--keep n` | how many violations of each law are made small at most (30) |
 
-**The exit code** is 1 if a violation is new, 0 if all are known or plain Julia's.
+**The exit code** is 1 if a violation is new or a repaired fault is back, 0 if all are known or plain Julia's.
 
 **Compare two builds** before a merge:
 
@@ -39,7 +39,8 @@ The tool draws small worlds at random: traits, abstract types, structs, wrappers
 - **expected, ID.** A rule we know. Three programs of it at most.
 - **plain Julia's.** v1.13.2 breaks the law too, at the same case with no trait: a trait becomes an abstract type, a membership a declared supertype or nothing. These fail no run.
 - **depends on what the session did before.** Broken in the tool's long session, twice, and not by the program alone. These fail no run: look at them by hand.
-- **finding ID: stands / gone.** Each rule has a witness, a program that shows the fault. "Gone" means that it prints something else now: take the rule out. What it would have taken goes to the next rule that fits and still stands. What no rule takes is listed as new.
+- **finding ID: stands / gone.** Each rule has a witness, a program that shows the fault. "Gone" means that it prints something else now. What it would have taken goes to the next rule that fits and still stands. What no rule takes is listed as new.
+- **finding ID: BACK.** The fault is in the list `REPAIRED` of `expected.jl`, and its witness shows it again. This fails the run. Add an ID to the list when its repair is on `next`: 1164 is there, 1228 follows with `wrap`.
 
 The names: `<:` asks the memberships, `Base.subtype_declared` the declared types only. Laws that end in `0` ask the second.
 

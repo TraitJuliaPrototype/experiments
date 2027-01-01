@@ -1,0 +1,302 @@
+the second build: julia ad32c3a416, TraitWorld eee5c84
+node csp14c11, load 35.49 37.04 33.29, 2027-01-01T22:18:25+01:00, julia f8d7124bbc, TraitWorld eee5c84, tool 251d2edbc
+seed 1: 1798 worlds on two builds in 30 s, 58 s in all; not answered by the first build 1, by the second 0, other memberships accepted 0
+question                  memberships         asked  yes to no  no to yes  one raises
+A <: B                    in force          3447602          0          0           0
+A <: B                    taken back        3409745          0       3777           0
+A under B, declared       in force          3447602          0       4641           0
+A under B, declared       taken back        3409745          0       4596           0
+v isa A                   in force           830415          0          0           0
+v isa A                   taken back         821943          0       1133           0
+A and B meet              in force          3447602          0         13           9
+A and B meet              taken back        3409745          0      10028          28
+typejoin is above both    in force          3447602        756          1           0
+typejoin is above both    taken back        3409745       1054       5590           0
+typejoin is not Any       in force          3447602          0       8406           0
+typejoin is not Any       taken back        3409745          0       8340           0
+
+====================================================================================================
+YES on the first build, NO on the second   16 smallest programs
+-- worlds 413
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+t1 = Y{Y}
+t2 = Y{<:Int}
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 797
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:Float64}
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 797
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:Float64}
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1007
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:DataType}
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1007
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:DataType}
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 173
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{W{T}} where T
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1512
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{T} where T >: Any
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1512
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{T} where T >: Any
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1171 1593
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{T} where T >: X
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1171 1593
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{T} where T >: X
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 1173
+using TraitWorld
+@trait X
+struct W{T, Q <: X} end
+@implement X Int
+t1 = W{Int, Int}
+t2 = W{Any, T} where T
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+-- worlds 250
+using TraitWorld
+@trait X
+struct W{T, Q <: X} end
+@implement X Int
+t1 = W{Int, Int}
+t2 = W{X, T} where T
+println((t1 <: typejoin(t1, t2)) & (t2 <: typejoin(t1, t2)))   # first: true, second: false
+
+====================================================================================================
+one of the two raises, or does not end   9 smallest programs
+-- worlds 1321
+using TraitWorld
+@trait X
+struct W{T <: X, Q} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:Int, <:Int}
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 1569
+using TraitWorld
+@trait X
+struct W{T <: Int, Q <: X} end
+@implement X Type{Type{X}}
+t1 = W{T, Type{Type{X}}} where T
+t2 = W
+println(typeintersect(t1, t2) !== Union{})   # first: true, second: raises TypeError
+-- worlds 146
+using TraitWorld
+@trait X
+struct W{T <: X, Q} end
+@implement X Int
+t1 = W{Int}
+t2 = W{<:Int, T} where T >: Int
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 1569
+using TraitWorld
+@trait X
+struct W{T <: Int, Q <: X} end
+@implement X Type{Type{X}}
+t1 = W{T, Type{Type{X}}} where T
+t2 = W
+delete_membership(X, Type{Type{X}})
+println(typeintersect(t1, t2) !== Union{})   # first: false, second: raises TypeError
+-- worlds 1049
+using TraitWorld
+@trait X
+abstract type A end
+struct W{T <: X, Q <: A} end
+@implement X Int
+t1 = W{Int, T} where T <: X
+t2 = W{Int}
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 751
+using TraitWorld
+@trait X
+abstract type A end
+struct W{T, Q <: X} end
+@implement X Int
+t1 = W{<:X, Int}
+t2 = W{T, Int} where T <: A
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 1506
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct W{T, Q <: X} <: A{T} end
+@implement X Int
+t1 = W{<:X, Int}
+t2 = A{T} where T <: Real
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 570
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct W{T, Q <: X} <: A{T} end
+@implement X Int
+t1 = W{T, Int} where T
+t2 = A{T} where T <: Int
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+-- worlds 1111
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct W{T <: X, Q} <: A{Q} end
+@implement X Int
+t1 = A
+t2 = Union{T, W{Int, <:Int}} where T <: Int
+delete_membership(X, Int)
+println(try typeintersect(t1, t2) !== Union{} catch e; "raises $(nameof(typeof(e)))" end)   # first: raises TypeError, second: true
+
+====================================================================================================
+no on the first build, yes on the second   24 smallest programs
+-- worlds 403
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+t1 = Y{Y}
+t2 = Y
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 403
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+t1 = Y{Y}
+t2 = Y
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 38 138 139 145 250 335
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 38 138 139 145 335
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 139 396 478 492 506 625 744
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 139 396 492 625 744
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 142 382
+using TraitWorld
+@trait X
+abstract type A{T <: X} end
+@implement X Int
+t1 = A{Int}
+t2 = A
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 142
+using TraitWorld
+@trait X
+abstract type A{T <: X} end
+@implement X Int
+t1 = A{Int}
+t2 = A
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 221
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X} end
+t1 = W{Y}
+t2 = W
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 221 300 337
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X} end
+t1 = W{Y}
+t2 = W
+println(typejoin(t1, t2) !== Any)   # first: false, second: true
+-- worlds 221
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X} end
+t1 = W{Y}
+t2 = W
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+-- worlds 221 300 337
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X} end
+t1 = W{Y}
+t2 = W
+println(Base.subtype_declared(t1, t2))   # first: false, second: true
+
+notes: 1
+  world 1540: build 1: crash
