@@ -1,0 +1,295 @@
+# methods at a union made by a workload: 92 of Base and stdlib, 17 of packages
+
+## 1. Base.Pair  julia-vanilla/base/Base.jl:10  (d_makie)
+    B = Union{Nothing, Float64} [option; in sig 1, outside Type{} 0]
+      @eval function (P::Type{Pair{A, B}})(@nospecialize(a), @nospecialize(b)) where {A, B}
+          @inline
+          return $(Expr(:new, :P, :(a isa A ? a : convert(A, a)), :(b isa B ? b : convert(B, b))))
+      end
+
+## 2. Base.axes  julia-vanilla/base/abstractarray.jl:79  (a_script,b_dataframes)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function axes(A::AbstractArray{T,N}, d) where {T,N}
+          @inline
+          d::Integer <= N ? axes(A)[d] : OneTo(1)
+      end
+
+## 3. Base.eltype  julia-vanilla/base/abstractarray.jl:246  (a_script,b_dataframes,c_stats,d_makie)
+    E = Union{Missing, Bool} [option; in sig 2, outside Type{} 1]
+    E = Union{Missing, DataStrings.DataString} [option; in sig 2, outside Type{} 1]
+      eltype(::Type{<:AbstractArray{E}}) where {E} = @isdefined(E) ? E : Any
+
+## 4. Base.ndims  julia-vanilla/base/abstractarray.jl:278  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+      ndims(::AbstractArray{T,N}) where {T,N} = N::Int
+
+## 5. Base.pointer  julia-vanilla/base/abstractarray.jl:1276  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      pointer(x::AbstractArray{T}) where {T} = unsafe_convert(Ptr{T}, cconvert(Ptr{T}, x))
+
+## 6. Base._cat_t  julia-vanilla/base/abstractarray.jl:1873  (a_script,b_dataframes)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      @inline function _cat_t(dims, ::Type{T}, X...) where {T}
+          catdims = dims2cat(dims)
+          shape = cat_size_shape(catdims, X...)
+          A = cat_similar(X[1], T, shape)
+          if count(!iszero, catdims)::Int > 1
+              fill!(A, zero(T))
+          end
+          return __cat(A, shape, catdims, X...)
+
+## 7. Base.grow_to!  julia-vanilla/base/abstractdict.jl:611  (a_script,d_makie)
+    V = Union{Missing, String} [option; in sig 1, outside Type{} 1]
+    V = Union{Nothing, Float64} [option; in sig 1, outside Type{} 1]
+      function grow_to!(dest::AbstractDict{K,V}, itr, st) where {K, V}
+          y = iterate(itr, st)
+          while y !== nothing
+              kv, st = y
+              applicable(iterate, kv) || _throw_dict_kv_error()
+              kst = iterate(kv)
+              kst === nothing && _throw_dict_kv_error()
+              k, kvst = kst
+
+## 8. Base.eltype  julia-vanilla/base/abstractset.jl:3  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Int64} [option; in sig 2, outside Type{} 1]
+    T = Union{Missing, String} [option; in sig 2, outside Type{} 1]
+      eltype(::Type{<:AbstractSet{T}}) where {T} = @isdefined(T) ? T : Any
+
+## 9. Base.copyto!  julia-vanilla/base/array.jl:291  (b_dataframes,c_stats)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 2, outside Type{} 2]
+    T = Union{Missing, Float64} [option; in sig 2, outside Type{} 2]
+      copyto!(dest::Array{T}, doffs::Integer, src::Array{T}, soffs::Integer, n::Integer) where {T} = _copyto_impl!(dest, doffs, src, soffs, n)
+
+## 10. Base._fill!  julia-vanilla/base/array.jl:361  (b_dataframes,c_stats)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 2, outside Type{} 2]
+    T = Union{Missing, Float64} [option; in sig 2, outside Type{} 2]
+      function _fill!(A::AbstractArray{T}, x::T) where T
+          for i in eachindex(A)
+              A[i] = x
+          end
+          return A
+      end
+
+## 11. Base.Array  julia-vanilla/base/array.jl:652  (c_stats)
+    S = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+      Array{T,N}(x::AbstractArray{S,N})         where {T,N,S} = copyto_axcheck!(Array{T,N}(undef, size(x)), x)
+
+## 12. Base.collect_to!  julia-vanilla/base/array.jl:881  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function collect_to!(dest::AbstractArray{T}, itr, offs, st) where T
+          # collect to dest array, checking the type of each result. if a result does not
+          # match, widen the result type and re-dispatch.
+          i = offs
+          while true
+              y = iterate(itr, st)
+              y === nothing && break
+              el, st = y
+
+## 13. Base.setindex!  julia-vanilla/base/array.jl:1017  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Bool} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+      function setindex!(A::Array{T}, x, i::Int) where {T}
+          @_propagate_inbounds_meta
+          x = x isa T ? x : convert(T, x)::T
+          return _setindex!(A, x, i)
+      end
+
+## 14. Base._setindex!  julia-vanilla/base/array.jl:1022  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Bool} [option; in sig 2, outside Type{} 2]
+    T = Union{Missing, DataStrings.DataString} [option; in sig 2, outside Type{} 2]
+      function _setindex!(A::Array{T}, x::T, i::Int) where {T}
+          @_noub_if_noinbounds_meta
+          @boundscheck checkbounds(Bool, A, i) || throw_boundserror(A, (i,))
+          memoryrefset!(memoryrefnew(A.ref, i, false), x, :not_atomic, false)
+          return A
+      end
+
+## 15. Base.__safe_setindex!  julia-vanilla/base/array.jl:1043  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Int64} [option; in sig 2, outside Type{} 2]
+    T = Union{Missing, String} [option; in sig 2, outside Type{} 2]
+      __safe_setindex!(A::Vector{T}, x::T, i::Int) where {T} = (@inline; @_nothrow_noub_meta;
+
+## 16. Base.push!  julia-vanilla/base/array.jl:1339  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, String} [option; in sig 1, outside Type{} 1]
+      function push!(a::Vector{T}, item) where T
+          @inline
+          # convert first so we don't grow the array if the assignment won't work
+          # and also to avoid a dynamic dynamic dispatch in the common case that
+          # `item` is poorly-typed and `a` is well-typed
+          item = item isa T ? item : convert(T, item)::T
+          return _push!(a, item)
+      end
+
+## 17. Base._push!  julia-vanilla/base/array.jl:1347  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Int64} [option; in sig 2, outside Type{} 2]
+    T = Union{Missing, String} [option; in sig 2, outside Type{} 2]
+      function _push!(a::Vector{T}, item::T) where T
+          _growend!(a, 1)
+          @_safeindex a[length(a)] = item
+          return a
+      end
+
+## 18. Base.filter  julia-vanilla/base/array.jl:2994  (a_script)
+    T = Union{Nothing, Float64} [option; in sig 1, outside Type{} 1]
+      function filter(f, a::Array{T, N}) where {T, N}
+          j = 1
+          b = Vector{T}(undef, length(a))
+          for ai in a
+              @inbounds b[j] = ai
+              j = ifelse(f(ai)::Bool, j+1, j)
+          end
+          resize!(b, j-1)
+
+## 19. Base.Array  julia-vanilla/base/baseext.jl:42  (b_dataframes)
+    T = Union{Nothing, CSV.ParsedTable} [option; in sig 1, outside Type{} 0]
+    T = Union{Nothing, Tuple{Float64, Int64}} [option; in sig 1, outside Type{} 0]
+      Array{T,N}(::Nothing, d...) where {T,N} = fill!(Array{T,N}(undef, d...), nothing)
+
+## 20. Base.BroadcastStyle  julia-vanilla/base/broadcast.jl:102  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Bool} [option; in sig 2, outside Type{} 1]
+    T = Union{Missing, Float64} [option; in sig 2, outside Type{} 1]
+      BroadcastStyle(::Type{<:AbstractArray{T,N}}) where {T,N} = DefaultArrayStyle{N}()
+
+## 21. Base.empty  julia-vanilla/base/dict.jl:119  (a_script,d_makie)
+    V = Union{Missing, String} [option; in sig 1, outside Type{} 0]
+    V = Union{Nothing, Float64} [option; in sig 1, outside Type{} 0]
+      empty(a::AbstractDict, ::Type{K}, ::Type{V}) where {K, V} = Dict{K, V}()
+
+## 22. Base.setindex!  julia-vanilla/base/dict.jl:356  (a_script,b_dataframes,c_stats,d_makie)
+    K = Union{Missing, Int64} [option; in sig 2, outside Type{} 2]
+    K = Union{Missing, String} [option; in sig 2, outside Type{} 2]
+      function setindex!(h::Dict{K,V}, v0, key::K) where V where K
+          v = v0 isa V ? v0 : convert(V, v0)::V
+          index, sh = ht_keyindex2_shorthash!(h, key)
+      
+          if index > 0
+              h.age += 1
+              @inbounds h.keys[index] = key
+              @inbounds h.vals[index] = v
+
+## 23. Base.get  julia-vanilla/base/dict.jl:504  (a_script)
+    V = Union{Char, Integer, Tuple{Integer, Integer}} [union; in sig 1, outside Type{} 1]
+    V = Union{Missing, String} [option; in sig 1, outside Type{} 1]
+      function get(h::Dict{K,V}, key, default) where V where K
+          index = ht_keyindex(h, key)
+          @inbounds return (index < 0) ? default : h.vals[index]::V
+      end
+
+## 24. Base._iterate_dict  julia-vanilla/base/dict.jl:701  (d_makie)
+    V = Union{Nothing, Float64} [option; in sig 1, outside Type{} 1]
+      @propagate_inbounds _iterate_dict(t::Dict{K,V}, i) where {K,V} = i == 0 ? nothing : (Pair{K,V}(t.keys[i],t.vals[i]), i == typemax(Int) ? 0 : i+1)
+
+## 25. Base._setindex!  julia-vanilla/base/genericmemory.jl:258  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Char, Integer, Tuple{Integer, Integer}} [union; in sig 2, outside Type{} 2]
+    T = Union{Missing, Float64} [option; in sig 2, outside Type{} 2]
+      function _setindex!(A::Memory{T}, x::T, i1::Int) where {T}
+          ref = memoryrefnew(memoryref(A), i1, @_boundscheck)
+          memoryrefset!(ref, x, :not_atomic, @_boundscheck)
+          return A
+      end
+
+## 26. Base.setindex!  julia-vanilla/base/genericmemory.jl:264  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Char, Integer, Tuple{Integer, Integer}} [union; in sig 1, outside Type{} 1]
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+      function setindex!(A::Memory{T}, x, i1::Int) where {T}
+          @_propagate_inbounds_meta
+          val = x isa T ? x : convert(T,x)::T
+          return _setindex!(A, val, i1)
+      end
+
+## 27. Base.convert  julia-vanilla/base/missing.jl:70  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+      convert(::Type{T}, x) where {T>:Missing} = convert(nonmissingtype_checked(T), x)
+
+## 28. Base.convert  julia-vanilla/base/pointer.jl:30  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      convert(::Type{Ptr{T}}, p::Ptr) where {T} = bitcast(Ptr{T}, p)::Ptr{T}
+
+## 29. Base.unsafe_convert  julia-vanilla/base/pointer.jl:73  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      unsafe_convert(::Type{Ptr{T}}, a::GenericMemory) where {T} = convert(Ptr{T}, getfield(a, :ptr))
+
+## 30. Base.promote_typejoin_union  julia-vanilla/base/promotion.jl:190  (a_script,b_dataframes,c_stats,d_makie,e_ode)
+    T = Union{@NamedTuple{position::Vector{Point{2, Float64}}}, Vector} [union; in sig 1, outside Type{} 0]
+    T = Union{Colon, Int64} [union; in sig 1, outside Type{} 0]
+      function promote_typejoin_union(::Type{T}) where T
+          if T === Union{}
+              return Union{}
+          elseif T isa UnionAll
+              return Any # TODO: compute more precise bounds
+          elseif T isa Union
+              return promote_typejoin(promote_typejoin_union(T.a), promote_typejoin_union(T.b))
+          elseif T isa DataType
+
+## 31. Base.promote_type  julia-vanilla/base/promotion.jl:311  (b_dataframes,c_stats)
+    T = Union{Missing, Float64} [option; in sig 2, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 2, outside Type{} 0]
+      promote_type(::Type{T}, ::Type{T}) where {T} = T
+
+## 32. Base.promote_type  julia-vanilla/base/promotion.jl:313  (a_script,b_dataframes,c_stats)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      promote_type(::Type{Bottom}, ::Type{T}) where {T} = T
+
+## 33. Base.promote_type  julia-vanilla/base/promotion.jl:315  (a_script,b_dataframes,c_stats)
+    S = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    S = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      function promote_type(::Type{T}, ::Type{S}) where {T,S}
+          @inline
+          # Try promote_rule in both orders. Typically only one is defined,
+          # and there is a fallback returning Bottom below, so the common case is
+          #   promote_type(T, S) =>
+          #   promote_result(T, S, result, Bottom) =>
+          #   typejoin(result, Bottom) => result
+          promote_result(T, S, promote_rule(T,S), promote_rule(S,T))
+
+## 34. Base.#promote_typeof##0  julia-vanilla/base/promotion.jl:384  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      promote_typeof(x, y, z, a...) = (@inline; afoldl(((::Type{T}, y) where {T}) -> promote_type(T, typeof(y)), promote_typeof(x, y, z), a...))
+
+## 35. Base.reduce_empty  julia-vanilla/base/reduce.jl:342  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      reduce_empty(::typeof(+), ::Type{T}) where {T} = zero(T)
+
+## 36. Base.convert  julia-vanilla/base/some.jl:34  (b_dataframes)
+    T = Union{Nothing, Tuple{Float64, Int64}} [option; in sig 2, outside Type{} 1]
+      convert(::Type{T}, x::T) where {T>:Nothing} = x
+
+## 37. Base.check_parent_index_match  julia-vanilla/base/subarray.jl:42  (b_dataframes,c_stats)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+      check_parent_index_match(parent::AbstractArray{T,N}, ::NTuple{N, Bool}) where {T,N} = nothing
+
+## 38. Base.unaliascopy  julia-vanilla/base/subarray.jl:114  (b_dataframes,c_stats)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function unaliascopy(V::SubArray{T,N,A,I,LD}) where {T,N,A<:Array,I<:Tuple{Vararg{Union{ScalarIndex,AbstractRange{<:ScalarIndex},Array{<:Union{ScalarI
+          dest = Array{T}(undef, _trimmedshape(V.indices...))
+          trimmedpind = _trimmedpind(V.indices...)
+          vdest = trimmedpind isa Tuple{Vararg{Union{Slice,Colon}}} ? dest : view(dest, trimmedpind...)
+          copyto!(vdest, view(V, _trimmedvind(V.indices...)...))
+          indices = map(_trimmedindex, V.indices)
+          stride1 = LD ? compute_stride1(dest, indices) : 0
+          offset1 = LD ? compute_offset1(dest, stride1, indices) : 0
+
+## 39. Base.setindex!  julia-vanilla/base/subarray.jl:378  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function setindex!(V::SubArray{T,N}, x, I::Vararg{Int,N}) where {T,N}
+          @inline
+          @boundscheck checkbounds(V, I...)
+          @inbounds V.parent[reindex(V.indices, I)...] = x
+          V
+      end
+
+## 40. Core.GenericMemory  julia-vanilla/base/boot.jl:588  (a_script,b_dataframes,c_stats,d_makie)
+    T = Union{Char, Integer, Tuple{Integer, Integer}} [union; in sig 1, outside Type{} 0]
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 0]
+      (self::Type{GenericMemory{kind,T,addrspace}})(::UndefInitializer, m::Int) where {T,addrspace,kind} = memorynew(self, m)

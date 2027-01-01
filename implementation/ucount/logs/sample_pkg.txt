@@ -1,0 +1,175 @@
+# methods at a union made by a workload: 99 of Base and stdlib, 20 of packages
+
+## 1. CSV._stringvector  sDJIi/src/core.jl:2588  (b_dataframes)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 0]
+      _stringvector(::Type{T}, payloads, buffers::Vector{Vector{UInt8}}) where {T} =
+          StringVector{T}(payloads, buffers, Val(:trusted))
+      
+      # Re-point an owned-buffer view while preserving its length and four-byte
+      # prefix. Assembly uses this when a chunk-private buffer is adopted by a final
+      # column under a different buffer index.
+      @inline function repoint_payload(p::DataStringPayload, bufidx::Integer,
+                                       offset0::Integer)
+
+## 2. DataAPI.defaultarray  atdEM/src/DataAPI.jl:16  (b_dataframes)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 0]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      defaultarray(::Type{T}, N) where {T} = Array{T, N}
+
+## 3. DataFrames.groupreduce_init  src/groupeddataframe/fastaggregates.jl:69  (b_dataframes)
+    U = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function groupreduce_init(op, condf, adjust,
+                                incol::AbstractVector{U}, gd::GroupedDataFrame) where U
+          T = Base.promote_union(U)
+      
+          if op === Base.add_sum
+              initf = zero
+          elseif op === Base.mul_prod
+              initf = one
+
+## 4. DataFrames.copyto_widen!  src/groupeddataframe/fastaggregates.jl:138  (b_dataframes)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+      function copyto_widen!(res::AbstractVector{T}, x::AbstractVector) where T
+          @inbounds for i in eachindex(res, x)
+              val = x[i]
+              S = typeof(val)
+              if S <: T || promote_type(S, T) <: T
+                  res[i] = val
+              else
+                  newres = Tables.allocatecolumn(promote_type(S, T), length(x))
+
+## 5. DataFrames.hashrows_col!  src/groupeddataframe/utils.jl:3  (b_dataframes)
+    T = Union{Nothing, String} [option; in sig 1, outside Type{} 1]
+      function hashrows_col!(h::Vector{UInt},
+                             n::Vector{Bool},
+                             v::AbstractVector{T},
+                             rp::Nothing,
+                             firstcol::Bool) where T
+          @spawn_for_chunks 100_000 for i in eachindex(h)
+              @inbounds begin
+                  el = v[i]
+
+## 6. DataFrames.similar_missing  src/join/composer.jl:8  (b_dataframes)
+    T = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+      similar_missing(dv::AbstractArray{T}, dims::Union{Int, Tuple{Vararg{Int}}}) where {T} =
+          fill!(similar(dv, Union{T, Missing}, dims), missing)
+      
+      similar_outer(leftcol::AbstractVector, rightcol::AbstractVector, n::Int) =
+          Tables.allocatecolumn(promote_type(eltype(leftcol), eltype(rightcol)), n)
+      
+      const OnType = Union{SymbolOrString, NTuple{2, Symbol}, Pair{Symbol, Symbol},
+                           Pair{<:AbstractString, <:AbstractString}}
+
+## 7. DataStrings.StringVector  sr2Hk/src/DataStrings.jl:594  (b_dataframes)
+    ELT = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 0]
+          function StringVector{ELT}(
+              payloads::Vector{StringPayload},
+              buffers::Vector{Vector{UInt8}},
+          ) where {ELT}
+              _check_string_elt(ELT)
+              _validate_column(payloads, buffers, Missing <: ELT, "DataString")
+              owned = copy(buffers)
+              push!(owned, UInt8[]) # private append-only arena for column edits
+
+## 8. DataStrings.StringVector  sr2Hk/src/DataStrings.jl:604  (b_dataframes)
+    ELT = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 0]
+          function StringVector{ELT}(
+              payloads::Vector{StringPayload},
+              buffers::Vector{Vector{UInt8}},
+              ::Val{:trusted},
+          ) where {ELT}
+              _check_string_elt(ELT)
+              owned = copy(buffers)
+              push!(owned, UInt8[]) # private append-only arena for column edits
+
+## 9. DataStrings.getindex  sr2Hk/src/DataStrings.jl:632  (b_dataframes)
+    ELT = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+      Base.@propagate_inbounds @inline function Base.getindex(
+          v::StringVector{ELT},
+          i::Int,
+      ) where {ELT}
+          @boundscheck checkbounds(v.payloads, i)
+          @inbounds p = v.payloads[i]
+          len = payloadlength(p)
+          len < 0 && return missing
+
+## 10. DataStrings.copy  sr2Hk/src/construct.jl:131  (b_dataframes)
+    ELT = Union{Missing, DataStrings.DataString} [option; in sig 1, outside Type{} 1]
+      Base.copy(v::StringVector{ELT}) where {ELT} = StringVector{ELT}(copy(v.payloads),v.buffers)
+
+## 11. Missings.disallowmissing  k2ZMQ/src/Missings.jl:47  (b_dataframes,c_stats)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      disallowmissing(x::AbstractArray{T}) where {T} = convert(AbstractArray{nonmissingtype(T)}, x)
+
+## 12. Observables._  YdEbO/src/Observables.jl:78  (d_makie)
+    T = Union{Inside, Outside, Mixed} [union; in sig 1, outside Type{} 0]
+          function Observable{T}(@nospecialize(val); ignore_equal_values::Bool=false) where {T}
+
+## 13. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:38  (b_dataframes)
+    T = Union{Missing, String} [option; in sig 3, outside Type{} 2]
+          function PooledArray{T,R,N,RA}(rs::RefArray{RA}, invpool::Dict{T, R},
+                                         pool::Vector{T}=_invert(invpool),
+                                         refcount::Threads.Atomic{Int}=Threads.Atomic{Int}(1)) where {T,R,N,RA<:AbstractArray{R, N}}
+              # we currently support only 1-based indexing for refs
+              # TODO: change to Base.require_one_based_indexing after we drop Julia 1.0 support
+              for ax in axes(rs.a)
+                  if first(ax) != 1
+                      throw(ArgumentError("offset arrays are not supported but got an array with index other than 1"))
+
+## 14. PooledArrays.PooledArray  Vy2X0/src/PooledArrays.jl:87  (b_dataframes)
+    T = Union{Missing, String} [option; in sig 2, outside Type{} 2]
+      @inline PooledArray(refs::RefArray{RA}, invpool::Dict{T,R}, pool::Vector{T}=_invert(invpool),
+                  refcount::Threads.Atomic{Int}=Threads.Atomic{Int}(1)) where {T,R,RA<:AbstractArray{R}} =
+          PooledArray{T,R,ndims(RA),RA}(refs, invpool, pool, refcount)
+      
+      # workaround https://github.com/JuliaLang/julia/pull/39809
+      _our_copy(x) = copy(x)
+      
+      function _our_copy(x::SubArray{<:Any, 0})
+
+## 15. StatsBase.#_addcounts!#128  xQgEK/src/counts.jl:272  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      function _addcounts!(::Type{T}, cm::Dict, x; alg = :auto) where T
+
+## 16. StatsBase._addcounts!  xQgEK/src/counts.jl:272  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      function _addcounts!(::Type{T}, cm::Dict, x; alg = :auto) where T
+
+## 17. StatsBase.addcounts_dict!  xQgEK/src/counts.jl:286  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function addcounts_dict!(cm::Dict{T}, x) where T
+          for v in x
+              index = ht_keyindex2!(cm, v)
+              if index > 0
+                  cm.vals[index] += 1
+              else
+                  Base._setindex!(cm, 1, v, -index)
+              end
+
+## 18. StatsBase.radixsort_safe  xQgEK/src/counts.jl:348  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 0]
+      radixsort_safe(::Type{T}) where T = T<:BaseRadixSortSafeTypes
+
+## 19. StatsBase.rle  xQgEK/src/misc.jl:21  (c_stats)
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function rle(v::AbstractVector{T}) where T
+          n = length(v)
+          vals = T[]
+          lens = Int[]
+      
+          n>0 || return (vals,lens)
+      
+          cv = v[1]
+
+## 20. StatsBase.summarystats  xQgEK/src/scalarstats.jl:980  (c_stats)
+    T = Union{Missing, Float64} [option; in sig 1, outside Type{} 1]
+    T = Union{Missing, Int64} [option; in sig 1, outside Type{} 1]
+      function summarystats(a::AbstractArray{T}) where T<:Union{Real,Missing}
+          # `mean` doesn't fail on empty input but rather returns `NaN`, so we can use the
+          # return type to populate the `SummaryStats` structure.
+          s = T >: Missing ? collect(skipmissing(a)) : a
+          m = mean(s)
+          stdev = std(s, mean=m)
+          R = typeof(m)
+          n = length(a)
