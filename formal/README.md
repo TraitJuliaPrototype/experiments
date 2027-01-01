@@ -3,7 +3,7 @@
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
-- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 37 programs that were run on both.
+- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 45 calls that were run on both, 19 wrong and 26 right.
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
@@ -30,10 +30,10 @@ To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example f
 
 `build/logs/known.log`, `build/logs/found.log`: julia f8d7124bbc, TraitWorld eee5c84, product setting. `Vec{T}`, a struct with two fields of type `T`, stands for a vector.
 
-- **Wrong, 8 programs:** 1118 (with a bound and without), 1181, 1206, 1182, 1184, each also through a checked caller, and two that the work brought (1263, 1264). All pass the package check and end in `MethodError`. The model says the same of each.
-- **Right, 18 programs,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
+- **Wrong, 19 calls:** 1118 (with a bound and without), 1181, 1206, 1182 and 1184, each also through a checked caller, and seven that the work brought (§4). All pass the package check and end in `MethodError`. The model says the same of each.
+- **Right, 26 calls,** at one type, at a union, at boxes, at `OneOf{Union{M,S}}` (1211), and at a type that joins after the check. All pass and give their value, in both.
 - **Three programs are refused** by the model's check, so that it does not pass everything. They were not run on the build.
-- **What the build corrected in the model.** A box hands an operation on by unwrapping the receiver alone, so `plus(box, M())` works and `plus(box, box)` does not. A declared result converts: `again(box)::T` is a box again. And a call at a box is settled by the declaration, which I had expected to be refused (1263).
+- **What the build corrected in the model.** A box hands an operation on by unwrapping the receiver alone, so `plus(box, M())` works and `plus(box, box)` does not. A declared result converts: `again(box)::T` is a box again. And a trait's declaration settles a call at a box too; I had expected the check to refuse it (1263).
 
 ## 3. The options
 
@@ -96,12 +96,12 @@ COVER
 
 ## 7. Chosen here (mine)
 
-- **The check at a known type reads the method table,** and the trait's declaration only where no method covers the call. The build asks the declaration first. No known case tells the two apart.
 - **A method narrower than another has a result within the other's,** or it is refused (`agree`). The build holds methods to declared signatures (traits §6.5); without this rule a later method breaks every option.
 - **A test `x isa X` of a type that is not in `X`** is read as if it were, since it may join later.
 - **An argument typed by a union is read part by part.**
 - **"Mixed" in B is read at any depth:** `Vec{Union{M,S}}` as an argument's type counts.
 - **In C as worded a box is one type,** since Julia's concrete types hold it.
+- **The model's annotation takes no union.** The build's `@enforce_concrete_only` takes small ones: `addc(v::Vec{T})` with the annotation passes at `Vec{Union{M,S}}` and raises (`found.log`), which is question 2 of the unions note.
 
 ## 8. Next
 
