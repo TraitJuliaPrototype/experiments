@@ -6,13 +6,14 @@
 
 **What would change the design:** code that is stale because "under its wrapper" is answered without an edge, or plain types answered otherwise than in v1.13.2.
 
-**Base of the comparison:** julia `next` f8d7124bbc, TraitWorld eee5c84. **Built:** julia `wrap` 0e4d142833 (three commits), the same TraitWorld. Before `tjoin`: a7867d742d. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared.
+**Base of the comparison:** julia `next` f8d7124bbc, TraitWorld eee5c84. **Built:** julia `wrap` ad32c3a416 (four commits; the numbers below are of 0e4d142833, the third, but for "The laws" and the oracles), the same TraitWorld. Before `tjoin`: a7867d742d. v1.13.2 is 45b6d15e34. Machine: PIK compute nodes, shared.
 
 ## The rule
 
 - **A bound that a wrapper itself puts on its parameter is given.** It was asked when the type was made. `<:` does not ask it again, in any world. So `W{Int,M} <: W`, by the declared types too.
 - **A tighter bound is asked** as any other. `V{Int,M} <: (V{P,X} where {P, X<:Marked})`, with `V` unbounded, holds by the membership and not by the declared types.
 - **Given at one place only.** In `Tuple{W{Int,X}, X} where X<:Marked` the second `X` is asked, in either order.
+- **Given only where the question leaves every variable as it is.** In `W{<:T,T} where T` the bound names an open variable, which would take the wrapper's bound for its value. There the parameter is asked, as before the stage.
 - **What is built from types that exist asks no membership:** the join of two types, and a type with another name for a variable.
 - **Plain bounds are asked as in v1.13.2.** The rule acts only where an open set is involved.
 
@@ -54,7 +55,7 @@ On the base, `isa` and `<:` contradicted each other after the membership was tak
 | The random programs of `tjoin/random.sh` | **Met.** 0 stale answers. The counts of `tjoin`, line by line; in one run two image programs left no result ("Left open") | `logs/tjoin/random/`, `logs/late-again.log` |
 | Random types against a declared model (new) | 48 seeds of 12 programs, 186,624 answers of compiled code, 0 wrong. The base has 39 to 58 wrong a seed | `logs/rand-{base,wrap}.log` |
 | Julia's own tests | The same counts and the same failures as `tjoin` | `logs/tjoin/jltests-wrap.log` |
-| The nine oracles | **Met: no failing item that `tjoin` does not have.** Gates 353 of 355 (n75, n130: known), corpus 479 of 484, lib 29 of 29; suites, base, scan, record: the known items only, the same; mbuilds and sagc pass. `record` read 423,056 calls (`tjoin`: 422,995) | `../oracle-runs/wrap/summary.md`, against `../oracle-runs/tjoin/` |
+| The nine oracles | **Met: no failing item that `tjoin` does not have.** Gates 353 of 355 (n75, n130: known), corpus 479 of 484, lib 29 of 29; suites, base, scan, record: the known items only, the same; mbuilds and sagc pass. `record` read 423,056 calls (`tjoin`: 422,995) | `../oracle-runs/wrap/summary.md`, against `../oracle-runs/tjoin/`; again on ad32c3a416: `../oracle-runs/wrap2/`, the same failing items |
 
 **The time of a join.** The copy of `typejoin` in the stage's image takes 3.5 ns more on numeric types. In the runtime such a pair takes the path it took before, with one test more at most.
 
@@ -65,6 +66,22 @@ On the base, `isa` and `<:` contradicted each other after the membership was tak
 | the stage's source, the same way | | 62.1 to 62.9 ns |
 
 So most of the difference is where the code lies, not what it does; about 1 ns is left.
+
+## The laws
+
+Before the merge the checker of stage `laws` ran on the base and on the stage, six seeds of 90 s (`logs/laws-{base,wrap}.log`). It found a fault that the oracles, the gates and `probes/random.jl` had passed:
+- `W{Int,Int}() isa (W{<:T,T} where T)` was true on the base and false on the stage at 0e4d142833. The wrapper's bound was compared with the open `T`, which took it for its value. Repaired in ad32c3a416 (`binds_none`), with eight shapes in gate n420.
+
+Then both builds were asked the same questions at 1,000 random worlds of types, memberships and removals, 15 million answers (`logs/laws-compare.log`):
+
+| Question | yes to no | no to yes |
+|---|---|---|
+| `<:`, `isa`, a meet that is not empty, the declared relation; memberships in force | 0 | 2,313 (the declared relation, and 10 meets) |
+| the same, after the memberships are taken back | 0 | 7,759 |
+| a join that is above both types | 837 | 2,423 |
+
+- **The 837 joins:** in the 30 looked at, one type has a variable that does not state the wrapper's bound, as `W{T,S} where T`. v1.13.2 gives the same join, `W`, and there too `<:` does not see that the type is under it. The base gave `Any` or a trait.
+- **Three laws fail in new places** (finding 1273; L1.trans0, L2.under0, L2.above0), each beside an answer that was wrong and is right now: what a type gives by being made is not given further on (`W{Int} ≤ W ≤ A{<:X}`, not `W{Int} ≤ A{<:X}`), nor at another spelling of either side (`W{T} where Int<:T<:Int`; `W{<:T} where T<:X`, which equals `W`).
 
 ## Who else asks the declared relation
 
