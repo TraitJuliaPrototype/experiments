@@ -108,14 +108,15 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 | `family`, 2 1 | 69,304 | 67,002 | 66,016 | 66,575 | 67,002 |
 | `family`, 1 3 | 236,998 | 226,576 | 225,884 | 229,622 | 226,576 |
 | `helper`, 2 1 | 147,242 | 145,474 | 135,250 | 134,814 | 145,474 |
-| `family helper later`, 1 1 1 | 815,391 | 760,712 | 693,092 | 712,373 | 760,712 |
+| `family helper later`, 1 1 1 (E-1033) | 778,957 | 734,473 | 660,787 | 679,201 | 734,473 |
 | `family helper`, 1 2 | 4,478,067 | 4,133,289 | 3,923,972 | 4,055,502 | 4,133,289 |
 | `helper`, 1 3 | 1,987,185 | 1,958,757 | 1,957,497 | 1,956,618 | 1,958,757 |
 | `helper later`, 1 1 3 | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
 
-- The logs name three commits: the model is the same in all of them, and the later ones changed examples and this page. "dirty" is this page and the logs.
+- **The model changed with E-1033 (§9).** `family`, `helper` and `family helper later` were run again with it. The other rows are of stage `formal`; the change touches only what a later definition may be (`later`) and plain methods.
+- The other logs name four commits: the model is the same in all of them, and the later ones changed examples and this page. "dirty" is this page and the logs.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
-- **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.5 to 2.3 % of the calls did. This is no proof, and only up to these sizes.
+- **No call of a repaired option ended in "no method" in any row.** One step beyond these sizes the model of stage `formal` did have one, by a fault of its own (§9, "Found on the way"). Under today's rule 0.5 to 2.3 % of the calls did. This is no proof, and only up to these sizes.
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
 
@@ -148,7 +149,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 - **Yes, as far as the search goes** (`Cf`): no call of a checked method ended in "no method".
 - **From a script that hands `[1.0, missing]` to checked code it takes:** each method with the vector's element type as a named variable, `f(v::Vector{T}) where {T}`; and each trait whose methods a checked package wrote, TraitTables' `Column` first. It leaves `f(xs::Iterable)` and the other traits that Base's own methods serve.
 - **The second loss is too much:** a table could hold no column with a missing cell. Read by the signature alone, the rule is too strict, not wrong.
-- **The repair: one type only where the body needs it** (`Ci`, "C by need"). The check reads a method with its variable open. If that passes, the variable takes unions. The search found no counterexample to it either, and in the shapes below it keeps 78 to 91 % of the right calls, where C' keeps 30 to 65 %.
+- **The repair: one type only where the body needs it** (`Ci`, "C by need"). The check reads a method with its variable open. If that passes, the variable takes unions. The search found no counterexample to it either, and in the shapes below it keeps 75 to 91 % of the right calls, where C' keeps 29 to 65 %.
 
 ### The rule, exactly
 
@@ -170,7 +171,7 @@ All of these are `#guard`s in `Formal/Families.lean`.
 1. **One type has to be part of a method's signature.** A checked `both(v::Vec{T})` must not replace the plain one that is written the same. If it does, both moments fail: decided once, `Vec{U}` is a member without a method; decided again, it leaves the trait, and a caller that was checked raises (`replacedByWriting`).
 2. **But it must not count in the order of methods,** except between two that are written the same. By sets, `g(v::Vec{T})` and `g(v::Vec{<:X})` are not ordered under C, and both fit a `Vec{M}`: today's right call is ambiguous. My first version did that, and the search showed 5,118 such calls in `family later plain` 1 1 1 (that log is in commit 0f35d4dad).
 3. **A plain method is trusted, as everywhere.** If its body calls checked code that takes one type, the union raises inside the plain method. The search counts these apart ("in plain"). With Base's methods it does not arise.
-4. **The ambiguity check has to know one type.** Two methods overlap, `k(v::Vec{<:Any}, y)` and `k(v, y::Vec{<:Any})`, and a joint method settles it. If the joint one is one type's, it is not there at a union, and the two are ambiguous: a `MethodError` in a checked caller that is right today (`joint`). Found by hand; no shape of the search has two such methods. This holds for every form of C, C' too, and for none of A, B'. Such a pair has to be reported as an ambiguity is today, when the methods are defined or loaded together.
+4. **The ambiguity check has to know one type.** Two methods overlap, `k(v::Vec{<:Any}, y)` and `k(v, y::Vec{<:Any})`, and a joint method settles it. If the joint one is one type's, it is not there at a union, and the two are ambiguous: a `MethodError` in a checked caller that is right today (`joint`). Found by hand; no shape of the search has two such methods. This holds for C' and each form of C in this section, not for A and B'; `Cu` refuses the caller. Such a pair has to be reported as an ambiguity is today, when the methods are defined or loaded together.
 
 ### The options beside each other
 
@@ -186,7 +187,8 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 | `family helper later` 1 1 1 (checked methods only) | 10,868,797 | 87 % | 31 % | 31 % | 48 % | 79 % |
 | `family plain` 2 1 | 2,551,892 | not run | 36 % | 45 % | 53 % | 83 % |
 | `helper plain` 2 1 | 2,138,052 | not run | 63 % | 63 % | 63 % | 87 % |
-| `family later plain` 1 1 1 | 6,197,241 | not run | 32 % | 40 % | 48 % | 80 % |
+| `family later plain` 2 1 1 | 91,460,184 | not run | 33 % | 42 % | 51 % | 80 % |
+| `family helper later plain` 1 1 1 | 140,715,419 | not run | 29 % | 37 % | 46 % | 75 % |
 
 **What `Ci` costs**
 - **What a method takes follows from its body.** A new line in a body can close the method to unions, and nothing in the signature shows it. A tool can: the check knows the line. For an exported function I would have the author write it, one way or the other.
@@ -227,9 +229,22 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 
 | Shape (sizes of `f`, before, after) | accepted today | by Cf | by Ck | by Ci |
 |---|---|---|---|---|
-@@ROWS@@
+| `family`, 2 1 | 69,304 | 66,016 | 68,003 | 68,003 |
+| `helper`, 2 1 | 147,242 | 135,250 | 135,250 | 144,550 |
+| `family helper later`, 1 1 1 | 778,957 | 660,787 | 734,435 | 752,577 |
+| `plain`, 3 (`f` alone) | 165,319 | 164,118 | 164,118 | 164,118 |
+| `family plain`, 2 1 | 129,185 | 124,667 | 126,654 | 126,654 |
+| `family plain`, 1 3 | 474,760 | 461,274 | 469,708 | 469,708 |
+| `helper plain`, 2 1 | 285,061 | 270,906 | 271,442 | 280,742 |
+| `helper plain`, 1 3 | 3,973,622 | 3,928,548 | 3,928,548 | 3,936,373 |
+| `later plain`, 2 0 1 | 134,019 | 132,152 | 132,152 | 132,152 |
+| `family later plain`, 2 1 1 | 4,528,701 | 4,366,909 | 4,427,294 | 4,427,294 |
+| `helper later plain`, 2 1 1 | 7,059,873 | 6,691,058 | 6,702,002 | 6,902,746 |
+| `family helper plain`, 1 1 | 214,564 | 197,182 | 206,058 | 210,550 |
+| `family helper later plain`, 1 1 1 | 9,987,460 | 9,097,374 | 9,545,922 | 9,733,202 |
 
 - **No call of C', Cf, Cg, Ck or Ci ended in "no method" in checked code, in any row,** nor in an ambiguity or a result outside the declared one. The same holds for `Cu`, B' and D' in the rows without `plain`. This is a search, not a proof.
+- Not finished: `helper later` 1 1 3 and `family helper plain` 1 2 with the new options; I stopped them.
 - `plain`: each method before `f` is tried checked and plain; a membership's method also with an unnamed variable; `later` after a membership is one more method of the operation.
 - **Not in the model:** a trait's parameter (`Indexable{T}`). `f(xs::Indexable{T}) where {T}` has a named variable, so I expect C to refuse it at a union and `Ci` to take it where the body allows; the search says nothing on it. Nor are fields of traits, default methods, and patterns such as `Vec{Union{Missing,T}}`.
 - In the model a plain method has a declared result, which is asserted. A plain method whose result is only inferred is trusted for more than the model shows.
