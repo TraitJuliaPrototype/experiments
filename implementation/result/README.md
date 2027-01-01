@@ -143,6 +143,9 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 - `map(area, v)` and a broadcast call the operation from Base's code: that is plain code's call, by part 1's choice.
 - Code of `Main` knows the traits that are loaded when it is compiled. One that is loaded later binds it only where the code is compiled again.
 - At an abstract argument type a later membership can not always be recorded.
+- **A fault left open: a right value raises at a boxed receiver** (`probe/type_in_tuple.jl`, its log). `nx(::P2) = (Int, 1)`, declared `Tuple{Ty,Int}` where the trait `Ty` has `Type{Int}` for a member. The value is a `Tuple{DataType,Int}`, by `isa` no `Tuple{Ty,Int}`.
+  - At a known receiver and at `x::Nx` the value is taken (`held_result`). From a `Vector{Nx}` the call raises in the declared result: `declared_operation_result` is not widened. The base refuses the method at its `@implement`, so no code that ran before breaks.
+  - The fix is to widen there too, and in the bounds check, which reads the same function (`bounds.jl`). That file is another stage's now, so it is left.
 - `positive_fold_blocked` calls some answers a membership's that the declared types prove: `Union{Nothing,Tuple{X,Int}} <: Union{Nothing,Tuple{X,Any}}`. The stage asks the declared types first; its other callers do not.
 
 ### The oracles, on the final heads
@@ -217,4 +220,4 @@ The last two correct part 1's table: nobody needs the first use for them.
 - Gates: `[A=base] [ALL=1] tools-local/onnode.sh -c 12 -m 80G -t 1:00:00 -- bash probe/gates.sh n410 n411 n412 n413`
 - Speed and plain code: `N=3 tools-local/onnode.sh -c 4 -m 40G -t 1:30:00 -- bash probe/speed.sh`
 - The records: `tools-local/onnode.sh -c 4 -m 30G -t 0:40:00 -- bash probe/edges.sh`
-- The trial: `GATES=1 N=5 tools-local/onnode.sh -c 20 -m 120G -t 1:30:00 -- bash probe/nocheck.sh`
+- The trial (first `git worktree add wt/result-nocheck-tw result-nocheck` in TraitWorld): `GATES=1 N=5 tools-local/onnode.sh -c 20 -m 120G -t 1:30:00 -- bash probe/nocheck.sh`
