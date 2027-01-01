@@ -240,3 +240,16 @@ The user's question: a trait that says a container gives back exactly its elemen
 | `Vector{Union{Int,Float64}}`, `Vector{Union{Missing,Float64}}` | **let through, `MethodError` in `pick`** | the same |
 
 The annotation takes a union of at most four concrete types for concrete (traits §14). That is all that is missing. The refusal is an error at the member's first use: `<:` still says that the vector is a member.
+
+## Addendum 2 (the main session, 2026-12-27): the count of part 1b with `Option` in the packages
+
+The same walk on julia a7867d742d, TraitWorld e5f10ba, TraitTables 1167d9a, TraitCSV 6e96d88, TraitMakie 54c8492, TraitDifferentialEquations aecc5dc, experiments eedc4625a (`HEADS=… setup2.sh`, `WALK=walk-opt JTREE=opt-julia walks.sh`; `logs/walk-opt/`, `logs/walk_table-opt.log`). Every suite exits 0. `steps.jl` writes `Option{Float64}` in its schema.
+
+| Instances with a named variable that is no single type | Before | With `Option` |
+|---|---|---|
+| all | 101 | 50 |
+| a tag, no element type: `Table{Any}`, a table with no schema | 12 | 12 |
+| `cell`, `nrows` at `T = Any` or `Column`, inferred only | 23 | 23 |
+| **mixed elements** | **66** | **15** |
+
+The 15: a `SortedMap` at `Union{Nothing,Float64}`, and its printing (8); `Union{Missing,String15}` (3), which TraitCSV's extension for InlineStrings still writes; a printed `Vector{Union{Missing,Bool}}` (2); a column of `Any` in a test (2). In the demonstration session none is left. Through a parameter without a name (`c::Column`) 13 instances are left in the ports' tests for 101, none in the session for 100.

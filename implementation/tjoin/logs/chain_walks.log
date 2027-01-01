@@ -1,0 +1,69 @@
+# chain_walks.py --all on julia f8d7124bbc
+Compiler/src/abstractinterpretation.jl:277	s = s.super	ends: until `Any`
+Compiler/src/abstractinterpretation.jl:1149	(a isa Type && b isa Type && a <: b && b <: a) || return true	precision only: two inputs equal by a membership count as the same; they are asked again where they are used
+Compiler/src/abstractlattice.jl:194	return covers(𝕃, a, b) && covers(𝕃, b, a)	by the declared types (E-1017)
+Compiler/src/tfuncs.jl:1732	c = c.super	ends: until `Any`
+Compiler/src/typelattice.jl:558	return covers(lattice, a, b) && covers(lattice, b, a)	by the declared types (E-1017)
+Compiler/src/typelimits.jl:65	super = supertype(super)	ends: until `Any`
+Compiler/src/typelimits.jl:772	a = a.super	ends: `tname_intersect` names a type on both chains, or stops at `Any`
+Compiler/src/typelimits.jl:779	b = b.super	ends: `tname_intersect` names a type on both chains, or stops at `Any`
+Compiler/src/typelimits.jl:783	a = a.super	ends: `tname_intersect` names a type on both chains, or stops at `Any`
+Compiler/src/typelimits.jl:845	ui = ui.super	ends: `tname_intersect` names a type on both chains, or stops at `Any`
+Compiler/src/typelimits.jl:849	uj = uj.super	ends: `tname_intersect` names a type on both chains, or stops at `Any`
+base/experimental.jl:360	ex_supertype = supertype(ex_supertype)	ends: until `Any`. A hint registered at a trait is not shown for a member by `@implement` (a finding)
+base/promotion.jl:117	s = getfield(s, :super)::DataType	by the declared types: the walk stops at the name or at `Any` (E-1017)
+base/promotion.jl:141	if ai === bi || (isa(ai,Type) && isa(bi,Type) && invoke(subtype_declared, Tuple{Any, Any}, ai, bi) && invoke(subtype_declared, Tup	by the declared types (E-1017)
+base/promotion.jl:156	b = getfield(b, :super)::DataType	ends: until `Any`
+base/reflection.jl:317	T = supertype(T)	ends: until `Any`; asks for a declared name
+base/reflection.jl:332	T = supertype(T)	ends: until `Any`; asks for a declared name
+base/show.jl:1286	typ = supertype(typ)	ends: until `Any`; prints the declared supertypes
+src/ast.c:132	for (; t->super != t; t = t->super)	ends: by name, until `Any` (or the chain's end)
+src/builtins.c:1451	c = (jl_value_t*)((jl_datatype_t*)c)->super;	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:241	for (jl_datatype_t *d = (jl_datatype_t*)T; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:655	for (jl_datatype_t *d = S; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:1361	for (jl_datatype_t *d = (jl_datatype_t*)uw; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:1385	for (jl_datatype_t *d = pd; d != NULL; d = d == jl_any_type ? NULL : d->super)	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:1388	for (jl_datatype_t *d = qd; d != NULL; d = d == jl_any_type ? NULL : d->super)	ends: by name, until `Any` (or the chain's end)
+src/datatype.c:1750	for (jl_datatype_t *d = (jl_datatype_t*)pattern; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/gf.c:4378	for (; t->name != above->name; t = t->super)	ends: by name, until `Any` (or the chain's end)
+src/gf.c:6427	for (jl_datatype_t *d = dt; member != NULL && !*memb && d != NULL && d != jl_any_type; d = d->super)	ends: by name, until `Any` (or the chain's end)
+src/gf.c:6430	for (jl_datatype_t *d = (jl_datatype_t*)jl_unwrap_unionall(member->wrapper); !*memb && d != NULL && d != jl_any_type; d = d->super	ends: by name, until `Any` (or the chain's end)
+src/gf.c:9188	for (jl_datatype_t *t = (jl_datatype_t*)at; t != jl_any_type; t = t->super)	ends: by name, until `Any` (or the chain's end)
+src/gf.c:9747	for (jl_datatype_t *dt = (jl_datatype_t*)t; dt != NULL && dt != jl_any_type; dt = dt->super)	ends: by name, until `Any` (or the chain's end)
+src/gf.c:10509	ad = ad->super;	ends: by name, until `Any` (or the chain's end)
+src/gf.c:12152	for (jl_datatype_t *d = from->super; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/gf.c:12280	for (jl_datatype_t *d = from->super; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any` (or the chain's end)
+src/rtutils.c:824	vt = vt->super;	ends: by name, until `Any` (or the chain's end)
+src/staticdata_utils.c:59	super = super->super;	ends: by name, until `Any` (or the chain's end)
+src/subtype.c:623	temp = temp->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:627	temp = temp->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1409	for (jl_datatype_t *xd = x; !ans && xd != NULL && xd != jl_any_type; xd = xd->super)	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1503	x = x->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1525	for (jl_datatype_t *xd = first; xd != NULL && xd != jl_any_type; xd = xd->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1547	for (jl_datatype_t *xd = first; xd != NULL && xd != jl_any_type; xd = xd->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1744	for (jl_datatype_t *d = dt; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:1796	for (jl_datatype_t *d = (jl_datatype_t*)t; d != NULL && d != jl_any_type; d = d->super)	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:2042	for (jl_datatype_t *d = dt; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:2258	for (jl_datatype_t *d = sud->super; d != NULL && d != jl_any_type; d = d->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:2306	xd = xd->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:2797	xd = xd->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:2855	xd = xd->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:3411	temp = temp->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:3777	return jl_subtype_declared(a, b) && jl_subtype_declared(b, a);	by the declared types: the one equality of two types (E-1017)
+src/subtype.c:5298	for (jl_datatype_t *xd = x; xd != NULL && xd != jl_any_type && res == jl_bottom_type; xd = value ? NULL : xd->super) {	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:5929	xd = xd->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:5933	yd = yd->super;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/subtype.c:7218	tta = tta->super; super = 1;	ends: by name, until `Any`; where the chains miss, the memberships are asked
+src/typemap.c:424	dt = dt->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:440	b = b->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:443	a = a->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:828	super = super->super; // this was handled above	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:837	super = super->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:860	super = super->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:1081	super = super->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:1121	super = super->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:1278	a1 = (jl_value_t*)((jl_datatype_t*)a1)->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+src/typemap.c:1309	ty = (jl_value_t*)((jl_datatype_t*)ty)->super;	ends: by name, until `Any`; methods at sets are in the linear lists
+stdlib/InteractiveUtils/src/InteractiveUtils.jl:324	return S === T ? (T,) : (T, supertypes(S)...)	ends: until `Any`; lists the declared supertypes
+66 places: by the declared types 2, by the declared types (E-1017) 3, ends 60, precision only 1 ; 0 verdicts name a line that is gone
+exit 0
