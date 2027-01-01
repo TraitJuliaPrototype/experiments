@@ -1,10 +1,10 @@
 #!/bin/bash
 # turns.sh <label> <rounds>: the object of the kept build, the four settings by turns on one node; then a trace of each, and the program by each against one file
 #   base: the build's base; hooks: its script without the library's hooks; julia: this stage's Julia with the base's script; all: this stage's Julia, script, library
-set -u; N=$1; RN=${2:-3}; B=${BUILD:-/p/tmp/$USER/tw/btime/tmp/jl_5wtWPn}; H=$(cd "$(dirname "$0")" && pwd); R=/p/projects/coen/julia-trait-bound
+set -u; N=$1; RN=${2:-3}; H=$(cd "$(dirname "$0")" && pwd); B=${BUILD:-$H/program}; R=/p/projects/coen/julia-trait-bound
 setting() { case $1 in
   base)  export JT=$R/wt/wrap-julia ROOT=$R/wt/tjoin-root DEP=depot; S= ;;
-  hooks) export JT=$R/wt/wrap-julia ROOT=$R/wt/tjoin-root DEP=depot; S=/p/tmp/$USER/tw/btime/trim1/juliac-buildscript.jl ;;
+  hooks) export JT=$R/wt/wrap-julia ROOT=$R/wt/tjoin-root DEP=depot; S=$R/wt/btime-julia/test/trimming/juliac-buildscript.jl ;;
   julia) export JT=$R/wt/btime-julia ROOT=$R/wt/btime-root DEP=depot-j; S=$R/wt/wrap-julia/test/trimming/juliac-buildscript.jl ;;
   all)   export JT=$R/wt/btime-julia ROOT=$R/wt/btime-root DEP=depot-j; S= ;; esac
   source $H/common.sh; [ -n "$S" ] && SCRIPT=$S; X=$U/t-$N-$1; }

@@ -10,7 +10,7 @@
 
 **Setting**
 - Base: Julia `next` ad32c3a416 (`wt/wrap-julia`), the library eee5c84, TraitCSV 6e96d88, TraitTables 1167d9a, TraitMakie 54c8492, the ODE port aecc5dc.
-- This stage: Julia `btime` 4be04f48fe, the library `btime` 703a44e; after the measurements one commit more in the library (§3, 6).
+- This stage: Julia `btime` 4be04f48fe, the library `btime` 703a44e. Repair 6 came after the measurements: the library 1104f54.
 - The program: the plan's session (`ux1`, `ux2`). `main(args)` reads a CSV, fits, simulates and draws two plots.
 - Machine: 8 cores of a shared compute node. Each log names the node and its load (mostly about 100 of 128). Times of two nodes are not compared.
 
@@ -111,7 +111,7 @@ Each follows from a rule. None is at a case. Measured by turns on one node, thre
 
    In a script: 1.03 s, 0.95 s, 0.93 s. The inputs noted are equal, an input that ended with an error among them.
    One instance of 33 ms is left that is ours to explain: the closure in `Base.isambiguous`. A session without packages takes it from Julia's image, one with them compiles it. Why is not known.
-6. **A pattern's variables are bound by a loop** (library, `_image_membership`). `foldr` with a closure was compiled at a load for the type of each member, which gate n75 refuses.
+6. **A pattern's variables are bound by a loop** (library, `_image_membership`). `foldr` with a closure was compiled at a load for the type of each member, which gate n75 refuses. The gate failed before this stage and passes now (`logs/n75.log`).
 
 ## 4. Proposals, not built
 
@@ -133,10 +133,20 @@ Gains are read from the profiles. None is measured.
 - **n436** (new): a build's process compiles no hook of the library. It fails on the base (`logs/n436-base.log`) and passes here (`logs/n436-btime.log`).
 - The oracles on 4be04f48fe and 703a44e (`../oracle-runs/btime/`): the library's files 29 of 29; the four trimmed builds with 0 errors and equal output; `sagc` 14 files, no finding; the gates 351 of 356.
 - The five gates that failed there:
-  - n130 and n75 fail on the base too.
+  - n130 fails on the base too (finding 670).
+  - n75 failed on the base too. With repair 6 it passes (`logs/n75.log`).
   - n144 needs the directory `w352/logs`, which git does not hold; with it the gate passes (`logs/gates-again.log`).
   - n246 and n271 were **changed by this stage**, and pass since (`logs/gates-again.log`). n246 matched the letter `o` in the word `none`: before, `_start`'s hint had always inferred the function first. n271 read a trace file that Julia makes only where an instance is compiled: now none is.
 - Not run: `corpus`, `suites`, `base`, `scan`, `record`; Julia's own tests.
+
+## 6. How to run
+
+Each through `tools-local/onnode.sh -c 8 -m 48G --`; `common.sh` names the trees, `JT`, `ROOT` and `DEP` choose others.
+- `one.sh [label]`: the session up to the build at a prompt, twice.
+- `parts.sh <directory of driver.jl> [label]`: a build's parts, each alone, traced and sampled. `program/` holds the driver of the plan's session.
+- `turns.sh <label> <rounds>`: the four settings by turns.
+- `using.sh`, `prompt-using.sh [label]`: a load in a script, at a prompt. `policy.sh`: what a policy has compiled.
+- `wall.py`, `rounds.py`, `uphases.py`, `under.py`: phases out of `perf script`.
 
 ## Findings
 
@@ -153,8 +163,7 @@ Ready to paste into `writeup/record/findings.md`:
 | 1306 | What is left of `using` grows with the images: 0.27 s to read them, 0.20 s to check their edges, 0.12 s to replay memberships. TraitWorld's is 53 MB, most of it tools that a load does not use. Proposal: two images. | the same, §2, §4, 3 |
 | 1307 | `Base.isambiguous`'s closure is compiled at a load (33 ms), though Julia's image holds it and a session without packages uses it. Not explained. | the same, §3, 5 |
 | 1308 | The build's process could start beside the check: its first 4.5 s do not depend on it. | the same, §4, 2 |
-
-Not used: 1309.
+| 1309 | Gate n75 passes: a load compiled `foldr` for the type of each member of a pattern. Repaired in the library. | the same, §3, 6 |
 
 ## Rule choices (mine)
 
