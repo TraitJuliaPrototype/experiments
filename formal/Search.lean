@@ -113,6 +113,7 @@ structure Tally where
   other : Nat := 0          -- calls that run out of fuel: nearly all are methods that call themselves for ever
   worst : List (Nat × String) := []
   worstBox : List (Nat × String) := []
+  worstResult : List (Nat × String) := []
   lost : List (Nat × String) := []   -- the smallest right calls, with no box, that the option does not take
 deriving Inhabited
 
@@ -169,7 +170,7 @@ def judge (options : Options) (ts : Array Tally) (st : State) (size : Nat) (op :
         | some (.tied ..) => t := { t with tied := t.tied + 1 }
         | some (.inPlain ..) => t := { t with inPlain := t.inPlain + 1 }
         | some .outOfFuel => t := { t with other := t.other + 1 }
-        | some _ => t := { t with result := t.result + 1 }
+        | some r => t := { t with result := t.result + 1, worstResult := note t.worstResult size fun _ => text (.trait "X" [op] :: items.map change) f args ++ s!"   # {reprStr r}" }
     ts := ts.set! i t
   return ts
 
@@ -232,4 +233,5 @@ def main (argv : List String) : IO Unit := do
   for ((name, _, _), t) in options.toArray.zip ts do
     for (s, x) in t.worst do IO.println s!"AGAINST {name} size {s}\n{x}\nEND"
     for (s, x) in t.worstBox do IO.println s!"AGAINST {name},box size {s}\n{x}\nEND"
+    for (s, x) in t.worstResult do IO.println s!"AGAINST {name},result size {s}\n{x}\nEND"
     for (s, x) in t.lost do IO.println s!"AGAINST {name},right size {s}\n{x}\nEND"

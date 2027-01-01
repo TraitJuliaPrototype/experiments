@@ -11,7 +11,8 @@ inductive End where
   | tied (fn : String) (types : List Ty)
   | wrongResult (fn : String) (type : Ty)
   | noField (type : Ty) (name : String)
-  /-- a call in the body of a plain method finds none: Julia's own error, and no checked code made the call -/
+  /-- the body of a plain method goes wrong: a call in it finds no method, a field is not there, its value is not in the declared
+  result. Julia's own error, and no checked code is at fault -/
   | inPlain (fn : String) (types : List Ty)
   | outOfFuel
 deriving Repr, BEq, Inhabited
@@ -52,7 +53,7 @@ def World.eval (w : World) : Nat → Env Val → Ex → End
     | .field e x => match w.eval n env e with
       | .value v => match (w.fieldsOf v.type |>.map (·.1) |>.zip v.fields).lookup x with
         | some u => .value u
-        | none => .noField v.type x
+        | none => if env.plain then .inPlain x [v.type] else .noField v.type x
       | r => r
     | .new t es => w.evalArgs n env es fun vs =>
       let t := t.subst env.vars
@@ -91,7 +92,7 @@ def World.call (w : World) : Nat → String → List Val → End
 def World.runMethod (w : World) : Nat → Method → List (String × Ty) → List Val → End
   | 0, _, _, _ => .outOfFuel
   | n+1, m, σ, vs => match w.eval n { args := (m.params.map (·.1)).zip vs, vars := σ, plain := m.plain } m.body with
-    | .value v => match w.place v (m.result.subst σ) with | .yes v => .value v | .no => .wrongResult m.fn v.type | .fuel => .outOfFuel
+    | .value v => match w.place v (m.result.subst σ) with | .yes v => .value v | .no => if m.plain then .inPlain m.fn [v.type] else .wrongResult m.fn v.type | .fuel => .outOfFuel
     | r => r
 end
 
