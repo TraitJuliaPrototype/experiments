@@ -94,6 +94,8 @@ def fails (r : Rule) (p : List Item) (fn : String) (args : List Val) : Bool := a
 #guard fails { C' with boxIsMember := true } [cplus] "cplus" [box "Adds" m]
 #guard fails { C' with boxesAgain := false } selfres "selfres" [box "Again" m]
 #guard fails { D' with deep := false } ann "ann" [mixed]
+#guard fails { D' with entering := .oneType } forgotten "through" [mixed]
+#guard fails { D' with boxesAgain := false } selfres "selfres" [box "Again" m]
 #guard fails { D' with rejudge := false } narrowerLater "callg" [m, s]
 /-- C repaired the other way: an unnamed variable is one type too. It takes none of the wrong ones either. -/
 def Cu : Rule := { C' with oneType := .all, memberOneType := .all, openUnnamed := false }

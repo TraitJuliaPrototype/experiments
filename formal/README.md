@@ -3,11 +3,11 @@
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
-- The model is about 850 lines of definitions, the known cases among them (`Formal/`). It agrees with the build on all 46 calls that were run on both, 19 wrong and 27 right.
+- The model is 790 lines, longer than the plan's "some hundred"; the known cases and the proofs are 300 more. It agrees with the build on all 46 calls that were run on both, 19 wrong and 27 right.
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
-- **Only C gives a pass that no later definition can break.** B and D have to judge earlier verdicts again, or refuse the later package (§4).
+- **Only C gives a pass that no later definition breaks,** as far as the search goes. B and D have to judge the earlier callers again, and refuse the later package for a fault in an earlier one (§4).
 
 ## 1. What is where
 
@@ -60,7 +60,6 @@ Of the right calls that today's rule takes, these are kept (`logs/family.log`, `
 | `family` 2 1 | 1,321,374 | 61 % | 91 % | 36 % | 36 % | 43 % | 21 % |
 | `helper` 2 1 | 1,114,454 | 97 % | 97 % | 62 % | 61 % | 69 % | 43 % |
 
-
 **What the repaired options are** (`B'`, `C'`, `D'` in `Formal/Program.lean`). No part can be left out: `Options.lean` has a counterexample for each part taken away.
 
 - **B'** is B, and:
@@ -82,7 +81,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 1. **"`Self` alone" is not enough** (types as sets, §5). The note allows a plain result `Self`, and says that the same holds for a box. At a box it does not: the operation gives the object, not a box, and `Vec(again(x), x)` raises (1264). And for a trait with `Self` alone, a member *family* breaks it: `both(v::Vec{T})` may need two values of one type (1181). The criterion covers the union of members. It does not cover a member that holds a union.
 2. **Option C is two options, and as worded it makes right programs raise** (1268). It speaks of a type variable. A variable without a name (`Vec{<:Adds}`) is then open: 1206 stands, and `f(v::Vec{<:Adds}) = g(v)`, right today, passes and finds no `g`. Either it is one type too (`Cu`), or the check reads its values at the bound (`C'`). Both had no counterexample. `Cu` refuses each column with a missing cell at `c::Vec{<:X}`; `C'` takes it and refuses, at the definition, a method that uses two such values as one type.
 3. **Option D's annotation does not do what the note says.** `T = Vec{Union{M,S}}` is one type, so `ann(c::T) where {@enforce_concrete_only T <: Col}` takes it, and the method inside raises (1265).
-4. **B's promise is not "whatever is accepted later"** unless a later definition is judged against earlier verdicts (1266). On the build, a second package with a trait of its own adds a narrower method, both packages pass, and the first one's checked call then raises. C needs no such judging, since no checked call reaches a method at a mixed type.
+4. **B's promise is not "whatever is accepted later"** unless a later definition is judged against earlier verdicts (1266). On the build, a second package with a trait of its own adds a narrower method, both packages pass, and the first one's checked call then raises. C needs no such judging: no checked call reaches a method at a mixed type. For B and D the price is that a package can be refused for what another one does, as in finding 1163.
 5. **Finding 1161, part 3, leaves out `Any`** (1267): a field `held::Any`, and a test `x isa Col` later.
 6. **The boxes are not part of the union decision.** A, B, C and D all fail at a box. Two rules close it:
    - a box of a trait is in its trait only where `Self` is alone. (Traits §10.6 says less: that a *variable* is not bound to it. It leaves the test `a isa Adds` open, 1182, and the box that code names, 1263.) B' does without this rule, since it reads each such call;
@@ -121,7 +120,7 @@ MORE
 
 ## 7. Chosen here (mine)
 
-- **A method narrower than another has a result within the other's,** or it is refused (`agree`). The build holds methods to declared signatures (traits §6.5); without this rule a later method breaks every option.
+- **A method narrower than another has a result within the other's,** or it is refused (`agree`). The build holds methods to declared signatures (traits §6.5). Without this rule a later method could hand a checked caller a value of another type, under every option.
 - **A test `x isa X` of a type that is not in `X`** is read as if it were, since it may join later.
 - **An argument typed by a union is read part by part.**
 - **"Mixed" in B is read at any depth:** `Vec{Union{M,S}}` as an argument's type counts.
