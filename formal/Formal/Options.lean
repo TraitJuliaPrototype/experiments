@@ -110,5 +110,12 @@ def fails (r : Rule) (p : List Item) (fn : String) (args : List Val) : Bool := a
 #guard fails { C' with boxIsMember := true } [cplus] "cplus" [box "Adds" m]
 #guard fails { C' with boxesAgain := false } selfres "selfres" [box "Again" m]
 #guard fails { D' with deep := false } ann "ann" [mixed]
+#guard fails { D' with rejudge := false } narrowerLater "callg" [m, s]
+/-! And what the repairs cost: right today, and not taken. -/
+#guard [B', C', D'].all fun r => fate r [same1, two] "two" [pair U m m] != .right          -- a union whose two values happen to agree: all three
+#guard fate B' [say] "say" [mixed] == .right && fate C' [say] "say" [mixed] != .right        -- `Self` alone, at a union: C refuses it
+#guard fate B' [first1] "first1" [mixed] == .right && fate C' [first1] "first1" [mixed] != .right
+#guard [B', C', D'].all fun r => fate r [sayanon] "sayanon" [mixed] == .right                -- with no name for the variable C takes it
+#guard fate B' [anon] "anon" [pair M m m] == .right && fate C' [anon] "anon" [pair M m m] == .refused   -- C refuses this method at its definition
 
 end TraitBound
