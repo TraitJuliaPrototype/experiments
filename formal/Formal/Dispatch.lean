@@ -153,13 +153,24 @@ def World.withStandins (w : World) (vars : List Var) (asOne : Bool := false) : W
 
 def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 
+/-- Does `x` stand at two plain places and no other? Then it is one type in Julia too (the diagonal rule). -/
+def Method.diagonal (m : Method) (x : String) : Bool :=
+  (m.argTypes.filter (· == .var x)).length > 1 && m.argTypes.all fun t => t == .var x || t.subst [(x, .any)] == t
+
+/-- A method's signature read at stand-ins, to compare it with others. A variable that takes unions stands for more than one
+type; so a checked `op(v::Vec{T})` is narrower than the plain one that is written the same. -/
+def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
+  let wide := fun (v : Var) => (m.plain || (w.rule.families != .asRule && !w.rule.oneType.restricts v)) && !m.diagonal v.name
+  if m.vars.any wide then ({ w with rule := { w.rule with openUnnamed := true } } : World).withStandins (m.vars.map fun v => { v with named := !wide v })
+  else w.withStandins m.vars (asOne := true)
+
 /-- The method's variables at these argument types, if it applies. -/
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
-  if m.params.length == ts.length then w.fits depth w.rule.oneType m.vars (ts.zip m.argTypes) else .no
+  if m.params.length == ts.length then w.fits depth (if m.plain then .nobody else w.rule.oneType) m.vars (ts.zip m.argTypes) else .no
 
 /-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? -/
 def World.narrower (w : World) (a b : Method) : Bool :=
-  let (w', σ) := w.withStandins a.vars (asOne := true)
+  let (w', σ) := w.atSignature a
   (w'.applies b (a.argTypes.map (·.subst σ))).isYes
 
 /-- The outcome of looking up a method. -/

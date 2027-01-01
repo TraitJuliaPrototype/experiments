@@ -117,7 +117,7 @@ def World.answer (w : World) : Nat → String → List Ty → Checked Ty
 /-- Read a method's body at these argument types. -/
 def World.readAt (w : World) : Nat → Method → List (String × Ty) → List Ty → Checked Unit
   | 0, _, _, _ => .error .outOfFuel
-  | n+1, m, σ, ts => do
+  | n+1, m, σ, ts => if m.plain then .ok () else do
     let r ← w.infer n { args := (m.params.map (·.1)).zip ts, vars := σ } m.body
     let declared := m.result.subst σ
     unless r.parts.all (w.goesTo · declared) do throw (.result m.fn r)
@@ -140,7 +140,9 @@ def World.enter (w : World) : Nat → Ty → Ty → Checked Unit
 result within the declared one. -/
 def World.contract (w : World) : Nat → Ty → String → Checked Unit
   | 0, _, _ => .error .outOfFuel
-  | n+1, s, trait => for o in w.operations do
+  | n+1, s, trait => do
+   if let some d := w.typeDef? trait then unless w.sub s d.super do throw (.forgotten s d.super)   -- a member of a trait is one of its supertrait
+   for o in w.operations do
     if o.trait == trait then
       let ts := o.args.map (·.subst [("Self", s)])
       match w.pick o.fn ts with
@@ -158,6 +160,23 @@ def World.checkMethod (w : World) (m : Method) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
   w'.readAt reading m σ (m.argTypes.map (·.subst σ))
 
+/-- **A membership covers a union where the member's methods do** (unions note, §9). A variable of the membership takes unions
+where each operation of the trait has a method at the member with the variable not one type, and the result is right there. The
+variables are taken in the order written, each beside those that take unions already; the rest stand for one type. The question
+is asked in the world that has the membership so: a method at the trait itself serves every member. -/
+def World.decide (w : World) (m : Membership) : Membership :=
+  m.vars.foldl (init := { m with vars := m.vars.map fun v => { v with one := v.named } }) fun m v =>
+    if !v.named then m else
+    let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
+    let w := { w with rule := { w.rule with openUnnamed := true }, members := try' :: w.members }
+    let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
+    if (w'.contract reading (m.member.subst σ) m.trait) matches .ok _ then try' else m
+
+/-- Every membership decided again, one after another; twice, since one may rest on another. -/
+def World.decideAll (w : World) : World :=
+  let once := fun (w : World) => { w with members := w.members.map fun m => if m.vars.isEmpty then m else w.decide m }
+  once (once w)
+
 /-- A membership, read once in the same way. -/
 def World.checkMember (w : World) (m : Membership) : Checked Unit :=
   let (w', σ) := w.withStandins m.vars
@@ -168,7 +187,7 @@ def World.agree (w : World) : Checked Unit :=
   for a in w.methods do
     for b in w.methods do
       if a.fn == b.fn && a != b then
-        let (w', σ) := w.withStandins a.vars (asOne := true)
+        let (w', σ) := w.atSignature a
         match w'.applies b (a.argTypes.map (·.subst σ)) with
         | .yes τ => unless w'.sub (a.result.subst σ) (τ.result b.result) do throw (.result a.fn a.result)
         | _ => pure ()

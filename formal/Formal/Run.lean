@@ -11,6 +11,8 @@ inductive End where
   | tied (fn : String) (types : List Ty)
   | wrongResult (fn : String) (type : Ty)
   | noField (type : Ty) (name : String)
+  /-- a call in the body of a plain method finds none: Julia's own error, and no checked code made the call -/
+  | inPlain (fn : String) (types : List Ty)
   | outOfFuel
 deriving Repr, BEq, Inhabited
 
@@ -21,6 +23,7 @@ def End.isValue : End → Bool | .value _ => true | _ => false
 structure Env (α : Type) where
   args : List (String × α) := []
   vars : List (String × Ty) := []
+  plain : Bool := false
 
 /-- The fields of a struct's type, with its parameters put in: `Vec{M}` has `a::M` and `b::M`. -/
 def World.fieldsOf (w : World) : Ty → List (String × Ty)
@@ -56,9 +59,9 @@ def World.eval (w : World) : Nat → Env Val → Ex → End
       -- a value that is not in its field's type: Julia looks for a `convert`, and there is none
       match w.placeAll vs ((w.fieldsOf t).map (·.2)) with
         | .yes vs => .value (.obj t vs)
-        | .no => .noMethod "convert" (vs.map Val.type)
+        | .no => if env.plain then .inPlain "convert" (vs.map Val.type) else .noMethod "convert" (vs.map Val.type)
         | .fuel => .outOfFuel
-    | .call f es => w.evalArgs n env es fun vs => w.call n f vs
+    | .call f es => w.evalArgs n env es fun vs => if env.plain && (w.pick f (vs.map Val.type)) matches .none then .inPlain f (vs.map Val.type) else w.call n f vs
     | .test x t yes no => match env.args.lookup x with
       | some v => match w.under true depth v.type (t.subst env.vars) [] with
         | .yes _ => w.eval n env yes
@@ -87,7 +90,7 @@ def World.call (w : World) : Nat → String → List Val → End
 /-- The body, and then the test of its value against the declared result. -/
 def World.runMethod (w : World) : Nat → Method → List (String × Ty) → List Val → End
   | 0, _, _, _ => .outOfFuel
-  | n+1, m, σ, vs => match w.eval n { args := (m.params.map (·.1)).zip vs, vars := σ } m.body with
+  | n+1, m, σ, vs => match w.eval n { args := (m.params.map (·.1)).zip vs, vars := σ, plain := m.plain } m.body with
     | .value v => match w.place v (m.result.subst σ) with | .yes v => .value v | .no => .wrongResult m.fn v.type | .fuel => .outOfFuel
     | r => r
 end

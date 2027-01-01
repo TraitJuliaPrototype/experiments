@@ -38,11 +38,11 @@ def World.add (w : World) : Item → World
       methods := (ops.filter fun (_, args, result) => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
       members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
   | .method m => { w with methods := m :: w.methods }
-  | .implement m => { w with members := m :: w.members }
+  | .implement m => { w with members := (if w.rule.families == .asRule then m else w.decide m) :: w.members }
 
 /-- Is the definition accepted? It is read in the world that has it. Under `rejudge` every earlier verdict has to hold there too. -/
 def World.accept (w : World) (i : Item) (written : List Item) : Checked World := do
-  let w' := w.add i
+  let w' := if w.rule.families == .again then (w.add i).decideAll else w.add i
   let judge := fun (i : Item) => match i with
     | .method m => w'.checkMethod m
     | .implement m => w'.checkMember m

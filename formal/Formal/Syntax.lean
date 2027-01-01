@@ -67,13 +67,15 @@ structure Var where
   one : Bool := false
 deriving Repr, BEq, Inhabited
 
-/-- A method: `fn(params…)::result where {vars…} = body`. -/
+/-- A method: `fn(params…)::result where {vars…} = body`. `plain` is Julia's own kind: no check reads it, no option restricts its
+variables, and only its declared result is relied on. -/
 structure Method where
   fn : String
   vars : List Var := []
   params : List (String × Ty)
   result : Ty := .any
   body : Ex
+  plain : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- What a type's name stands for. A stand-in is the fresh type that the check puts in a variable's place; it is `open`
@@ -123,6 +125,12 @@ inductive Entering where
   | contract
 deriving Repr, BEq, Inhabited
 
+/-- Which unions a membership's variable takes: as `memberOneType` says; or where the member's methods do, decided where the
+membership is stated, or again at each later definition (`World.decide`). -/
+inductive Families where
+  | asRule | stated | again
+deriving Repr, BEq, Inhabited
+
 /-- The choices that the options A to D make. The default is today's rule, A. -/
 structure Rule where
   oneType : OneType := .nobody
@@ -141,6 +149,7 @@ structure Rule where
   boxesAgain : Bool := false
   /-- the check reads a value of an unnamed variable's type at the variable's bound, not as one type -/
   openUnnamed : Bool := false
+  families : Families := .asRule
 deriving Repr, BEq, Inhabited
 
 /-- A world: all that has been defined so far, and the rule it was accepted under. -/
