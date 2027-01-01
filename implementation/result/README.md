@@ -70,9 +70,9 @@ So the rule replaces the check for results and for missing methods. For fields, 
 
 ## Part 2. The build
 
-**State:** built, all nine oracles run once on the final heads. Not merged. The heads are in the logs' first lines.
+**State:** done and handed in, not merged. Built; the gates and all nine oracles are run on the final heads, julia f493fafdd4 and TraitWorld 2d0ddaa.
 
-- julia `result`: on `next` f8d7124bbc (with `tjoin`). TraitWorld `result`: on `unified` eee5c84. Experiments `result`: on `main` 0ce45e172.
+- julia `result`: on `next` f8d7124bbc (with `tjoin`), +332 −48 lines. TraitWorld `result`: on `unified` eee5c84, +27 −31. Experiments `result`: on `main` 0ce45e172.
 - The base of every comparison is those three heads (`wt/tjoin-julia`, `wt/tjoin-root`).
 
 ### What the code does
@@ -95,6 +95,8 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 | a splat's call is tested | the found code looked for an info that inference never gives (gate n410) |
 | a call at a parametric trait records its absences position by position | a `UnionAll` signature recorded nothing: a membership declared later left the old code in force |
 | an operation at a type known by a bound only, or at a box's type, is no member's | the trait itself and its box have no such operation (finding 754; gate n269) |
+| what the declared types prove is asked first (`subtype_declared`), and only then whether a membership carries the answer | a loop over a `Vector` of a trait kept a test that the types settle: 98 needless ones in the demonstrators' code. The first run of the oracles showed it (`record`) |
+| a tuple position that may hold a type takes every type (`held_result`) | a tuple that holds a type is a `Tuple{DataType,…}`, never a `Tuple{Type{Int},…}`. A right `iterate` over a vector of types was refused, and the fork of CSV did not load. The first run of the oracles showed it (`suites`) |
 | the marks of a limited inference are kept; the error's context is a GC root; a splat's context reads only plain collections again | faults of the found code; the root was found by the static check |
 
 ### Choices made here (mine)
@@ -108,17 +110,19 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 
 | Condition | Result | Log |
 |---|---|---|
-| 1010: a wrong value raises with the operation, the member and the method, at a known type too | holds: a call, a splat, a boxed member, an operation at the type, a parameter's result | gate n410, `logs/gates-result-b4.log` |
+| 1010: a wrong value raises with the operation, the member and the method, at a known type too | holds: a call, a splat, a boxed member, an operation at the type, a parameter's result | gate n410, `logs/gates-result-b5.log` |
 | 1163: a later method of another owner breaks no package | holds: over images, in three orders of loading, in both settings. On the base 7 of its checks fail | gate n411; `logs/gates-base-b2.log` |
 | the answer does not depend on what was loaded, or when | holds between packages and between `Main` and a package; limits below | gate n412 |
-| plain code compiled and run as before | 131,839 joins and equalities answer as v1.13.2; `first.jl` runs SPEED_FIRST; the 17 run times are within PLAIN_RANGE of the base | `logs/speed.log` |
+| plain code compiled and run as before | 131,839 joins and equalities answer as v1.13.2; `first.jl` prints what v1.13.2 prints but for the candidates a `MethodError` lists, as on the base, and runs 19,920 M instructions, 19,930 on the base; of 19 run times 17 are within 0.89 to 1.09 of the base; the other two below | `logs/speed.log` |
 | fully typed packages | its own method that is not proved is **a fault** at the module's end, as before. Its call at the trait, where a member's method is not proved, is **settled by the test** | gate n413 |
 | builds keep 0 refusals | a result not proved is asserted in the binary, and only one that can never be right is refused | gate n413; oracle `mbuilds` |
-| `describe`, `solve`, a loop over a boxed member no slower | DESC | `logs/speed.log` |
+| `describe`, `solve`, a loop over a boxed member no slower | `describe` of 100,000 rows 2,688 µs (base 2,686); `solve` 13.94 µs (13.90); the loop 1.198 ns each (1.186) | `logs/speed.log` |
 | proved: no test, no cost | no test in the code of `direct(::Right)`; the loop runs as on the base | gate n410; `logs/speed.log` |
-| not proved: one type assertion | ONE | `logs/speed.log` |
+| not proved: one type assertion | 0.888 ns each; the same read and assertion written by hand 0.908; on the base, where the value stays `Any`, 13.1 | `logs/speed.log` |
 
-**What the records cost** (`probe/edges.sh`, `logs/edges.log`): after the demonstration's steps and an ODE, 1,129 of 112,205 pieces of code rest on an absence, against 52 of 112,014. The most are at `Keyed` (839), `FloatLike` (535) and `Indexable` (229). A later membership ends such code only at the recorded type.
+**What the records cost** (`probe/edges.sh`, `logs/edges.log`): after the demonstration's steps and an ODE, 1,138 of 112,149 pieces of code rest on an absence, against 52 of 112,014. The most are at `Keyed` (839), `FloatLike` (535) and `Indexable` (229). A later membership ends such code only at the recorded type.
+
+**Two run times outside that range are noise.** `coalesce.(union, 0)` is at 0.63 of the base; it was at 1.05 on build 59d42459f3. `==`, a known type beside `Any`, is at 1.43, and was at 0.68 there. Six processes of each gave 12.4 to 28.5 ns on the base and 12.8 to 27.4 on the stage (`logs/plain-repeat.log`). v1.13.2 has 4.3 there: that is `tjoin`'s, not this stage's.
 
 ### Changed expectations
 
@@ -129,8 +133,9 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 | `test/messages.jl` | a later method with the result `Union{String,Float64}` refused | accepted, its call raises; one that always gives a `String` is refused with the same message | the same |
 | `test/check_instances.jl` | `h3(::AF) = "s"` refused | accepted; refused once `h3(::F1)` gives a `String` too | the same: an `Int` was still possible |
 | gate n35 | `op_direct`, `op_passed` raise in `typeassert` | they raise in the declared result | the call's error names the operation |
-| gate n241's list | - | one question more, `keep_declared_result` | it is recorded |
 | the hint under the error | "fully typed code took its result from the declared signature" | "the code that called it takes a result only within it" | trait code of every mode does |
+| the note on a build's asserted results | where it returns outside it, the binary raises `TypeError` "and a session returns the value" | "as trait code does in a session" | the session has the test too |
+| `tools/oracles/known.txt`, the 16 items of `_declared_context` | the line number 1183 | any line of `errorshow.jl` | the line moved |
 
 ### Limits
 
@@ -138,13 +143,78 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 - `map(area, v)` and a broadcast call the operation from Base's code: that is plain code's call, by part 1's choice.
 - Code of `Main` knows the traits that are loaded when it is compiled. One that is loaded later binds it only where the code is compiled again.
 - At an abstract argument type a later membership can not always be recorded.
+- `positive_fold_blocked` calls some answers a membership's that the declared types prove: `Union{Nothing,Tuple{X,Int}} <: Union{Nothing,Tuple{X,Any}}`. The stage asks the declared types first; its other callers do not.
 
 ### The oracles, on the final heads
 
-ORACLES
+`implementation/oracle-runs/result/summary.md`; the reference is `oracle-runs/tjoin`.
+
+| Oracle | Result |
+|---|---|
+| corpus | 479 of 484; the 5 known |
+| gates | 352 passed, 2 known (n75, n130). n410 to n413 are new |
+| lib | 29 of 29 |
+| suites | TraitDifferentialEquations and the forks pass; ndport has its 2 known |
+| mbuilds | 4 builds, 0 errors, outputs equal, PNG equal |
+| base | 2 known |
+| scan | known |
+| record | nothing unexpected |
+| sagc | 14 files, 0 findings |
+
+- They ran twice. The first run, on julia d2df52a4d2, showed the two faults of the stage that the table above names. The second is on the final heads.
+- **The binaries are 38 to 49 kB larger**, 0.6 to 0.8 %: the ODE's 6,819,456 → 6,868,856 bytes (`mbuilds.txt` of both runs). The cause was not examined.
+
+## Part 3. A trial: without the check of a member at its first use
+
+**What it is:** a table for a decision, no part of the stage. The library without that check is TraitWorld's branch `result-nocheck` (90ad241, not for merging); the runtime's hook is then not set. Whether to delete it waits for the user's word. Log: `logs/nocheck.log`; cases `probe/firstuse.jl`.
+
+**Which members:** those of a pattern (`@implement P B{T} where T`) and the concrete types under an abstract member. A member declared by itself is checked at its `@implement` in both.
+
+### What goes
+
+| | |
+|---|---|
+| TraitWorld | 176 lines |
+| Julia's runtime, `gf.c` | about 1,650 of 13,749 lines, in 73 functions: the queue, the states, the waiting of tasks, the ending of code that used a failed member. **Counted, not deleted** (`logs/reach.log`) |
+| Julia's compiler | a further 60 lines or so at some 30 places (`member_check_answer`, `MemberLeftInfo`); not counted exactly |
+| a first call at a new member | 0.260 → 0.016 ms, one operation of a trait of six; 3.30 → 3.11 ms, all six and a field |
+| the first `describe`, the first `solve` | 0.003 s and 0.054 s in both: the images keep their checks |
+| wrong refusals | `f(x::HasTLength{Int}) = …` at `Base.OneTo{Int128}` is refused today also where `f` never asks the length |
+
+### What a user loses
+
+| A wrong member `B{String}` | With the check, at its first use | Without |
+|---|---|---|
+| a result outside the declared one | refused, with the method's inferred result | **as good:** the call raises and names the operation, the member, the method, the declaration |
+| no method for an operation that is called | refused: "no method serves op(x::P)::Int" | **as good:** `MethodError`, with the hint "`op` is declared `op(x::P)::Int` by P" |
+| the same, under an abstract member | refused | as good: the same |
+| a struct used before its `@implement` | refused, names the missing `@implement` | worse: a `MethodError` without a hint |
+| no method for an operation that this use does not call | refused | **nothing is said** until a call needs it |
+| a supertrait's operation missing | refused | nothing, until it is called |
+| a declared field stored with another type | refused | **nothing: `x.v` gives a `String` where `v::Int` is declared** |
+| two sources that disagree on a parameter | refused | nothing: the parameter is the stated one, the field has another type |
+| an equation that gives another parameter | refused | nothing: the stated one is believed |
+| `iterate`'s state outside `iterstate` | refused | nothing |
+| `HasTLength` where `IteratorSize` is `SizeUnknown` | refused | nothing |
+| `@enforce_concrete_only` | refused | nothing |
+| a later method that breaks a member already used | the definition is refused | **said at the call only,** by the declared result |
+| a parameter out of its bound | no member, in both | the same |
+| a parameter that nothing determines | refused at the `@implement`, in both | the same |
+
+The last two correct part 1's table: nobody needs the first use for them.
+
+### What it says (mine)
+
+- **The declared result replaces the check for results and for missing methods.** These are the two that show at a call.
+- **It does not for what is no call:** fields, equations, `iterstate`, concreteness. Deleting the check alone would let a wrong value through, silently.
+- **A deletion therefore needs two rules first** (proposals, not built):
+  - a declared field is kept at its read, as a result is at its call: the same test, the same place;
+  - the pattern itself is judged at its `@implement`, at a stand-in for each variable, as a type under Julia's abstract containers is already (`_check_container`, `check.jl`). A fault that only some values of a variable have (`eltype` overloaded for one `T`) would still pass there.
+- **The tests and gates that ask for the check:** 5 of the library's 29 test files fail without it (acceptance, basetraits, core, declared, recheck), and 27 of 309 gates besides the 2 known ones (`logs/gates-nocheck.log`): n72, n122 to n126, n131, n136 to n145, n155, n157, n158, n178, n179, n220, n262, n269, n382, n410. Those read expect an `ImplementError` and get the errors above, or nothing; not every one was read.
 
 ### How to run
 
 - Gates: `[A=base] [ALL=1] tools-local/onnode.sh -c 12 -m 80G -t 1:00:00 -- bash probe/gates.sh n410 n411 n412 n413`
 - Speed and plain code: `N=3 tools-local/onnode.sh -c 4 -m 40G -t 1:30:00 -- bash probe/speed.sh`
 - The records: `tools-local/onnode.sh -c 4 -m 30G -t 0:40:00 -- bash probe/edges.sh`
+- The trial: `GATES=1 N=5 tools-local/onnode.sh -c 20 -m 120G -t 1:30:00 -- bash probe/nocheck.sh`

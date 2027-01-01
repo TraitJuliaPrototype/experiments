@@ -1,0 +1,66 @@
+== result
+node csp14c07, load 69.76 83.91 79.02, 2027-01-01T19:36:10+01:00, julia f493fafdd4, TraitWorld 2d0ddaa, TraitTables 1167d9a+dirty TraitCSV 6e96d88+dirty TraitMakie 54c8492+dirty TraitDifferentialEquations aecc5dc 
+/p/projects/coen/julia-trait-bound/wt/result-root/TraitWorld/src/TraitWorld.jl
+== nocheck
+node csp14c07, load 69.76 83.91 79.02, 2027-01-01T19:36:10+01:00, julia f493fafdd4, TraitWorld 90ad241, TraitTables 1167d9a+dirty TraitCSV 6e96d88+dirty TraitMakie 54c8492+dirty TraitDifferentialEquations aecc5dc 
+/p/tmp/hellmann/tw/result/nocheck-root/TraitWorld/src/TraitWorld.jl
+* a result outside the declared one
+    with the check:    at the use: ImplementError: Main.C1.B{String} cannot be a member of Main.C1.P / - op's method at Main.C1.B{String} infers its result as String, outside the declared Int = Int64
+    without the check: at the use: TypeError: in the declared result: the call `op(::Main.C1.B{String})` ran the method `op(b::Main.C1.B) @ Main.C1 string:1`; `Main.C1.B{String}` is a member of `P`, which declares `op(::Main.C1.P)::Int64`, expected Int64, got a value of type String / The method breaks the declaration, and the code that called it takes a result only within it. Return within Int64, or write the method's result; `chec
+* a result not proved, and right
+    with the check:    no error: 2
+    without the check: no error: 2
+* no method for an operation
+    with the check:    at the use: ImplementError: Main.C3.B{String} cannot be a member of Main.C3.P / - no method serves op(x::P)::Int at Main.C3.B{String}
+    without the check: at the use: MethodError: no method matching op(::Main.C3.B{String}) / The function `op` exists, but no method is defined for this combination of argument types. / Hint: `op` is declared `op(x::P)::Int` by P
+* no method for an operation, a use that does not call it
+    with the check:    at the use: ImplementError: Main.C4.B{String} cannot be a member of Main.C4.P / - no method serves op(x::P)::Int at Main.C4.B{String}
+    without the check: no error: 1
+* a declared field of another type
+    with the check:    at the use: ImplementError: Main.C5.B{String} cannot be a member of Main.C5.P / - the field v is stored as String, not as the declared Int64
+    without the check: no error: "a"
+* the same, read at the known type
+    with the check:    at the use: ImplementError: Main.C6.B{String} cannot be a member of Main.C6.P / - the field v is stored as String, not as the declared Int64
+    without the check: no error: "a"
+* a parameter out of its bound
+    with the check:    at the use: MethodError: no method matching use(::Main.C7.B{String}) / The function `use` exists, but no method is defined for this combination of argument types. / Hint: `B{String}` is not a member of `P`; `@implement P B{String}` declares it
+    without the check: at the use: MethodError: no method matching use(::Main.C7.B{String}) / The function `use` exists, but no method is defined for this combination of argument types. / Hint: `B{String}` is not a member of `P`; `@implement P B{String}` declares it
+* a parameter out of its bound, the trait named bare
+    with the check:    at the declaration: ImplementError: Main.C8.B cannot be a member of Main.C8.P / - a family or abstract member states the trait's instance with its variables, as @implement Main.C8.P{…} S{T} where {T}
+    without the check: at the declaration: ImplementError: Main.C8.B cannot be a member of Main.C8.P / - a family or abstract member states the trait's instance with its variables, as @implement Main.C8.P{…} S{T} where {T}
+* a parameter that nothing determines
+    with the check:    at the declaration: ImplementError: Main.C9.B cannot be a member of Main.C9.P / - a family or abstract member states the trait's instance with its variables, as @implement Main.C9.P{…} S{T} where {T}
+    without the check: at the declaration: ImplementError: Main.C9.B cannot be a member of Main.C9.P / - a family or abstract member states the trait's instance with its variables, as @implement Main.C9.P{…} S{T} where {T}
+* a parameter whose equation gives another
+    with the check:    at the use: ImplementError: Main.C10.B{Int64} cannot be a member of Main.C10.P{Int64} / - the parameter N is Int64 (stated) but its equation N = eltype(Self) gives Float64
+    without the check: no error: Int64
+* that member of a bounded trait, no operation called
+    with the check:    at the use: MethodError: no method matching use(::Main.C11.B{String}) / The function `use` exists, but no method is defined for this combination of argument types. / Hint: `B{String}` is not a member of `P`; `@implement P B{String}` declares it
+    without the check: at the use: MethodError: no method matching use(::Main.C11.B{String}) / The function `use` exists, but no method is defined for this combination of argument types. / Hint: `B{String}` is not a member of `P`; `@implement P B{String}` declares it
+* two sources that disagree on a parameter
+    with the check:    at the use: ImplementError: Main.C12.B{Int64} cannot be a member of Main.C12.P{Int64} / - the field v is stored as Float64, not as the declared Int64
+    without the check: no error: (Int64, 1.5)
+* a supertrait's operation missing
+    with the check:    at the use: ImplementError: Main.C13.B{String} cannot be a member of Main.C13.P / - no method serves su(x::S)::Int at Main.C13.B{String}
+    without the check: no error: 1
+* a struct used before its `@implement`
+    with the check:    at the use: ImplementError: Main.C14.B cannot be a member of Main.C14.P / - struct B <: P is used before its `@implement P B`
+    without the check: at the use: MethodError: no method matching op(::Main.C14.B) / The function `op` exists, but no method is defined for this combination of argument types. / 
+* a subtype of an abstract member, an operation missing
+    with the check:    at the use: ImplementError: Main.C15.B cannot be a member of Main.C15.P / - no method serves op(x::P)::Int at Main.C15.B
+    without the check: at the use: MethodError: no method matching op(::Main.C15.B) / The function `op` exists, but no method is defined for this combination of argument types. / Hint: `op` is declared `op(x::P)::Int` by P
+* `iterate`'s state outside `iterstate`
+    with the check:    at the use: ImplementError: Main.C16.B{Int64} cannot be a member of Iterable{Int64} / - `iterstate(Main.C16.B{Int64})` is String, and `iterate(c)` returns a state of type Int64: declare `iterstate` as the state `iterate` returns
+    without the check: no error: 2
+* `HasTLength` with an unknown `IteratorSize`
+    with the check:    at the use: ImplementError: Main.C17.B{Int64} cannot be a member of HasTLength{Int64} / - `Base.IteratorSize(Main.C17.B{Int64})` is `Base.SizeUnknown()`, and a member of `HasTLength` has a finite length in constant time: define `Base.IteratorSize` for the type, or leave out the membership
+    without the check: no error: 2
+* `@enforce_concrete_only` at a field that is not concrete
+    with the check:    at the use: ImplementError: Main.C18.B{Any} cannot be a member of Main.C18.P{Any} / - the parameter N is Any, which is not concrete (@enforce_concrete_only N in Main.C18.P) / - Self is Main.C18.B{Any}, which is not concrete (@enforce_concrete_only Self in Main.C18.P)
+    without the check: no error: 1
+case (the least of the processes)	with	without
+first call, one operation, ms	0.26	0.0163
+first call, all six and the field, ms	3.3	3.11
+first describe, s	0.003	0.003
+first solve, s	0.054	0.054
+the library's tests without the check: 24 pass, 5 fail: acceptance.jl basetraits.jl core.jl declared.jl recheck.jl 
