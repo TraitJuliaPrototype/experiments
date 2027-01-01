@@ -171,7 +171,7 @@ def drawMethod (w : World) (full : Bool) (fn : String) (sig : List Var × List (
   let env : Env Ty := { args := params.map fun (x, t) => (x, t.subst σ), vars := σ }
   let named := (vars.filter (·.named)).map (·.name)
   if full && params.any (fun (_, t) => t != .any && !w.declarable t) then return none
-  let anyway ← chance 12
+  let anyway ← chance 6
   for _ in List.range 12 do
     let e ← drawBody w full env named fns (← weighted [(2, 0), (4, 1), (4, 2), (2, 3)])
     let r := w'.infer reading env e
@@ -189,7 +189,7 @@ def fitsIn (w : World) (m : Method) : Gen Bool := do
   let others := w.methods.filter (·.fn == m.fn)
   if others.any (w.sameSignature · m) then return false
   let pair := others.any fun o => ({ w with methods := [o, m] }).agree matches .error _
-  if pair then chance 15 else return true
+  if pair then chance 5 else return true
 
 /-- A membership and the methods that it needs; now and then one is missing. -/
 def drawMember (w : World) (full : Bool) (fns : List (String × Nat)) : Gen (List Item) := do
@@ -207,6 +207,8 @@ def drawMember (w : World) (full : Bool) (fns : List (String × Nat)) : Gen (Lis
       let plain : Ex := if o.result == vec Self then .new (vec member) [.arg "x", .arg "x"] else if o.result == M then .new M [] else .arg "x"
       let m := m.getD { fn := o.fn, vars, params, result := at' o.result, body := plain }
       if ← fitsIn w m then l := l ++ [Item.method m]
+  -- the build takes a family without its method (E-1031), and the model does not: few of these
+  if !vars.isEmpty && l.length < (w.operations.filter (·.trait == x)).length && !(← chance 5) then return l
   return l ++ [.implement { trait := x, member, vars }]
 
 partial def Val.depth : Val → Nat | .obj _ vs => 1 + (vs.map Val.depth).foldl max 0

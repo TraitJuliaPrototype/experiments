@@ -95,12 +95,15 @@ function outcome(f, args)
             n = string(e.f isa Union{Type,Function} ? nameof(e.f) : typeof(e.f))
             return (Base.invokelatest(tied, Tuple{Core.Typeof(e.f), map(typeof, e.args)...}, Base.get_world_counter()) ? "tied $n" : "nomethod $n", say(e))
         end
+        # a value that is not in the trait, put in its box: Julia's `new` raises, where another place has no `convert`
+        e isa TypeError && occursin("in new, expected", say(e)) && return ("convert", say(e))
+        e isa ArgumentError && occursin("is not a declared field", say(e)) && return ("nofield", say(e))
         (e isa FieldError ? "nofield" : e isa StackOverflowError ? "fuel" : string(nameof(typeof(e))), say(e))
     end
 end
 class(s) = String(first(split(s, ' ')))
 
-isrule22(e) = e isa TW.DeclarationError && occursin("do not nest", say(e))
+isrule22(e) = e isa TW.DeclarationError && occursin("do not nest", sprint(showerror, e))
 places(e) = Int[parse(Int, m.captures[1]) for m in eachmatch(r"prog:(\d+)", sprint(showerror, e))]
 
 "All disagreements on one program. `counting`: add what was asked to the counts."
@@ -120,6 +123,8 @@ function ask(p::Prog, counting::Bool)
         atend === nothing || atend isa TW.PackageCheckError || isrule22(atend) || push!(out, Dis("at the end: $(nameof(typeof(atend)))", :def, 0, say(atend)))
         # (one pair settles the program: what is refused beside it may be the same fault)
         for (i, k, why) in p.pairs
+            # (an error for another pair ends the module's check)
+            isempty(bad) || i in bad || k in bad || continue
             hit = i in bad || k in bad || vs[i][1] != "taken" || vs[k][1] != "taken"
             count!("two methods' results: model refused, build $(hit ? "refused" : "taken")", counting)
             hit || push!(out, Dis("pair: model refused, build taken", :def, i, why))
@@ -167,6 +172,7 @@ function ask(p::Prog, counting::Bool)
             x === Base.invokelatest(Core.eval, M, Meta.parse(c.out[7:end]))
         else c.out == o end
         count!("run: model $mine, build $(ok ? "the same" : class(o))", counting)
+        refused || w in ("none", "tied") || class(o) != "nomethod" || count!("a checked module, the method is entered and the run lacks a method, on both", counting && ok)
         ok || w != c.which || push!(out, Dis("run: model $mine, build $(class(o) == mine ? "another" : class(o))", :call, k, "$(c.out) and $o $(o == "value" ? repr(x) : x)"))
     end
     for (k, s) in enumerate(p.subs)

@@ -72,7 +72,13 @@ def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → A
     | .any, _ => .yes β
     | .var x, _ => .yes (β.set x { β.at x with plain := s :: (β.at x).plain })
     | _, .union a b => (w.under members n a t β).andThen (w.under members n b t ·)
-    | .union a b, _ => (w.under members n s a β).orElse (w.under members n s b β)
+    | .union a b, _ => ((w.under members n s a β).orElse (w.under members n s b β)).orElse <|
+        -- a stand-in under a union: `#T` with the bound `Union{M,S}`
+        match s with
+        | .app c as => match w.typeDef? c with
+          | some ⟨_, ps, _, .union p q, _⟩ => w.under members n ((Ty.union p q).subst (ps.zip as)) t β
+          | _ => .no
+        | _ => .no
     | .app d bs, .app c as =>
       if c == d then w.sameParams n as bs β else
         -- one step up: the supertype that the type's definition declares, then the memberships
@@ -170,7 +176,7 @@ def World.isClosed (w : World) (t : Ty) : Bool :=
 /-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? **A closed type other than `Any` is
 more specific than a trait** (traits §6.2), whether it is in the trait or not. The reference says it of each argument; the build
 holds to it inside a parameter too (`Vec{Vec{T}}` before `Vec{T} where T<:X`, E-1031). -/
-def World.narrower (w : World) (a b : Method) : Bool :=
+def World.within (w : World) (a b : Method) : Bool :=
   let (w', σ) := w.withStandins a.vars (asOne := true)
   a.params.length == b.params.length &&
   let pairs := ((a.argTypes.map (·.subst σ)).zip b.argTypes).filter fun (s, t) => !(w.isTrait t && w'.isClosed s)
@@ -180,6 +186,24 @@ def World.narrower (w : World) (a b : Method) : Bool :=
       | some s => w'.isClosed s.type || (w'.under true depth s.type v.bound []).isYes
       | none => false
   | _ => false
+
+/-- The method with one of its arguments alone. -/
+def Method.only (m : Method) (i : Nat) : Method :=
+  let ps := (m.params.drop i).take 1
+  { m with params := ps, vars := m.vars.filter fun v => ps.any fun (_, t) => t.subst [(v.name, .any)] != t }
+
+/-- The same argument type, but for the names of the variables. -/
+def sameArgument (a b : Method) : Bool :=
+  a.vars.length == b.vars.length && (a.vars.zip b.vars).all (fun (u, v) => u.bound == v.bound)
+    && a.argTypes.map (·.subst (a.vars.zip b.vars |>.map fun (u, v) => (u.name, .var v.name))) == b.argTypes
+
+/-- **Which of two methods is narrower,** as Julia decides it: the signature as a whole, or else argument by argument, each the same
+or narrower. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other (v1.13.2 too, E-1031). -/
+def World.narrower (w : World) (a b : Method) : Bool :=
+  w.within a b || (a.params.length == b.params.length && !w.within b a &&
+    (List.range a.params.length).all fun i =>
+      let (a, b) := (a.only i, b.only i)
+      sameArgument a b || (w.within a b && !w.within b a))
 
 /-- The outcome of looking up a method. -/
 inductive Pick where
