@@ -209,6 +209,19 @@ def World.partWithin (w : World) (a b : Method) : Bool :=
   let parts := split a
   parts.length > 1 && parts.any (w.within · b) && !(split b).any fun q => parts.any (w.within q ·)
 
+/-- Is a type with the name `d` among the declared supertypes of `t`, whatever its parameters? -/
+def World.reaches (w : World) : Nat → Ty → String → Bool
+  | n+1, .app c _, d => match w.typeDef? c with
+    | some { super := .app e ts, .. } => e == d || w.reaches n (.app e ts) d
+    | _ => false
+  | _, _, _ => false
+
+/-- A type comes before an abstract type that it is declared under, at other parameters too: with `Vec{T} <: Am{T}`, `Vec{T}` before
+`Am{X}` (`build/plain.jl`, the same in v1.13.2). Both methods have one argument. -/
+def World.declaredUnder (w : World) (a b : Method) : Bool := match a.argTypes, b.argTypes with
+  | [s], [.app d (_ :: _)] => w.reaches depth s d
+  | _, _ => false
+
 /-- **The order of two signatures as they are written,** as Julia decides it: the signature as a whole, or else argument by argument,
 each narrower or the same. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other. `T <: X` and `X`
 are the same there; `Any` comes after a variable (`build/plain.jl`, the same in v1.13.2). -/
@@ -216,7 +229,7 @@ def World.written (w : World) (a b : Method) : Bool :=
   w.within a b || (a.params.length == b.params.length && !w.within b a &&
     (List.range a.params.length).all fun i =>
       let (a, b) := (a.only i, b.only i)
-      (w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a)) || w.partWithin a b)
+      (w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a)) || w.partWithin a b || w.declaredUnder a b)
 
 /-- **Which of two methods is narrower.** The order is that of the signatures as they are written. Where two are written the same and one
 takes unions, the one that does not is the narrower: so a checked `op(v::Vec{T})` stands beside the plain one and does not take its

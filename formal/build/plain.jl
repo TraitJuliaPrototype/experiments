@@ -46,3 +46,14 @@ println("f(Union{P,R},Any) | f(Ab,P)          at (R,P): ", w(g4, R(), P()))
 g5(x::Union{P,Ab}) = 1
 g5(x::Union{N,R}) = 2
 println("f(Union{P,Ab}) | f(Union{N,R})       at (R): ", w(g5, R()))
+# a type beside an abstract type that it is declared under, at other parameters
+abstract type Am{T} end; struct Va{T} <: Am{T}; a::T; end
+k1(x::Va{T}) where {T} = 1
+k1(x::Am{X}) = 2
+println("f(Va{T}) | f(Am{X}), Va{T} <: Am{T}       at (Va{X}): ", w(k1, Va{X}(M())))
+k2(x::Va{T}, y::Any) where {T} = 1
+k2(x::Am{X}, y::M) = 2
+println("f(Va{T},Any) | f(Am{X},M)                 at (Va{X},M): ", w(k2, Va{X}(M()), M()))
+k3(x::Vec{Va{T}}) where {T} = 1
+k3(x::Vec{<:Am{X}}) = 2
+println("f(Vec{Va{T}}) | f(Vec{<:Am{X}})           at (Vec{Va{X}}): ", w(k3, Vec(Va{X}(M()), Va{X}(M()))))

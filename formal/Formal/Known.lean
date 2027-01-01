@@ -206,6 +206,12 @@ def order1 (p q : List Ty) : Bool × Bool := (w1.narrower (sig [] p) (sig [] q),
 #guard order1 [U] [.union (.con "N") S] == (false, false)
 #guard order1 [.union (.con "N") S] [.union M (.con "Ab")] == (true, false)
 #guard order1 [U, .any] [.con "Ab", M] == (false, false)
+-- a type comes before an abstract type that it is declared under, at other parameters too
+def w2 : World := (load A [.struct "M", .struct "N", .abstract "Am" ["T"], .struct "Va" ["T"] [("a", T)] (.app "Am" [T])]).toOption.getD {}
+def order2 (p q : List Ty) : Bool × Bool := (w2.narrower (sig tv p) (sig tv q), w2.narrower (sig tv q) (sig tv p))
+#guard order2 [.app "Va" [T]] [.app "Am" [M]] == (true, false)
+#guard order2 [.app "Va" [T], .any] [.app "Am" [M], .con "N"] == (false, false)
+#guard w2.narrower (sig tv [.app "Va" [T]]) (sig tv [.app "Am" [T]])
 -- a box takes an operation's other `Self` only where the trait takes it: no method of `plus` at `(box, Vec{M})`
 #guard w0.pick "plus" [.box "Adds", vec M] matches .none
 #guard w0.pick "plus" [.box "Adds", M] matches .one ..

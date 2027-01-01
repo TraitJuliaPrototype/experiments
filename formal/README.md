@@ -8,8 +8,8 @@ The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The qu
 - Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
 - **Only C gives a pass that no later definition breaks,** as far as the search goes. B and D have to judge the earlier callers again, and refuse the later package for a fault in an earlier one (§4).
-
 - **C and the memberships of Base's containers (E-1033): §9.** The rule "a membership covers a union where its methods do" holds in the search. It is not enough for the ports: a checked `Column{T} Vector{T}` would lose the column with a missing cell. C **by need** (`Ci`) keeps it.
+- **The two stages are one model.** It has E-1031's order of methods and its comparison of results, and E-1033's unions for memberships. Every example of both builds with it, and so do the nine refutations. The searches were run again. One verdict changed: C by need took a later definition that gives a checked caller a wrong value. It is repaired (§9, "Found on the way").
 
 ## 1. What is where
 
@@ -115,11 +115,10 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 | `helper later`, 1 1 3 (model of E-1027) | 8,202,633 | 7,821,726 | 7,934,446 | 7,863,096 | 7,821,726 |
 | the same, 13 of 600 parts (`later-part.log`) | 601,762 | 579,897 | 535,856 | 564,042 | 579,897 |
 
-- Searched again with the model as E-1031 left it, but for the rows marked. The sources are named in the logs; between them only examples, the order of methods at a union and this page changed. "dirty" is this page and the logs.
+- Searched with the model of both stages, but for the rows marked. Under A, B, C, D, B', C', D' and `Cu` each count is the one that the model of E-1031 alone gave.
 - Each log in `logs/` has its counts for every option and the smallest cases. Each shape also holds the programs without what stands before `f`, so the rows overlap and do not add up to a number of different programs.
 - **No call of a repaired option ended in "no method" in any row.** Under today's rule 0.4 to 2.2 % of the calls did. This is no proof, and only up to these sizes.
 - **Nor with a value that does not convert** (the column `result`), which is a `MethodError` on the build too, in the rows searched again. S4 does not speak of it. With the model of E-1027 some did where a later definition came (finding 7 of §8's list for the model).
-- **The counts of this table are of the model before the two stages were merged;** the searches with the merged model: below when they are done.
 
 **Not covered:** two traits; a struct of its own with a typed field (1267 was found by hand); more than one method beside `f`; programs larger than the sizes named. In the search D is asked with every variable of `f` annotated and no other.
 
@@ -127,6 +126,7 @@ The shares depend on the values tried, and most of those hold a union, `Any` or 
 
 - Of the plan's §3: **tuples** (a method's argument list is the only one), and abstract types and declared supertypes are defined but in no example. Bounds on a struct's own parameters, so finding 1228 is not in it.
 - A type as a value (`zero(Type{Self})`), mutation, Julia's numeric conversions, who owns a method, definitions inside a running call.
+- The order of two methods by declared supertypes inside a parameter: `Vec{Vec{T}}` beside `Vec{<:Am{X}}` with `Vec{T} <: Am{T}`. Julia orders them (`build/logs/plain.log`), the model calls them ambiguous.
 - Patterns such as `Vec{Union{Missing,T}}` in a signature: matching says "no" there.
 - When a program runs, running out of fuel is an end of its own. In the check it counts as a fault, and a subtype question that runs out counts as "no".
 
@@ -339,6 +339,11 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 ### Found on the way
 
 - **The model of stage `formal` took a later definition that breaks every option, the repaired ones too.** `keep(x::T)::T where {T} = x` and `pairit(x::T) where {T} = Vec(keep(x), x)` pass. A later `keep(x::Adds)::M = M()` was accepted, and `pairit(S())` ended in "no method of `Vec`". It has nothing to do with unions. The model compared the two results at the trait, where `M` lies within `Adds`; the methods meet at a type below it. Repaired (`World.meetings`). The earlier search was one call too small to see it, and it showed: 26,034 calls under C' in `family helper later` ended with a result outside the declared one. They are 0 now.
+- **C by need took a later definition that breaks a checked caller** (E-1031, after the merge). `g(x::T, y::T)::T = x` and `f(x::T)::T = g(x, x)` pass. Then comes `g(v::Vec{T}, x::T)::T = v.b`. At `x = Vec{Any}(Vec(M(), S()), M())` Julia takes the later method, with `T` = `Any`, and it gives an `M` where `f` promised a `Vec{Any}`.
+  - 13,736 calls in `family helper later` 1 1 1 and 27,472 in `helper later plain` 1 1 1 ended so (commit caf85904b).
+  - Under C the variable of the later method is one type, so that method is not taken there.
+  - The cause was in the comparison of results: it did not try `Any` itself for an open variable. Repaired (`World.tries`, `atAny` in `Formal/Families.lean`). The search of E-1033 did not make this program: by its order neither method is narrower, and `later` adds only narrower ones. v1.13.2 and the build take the later one.
+  - It is the same rule as before, and no new one: results are compared wherever both methods take a call. But it shows what C by need costs: where a variable is open, `Any` and the traits are among its types, and the check has to ask at them.
 - **The build's check reads only what an exported or public function reaches** (finding 1332, corrected by the main session: `build/surface.jl`, `build/logs/surface.log`). Modules Q2, Q2c and Q2e of `build/families.jl` export nothing, so nothing of them was read, and `pairit(S())` raises `MethodError`. With `pairit` exported the same module is refused. So this is no hole of the check. But a module that exports nothing passes in silence.
 
 ### What was searched, and what was not
