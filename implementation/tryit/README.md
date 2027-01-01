@@ -54,6 +54,7 @@ One clean run of `one-session.sh` (`logs/stranger.log`, `logs/stranger-times.tsv
 
 - 476,440,314 bytes, SHA-256 `021bf5575edd308f11b46e69538d7bd590a1cf9090c59e735559f21b03fe7978`, `trait-julia-ad32c3a416-linux-x86_64.tar.gz`. `one-session.sh` holds this sum: another archive needs its own.
 - It was put together in steps while `pack.sh` was written. One run of the final `pack.sh` from start to end gives the same tree: `diff -rq` is empty (`logs/pack-from-start-to-end.log`). That archive has another sum, since tar writes the files' times.
+- **Packing again at other package heads needs no build:** the `julia/` folder of the archive is an installed Julia that `pack.sh` takes. Then the new sum and, for another Julia, the new name go into `one-session.sh`.
 - Julia is built for the release's four processor targets (`try/pack.sh`, head), at a neutral path.
 
 ## 4. How to run
