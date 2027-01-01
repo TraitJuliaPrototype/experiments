@@ -31,8 +31,8 @@ deltext(m::Mem) = string("delete_membership(", bare(m.trait), ", ", whr(m.member
 pick(r, v) = v[rand(r, 1:length(v))]
 chance(r, p) = rand(r) < p
 fresh(vars) = (for n in (:T, :Q, :R, :P1, :P2, :P3, :P4, :P5, :P6, :P7, :P8, :P9); n in vars || return n; end; gensym(:T))
-const PLAIN = Any[:Int, :Int, :Float64, :Nothing, :Real, :Any]
-const SUPER = Dict{Any,Vector{Any}}(:Int => [:Real, :Signed, :Integer, :Any], :Float64 => [:Real, :AbstractFloat, :Any], :Nothing => [:Any], :Real => [:Number, :Any], :Signed => [:Integer, :Any], :Integer => [:Real, :Any])
+const PLAIN = Any[:Int, :Int, :Int, :Float64, :Nothing, :Real, :Any, :Any, :DataType, :UnionAll]
+const SUPER = Dict{Any,Vector{Any}}(:Int => [:Real, :Signed, :Integer, :Any], :Float64 => [:Real, :AbstractFloat, :Any], :Nothing => [:Any], :DataType => [:Type, :Any], :UnionAll => [:Type, :Any], :Real => [:Number, :Any], :Signed => [:Integer, :Any], :Integer => [:Real, :Any])
 traits(w) = filter(d -> d.kind === :trait, w.decs)
 find(w, n) = (i = findfirst(d -> d.name === n, w.decs); i === nothing ? nothing : w.decs[i])
 atomdecs(w) = Any[d.name for d in w.decs if isempty(d.pars)]
@@ -227,7 +227,11 @@ function genval(r, w, n = 1)
     if x < 0.45 || isempty(ds); return chance(r, 0.6) ? 1 : :nothing; end
     d = pick(r, ds); t = app(r, w, d, 1, Symbol[]); Expr(:call, t isa Symbol || any(a -> a isa Expr && a.head === :<:, t.args) || length(t.args) - 1 < length(d.pars) ? (isempty(d.pars) ? d.name : curly(d.name, (p.ub === nothing ? :Int : :S for p in d.pars)...)) : t)
 end
-"The type of a value, as written."
-tyof(v) = v === 1 ? :Int : v === :nothing ? :Nothing : v isa Expr && v.head === :tuple ? curly(:Tuple, map(tyof, v.args)...) : v isa Expr && v.head === :call ? v.args[1] : :Any
-"The value behind an assertion of a wider type: what code knows of it."
-known(r, w, v) = (t = tyof(v); for _ in 1:rand(r, 1:3); t = widen(r, w, t); end; Expr(:(::), v, t))
+isvalue(x) = x isa Int || x === :nothing || x isa Expr && x.head in (:call, :tuple, :(::))
+"The type of a value, as written; of a type, `Type{T}`."
+tyof(v) = v === 1 ? :Int : v === :nothing ? :Nothing : isvalue(v) ? (v.head === :tuple ? curly(:Tuple, map(tyof, v.args)...) : v.args[1]) : curly(:Type, v)
+"The value behind an assertion of a wider type: what code knows of it. Of a type, `Type` of another spelling of it."
+function known(r, w, v)
+    t = tyof(v); isvalue(v) || (s = respellings(w, v); isempty(s) || (t = curly(:Type, pick(r, s))))
+    for _ in 1:(isvalue(v) ? rand(r, 1:3) : rand(r, 0:1)); t = widen(r, w, t); end; Expr(:(::), v, t)
+end

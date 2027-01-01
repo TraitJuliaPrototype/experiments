@@ -6,7 +6,7 @@ function size_(c::Case)
     s = script(c)[1]; n = 4.0 * length(s)
     for (k, x) in s; k === :ask && haskey(STATIC, c.law) && continue; for m in eachmatch(r"[A-Za-z_]\w*|\d+|<:|>:", string(x)); n += get(RANK, m.match, 1.25); end; end
     haskey(STATIC, c.law) && foreach(a -> foreach(m -> n += get(RANK, m.match, 1.25), eachmatch(r"[A-Za-z_]\w*|\d+|<:|>:", string(a))), c.args)
-    n + (c.form in (:ref, :asked) ? 1 : c.form === :arg ? 0.5 : 0) + 0.01 * disorder(c)
+    n + (c.form in (:ref, :asked) ? 1 : c.form === :warm ? 0.9 : c.form === :sig ? 0.7 : c.form === :arg ? 0.5 : 0) + 0.01 * disorder(c)
 end
 "Laws that say the same of (A, B) and (B, A): the places of the two."
 const TWINS = Dict("L1.meet" => (2, 3), "L6.eq" => (1, 2), "L7.join" => (1, 2), "L7.join0" => (1, 2), "L7.promote" => (1, 2), "L7.tmerge" => (1, 2), "L7.map" => (1, 2))
@@ -43,7 +43,6 @@ function simpler(w, t)
     end
     out
 end
-isvalue(x) = x isa Int || x === :nothing || x isa Expr && x.head in (:call, :tuple, :(::))
 mapall(f, c::Case) = Case(c.law, World([Dec(d.kind, d.name, [Par(p.name, f(p.lb), f(p.ub)) for p in d.pars], f(d.super), d.impl) for d in c.world.decs], [Mem(f(m.trait), f(m.member), [Par(p.name, f(p.lb), f(p.ub)) for p in m.pars]) for m in c.world.mems]), c.hist, Any[f(a) for a in c.args], c.q, c.form, c.at)
 "The parameter `k` of `n` left out of every application."
 droparg(x, n, k) = x isa Expr ? (y = Expr(x.head, (droparg(a, n, k) for a in x.args)...); y.head === :curly && y.args[1] === n && length(y.args) > k ? (length(y.args) == 2 ? n : Expr(:curly, (y.args[i] for i in eachindex(y.args) if i != k + 1)...)) : y) : x
@@ -56,7 +55,7 @@ function edits(c::Case)
         f === nothing || c.law == "L3.back" && !isempty(f) || c.law == "L3.grow" && (isempty(n) || n[end][1] !== :add) || push!(out, with(c; hist = n, at = c.at - count(<=(c.at), ks)))
     end
     for i in eachindex(c.hist); h((i,)); for j in i+1:length(c.hist); c.hist[i][2] == c.hist[j][2] && h((i, j)); end; end
-    c.form in (:ref, :arg, :kept, :asked) && push!(out, with(c; form = c.form in (:kept, :asked) ? :none : :lit)); c.law == "L4.old" && c.at > 0 && push!(out, with(c; at = c.at - 1))
+    c.form in (:ref, :arg, :sig, :warm, :kept, :asked) && push!(out, with(c; form = c.form === :warm ? :sig : c.form in (:kept, :asked) ? :none : :lit)); c.law == "L4.old" && c.at > 0 && push!(out, with(c; at = c.at - 1))
     # the declarations in use
     used = Set(d.name for d in decs(c)); dec!(i, d) = push!(out, with(c; world = World([w.decs[1:i-1]; d; w.decs[i+1:end]], w.mems)))
     for (i, d) in enumerate(w.decs); d.name in used || continue

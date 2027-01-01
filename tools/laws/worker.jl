@@ -1,6 +1,7 @@
 # The build under test, asked by run.jl over a pipe. A request is one line, its fields apart by \x1d and their items by \x1e.
 #   run   <steps>                                                  each step `D text` (a declaration), `O text` (one that may fail) `M text` (one that may be refused: says `ok` or `refused`) or `A text` (a question): its answers
 #   bulk  <declarations> <memberships> <their removals> <types> <values> <spellings i,j> <partial applications i,j>    the violations, by index
+using Random
 const HASTRAITS = !isempty(ARGS) && ARGS[1] == "traits"
 HASTRAITS && @eval using TraitWorld
 Base.CoreLogging.disable_logging(Base.CoreLogging.Warn)
@@ -45,6 +46,7 @@ trans(f, law, M, n) = for j in 1:n, i in 1:n; M[i, j] && i != j || continue; for
 function static(f, T, V, nv, M, spell, part, s0, all)
     n = length(T); ok = findall(!isnothing, T); (; sub, dec, sam, isa_, J) = M; pre = all ? "" : "kept:"
     for i in ok; sub[i, i] || bad(f, pre * "L1.refl", i); DECLARED && !dec[i, i] && bad(f, pre * "L1.refl0", i); end
+    for i in ok; at(s0 + 12, i, i); try Vector{T[i]} catch; bad(f, pre * "answers.vec", i) end; end
     trans(f, pre * "L1.trans", sub, n); DECLARED && trans(f, pre * "L1.trans0", dec, n)
     for i in ok, j in ok
         DECLARED && dec[i, j] && !sub[i, j] && bad(f, pre * "L1.contains", i, j)
@@ -65,7 +67,7 @@ function static(f, T, V, nv, M, spell, part, s0, all)
         at(s0 + 6, i, j); I = typeintersect(T[i], T[j]); for k in eachindex(V); isa_[k, i] && isa_[k, j] && !(V[k][] isa I) && bad(f, "L1.meet", k, i, j); end
         i < j || continue; a, b = T[i], T[j]
         at(s0 + 7, i, j); r = (a == b, isequal(a, b), a isa Type{b}, b isa Type{a}); r[1] || r[2] || r[3] || r[4] || sam[i, j] || continue
-        (allequal(r) && r[1] == (Vector{a} == Vector{b})) || bad(f, "L6.eq", i, j)
+        (allequal(r) && r[1] == (try Vector{a} == Vector{b} catch; r[1] end)) || bad(f, "L6.eq", i, j)
         r[3] && !(hash(a) == hash(b) && haskey(Dict{Any,Int}(b => 1), a)) && bad(f, "L6.hash", i, j)
     end
     one = [(i, j) for i in ok for j in ok if i != j && (sam[i, j] || T[i] == T[j])]
@@ -81,7 +83,7 @@ function static(f, T, V, nv, M, spell, part, s0, all)
     f.asked += 5 * length(ok)^2 + 300
 end
 function bulk(ds, adds, dels, ts, vs, spell, part)
-    m = fresh(); f = Found(String[], Dict{String,Int}(), 0)
+    m = fresh(); f = Found(String[], Dict{String,Int}(), 0); Random.seed!(hash(ts))      # (so that a world asks the same questions in each run)
     for d in ds; try ev(m, d) catch e; return f, "ERROR " * d * ": " * first(replace(sprint(showerror, e), '\n' => ' '), 300) end; end
     val(T, vs) = vcat(Any[try Ref{Any}(ev(m, s)) catch; nothing end for s in vs], Any[t === nothing ? nothing : Ref{Any}(t) for t in T])
     L = Base.invokelatest      # (a membership holds from the next world on: this function runs in the world it was called in)

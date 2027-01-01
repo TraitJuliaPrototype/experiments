@@ -4,7 +4,7 @@ using Random, Printf
 foreach(f -> include(joinpath(@__DIR__, f)), ("gen.jl", "laws.jl", "reduce.jl"))
 opt(n, d) = (i = findfirst(==("--$n"), ARGS); i === nothing ? d : ARGS[i+1]); flag(n) = "--$n" in ARGS
 const JULIA = opt("julia", ""); const LIB = opt("lib", ""); const SEED = parse(Int, opt("seed", "1")); const JOBS = parse(Int, opt("jobs", "8")); const TIME = parse(Float64, opt("time", "60"))
-const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", "")
+const WORLDS = parse(Int, opt("worlds", "1000000000")); const TRAITS = !flag("plain"); const OUT = opt("out", mktempdir()); const ONLY = opt("law", ""); const ONE = opt("case", ""); const UNTIL = opt("until", "")
 const FACTS = flag("all") ? `--compile-by-facts=all` : ``; const KEEP = parse(Int, opt("keep", "30")); mkpath(OUT)
 const CMD = `$JULIA --startup-file=no $FACTS $(LIB == "" ? String[] : ["--project=$LIB"])`
 BUILD.traits = TRAITS
@@ -36,9 +36,10 @@ function answers(ws, c; limit = 4.0)
     for (k, s) in enumerate(script(c)); a = runsteps(ws[min(k, length(ws))], s, limit); a isa Vector && any(startswith("ERROR"), a) && return nothing; push!(out, a); end
     out
 end
-"Whether v1.13.2 breaks the law too, at the case with no trait in it."
-function plains(ws, c)
-    x = analog(c); x === nothing && return false; o = (BUILD.traits, BUILD.declared); (BUILD.traits, BUILD.declared) = (false, false); s = script(x); (BUILD.traits, BUILD.declared) = o
+"Whether v1.13.2 breaks the law too, at the case with no trait in it, its memberships declared or left out."
+plains(ws, c) = plains(ws, c, true) || (!isempty(c.hist) && !endswith(c.law, "0") && plains(ws, c, false))
+function plains(ws, c, members)
+    x = analog(c, members); x === nothing && return false; o = (BUILD.traits, BUILD.declared); (BUILD.traits, BUILD.declared) = (false, false); s = script(x); (BUILD.traits, BUILD.declared) = o
     a = runsteps(ws[3], s[1], 4.0); a isa Symbol ? x.law == "answers" : !any(startswith("ERROR"), a) && broken(x, Any[a])
 end
 isbroken(c, a) = a !== nothing && (any(x -> x isa Symbol, a) ? c.law == "answers" : broken(c, a))
@@ -58,7 +59,7 @@ function pool(r, w)
     for _ in 1:10; t = pick(r, ts); s = respellings(w, t); isempty(s) || push!(spell, (findfirst(==(t), ts), add(pick(r, s)))); end
     ts, spell, part, unique(Any[genval(r, w) for _ in 1:14])
 end
-const STAGE = Dict(1 => :sub, 2 => :decl, 3 => :same, 4 => :isa, 5 => :join, 6 => :inter, 7 => :hash, 8 => :promote, 9 => :tmerge, 10 => :map, 11 => :type)
+const STAGE = Dict(1 => :sub, 2 => :decl, 3 => :same, 4 => :isa, 5 => :join, 6 => :inter, 7 => :hash, 8 => :promote, 9 => :tmerge, 10 => :map, 11 => :type, 12 => :vec)
 "All laws of one world at once, over its types and values."
 function static!(ws, i, r, w)
     ts, spell, part, vs = pool(r, w); J(v) = join(v, '\x1e'); pr(v) = J(("$a,$b" for (a, b) in v)); nv = length(vs); arg(k) = k <= nv ? vs[k] : ts[k-nv]
@@ -67,18 +68,19 @@ function static!(ws, i, r, w)
     if a isa Symbol
         x = zeros(Int32, 4); open(f -> read!(f, x), ws[1].prog); g, s = divrem(x[1], 100); q = get(STAGE, s, :none); n = length(w.mems)
         q === :none && (push!(NOTES, "world $i: $a at no question"); return)
-        args = s == 4 ? Any[arg(x[2]), ts[x[3]]] : s == 10 ? Any[vs[x[2]], vs[x[3]]] : Any[ts[x[2]], ts[x[3]]]; h = g == 0 ? [] : g == 1 ? add.(1:n) : vcat(add.(1:n), del.(n:-1:1))
+        args = s == 4 ? Any[arg(x[2]), ts[x[3]]] : s == 10 ? Any[vs[x[2]], vs[x[3]]] : Any[ts[x[2]], ts[x[3]]]; q === :vec && pop!(args); h = g == 0 ? [] : g == 1 ? add.(1:n) : vcat(add.(1:n), del.(n:-1:1))
         return hit!(i, Case("answers", w, h, args, q, g == 3 ? :kept : :none, 0))
     end
     s, v, n, asked = split(a, '\x1d'); ASKED[] += parse(Int, asked); startswith(s, "ERROR") && (UNMADE[] += 1)
     (x = findfirst(" REFUSED ", s)) === nothing || (push!(NOTES, "world $i: a removal is refused: $(s[x[end]+1:end])"); s = s[1:x[1]-1])
     acc = startswith(s, "acc ") ? parse.(Int, split(s[5:end], ','; keepempty = false)) : Int[]; A = add.(acc); back = vcat(A, del.(reverse(acc)))
-    for kv in split(n, '\x1e'; keepempty = false); k, m = split(kv, '='); k = replace(k, "kept:" => "", r"^(L3\.\w+)\..*" => s"\1"); RAW[k] = get(RAW, k, 0) + parse(Int, m); end
+    for kv in split(n, '\x1e'; keepempty = false); k, m = split(kv, '='); k = replace(k, "kept:" => "", ".vec" => "", r"^(L3\.\w+)\..*" => s"\1"); RAW[k] = get(RAW, k, 0) + parse(Int, m); end
     for l in split(v, '\x1e'; keepempty = false)
         f = split(l, ' '); law = String(f[1]); ix = parse.(Int, f[2:end]); kept = startswith(law, "kept:"); law = replace(law, "kept:" => "")
         if law == "L7.world"; c = Case(law, w, A, Any[ts[k] for k in ix], :join, :none, 0)
         elseif startswith(law, "L3"); _, e, k = split(law, '.'); k = Symbol(k); c = Case("L3.$e", w, e == "grow" ? A : back, k === :isa ? Any[arg(ix[1]), ts[ix[2]]] : Any[ts[k] for k in ix], k, e == "back" ? :asked : :none, 0)
         elseif law in ("L1.value", "L1.meet", "L2.holds", "L1.typeof"); c = Case(law, w, kept ? back : A, Any[arg(ix[1]), (ts[k] for k in ix[2:end])...])
+        elseif law == "answers.vec"; law = "answers"; c = Case(law, w, kept ? back : A, Any[ts[ix[1]]], :vec, :none, 0)
         elseif law == "L7.map"; c = Case(law, w, A, Any[vs[k] for k in ix])
         else; c = Case(law, w, kept ? back : A, Any[ts[k] for k in ix]); end
         hit!(i, kept ? with(c; form = :kept) : c)
@@ -87,41 +89,41 @@ end
 const RELS = Any[:(Tuple{Type{T},T} where T), :(Tuple{Type{T},T} where T), :(Tuple{Type{T},Vector{T}} where T), :(Tuple{T,Vector{T}} where T), :(Tuple{Vector{T},T} where T), :(Tuple{Type{T},Type{T}} where T), :(Tuple{Vector{T},Vector{<:T}} where T), :(Tuple{Type{<:T},T} where T), :(Tuple{Type{Vector{T}},T} where T)]
 function question(r, w, ts, vs)
     # half of the questions are about a membership of the world: the trait, or a type over it, and a value of the member
-    if chance(r, 0.5)
+    if !isempty(w.mems) && chance(r, 0.5)
         m = pick(r, w.mems); S = m.member; for p in m.pars; S = subst(S, Dict{Symbol,Any}(p.name => p.ub === nothing ? pick(r, Any[:Int, :S]) : under(r, w, p.ub, 1))); end; X = bare(m.trait); chance(r, 0.25) && (u = ups(r, w, X); isempty(u) || (X = pick(r, u)))
         val = S isa Expr && S.args[1] === :Type ? S.args[2] : S === :Int ? 1 : S isa Expr && S.args[1] === :Tuple ? Expr(:tuple, (Expr(:call, a) for a in S.args[2:end])...) : Expr(:call, S); chance(r, 0.35) && val isa Expr && (val = known(r, w, val))
         return pick(r, Any[(:isa, Any[val, X]), (:sub, Any[S, X]), (:assert, Any[val, X]), (:convert, Any[X, val]), (:sub, Any[curly(:Vector, S), curly(:Vector, Expr(:<:, X))]), (:join, Any[S, X]),
             (:call, Any[curly(:Tuple, X), val]), (:call, Any[pick(r, RELS[1:2]), X, val]), (:call, Any[:(Tuple{Type{T},Vector{T}} where T), X, Expr(:call, curly(:Vector, S))]), (:call, Any[:(Tuple{Vector{T},T} where T), Expr(:call, curly(:Vector, X)), val]), (:call, Any[Expr(:where, :(Tuple{T,T}), Expr(:<:, :T, X)), val, val]), (:applicable, Any[RELS[1], X, val]),
-            (:app, Any[(d = pick(r, withpars(w)); curly(d.name, (p.ub === nothing ? S : under(r, w, subst(p.ub, Dict{Symbol,Any}(d.pars[1].name => S)), 1) for p in d.pars)...))])])
+            isempty(withpars(w)) ? (:sub, Any[S, X]) : (:app, Any[(d = pick(r, withpars(w)); curly(d.name, (p.ub === nothing ? S : under(r, w, subst(p.ub, Dict{Symbol,Any}(d.pars[1].name => S)), 1) for p in d.pars)...))])])
     end
-    t() = pick(r, ts); v() = (x = pick(r, vs); chance(r, 0.35) ? known(r, w, x) : x); q = pick(r, [:isa, :sub, :app, :app, :call, :call, :call, :applicable, :convert, :assert, :map, :meet, :join, :type, :eq])
-    q === :isa || q === :assert ? (q, Any[v(), t()]) : q === :app ? (q, Any[(ds = withpars(w); app(r, w, pick(r, ds), 1, Symbol[]))]) : q === :convert ? (q, Any[t(), v()]) : q === :map ? (q, Any[v(), v()]) : q === :meet ? (q, Any[v(), t(), t()]) :
+    t() = pick(r, ts); v() = (x = chance(r, 0.15) ? t() : pick(r, vs); chance(r, isvalue(x) ? 0.35 : 0.7) ? known(r, w, x) : x); q = pick(r, [:isa, :sub, :app, :app, :call, :call, :call, :applicable, :convert, :assert, :map, :meet, :join, :type, :eq])
+    q === :isa || q === :assert ? (q, Any[v(), t()]) : q === :app ? (q, Any[(ds = withpars(w); isempty(ds) ? t() : app(r, w, pick(r, ds), 1, Symbol[]))]) : q === :convert ? (q, Any[t(), v()]) : q === :map ? (q, Any[v(), v()]) : q === :meet ? (q, Any[v(), t(), t()]) :
     !(q in (:call, :applicable)) ? (q, Any[t(), t()]) : chance(r, 0.4) ? (n = rand(r, 1:2); (q, Any[curly(:Tuple, (t() for _ in 1:n)...), ((chance(r, 0.25) ? t() : v()) for _ in 1:n)...])) :
-    (s = pick(r, RELS); chance(r, 0.3) && (s = Expr(:where, s.args[1], parx(Par(:T, nothing, pick(r, traits(w)).name)))); a(x) = x === :T ? v() : x.args[1] === :Type ? (x.args[2] isa Expr && x.args[2].head === :curly ? curly(:Vector, t()) : t()) : Expr(:call, curly(:Vector, t())); (q, Any[s, map(a, s.args[1].args[2:end])...]))
+    (s = pick(r, RELS); chance(r, 0.3) && (s = Expr(:where, s.args[1], parx(Par(:T, nothing, pick(r, [d.name for d in w.decs if d.kind !== :struct]))))); a(x) = x === :T ? v() : x.args[1] === :Type ? (x.args[2] isa Expr && x.args[2].head === :curly ? curly(:Vector, t()) : t()) : Expr(:call, curly(:Vector, t())); (q, Any[s, map(a, s.args[1].args[2:end])...]))
 end
 gname(x, g) = subst(x, Dict{Symbol,Any}(:g => g))
 "Old code, new code and fresh questions beside a random history of memberships; then the same questions in another process that has only the memberships in force."
 function timed!(ws, i, r, w)
-    ts, _, _, vs = pool(r, w); n = length(w.mems); isempty(withpars(w)) && return; h = Tuple{Symbol,Int}[]; f = Int[]
-    while length(h) < 2n + 1 && length(h) < 7; o = setdiff(1:n, f); e = !isempty(o) && (isempty(f) || chance(r, 0.55)) ? (:add, pick(r, o)) : (:del, pick(r, f)); push!(h, e); f = inforce(h); end
-    qs = [question(r, w, ts, vs) for _ in 1:12]; form = [pick(r, [:lit, :arg, :ref]) for _ in qs]; mid = rand(r, 0:length(h)-1)
+    ts, _, _, vs = pool(r, w); n = length(w.mems); h = Tuple{Symbol,Int}[]; f = Int[]
+    while n > 0 && length(h) < 2n + 1 && length(h) < 7; o = setdiff(1:n, f); e = !isempty(o) && (isempty(f) || chance(r, 0.55)) ? (:add, pick(r, o)) : (:del, pick(r, f)); push!(h, e); f = inforce(h); end
+    qs = [question(r, w, ts, vs) for _ in 1:12]; form = [pick(r, [:lit, :arg, :ref, :sig, :warm]) for _ in qs]; mid = rand(r, 0:max(length(h)-1, 0))
     base = Any[(:do, l) for d in w.decs for l in text(d)]; for (k, (q, a)) in enumerate(qs); q in (:call, :applicable) && append!(base, Any[(:O, replace(l, "g(" => "g$k("; count = 1)) for l in methodlines2(a[1])]); end
     fr = Any[(:ask, gname(QUESTIONS[q](a...), Symbol(:g, k))) for (k, (q, a)) in enumerate(qs)]
-    fn(c, k) = compiled(Case("L4.old", w, h, qs[k][2], qs[k][1], form[k], 0), Symbol(:f, k, :_, c), Symbol(:g, k)); def(c, k) = (:O, fn(c, k)[1]); call(c, k) = (:ask, fn(c, k)[2]); K = eachindex(qs)
-    st = vcat(base, Any[def(0, k) for k in K], Any[call(0, k) for k in K], fr)
-    for (s, e) in enumerate(h); push!(st, (:M, hist(Case("", w, [e], []))[1])); s == mid && append!(st, Any[def(1, k) for k in K]); append!(st, Any[call(0, k) for k in K]); s >= mid && mid > 0 && append!(st, Any[call(1, k) for k in K]); append!(st, fr); end
+    fn(c, k) = compiled(Case("L4.old", w, h, qs[k][2], qs[k][1], form[k], 0), Symbol(:f, k, :_, c), Symbol(:g, k)); def(c, k) = (u = warmup(Case("L4.old", w, h, qs[k][2], qs[k][1], form[k], 0), Symbol(:f, k, :_, c)); u === nothing ? [(:O, fn(c, k)[1])] : [(:O, fn(c, k)[1]), (:O, u)]); defs(c) = reduce(vcat, [def(c, k) for k in K]); call(c, k) = (:ask, fn(c, k)[2]); K = eachindex(qs)
+    st = vcat(base, defs(0), Any[call(0, k) for k in K], fr)
+    for (s, e) in enumerate(h); push!(st, (:M, hist(Case("", w, [e], []))[1])); s == mid && append!(st, defs(1)); append!(st, Any[call(0, k) for k in K]); s >= mid && mid > 0 && append!(st, Any[call(1, k) for k in K]); append!(st, fr); end
     a = runsteps(ws[1], st, 30.0); a isa Symbol && return push!(NOTES, "world $i: $a with old code"); isempty(a) && return push!(NOTES, "world $i: no answers: " * join((string(k, " ", x) for (k, x) in st), "; ")); startswith(a[1], "ERROR") && return (UNMADE[] += 1); ASKED[] += length(a)
     p = 0; tk(m) = (x = a[p+1:p+m]; p += m; x); hh = Tuple{Symbol,Int}[]; at1 = 0; K0 = length(K); fresh_ = String[]; where_ = Int[]; bad = Set{Int}()
     for s in 0:length(h)
         s > 0 && tk(1)[1] == "ok" && push!(hh, h[s]); s == mid && (at1 = length(hh)); o0 = tk(K0); o1 = s >= mid && mid > 0 ? tk(K0) : nothing; fresh_ = tk(K0)
-        for k in K, (o, d) in ((o0, 0), (o1, at1)); o === nothing || k in bad || o[k] == fresh_[k] || any(startswith("raises UndefVar"), (o[k], fresh_[k])) && continue; (o === nothing || o[k] == fresh_[k]) && continue; push!(bad, k); RAW["L4.old"] = get(RAW, "L4.old", 0) + 1; hit!(i, Case("L4.old", w, copy(hh), qs[k][2], qs[k][1], form[k], d)); end
+        for k in K, (o, d) in ((o0, 0), (o1, at1)); (o === nothing || k in bad || !differ(form[k], o[k], fresh_[k]) || any(startswith("raises UndefVar"), (o[k], fresh_[k]))) && continue; push!(bad, k); RAW["L4.old"] = get(RAW, "L4.old", 0) + 1; hit!(i, Case("L4.old", w, copy(hh), qs[k][2], qs[k][1], form[k], d)); end
     end
-    f = inforce(hh); f === nothing && return
+    f = inforce(hh); (f === nothing || isempty(hh)) && return
     b = runsteps(ws[2], vcat(base, Any[(:do, text(w.mems[m])) for m in f], fr), 30.0); b isa Symbol && return push!(NOTES, "world $i: $b in the fresh session"); startswith(get(b, 1, "ERROR"), "ERROR") && return push!(NOTES, "world $i, fresh: $(get(b, 1, ""))")
-    for k in K; b[k] == fresh_[k] || startswith(b[k], "raises UndefVar") && continue; b[k] == fresh_[k] && continue; RAW["L4.ref"] = get(RAW, "L4.ref", 0) + 1; hit!(i, Case("L4.ref", w, copy(hh), qs[k][2], qs[k][1], :asked, 0)); end
+    for k in K; (b[k] == fresh_[k] || startswith(b[k], "raises UndefVar")) && continue; RAW["L4.ref"] = get(RAW, "L4.ref", 0) + 1; hit!(i, Case("L4.ref", w, copy(hh), qs[k][2], qs[k][1], :asked, 0)); end
 end
 function world!(ws, i)
-    r = Xoshiro(hash((SEED, i))); w = genworld(r, TRAITS); DONE[] += 1; t = time(); h = TRAITS && !isempty(w.mems) && i % 3 == 0
+    r = Xoshiro(hash((SEED, i))); w = genworld(r, TRAITS); DONE[] += 1; t = time(); h = i % 3 == 0
     h ? timed!(ws, i, r, w) : static!(ws, i, r, w); spent(h ? "histories" : "worlds", time() - t)
 end
 
@@ -131,6 +133,9 @@ const SMALL = Dict{String,Vector{Small}}()
 const LOOKED = Dict{String,Vector{Int}}(); const PLAINKEEP = TRAITS ? 2 : 1000000
 function small!(ws, h; stop = () -> false)
     l = h.case.law; a = answers(ws, h.case; limit = 10.0); n = get!(LOOKED, l, [0, 0, 0])
+    if h.case.law == "L4.old" && !isempty(h.case.hist)      # a fault that needs no history is asked without it
+        x = with(h.case; hist = Tuple{Symbol,Int}[], at = 0); b = answers(ws, x); isbroken(x, b) && ((h, a) = (Hit(h.world, x), b))
+    end
     isbroken(h.case, a) || (n[3] += 1; return push!(NOTES, "world $(h.world): $l is not broken when asked alone: " * replace(key(h.case), '\n' => "; ") * " => $a"))
     pl = plains(ws, h.case); n[pl ? 1 : 2] += 1; pl && n[1] > PLAINKEEP && return
     test(x) = isbroken(x, answers(ws, x)) && plains(ws, x) == pl
@@ -162,21 +167,24 @@ function main()
     phase(w -> while !isempty(queue) && left() > TIME * 0.12; small!(w, popfirst!(queue); stop = () -> left() < TIME * 0.1); end, ws)
     t2 = time() - T0; foreach(w -> foreach(stop!, w), ws); groups = sort!(collect(SMALL); by = first); ok = Dict{String,Bool}(); todo = collect(enumerate(groups))
     phase(w -> while !isempty(todo); (k, (key, v)) = popfirst!(todo); ok[key] = confirm(v[1], k); end, ws)
+    rules = copy(TRAITS ? RULES : Rule[]); phase(w -> while !isempty(rules); r = popfirst!(rules); STANDS[r.id] = standing(r); end, ws)
     report(groups, ok, t1, t2, nq - length(queue), nq)
 end
+const STANDS = Dict{String,Bool}()
 function report(groups, ok, t1, t2, nsmall, nq)
     println("seed $SEED, $(TRAITS ? "traits" : "plain types")$(flag("all") ? ", --compile-by-facts=all" : ""): $(DONE[]) worlds ($(UNMADE[]) refused), $(ASKED[]) questions in $(round(Int, t1)) s; $nsmall of $nq violations made small in $(round(Int, t2 - t1)) s; $(round(Int, time() - T0)) s in all")
     println(rpad("law", 14), lpad("worlds", 8), lpad("times", 9), lpad("first", 7), lpad("looked at", 11), lpad("plain's", 8), lpad("ours", 6), lpad("neither", 8), "  what it says")
     for l in sort!(unique(vcat(collect(keys(STATIC)), collect(keys(TIMED)), collect(keys(HITS))))); n = length(get(IN, l, ())); println(rpad(l, 14), lpad(n, 8), lpad(get(RAW, l, length(get(HITS, l, ()))), 9), lpad(get(FIRST, l, "-"), 7), (k = get(LOOKED, l, [0, 0, 0]); string(lpad(sum(k), 11), lpad(k[1], 8), lpad(k[2], 6), lpad(k[3], 8))), "  ", says(l)); end
     println("seconds: ", join(("$(k) $(round(v[1]; digits = 1)) for $(round(Int, v[2]))" for (k, v) in sort!(collect(SPENT); by = first)), ", "))
-    new = 0; byid = Dict{String,Vector{Any}}()
-    for (key, v) in groups; id = v[1].plain ? "plain" : classify(v[1].case, v[1].ans); push!(get!(byid, id, []), (key, v)); end
+    GONE = Dict{String,Int}(); new = 0; byid = Dict{String,Vector{Any}}()
+    for (key, v) in groups; id = v[1].plain ? "plain " * classify(v[1].case, v[1].ans, PLAINS) : classify(v[1].case, v[1].ans); get(STANDS, id, true) || (GONE[id] = get(GONE, id, 0) + 1; id = ""); push!(get!(byid, id, []), (key, v)); end
     for (id, gs) in sort!(collect(byid); by = first)
-        println("\n", "="^100, "\n", id == "" ? "NEW" : id == "plain" ? "v1.13.2 breaks it too" : "expected: $id", "   $(length(gs)) smallest programs, from $(sum(g -> length(g[2]), gs)) violations"); id == "" && (new = length(gs))
+        println("\n", "="^100, "\n", id == "" ? "NEW" : startswith(id, "plain") ? "plain Julia's (v1.13.2 breaks it too), $(id[7:end] == "" ? "no rule named" : id[7:end] * ": " * PLAINS[findfirst(r -> r.id == id[7:end], PLAINS)].says)" : "expected, $id: $(RULES[findfirst(r -> r.id == id, RULES)].says)", "   $(length(gs)) smallest programs, from $(sum(g -> length(g[2]), gs)) violations"); id == "" && (new = length(gs))
         sort!(gs; by = g -> size_(g[2][1].case))
-        for (key, v) in (id == "" || !TRAITS ? gs : first(gs, 20)); s = v[1]; println("-- ", s.case.law, " (", says(s.case.law), ")  seed $SEED worlds ", join(unique(x.world for x in v), " "), ok[key] ? "" : "   NOT REPRODUCED IN A FRESH PROCESS"); for j in eachindex(s.ans); j > 1 && println("# and in a fresh session:"); print(program(s.case, j; ans = s.ans)); end; end
+        for (key, v) in (id == "" || id == "plain " ? gs : first(gs, 3)); s = v[1]; println("-- ", s.case.law, " (", says(s.case.law), ")  seed $SEED worlds ", join(unique(x.world for x in v), " "), ok[key] ? "" : "   NOT REPRODUCED IN A FRESH PROCESS"); for j in eachindex(s.ans); j > 1 && println("# and in a fresh session:"); print(program(s.case, j; ans = s.ans)); end; end
     end
     isempty(NOTES) || (println("\nnotes: $(length(NOTES))"); foreach(n -> println("  ", first(n, 1600)), first(unique(NOTES), 12)))
+    for r in RULES; TRAITS && println("finding $(r.id): ", STANDS[r.id] ? "stands" : "gone: its witness in expected.jl answers otherwise" * (haskey(GONE, r.id) ? "; $(GONE[r.id]) programs of its shape are listed as new" : "")); end
     println(new == 0 ? "no new violation" : "$new NEW smallest programs"); exit(new == 0 ? 0 : 1)
 end
 main()
