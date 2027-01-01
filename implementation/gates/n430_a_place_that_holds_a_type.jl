@@ -23,7 +23,7 @@ struct C; end; nx(::C) = (Int, 1); nu(::C) = (Int, 1); nn(::C) = ((Int,), 1); nv
 struct W; end; nx(::W) = (Float64, 1); nu(::W) = nothing; nn(::W) = ((Int,), 1); nv(::W) = (); @implement Nx W     # never right, and accepted: inference says `Tuple{DataType,Int}`
 mk()::Vector{Nx} = Nx[C(), P(Int), Q(Int)]
 @declare df(x::Nx)::Tuple{Ty,Int}
-df(x::Nx) = (x.x, 1)
+const GIVES = Ref{Any}(Int); df(x::Nx) = (GIVES[], 1)
 const OPS = (nx = nx, nu = nu, nn = nn, nv = nv)
 for o in (:nx, :nu, :nn, :nv)
     @eval begin
@@ -35,7 +35,6 @@ end
 name1(p::P) = nm(nx(p)[1])
 name2(v::Vector{Nx}) = ((t, n) = nx(v[1]); nm(t))
 name3(v::Vector{Nx}) = (r = nu(v[1]); r === nothing ? "" : nm(r[1]))
-decl(v::Vector{Nx}) = df(v[1])
 pair(v::Vector{Nx}) = nx(v[1]) isa Tuple{Ty,Int}      # Julia's own question keeps Julia's answer
 const1() = nx(C())
 const2() = nx(W())
@@ -61,7 +60,6 @@ ok(ans(M.known_nu, M.P(nothing)) === nothing && ans(M.boxed_nu, box(nothing)) ==
 ok(ans(M.name1, M.P(Int)) == "Int" && ans(M.name2, box(Int)) == "Int" && ans(M.name3, box(Int)) == "Int" && ans(M.name2, box(M.S1())) == "S1", "the places read after the test")
 ok(ans(M.const1) === (Int, 1) && ans(M.boxed_nx, M.Nx[M.C()]) === (Int, 1), "a constant")
 ok(bad(ans(M.const2)) && bad(ans(M.boxed_nx, M.Nx[M.W()])) && ans(M.const3) === 1, "a wrong constant: $(ans(M.const2)), $(ans(M.const3))")
-ok(ans(M.decl, box(Int)) === (Int, 1) && bad(ans(M.decl, box(Float64))), "a declared function: $(ans(M.decl, box(Int)))")
 ok(ans(M.pair, box(Int)) === false && ans(M.pair, box(M.S1())) === true, "`isa` is Julia's")
 # a trait that gets such a member after the code ran
 ok(bad(ans(M.lknown, M.R(Int))) && bad(ans(M.lvia, M.R(Int))) && bad(ans(M.lboxed, M.Ly[M.R(Int), M.R2(1)])) && ans(M.lboxed, M.Ly[M.R(M.S2()), M.R2(1)]) === (M.S2(), 1), "before the membership")
@@ -79,4 +77,6 @@ for (m, s, f, a) in (("U2", "name(v::Vector{Nx})::String = (s = \"\"; for p in v
     r = load("module $m\n$(HEAD)public name\n$s\nend"); ok(r == "passes", "$m: $r") || continue
     x = Base.invokelatest(() -> ans(getglobal(Main, Symbol(m)).name, a())); ok(x == f, "$m runs: $(x isa Exception ? first(sprint(showerror, x), 300) : x)")
 end
+# a declared function's call, in fully typed code
+M.GIVES[] = Float64; ok(bad(ans(U4.name, box(Int))), "a declared function's wrong value: $(ans(U4.name, box(Int)))"); M.GIVES[] = M.S1(); ok(ans(U4.name, box(Int)) == "S1", "its right value")
 println(fails == 0 ? "n430_a_place_that_holds_a_type: OK" : "n430_a_place_that_holds_a_type: FAILED: $fails"); fails == 0 || exit(1)

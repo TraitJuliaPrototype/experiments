@@ -135,6 +135,8 @@ The code of part 1's builder had never been compiled. It built as it stood. Thes
 | the hint under the error | "fully typed code took its result from the declared signature" | "the code that called it takes a result only within it" | trait code of every mode does |
 | the note on a build's asserted results | where it returns outside it, the binary raises `TypeError` "and a session returns the value" | "as trait code does in a session" | the session has the test too |
 | `tools/oracles/known.txt`, the 16 items of `_declared_context` | the line number 1183 | any line of `errorshow.jl` | the line moved |
+| the hint under an operation's error (part 2b) | `check_declared(M)` | `check_fully_typed(M)` | that is the tool that lists the operation (finding 1260) |
+| gate n410, a loop over a `Vector{Ty}`, `Ty` with a type for a member (part 2b) | no test | a test at each `iterate` | the first part's `Ty` place took every type. No tuple's type states such an element, so inference does not prove it. Other traits' loops have no test, as before |
 
 ### Limits
 
@@ -186,8 +188,14 @@ What counts as use (`jl_declared_result_binds`, `jl_package_uses`, `datatype.c`)
 `(Int, 1)` is a `Tuple{DataType,Int}`, and so no `Tuple{Ty,Int}` at a trait `Ty` with `Type{Int}` for a member.
 - **The test asks place by place** (`jl_result_within`, `builtins.c`): where the value's own type is outside, its elements are asked as dispatch asks a call's arguments, `Tuple{Type{Int},Int} <: Tuple{Ty,Int}`. So `(Float64, 1)` is refused.
 - **The value after it is a tuple whose places keep their declared types** (`held_result`): its own type is `Tuple{Union{Ty,Type},Int}`, its places `Ty` and `Int`. In a union (`iterate`'s result) Julia's lattice keeps no places, so there a place is `Union{Ty,Type}`.
+- **The bounds check reads the result as it is declared** (`held_result(interp, …)`: an inference that compiles nothing takes the declared type). Else `for t in c::Iterable{Ty}; nm(t)` is refused ("no method for … `Type`"): the first build of this part did that.
 - **One function** for a call at known types, at a receiver known by its trait, and of a declared function. `declared_operation_result` and the bounds check are unchanged.
 - **The fast path is as before.** Only a value whose own type is outside is asked by places.
+
+### Two things the new gates found in the first build of this part
+
+- The loop above, refused by the bounds check (gate n430, the review's `q5_typed.jl`).
+- **`Base`'s parent module is `Main`.** So the outermost module of `getindex`'s type was `Main`, and a trait declared in `Main` bound every package at Base's operations (gate n412). `package_root` keeps Base and Core for themselves.
 
 ### The hint
 

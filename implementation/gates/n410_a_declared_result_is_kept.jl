@@ -74,8 +74,8 @@ ok(ans(M.first2, Bag{Int}(Any[1, 2])) === 2 && named(ans(M.first2, Bag{Int}(Any[
 ok(named(ans(M.mk), "kind", "Held"), "an operation at the type")
 # proved: no test. Not proved: one
 ok(tests(M.direct, (Right,)) == 0 && tests(M.direct, (Held,)) == 1 && tests(M.plus, (Held,)) == 1, "the tests in the code")
-# the loop over a vector of trait values is proved; a value that no tuple's type can state is not refused
-ok(tests(M.each, (Vector{Grow},)) == 0 && tests(M.each, (Vector{Ty},)) == 0 && ans(M.each, Ty[Int, Int]) === 2, "a loop over types")
+# the loop over a vector of trait values is proved; where the trait has a type for a member no tuple's type states the element, and the test asks it
+ok(tests(M.each, (Vector{Grow},)) == 0 && tests(M.each, (Vector{Ty},)) <= 2 && ans(M.each, Ty[Int, Int]) === 2, "a loop over types")
 ok(ans(M.one1, Pair1(Int)) === (Int, 1) && ans(M.one1, Pair1("a")) isa TypeError, "a tuple that holds a type")
 # plain code: v1.13.2's meaning. A method with a trait in its signature is trait code in any module
 plain(x) = gsz(x)
