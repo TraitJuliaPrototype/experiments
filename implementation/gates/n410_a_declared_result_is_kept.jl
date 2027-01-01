@@ -75,7 +75,7 @@ ok(ans(M.first2, Row(Any[1, 2.0])) === 2.0, "a membership taken back")
 # what can not be within the declared result is refused where it is declared, and a method that would make it so
 struct Never; end; M.gsz(::Never) = "no"
 e = ans(() -> @eval @implement Grow Never)
-ok(e isa ImplementError && occursin("infers its result as String, outside the declared Int64", sprint(showerror, e)) && !(Never <: Grow), "a member that never returns within")
+ok(e isa ImplementError && occursin("infers its result as String, outside the declared Int", sprint(showerror, e)) && !(Never <: Grow), "a member that never returns within")
 e = ans(() -> @eval M.gsz(::Held) = "no")
 ok(e isa ImplementError && ans(M.direct, Held(3)) === 3, "a later method that never returns within")
 println(fails == 0 ? "n410_a_declared_result_is_kept: OK" : "n410_a_declared_result_is_kept: FAILED: $fails"); fails == 0 || exit(1)

@@ -21,12 +21,12 @@ heldread(b) = (s = 0.0; for i in 1:length(b.v); s += b.v[i]::Float64; end; s)
 end
 using .Sh
 best(f, n = 15) = (f(); minimum(@elapsed(f()) for _ in 1:n))
-struct Vis; group::String; hour::Int; conc::Float64; end
+
 const N = 10^5
-t = Table([Vis(string('a' + i % 7), i % 24, rand()) for i in 1:N])
+t = Table("group" => [string('a' + i % 7) for i in 1:N], "hour" => [i % 24 for i in 1:N], "conc" => [rand() for i in 1:N])
 decay!(du, u, p, t) = (@. du = -p * u; nothing)
 pr = ODEProblem(decay!, collect(1.0:8.0), (0.0, 24.0), collect(0.1:0.1:0.8))
-b = Shp[iseven(i) ? Sq(i) : Ci(i) for i in 1:N]; k = [Sq(i) for i in 1:N]; h = [Hl(Float64(i)) for i in 1:N]; g = Bg{Float64}(Any[Float64(i) for i in 1:N])
+b = Shp[iseven(i) ? Sq(i) : Ci(i) for i in 1:N]; k = [Sq(i) for i in 1:N]; h = [Hl(Float64(i)) for i in 1:N]; g = Sh.Bg{Float64}(Any[Float64(i) for i in 1:N])
 first_ = (@elapsed(describe(t)), @elapsed(solve(pr, Tsit5())))
 for (n, f, u) in (("describe, $N rows, µs", () -> describe(t), 1e6), ("solve, 8 states, µs", () -> solve(pr, Tsit5()), 1e6), ("a loop over boxed members, ns each", () -> Sh.total(b), 1e9 / N),
                   ("a loop over one known member, ns each", () -> Sh.known(k), 1e9 / N), ("a loop, a field of type Any asserted in the method, ns each", () -> Sh.known(h), 1e9 / N),

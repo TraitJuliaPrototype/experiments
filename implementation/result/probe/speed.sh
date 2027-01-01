@@ -21,5 +21,5 @@ for l in open(sys.argv[1]):
 print("case (the least of the processes)\tvanilla\tbase\tresult\tresult/base")
 for k, v in d.items(): m = {a: min(x) for a, x in v.items()}; print(k, *(f"{m[a]:.4g}" if a in m else "-" for a in ("vanilla", "base", "result")), f"{m['result'] / m['base']:.2f}" if "base" in m and "result" in m else "-", sep="\t")
 Q
-grep -v "^vanilla\|^base\|^result" $X/all | head -20
+grep -v "^CASE\|^vanilla\|^base\|^result" $X/all | head -20
 for a in base result; do cmp $X/first-vanilla $X/first-$a && echo "first.jl: $a prints what v1.13.2 prints"; cmp $X/pl-vanilla $X/pl-$a && echo "tjoin/probes/plain.jl: $a answers what v1.13.2 answers ($(wc -l < $X/pl-$a) lines)"; done; } 2>&1 | tee $L/speed.log; rm -rf $X
