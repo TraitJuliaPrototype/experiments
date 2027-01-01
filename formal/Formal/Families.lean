@@ -124,6 +124,36 @@ def ordered : List Item := [.method { fn := "g", vars := one, params := [("v", v
   .method { fn := "g", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], body := v "b" }]
 #guard both ordered "callg2" [pair M m m] .right
 
+/-! ## A checked method that the library's own ports write: `Column{T} Vector{T}`
+
+TraitTables states `@implement Column{T} Vector{T} where {T} begin nrows(c) = length(c); cell(c, i) = c[i] end` in a checked module.
+Nobody wrote a variable there, and no cell is compared with another. By the signature alone the family is one type's, and a column
+with a missing cell is no `Column`. Read with the variable open, both methods pass. -/
+def getfirst : Item := .method { fn := "getfirst", vars := one, params := [("v", vec T)], result := T, body := v "a", plain := true }   -- Base's `getindex`
+def column (block : Bool) (e : Ex) : List Item := [same1, getfirst, .trait "Column" [("cell", [Self], .any)],
+  .method { fn := "cell", vars := one, params := [("v", vec T)], result := T, body := e, inBlock := block }, fam "Column",
+  .method { fn := "usecol", params := [("c", .con "Column")], body := f "cell" [.arg "c"] }]
+def firstCell : Ex := f "getfirst" [.arg "v"]
+#guard [Cf, Cg].all fun r => fate r (column true firstCell) "usecol" [mixed] == .noSuchMethod
+#guard [Ck, Ci].all fun r => fate r (column true firstCell) "usecol" [mixed] == .right
+#guard fate Ck (column false firstCell) "usecol" [mixed] == .noSuchMethod && fate Ci (column false firstCell) "usecol" [mixed] == .right
+-- a method that puts two cells in one place stays one type's, in a block too
+#guard [Cf, Cg, Ck, Ci].all fun r => fate r (column true (f "same1" [v "a", v "b"])) "usecol" [mixed] == .noSuchMethod && fate r (column true (f "same1" [v "a", v "b"])) "usecol" [pair M m m] == .right
+-- a second membership for the union does not help below a supertrait whose own methods are one type's (TraitCSV's `CSVColumn{Option{T}} <: Column`)
+#guard refused [colTrait, checkedFirst, fam "Col", .implement { trait := "Col", member := vec U }] Cf
+#guard [Ck, Ci].all fun r => (wrong ++ [(handon, "handon", [mixed])]).all fun (p, fn, args) => !against r (base ++ p) fn args 100
+
+/-! **What `Ci` takes that C does not,** and what it costs. -/
+#guard [([say], "say"), ([first1], "first1"), (handon, "handon"), ([same1, .method { fn := "same3", vars := one, params := [("v", vec T)], result := vec T, body := .arg "v" }], "same3")].all fun (p, fn) => fate Ci p fn [mixed] == .right
+#guard fate Ci [add] "add" [mixed] == .noSuchMethod && fate Ci [same1, two] "two" [mixed] == .noSuchMethod
+-- the author's annotation still holds a method to one type
+#guard fate Ci [.method { fn := "first2", vars := [{ name := "T", one := true }], params := [("v", vec T)], result := T, body := v "a" }] "first2" [mixed] == .noSuchMethod
+-- The price: what a method takes follows from its body. A later method of the same signature that needs one type does not replace the
+-- first one at a union: `callg` is still right, and it still runs the old body there, as with a narrower method under every option of C.
+def redefined : List Item := narrowerLater.take 2 ++ [same1, .method { fn := "g", vars := one, params := [("v", vec T)], result := T, body := f "same1" [v "b", v "a"] }]
+#guard match load Ci (base ++ redefined) with | .ok w => w.call 100 "callg" [m, s] == .value m | _ => false
+#guard fate C' (narrowerLater.take 2) "callg" [m, s] == .refused      -- C asks for the change at once: `g` takes no union
+
 /-! ## A later method at a trait
 
 Not about unions, and wrong under every option until now: the model judged `keep(x::Adds)::M` against `keep(x::T)::T` at the trait
