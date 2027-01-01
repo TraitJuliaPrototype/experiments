@@ -1,6 +1,6 @@
 # Gate (traits §10.4, §5.10; compiler §7.6, §10.4; open issue 314): a closed build's process checks Base's pattern
-# members of `Equatable` as a session does, and they pass. `../w197/prog/hookstate.jl` (a method at a trait of its own,
-# which the build's splits reach through Base's numbers at `Equatable` and `Comparable`) as a trimmed build
+# members of `Equatable` as a session does, and they pass. `../w197/prog/hookstate.jl` and a method at `Base.Equatable`
+# called at a `Rational` (the program's own use: what Base's code infers on the way is not relied on) as a trimmed build
 # (`--trim=safe`, the tree's `juliac-buildscript.jl`), the library's image written first, with the member checks'
 # trace (`JULIA_MEMBER_CHECKS_REPORT=2`): the build's process must load the library from its image (else the gate tests
 # nothing), the trace must show a member of a family at `Base.Equatable` checked (`Rational{…}`), and the build's report
@@ -17,6 +17,13 @@ include(joinpath(IMPL, "w194", "guard.jl"))
 const PROJ = dirname(Base.active_project())
 fails = String[]
 dir = mktempdir()
+prog = joinpath(dir, "prog.jl")
+write(prog, """
+include($(repr(PROG)))
+eqq(x::Base.Equatable, y::Base.Equatable) = x == y
+same(r::Base.RefValue{Rational{Int64}}) = eqq(r[], r[])
+Base.Experimental.entrypoint(same, (Base.RefValue{Rational{Int64}},))
+""")
 env = copy(ENV)
 env["JULIA_DEPOT_PATH"] = joinpath(dir, "depot") * ":" * join(DEPOT_PATH, ":")
 env["JULIA_PKG_OFFLINE"] = "true"
@@ -26,7 +33,7 @@ pc = run(setenv(ignorestatus(`$J -t 1 -J $SYS --startup-file=no --project=$PROJ
 pc.exitcode == 0 || push!(fails, "the library's image was not written (exit $(pc.exitcode))")
 o = joinpath(dir, "hookstate-o.a")
 cmd = setenv(`$J -t 1 -J $SYS --startup-file=no --history-file=no --project=$PROJ --output-o $o --output-incremental=no
-              --strip-ir --strip-metadata --experimental --trim=safe $DRIVER $PROG --output-exe true`, env)
+              --strip-ir --strip-metadata --experimental --trim=safe $DRIVER $prog --output-exe true`, env)
 status, peak, dt, log = guarded(cmd; rss_mb = 6000, seconds = 600)
 lines = split(log, '\n')
 from_image = any(l -> startswith(l, "hookstate: loaded from:") && occursin(r"\.ji\s*$", l), lines)

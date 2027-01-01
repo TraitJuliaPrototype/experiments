@@ -1,0 +1,36 @@
+Mooncake failed to differentiate the following method:
+│ rate64(m::Dynamic{<:Model64}, u::Float64)
+│ 
+│ Caused by:
+│ MethodError: no method matching __extract_foreigncall_name(::Core.SSAValue)
+│ The function `__extract_foreigncall_name` exists, but no method is defined
+│ for this combination of argument types.
+│ 
+│ Closest candidates are:
+│   __extract_foreigncall_name(!Matched::Symbol)
+│    @ Mooncake
+│ /p/tmp/hellmann/tw/hooks/depot/packages/Mooncake/e13cw/src/interpreter/ir_norm
+│ alisation.jl:168
+│   __extract_foreigncall_name(!Matched::String)
+│    @ Mooncake
+│ /p/tmp/hellmann/tw/hooks/depot/packages/Mooncake/e13cw/src/interpreter/ir_norm
+│ alisation.jl:169
+│   __extract_foreigncall_name(!Matched::Expr)
+│    @ Mooncake
+│ /p/tmp/hellmann/tw/hooks/depot/packages/Mooncake/e13cw/src/interpreter/ir_norm
+│ alisation.jl:170
+│   ...
+│ 
+│ MooncakeRuleCompilationError: an error occurred while Mooncake was compiling a
+│ rule to differentiate something. If the `caused by` error message below does
+│ not make it clear to you how the problem can be fixed, please open an issue
+│ at github.com/chalk-lab/Mooncake.jl describing your problem.
+└ @ Main.Kinetics /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/trait.jl:30
+
+To replicate this error run the following:
+
+Mooncake.build_rrule(Mooncake.MooncakeInterpreter(Mooncake.ReverseMode), Tuple{typeof(Main.Kinetics.rate64), Dynamic{Model64}, Float64}; debug_mode=false)
+
+Note that you may need to `using` some additional packages if not all of the names printed in the above signature are available currently in your environment.
+
+RESULT moon boxed64 36.5s ERROR MooncakeRuleCompilationError: Mooncake failed to differentiate the following method: / │ rate64(m::Dynamic{<:Model64}, u::Float64) / │  / │ Caused by: / │ MethodError: no method matching __extract_foreigncall_name(::Core.SSAValue) / │ The function `__extract_foreigncall_name` exists, but no method is defined / │ for this combination of argu

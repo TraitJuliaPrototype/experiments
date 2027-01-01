@@ -1,0 +1,760 @@
+fatal: not a git repository (or any parent up to mount point /)
+6 runs, seeds 101 102 103 104 105 106: 4148 worlds, 64415246 questions, 578 s of runs side by side
+law             worlds    times  made small plain's  ours neither  what it says
+L1.contains          0        0           0       0     0       0  what holds by declared types holds
+L1.meet             23      229          30      17    13       0  a value in A and in B is in typeintersect(A, B)
+L1.refl              0        0           0       0     0       0  A <: A
+L1.refl0             0        0           0       0     0       0  A is under A, by declared types
+L1.trans           121      492          33      17    16       0  A <: B and B <: C give A <: C
+L1.trans0           93      662          33      24     9       0  A under B and B under C give A under C, by declared types
+L1.typeof            2        2           2       0     2       0  typeof(v) <: A and v isa A agree
+L1.value            44      166          33      10    23       0  v isa A and A <: B give v isa B
+L2.above            53      123          33       2    31       0  two spellings lie above the same types
+L2.above0           28      148          32       8    24       0  two spellings lie above the same types, by declared types
+L2.holds            15       43          22       5    17       0  two spellings hold the same values
+L2.same              4        4           4       1     3       0  two spellings are one type
+L2.under            46      197          32      24     8       0  two spellings lie under the same types
+L2.under0           48      224          31      20    11       0  two spellings lie under the same types, by declared types
+L3.back             53      983          31       0    30       1  memberships taken back give the answers from before
+L3.grow              0        0           0       0     0       0  a membership added turns no yes into no
+L4.old             304      375          30       0    30       0  code compiled earlier answers as the question in a fresh session with the same memberships
+L4.ref              85      112          28       0    27       1  the answer is a fresh session's with the same memberships
+L5.under            13       17          15       6     9       0  an application lies under its wrapper
+L5.under0           14       28          23       4    19       0  an application lies under its wrapper, by declared types
+L6.eq              833     2449          28       1    27       0  ==, isequal, Type{T} and a type parameter agree
+L6.hash            531     1978          27      26     1       0  types that are one have one hash and are one key
+L6.method            0        0           0       0     0       0  a method at Type{A} takes B where B isa Type{A}
+L7.join           1429    22266          27      25     2       0  typejoin is above both
+L7.join0          1470    25071          27      27     0       0  typejoin is above both, by declared types
+L7.map               0        0           0       0     0       0  the element type that map works out holds both
+L7.promote           1        1           1       0     1       0  promote_typejoin is above both
+L7.tmerge            0        0           0       0     0       0  inference's join is above both
+L7.world             1        4           4       0     4       0  typejoin does not depend on the memberships
+answers            115      184          27       0    27       0  every question at types that can be made ends, raises nothing and ends no session
+
+====================================================================================================
+NEW
+   42 smallest programs, from 109 violations, in 6 of 6 runs; by law: L2.above0 24, L5.under0 19, L2.under0 10, L5.under 9, L1.trans0 8, L2.holds 8, L1.value 7, L2.above 6, L2.under 6, L7.world 4, L1.meet 4, L1.typeof 2, L7.join 2
+-- L7.join   seed 101 world 245
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+println(Y <: typejoin(Y, Y{<:Y}))   # false
+println(Y{<:Y} <: typejoin(Y, Y{<:Y}))   # true
+-- L1.typeof   seed 103 world 595
+using TraitWorld
+@trait X
+struct W{T} end
+println(typeof(Vector{All{X, W{Int}}}()) <: Vector{All{X, W}})   # true
+println(Vector{All{X, W{Int}}}() isa Vector{All{X, W}})   # false
+-- L5.under0   seed 101 world 337,419; seed 103 world 514; seed 104 world 97,349; seed 105 world 740
+using TraitWorld
+@trait X
+struct W{T <: X, Q <: T} end
+@implement X Int
+println(Base.subtype_declared(W{Int}, W))   # false
+-- L1.typeof   seed 105 world 490
+using TraitWorld
+@trait X{T}
+abstract type A end
+println(typeof(Vector{All{A, X{Int}}}()) <: Vector{All{A, X}})   # true
+println(Vector{All{A, X{Int}}}() isa Vector{All{A, X}})   # false
+-- L5.under0   seed 102 world 584; seed 105 world 5
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X, Q <: T} end
+println(Base.subtype_declared(W{Y}, W))   # false
+-- L7.join   seed 105 world 236
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: Y} end
+println(W <: typejoin(W, W{<:X}))   # true
+println(W{<:X} <: typejoin(W, W{<:X}))   # false
+-- L5.under0   seed 102 world 652
+using TraitWorld
+@trait X
+abstract type A end
+struct W{T <: X, Q <: T} end
+@implement X A
+println(Base.subtype_declared(W{A}, W))   # false
+-- L1.meet   seed 103 world 253
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(W{Int}() isa W)   # true
+println(W{Int}() isa (W{Union{T, Int}} where T))   # true
+println(W{Int}() isa typeintersect(W, W{Union{T, Int}} where T))   # false
+-- L1.trans0   seed 101 world 82; seed 102 world 82
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W, W{<:T} where T <: X))   # true
+println(Base.subtype_declared(W{Int}, W{<:T} where T <: X))   # false
+-- L2.above0   seed 101 world 82,473; seed 102 world 82,104; seed 103 world 103; seed 105 world 662
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.same_type(W, W{<:T} where T <: X))   # true
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W{Int}, W{<:T} where T <: X))   # false
+-- L1.trans0   seed 103 world 287; seed 105 world 173; seed 106 world 397,14
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.subtype_declared(W{T} where Int <: T <: Int, W{Int}))   # true
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W{T} where Int <: T <: Int, W))   # false
+-- L2.under0   seed 101 world 152; seed 102 world 82; seed 103 world 287; seed 105 world 173,442
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.same_type(W{Int}, W{T} where Int <: T <: Int))   # true
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W{T} where Int <: T <: Int, W))   # false
+-- L2.under   seed 105 world 506
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Type{Any}
+println(Base.same_type(W{Type{Any}}, W{Type{T}} where T >: Any))   # true
+println(W{Type{Any}} <: W)   # true
+println((W{Type{T}} where T >: Any) <: W)   # false
+-- L2.under0   seed 105 world 506
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Type{Any}
+println(Base.same_type(W{Type{Any}}, W{Type{T}} where T >: Any))   # true
+println(Base.subtype_declared(W{Type{Any}}, W))   # true
+println(Base.subtype_declared(W{Type{T}} where T >: Any, W))   # false
+-- L2.above0   seed 101 world 122; seed 102 world 440; seed 104 world 257; seed 105 world 173,38
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.same_type(W, (W{Q} where Q <: T) where T <: X))   # true
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W{Int}, (W{Q} where Q <: T) where T <: X))   # false
+-- L1.meet   seed 103 world 119
+using TraitWorld
+@trait X
+struct W{T <: X, Q <: Union{Nothing, T}} <: X end
+println(W{W, Union{W, Nothing}}() isa W)   # true
+println(W{W, Union{W, Nothing}}() isa W{<:W, Union{W, Nothing}})   # true
+println(W{W, Union{W, Nothing}}() isa typeintersect(W, W{<:W, Union{W, Nothing}}))   # false
+-- L1.trans0   seed 103 world 529
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct W{T <: X} <: A{T} end
+@implement X Int
+println(Base.subtype_declared(W{Int}, W))   # true
+println(Base.subtype_declared(W, A{<:X}))   # true
+println(Base.subtype_declared(W{Int}, A{<:X}))   # false
+-- L2.above0   seed 104 world 313; seed 105 world 728
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: X} end
+println(Base.same_type(W, (W{Q} where Q <: T) where T <: X))   # true
+println(Base.subtype_declared(W{Y}, W))   # true
+println(Base.subtype_declared(W{Y}, (W{Q} where Q <: T) where T <: X))   # false
+-- L5.under   seed 101 world 419,337; seed 103 world 514; seed 104 world 97,349; seed 105 world 740
+using TraitWorld
+@trait X
+struct W{T <: X, Q <: T} end
+@implement X Int
+t1 = W{Int}
+t2 = W
+delete_membership(X, Int)
+println(t1 <: t2)   # false
+-- L2.under   seed 104 world 97
+using TraitWorld
+@trait X
+struct W{T <: X, Q <: Union{Nothing, T}} end
+@implement X Tuple{Int}
+println(Base.same_type(W{Tuple{Int}}, W{Tuple{T} where T <: Int}))   # true
+println(W{Tuple{Int}} <: W)   # true
+println(W{Tuple{T} where T <: Int} <: W)   # false
+-- L2.above0   seed 101 world 122
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+println(Base.same_type(W{T} where T <: X, (W{Q} where Q <: T) where T <: X))   # true
+println(Base.subtype_declared(W{Int}, W{T} where T <: X))   # true
+println(Base.subtype_declared(W{Int}, (W{Q} where Q <: T) where T <: X))   # false
+-- L1.trans0   seed 102 world 197
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Type{Type{Int}}
+println(Base.subtype_declared(W{Type{Type{T}}} where Int <: T <: Int, W{Type{Type{Int}}}))   # true
+println(Base.subtype_declared(W{Type{Type{Int}}}, W))   # true
+println(Base.subtype_declared(W{Type{Type{T}}} where Int <: T <: Int, W))   # false
+-- L2.under0   seed 102 world 197
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Type{Type{Int}}
+println(Base.same_type(W{Type{Type{Int}}}, W{Type{Type{T}}} where Int <: T <: Int))   # true
+println(Base.subtype_declared(W{Type{Type{Int}}}, W))   # true
+println(Base.subtype_declared(W{Type{Type{T}}} where Int <: T <: Int, W))   # false
+-- L2.above0   seed 102 world 514
+using TraitWorld
+@trait X
+abstract type A end
+struct W{T <: X} end
+@implement X A
+println(Base.same_type(W, (W{Q} where Q <: T) where T <: X))   # true
+println(Base.subtype_declared(W{A}, W))   # true
+println(Base.subtype_declared(W{A}, (W{Q} where Q <: T) where T <: X))   # false
+-- L7.world   seed 103 world 104
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct S <: A{X} end
+println(typejoin(A{T} where T >: Int, S))   # A
+@implement X Int
+println(typejoin(A{T} where T >: Int, S))   # A{T} where T>:Int64
+-- L7.world   seed 103 world 104
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct S <: A{X} end
+println(typejoin(S, A{T} where T >: Int))   # A
+@implement X Int
+println(typejoin(S, A{T} where T >: Int))   # A{T} where T>:Int64
+-- L2.above0   seed 102 world 166
+using TraitWorld
+@trait X
+@trait Y <: X
+abstract type A{T <: X} end
+struct S <: A{Y} end
+println(Base.same_type(A, A{<:T} where T <: X))   # true
+println(Base.subtype_declared(S, A))   # true
+println(Base.subtype_declared(S, A{<:T} where T <: X))   # false
+-- L5.under   seed 102 world 652; seed 105 world 5
+using TraitWorld
+@trait X
+abstract type A end
+struct W{T <: X, Q <: T} end
+@implement X A
+t1 = W{A}
+t2 = W
+delete_membership(X, A)
+println(t1 <: t2)   # false
+-- L1.meet   seed 102 world 397
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Type{Tuple{Int, Real}}
+println((W{Type{Tuple{Int, T}}} where Real <: T <: Real) isa UnionAll)   # true
+println((W{Type{Tuple{Int, T}}} where Real <: T <: Real) isa Type{W{Type{Tuple{Int, Real}}}})   # true
+println((W{Type{Tuple{Int, T}}} where Real <: T <: Real) isa typeintersect(UnionAll, Type{W{Type{Tuple{Int, Real}}}}))   # false
+-- L2.above0   seed 106 world 85
+using TraitWorld
+@trait X
+@trait Y <: X
+struct S <: Y end
+struct W{T <: X} end
+println(Base.same_type(W{X}, W{T} where X <: T <: X))   # true
+println(Base.subtype_declared(W{Union{S, X}}, W{X}))   # false
+println(Base.subtype_declared(W{Union{S, X}}, W{T} where X <: T <: X))   # true
+-- L2.under0   seed 104 world 262
+using TraitWorld
+@trait X
+@trait Y{T <: X} <: X
+struct S end
+@implement X Tuple{S}
+@implement X Int
+println(Base.same_type(Y{Tuple{S}}, Y{Tuple{T}} where S <: T <: S))   # true
+println(Base.subtype_declared(Y{Tuple{S}}, Y))   # true
+println(Base.subtype_declared(Y{Tuple{T}} where S <: T <: S, Y))   # false
+-- L1.value   seed 101 world 644; seed 104 world 92
+using TraitWorld
+@trait X
+@trait Y <: X
+struct W{T <: Y} end
+@implement Y Int
+t1 = W{Int}()
+t2 = W
+t3 = W{<:X}
+delete_membership(Y, Int)
+println(t1 isa t2)   # true
+println(t2 <: t3)   # true
+println(t1 isa t3)   # false
+-- L1.value   seed 102 world 82; seed 105 world 589
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}()
+t2 = W
+t3 = W{<:T} where T <: X
+delete_membership(X, Int)
+println(t1 isa t2)   # true
+println(t2 <: t3)   # true
+println(t1 isa t3)   # false
+-- L2.above   seed 101 world 82,473
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W
+t2 = W{<:T} where T <: X
+t3 = W{Int}
+delete_membership(X, Int)
+println(Base.same_type(t1, t2))   # true
+println(t3 <: t1)   # true
+println(t3 <: t2)   # false
+-- L2.holds   seed 102 world 82,104; seed 105 world 589,662; seed 106 world 86
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}()
+t2 = W
+t3 = W{<:T} where T <: X
+delete_membership(X, Int)
+println(Base.same_type(t2, t3))   # true
+println(t1 isa t2)   # true
+println(t1 isa t3)   # false
+-- L2.holds   seed 105 world 589
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}()
+t2 = W{<:T} where T <: X
+t3 = W
+delete_membership(X, Int)
+println(Base.same_type(t2, t3))   # true
+println(t1 isa t2)   # false
+println(t1 isa t3)   # true
+-- L1.value   seed 101 world 178; seed 103 world 529
+using TraitWorld
+@trait X
+abstract type A{T} end
+struct W{T <: X} <: A{T} end
+@implement X Int
+t1 = W{Int}()
+t2 = W
+t3 = A{<:X}
+delete_membership(X, Int)
+println(t1 isa t2)   # true
+println(t2 <: t3)   # true
+println(t1 isa t3)   # false
+-- L2.under   seed 101 world 152; seed 102 world 82; seed 105 world 173; seed 106 world 397
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}
+t2 = W{T} where Int <: T <: Int
+t3 = W
+delete_membership(X, Int)
+println(Base.same_type(t1, t2))   # true
+println(t1 <: t3)   # true
+println(t2 <: t3)   # false
+-- L2.above   seed 101 world 122; seed 105 world 173
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W
+t2 = (W{Q} where Q <: T) where T <: X
+t3 = W{Int}
+delete_membership(X, Int)
+println(Base.same_type(t1, t2))   # true
+println(t3 <: t1)   # true
+println(t3 <: t2)   # false
+-- L2.holds   seed 106 world 265
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}()
+t2 = W
+t3 = (W{Q} where Q <: T) where T <: X
+delete_membership(X, Int)
+println(Base.same_type(t2, t3))   # true
+println(t1 isa t2)   # true
+println(t1 isa t3)   # false
+-- L1.value   seed 106 world 265
+using TraitWorld
+@trait X
+struct W{T <: X} end
+@implement X Int
+t1 = W{Int}()
+t2 = W{T} where T <: X
+t3 = (W{Q} where Q <: T) where T <: X
+delete_membership(X, Int)
+println(t1 isa t2)   # true
+println(t2 <: t3)   # true
+println(t1 isa t3)   # false
+-- L2.holds   seed 106 world 8
+using TraitWorld
+@trait X
+@trait Y
+struct S end
+struct W{T <: X, Q <: Y} end
+@implement Y S
+@implement X S
+t1 = W{S, Y}()
+t2 = W{T, Y} where T <: X
+t3 = (W{Q, Y} where Q <: T) where T <: X
+delete_membership(X, S)
+delete_membership(Y, S)
+println(Base.same_type(t2, t3))   # true
+println(t1 isa t2)   # true
+println(t1 isa t3)   # false
+
+====================================================================================================
+1227: == of types asks the memberships; isa Type{T}, a parameter and hash do not
+   4 smallest programs, from 24 violations, in 6 of 6 runs; by law: L6.eq 24
+-- L6.eq   seed 101 world 500,460,200; seed 102 world 292,550,259; seed 103 world 451,184,523,134,512; seed 104 world 337
+using TraitWorld
+@trait X
+@implement X Int
+println(X == Union{X, Int})   # true
+println(isequal(X, Union{X, Int}))   # true
+println(X isa Type{Union{X, Int}})   # false
+println(Union{X, Int} isa Type{X})   # false
+println(Vector{X} == Vector{Union{X, Int}})   # false
+-- L6.eq   seed 101 world 329; seed 105 world 1
+using TraitWorld
+@trait X
+@implement X Int
+println(Tuple{X} == Tuple{Union{X, Int}})   # true
+println(isequal(Tuple{X}, Tuple{Union{X, Int}}))   # true
+println(Tuple{X} isa Type{Tuple{Union{X, Int}}})   # false
+println(Tuple{Union{X, Int}} isa Type{Tuple{X}})   # false
+println(Vector{Tuple{X}} == Vector{Tuple{Union{X, Int}}})   # false
+
+====================================================================================================
+1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind
+   1 smallest programs, from 1 violations, in 1 of 6 runs; by law: L1.value 1
+-- L1.value   seed 105 world 224
+using TraitWorld
+@trait X
+@implement X Type{Any}
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: X)   # true
+println((Union{T, Int} where T) isa X)   # false
+
+====================================================================================================
+1247: typeintersect loses a member that is a tuple type
+   6 smallest programs, from 8 violations, in 4 of 6 runs; by law: L1.meet 8
+-- L1.meet   seed 102 world 290
+using TraitWorld
+@trait X
+@implement X Tuple{Int}
+println((1,) isa X)   # true
+println((1,) isa Tuple{Any})   # true
+println((1,) isa typeintersect(X, Tuple{Any}))   # false
+-- L1.meet   seed 105 world 182
+using TraitWorld
+@trait X
+struct S end
+@implement X Tuple{S}
+println((S(),) isa X)   # true
+println((S(),) isa Tuple{Any})   # true
+println((S(),) isa typeintersect(X, Tuple{Any}))   # false
+
+====================================================================================================
+1248: a variable between X and X admits Union{X,S}, the parameter X does not
+   19 smallest programs, from 55 violations, in 6 of 6 runs; by law: L2.above 25, L1.trans 14, L2.holds 9, L1.value 6, L2.under 1
+-- L1.value   seed 101 world 403
+using TraitWorld
+@trait X
+@implement X Int
+println(Union{X, Int} isa (Type{T} where X <: T <: X))   # true
+println((Type{T} where X <: T <: X) <: Type{X})   # true
+println(Union{X, Int} isa Type{X})   # false
+-- L2.holds   seed 101 world 403
+using TraitWorld
+@trait X
+@implement X Int
+println(Base.same_type(Type{X}, Type{T} where X <: T <: X))   # true
+println(Union{X, Int} isa Type{X})   # false
+println(Union{X, Int} isa (Type{T} where X <: T <: X))   # true
+
+====================================================================================================
+1249: delete_membership(X, Y) ends the supertrait that Y was declared with
+   8 smallest programs, from 35 violations, in 6 of 6 runs; by law: L3.back 30, L4.ref 5
+-- L3.back   seed 101 world 289,16,28,622,394,55; seed 102 world 340,124,73,448; seed 103 world 275,634,505,565,2; seed 104 world 67,503,620
+using TraitWorld
+@trait X
+@trait Y <: X
+println(Y <: X)   # true
+@implement X Y
+delete_membership(X, Y)
+println(Y <: X)   # false
+-- L4.ref   seed 105 world 636
+using TraitWorld
+@trait X
+@trait Y <: X
+@implement X Y
+delete_membership(X, Y)
+println(Y <: X)   # false
+# and in a fresh session:
+using TraitWorld
+@trait X
+@trait Y <: X
+println(Y <: X)   # true
+
+====================================================================================================
+1250: a type, as a value, is in no intersection of traits
+   6 smallest programs, from 9 violations, in 4 of 6 runs; by law: L1.value 9
+-- L1.value   seed 101 world 415; seed 103 world 311
+using TraitWorld
+@trait X
+@implement X Type{Int}
+println(Int isa X)   # true
+println(X <: (All{T, X} where T))   # true
+println(Int isa (All{T, X} where T))   # false
+-- L1.value   seed 101 world 437; seed 103 world 311
+using TraitWorld
+@trait X
+@trait Y <: X
+@implement Y Type{Int}
+println(Int isa Y)   # true
+println(Y <: All{X, Y})   # true
+println(Int isa All{X, Y})   # false
+
+====================================================================================================
+1251: a type gets a second instance of a trait through another trait
+   2 smallest programs, from 2 violations, in 1 of 6 runs; by law: L1.meet 1, L1.trans 1
+-- L1.meet   seed 105 world 490
+using TraitWorld
+@trait X{T}
+abstract type A end
+println(Vector{All{A, X{Int}}}() isa Vector{<:A})   # true
+println(Vector{All{A, X{Int}}}() isa Union{Int, Vector{All{A, X}}})   # true
+println(Vector{All{A, X{Int}}}() isa typeintersect(Vector{<:A}, Union{Int, Vector{All{A, X}}}))   # false
+-- L1.trans   seed 105 world 604
+using TraitWorld
+@trait X{T <: Int}
+struct W{T} end
+@implement X{T} W{T} where {T}
+println(W{Any} <: W)   # true
+println(W <: (X{T} where T))   # true
+println(W{Any} <: (X{T} where T))   # false
+
+====================================================================================================
+1252: a variable in an intersection of traits: == and <: of such types do not fit together
+   6 smallest programs, from 6 violations, in 3 of 6 runs; by law: L2.same 3, L6.eq 1, L7.promote 1, L6.hash 1
+-- L7.promote   seed 101 world 353
+using TraitWorld
+abstract type A{T} end
+println(Int <: Base.promote_typejoin(Int, Union{Int, All{T, A{T}}} where T))   # true
+println((Union{Int, All{T, A{T}}} where T) <: Base.promote_typejoin(Int, Union{Int, All{T, A{T}}} where T))   # false
+-- L2.same   seed 103 world 632
+using TraitWorld
+println(Base.same_type(Tuple{Any, Vararg{All{T, Int}}} where T, (Tuple{Q, Vararg{All{T, Int}}} where Q) where T))   # false
+
+====================================================================================================
+1254: a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin
+   15 smallest programs, from 27 violations, in 6 of 6 runs; by law: answers 27
+-- answers   seed 101 world 373; seed 102 world 82,197; seed 103 world 355; seed 104 world 280
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where Int <: T <: Int
+println(try Vector{t1} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+-- answers   seed 106 world 620
+using TraitWorld
+@trait X
+struct W{T <: X} end
+t1 = W{T} where W <: T <: W
+println(try Vector{t1} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
+
+====================================================================================================
+442: after a removal, convert(X, v) and a method with a diagonal variable answer as before it
+   9 smallest programs, from 44 violations, in 6 of 6 runs; by law: L4.old 30, L4.ref 14
+-- L4.old   seed 101 world 300; seed 103 world 630; seed 104 world 630,429; seed 105 world 411
+using TraitWorld
+@trait X
+f() = typeof(convert(X, 1))
+println(try f() catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X Int
+println(f())   # Int64
+delete_membership(X, Int)
+println(f())   # Int64
+# and in a fresh session:
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+-- L4.ref   seed 106 world 627
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+@implement X Int
+println(typeof(convert(X, 1)))   # Int64
+delete_membership(X, Int)
+println(typeof(convert(X, 1)))   # Int64
+# and in a fresh session:
+using TraitWorld
+@trait X
+println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
+
+====================================================================================================
+934: after a removal, a method that relates two arguments by a variable answers as before it
+   4 smallest programs, from 8 violations, in 4 of 6 runs; by law: L4.ref 8
+-- L4.ref   seed 101 world 516
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, 1))   # 0
+@implement X Int
+println(g(X, 1))   # 1
+delete_membership(X, Int)
+println(g(X, 1))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, 1))   # 0
+-- L4.ref   seed 103 world 519; seed 106 world 441
+using TraitWorld
+@trait X
+struct S end
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, S()))   # 0
+@implement X S
+println(g(X, S()))   # 1
+delete_membership(X, S)
+println(g(X, S()))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+struct S end
+g(::Type{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(X, S()))   # 0
+
+====================================================================================================
+plain Julia's, 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind
+   38 smallest programs, from 61 violations, in 6 of 6 runs; by law: L2.under0 13, L2.under 13, L1.trans0 12, L1.trans 11, L1.meet 8, L1.value 4
+-- L1.meet   seed 102 world 451; seed 103 world 155; seed 104 world 110; seed 106 world 22
+using TraitWorld
+println(Int isa DataType)   # true
+println(Int isa (Type{Union{T, Int}} where T))   # true
+println(Int isa typeintersect(DataType, Type{Union{T, Int}} where T))   # false
+-- L1.value   seed 106 world 140
+using TraitWorld
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Type{Any} <: DataType)   # true
+println((Union{T, Int} where T) isa DataType)   # false
+
+====================================================================================================
+plain Julia's, Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under
+   2 smallest programs, from 2 violations, in 1 of 6 runs; by law: L2.holds 1, L1.value 1
+-- L1.value   seed 106 world 236
+using TraitWorld
+println(Vector{Type{<:Int}}() isa (Vector{T} where T))   # true
+println((Vector{T} where T) <: ((Vector{Union{T, Q}} where Q) where T))   # true
+println(Vector{Type{<:Int}}() isa ((Vector{Union{T, Q}} where Q) where T))   # false
+-- L2.holds   seed 106 world 236
+using TraitWorld
+println(Base.same_type(Vector{T} where T, (Vector{Union{T, Q}} where Q) where T))   # true
+println(Vector{Type{<:Int}}() isa (Vector{T} where T))   # true
+println(Vector{Type{<:Int}}() isa ((Vector{Union{T, Q}} where Q) where T))   # false
+
+====================================================================================================
+plain Julia's, hash: types that are == and isa Type{} of each other have two hashes
+   2 smallest programs, from 12 violations, in 6 of 6 runs; by law: L6.hash 12
+-- L6.hash   seed 101 world 103; seed 104 world 2; seed 106 world 598
+using TraitWorld
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(hash(Union{T, Int} where T) == hash(Any))   # false
+println(haskey(Dict{Any, Int}(Any => 1), Union{T, Int} where T))   # false
+-- L6.hash   seed 101 world 35; seed 102 world 19,415; seed 103 world 254,328; seed 104 world 649
+using TraitWorld
+println(Any isa Type{Union{T, Int} where T})   # true
+println(hash(Any) == hash(Union{T, Int} where T))   # false
+println(haskey(Dict{Any, Int}((Union{T, Int} where T) => 1), Any))   # false
+
+====================================================================================================
+plain Julia's, join: typejoin gives the bare wrapper and does not ask its bounds
+   18 smallest programs, from 24 violations, in 6 of 6 runs; by law: L7.join 12, L7.join0 12
+-- L7.join   seed 106 world 499
+using TraitWorld
+struct W{T <: Int} end
+println(W <: typejoin(W, W{<:Float64}))   # true
+println(W{<:Float64} <: typejoin(W, W{<:Float64}))   # false
+-- L7.join0   seed 106 world 499
+using TraitWorld
+struct W{T <: Int} end
+println(Base.subtype_declared(W, typejoin(W, W{<:Float64})))   # true
+println(Base.subtype_declared(W{<:Float64}, typejoin(W, W{<:Float64})))   # false
+
+====================================================================================================
+plain range: plain Julia's, where v1.13.2 cannot be asked: a variable with a lower bound that is not under its upper bound
+   10 smallest programs, from 10 violations, in 4 of 6 runs; by law: L2.above0 6, L2.above 1, L1.trans0 1, L2.same 1, L1.value 1
+-- L2.same   seed 101 world 131
+using TraitWorld
+struct S end
+println(Base.same_type(Vector{Vector{Union{S, Int}}}, Vector{Vector{T} where Union{S, Int} <: T <: Union{S, Int}}))   # false
+-- L2.above0   seed 101 world 401
+using TraitWorld
+abstract type A end
+abstract type B end
+println(Base.same_type(Tuple{A}, Tuple{T} where B <: T <: A))   # true
+println(Base.subtype_declared(Tuple{B}, Tuple{A}))   # false
+println(Base.subtype_declared(Tuple{B}, Tuple{T} where B <: T <: A))   # true
+
+====================================================================================================
+plain union: plain Julia's, where v1.13.2 cannot be asked: a union with a variable in it
+   13 smallest programs, from 19 violations, in 5 of 6 runs; by law: L2.holds 4, L1.meet 4, L5.under 4, L5.under0 3, L1.value 2, L2.above 1, L2.above0 1
+-- L5.under   seed 103 world 88
+using TraitWorld
+struct W{T, Q <: Union{Int, T}} end
+println(W{W} <: W)   # false
+-- L5.under0   seed 103 world 88
+using TraitWorld
+struct W{T, Q <: Union{Int, T}} end
+println(Base.subtype_declared(W{W}, W))   # false
+
+====================================================================================================
+depends on what the session did before
+   1 smallest programs, from 3 violations, in 3 of 6 runs; by law: L6.eq 3
+-- L6.eq   seed 102 world 230; seed 104 world 388; seed 106 world 598
+using TraitWorld
+println(Any == (Union{T, Int} where T))   # true
+println(isequal(Any, Union{T, Int} where T))   # true
+println(Any isa Type{Union{T, Int} where T})   # true
+println((Union{T, Int} where T) isa Type{Any})   # true
+println(Vector{Any} == Vector{Union{T, Int} where T})   # false
+
+finding 1164: gone: its witness in expected.jl answers otherwise
+finding 1227: stands
+finding 1228: gone: its witness in expected.jl answers otherwise
+finding 1236: stands
+finding 1247: stands
+finding 1248: stands
+finding 1249: stands
+finding 1250: stands
+finding 1251: stands
+finding 1252: stands
+finding 1253: stands
+finding 1254: stands
+finding 1255: stands
+finding 442: stands
+finding 934: stands
+finding plain range: stands
+finding plain union: stands
+finding plain vararg: stands
+42 NEW smallest programs

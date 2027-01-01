@@ -1,0 +1,29 @@
+┌ Warning: `gn(b)` at /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen3.jl:36 (Main.Bags) returns Int64, outside String, the declared result of `gn(::Bag)::String` (Main.Bags, gen3.jl:35). Return within String (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/result-tw/src/declared.jl:635
+┌ Warning: `pn(b)` at /p/projects/coen/julia-trait-bound/wt/hooks-exp/implementation/hooks/gen3.jl:44 (Main.Bags) returns Int64, outside String, the declared result of `pn(::Bag)::String` (Main.Bags, gen3.jl:43). Return within String (traits §6.8)
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/result-tw/src/declared.jl:635
+PROBE control: a plain method using a field no trait declares: ERROR TraitUseError: TraitUseError: `bad(b::Bag)` is declared bounded, and is not bounded: read with `b` in a box, `Dynamic{Bag}`: /   the field `x` is no declared field of Bag, at line 29
+PROBE generated that reads a field of one member: define: ok nothing
+PROBE its caller at the trait: define: ERROR TraitUseError: TraitUseError: `ux(b::Bag)` is declared bounded, and is not bounded: read with `b` in a box, `Dynamic{Bag}`: /   gx(b) only throws, at line 31
+PROBE at the box of the member that has it: ERROR MethodError: MethodError: no method matching ux(::Dynamic{Bag}) / The function `ux` exists, but no method is defined for this combination of argument types.
+PROBE at the member itself that has none: ERROR MethodError: MethodError: no method matching ux(::B) / The function `ux` exists, but no method is defined for this combination of argument types.
+PROBE fully typed caller: define: ERROR TraitUseError: TraitUseError: `fx(b::Bag)` is declared bounded, and is not bounded: read with `b` in a box, `Dynamic{Bag}`: /   gx(b) only throws, at line 34
+PROBE declared String, generator returns an Int: define: ok nothing
+PROBE ... the generated method: ok nothing
+PROBE ... plain trait method calls it: ok nothing
+PROBE ... run at the box: ok 42
+PROBE ... fully typed trait method calls it: ok nothing
+PROBE ... run at the box: ok 42
+PROBE ... run at a member: ok 42
+---- the twin that is not generated, and a generator that is wrong for one member only
+PROBE declared String, plain method returns an Int: define: ok nothing
+PROBE ... the method: ok nothing
+PROBE ... fully typed caller that uses the String: ok nothing
+PROBE ... run at the box: ERROR MethodError: MethodError: no method matching ncodeunits(::Int64) / The function `ncodeunits` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   ncodeunits(!Matched::Char) /    @ Base char.jl:67 /   ncodeunits(!Matched::Base.ANSIDelimiter) /    @ Base show.jl:81
+PROBE declare: ok nothing
+PROBE generated, wrong for the member B only: define: ok nothing
+PROBE ... fully typed caller that uses the String: define: ok nothing
+PROBE ... run at A in the box: ok 4
+PROBE ... run at B in the box: ok 4
+PROBE ... run at B: ERROR MethodError: MethodError: no method matching ncodeunits(::Int64) / The function `ncodeunits` exists, but no method is defined for this combination of argument types. /  / Closest candidates are: /   ncodeunits(!Matched::Char) /    @ Base char.jl:67 /   ncodeunits(!Matched::Base.ANSIDelimiter) /    @ Base show.jl:81
+PROBE ... report at B: ok FullyTypedReport(0 run-time sites, 1 no method refused)
