@@ -9,9 +9,10 @@ R=/p/projects/coen/julia-trait-bound; ulimit -c 0
 mkdir -p "$X/home" "$X/dl" "$X/tmp"; ln "$A" "$X/dl/" 2>/dev/null || cp "$A" "$X/dl/"
 git clone -q --depth 1 -b tryit "file://$R/.git" "$X/home/julia-trait-bound"
 CMD=${*:-julia-trait-bound/try/one-session.sh ~/trait-julia}
+printf '$ %s\n' "$CMD" > "$X/home/.cmd"
 cat > "$X/home/.run" <<S
-cd ~; git -C julia-trait-bound log --format='the clone: %h' -1; rm ~/.run
-echo "\$ $CMD"; t=\$(date +%s.%N)
+cd ~; git -C julia-trait-bound log --format='the clone: %h' -1; cat ~/.cmd; rm ~/.run ~/.cmd
+t=\$(date +%s.%N)
 $CMD
 echo "exit \$?, \$(echo "\$(date +%s.%N) - \$t" | bc) s in all"
 echo "--- what the home folder holds"; find . -maxdepth 1 | sort; echo "--- what the folder holds"; du -sh trait-julia; du -sh trait-julia/* 2> /dev/null; echo "--- /tmp"; ls -A /tmp; echo "--- the session's folder"; ls -l trait-julia/session 2> /dev/null
