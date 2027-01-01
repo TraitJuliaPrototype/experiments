@@ -87,7 +87,7 @@ def World.isMember (w : World) : Nat → Ty → String → List Membership → A
   | 0, _, _, _ => .fuel
   | _+1, _, _, [] => .no
   | n+1, s, trait, m :: ms =>
-    (if m.trait == trait then w.fits n w.rule.memberOneType m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
+    (if w.isAbove trait m.trait then w.fits n w.rule.memberOneType m.vars [(s, m.member)] else .no).orElse (w.isMember n s trait ms)
 
 /-- Parameters are compared by equality, and equality does not know the world (finding 1227, law L6). -/
 def World.sameParams (w : World) : Nat → List Ty → List Ty → Notes → Ans Notes

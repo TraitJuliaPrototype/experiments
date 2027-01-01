@@ -140,10 +140,8 @@ def World.enter (w : World) : Nat → Ty → Ty → Checked Unit
 result within the declared one. -/
 def World.contract (w : World) : Nat → Ty → String → Checked Unit
   | 0, _, _ => .error .outOfFuel
-  | n+1, s, trait => do
-   if let some d := w.typeDef? trait then unless w.sub s d.super do throw (.forgotten s d.super)   -- a member of a trait is one of its supertrait
-   for o in w.operations do
-    if o.trait == trait then
+  | n+1, s, trait => for o in w.operations do
+    if w.isAbove o.trait trait then
       let ts := o.args.map (·.subst [("Self", s)])
       match w.pick o.fn ts with
       | .one m σ =>
@@ -163,7 +161,8 @@ def World.checkMethod (w : World) (m : Method) : Checked Unit :=
 /-- **A membership covers a union where the member's methods do** (unions note, §9). A variable of the membership takes unions
 where each operation of the trait has a method at the member with the variable not one type, and the result is right there. The
 variables are taken in the order written, each beside those that take unions already; the rest stand for one type. The question
-is asked in the world that has the membership so: a method at the trait itself serves every member. -/
+is asked in the world that has the membership so: a method at the trait itself serves every member. A supertrait's operations
+count as the trait's own. -/
 def World.decide (w : World) (m : Membership) : Membership :=
   m.vars.foldl (init := { m with vars := m.vars.map fun v => { v with one := v.named } }) fun m v =>
     if !v.named then m else

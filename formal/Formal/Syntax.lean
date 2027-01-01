@@ -219,6 +219,8 @@ def World.isStandin (w : World) : Ty → Bool
 result, and appears nowhere else. -/
 def selfAloneIn (args : List Ty) (result : Ty) : Bool :=
   args.filter Ty.hasVar == [.var "Self"] && (result == .var "Self" || !result.hasVar)
+/-- Is it the trait itself or its supertrait? Joining a trait joins its supertrait too, with that one's operations. -/
+def World.isAbove (w : World) (trait sub : String) : Bool := trait == sub || (w.typeDef? sub).any (·.super == .app trait [])
 /-- `Self` is alone in every operation of the trait. -/
 def World.selfAlone (w : World) (trait : String) : Bool :=
   (w.operations.filter (·.trait == trait)).all fun o => selfAloneIn o.args o.result
