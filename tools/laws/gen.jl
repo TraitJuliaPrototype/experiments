@@ -70,11 +70,17 @@ function app(r, w, d::Dec, n, vars)
     k = chance(r, 0.15) ? 0 : chance(r, 0.15) ? rand(r, 1:length(d.pars)) : length(d.pars); k == 0 && return d.name
     args = Any[]; sub = Dict{Symbol,Any}()
     for p in d.pars[1:k]
-        a = p.ub !== nothing && chance(r, 0.75) ? under(r, w, subst(p.ub, sub), n - 1) : gent(r, w, n - 1, vars)
+        b = p.ub === nothing ? innerbound(w, d, p.name) : subst(p.ub, sub)
+        a = b !== nothing && chance(r, 0.75) ? under(r, w, b, n - 1) : gent(r, w, n - 1, vars)
         chance(r, 0.12) && (a = Expr(:<:, a))
         push!(args, a); sub[p.name] = a isa Expr && a.head === :<: ? a.args[end] : a
     end
     curly(d.name, args...)
+end
+"The bound that a parameter `v` of `d` has to meet inside another parameter's bound, as `T` in `Q <: V{T}`."
+function innerbound(w, d, v)
+    f(x) = (x isa Expr || return nothing; if x.head === :curly && (e = find(w, x.args[1])) !== nothing; for (a, q) in zip(x.args[2:end], e.pars); a === v && q.ub !== nothing && isempty(allvars(q.ub)) && return q.ub; end; end; for a in x.args; y = f(a); y === nothing || return y; end; nothing)
+    for q in d.pars; y = f(q.ub); y === nothing || return y; end; nothing
 end
 subst(x, sub) = x isa Symbol ? get(sub, x, x) : x isa Expr ? Expr(x.head, (subst(a, sub) for a in x.args)...) : x
 "A type that should lie under `t`, by the declarations and memberships."

@@ -11,6 +11,8 @@ members(c) = unique(c.world.mems[i] for (_, i) in c.hist)
 "A parameter of a type in use is bounded by a trait, or by another parameter for which a trait stands."
 bounded(c) = any(d -> any(p -> any(n -> trait(c, n), namesof(p.ub)), d.pars), decs(c)) || any(d -> any(p -> any(q -> uses(p.ub, q.name), d.pars), d.pars), decs(c)) && inargs(n -> trait(c, n), c)
 removed(c) = any(e -> e[1] === :del, c.hist)
+"A parameter's bound applies a type that has a bound of its own."
+nested(c) = any(d -> any(p -> anywhere(x -> x isa Expr && x.head === :curly && (e = find(c.world, x.args[1]); e !== nothing && any(q -> q.ub !== nothing, e.pars)), p.ub), d.pars), decs(c))
 "A declared supertrait was declared once more as a membership and taken back."
 superlink(c) = any(e -> e[1] === :del && (m = c.world.mems[e[2]]; d = find(c.world, bare(m.member)); d !== nothing && d.kind === :trait && d.super !== nothing), c.hist)
 anywhere(f, x) = f(x) || (x isa Expr && any(a -> anywhere(f, a), x.args))
@@ -34,11 +36,13 @@ const RULES = [
         "@trait X; @implement X Int; convert(X, 1); delete_membership(X, Int); println(try typeof(convert(X, 1)) catch; :no end)", "Int64"),
     Rule("934", "after a removal, a method that relates two arguments by a variable answers as before it", (c, a) -> startswith(c.law, "L4") && removed(c) && related(c),
         "@trait X; g(::Type{T}, ::T) where {T} = 1; g(::Any, ::Any) = 0; @implement X Int; g(X, 1); delete_membership(X, Int); println(g(X, 1))", "1"),
+    Rule("470", "after a removal, a type whose bound is an application of a type with a bound comes from the cache", (c, a) -> (startswith(c.law, "L4") || c.law == "L3.back") && removed(c) && nested(c),
+        "@trait X; struct B{T<:X} end; struct D{T,Q<:Union{Nothing,B{T}}} end; @implement X Int; D{Int,Nothing}; delete_membership(X, Int); println(D{Int,Nothing})", "D{Int64, Nothing}"),
     Rule("1227", "== of types asks the memberships; isa Type{T}, a parameter and hash do not", (c, a) -> c.law == "L6.eq" && a[1] == [T, T, F, F, F],
         "@trait X; @implement X Int; println((X == Union{X,Int}, Union{X,Int} isa Type{X}))", "(true, false)"),
-    Rule("1253", "code is not compiled again when X gets the member Type{Type{X}}: it keeps the old answer, or the session dies", (c, a) -> c.law == "L4.old" && any(m -> bare(m.member) === :Type && uses(m.member, bare(m.trait)), members(c)),
+    Rule("1253 added", "code is not compiled again when X gets the member Type{Type{X}}: it keeps the old answer, or the session dies", (c, a) -> c.law == "L4.old" && any(m -> bare(m.member) === :Type && uses(m.member, bare(m.trait)), members(c)),
         "@trait X; struct W{T<:X} end; f() = W{Type{Type{X}}}; try f() catch end; @implement X Type{Type{X}}; println(f())", ""),
-    Rule("1255", "code that made a type with Type{Any}, a member, is not compiled again when the membership is taken back", (c, a) -> c.law == "L4.old" && removed(c) && !related(c) && any(m -> m.member == :(Type{Any}), members(c)),
+    Rule("1253 taken back", "code that made a type with Type{Any}, a member, is not compiled again when the membership is taken back", (c, a) -> c.law == "L4.old" && removed(c) && !related(c) && any(m -> m.member == :(Type{Any}), members(c)),
         "@trait X; struct W{T<:X} end; @implement X Type{Any}; f() = W{Type{Any}} === Int; f(); delete_membership(X, Type{Any}); println(f())", "false"),
     Rule("1254", "a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin", (c, a) -> c.law == "answers" && bounded(c) && a[1] == ["raises TypeError"],
         "@trait X; struct W{T<:X} end; t = W{T} where Int<:T<:Int; println(try Vector{t} catch; :raises end)", "raises"),
@@ -54,6 +58,8 @@ const RULES = [
         "@trait X; @trait Y{T}; struct S <: Y{Int} end; @implement X S; @implement Y{Float64} X; println((S <: X, X <: Y{Float64}, S <: Y{Float64}))", "(true, true, false)"),
     Rule("1252", "a variable in an intersection of traits: == and <: of such types do not fit together", (c, a) -> inargs(openall, c),
         "@trait X; @trait Y{T}; @implement Y{Int} Int; println((Base.same_type(Y{All{X,Y}}, Y{All{T,X}} where T<:Y), Y{All{X,Int}} <: Y{All{X,Y}}, Y{All{X,Int}} <: (Y{All{T,X}} where T<:Y)))", "(true, false, true)"),
+    Rule("1255", "typeintersect overflows the stack where a union of a trait and a variable stands in two parameters, one bounded by the other", (c, a) -> c.law == "answers" && c.q in (:inter, :meet) && a[1] == ["raises StackOverflowError"] && openunion(c),
+        "@trait X; abstract type A end; struct W{T, Q<:T} end; println(try typeintersect(W, W{Type{T}, Type{Union{T,X}}} where T<:A) catch e; typeof(e) end)", "StackOverflowError"),
     Rule("1236", "Type{T}, a member, lies under the trait, and holds a spelling of T that is no member", (c, a) -> c.law in ("L1.value", "L2.holds") && !isvalue(c.args[1]) && any(m -> bare(m.member) === :Type, members(c)) && any(x -> anywhere(y -> y isa Expr && y.args[1] === :Type, x), c.args[2:end]),
         "@trait X; @implement X Type{Any}; println(((Union{T,Int} where T) isa Type{Any}, Type{Any} <: X, (Union{T,Int} where T) isa X))", "(true, true, false)"),
     Rule("plain union", "plain Julia's, where v1.13.2 cannot be asked: a union with a variable in it", (c, a) -> c.law in ("L1.value", "L1.trans", "L2.holds", "L2.above", "L2.under", "L1.meet") && openunion(c),
