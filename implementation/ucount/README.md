@@ -59,3 +59,9 @@ The sorting is the builder's reading of each method's first lines.
 ## To run
 
 Environments in `/p/tmp/$USER/tw/ucount/env` and `env-ode` from the `Manifest*.toml` here, `nowl.jl <scratch>`, then through `R/tools-local/onnode.sh`: `run.sh <cache|nocache|nowl> a_script b_dataframes c_stats d_makie e_ode`. Rows go to the scratch `rows/`; `table.py`, `sample.py`, `nonoption.py` read them.
+
+## Memberships (added by the main session at the merge)
+
+The count leaves one cost of C out. In the model (`formal/Formal/Program.lean`) C binds a *membership's* variable to one type too: `C := { oneType := .named, memberOneType := .named }`. The library states Base's containers as families: `Indexable{T} AbstractVector{T}`, `Keyed{K,V} AbstractDict{K,V}`, `Reiterable{T} AbstractArray{T}` and `AbstractSet{T}`, `MutableIndexable{T}` and `Resizable{T} Vector{T}`.
+
+Today (`memberships/fam.jl`, `fam.log`; julia ad32c3a416, TraitWorld eee5c84) `Vector{Union{Missing,Float64}}` is in `Iterable` and `Indexable`, `Dict{Int,Union{Missing,Float64}}` in `Iterable` and `Keyed`, and checked code loops over the vector as `xs::Iterable`. Under C as modelled none of these would be a member. Without that part the model has a counterexample again (`Options.lean`, the `#guard` with `memberOneType := .nobody`; finding 1181).
