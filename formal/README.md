@@ -23,7 +23,7 @@ The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The qu
 | `Formal/Show.lean` | a program of the model as Julia source |
 | `Search.lean`, `search.sh`, `collect.py` | the search |
 | `Compare.lean`, `compare.sh`, `collect-compare.py` | random programs and what the model says of them; the comparison with the build (§8) |
-| `build/` | the same programs on the build: `known.jl`, `found.jl`; the other reader of a random program, `compare.jl`; the cases that the comparison brought, by hand, `differ.jl`; the order of two methods in v1.13.2 and the build, `plain.jl` |
+| `build/` | the same programs on the build: `known.jl`, `found.jl`; the other reader of a random program, `compare.jl`; the cases that the comparison brought, by hand, `differ.jl`; the smallest of them as precompiled packages, `packages.sh`; the order of two methods in v1.13.2 and the build, `plain.jl` |
 
 To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example fails). The build: `tools-local/onnode.sh -c 4 -- build/run.sh known`. The search: the head of `search.sh`; all eight shapes take about 25 minutes on 30 cores.
 
@@ -196,7 +196,7 @@ Each is pinned by an example in `Formal/Known.lean`; v1.13.2's order of two meth
 
 ### Faults of the build's check
 
-By hand in `build/differ.jl`, `build/logs/differ.log`. All in modules of a session, not in precompiled packages. v1.13.2 has no such check; the calls raise there too where they can be written.
+By hand in `build/differ.jl`, `build/logs/differ.log`; the smallest of each also as precompiled packages, with the same answers (`build/packages.sh`, `build/logs/packages.log`). v1.13.2 has no such check, so none of them can be said there.
 
 **Passes, and raises with no union and no box among the values:**
 
@@ -242,7 +242,7 @@ By hand in `build/differ.jl`, `build/logs/differ.log`. All in modules of a sessi
 - A value that does not convert (`MethodError` of `convert`, `TypeError` in `new`) is an end of its own, and so is a field that is not there.
 - "Kind" in the logs: the two verdicts, and what the first fault of each is about. At most two programs of a kind are made small in a run.
 
-**Not covered:** precompiled packages and images, except 1315's two modules; `public` and unexported entries; supertraits, a trait's parameters, defaults, structs with bounds on their parameters, tuples; `--compile-by-facts=all` and strict mode; programs of more than about fifteen definitions.
+**Not covered:** random programs as precompiled packages, or spread over several modules; `public` and unexported entries; supertraits, a trait's parameters, defaults, structs with bounds on their parameters, tuples; `--compile-by-facts=all` and strict mode; programs of more than about fifteen definitions.
 
 ## 9. Next
 

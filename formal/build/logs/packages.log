@@ -1,0 +1,32 @@
+node login03, load 4.27 2.51 1.87, 2027-01-01T23:44:24+01:00, julia ad32c3a416, TraitWorld eee5c84
+== F1310: a variable bounded by a union
+   loads
+   f([1.5]) raises MethodError: no method matching g(::Vector{Float64}, ::Int64) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest can
+== F1311: a value known by Y where X is asked
+   loads
+   f(N()) raises MethodError: Cannot `convert` an object of type N to an object of type X | The function `convert` exists, but no method is defined for this combination of argument types.
+== F1312: a value not in X into a box of X
+   loads
+   f(N()) raises TypeError: in new, expected X, got a value of type N
+== F1313: a family without its method
+   loads
+   f(Vec(M(), M())) raises ImplementError: Vec{M} cannot be a member of X |   - no method serves op(x::X)::M at Vec{M}
+== F1314: a narrower method gives a box
+   loads
+   f(M()) raises MethodError: Cannot `convert` an object of type Dynamic{X} to an object of type M | The function `convert` exists, but no method is defined for this combination of argume
+== F1319: two methods tie
+   loads
+   f(M(), M()) raises MethodError: g(::M, ::M) is ambiguous. |  | Candidates: |   g(x::M, y::T) where T |     @ F1319 /p/tmp/hellmann/tw/modelcmp/pkgs/F1319/src/F1319.jl:14 |   g(x::T, y::M) w
+== Q1315: a second package adds a member
+ERROR: LoadError: DeclarationError: `oz(x::Q1315.J)` at /p/tmp/hellmann/tw/modelcmp/pkgs/Q1315/src/Q1315.jl:7 (Q1315) lies in no declared signature of `oz` (`oz(::P1315.L)::P1315.K`): only P1315, its owner, adds a form of call (traits §6.8)
+in expression starting at /p/tmp/hellmann/tw/modelcmp/pkgs/Q1315/src/Q1315.jl:1
+in expression starting at stdin:5
+  1 dependency had output during precompilation:
+┌ Q1315
+│  [Output was shown above]
+└  
+   does not load: The following 1 package failed to precompile:
+   oz(J()) raises UndefVarError: `P1315` not defined in `Main` | Suggestion: check for spelling errors or missing imports.
+== Q1318: a box that the code names, in a second package
+   loads
+   f(box) raises MethodError: no method matching oz(::K, ::Dynamic{Z}) | The function `oz` exists, but no method is defined for this combination of argument types. | Hint: `oz` is declare
