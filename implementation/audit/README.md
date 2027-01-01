@@ -259,3 +259,18 @@ them).
 |---|---|---|---|
 | 2026-12-26 | the base 6ae09a5637 | 64 | 2: `typejoin`'s walk and its parameters |
 | 2026-12-26 | `tjoin` | 65 | 0 |
+| 2027-01-01 | `tjoin` 2ef79d93d0, the tool also reading `⊑(a, b) && ⊑(b, a)` | 66 | 0 |
+
+## The type-equalities report (E-1017)
+
+`julia type_equalities.jl [--all]` lists every `==`, `!=`, `isequal`, `in` and lookup in a table keyed by them whose operands can be types, in the compiler, in Base and in the system image's standard library. About a minute, on a compute node.
+
+- **The pattern:** code that compares two types with `==` to mean "the same type". `==` of types is a subtype question asked both ways, so it also holds by a membership: `Union{X,S} == X` while S is in X. What is recorded, kept or passed over as known by such a yes is missed once S leaves X. The question for the same type is `same_type` (Base) and `jl_types_equal` (C).
+- **How:** each method is inferred at its own signature, and its calls are read from the typed code. A text search finds every `==` and cannot tell which compare types.
+- **The verdicts** are in `type_equalities.tsv`, by file and text of the line: *no types*, *a value's own type*, *a plain type*, *closed* (a build or a check, whose memberships are final), *precision only*. A line without one is printed, and the exit status is 1.
+- **What it does not see:** a comparison behind a function of its own, and one in C. C has one equality since E-1017; `==` of types alone asks by memberships (`jl_types_equal_now`).
+
+| Date | Julia | places | no verdict |
+|---|---|---|---|
+| 2027-01-01 | `tjoin` 0ffa0b48f0, before the repair (every `==`, also with constant types) | 108 | 16 that meant the same type, and are changed; two more by reading (`edges == edges`, a `⊑` asked both ways) |
+| 2027-01-01 | `tjoin` 2ef79d93d0 | 52 | 0 |

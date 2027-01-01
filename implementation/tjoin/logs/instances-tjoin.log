@@ -1,10 +1,4 @@
-node csp14c06, load 27.66 33.72 34.91, 2026-12-27T01:52:51+01:00, tjoin: julia 8ea6a53699, TraitWorld e5f10ba, sources 94e9f1a6b
-WARNING: Imported binding Base.Option was undeclared at import time during import to TraitWorld.
-
-  1 dependency had output during precompilation:
-┌ TraitWorld
-│  [Output was shown above]
-└  
+node csp14c04, load 53.12 52.93 54.39, 2027-01-01T11:49:09+01:00, tjoin: julia 2ef79d93d0, TraitWorld eee5c84, sources cf08b7bad
 typejoin(S, D)                 => Any
 typejoin(D, S)                 => Any
 typejoin(S, S2)                => Any
@@ -39,8 +33,8 @@ a literal, inferred            => Vector{Any}
 a join of five, inferred       => Union{S2, U}
 a loop, inferred               => Union{D, E, F, P{D}, S}
 a growing loop, inferred       => Union{D, S, P}
-U == X, hash                   => (false, false, false)
-Tuple{U} == Tuple{X}           => (false, false, 0)
+U == X, hash                   => (true, false, true)
+Tuple{U} == Tuple{X}           => (true, false, 0)
 Union{X,D} == X                => (true, false)
 a field's type redeclared      => (U, X)
 supertypes(S), (D)             => ((S, Any), (D, X, Any))
@@ -53,6 +47,8 @@ u: [S(), S2()]                 => Vector{Any}
 u: [F(), D()], Y <: X          => Vector{Any}
 u: h(::Vector{<:X}) at [D(), S()] => ("Vector{<:X}", "other")
 u: vcat(X[D(), E()], [S()])    => Vector{Any}
+u: vcat(xs, [S()], [D()])      => Vector{Any}
+u: vcat([S()], [D()], xs)      => Vector{Any}
 u: [xs; S()]                   => Vector{Any}
 u: push!, append! to X[...]    => (Vector{X}, Vector{X})
 u: [x for x in Any[D, E, S]]   => Vector{X}

@@ -34,6 +34,8 @@ const SHAPES = [
     ("abstract_member", "abstract type AM end\nstruct SA <: AM end", "AM", "X", "AM", "X", "SA()", ""),
     ("set_member", "@trait Y0\nstruct S0 end", "Y0", "X", "Y0", "X", "S0()", "Traits.declare_membership(S0, Y0, @__MODULE__)"),
 ]
+# what `==` of types asks: on a build before E-1017 (`tjoin`) it was the runtime's own equality
+const EQ = try cglobal(:jl_types_equal_now); "jl_types_equal_now" catch; "jl_types_equal" end
 const NOARG_Q = [:sub, :int, :eq, :hasm]
 const VAL_Q = [:isa, :tassert, :new, :disp, :app]
 qbody(q) = q === :sub ? "A <: B" : q === :int ? "typeintersect(A, B) === Union{}" : q === :eq ? "A == B" :
@@ -41,7 +43,7 @@ qbody(q) = q === :sub ? "A <: B" : q === :int ? "typeintersect(A, B) === Union{}
            q === :new ? "(@newHB(x); true)" : q === :disp ? "g(x)" : q === :app ? "applicable(h, x)" : error(q)
 fbody(q) = q === :sub ? "ccall(:jl_subtype, Cint, (Any, Any), A, B) != 0" :
            q === :int ? "ccall(:jl_type_intersection, Any, (Any, Any), A, B) === Union{}" :
-           q === :eq ? "ccall(:jl_types_equal, Cint, (Any, Any), A, B) != 0" :
+           q === :eq ? "ccall(:$EQ, Cint, (Any, Any), A, B) != 0" :
            q === :hasm ? "SF_hasmethod(h, A)" :
            q === :isa ? "ccall(:jl_isa, Cint, (Any, Any), x, B) != 0" :
            q === :tassert ? "ccall(:jl_isa, Cint, (Any, Any), x, B) != 0 ? true : :TypeError" :

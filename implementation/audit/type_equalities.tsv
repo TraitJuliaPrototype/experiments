@@ -1,0 +1,54 @@
+# file, the line, the verdict (type_equalities.jl). A verdict starts with one of: no types, a value's own type (concrete: no other type equals it by a membership),
+# a plain type, closed, precision only. What means "the same type" and would give a wrong answer asks `same_type`, and is not listed.
+Compiler/src/abstractinterpretation.jl	if (Q::Type) == (P::Type)	closed: two places that hold the same values, in a build or a check whose memberships are final
+Compiler/src/abstractinterpretation.jl	elseif !closed_exact && wsig != sig	closed: whether the widened call holds more values than the call itself
+Compiler/src/abstractinterpretation.jl	closedwide = closed_build(interp) && is_nospecializeinfer(method) && edge !== nothing &&	closed: whether the widened instance holds more values than the call itself
+Compiler/src/callrecord.jl	argtypes === c.argtypes || argtypes == c.argtypes || (c.lookup = copy(argtypes))	precision only: a second list of types for the record, read for whether the call is at a set; both lists are
+Compiler/src/callrecord.jl	if isexpr(st, :(=)) && st.args[1] == x	no types: a slot
+Compiler/src/callrecord.jl	assigns(i) = (st = code[i]; isexpr(st, :(=)) && st.args[1] == x)	no types: a slot
+Compiler/src/inferencestate.jl	useidx = findfirst(idx->tpdum.data[idx] == use, range)	no types: a statement's number
+Compiler/src/optimize.jl	if widenconst(aty) != widenconst(aty2)	precision only: an intrinsic's cost for inlining
+Compiler/src/recordshadow.jl	(depth > 12 || rec in seen) && return "…"	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	rk[(r.mi, Base.Int(row.pc), g, c)] = (r, row)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	rl[(fl2[1], fl2[2], c)] = (r, row)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	rk[(r.mi, Base.Int(row.pc), f, cls)] = (r, row)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	rl[(fl[1], fl[2], cls)] = (r, row)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	vk[(fmi, fpc, f, cls)] = site	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	vl[(fl[1], fl[2], cls)] = site	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	if haskey(rk, k)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	why = haskey(rl, (fl[1], fl[2], cls)) ? "keyed apart: the record names a fault at the line" :	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	haskey(vk, k) && continue	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/recordshadow.jl	haskey(rl, k) && (lboth += 1)	no types: the keys name an instance, a place in its code, a function and a class
+Compiler/src/ssair/inlining.jl	pred_bb == length(state.bb_rename) && return length(state.new_cfg_blocks)	no types: a block's number
+Compiler/src/ssair/inlining.jl	if newT != ub	precision only: an opaque closure's declared result is not narrowed
+Compiler/src/ssair/ir.jl	(compact.active_result_bb == length(result_bbs) + 1) ||	no types: a block's number
+Compiler/src/ssair/passes.jl	@assert current_mapping == val	no types: a scope's value
+Compiler/src/ssair/show.jl	sig = abi == Tuple ? Core.svec() : Base.unwrap_unionall(abi).parameters::Core.SimpleVector	a plain type: no set equals it
+Compiler/src/ssair/show.jl	findfirst(i->last_stack[i] != stack[i], 1:x)	no types: frames of a line table
+Compiler/src/ssair/show.jl	while node_idx < new_nodes_idx || # already compacted	no types: a statement's number
+Compiler/src/ssair/show.jl	if new_nodes_info[node_idx].pos != idx ||	no types: a statement's number
+Compiler/src/ssair/slot2ssa.jl	append!(worklist, Iterators.filter(p->p != 0 && !(p in bb_defs), cfg.blocks[bb].preds))	no types: a block's number
+Compiler/src/ssair/slot2ssa.jl	append!(worklist, Iterators.filter(p->p != 0 && !(p in bb_defs), cfg.blocks[elem].preds))	no types: a block's number
+Compiler/src/ssair/tarjan.jl	#= filter =# (pred,x)->(filter(pred, x) && scc[x] == scc′),	no types: a component's number
+Compiler/src/tfuncs.jl	if (s0 isa Type && s0 == Type{Union{}}) || isa(s0, Conditional)	a plain type: no set equals it
+Compiler/src/typeinfer.jl	S in t.used_at[T] && !(T in t.task_functions) || continue	closed: whether a function's type is used at a place, in a build or a check whose memberships are final
+Compiler/src/typelimits.jl	if typea.source === typeb.source && typea.parent === typeb.parent && aty == bty && typea.env == typeb.env	precision only: both branches answer the same
+base/experimental.jl	while ex_supertype != Any	precision only: a walk up the declared supertypes ends at a set with every type in it
+base/logging/ConsoleLogger.jl	shouldlog(logger::ConsoleLogger, level, _module, group, id) =	no types: the key is a message's id
+base/logging/ConsoleLogger.jl	@lock logger.lock begin	no types: the key is a message's id
+base/logging/logging.jl	shouldlog(logger::SimpleLogger, level, _module, group, id) =	no types: the key is a message's id
+base/logging/logging.jl	@lock logger.lock begin	no types: the key is a message's id
+base/refpointer.jl	if P == T	a plain type: a pointer's, whose parameter is compared by the declared types
+base/set.jl	if io_typeinfo(io) == typeof(s)	a value's own type
+base/show.jl	while typ != Any	precision only: a walk up the declared supertypes ends at a set with every type in it
+base/show.jl	has_tight_type(p::Pair) =	a value's own type
+base/show.jl	isdelimited(io::IO, p::Pair) = !(has_tight_type(p) || io_typeinfo(io) == typeof(p))	a value's own type
+base/show.jl	if t == pairs(NamedTuple)	a plain type: no set equals it
+base/some.jl	if io_typeinfo(io) == typeof(x)	a value's own type
+base/toml/parser.jl	if typeof(el) != T	a value's own type
+stdlib/v1.13/LinearAlgebra/src/dense.jl	return (TT == T ? A : convert(AbstractMatrix{TT}, A))^Integer(p)	precision only: a matrix is not converted to an element type that holds the same values
+stdlib/v1.13/LinearAlgebra/src/generic.jl	typeof(vx) == typeof(x) && typeof(vy) == typeof(y) && throw(ArgumentError(	a value's own type
+stdlib/v1.13/LinearAlgebra/src/special.jl	if array_type == Matrix	a plain type: no set equals it
+stdlib/v1.13/LinearAlgebra/src/tridiag.jl	typeof(d) == typeof(e) ?	a value's own type
+stdlib/v1.13/LinearAlgebra/src/tridiag.jl	typeof(l) == typeof(d) == typeof(u) ?	a value's own type
+stdlib/v1.13/LinearAlgebra/src/tridiag.jl	typeof(l) == typeof(d) == typeof(u) == typeof(u2) ?	a value's own type

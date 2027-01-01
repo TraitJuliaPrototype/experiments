@@ -79,6 +79,8 @@ append!(rows, Any[
     "u: [F(), D()], Y <: X" => () -> typeof([F(), D()]),
     "u: h(::Vector{<:X}) at [D(), S()]" => () -> (hv([D(), E()]), hv([D(), S()])),
     "u: vcat(X[D(), E()], [S()])" => () -> typeof(vcat(xs, [S()])),
+    "u: vcat(xs, [S()], [D()])" => () -> typeof(vcat(xs, [S()], [D()])),
+    "u: vcat([S()], [D()], xs)" => () -> typeof(vcat([S()], [D()], xs)),
     "u: [xs; S()]" => () -> typeof([xs; S()]),
     "u: push!, append! to X[...]" => () -> (typeof(push!(copy(xs), S())), typeof(append!(copy(xs), [S()]))),
     "u: [x for x in Any[D, E, S]]" => () -> typeof([x for x in Any[D(), E(), S()]]),

@@ -1,4 +1,7 @@
 #!/bin/bash
-# The stage's gates and n336 on an arm: logs/gates-<A>.log.   A=<arm> tools-local/onnode.sh -c 8 -m 40G -t 0:20:00 -- bash <this>
-source "$(dirname "$0")/common.sh"; L=$H/logs/gates-$A.log; export J LIB
-{ header; for g in $H/../gates/n40[5-9]_*.jl $H/../gates/n336_*.jl; do for f in "" --compile-by-facts=all; do P=$LIB; grep -q "^# project: TraitWorld" $g || P=$H/..; r=$(timeout -s KILL 120 $J $f --project=$P $g 2>&1 | grep -v "^\s*@\|^Stacktrace" | tail -3 | tr '\n' ' ' | cut -c1-260); echo "$(basename $g .jl) ${f:-product}: ${r:-DOES NOT END (120 s)}"; done; done; } > $L; cat $L
+# The stage's gates and n336 on an arm, in the product setting and under `all`, side by side: logs/gates-<A>.log; the whole logs in /p/tmp.   A=<arm> tools-local/onnode.sh -c 16 -m 60G -t 0:30:00 -- bash <this>
+source "$(dirname "$0")/common.sh"; export J LIB H O=$S/gates-$A-$(git -C $JT rev-parse --short=10 HEAD); mkdir -p $O
+one() { g=$1; f=${2:-}; P=$LIB; grep -q "^# project: TraitWorld" $g || P=$H/..; l=$O/$(basename $g .jl)${f:+-all}.log
+  timeout -s KILL 300 $J $f --project=$P $g > $l 2>&1; e=$?; echo "$(basename $g .jl) ${f:-product}: exit $e, $(grep -v '^\s*@\|^ *\[\|^Stacktrace' $l | tail -1 | cut -c1-240)"; }
+export -f one
+{ header; for g in $H/../gates/n40[5-9]_*.jl $H/../gates/n336_*.jl; do echo "$g"; echo "$g --compile-by-facts=all"; done | xargs -P 8 -L 1 bash -c 'one "$@"' _ | sort; } > $H/logs/gates-$A.log; cat $H/logs/gates-$A.log

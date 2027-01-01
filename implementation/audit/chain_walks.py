@@ -7,7 +7,7 @@ import re, subprocess, sys, os
 tree, H = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
 files = subprocess.run(['git', '-C', tree, 'ls-files', 'base/*.jl', 'Compiler/src/*.jl', 'stdlib/*/src/*.jl', 'src/*.c', 'src/*.cpp', 'src/*.h'], capture_output=True, text=True, check=True).stdout.split()
 step = re.compile(r'(\b\w+) = (?:\(\w+\*\)\(*(?:\(\w+\*\))?)?(?:\w+ == jl_any_type \? NULL : |value \? NULL : )?(?:\1(?:\.super|\)?->super)\b|supertype\(\1\)|getfield\(\1, :super\))|supertypes\(S\)\.\.\.')
-both = re.compile(r'([\w.]+) <: ([\w.]+) && \2 <: \1\b|\w+\([^()]*?(\w+), (\w+)\) && \w+\([^()]*?\4, \3\)')
+both = re.compile(r'([\w.]+) <: ([\w.]+) && \2 <: \1\b|[\w⊑]+\([^()]*?(\w+), (\w+)\) && [\w⊑]+\([^()]*?\4, \3\)')
 asked = re.compile(r'<:|⊑|jl_subtype\(|subtype_declared|covers')
 found = []
 for f in files:
