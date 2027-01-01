@@ -30,8 +30,16 @@ def World.fieldsOf (w : World) : Ty → List (String × Ty)
   | _ => []
 
 /-- The value as it arrives at a place typed `t`: as it is, or in the box that the place asks for. -/
-def World.place (w : World) (v : Val) (t : Ty) : Option Val :=
-  if w.sub v.type t then some v else if w.goesTo v.type t then some (.obj t [v]) else none
+def World.place (w : World) (v : Val) (t : Ty) : Ans Val :=
+  ((w.under true depth v.type t []).andThen fun _ => .yes v).orElse <| match t with
+    | .app "Dynamic" [x] => (w.under true depth v.type x []).andThen fun _ => .yes (.obj t [v])
+    | _ => .no
+
+/-- Each value at its place. -/
+def World.placeAll (w : World) : List Val → List Ty → Ans (List Val)
+  | [], [] => .yes []
+  | v :: vs, t :: ts => (w.place v t).andThen fun v => (w.placeAll vs ts).andThen fun vs => .yes (v :: vs)
+  | _, _ => .no
 
 mutual
 def World.eval (w : World) : Nat → Env Val → Ex → End
@@ -46,11 +54,16 @@ def World.eval (w : World) : Nat → Env Val → Ex → End
     | .new t es => w.evalArgs n env es fun vs =>
       let t := t.subst env.vars
       -- a value that is not in its field's type: Julia looks for a `convert`, and there is none
-      let placed := (vs.zip (w.fieldsOf t)).filterMap fun (v, _, ft) => w.place v ft
-      if (w.fieldsOf t).length == vs.length && placed.length == vs.length then .value (.obj t placed) else .noMethod "convert" (vs.map Val.type)
+      match w.placeAll vs ((w.fieldsOf t).map (·.2)) with
+        | .yes vs => .value (.obj t vs)
+        | .no => .noMethod "convert" (vs.map Val.type)
+        | .fuel => .outOfFuel
     | .call f es => w.evalArgs n env es fun vs => w.call n f vs
     | .test x t yes no => match env.args.lookup x with
-      | some v => w.eval n env (if w.sub v.type (t.subst env.vars) then yes else no)
+      | some v => match w.under true depth v.type (t.subst env.vars) [] with
+        | .yes _ => w.eval n env yes
+        | .no => w.eval n env no
+        | .fuel => .outOfFuel
       | none => .noField .any x
 
 /-- The arguments from left to right; the first that has no value ends the call. -/
@@ -75,7 +88,7 @@ def World.call (w : World) : Nat → String → List Val → End
 def World.runMethod (w : World) : Nat → Method → List (String × Ty) → List Val → End
   | 0, _, _, _ => .outOfFuel
   | n+1, m, σ, vs => match w.eval n { args := (m.params.map (·.1)).zip vs, vars := σ } m.body with
-    | .value v => match w.place v (m.result.subst σ) with | some v => .value v | none => .wrongResult m.fn v.type
+    | .value v => match w.place v (m.result.subst σ) with | .yes v => .value v | .no => .wrongResult m.fn v.type | .fuel => .outOfFuel
     | r => r
 end
 

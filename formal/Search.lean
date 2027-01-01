@@ -105,7 +105,8 @@ structure Tally where
   notDefined : Nat := 0     -- calls right today whose program is refused
   notCalled : Nat := 0      -- calls right today whose line is refused, or whose method does not apply
   tied : Nat := 0           -- calls that end where two methods fit
-  other : Nat := 0          -- calls that end otherwise: a wrong result, no field, out of fuel
+  result : Nat := 0         -- calls that end with a result outside the declared one, or at a field that is not there
+  other : Nat := 0          -- calls that run out of fuel: nearly all are methods that call themselves for ever
   worst : List (Nat × String) := []
   worstBox : List (Nat × String) := []
   lost : List (Nat × String) := []   -- the smallest right calls, with no box, that the option does not take
@@ -162,7 +163,8 @@ def judge (ts : Array Tally) (st : State) (size : Nat) (op : String × List Ty �
           let s := fun (_ : Unit) => text (.trait "X" [op] :: items.map change) f args ++ s!"   # no method of {g}"
           t := if hasBox items args then { t with wrongBox := t.wrongBox + 1, worstBox := note t.worstBox size s } else { t with wrong := t.wrong + 1, worst := note t.worst size s }
         | some (.tied ..) => t := { t with tied := t.tied + 1 }
-        | some _ => t := { t with other := t.other + 1 }
+        | some .outOfFuel => t := { t with other := t.other + 1 }
+        | some _ => t := { t with result := t.result + 1 }
     ts := ts.set! i t
   return ts
 
@@ -213,7 +215,7 @@ def main (argv : List String) : IO Unit := do
           for (sl, l') in later do ts := judge ts (give st3 l') (sb + sg + s + sl) op (b ++ gi ++ [.method m] ++ l') fa
   IO.println s!"made {made}"
   for ((name, _, _), t) in options.toArray.zip ts do
-    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} tied {t.tied} other {t.other}"
+    IO.println s!"COUNT {name} accepted {t.programs} wrong {t.wrong} wrongbox {t.wrongBox} kept {t.kept} notdefined {t.notDefined} notcalled {t.notCalled} tied {t.tied} result {t.result} other {t.other}"
   for ((name, _, _), t) in options.toArray.zip ts do
     for (s, x) in t.worst do IO.println s!"AGAINST {name} size {s}\n{x}\nEND"
     for (s, x) in t.worstBox do IO.println s!"AGAINST {name},box size {s}\n{x}\nEND"

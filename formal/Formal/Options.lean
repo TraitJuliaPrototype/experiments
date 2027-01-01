@@ -76,21 +76,21 @@ def forgotten : List Item := col ++ [.struct "Cell" [] [("held", .any)],
 def ann : List Item := col ++ [.method { fn := "ann", vars := [{ name := "T", bound := .con "Col", one := true }], params := [("c", T)], body := f "both" [.arg "c"] }]
 
 /-- **S4 is false under A,** today's rule: 1118. -/
-theorem A_fails : ¬ S4 A := refutes (program := base ++ [add]) (fn := "add") (args := [mixed]) (n := 100) (by native_decide)
+theorem A_fails : ¬ S4 A := refutes (program := base ++ [add]) (fn := "add") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under B:** a box at an operation with the plain result `Self`. -/
-theorem B_fails_box : ¬ S4 B := refutes (program := base ++ selfres) (fn := "selfres") (args := [box "Again" m]) (n := 100) (by native_decide)
+theorem B_fails_box : ¬ S4 B := refutes (program := base ++ selfres) (fn := "selfres") (args := [box "Again" m]) (n := 100) (by decide +kernel)
 /-- **S4 is false under B:** a narrower method that comes later. -/
-theorem B_fails_later : ¬ S4 B := refutes (program := base ++ narrowerLater) (fn := "callg") (args := [m, s]) (n := 100) (by native_decide)
+theorem B_fails_later : ¬ S4 B := refutes (program := base ++ narrowerLater) (fn := "callg") (args := [m, s]) (n := 100) (by decide +kernel)
 /-- **S4 is false under B:** a value's type forgotten at a field typed `Any`. -/
-theorem B_fails_any : ¬ S4 B := refutes (program := base ++ forgotten) (fn := "through") (args := [mixed]) (n := 100) (by native_decide)
+theorem B_fails_any : ¬ S4 B := refutes (program := base ++ forgotten) (fn := "through") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under C:** 1206, a variable without a name. -/
-theorem C_fails : ¬ S4 C := refutes (program := base ++ [anon]) (fn := "anon") (args := [mixed]) (n := 100) (by native_decide)
+theorem C_fails : ¬ S4 C := refutes (program := base ++ [anon]) (fn := "anon") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under C:** 1182, a box. -/
-theorem C_fails_box : ¬ S4 C := refutes (program := base ++ [cplus]) (fn := "cplus") (args := [box "Adds" m]) (n := 100) (by native_decide)
+theorem C_fails_box : ¬ S4 C := refutes (program := base ++ [cplus]) (fn := "cplus") (args := [box "Adds" m]) (n := 100) (by decide +kernel)
 /-- **S4 is false under D:** 1181, a trait with `Self` alone. -/
-theorem D_fails_alone : ¬ S4 D := refutes (program := base ++ col ++ [usetwo]) (fn := "usetwo") (args := [mixed]) (n := 100) (by native_decide)
+theorem D_fails_alone : ¬ S4 D := refutes (program := base ++ col ++ [usetwo]) (fn := "usetwo") (args := [mixed]) (n := 100) (by decide +kernel)
 /-- **S4 is false under D:** the annotation, and a union one level down. -/
-theorem D_fails_annotated : ¬ S4 D := refutes (program := base ++ ann) (fn := "ann") (args := [mixed]) (n := 100) (by native_decide)
+theorem D_fails_annotated : ¬ S4 D := refutes (program := base ++ ann) (fn := "ann") (args := [mixed]) (n := 100) (by decide +kernel)
 
 /-! The repaired options take none of these, and take the same methods at one type. -/
 def wrong : List (List Item × String × List Val) := [([add], "add", [mixed]), ([same1, two], "two", [mixed]), (col ++ [usetwo], "usetwo", [mixed]), ([anon], "anon", [mixed]),
@@ -99,5 +99,16 @@ def wrong : List (List Item × String × List Val) := [([add], "add", [mixed]), 
 #guard wrong.all fun (p, fn, args) => [B', C', D'].all fun r => !against r (base ++ p) fn args 100
 #guard [A, B, C, D, B', C', D'].all fun r => [([add], "add"), ([same1, two], "two"), (col ++ [usetwo], "usetwo"), ([pk, ps], "ps"), (ann, "ann")].all fun (p, fn) => fate r p fn [pair M m m] == .right
 #guard [B', C', D'].all fun r => fate r selfres "selfres" [box "Again" m] == .right     -- the operation gives a box again
+
+/-! No part of a repair can be left out: each of these has a counterexample above. -/
+def fails (r : Rule) (p : List Item) (fn : String) (args : List Val) : Bool := against r (base ++ p) fn args 100
+#guard fails { B' with rejudge := false } narrowerLater "callg" [m, s]
+#guard fails { B' with entering := .oneType } forgotten "through" [mixed]
+#guard fails { B' with boxesAgain := false } selfres "selfres" [box "Again" m]
+#guard fails { C' with openUnnamed := false } [anon] "anon" [mixed]
+#guard fails { C' with memberOneType := .nobody } (col ++ [usetwo]) "usetwo" [mixed]
+#guard fails { C' with boxIsMember := true } [cplus] "cplus" [box "Adds" m]
+#guard fails { C' with boxesAgain := false } selfres "selfres" [box "Again" m]
+#guard fails { D' with deep := false } ann "ann" [mixed]
 
 end TraitBound

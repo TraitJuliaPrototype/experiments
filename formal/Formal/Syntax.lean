@@ -12,7 +12,22 @@ inductive Ty where
   | app (name : String) (params : List Ty)
   | union (a b : Ty)
   | var (name : String)
-deriving Repr, BEq, Inhabited
+deriving Repr, Inhabited
+
+mutual
+/-- Written the same. (Lean can derive this, but not so that its kernel computes with it.) -/
+def Ty.same : Ty → Ty → Bool
+  | .any, .any => true
+  | .app c as, .app d bs => c == d && Ty.sameAll as bs
+  | .union a b, .union c d => a.same c && b.same d
+  | .var x, .var y => x == y
+  | _, _ => false
+def Ty.sameAll : List Ty → List Ty → Bool
+  | [], [] => true
+  | a :: as, b :: bs => a.same b && Ty.sameAll as bs
+  | _, _ => false
+end
+instance : BEq Ty := ⟨Ty.same⟩
 
 /-- An expression: the body of a method, or an argument of a call at the top level. -/
 inductive Ex where
@@ -26,7 +41,22 @@ inductive Ex where
   | call (fn : String) (args : List Ex)
   /-- `x isa X ? yes : no`, where `x` is an argument -/
   | test (arg : String) (type : Ty) (yes no : Ex)
-deriving Repr, BEq, Inhabited
+deriving Repr, Inhabited
+
+mutual
+def Ex.same : Ex → Ex → Bool
+  | .arg x, .arg y => x == y
+  | .field a x, .field b y => a.same b && x == y
+  | .new t as, .new u bs => t == u && Ex.sameAll as bs
+  | .call f as, .call g bs => f == g && Ex.sameAll as bs
+  | .test x t a b, .test y u c d => x == y && t == u && a.same c && b.same d
+  | _, _ => false
+def Ex.sameAll : List Ex → List Ex → Bool
+  | [], [] => true
+  | a :: as, b :: bs => a.same b && Ex.sameAll as bs
+  | _, _ => false
+end
+instance : BEq Ex := ⟨Ex.same⟩
 
 /-- A variable of a `where`. `named := false` is the variable Julia makes for `Vec{<:Adds}`: no code can name it.
 `one := true` is the author's `@enforce_concrete_only T`. -/
@@ -135,18 +165,28 @@ def Ty.con (name : String) : Ty := .app name []
 /-- The box of a trait: `Dynamic{X}`. -/
 def Ty.box (trait : String) : Ty := .app "Dynamic" [.con trait]
 
+mutual
 /-- Put types in the place of variables. -/
 def Ty.subst (σ : List (String × Ty)) : Ty → Ty
   | .any => .any
-  | .app c ts => .app c (ts.attach.map fun ⟨t, _⟩ => t.subst σ)
+  | .app c ts => .app c (Ty.substAll σ ts)
   | .union a b => .union (a.subst σ) (b.subst σ)
   | .var x => (σ.lookup x).getD (.var x)
+def Ty.substAll (σ : List (String × Ty)) : List Ty → List Ty
+  | [] => []
+  | t :: ts => t.subst σ :: Ty.substAll σ ts
+end
 
+mutual
 def Ty.hasVar : Ty → Bool
   | .any => false
-  | .app _ ts => ts.attach.any fun ⟨t, _⟩ => t.hasVar
+  | .app _ ts => Ty.anyVar ts
   | .union a b => a.hasVar || b.hasVar
   | .var _ => true
+def Ty.anyVar : List Ty → Bool
+  | [] => false
+  | t :: ts => t.hasVar || Ty.anyVar ts
+end
 
 /-- The parts of a union; any other type is its own only part. -/
 def Ty.parts : Ty → List Ty
