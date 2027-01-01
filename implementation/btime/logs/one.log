@@ -1,0 +1,68 @@
+node csp14c03, load 91.24 96.05 98.22, 1 cores, 2027-01-01T22:47:50+01:00
+julia ad32c3a416 (0e4d142833*), TraitWorld eee5c84 TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
+
+  3 dependencies had output during precompilation:
+┌ TraitMakie
+│  [ Info: TraitMakie.Backend: fully typed, given 24 assumptions
+│  [ Info: TraitMakie.PlotCore: fully typed, given 24 assumptions
+└  
+┌ TraitArrayTools
+│  [ Info: TraitArrayTools: fully typed, given 3 calls read from Julia's code
+└  
+┌ TraitTables
+│  [ Info: TraitTables.TableCore: fully typed, given 3 calls read from Julia's code, 1 of them with no method at some type
+└  
+6 more bins	0.011	0	ok
+7 one function of a path	0.004	0	ok
+7 it runs	0.199	0	ok
+7 a main	0.002	0	ok
+rt	0.271	0	ok
+source	0.478	0	ok
+beside	0.035	0	ok
+check	5.452	0	warning
+build 1	50.640	0	warning
+build 2	58.842	0	warning
+where	0.040	0	ok
+exit	0.105	0	code 0
+    sol = simulate(fits)
+    save("hist.png", histogram(d; bins = 60))
+    save("fit.png", fitplot(d, sol))
+    for (g, f, c) in zip(unique(d.group), fits, sol.u[end])
+        println(g, ": c0 = ", round(f.c0; digits = 3), ", k = ", round(f.k; digits = 4), ", after a day ", round(c; digits = 3))
+    end
+end
+analyze (generic function with 1 method)
+julia> julia> julia> analyze("visit1.csv")julia> analyze("visit1.csv")
+low: c0 = 2.163, k = 0.0919, after a day 0.262
+medium: c0 = 5.209, k = 0.1303, after a day 0.292
+high: c0 = 9.813, k = 0.1705, after a day 0.264
+julia> julia> julia> main(args::Vector{String}) = (analyze(args[1]); 0)julia> main(args::Vector{String}) = (analyze(args[1]); 0)
+main (generic function with 1 method)
+julia> julia> julia> @time "infer the result" Base.infer_return_type(main, Tuple{Vector{String}})julia> @time "infer the result" Base.infer_return_type(main, Tuple{Vector{String}})
+infer the result: 0.042188 seconds (20.84 k allocations: 1.072 MiB, 50.86% gc time, 99.33% compilation time)
+Int64
+julia> julia> julia> @time "the definitions to replay" TraitWorld._source_of(main, Tuple{Vector{String}}, nothing);julia> @time "the definitions to replay" TraitWorld._source_of(main, Tuple{Vector{String}}, nothing);
+the definitions to replay: 0.433457 seconds (369.57 k allocations: 19.736 MiB, 96.81% compilation time)
+julia> julia> julia> @time "the errors' report, defined" b = TraitWorld._beside_main();julia> @time "the errors' report, defined" b = TraitWorld._beside_main();
+the errors' report, defined: 0.000085 seconds (27 allocations: 1024 bytes)
+julia> julia> julia> @time "the check" TraitWorld._check_before_build(main, (Vector{String},); beside = b);julia> @time "the check" TraitWorld._check_before_build(main, (Vector{String},); beside = b);
+[ Info: main(::Vector{String}) is fully typed, given 3 calls read from Julia's code (`fully_typed` lists them)
+the check: 5.413486 seconds (40.87 M allocations: 2.176 GiB, 5.59% gc time, 78.26% compilation time: <1% of which was recompilation)
+julia> julia> julia> @time "the whole build" make_executable(main, "decay"; keep = true)julia> @time "the whole build" make_executable(main, "decay"; keep = true)
+[ Info: main(::Vector{String}) is fully typed, given 3 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 9 definitions of the session that main depends on; 19 other statements are not replayed
+[ Info: decay runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/wrap-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+the whole build: 50.387991 seconds (4.37 M allocations: 225.218 MiB, 0.04% gc time, 1.09% compilation time: <1% of which was recompilation)
+"/p/tmp/hellmann/tw/btime/one/decay"
+julia> julia> julia> @time "the whole build" make_executable(main, "decay2"; keep = true)julia> @time "the whole build" make_executable(main, "decay2"; keep = true)
+[ Info: main(::Vector{String}) is fully typed, given 3 calls read from Julia's code (`fully_typed` lists them)
+[ Info: make_executable: the build replays the 9 definitions of the session that main depends on; 20 other statements are not replayed
+[ Info: decay2 runs only with this Julia, /p/projects/coen/julia-trait-bound/wt/wrap-julia/usr and the depot /p/projects/coen/julia-trait-bound/.julia-depot; `bundle = true` writes a directory that runs without them
+the whole build: 58.815392 seconds (801.16 k allocations: 34.488 MiB, 0.00% compilation time: <1% of which was recompilation)
+"/p/tmp/hellmann/tw/btime/one/decay2"
+julia> julia> julia> foreach(println, filter(d -> isfile(joinpath(d, "driver.jl")), readdir(tempdir(); join = true)))julia> foreach(println, filter(d -> isfile(joinpath(d, "driver.jl")), readdir(tempdir(); join = true)))
+/p/tmp/hellmann/tw/btime/tmp/jl_5wtWPn
+/p/tmp/hellmann/tw/btime/tmp/jl_ICxkZq
+julia> julia> 
+node csp14c03, load 99.57 97.11 98.16, 1 cores, 2027-01-01T22:51:38+01:00
+julia ad32c3a416 (0e4d142833*), TraitWorld eee5c84 TraitCSV 6e96d88 TraitTables 1167d9a TraitMakie 54c8492 TraitDifferentialEquations aecc5dc 
