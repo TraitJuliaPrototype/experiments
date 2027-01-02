@@ -1,0 +1,157 @@
+node csp14c05, 2027-01-02T05:53:10+01:00, fix: julia c871c0bf98, TraitWorld +dirty
+## a tie settled by a third | right
+   check: PASSES
+   f(M(), 1)  gives M()
+   f(M(), M())  gives M()
+   = ok
+## a trait with a parameter left open, two values | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 12 methods f: nomethod: no method for some type under the bound: Tuple{Main.P20.var"#same", T of arg 1, T of arg 2} (P20.jl:34) f: notyet: not yet: the variables of a method at Tuple{Main.P20.var"#same", T of arg 1, T of arg 2} (same) (P20.jl:34)
+   f([1], [2])  gives M()
+   f([1], ["a"])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## Self given back, with itself | right
+   check: PASSES
+   f(M())  gives M()
+   f(S())  gives M()
+   f(Dynamic{Z}(S()))  gives M()
+   = ok
+## a tie of two places, both of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P1.var"#g", arg 1, arg 2}, of g at P1.jl:30 and g at P1.jl:29 (P1.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P1.var"#g", arg 1, arg 2} (P1.jl:31)
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q1.M, ::Main.Q1.M) is ambiguous. Candidates: g(x, y::Main.Q1.X) @ Main.Q1 Q1.jl:30 g(x::Main.Q1.X, y) @ Main.Q1 Q1.jl:29 Possible fix, define g(::Main.Q1.X, ::Main.Q1.X) 
+   = refused, rightly
+## a tie at three places, two thirds settle a part each | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P11.var"#g", Main.P11.M, T, U}, of g at P11.jl:30 and g at P11.jl:29 (P11.jl:32) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P11.var"#g", Main.P11.M, T, U} (P11.jl:32) f: dispatch: at Tuple{Main.P11.var"#g", Main.P11.M, Main.P11.M, U} dispatch does not choose Tuple{Main.P11.var"#g", T, Main.P11.M, U} where {T, U} (an ambiguity or another method) (P11.jl:32)
+   f(M(), 1, 1)  gives M()
+   f(M(), M(), M())  gives M()
+   f(M(), M(), 1)  RAISES AMBIGUOUS: MethodError: g(::Main.Q11.M, ::Main.Q11.M, ::Int64) is ambiguous. Candidates: g(x::T, y::Main.Q11.M, z::U) where {T, U} @ Main.Q11 Q11.jl:30 g(x::Main.Q11.M, y::T, z::U) where {T, U} @ Main.Q11 Q11.jl
+   = refused, rightly
+## a trait with a parameter under a trait, two values | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 12 methods f: nomethod: no method for some type under the bound: Tuple{Main.P21.var"#same", #s14 of arg 1, #s13 of arg 2} (P21.jl:34) f: notyet: not yet: the variables of a method at Tuple{Main.P21.var"#same", #s14 of arg 1, #s13 of arg 2} (same) (P21.jl:34)
+   f([M()], [S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q21.M, ::Main.Q21.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a member that comes later, two methods at two traits | wrong
+   check: refused: PackageCheckError: the check of Main.P31 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P31.var"#g", arg 1}, of g at P31.jl:30 and g at P31.jl:29 (P31.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P31.var"#g", arg 1} (P31.jl:31) f: dispatch: at Tuple{Main.P31.var"#g", Dynamic{All{Main.P31.X, Main.P31.Y}}} dispatch does not choose Tuple{Main.P31.var"#g", Main.P31.Y} (an ambiguity or another method) (P31.jl:31)
+   f(After.L())  RAISES AMBIGUOUS: MethodError: g(::Main.A31.L) is ambiguous. Candidates: g(y::Main.Q31.Y) @ Main.Q31 Q31.jl:30 g(x::Main.Q31.X) @ Main.Q31 Q31.jl:29 Possible fix, define g(::All{Main.Q31.X, Main.Q31.Y}) 
+   = refused, rightly
+## a tie at members | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P2.var"#g", arg 1, arg 2}, of g at P2.jl:30 and g at P2.jl:29 (P2.jl:31) f: nomethod: no method for some type under the bound: Tuple{Main.P2.var"#g", arg 1, arg 2} (P2.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P2.var"#g", arg 1, arg 2} (P2.jl:31)
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q2.M, ::Main.Q2.M) is ambiguous. Candidates: g(x::Main.Q2.X, y::Main.Q2.M) @ Main.Q2 Q2.jl:30 g(x::Main.Q2.M, y::Main.Q2.X) @ Main.Q2 Q2.jl:29 
+   f(S(), M())  gives M()
+   = refused, rightly
+## a tie settled by two that share the meeting | right
+   check: PASSES
+   f(M(), M(), M())  gives M()
+   f(M(), M(), S())  gives M()
+   = ok
+## a trait at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P22.var"#only", Float64}, at T = Float64 (P22.jl:34)
+   f([1])  gives M()
+   f([1.0])  RAISES METHOD: MethodError: no method matching (::Main.Q22.var"#only")(::Float64) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q22.var"
+   = refused, rightly
+## a later member, a test for it cannot be known | right
+   check: PASSES
+   f(After.L())  gives M()
+   = ok
+## a tie in a keyword call | wrong
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, Main.P3.var"#g", Main.P3.M, T}, of g at P3.jl:30 and g at P3.jl:29 (P3.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, Main.P3.var"#g", Main.P3.M, T} (P3.jl:31) f: dispatch: at Tuple{typeof(Core.kwcall), @NamedTuple{k::Int64}, Main.P3.var"#g", Main.P3.M, Main.P3.M} dispatch does not choose Tuple{typeof(Core.kwcall), NamedTuple, Main.P3.var"#g", T, Main.P3.M} where T (an ambiguity or another method) (P3.jl:31)
+   f(M(), 1)  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: kwcall(::@NamedTuple{k::Int64}, ::Main.Q3.var"#g", ::Main.Q3.M, ::Main.Q3.M) is ambiguous. Candidates: kwcall(::NamedTuple, ::Main.Q3.var"#g", x::T, y::Main.Q3.M) where T @ Main.Q3 Q3.jl:
+   = refused, rightly
+## a tie that no value of the bound meets | right
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P13.var"#g", Main.P13.M, arg 2} (P13.jl:31)
+   f(M(), M())  gives M()
+   f(M(), N(1))  gives M()
+   = REFUSED, RUNS
+## one trait value, its parameter read twice | right
+   check: PASSES
+   f([1])  gives M()
+   = ok
+## a tie of constructors | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Type{Main.P4.W}, Main.P4.M, T}, of W at P4.jl:29 and W at P4.jl:29 (P4.jl:30) f: dispatch: an ambiguity for some type under the bound: Tuple{Type{Main.P4.W}, Main.P4.M, T} (P4.jl:30) f: dispatch: at Tuple{Type{Main.P4.W}, Main.P4.M, Main.P4.M} dispatch does not choose Tuple{Type{Main.P4.W}, T, Main.P4.M} where T (an ambiguity or another method) (P4.jl:30)
+   f(M(), 1)  gives W(1)
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: Main.Q4.W(::Main.Q4.M, ::Main.Q4.M) is ambiguous. Candidates: Main.Q4.W(x::T, y::Main.Q4.M) where T @ Main.Q4 Q4.jl:29 Main.Q4.W(x::Main.Q4.M, y::T) where T @ Main.Q4 Q4.jl:29 Possible fi
+   = refused, rightly
+## a narrower method of two values, another result | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Int64}; `T <: Arithmetic` states that a `T` takes an `Int` (P14.jl:31)
+   f(1)  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q14.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## a vector of collections, each opened | wrong
+   check: refused: PackageCheckError: the check of Main.P24 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P24.var"#same", Any, Any} (one method that covers each split of its unions settles it) (P24.jl:34)
+   f(Coll[[1], ["a"]])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a tie of a callable struct | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P5.C, Main.P5.M, T}, of C at P5.jl:31 and C at P5.jl:30 (P5.jl:32) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P5.C, Main.P5.M, T} (P5.jl:32) f: dispatch: at Tuple{Main.P5.C, Main.P5.M, Main.P5.M} dispatch does not choose Tuple{Main.P5.C, T, Main.P5.M} where T (an ambiguity or another method) (P5.jl:32)
+   f(C(), M(), 1)  gives M()
+   f(C(), M(), M())  RAISES AMBIGUOUS: MethodError: (::Main.Q5.C)(::Main.Q5.M, ::Main.Q5.M) is ambiguous. Candidates: (c::Main.Q5.C)(x::T, y::Main.Q5.M) where T @ Main.Q5 Q5.jl:31 (c::Main.Q5.C)(x::Main.Q5.M, y::T) where T @ Main.Q5 Q5.jl:
+   = refused, rightly
+## a narrower method on a container, another result | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Int64}; `T <: Arithmetic` states that a `T` takes an `Int` (P15.jl:31)
+   f([1])  gives 1
+   f([M()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q15.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## a loop over collections, one call, two rounds | wrong
+   check: refused: PackageCheckError: the check of Main.P25 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P25.var"#same", Any, Any} (one method that covers each split of its unions settles it) (P25.jl:38)
+   f(Coll[[1], ["a"]])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a tie of the module's methods of Base's function | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 13 methods f: dispatch: an ambiguity for some type under the bound: Tuple{typeof(+), Main.P6.M, arg 2}, of + at P6.jl:30 and + at P6.jl:29 (P6.jl:31)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: +(::Main.Q6.M, ::Main.Q6.M) is ambiguous. Candidates: +(x::Main.Q6.M, y::Main.Q6.X) @ Main.Q6 Q6.jl:29 +(x::Main.Q6.X, y::Main.Q6.M) @ Main.Q6 Q6.jl:30 
+   = refused, rightly
+## a narrower method with a keyword, another result | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Int64}; `T <: Arithmetic` states that a `T` takes an `Int` (P16.jl:31)
+   f(1)  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q16.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## the default body of an operation, two values of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P26 refused 1 of 14 methods o2: nomethod: no method for some type under the bound: Tuple{Main.P26.var"#same", arg 1, Main.P26.Z} (P26.jl:31)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q26.M, ::Main.Q26.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a tie with Base's own method, ==(::Any, ::Missing) | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P7.jl:30)
+   f(N(1), 1)  gives false
+   f(N(1), missing)  RAISES AMBIGUOUS: MethodError: ==(::Main.Q7.N, ::Missing) is ambiguous. Candidates: ==(x::Main.Q7.N, y) @ Main.Q7 Q7.jl:29 ==(::Any, ::Missing) @ Base missing.jl:76 Possible fix, define ==(::Main.Q7.N, ::Missing) 
+   = refused, rightly
+## a narrower method, another result, no result written | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, Int64}; `T <: Arithmetic` states that a `T` takes an `Int` (P17.jl:31)
+   f(1)  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q17.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## the default body of an operation, Self and the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P27 refused 1 of 14 methods o2: nomethod: no method for some type under the bound: Tuple{Main.P27.var"#same", arg 1, Main.P27.Z} (P27.jl:31)
+   f(M(), M())  gives M()
+   f(S(), S())  gives M()
+   = REFUSED, RUNS
+## a tie in a closure's call | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P8.var"#g", Main.P8.M, T}, of g at P8.jl:30 and g at P8.jl:29 (P8.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P8.var"#g", Main.P8.M, T} (P8.jl:31) f: dispatch: at Tuple{Main.P8.var"#g", Main.P8.M, Main.P8.M} dispatch does not choose Tuple{Main.P8.var"#g", T, Main.P8.M} where T (an ambiguity or another method) (P8.jl:31)
+   f(M(), [1])  gives [M()]
+   f(M(), [M()])  RAISES AMBIGUOUS: MethodError: g(::Main.Q8.M, ::Main.Q8.M) is ambiguous. Candidates: g(x::T, y::Main.Q8.M) where T @ Main.Q8 Q8.jl:30 g(x::Main.Q8.M, y::T) where T @ Main.Q8 Q8.jl:29 Possible fix, define g(::Main.Q8.M,
+   = refused, rightly
+## a narrower method for a union of a family | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector{Main.P18.M}} converts each item, Tuple{typeof(convert), Type{T}, Main.P18.M}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P18.jl:31)
+   f([1])  gives [1]
+   f([S()])  gives S[]
+   = REFUSED, RUNS
+## Self at two values of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 13 methods f: nomethod: no method for some type under the bound: Tuple{Main.P28.var"#o2", <:Main.P28.Z, arg 2} (P28.jl:29) f: nomethod: no method for some type under the bound: Tuple{Main.P28.var"#o2", <:Main.P28.Z, arg 2} (P28.jl:29) f: nomethod: no method for some type under the bound: Tuple{Main.P28.var"#o2", arg 1, arg 2} (P28.jl:36)
+   f(M(), M())  gives M()
+   f(M(), S())  RAISES METHOD: MethodError: no method matching o2(::Main.Q28.M, ::Main.Q28.S) The function `o2` exists, but no method is defined for this combination of argument types. Hint: `o2` is declared `o2(z::Z, w::Self)::M` 
+   = refused, rightly
+## a tie of varargs | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P9.var"#g", Main.P9.M, T}, of g at P9.jl:30 and g at P9.jl:29 (P9.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P9.var"#g", Main.P9.M, T} (P9.jl:31) f: dispatch: at Tuple{Main.P9.var"#g", Main.P9.M, Main.P9.M} dispatch does not choose Tuple{Main.P9.var"#g", T, Main.P9.M} where T (an ambiguity or another method) (P9.jl:31)
+   f(M(), 1)  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q9.M, ::Main.Q9.M) is ambiguous. Candidates: g(x::Main.Q9.M, ys...) @ Main.Q9 Q9.jl:29 g(x::T, y::Main.Q9.M) where T @ Main.Q9 Q9.jl:30 Possible fix, define g(::Main.Q9.M, ::Main
+   = refused, rightly
+## the member's own operation beside the trait's default, at two traits | wrong
+   check: PASSES
+   f(O(1), M())  gives M()
+   f(O(1), N(1))  gives M()
+   f(M(), N(1))  gives M()
+   = ok
+## Self given back, added to another | wrong
+   check: refused: PackageCheckError: the check of Main.P29 refused 1 of 15 methods f: nomethod: no method for some type under the bound: Tuple{Main.P29.var"#o2", <:Main.P29.Z, arg 2} (P29.jl:29) f: nomethod: no method for some type under the bound: Tuple{Main.P29.var"#o2", <:Main.P29.Z, arg 2} (P29.jl:29) f: nomethod: no method for some type under the bound: Tuple{Main.P29.var"#o2", arg 1, arg 2} (P29.jl:39)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching o2(::Main.Q29.M, ::Main.Q29.S) The function `o2` exists, but no method is defined for this combination of argument types. Hint: `o2` is declared `o2(z::Z, w::Self)::M` 
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;
+wrong passes: 0, programs: 32

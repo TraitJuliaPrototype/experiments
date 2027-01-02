@@ -1,0 +1,10 @@
+## one of two values of the trait, the operation | right
+f(x::X, y::X, i::Int)::M = (z = i == 1 ? x : y; op(z))
+#> f(M(), S(), 1)
+#> f(M(), S(), 2)
+## one of two, a closure over it, given on | right
+f(x::X, y::X, i::Int)::Vector{M} = (z = i == 1 ? x : y; map(w -> op(z), [1, 2]))
+#> f(M(), S(), 1)
+## one of two, kept at the trait first | right
+f(x::X, y::X, i::Int)::M = (z = X[x, y][i]; g = () -> op(z); g())
+#> f(M(), S(), 1)

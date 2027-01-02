@@ -1,0 +1,136 @@
+## a part that is another variable, two vectors | wrong at a vector of the trait
+g(v::Vector{Nothing}, w::Vector{U}) where {U} = M()
+g(v::Vector{T}, w::Vector{T}) where {T} = M()
+function f(v::Vector{T}, w::Vector{U})::M where {U<:X,T<:Union{Nothing,U}}; g(v, w); end
+#> f([M()], [M()])
+#> f([M()], X[S()])
+## a part that is another variable, one method | wrong at a vector of the trait
+g(w::Vector{U}, v::Vector{U}) where {U} = M()
+function f(v::Vector{T}, w::Vector{U})::M where {U<:X,T<:Union{U,Nothing}}; T === Nothing ? M() : g(w, v); end
+#> f([M()], [M()])
+#> f([M()], X[S()])
+## the same with a plain bound | wrong at a vector of the trait
+g(w::Vector{U}, v::Vector{U}) where {U} = M()
+function f(v::Vector{T}, w::Vector{U})::M where {U<:X,T<:U}; g(w, v); end
+#> f([M()], [M()])
+#> f([M()], X[S()])
+## a part that is another variable, pushed | right
+function f(v::Vector{U}, x::T)::Vector{U} where {U<:X,T<:Union{Nothing,U}}; x === nothing ? v : push!(v, x); end
+#> f([M()], M())
+#> f(X[M()], S())
+#> f(X[M()], nothing)
+## get with a default of the value's type or nothing | right
+function f(d::Dict{K,V}, k::K, z::D)::Union{V,D} where {K,V,D<:Union{Nothing,V}}; haskey(d, k) ? d[k] : z; end
+#> f(Dict(1 => 2), 1, nothing)
+#> f(Dict(1 => 2), 2, 5)
+## replace nothing by a default | right
+function f(x::T, z::U)::U where {U,T<:Union{Nothing,U}}; x === nothing ? z : x; end
+#> f(nothing, 1)
+#> f(2, 1)
+## replace missing by a default | right
+function f(x::T, z::U)::U where {U<:X,T<:Union{Missing,U}}; x === missing ? z : x; end
+#> f(missing, M())
+#> f(S(), S())
+## a column that may hold missing | right
+function f(v::Vector{T}, z::U)::Vector{U} where {U,T<:Union{Missing,U}}; U[x === missing ? z : x for x in v]; end
+#> f([1, 2], 1)
+#> f([missing], 1)
+#> f([1, missing], 1)
+## Base's function of the module at a trait: the result of + written otherwise at a member | wrong
+Base.:+(x::X, y::X)::M = M()
+Base.:+(x::S, y::S)::Int = 1
+f(x::X, y::X)::M = x + y
+#> f(M(), S())
+#> f(S(), S())
+## Base's function of the module at a trait: the result not written, two kinds | wrong
+Base.:+(x::X, y::X) = M()
+Base.:+(x::S, y::S) = "s"
+f(x::X, y::X)::M = x + y
+#> f(M(), S())
+#> f(S(), S())
+## three values added, a method of the module | wrong
+Base.:+(x::M, y::X)::M = M()
+Base.:+(x::X, y::M)::M = M()
+f(x::M, y::X, z::X)::M = x + y + M()
+#> f(M(), S(), S())
+#> f(M(), M(), S())
+## a method of the module for Base's function at three places, tie | wrong
+Base.clamp(x::M, y::X, z::X)::M = M()
+Base.clamp(x::X, y::M, z::X)::M = M()
+f(x::M, y::X, z::X)::M = clamp(x, y, z)
+#> f(M(), S(), S())
+#> f(M(), M(), S())
+## a method of the module for Base's function at a variable and a member, tie | wrong
+Base.mod(x::M, y::T) where {T<:X} = M()
+Base.mod(x::T, y::M) where {T<:X} = M()
+function f(x::M, y::T)::M where {T<:X}; mod(x, y); end
+#> f(M(), S())
+#> f(M(), M())
+## a method of the module for Base's function, a tie with no open value | right
+Base.mod(x::M, y::X)::M = M()
+Base.mod(x::X, y::M)::M = M()
+Base.mod(x::M, y::M)::M = M()
+f(x::M, y::X)::M = mod(x, y)
+#> f(M(), S())
+#> f(M(), M())
+## the module's order of two kinds of its trait's values, a tie | wrong
+Base.isless(x::M, y::X) = true
+Base.isless(x::X, y::M) = false
+f(v::Vector{X}, x::M, y::X)::Bool = isless(x, y)
+#> f(X[], M(), S())
+#> f(X[], M(), M())
+## the module's conversion to its trait's box | right
+struct Wrapped; x::Int; end
+op(x::Wrapped)::M = M()
+@implement X Wrapped
+Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(Wrapped(n))
+f(n::Int)::Dynamic{X} = n
+#> f(1)
+## the module's getindex at a trait and a narrower index | wrong
+Base.getindex(x::X, i::T) where {T} = M()
+Base.getindex(x::X, i::Int) = 1
+function f(x::X, i::T)::M where {T}; x[i]; end
+#> f(M(), "a")
+#> f(M(), 1)
+## the module's getindex at a member and any index, tie | wrong
+Base.getindex(x::X, i::Int)::M = M()
+Base.getindex(x::N, i::T) where {T} = M()
+f(x::X)::M = x[1]
+#> f(M())
+#> f(N(1))
+## the module's push! at a trait, and at a member of another result | wrong
+Base.push!(x::X, y::Int)::M = M()
+Base.push!(x::N, y::Int)::N = x
+f(x::X)::M = push!(x, 1)
+#> f(M())
+#> f(N(1))
+## the trait's function in its own module at keywords, another result at a member | wrong
+Base.sum(x::X; k::Int = 1)::Int = 1
+Base.sum(x::N; k::Int = 1)::String = "a"
+f(x::X)::Int = sum(x; k = 2)
+#> f(M())
+#> f(N(1))
+## a closure over a value that is one of two | wrong
+function f(x::X, y::X, i::Int)::M
+    z = i == 1 ? x : y
+    g = w -> same(w, z)
+    return g(x)
+end
+#> f(M(), S(), 1)
+#> f(M(), S(), 2)
+## a closure over a value that is one of two, right | right
+function f(x::X, y::X, i::Int)::M
+    z = i == 1 ? x : y
+    g = () -> op(z)
+    return g()
+end
+#> f(M(), S(), 1)
+#> f(M(), S(), 2)
+## a closure over a value that is a member or a trait's, called | wrong
+function f(x::X, i::Int)::M
+    z = i == 1 ? x : 5
+    g = () -> op(z)
+    return g()
+end
+#> f(M(), 1)
+#> f(M(), 2)

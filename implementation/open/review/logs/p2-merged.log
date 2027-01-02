@@ -1,0 +1,231 @@
+node csp14c05, 2027-01-02T05:44:49+01:00, merged: julia c871c0bf98, TraitWorld ec2d7dd
+## typeof(x)[y] | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: undeclared: nothing states what `getindex(::Type{Dynamic{arg 1}}, ::<:Main.P8.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q8.S to an object of type Main.Q8.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a struct at a union, one variable | right
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P16.var"#same", T, T} (one method that covers each split of its unions settles it) (P16.jl:30) f: nomethod: no method takes the call: Tuple{Main.P16.var"#same", Int64, Float64} (P16.jl:30) f: nomethod: no method takes the call: Tuple{Main.P16.var"#same", Float64, Int64} (P16.jl:30)
+   f(W(1), W(1))  gives M()
+   f(W(1.5), W(1.0))  gives M()
+   = REFUSED, RUNS
+## a union of nothing and a trait, twice | wrong
+   check: refused: PackageCheckError: the check of Main.P24 refused 1 of 11 methods f: nomethod: no method for a part of the call's type, Tuple{Main.P24.var"#same", Dynamic{T}, Nothing}: Tuple{Main.P24.var"#same", Union{Nothing, Dynamic{T}}, Union{Nothing, Dynamic{T}}} (P24.jl:29)
+   f(nothing, nothing)  gives M()
+   f(nothing, M())  RAISES METHOD: MethodError: no method matching same(::Nothing, ::Main.Q24.M) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T
+   = refused, rightly
+## keywords of a union's variable | wrong
+   check: refused: PackageCheckError: the check of Main.P32 refused 1 of 14 methods f: nomethod: no method takes the call: Tuple{Main.P32.var"#same", Main.P32.M, Main.P32.S} (P32.jl:29) f: nomethod: no method takes the call: Tuple{Main.P32.var"#same", Main.P32.S, Main.P32.M} (P32.jl:29)
+   f(; x = M(), y = S())  RAISES METHOD: MethodError: no method matching same(::Main.Q32.M, ::Main.Q32.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a box made by a store | wrong
+   check: refused: PackageCheckError: the check of Main.P40 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Dynamic{Main.P40.X}}, ::<:Main.P40.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P40.jl:29)
+   f(Dynamic{X}[], O(1))  RAISES TYPE: TypeError: in new, expected Main.Q40.X, got a value of type Main.Q40.O
+   = refused, rightly
+## a box of the value known by either trait | wrong
+   check: PASSES
+   f(M())  gives Dynamic{X}(M())
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.P48.X, got a value of type Main.P48.O
+   = WRONG PASS
+## push into [x] | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P1.X}, <:Main.P1.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P1.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q1.S to an object of type Main.Q1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## append | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P9.X}, <:Main.P9.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P9.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q9.S to an object of type Main.Q9.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a struct at a union, its variable under no bound in the method | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P17.var"#only", T} (one method that covers each split of its unions settles it) (P17.jl:30) f: nomethod: no method takes the call: Tuple{Main.P17.var"#only", Float64} (P17.jl:30)
+   f(W(1))  gives M()
+   f(W(1.0))  RAISES METHOD: MethodError: no method matching (::Main.Q17.var"#only")(::Float64) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q17.var"
+   = refused, rightly
+## the type as an argument, under a union | wrong at the union itself (the count's question)
+   check: PASSES
+   f(Int)  gives 0
+   f(Float64)  gives 0.0
+   = ok
+## a default argument at one part | wrong
+   check: refused: PackageCheckError: the check of Main.P33 refused 2 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P33.var"#same", T, Int64} (one method that covers each split of its unions settles it) (P33.jl:29) f: nomethod: no method takes the call: Tuple{Main.P33.var"#same", Float64, Int64} (P33.jl:29) f: nomethod: no method takes the call: Tuple{Main.P33.var"#same", Float64, Int64} (P33.jl:29)
+   f(1)  gives M()
+   f(1.0)  RAISES METHOD: MethodError: no method matching same(::Float64, ::Int64) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) whe
+   = refused, rightly
+## a box made by a store at a place | wrong
+   check: refused: PackageCheckError: the check of Main.P41 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Dynamic{Main.P41.X}}, ::<:Main.P41.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P41.jl:29)
+   f(Dynamic{X}[M()], O(1))  RAISES TYPE: TypeError: in new, expected Main.Q41.X, got a value of type Main.Q41.O
+   = refused, rightly
+## a box of a box of another trait | wrong
+   check: PASSES
+   f(Dynamic{Y}(O(1)))  RAISES TYPE: TypeError: in new, expected Main.P49.X, got a value of type Dynamic{Main.P49.Y}
+   = WRONG PASS
+## set into fill(x) | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P2.X}, <:Main.P2.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P2.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q2.S to an object of type Main.Q2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a dictionary made of x, set at y | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P10.X}, <:Main.P10.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P10.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q10.S to an object of type Main.Q10.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## a vector of a union's part, bare, twice | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P18.var"#same", Union{Int64, String}, Union{Int64, String}} (one method that covers each split of its unions settles it) (P18.jl:29) f: nomethod: no method takes the call: Tuple{Main.P18.var"#same", String, Int64} (P18.jl:29) f: nomethod: no method takes the call: Tuple{Main.P18.var"#same", Int64, String} (P18.jl:29)
+   f([1], ["a"])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a variable under a union whose part holds a variable | right
+   check: PASSES
+   f(1, [2])  gives M()
+   f(nothing, [2])  gives M()
+   = ok
+## the variable tested, each part right | right
+   check: PASSES
+   f([1, 2])  gives 3
+   f(["a", "bc"])  gives 3
+   = ok
+## a box made by fill! | wrong
+   check: refused: PackageCheckError: the check of Main.P42 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Dynamic{Main.P42.X}}, ::<:Main.P42.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P42.jl:29)
+   f(Dynamic{X}[M()], O(1))  RAISES TYPE: TypeError: in new, expected Main.Q42.X, got a value of type Main.Q42.O
+   = refused, rightly
+## a box unwrapped | wrong
+   check: refused: PackageCheckError: the check of Main.P50 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P50.var"#only", Main.P50.X} (P50.jl:29)
+   f(Dynamic{X}(M()))  RAISES METHOD: MethodError: no method matching (::Main.Q50.var"#only")(::Main.Q50.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q50.v
+   = refused, rightly
+## Vec(x, y) | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching Main.P3.Vec(::Main.P3.M, ::Main.P3.S) The type `Main.P3.Vec` exists, but no method is defined for this combination of argument types when trying to construct it. Closes
+   = WRONG PASS
+## a set made of x, y pushed | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P11.X}, <:Main.P11.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P11.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q11.S to an object of type Main.Q11.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## an abstract vector of a union's part | wrong
+   check: refused: DeclarationError: f(::A<:AbstractArray{T<:Union{Float64, Int64}, 1}) where {T<:Union{Float64, Int64}, A<:AbstractArray{T<:Union{Float64, Int64}, 1}}::Main.P19.M at P19.jl:30 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable A <: AbstractArray{T<:Union{Float64, Int64}, 1} is bounded by a type that is no trait
+   f([1])  gives M()
+   f([1.0])  RAISES METHOD: MethodError: no method matching g(::Vector{Float64}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::AbstractVector{Int64}
+   = refused, rightly
+## the same, at a vector of an abstract type | wrong
+   check: PASSES
+   f(1, Any["a"])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = WRONG PASS
+## a local function at the part | right
+   check: refused: PackageCheckError: the check of Main.P35 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Union{Vector{Float64}, Vector{Int64}, Vector{Real}}} converts each item, Tuple{typeof(convert), Type{T}, Real}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P35.jl:29)
+   f([1])  gives [2]
+   f([1.5])  gives [2.5]
+   = REFUSED, RUNS
+## boxes made by a conversion of a vector | wrong
+   check: refused: PackageCheckError: the check of Main.P43 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{Dynamic{Main.P43.X}}}, Vector{Main.P43.Y}} converts each item, Tuple{typeof(convert), Type{Dynamic{Main.P43.X}}, Main.P43.Y}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P43.jl:29)
+   f(Y[O(1)])  RAISES TYPE: TypeError: in new, expected Main.Q43.X, got a value of type Main.Q43.O
+   = refused, rightly
+## a box unwrapped twice, two boxes | wrong
+   check: refused: PackageCheckError: the check of Main.P51 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P51.var"#same", Main.P51.X, Main.P51.X} (P51.jl:29)
+   f(Dynamic{X}(M()), Dynamic{X}(S()))  RAISES METHOD: MethodError: no method matching same(::Main.Q51.M, ::Main.Q51.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## Vec{typeof(x)}(x, y) | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P4.S to an object of type Main.P4.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## ifelse, then same | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P12.S, ::Main.P12.M) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = WRONG PASS
+## a variable below a union's variable | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P20.var"#same", T, T} (one method that covers each split of its unions settles it) (P20.jl:29) f: nomethod: no method takes the call: Tuple{Main.P20.var"#same", Main.P20.S, Main.P20.M} (P20.jl:29) f: nomethod: no method takes the call: Tuple{Main.P20.var"#same", Main.P20.M, Main.P20.S} (P20.jl:29)
+   f([M()], [M()])  gives M()
+   = REFUSED, RUNS
+## a plain variable below another | wrong
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P28.var"#same", T, U} (P28.jl:29) f: notyet: not yet: the variables of a method at Tuple{Main.P28.var"#same", T, U} (same) (P28.jl:29)
+   f(1, [2])  gives M()
+   f(1, Any["a"])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a union of vectors | wrong
+   check: refused: PackageCheckError: the check of Main.P36 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P36.var"#only", Union{Float64, Int64}} (one method that covers each split of its unions settles it) (P36.jl:29) f: nomethod: no method takes the call: Tuple{Main.P36.var"#only", Float64} (P36.jl:29)
+   f([1])  gives M()
+   f([1.0])  RAISES METHOD: MethodError: no method matching (::Main.Q36.var"#only")(::Float64) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q36.var"
+   = refused, rightly
+## boxes made by a typed comprehension | wrong
+   check: refused: PackageCheckError: the check of Main.P44 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Dynamic{Main.P44.X}}, ::<:Main.P44.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P44.jl:29)
+   f(Y[O(1)])  RAISES TYPE: TypeError: in new, expected Main.Q44.X, got a value of type Main.Q44.O
+   = refused, rightly
+## two boxes of one trait | right
+   check: PASSES
+   f(Dynamic{X}(M()), Dynamic{X}(S()))  gives M()
+   = ok
+## Ref(x) set to y | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Base.RefValue{<:Main.P5.X}, ::<:Main.P5.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P5.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q5.S to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## min | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching isless(::Main.P13.S, ::Main.P13.M) The function `isless` exists, but no method is defined for this combination of argument types. Closest candidates are: isless(!Matche
+   = WRONG PASS
+## a union of two abstract types, a method at a member of one | wrong
+   check: refused: DeclarationError: f(::T<:Union{AbstractFloat, Integer}) where {T<:Union{AbstractFloat, Integer}}::Main.P21.M at P21.jl:31 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable T <: Union{AbstractFloat, Integer} is bounded by a type that is no trait
+   f(1)  gives M()
+   f(1.0)  gives M()
+   f(true)  RAISES METHOD: MethodError: no method matching g(::Bool) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Int64) @ Main.Q21 Q21.jl:29 g(!M
+   = refused, rightly
+## a tuple of a union's part, any number | right
+   check: refused: PackageCheckError: the check of Main.P29 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P29.var"#same", T, T} (one method that covers each split of its unions settles it) (P29.jl:29) f: nomethod: no method takes the call: Tuple{Main.P29.var"#same", Main.P29.S, Main.P29.M} (P29.jl:29) f: nomethod: no method takes the call: Tuple{Main.P29.var"#same", Main.P29.M, Main.P29.S} (P29.jl:29)
+   f((M(), M()))  gives M()
+   = REFUSED, RUNS
+## a box of a value known by another trait | wrong
+   check: PASSES
+   f(M())  gives Dynamic{X}(M())
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.P37.X, got a value of type Main.P37.O
+   = WRONG PASS
+## a field of the trait set to another trait's value | wrong
+   check: refused: PackageCheckError: the check of Main.P45 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Main.P45.X}, ::<:Main.P45.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P45.jl:30)
+   f(Holder(M()), O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q45.O to an object of type Main.Q45.X The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## convert to typeof(x) | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P6.S to an object of type Main.P6.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## two variables of one union | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P14.var"#same", T, T} (one method that covers each split of its unions settles it) (P14.jl:29) f: nomethod: no method takes the call: Tuple{Main.P14.var"#same", Int64, Float64} (P14.jl:29) f: nomethod: no method takes the call: Tuple{Main.P14.var"#same", Float64, Int64} (P14.jl:29)
+   f(1, 1)  gives M()
+   f(1, 1.0)  RAISES METHOD: MethodError: no method matching same(::Int64, ::Float64) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) whe
+   = refused, rightly
+## a union of two abstract types, a method at each | right
+   check: refused: DeclarationError: f(::T<:Union{AbstractFloat, Integer}) where {T<:Union{AbstractFloat, Integer}}::Main.P22.M at P22.jl:31 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable T <: Union{AbstractFloat, Integer} is bounded by a type that is no trait
+   f(1)  gives M()
+   f(1.0)  gives M()
+   f(true)  gives M()
+   = REFUSED, RUNS
+## a tuple of unions, any number | wrong
+   check: refused: PackageCheckError: the check of Main.P30 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P30.var"#same", Union{Main.P30.M, Main.P30.S}, Union{Main.P30.M, Main.P30.S}} (one method that covers each split of its unions settles it) (P30.jl:29) f: nomethod: no method takes the call: Tuple{Main.P30.var"#same", Main.P30.S, Main.P30.M} (P30.jl:29) f: nomethod: no method takes the call: Tuple{Main.P30.var"#same", Main.P30.M, Main.P30.S} (P30.jl:29)
+   f((M(), M()))  gives M()
+   f((M(), S()))  RAISES METHOD: MethodError: no method matching same(::Main.Q30.M, ::Main.Q30.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a box made by the written result | wrong
+   check: refused: PackageCheckError: the check of Main.P38 refused 1 of 11 methods f: result: returns Union{Dynamic{Main.P38.X}, Dynamic{arg 1}}, outside the declared Dynamic{Main.P38.X} (P38.jl:29)
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.Q38.X, got a value of type Main.Q38.O
+   = refused, rightly
+## a vector of the trait, another trait's value pushed | wrong
+   check: refused: PackageCheckError: the check of Main.P46 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Main.P46.X}, ::<:Main.P46.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P46.jl:29)
+   f(X[], O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q46.O to an object of type Main.Q46.X The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## y::typeof(x) | wrong
+   check: PASSES
+   f(M(), S())  RAISES TYPE: TypeError: in typeassert, expected Main.P7.M, got a value of type Main.P7.S
+   = WRONG PASS
+## a struct at a union, two fields of two structs | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P15.var"#same", Union{Float64, Int64}, Union{Float64, Int64}} (one method that covers each split of its unions settles it) (P15.jl:30) f: nomethod: no method takes the call: Tuple{Main.P15.var"#same", Int64, Float64} (P15.jl:30) f: nomethod: no method takes the call: Tuple{Main.P15.var"#same", Float64, Int64} (P15.jl:30)
+   f(W(1), W(1.0))  RAISES METHOD: MethodError: no method matching same(::Int64, ::Float64) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) whe
+   = refused, rightly
+## a union of a type and a trait | right
+   check: PASSES
+   f(1)  gives M()
+   f(S())  gives M()
+   = ok
+## two values of a union with no variable | wrong
+   check: refused: PackageCheckError: the check of Main.P31 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P31.var"#same", Union{Main.P31.M, Main.P31.S}, Union{Main.P31.M, Main.P31.S}} (one method that covers each split of its unions settles it) (P31.jl:29) f: nomethod: no method takes the call: Tuple{Main.P31.var"#same", Main.P31.S, Main.P31.M} (P31.jl:29) f: nomethod: no method takes the call: Tuple{Main.P31.var"#same", Main.P31.M, Main.P31.S} (P31.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q31.M, ::Main.Q31.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a box made by a field | wrong
+   check: PASSES
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.P39.X, got a value of type Main.P39.O
+   = WRONG PASS
+## the result is the trait, the value another trait's | wrong
+   check: refused: PackageCheckError: the check of Main.P47 refused 1 of 11 methods f: undeclared: nothing states what `convert(::Type{Main.P47.X}, ::<:Main.P47.Y)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P47.jl:29)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q47.O to an object of type Main.Q47.X The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;
+wrong passes: 11, programs: 52

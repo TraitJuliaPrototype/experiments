@@ -1,0 +1,82 @@
+diff -ru /p/projects/coen/julia-trait-bound/wt/noread-tw/src/bounds.jl /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/bounds.jl
+--- /p/projects/coen/julia-trait-bound/wt/noread-tw/src/bounds.jl	2027-01-02 05:00:37.507832248 +0100
++++ /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/bounds.jl	2027-01-02 06:00:22.540808000 +0100
+@@ -3054,6 +3054,9 @@
+ # own method of another package is held to what it says (`TW._trait_entries`). Its result as written, else what its code gives there. (Julia's own methods
+ # are asked about too, `TW._declared_verdicts`; there its functions are another owner's as everywhere.)
+ const OF_ITS_CODE = :of_its_code
++# (a conversion that a package wrote for its values, `convert(::Type{Dynamic{Color}}, s::Symbol)`, is read as any method)
++converts_by_method(st::State, @nospecialize(atype)) = (ms = matches(ask_lookup(st, atype, 8)); ms isa Vector && !isempty(ms) &&
++    all(mm -> (m = (mm::Core.MethodMatch).method; !is_julias(m.module) && !within(m.module, TW)), ms))
+ function by_own_method(st::State, @nospecialize(atype), @nospecialize(kft), argtypes)
+     is_julias(st.root) && return nothing
+     ms = matches(ask_lookup(st, atype, 8))
+@@ -3219,7 +3222,7 @@
+             mark!(st, sv, :machinery)
+             row!(st, sv, :library, atype)
+             return done(D, Union{})
+-        elseif own_frame(st, sv) && isempty(TW._signatures_of(X)) && any(u -> !kept_value(u) && !ask_below(st, u, X), Base.uniontypes(t))
++        elseif own_frame(st, sv) && !(kft === typeof(convert) && converts_by_method(st, atype)) && isempty(TW._signatures_of(X)) && any(u -> !kept_value(u) && !ask_below(st, u, X), Base.uniontypes(t))
+             # (Julia's own inference sees no raise in the box's `new`)
+             mark!(st, sv, :obligation)
+             fault!(st, sv, :nomethod, fm, Msg("a box of ", X, " made of a value that is not known to be one: ", t))
+@@ -3291,6 +3294,8 @@
+         newargs = members_args(st, unboxed, atype)
+         if open || newargs !== argtypes
+             if open
++                # (open by what is known of a value's fields alone, `Vec{X}(x, x)`: the types are closed, and a method must take them)
++                holds_standin(st, atype) || settles!(interp, st, sv, fm, atype)
+                 newargs = settled_args(st, sv, fm, newargs, atype)
+                 newargs === nothing && return own_read(arginfo, atype)
+             end
+@@ -3496,6 +3501,8 @@
+         if r !== nothing
+             mark!(st, sv, :own)
+             row!(st, sv, :own, atype)
++            tie = own_tie(st, atype)
++            tie === nothing || fault!(st, sv, :dispatch, fm, Msg("an ambiguity for some type under the bound: ", atype, ", of ", entry_name(tie[1]), " and ", entry_name(tie[2])))
+             return r === OF_ITS_CODE ? inner(:own) : done(r)
+         end
+         # (a declared signature that holds all but a keyword's type)
+@@ -5620,7 +5627,7 @@
+             outside!(r, d, " at ", cs.sig, ", a part of the declared `", TW._callform(e[1]), "`: outside its result ")
+         end
+     end
+-    for e in TW._trait_entries(m, m.sig)
++    for e in TW._trait_entries(m, m.sig; own = true)
+         s = typeintersect(m.sig, (e::Core.SimpleVector)[1])
+         s === Union{} && continue
+         asked!(st, :nobodys, s)
+diff -ru /p/projects/coen/julia-trait-bound/wt/noread-tw/src/declared.jl /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/declared.jl
+--- /p/projects/coen/julia-trait-bound/wt/noread-tw/src/declared.jl	2027-01-02 02:32:00.561219000 +0100
++++ /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/declared.jl	2027-01-02 05:56:19.431073000 +0100
+@@ -74,7 +74,7 @@
+ end
+ # the methods of other packages at a trait of theirs that meet the method: each an entry, its result as written, else inferred at the meeting
+ # (then the seventh part, the method)
+-function _trait_entries(m::Method, @nospecialize(msig))
++function _trait_entries(m::Method, @nospecialize(msig); own::Bool = false)
+     out = Any[]
+     F = (Base.unwrap_unionall(msig)::DataType).parameters[1]
+     f = _callee_object(F)
+@@ -84,7 +84,7 @@
+         x = x::Method
+         r = Base.moduleroot(x.module)
+         (r === Base || r === Core || r === @__MODULE__) && continue
+-        (_within_module(x.module, P) || _is_trait_method(x) || !_at_trait(x.sig)) && continue
++        (x === m || !own && _within_module(x.module, P) || _is_trait_method(x) || !_at_trait(x.sig)) && continue
+         written = isdefined(x, :declared_result) && (x.declared_result isa Type || x.declared_result isa TypeVar)
+         push!(out, Core.svec(x.sig, written ? x.declared_result : Any, :owed, x.module, x.file, Int(x.line), x))
+     end
+diff -ru /p/projects/coen/julia-trait-bound/wt/noread-tw/src/standin.jl /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/standin.jl
+--- /p/projects/coen/julia-trait-bound/wt/noread-tw/src/standin.jl	2027-01-02 03:43:17.568095000 +0100
++++ /p/tmp/hellmann/tw/openrev/fix/TraitWorld/src/standin.jl	2027-01-02 05:56:19.430714000 +0100
+@@ -530,6 +530,8 @@
+                 b.part = 0
+             end
+             any(isnothing, us) ? nothing : Union{us...}
++        elseif ub isa Type && is_standin(ub) && any(x -> x.standin === ub, b.vars)
++            ub                  # (the part is another variable: the same type, no second entry for its stand-in)
+         else
+             at_bound(v, ub, string(v.name))
+         end

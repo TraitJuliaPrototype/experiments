@@ -1,0 +1,275 @@
+## minimal 1: [c] and a[1] = d, two calls, no loop | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f()::M = (c = mk(1); a = [c]; d = mk(2); a[1] = d; M())
+#> f()
+## minimal 2: [c] and push!, two calls, no loop | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f()::M = (c = mk(1); a = [c]; d = mk(2); push!(a, d); M())
+#> f()
+## minimal 3: a loop, the container before it | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    a = [mk(1)]
+    for i in 2:n; push!(a, mk(i)); end
+    return M()
+end
+#> f(2)
+## minimal 4: one call, one statement, two rounds | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    local a
+    for i in 1:n
+        c = mk(i)
+        i == 1 && (a = [c])
+        a[1] = c
+    end
+    return M()
+end
+#> f(2)
+## minimal 5: the same with Ref | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    local a
+    for i in 1:n
+        c = mk(i)
+        i == 1 && (a = Ref(c))
+        a[] = c
+    end
+    return M()
+end
+#> f(2)
+## minimal 6: the same with a struct of one type | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+mutable struct Cell{T}; v::T; end
+function f(n::Int)::M
+    local a
+    for i in 1:n
+        c = mk(i)
+        i == 1 && (a = Cell(c))
+        a.v = c
+    end
+    return M()
+end
+#> f(2)
+## minimal 7: a field read in a loop, kept in a vector | wrong
+struct H; a::X; end
+function f(v::Vector{H})::M
+    a = nothing
+    for h in v
+        c = h.a
+        a === nothing ? (a = [c]) : push!(a, c)
+    end
+    return M()
+end
+#> f([H(M()), H(S())])
+## minimal 8: items of a vector of the trait, kept in a vector | wrong
+function f(v::Vector{X})::M
+    a = nothing
+    for c in v
+        a === nothing ? (a = [c]) : push!(a, c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## minimal 9: items of an iterable of the trait, kept in a vector | wrong
+function f(v::Iterable{X})::M
+    a = nothing
+    for c in v
+        a === nothing ? (a = [c]) : push!(a, c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## minimal 10: a dictionary made at the first item | wrong
+function f(v::Vector{X})::M
+    a = nothing
+    for c in v
+        a === nothing ? (a = Dict(1 => c)) : (a[1] = c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## minimal 11: a barrier's argument from a loop, the container handed on | wrong
+add!(a::Vector{T}, c::T) where {T} = (push!(a, c); a)
+function f(v::Vector{X})::M
+    a = nothing
+    for c in v
+        a = a === nothing ? [c] : add!(a, c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## minimal 12: two values of a collection's parameter, a loop | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+function f(v::Vector{Coll})::M
+    a = nothing
+    for c in v
+        x = fst(c)
+        a === nothing ? (a = [x]) : push!(a, x)
+    end
+    return M()
+end
+#> f(Coll[[1], ["a"]])
+## minimal 13: the type of the first item kept | wrong
+function f(v::Vector{X})::M
+    T = nothing
+    for c in v
+        T === nothing ? (T = typeof(c)) : convert(T, c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## a closure made at the first item | wrong
+function f(v::Vector{X})::M
+    g = nothing
+    for c in v
+        g === nothing ? (g = z -> same(z, c)) : g(c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## a pair of the first and a later item | wrong
+function f(v::Vector{X})::M
+    p = nothing
+    for c in v
+        p === nothing ? (p = (c, c)) : same(p[1], c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## a Vec made at the first item, its constructor at the next | wrong
+function f(v::Vector{X})::M
+    p = nothing
+    for c in v
+        p === nothing ? (p = Vec(c, c)) : Vec(p.a, c)
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## sum kept at the first item's type, a trait with + | wrong
+@trait Ad begin
+ ad(a::Ad, b::Self)::Self
+end
+ad(a::Int, b::Int)::Int = a + b
+ad(a::Float64, b::Float64)::Float64 = a + b
+@implement Ad Int
+@implement Ad Float64
+function f(v::Vector{Ad})::M
+    s = nothing
+    for c in v
+        s = s === nothing ? c : ad(s, c)
+    end
+    return M()
+end
+#> f(Ad[1, 2])
+#> f(Ad[1, 2.0])
+## the longest run of one type, pushed to a list per run | wrong
+function f(v::Vector{X})::Int
+    runs = 0
+    cur = nothing
+    for c in v
+        if cur === nothing
+            cur = [c]; runs += 1
+        else
+            push!(cur, c)
+        end
+    end
+    return runs
+end
+#> f(X[M(), S()])
+## a later member in an enforced package, Base's function | wrong
+Base.length(x::X)::Int = 1
+f(x::X)::Int = length(x)
+#+ @enforce_fully_typed @trait_module
+#+ struct L end
+#+ op(x::L)::M = M()
+#+ Base.length(x::L)::String = "a"
+#+ @implement X L
+#> f(After.L())
+## a later method of this package's function at a member | wrong
+export h
+h(x::X)::Int = 1
+f(x::X)::Int = h(x)
+#+ import ..P: h
+#+ struct L end
+#+ op(x::L)::M = M()
+#+ h(x::L) = "a"
+#+ @implement X L
+#> f(M())
+#> f(After.L())
+## the module's method of Base's function at a member, its result written | wrong
+Base.length(x::X)::Int = 1
+Base.length(x::M)::String = "a"
+f(x::X)::Int = length(x)
+#> f(S())
+#> f(M())
+## the module's method of its own function at a member, its result written | wrong
+h(x::X)::Int = 1
+h(x::M)::String = "a"
+f(x::X)::Int = h(x)
+#> f(S())
+#> f(M())
+## the module's methods of its own function, ties at two traits | wrong
+h(x::X)::Int = 1
+h(x::Y)::Int = 2
+f(x::X)::Int = h(x)
+#> f(S())
+#> f(M())
+## the same of an exported function | wrong
+export h
+h(x::X)::Int = 1
+h(x::Y)::Int = 2
+f(x::X)::Int = h(x)
+#> f(S())
+#> f(M())
+## Base's function at two traits, each its entry, no caller | right
+Base.length(x::X)::Int = 1
+Base.length(x::Y)::Int = 2
+f(x::S)::Int = length(x)
+#> f(S())
+## Base's function at a trait, one argument more | wrong
+Base.getindex(x::X, i::Int)::M = M()
+Base.getindex(x::M, i::Int)::Int = 1
+f(x::X)::M = x[1]
+#> f(S())
+#> f(M())
+## Base's function at a trait given to Base's map | wrong
+Base.length(x::X)::Int = 1
+Base.length(x::M)::String = "a"
+f(v::Vector{X})::Vector{Int} = map(length, v)
+#> f(X[S()])
+#> f(X[M()])
+## show at the trait and at a member | right
+Base.show(io::IO, x::X)::Nothing = print(io, "x")
+Base.show(io::IO, x::M)::Nothing = print(io, "m")
+f(x::X)::String = sprint(show, x)
+#> f(S())
+#> f(M())
+## ties of show at two traits | wrong
+Base.show(io::IO, x::X)::Nothing = print(io, "x")
+Base.show(io::IO, x::Y)::Nothing = print(io, "y")
+f(x::X)::String = sprint(show, x)
+#> f(S())
+#> f(M())
+## ties of == at two members | wrong
+Base.:(==)(x::M, y::X)::Bool = true
+Base.:(==)(x::X, y::M)::Bool = true
+f(x::M, y::X)::Bool = x == y
+#> f(M(), S())
+#> f(M(), M())
+## ties of isless at two members | wrong
+Base.isless(x::M, y::X)::Bool = true
+Base.isless(x::X, y::M)::Bool = false
+f(x::M, y::X)::Bool = isless(x, y)
+#> f(M(), S())
+#> f(M(), M())

@@ -1,0 +1,55 @@
+## A1 tie of own methods of +, one with an open value | wrong
+Base.:+(x::M, y::X)::M = M()
+Base.:+(x::X, y::M)::M = M()
+f(x::M, y::X)::M = x + y
+#> f(M(), S())
+#> f(M(), M())
+## A1 control: the same by an own function | wrong
+plus(x::M, y::X)::M = M()
+plus(x::X, y::M)::M = M()
+f(x::M, y::X)::M = plus(x, y)
+#> f(M(), M())
+## A2 a member's own length with another result, in the same module | wrong
+Base.length(x::X)::Int = 1
+Base.length(x::M) = "a"
+f(x::X)::Int = length(x)
+#> f(S())
+#> f(M())
+## A2 control: the same by an own function | wrong
+len(x::X)::Int = 1
+len(x::M) = "a"
+f(x::X)::Int = len(x)
+#> f(M())
+## A3 the same with its result written | wrong
+Base.:+(x::X, y::X)::M = M()
+Base.:+(x::S, y::S)::Int = 1
+f(x::X, y::X)::M = x + y
+#> f(M(), M())
+#> f(S(), S())
+## B a struct that is no member, made of an open value | wrong
+f(x::X)::M = op(Vec{X}(x, x))
+#> f(M())
+## B control: at the closed type M | wrong
+f(x::M)::M = op(Vec{X}(x, x))
+#> f(M())
+## C a default for nothing | right
+function f(x::T, d::Vector{U})::U where {U, T<:Union{Nothing,U}}; x === nothing ? d[1] : x; end
+#> f(nothing, [1])
+#> f(2, [1])
+## D a conversion of the package's own, to a box | right
+struct Num; n::Int; end
+op(x::Num)::M = M()
+@implement X Num
+Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(Num(n))
+f(n::Int)::Dynamic{X} = n
+#> f(1)
+## E a function at Callable, one variable for two | wrong
+g1(x::Int)::Int = x
+g2(x::Int)::Int = x + 1
+f(a::Callable{Tuple{Int},Int}, b::Callable{Tuple{Int},Int})::M = same(a, b)
+#> f(g1, g1)
+#> f(g1, g2)
+## F the trait's own == | right
+Base.:(==)(x::X, y::X)::Bool = true
+f(x::X, y::X)::Bool = x == y
+#> f(M(), S())

@@ -1,0 +1,176 @@
+node csp14c05, 2027-01-02T05:46:26+01:00, open: julia c871c0bf98, TraitWorld a4800b6
+## a member's operation with a variable at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 12 methods o2: nomethod: no method takes the call: Tuple{Main.P12.var"#only", Float64}, at T = Float64 (P12.jl:32)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q12.var"#only")(::Float64) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q12.var"
+   = refused, rightly
+## an empty vector of no type | wrong at it
+   check: PASSES
+   f([1])  gives 1
+   f(Union{}[])  RAISES ArgumentError: ArgumentError: cannot construct a value of type Union{} for return result
+   = ok
+## a box of what a box holds | right
+   check: PASSES
+   f(Dynamic{X}(M()))  gives Dynamic{X}(M())
+   = ok
+## a vector of a family at a union, an item each | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P1.var"#same", Union{Float64, Int64}, Union{Float64, Int64}} (one method that covers each split of its unions settles it) (P1.jl:30) f: nomethod: no method takes the call: Tuple{Main.P1.var"#same", Int64, Float64} (P1.jl:30) f: nomethod: no method takes the call: Tuple{Main.P1.var"#same", Float64, Int64} (P1.jl:30)
+   f(W[W(1), W(1.0)])  RAISES METHOD: MethodError: no method matching same(::Int64, ::Float64) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) whe
+   = refused, rightly
+## a member's operation at one part only | wrong
+   check: refused: ImplementError: Main.P13.M cannot be a member of Main.P13.Z - no method serves o2(z::Z, v::Vector{T})::M at Main.P13.M; its methods there: o2(z::Main.P13.M, v::Vector{Int64}) @ Main.P13 P13.jl:32
+   not loaded without the check: ImplementError: Main.Q13.M cannot be a member of Main.Q13.Z - no method serves o2(z::Z, v::Vector{T})::M at Main.Q13.M; its methods there: o2(z::Main.Q13.M, v::Vector{Int64}) @ Main.Q13 Q13.jl:32
+## a test for a part in the signature's own words | right
+   check: PASSES
+   f(1)  gives 1
+   f([1, 2])  gives 3
+   = ok
+## a box made in a helper of no types | wrong
+   check: refused: PackageCheckError: the check of Main.P37 refused 1 of 11 methods f: nomethod: a box of Main.P37.X made of a value that is not known to be one: arg 1 (P37.jl:29)
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.Q37.X, got a value of type Main.Q37.O
+   = refused, rightly
+## an exported method at each part, asked at a union's value | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P10.var"#g", Union{Main.P10.M, Main.P10.S}} (one method that covers each split of its unions settles it) (P10.jl:32) f: nomethod: no method takes the call: Tuple{Main.P10.var"#g", Main.P10.S} (P10.jl:32)
+   f(M())  gives M()
+   f(S())  RAISES METHOD: MethodError: no method matching g(::Main.Q10.S) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Main.Q10.M) @ Main.Q10 Q10
+   = refused, rightly
+## the union itself asked | right at the union
+   check: PASSES
+   f(Union{M,S}[M()])  gives M()
+   f([M()])  gives M()
+   = ok
+## a box of a supertrait's value at the subtrait | wrong
+   check: refused: PackageCheckError: the check of Main.P34 refused 1 of 12 methods f: nomethod: a box of Main.P34.X2 made of a value that is not known to be one: arg 1 (P34.jl:34)
+   f(M())  gives Dynamic{X2}(M())
+   f(S())  RAISES TYPE: TypeError: in new, expected Main.Q34.X2, got a value of type Main.Q34.S
+   = refused, rightly
+## a default body with a variable at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 13 methods o2: nomethod: no method takes the call: Tuple{Main.P11.var"#only", Float64}, at T = Float64 (P11.jl:31)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q11.var"#only")(::Float64) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q11.var"
+   = refused, rightly
+## the union itself guards a fault | wrong at the union
+   check: PASSES
+   f(Union{M,S}[M()])  RAISES METHOD: MethodError: no method matching (::Main.P23.var"#only")(::Vector{Union{Main.P23.M, Main.P23.S}}) The function `only` exists, but no method is defined for this combination of argument types. Closest ca
+   = WRONG PASS
+## a box of a value tested | right
+   check: PASSES
+   f(O(1))  gives Dynamic{X}(M())
+   f(M())  gives Dynamic{X}(M())
+   = ok
+## a vector of a family at a union, a method at one part | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P2.var"#g", Main.P2.W} (one method that covers each split of its unions settles it) (P2.jl:31)
+   f(W[W(1)])  gives M()
+   f(W[W(1.0)])  RAISES METHOD: MethodError: no method matching g(::Main.Q2.W{Float64}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Main.Q2.W{Int64}) 
+   = refused, rightly
+## a declared function with a variable at a union, a method at one part | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P14.var"#h", Main.P14.S}, at T = Main.P14.S (P14.jl:31)
+   f(M())  gives M()
+   f(S())  RAISES METHOD: MethodError: no method matching h(::Main.Q14.S) The function `h` exists, but no method is defined for this combination of argument types. Closest candidates are: h(!Matched::Main.Q14.M) @ Main.Q14 Q14
+   = refused, rightly
+## a part that lies under a trait, a method at the trait and at the part | right
+   check: PASSES
+   f(M())  gives M()
+   f(S())  gives M()
+   = ok
+## a vector of a family at a union, a method at each part | right
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P3.var"#g", Main.P3.W} (one method that covers each split of its unions settles it) (P3.jl:32)
+   f(W[W(1)])  gives M()
+   f(W[W(1.0)])  gives M()
+   = REFUSED, RUNS
+## a result converted at one part only | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String}, at T = Int64 (P15.jl:29)
+   f("b")  gives "a"
+   f(1)  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## a keyword at a union, one part wrong | wrong
+   check: refused: PackageCheckError: the check of Main.P27 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P27.var"#only", String} (P27.jl:29)
+   f()  gives M()
+   f(; x = "a")  RAISES METHOD: MethodError: no method matching (::Main.Q27.var"#only")(::String) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q27.var"#
+   = refused, rightly
+## a vector of vectors at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P4.var"#same", Union{Int64, String}, Union{Int64, String}} (one method that covers each split of its unions settles it) (P4.jl:29) f: nomethod: no method takes the call: Tuple{Main.P4.var"#same", String, Int64} (P4.jl:29) f: nomethod: no method takes the call: Tuple{Main.P4.var"#same", Int64, String} (P4.jl:29)
+   f(Vector{<:Union{Int,String}}[[1], ["a"]])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a union of a type and a family | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P16.var"#g", T} (P16.jl:31)
+   f([1])  gives M()
+   f(["a"])  RAISES METHOD: MethodError: no method matching g(::Vector{String}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Vector{Int64}) @ Main.
+   = refused, rightly
+## a vararg of a union's variable | wrong
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P28.var"#only", String}, at T = String (P28.jl:29)
+   f(1)  gives M()
+   f("a")  RAISES METHOD: MethodError: no method matching (::Main.Q28.var"#only")(::String) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q28.var"#
+   = refused, rightly
+## a pair of vectors at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P5.var"#same", Int64, String} (P5.jl:29) f: nomethod: no method takes the call: Tuple{Main.P5.var"#same", String, Int64} (P5.jl:29)
+   f(([1], ["a"]))  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## a union of a trait and a type not in it, tested | right
+   check: PASSES
+   f(nothing)  gives M()
+   f(S())  gives M()
+   = ok
+## Ref of a part | wrong
+   check: PASSES
+   f(Ref(1.0))  gives M()
+   f(Ref(1))  RAISES InexactError: InexactError: Int64(1.5)
+   = ok
+## a variable under a vector of a union's variable | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P6.var"#only", String}, at U = String, V = Vector{String} (P6.jl:29)
+   f([1])  gives M()
+   f(["a"])  RAISES METHOD: MethodError: no method matching (::Main.Q6.var"#only")(::String) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q6.var"#on
+   = refused, rightly
+## a union of a trait and one of its members | right
+   check: PASSES
+   f(M())  gives M()
+   f(S())  gives M()
+   = ok
+## a container made for the variable | right
+   check: PASSES
+   f([1, 1])  gives Dict(1 => 2)
+   f(["a"])  gives Dict("a" => 1)
+   = ok
+## a trait's parameter bounded by a union | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P7.var"#only", String} (P7.jl:34)
+   f([1])  gives M()
+   f(["a"])  RAISES METHOD: MethodError: no method matching (::Main.Q7.var"#only")(::String) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q7.var"#on
+   = refused, rightly
+## three variables of three parts each | wrong
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P19.var"#only", Main.P19.M}, at T = Main.P19.M, U = Main.P19.S, V = Main.P19.N (P19.jl:29)
+   f(M(), M(), M())  gives M()
+   f(M(), S(), N(1))  RAISES METHOD: MethodError: no method matching (::Main.Q19.var"#only")(::Main.Q19.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q19.v
+   = refused, rightly
+## the box of a part's value, one part no member | wrong
+   check: refused: PackageCheckError: the check of Main.P31 refused 1 of 11 methods f: nomethod: a box of Main.P31.X made of a value that is not known to be one: Main.P31.O, at T = Main.P31.O (P31.jl:29)
+   f(M())  gives Dynamic{X}(M())
+   f(O(1))  RAISES TYPE: TypeError: in new, expected Main.Q31.X, got a value of type Main.Q31.O
+   = refused, rightly
+## a trait's parameter bounded by a union, two values | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P8.var"#same", Int64, String} (P8.jl:34) f: nomethod: no method takes the call: Tuple{Main.P8.var"#same", String, Int64} (P8.jl:34)
+   f([1], [2])  gives M()
+   f([1], ["a"])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = refused, rightly
+## nine variables of two parts | right, past the limit
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: notyet: not yet: a check signature (more than 256 parts of the unions its variables are bounded by) (P20.jl:29)
+   f(M(), M(), M(), M(), M(), M(), M(), M(), M())  gives M()
+   = REFUSED, RUNS
+## a box of a collection whose parameter is not the box's | wrong
+   check: refused: PackageCheckError: the check of Main.P32 refused 1 of 12 methods f: nomethod: a box of Main.P32.Coll{Int64} made of a value that is not known to be one: arg 1 (P32.jl:34)
+   f([1])  gives Dynamic{Coll{Int64}}([1])
+   f(["a"])  RAISES TYPE: TypeError: in new, expected Main.Q32.Coll{Int64}, got a value of type Vector{String}
+   = refused, rightly
+## a vector of collections at a union | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P9.var"#only", Union{Int64, String}} (one method that covers each split of its unions settles it) (P9.jl:34) f: nomethod: no method takes the call: Tuple{Main.P9.var"#only", String} (P9.jl:34)
+   f(Coll[[1]])  gives M()
+   f(Coll[["a"]])  RAISES METHOD: MethodError: no method matching (::Main.Q9.var"#only")(::String) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q9.var"#on
+   = refused, rightly
+## a method that takes a vector of the union itself, at a part | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P21.var"#g", Vector{Main.P21.M}}, at T = Main.P21.M (P21.jl:30) f: nomethod: no method takes the call: Tuple{Main.P21.var"#g", Vector{Main.P21.S}}, at T = Main.P21.S (P21.jl:30)
+   f(Union{M,S}[M()])  gives M()
+   f([M()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q21.M}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Vector{Union{Main.
+   = refused, rightly
+## a box of a subtrait's value | right
+   check: PASSES
+   f(M())  gives Dynamic{X}(M())
+   = ok
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;10 exit 0;11 exit 0;
+wrong passes: 1, programs: 37

@@ -1,0 +1,81 @@
+## internal mk, two members | wrong
+mk(i::Int)::X = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## exported mk, two members | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## exported mk, no written result | wrong
+export mk
+mk(i::Int)::Union{M,S} = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## exported mk, a field of the trait | wrong
+export mk, H
+struct H; a::X; end
+mk(h::H)::X = h.a
+f(h::H, k::H)::M = (a = [mk(h)]; push!(a, mk(k)); M())
+#> f(H(M()), H(S()))
+## internal mk, a field of the trait | wrong
+export H
+struct H; a::X; end
+mk(h::H)::X = h.a
+f(h::H, k::H)::M = (a = [mk(h)]; push!(a, mk(k)); M())
+#> f(H(M()), H(S()))
+## exported mk, same | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = same(mk(i), mk(j))
+#> f(1, 2)
+## exported mk, a vector's item set | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = (a = [mk(i)]; a[1] = mk(j); M())
+#> f(1, 2)
+## exported mk, Ref | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f(i::Int, j::Int)::M = (a = Ref(mk(i)); a[] = mk(j); M())
+#> f(1, 2)
+## exported mk, a barrier | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+g(x, y) = (a = [x]; push!(a, y); M())
+f(i::Int, j::Int)::M = g(mk(i), mk(j))
+#> f(1, 2)
+## the same over Base's types: a number or a text | wrong
+export mk
+@trait W begin
+ ow(w::W)::Int
+end
+ow(w::Int)::Int = w
+ow(w::String)::Int = 1
+@implement W Int
+@implement W String
+mk(i::Int)::W = i == 1 ? 1 : "a"
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## three members, one of them by a call | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : i == 2 ? S() : N(i)
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+#> f(1, 3)
+## five kinds of value | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : i == 2 ? S() : i == 3 ? N(i) : Dynamic{X}(M())
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## a union with no trait near | wrong
+mk(i::Int)::Union{Int,String} = i == 1 ? 1 : "a"
+f(i::Int, j::Int)::M = (a = [mk(i)]; push!(a, mk(j)); M())
+#> f(1, 2)
+## arguments at a union, no trait | wrong
+f(x::Union{Int,String}, y::Union{Int,String})::M = (a = [x]; push!(a, y); M())
+#> f(1, 2)
+#> f(1, "a")
+## arguments at a union of the members | wrong
+f(x::Union{M,S}, y::Union{M,S})::M = (a = [x]; push!(a, y); M())
+#> f(M(), S())

@@ -1,0 +1,284 @@
+## an operation's result at the trait, in a loop | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    prev = nothing
+    for i in 1:2
+        cur = mk(z, i)
+        prev === nothing || return same(prev, cur)
+        prev = cur
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's result at the trait, twice | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+f(z::Z)::M = same(mk(z, 1), mk(z, 2))
+#> f(O(1))
+## a declared function's result at the trait, in a loop | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    prev = nothing
+    for i in 1:n
+        cur = mk(i)
+        prev === nothing || return same(prev, cur)
+        prev = cur
+    end
+    return M()
+end
+#> f(2)
+## a declared function's result, in a loop, the first before it | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    cur = mk(1)
+    for i in 2:n
+        nxt = mk(i)
+        same(cur, nxt)
+        cur = nxt
+    end
+    return M()
+end
+#> f(2)
+## a declared function's results in a comprehension | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f(n::Int)::M = (v = [mk(i) for i in 1:n]; same(v[1], v[2]))
+#> f(2)
+## a declared function's results in an ntuple | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f()::M = (t = ntuple(mk, 2); same(t[1], t[2]))
+#> f()
+## a declared function's results by broadcast | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f()::M = (v = mk.([1, 2]); same(v[1], v[2]))
+#> f()
+## a closure that gives a declared function's result, twice | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+f()::M = (g = i -> mk(i); same(g(1), g(2)))
+#> f()
+## a helper with no written result over a declared function, twice | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+h(i) = mk(i)
+f()::M = same(h(1), h(2))
+#> f()
+## a helper that gives a pair of one thing | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+h(i) = (mk(i), mk(i + 1))
+f()::M = (t = h(1); same(t[1], t[2]))
+#> f()
+## items of an iterable of the trait, in a loop | wrong
+function f(xs::Iterable{X})::M
+    prev = nothing
+    for x in xs
+        prev === nothing || return same(prev, x)
+        prev = x
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## items of an iterable of some type under the trait, in a loop | right at one type
+function f(xs::Iterable{T})::M where {T<:X}
+    prev = nothing
+    for x in xs
+        prev === nothing || return same(prev, x)
+        prev = x
+    end
+    return M()
+end
+#> f([S(), S()])
+## a recursion that carries the last value | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+go(p, n::Int)::M = n > 2 ? M() : (c = mk(n); same(p, c); go(c, n + 1))
+f()::M = go(mk(1), 2)
+#> f()
+## a field in a vector of structs, in a loop | wrong
+struct H; a::X; end
+function f(v::Vector{H})::M
+    prev = nothing
+    for h in v
+        cur = h.a
+        prev === nothing || return same(prev, cur)
+        prev = cur
+    end
+    return M()
+end
+#> f([H(M()), H(S())])
+## the last value kept in a mutable struct | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+mutable struct Last{T}; v::T; end
+f()::M = (l = Last(mk(1)); l.v = mk(2); M())
+#> f()
+## the last value kept in an array made in the loop | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    a = nothing
+    for i in 1:n
+        c = mk(i)
+        if a === nothing
+            a = [c]
+        else
+            a[1] = c
+        end
+    end
+    return M()
+end
+#> f(2)
+## the same with push! in a loop | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    local a
+    for i in 1:n
+        c = mk(i)
+        i == 1 ? (a = [c]) : push!(a, c)
+    end
+    return M()
+end
+#> f(2)
+## a comparison of this round's value with the last, by type | wrong
+export mk
+mk(i::Int)::X = i == 1 ? M() : S()
+function f(n::Int)::M
+    prev = nothing
+    for i in 1:n
+        cur = mk(i)
+        prev === nothing || typeof(prev) === typeof(cur) || only(cur)
+        prev = cur
+    end
+    return M()
+end
+#> f(2)
+## a tuple of two handed to a tuple of one type | wrong
+g2(t::Tuple{T,T}) where {T} = M()
+f(x::X, y::X)::M = g2((x, y))
+#> f(M(), S())
+## a named tuple of two | wrong
+g2(t::NamedTuple{(:a, :b),Tuple{T,T}}) where {T} = M()
+f(x::X, y::X)::M = g2((a = x, b = y))
+#> f(M(), S())
+## two values to varargs of one type | wrong
+g2(xs::T...) where {T} = M()
+f(x::X, y::X)::M = g2(x, y)
+#> f(M(), S())
+## a literal vector of both to an internal method of one type | wrong
+g2(v::Vector{T}) where {T<:X} = same(v[1], v[2])
+f(x::X, y::X)::M = g2([x, y])
+#> f(M(), S())
+## a literal vector of both to an exported method of one type | wrong
+export g2
+function g2(v::Vector{T})::M where {T<:X}; same(v[1], v[2]); end
+f(x::X, y::X)::M = g2([x, y])
+#> f(M(), S())
+## a vector of the trait to an exported method of one type | wrong
+export g2
+function g2(v::Vector{T})::M where {T<:X}; same(v[1], v[2]); end
+f(v::Vector{X})::M = g2(v)
+#> f(X[M(), S()])
+## a vector of a union to an exported method at each part | wrong
+export g2
+function g2(v::Vector{T})::M where {T<:Union{M,S}}; same(v[1], v[2]); end
+f(v::Vector{Union{M,S}})::M = g2(v)
+#> f(Union{M,S}[M(), S()])
+## a method of Base's function at the trait, a member of Base with its own | wrong
+Base.uppercase(x::X)::Int = 1
+op(x::String)::M = M()
+@implement X String
+f(x::X)::Int = uppercase(x)
+#> f(M())
+#> f("a")
+## a method of Base's function at the trait, a member under a type of Base | wrong
+Base.length(x::X)::M = M()
+struct V <: AbstractVector{Int}; end
+Base.size(x::V)::Tuple{Int} = (1,)
+op(x::V)::M = M()
+@implement X V
+f(x::X)::M = length(x)
+#> f(M())
+#> f(V())
+## a method of Base's function at the trait and another at a member, another result | wrong
+Base.length(x::X)::Int = 1
+Base.length(x::M) = "a"
+f(x::X)::Int = length(x)
+#> f(S())
+#> f(M())
+## a method of Base's function at the trait, a later member with its own | wrong
+Base.length(x::X)::Int = 1
+f(x::X)::Int = length(x)
+#+ struct L end
+#+ op(x::L)::M = M()
+#+ Base.length(x::L) = "a"
+#+ @implement X L
+#> f(M())
+#> f(After.L())
+## a method of Base's function at the trait, its own result not written | right
+Base.length(x::X) = 1
+f(x::X)::Int = length(x)
+#> f(M())
+## a method of Base's function at two variables, tie | wrong
+Base.:+(x::M, y::T) where {T<:X} = M()
+Base.:+(x::T, y::M) where {T<:X} = M()
+f(x::M, y::X)::M = x + y
+#> f(M(), S())
+#> f(M(), M())
+## a method of Base's function at two traits, tie | wrong
+Base.length(x::X)::Int = 1
+Base.length(x::Y)::Int = 2
+f(x::X)::Int = length(x)
+#> f(S())
+#> f(M())
+## a method of Base's function at the trait, a keyword, tie | wrong
+Base.sum(x::M, y::X; k::Int = 1)::M = M()
+Base.sum(x::X, y::M; k::Int = 1)::M = M()
+f(x::M, y::X)::M = sum(x, y; k = 2)
+#> f(M(), S())
+#> f(M(), M())
+## a method of Base's function beside Base's untyped one, tie | wrong
+Base.:(==)(x::X, y::Any)::Bool = true
+f(x::X, y::Union{Missing,Int})::Bool = x == y
+#> f(M(), 1)
+#> f(M(), missing)
+## a method of Base's function beside Base's untyped one, a variable | wrong
+Base.:(==)(x::X, y::Any)::Bool = true
+function f(x::X, y::T)::Bool where {T}; x == y; end
+#> f(M(), 1)
+#> f(M(), missing)
+## a method of Base's function at the trait, for one value | wrong
+Base.copy(x::X)::X = x
+f(x::X)::M = same(x, copy(x))
+#> f(M())
+#> f(S())
+## a method of Base's function at a variable | right
+function Base.copy(x::T)::T where {T<:X}; x; end
+f(x::X)::M = same(x, copy(x))
+#> f(M())
+#> f(S())
+## getproperty at the trait, a member with a field | wrong
+Base.getproperty(x::X, s::Symbol)::Int = 1
+f(x::X)::Int = x.n
+#> f(M())
+#> f(N(3))
+## Base's order at the trait, a vector sorted | right
+Base.isless(x::X, y::X)::Bool = false
+f(x::X, y::X)::Vector{X} = sort(X[x, y])
+#> f(M(), S())
+## Base's order at the trait, the smaller | right
+Base.isless(x::X, y::X)::Bool = false
+f(x::X, y::X)::X = min(x, y)
+#> f(M(), S())

@@ -1,0 +1,141 @@
+node csp14c05, 2027-01-02T05:53:17+01:00, fix: julia c871c0bf98, TraitWorld +dirty
+## minimal 10: a dictionary made at the first item | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P10.X}, <:Main.P10.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P10.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q10.S to an object of type Main.Q10.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## a later method of this package's function at a member | wrong
+   check: PASSES
+   the second package: UndefVarError: `P` not defined in `Main` Suggestion: check for spelling errors or missing imports.
+   f(M())  gives 1
+   f(After.L())  RAISES UndefVarError: UndefVarError: `After` not defined in `Main.P20` Suggestion: check for spelling errors or missing imports.
+   = ok
+## ties of == at two members | wrong
+   check: refused: PackageCheckError: the check of Main.P30 refused 1 of 13 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P30.jl:31)
+   f(M(), S())  gives true
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: ==(::Main.Q30.M, ::Main.Q30.M) is ambiguous. Candidates: ==(x::Main.Q30.M, y::Main.Q30.X) @ Main.Q30 Q30.jl:29 ==(x::Main.Q30.X, y::Main.Q30.M) @ Main.Q30 Q30.jl:30 ==(x, y) @ Base Base_c
+   = refused, rightly
+## minimal 1: [c] and a[1] = d, two calls, no loop | wrong
+   check: PASSES
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P1.S to an object of type Main.P1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## minimal 11: a barrier's argument from a loop, the container handed on | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P11.var"#add!", Vector{E} where E<:Main.P11.X, Main.P11.X} (P11.jl:33) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P11.X}, <:Main.P11.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P11.jl:29)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching add!(::Vector{Main.Q11.M}, ::Main.Q11.S) The function `add!` exists, but no method is defined for this combination of argument types. Closest candidates are: add!(::Vec
+   = refused, rightly
+## the module's method of Base's function at a member, its result written | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P21, whose own method (P21.jl:29) its callers read: outside Int64 (P21.jl:30)
+   f(S())  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## ties of isless at two members | wrong
+   check: PASSES
+   f(M(), S())  gives true
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: isless(::Main.P31.M, ::Main.P31.M) is ambiguous. Candidates: isless(x::Main.P31.M, y::Main.P31.X) @ Main.P31 P31.jl:29 isless(x::Main.P31.X, y::Main.P31.M) @ Main.P31 P31.jl:30 
+   = WRONG PASS
+## minimal 2: [c] and push!, two calls, no loop | wrong
+   check: PASSES
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P2.S to an object of type Main.P2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## minimal 12: two values of a collection's parameter, a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 12 methods f: undeclared: nothing states what `push!(::Vector, ::<:Any)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P12.jl:38)
+   f(Coll[[1], ["a"]])  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## the module's method of its own function at a member, its result written | wrong
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (P22.jl:31)
+   f(S())  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## minimal 3: a loop, the container before it | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P3.S to an object of type Main.P3.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## minimal 13: the type of the first item kept | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P13.X}, <:Main.P13.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P13.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q13.S to an object of type Main.Q13.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## the module's methods of its own function, ties at two traits | wrong
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P23.var"#h", arg 1}, of h at P23.jl:30 and h at P23.jl:29 (P23.jl:31) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P23.var"#h", arg 1} (P23.jl:31) f: dispatch: at Tuple{Main.P23.var"#h", Dynamic{All{Main.P23.X, Main.P23.Y}}} dispatch does not choose Tuple{Main.P23.var"#h", Main.P23.Y} (an ambiguity or another method) (P23.jl:31)
+   f(S())  gives 1
+   f(M())  RAISES AMBIGUOUS: MethodError: h(::Main.Q23.M) is ambiguous. Candidates: h(x::Main.Q23.Y) @ Main.Q23 Q23.jl:30 h(x::Main.Q23.X) @ Main.Q23 Q23.jl:29 Possible fix, define h(::All{Main.Q23.X, Main.Q23.Y}) 
+   = refused, rightly
+## minimal 4: one call, one statement, two rounds | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P4.S to an object of type Main.P4.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## a closure made at the first item | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: notyet: not yet: a method of the module's own, no entry of its check, run by another owner's code (call it from the module's own code, a loop in place of `map`): Tuple{Main.P14.var"#f##0#f##1", Any}, at Tuple{Main.P14.var"#f##0#f##1"{<:Main.P14.X}, Main.P14.X} (P14.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q14.S, ::Main.Q14.M) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## the same of an exported function | wrong
+   check: refused: PackageCheckError: the check of Main.P24 refused 1 of 13 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P24.var"#h", arg 1}, of h at P24.jl:31 and h at P24.jl:30 (P24.jl:32)
+   f(S())  gives 1
+   f(M())  RAISES AMBIGUOUS: MethodError: h(::Main.Q24.M) is ambiguous. Candidates: h(x::Main.Q24.Y) @ Main.Q24 Q24.jl:31 h(x::Main.Q24.X) @ Main.Q24 Q24.jl:30 Possible fix, define h(::All{Main.Q24.X, Main.Q24.Y}) 
+   = refused, rightly
+## minimal 5: the same with Ref | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 12 methods f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Base.RefValue{Main.P5.S}, Main.P5.M}: Tuple{typeof(setindex!), Union{Base.RefValue{Main.P5.M}, Base.RefValue{Main.P5.S}}, Union{Main.P5.M, Main.P5.S}} (P5.jl:36) f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Base.RefValue{Main.P5.M}, Main.P5.S}: Tuple{typeof(setindex!), Union{Base.RefValue{Main.P5.M}, Base.RefValue{Main.P5.S}}, Union{Main.P5.M, Main.P5.S}} (P5.jl:36)
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q5.S to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a pair of the first and a later item | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P15.var"#same", Main.P15.X, Main.P15.X} (P15.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q15.M, ::Main.Q15.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## Base's function at two traits, each its entry, no caller | right
+   check: PASSES
+   f(S())  gives 1
+   = ok
+## minimal 6: the same with a struct of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 12 methods f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.P6.Cell{Main.P6.S}, Symbol, Main.P6.M} at :v: Tuple{typeof(setproperty!), Union{Main.P6.Cell{Main.P6.M}, Main.P6.Cell{Main.P6.S}}, Symbol, Union{Main.P6.M, Main.P6.S}} (P6.jl:37) f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.P6.Cell{Main.P6.M}, Symbol, Main.P6.S} at :v: Tuple{typeof(setproperty!), Union{Main.P6.Cell{Main.P6.M}, Main.P6.Cell{Main.P6.S}}, Symbol, Union{Main.P6.M, Main.P6.S}} (P6.jl:37)
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q6.S to an object of type Main.Q6.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a Vec made at the first item, its constructor at the next | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Type{Main.P16.Vec}, Main.P16.X, Main.P16.X} (P16.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching Main.Q16.Vec(::Main.Q16.M, ::Main.Q16.S) The type `Main.Q16.Vec` exists, but no method is defined for this combination of argument types when trying to construct it. Cl
+   = refused, rightly
+## Base's function at a trait, one argument more | wrong
+   check: refused: PackageCheckError: the check of Main.P26 refused 1 of 13 methods getindex: result: returns Int64 at a type of the trait of Main.P26, whose own method (P26.jl:29) its callers read: outside Main.P26.M (P26.jl:30)
+   f(S())  gives M()
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q26.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## minimal 7: a field read in a loop, kept in a vector | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P7.X}, <:Main.P7.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P7.jl:34)
+   f([H(M()), H(S())])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q7.S to an object of type Main.Q7.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## sum kept at the first item's type, a trait with + | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 13 methods f: nomethod: no method for some type of the call: Tuple{Main.P17.var"#ad", Main.P17.Ad, Main.P17.Ad} (P17.jl:39)
+   f(Ad[1, 2])  gives M()
+   f(Ad[1, 2.0])  RAISES METHOD: MethodError: no method matching ad(::Int64, ::Float64) The function `ad` exists, but no method is defined for this combination of argument types. Hint: `ad` is declared `ad(a::Ad, b::Self)::Self` by A
+   = refused, rightly
+## Base's function at a trait given to Base's map | wrong
+   check: refused: PackageCheckError: the check of Main.P27 refused 2 of 13 methods length: result: returns String at a type of the trait of Main.P27, whose own method (P27.jl:29) its callers read: outside Int64 (P27.jl:30) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{Int64}}, Vector} converts each item, Tuple{typeof(convert), Type{Int64}, Any}; write `Int(x)`, which `x::T where {T <: IntegerLike}` states (P27.jl:31)
+   f(X[S()])  gives [1]
+   f(X[M()])  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## minimal 8: items of a vector of the trait, kept in a vector | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P8.X}, <:Main.P8.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P8.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q8.S to an object of type Main.Q8.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## the longest run of one type, pushed to a list per run | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P18.X}, <:Main.P18.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P18.jl:36)
+   f(X[M(), S()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q18.S to an object of type Main.Q18.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## show at the trait and at a member | right
+   check: PASSES
+   f(S())  gives "x"
+   f(M())  gives "m"
+   = ok
+## minimal 9: items of an iterable of the trait, kept in a vector | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P9.X}, <:Main.P9.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P9.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q9.S to an object of type Main.Q9.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a later member in an enforced package, Base's function | wrong
+   check: PASSES
+   the second package: DeclarationError: `op(x::Main.A19.L)` at A19.jl:7 (Main.A19) lies in no declared signature of `op` (`op(::Main.P19.M)::Main.P19.M`; `op(::Main.P19.S)::Main.P19.M`; `op(::Main.P19.N)::Main.P19.M`): only Main.P19, its owner, adds a form of call (traits §6.8)
+   f(After.L())  RAISES UndefVarError: UndefVarError: `After` not defined in `Main.P19` Suggestion: check for spelling errors or missing imports.
+   = ok
+## ties of show at two traits | wrong
+   check: PASSES
+   f(S())  gives "x"
+   f(M())  RAISES AMBIGUOUS: MethodError: show(::IOBuffer, ::Main.P29.M) is ambiguous. Candidates: show(io::IO, x::Main.P29.Y) @ Main.P29 P29.jl:30 show(io::IO, x::Main.P29.X) @ Main.P29 P29.jl:29 show(io::IO, x) @ Base show.jl:5
+   = WRONG PASS
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;
+wrong passes: 6, programs: 31

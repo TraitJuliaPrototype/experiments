@@ -1,0 +1,92 @@
+node csp14c04, 2027-01-02T05:47:54+01:00, merged: julia c871c0bf98, TraitWorld ec2d7dd
+## an operation's results, a value with a variable inside, a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P12.X}, <:Main.P12.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P12.jl:36)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q12.S to an object of type Main.Q12.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## closed: a vector of M given an S | wrong, and no open value
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Main.P1.M}, Main.P1.S} (P1.jl:29)
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q1.S to an object of type Main.Q1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a family's items by an operation, each round a vector of its own | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P13.var"#same", Main.P13.X, Main.P13.X} (P13.jl:34)
+   f(O(1))  RAISES METHOD: MethodError: no method matching same(::Main.Q13.M, ::Main.Q13.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## an operation's results, a loop, a closure kept | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 12 methods f: notyet: not yet: a method of the module's own, no entry of its check, run by another owner's code (call it from the module's own code, a loop in place of `map`): Tuple{Main.P10.var"#f##0#f##1", Any}, at Tuple{Main.P10.var"#f##0#f##1"{<:Main.P10.X}, Main.P10.X} (P10.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: no method matching same(::Main.Q10.S, ::Main.Q10.M) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a walk over a struct's own family, the list of values of the trait | right
+   check: PASSES
+   f(Node(M(), Node(M(), Node(S(), nothing))))  gives 3
+   = ok
+## an operation's results through an internal method that names the type, a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P11.var"#st", Any, Main.P11.X} (P11.jl:39) f: undeclared: nothing states what `getindex(::Type{T} where T<:Main.P11.X, ::<:Main.P11.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P11.jl:35)
+   f(O(1))  RAISES METHOD: MethodError: no method matching st(::Vector{Main.Q11.M}, ::Main.Q11.S) The function `st` exists, but no method is defined for this combination of argument types. Closest candidates are: st(!Matched::N
+   = refused, rightly
+## closed: a vector of M, one place set to an S | wrong, and no open value
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: every run raises a MethodError (no method takes a call inside it) at 1: Tuple{typeof(setindex!), Vector{Main.P2.M}, Main.P2.S, Int64} (P2.jl:29)
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q2.S to an object of type Main.Q2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a family's two items, one vector | right
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P14.var"#same", Main.P14.X, Main.P14.X} (P14.jl:34)
+   f(O(1))  gives M()
+   = REFUSED, RUNS
+## closed: a union pushed into a vector of a union's part | wrong, and no open value
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: dispatch: `push!(::Vector{T} where T<:Union{Main.P3.M, Main.P3.S}, ::Union{Main.P3.M, Main.P3.S})` does not build: convert( :($(Expr(:static_parameter, 1)))::Type{T} where T<:Union{Main.P3.M, Main.P3.S}, item::Union{Main.P3.M, Main.P3.S} )::Union{Main.P3.M, Main.P3.S} in push! at array.jl:1344 (P3.jl:29)
+   f(M(), M())  gives M()
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q3.S to an object of type Main.Q3.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a list of vectors of a family, two rounds | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P15.X}, <:Main.P15.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P15.jl:33)
+   f(Vector{<:X}[[M()], [S()]])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q15.S to an object of type Main.Q15.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## an operation's results, [c] and push! | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P4.X}, <:Main.P4.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P4.jl:34)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q4.S to an object of type Main.Q4.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a list of vectors of a family, the last kept | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P16.X}, <:Main.P16.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P16.jl:32)
+   f(Vector{<:X}[[M()], [S()]])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q16.S to an object of type Main.Q16.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## an operation's results, a loop that pushes | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P5.X}, <:Main.P5.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P5.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q5.S to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a list of vectors of a family, a method of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P17.var"#ap", Vector{<:Main.P17.X}, Vector{<:Main.P17.X}} (P17.jl:33)
+   f(Vector{<:X}[[M()], [S()]])  RAISES METHOD: MethodError: no method matching ap(::Vector{Main.Q17.M}, ::Vector{Main.Q17.S}) The function `ap` exists, but no method is defined for this combination of argument types. Closest candidates are: ap(::V
+   = refused, rightly
+## an operation's results, a loop that sets a place | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 12 methods f: undeclared: nothing states what `setindex!(::Base.RefValue{<:Main.P6.X}, ::<:Main.P6.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P6.jl:39)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q6.S to an object of type Main.Q6.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a struct's family in a list, two rounds | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P18.var"#ap", Main.P18.Cell, Main.P18.Cell} (P18.jl:34)
+   f(Cell[Cell(M()), Cell(S())])  RAISES METHOD: MethodError: no method matching ap(::Main.Q18.Cell{Main.Q18.M}, ::Main.Q18.Cell{Main.Q18.S}) The function `ap` exists, but no method is defined for this combination of argument types. Closest candidat
+   = refused, rightly
+## an operation's results, a loop that keeps a pair | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P7.var"#same", Main.P7.X, Main.P7.X} (P7.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: no method matching same(::Main.Q7.M, ::Main.Q7.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a recursion on a struct's own family | wrong
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P19.var"#same", T of arg 1, Main.P19.X} (P19.jl:33)
+   f(Node(M(), Node(S(), nothing)))  RAISES METHOD: MethodError: no method matching same(::Main.Q19.M, ::Main.Q19.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## an operation's results, a loop, a struct of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Type{Main.P8.Vec}, Main.P8.X, Main.P8.X} (P8.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: no method matching Main.Q8.Vec(::Main.Q8.M, ::Main.Q8.S) The type `Main.Q8.Vec` exists, but no method is defined for this combination of argument types when trying to construct it. Closes
+   = refused, rightly
+## a walk over a struct's own family | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P20.var"#same", T of arg 1, Main.P20.X} (P20.jl:34) f: nomethod: no method for some type of the call: Tuple{Main.P20.var"#same", Main.P20.X, Main.P20.X} (P20.jl:34)
+   f(Node(M(), Node(M(), Node(S(), nothing))))  RAISES METHOD: MethodError: no method matching same(::Main.Q20.M, ::Main.Q20.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## an operation's results, a loop, the type kept | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P9.X}, <:Main.P9.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P9.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q9.S to an object of type Main.Q9.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a walk over a struct's own family, the list of values | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: undeclared: nothing states what `push!(::Vector{E} where E<:T of arg 1, ::Main.P21.X)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P21.jl:34)
+   f(Node(M(), Node(M(), Node(S(), nothing))))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q21.S to an object of type Main.Q21.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;10 exit 0;11 exit 0;
+wrong passes: 0, programs: 22

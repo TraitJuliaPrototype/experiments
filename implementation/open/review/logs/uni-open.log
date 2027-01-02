@@ -1,0 +1,229 @@
+node csp14c02, 2027-01-02T06:05:16+01:00, open: julia c871c0bf98, TraitWorld a4800b6
+## pigeonhole: a method wherever two of three are of one type
+   option: needs one type: an ambiguity for some type under the bound: Tuple{Main.P1.var"#g", Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}}, of g at P1.jl:31 and g at P1.jl:30 (P1.jl:33)   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives M()
+WARNING: Detected access to binding `P1.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String,Float64}[1, "a", 2.0])  RAISES METHOD: MethodError: no method matching g(::Int64, ::String, ::Float64) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Any, ::T, !Matched
+   = one, rightly
+## the same written at one variable a value, by loops
+   option: needs one type: an ambiguity for some type under the bound: Tuple{Main.P2.var"#g", Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}}, of g at P2.jl:31 and g at P2.jl:30 (P2.jl:33)   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives M()
+WARNING: Detected access to binding `P2.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String,Float64}[1, "a", 2.0])  RAISES METHOD: MethodError: no method matching g(::Int64, ::String, ::Float64) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Any, ::T, !Matched
+   = one, rightly
+## pigeonhole under a trait
+   option: needs one type: an ambiguity for some type under the bound: Tuple{Main.P3.var"#g", Union{TraitWorld.StandIns.Opaque_40001_under_MainP3X, TraitWorld.StandIns.Opaque_60001_under_MainP3X}, Union{TraitWorld.StandIns.Opaque_40001_under_MainP3X, TraitWorld.StandIns.Opaque_60001_under_MainP3X}, Union{TraitWorld.StandIns.O   (asked: T)
+   f(Union{M,S}[M(), S(), M()])  gives M()
+WARNING: Detected access to binding `P3.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{M,S,N}[M(), S(), N(1)])  RAISES METHOD: MethodError: no method matching g(::Main.P3.M, ::Main.P3.S, ::Main.P3.N) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Any, !Mat
+   = one, rightly
+## pigeonhole by a tuple type
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives M()
+WARNING: Detected access to binding `P4.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String,Float64}[1, "a", 2.0])  RAISES METHOD: MethodError: no method matching g(::Tuple{Int64, String, Float64}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Union{T
+   = WRONG: TAKES, RAISES
+## pigeonhole by two containers
+   option: needs one type: an ambiguity for some type under the bound: Tuple{Main.P5.var"#g3", Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}}, of g3 at P5.jl:32 and g3 at P5.jl:31 (P5.jl:34)   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives M()
+WARNING: Detected access to binding `P5.g3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String,Float64}[1, "a", 2.0])  RAISES METHOD: MethodError: no method matching g3(::Int64, ::String, ::Float64) The function `g3` exists, but no method is defined for this combination of argument types. Closest candidates are: g3(::Any, ::T, !Matc
+   = one, rightly
+## same() of two items
+   option: needs one type: no method for some type under the bound: Tuple{Main.P6.var"#same", TraitWorld.Opaque{60001}, TraitWorld.Opaque{40001}} (P6.jl:29)   (asked: T)
+WARNING: Detected access to binding `P6.same` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String}[1, "a", 2])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = one, rightly
+## two values by name of T
+   refused as shipped: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(nameof), Type{T}} (P7.jl:29)
+## fieldcount(T)
+   refused as shipped: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: undeclared: nothing states what `fieldcount(::Type{T})` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29)
+## sizeof(T)
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  RAISES ErrorException: Argument is an abstract type and does not have a definite size.
+   = takes, runs
+## T.name
+   refused as shipped: PackageCheckError: the check of Main.P10 refused 1 of 11 methods f: undeclared: nothing states what `getproperty(::Type{T}, ::Symbol)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P10.jl:29)
+## T isa DataType guard
+   refused as shipped: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(nameof), Type{T}} (P11.jl:29)
+## a new container
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, "a", 2]
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[1, "a", 2.0]
+   = takes, runs
+## a container of one item, returned as Vector{T}
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1]
+   = takes, runs
+## fill
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, 1]
+   = takes, runs
+## a struct by its outer constructor
+   option: needs one type: no method for some type of the call: Tuple{typeof(convert), Type{Main.P15.W{Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}}}, Main.P15.W{TraitWorld.Opaque{40001}}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P15.jl:30)   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P15.W{Int64} to an object of type Main.P15.W{Union{Int64, String}} The function `convert` exists, but no method is defined for this combination of 
+   = one, rightly
+## a struct by its type
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives W{Union{Int64, String}}(1)
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives W{Union{Float64, Int64, String}}(1)
+   = takes, runs
+## Dict of keys
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Dict{Union{Int64, String}, Int64}(2 => 1, "a" => 1, 1 => 1)
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Dict{Union{Float64, Int64, String}, Int64}(2.0 => 1, "a" => 1, 1 => 1)
+   = takes, runs
+## value and vector
+   option: takes a union   (asked: T)
+   f(1, Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, "a", 2, 1]
+   f(2.0, Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[1, "a", 2.0, 2.0]
+   = takes, runs
+## value and vector, same
+   option: needs one type: no method for some type under the bound: Tuple{Main.P19.var"#same", TraitWorld.Opaque{60001}, TraitWorld.Opaque{40001}} (P19.jl:29)   (asked: T)
+WARNING: Detected access to binding `P19.same` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(1, Union{Int,String}["a", 1])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   = one, rightly
+## two containers of one variable
+   refused as shipped: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P20.var"#same", Vector{T}, Vector{T}} (P20.jl:29)
+## methods at one type each: fallback and one exact
+   refused as shipped: DeclarationError: f(::Array{T, 1}) where {T}::Any at P21.jl:32 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the result Any
+## results kept: one of two of a union result
+   option: takes a union   (asked: T)
+   f(Union{M,S}[M(), S()])  gives [M(), M()]
+   f(Union{M,S,N}[M(), S(), N(1)])  gives [M(), M(), M()]
+   = takes, runs
+## map over a vector of a union
+   option: takes a union   (asked: T)
+   f(Union{M,S}[M(), S()])  gives [M(), M()]
+   f(Union{M,S,N}[M(), S(), N(1)])  gives [M(), M(), M()]
+   = takes, runs
+## identity by a comprehension
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, "a", 2]
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[1, "a", 2.0]
+   f(Union{Int,String}[1, 2])  gives Union{Int64, String}[1, 2]
+   = takes, runs
+## identity by a typed comprehension
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, "a", 2]
+   f(Union{Int,String}[1, 2])  gives Union{Int64, String}[1, 2]
+   = takes, runs
+## map identity as Vector{T}
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, "a", 2]
+   f(Union{Int,String}[1, 2])  gives Union{Int64, String}[1, 2]
+   = takes, runs
+## filter
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1]
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[1]
+   = takes, runs
+## sort by length of show
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[2, "a", 1]
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[2.0, "a", 1]
+   = takes, runs
+## Ref{T} swap
+   refused as shipped: PackageCheckError: the check of Main.P29 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Base.RefValue{T}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P29.jl:29)
+## a let-bound closure result
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Union{Int64, String}[1, 1]
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives Union{Float64, Int64, String}[1, 1]
+   = takes, runs
+## two variables, same of the two
+   option: needs one type: not yet: the variables of a method at Tuple{Main.P31.var"#pig3", TraitWorld.Opaque{60001}, TraitWorld.Opaque{40002}, TraitWorld.Opaque{40001}} (pig3) (P31.jl:29)   (asked: T,U)
+   f(Union{Int,String}[1, "a", 2], Union{Int,String}[1, "a", 2])  gives M()
+   f(Union{Int,String,Float64}[1, "a", 2.0], Union{Int,String,Float64}[1, "a", 2.0])  gives M()
+   = ONE, RUNS
+## iterate by two at a time
+   refused as shipped: PackageCheckError: the check of Main.P32 refused 1 of 11 methods f: branch: a branch needs a Bool: its condition is Base.BoolLike (statement 26) (P32.jl:29)
+## isequal to a given one
+   option: takes a union   (asked: T)
+   f(1, Union{Int,String}[1, "a", 2])  gives 1
+   f(1, Union{Int,String,Float64}[1, "a", 2.0])  gives 1
+   = takes, runs
+## tuple (T,T) from two items
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives (1, "a")
+   f(Union{Int,String,Float64}[1, "a", 2.0])  gives (1, "a")
+   = takes, runs
+## NTuple{2} method
+   option: needs one type: left to dispatch at the module's own function: Tuple{Main.P35.var"#h", Tuple{Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}}} (a method takes a part of Tuple{Union{TraitWorld.Opaque{40001}, TraitWorld.Opaque{60001}}, Union{TraitWo   (asked: T)
+WARNING: Detected access to binding `P35.h` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String}[1, "a", 2])  RAISES METHOD: MethodError: no method matching h(::Tuple{Int64, String}) The function `h` exists, but no method is defined for this combination of argument types. Closest candidates are: h(!Matched::Tuple{T, T}) whe
+   = one, rightly
+## Pair{T,T}
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Pair{Union{Int64, String}, Union{Int64, String}}(1, "a")
+   = takes, runs
+## Pair{T,T} by its type
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives Pair{Union{Int64, String}, Union{Int64, String}}(1, "a")
+   = takes, runs
+## a method for Type{T} with T a DataType
+   refused as shipped: PackageCheckError: the check of Main.P38 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P38.var"#h", Type{T}} (P38.jl:30)
+## four values, two types: three of a kind
+   refused as shipped: PackageCheckError: the check of Main.P39 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P39.var"#g4", Vararg{T, 4}}, of g4 at P39.jl:34 and g4 at P39.jl:33 (P39.jl:35) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P39.var"#g4", Vararg{T, 4}} (P39.jl:35)
+## the trait's operation by two parts
+   option: takes a union   (asked: T)
+   f(Union{M,S}[M(), S()])  gives M()
+   f(Union{M,S,N}[M(), S(), N(1)])  gives M()
+   = takes, runs
+## closed union of a bound
+   option: takes a union   (asked: T)
+   f(Union{Int,String}[1, "a", 2])  gives 4
+   f([1])  gives 1
+   = takes, runs
+## closed union of a bound, same
+   option: needs one type: left to dispatch at the module's own function: Tuple{Main.P42.var"#same", Union{Int64, String}, Union{Int64, String}} (one method that covers each split of its unions settles it) (P42.jl:29)   (asked: T)
+WARNING: Detected access to binding `P42.same` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   f(Union{Int,String}[1, "a", 2])  RAISES METHOD: MethodError: no method matching same(::Int64, ::String) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::T) wher
+   f([1, 2])  gives M()
+   = one, rightly
+takes and raises: 1; takes and runs: 21; needs one type or not asked: 10; refused as shipped: 10
+exit 0

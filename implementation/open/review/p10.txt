@@ -1,0 +1,273 @@
+## a conversion to the trait's box, by the module | right
+Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(N(n))
+f(n::Int)::Dynamic{X} = n
+#> f(1)
+## a field of the trait's box, a value translated | right
+Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(N(n))
+struct Style; c::Dynamic{X}; end
+f(n::Int)::Style = Style(n)
+#> f(1)
+## a vector of boxes, a value translated | right
+Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(N(n))
+f(v::Vector{Dynamic{X}}, n::Int)::Vector{Dynamic{X}} = push!(v, n)
+#> f(Dynamic{X}[], 1)
+## a field of the trait, a value translated | right
+Base.convert(::Type{X}, n::Int)::X = N(n)
+struct Style; c::X; end
+f(n::Int)::Style = Style(n)
+#> f(1)
+## a struct of two fields of a trait | right
+struct Pair2; a::X; b::X; end
+f(x::X, y::X)::Pair2 = Pair2(x, y)
+#> f(M(), S())
+## swap the two fields | right
+mutable struct Pair2; a::X; b::X; end
+f(p::Pair2)::Pair2 = ((p.a, p.b) = (p.b, p.a); p)
+#> f(Pair2(M(), S()))
+## a struct of two fields of one parameter, from two values of the trait | wrong
+struct Seg{T<:X}; a::T; b::T; end
+f(x::X, y::X)::Seg = Seg(x, y)
+#> f(M(), M())
+#> f(M(), S())
+## equal by value | right
+f(x::X, y::X)::Bool = isequal(x, y)
+#> f(M(), S())
+## are they the same object | right
+f(x::X, y::X)::Bool = x === y
+#> f(M(), M())
+#> f(M(), S())
+## are they of one kind | right
+f(x::X, y::X)::Bool = typeof(x) === typeof(y)
+#> f(M(), M())
+#> f(M(), S())
+## are they of one kind, and then together | right
+f(x::X, y::X)::M = typeof(x) === typeof(y) ? same(x, y) : M()
+#> f(M(), M())
+#> f(M(), S())
+## are they of one kind, by the type of the other | right
+f(x::X, y::X)::M = y isa typeof(x) ? same(x, y) : M()
+#> f(M(), M())
+#> f(M(), S())
+## find an item | right
+f(v::Vector{X}, x::X)::Bool = any(y -> y === x, v)
+#> f(X[M(), S()], S())
+## an item in a vector | right
+f(v::Vector{X}, x::X)::Bool = in(x, v)
+#> f(X[M(), S()], S())
+## count by kind | right
+function f(v::Vector{X})::Dict{DataType,Int}
+    d = Dict{DataType,Int}()
+    for x in v
+        d[typeof(x)] = get(d, typeof(x), 0) + 1
+    end
+    return d
+end
+#> f(X[M(), S(), M()])
+## sort by a key of the operation | right
+key(x::X)::Int = x isa M ? 1 : 2
+f(v::Vector{X})::Vector{X} = sort(v; by = key)
+#> f(X[S(), M()])
+## the least by a key | right
+key(x::X)::Int = x isa M ? 1 : 2
+f(x::X, y::X)::X = key(x) <= key(y) ? x : y
+#> f(S(), M())
+## the least of a vector by a key | right
+key(x::X)::Int = x isa M ? 1 : 2
+f(v::Vector{X})::X = argmin(key, v)
+#> f(X[S(), M()])
+## the order of a trait of its own | right
+@trait Ranked begin
+ rank(x::Ranked)::Int
+end
+rank(x::M)::Int = 1
+rank(x::S)::Int = 2
+@implement Ranked M
+@implement Ranked S
+Base.isless(x::Ranked, y::Ranked)::Bool = rank(x) < rank(y)
+f(x::Ranked, y::Ranked)::Ranked = min(x, y)
+#> f(S(), M())
+## the order of a trait of its own, sorted | right
+@trait Ranked begin
+ rank(x::Ranked)::Int
+end
+rank(x::M)::Int = 1
+rank(x::S)::Int = 2
+@implement Ranked M
+@implement Ranked S
+Base.isless(x::Ranked, y::Ranked)::Bool = rank(x) < rank(y)
+f(v::Vector{Ranked})::Vector{Ranked} = sort(v)
+#> f(Ranked[S(), M()])
+## the order of a trait of its own, the greatest | right
+@trait Ranked begin
+ rank(x::Ranked)::Int
+end
+rank(x::M)::Int = 1
+rank(x::S)::Int = 2
+@implement Ranked M
+@implement Ranked S
+Base.isless(x::Ranked, y::Ranked)::Bool = rank(x) < rank(y)
+f(v::Vector{Ranked})::Ranked = maximum(v)
+#> f(Ranked[S(), M()])
+## the sum of a trait's own values | right
+@trait Cost begin
+ cost(x::Cost)::Int
+end
+cost(x::M)::Int = 1
+cost(x::S)::Int = 2
+@implement Cost M
+@implement Cost S
+Base.:+(x::Cost, y::Cost)::Int = cost(x) + cost(y)
+f(x::Cost, y::Cost)::Int = x + y
+#> f(S(), M())
+## equality of a trait of its own | right
+@trait Named begin
+ label(x::Named)::String
+end
+label(x::M)::String = "m"
+label(x::S)::String = "s"
+@implement Named M
+@implement Named S
+Base.:(==)(x::Named, y::Named)::Bool = label(x) == label(y)
+f(x::Named, y::Named)::Bool = x == y
+#> f(M(), S())
+## a default body that compares | right
+@trait Named begin
+ label(x::Named)::String
+ samelabel(x::Named, y::Named)::Bool = label(x) == label(y)
+end
+label(x::M)::String = "m"
+label(x::S)::String = "s"
+@implement Named M
+@implement Named S
+f(x::Named, y::Named)::Bool = samelabel(x, y)
+#> f(M(), S())
+## a default body that returns one of the two | right
+@trait Named begin
+ label(x::Named)::String
+ longer(x::Named, y::Named)::Named = length(label(x)) > length(label(y)) ? x : y
+end
+label(x::M)::String = "mm"
+label(x::S)::String = "s"
+@implement Named M
+@implement Named S
+f(x::Named, y::Named)::String = label(longer(x, y))
+#> f(M(), S())
+## the last of a loop kept | right
+function f(v::Vector{X})::X
+    last = v[1]
+    for x in v
+        last = x
+    end
+    return last
+end
+#> f(X[M(), S()])
+## a stack | right
+mutable struct Stack; items::Vector{X}; end
+f(s::Stack, x::X)::X = (push!(s.items, x); pop!(s.items))
+#> f(Stack(X[]), S())
+## a small list of two, mapped | right
+f(x::X, y::X)::Vector{M} = map(op, [x, y])
+#> f(M(), S())
+## a literal list returned | right
+f(x::X, y::X)::Vector{X} = [x, y]
+#> f(M(), S())
+## a literal list, a loop | right
+f(x::X, y::X)::Int = (n = 0; for z in (x, y); op(z); n += 1; end; n)
+#> f(M(), S())
+## a literal list as a local, its items asked | right
+f(x::X, y::X)::M = (v = X[x, y]; op(v[1]); op(v[2]))
+#> f(M(), S())
+## a cache of the last value | right
+mutable struct Cache; last::Union{Nothing,X}; end
+function f(c::Cache, x::X)::Bool
+    hit = c.last === x
+    c.last = x
+    return hit
+end
+#> f(Cache(nothing), S())
+## a value or a default | right
+f(x::Union{Nothing,X})::M = x === nothing ? M() : op(x)
+#> f(nothing)
+#> f(S())
+## the first that is something | right
+f(x::Union{Nothing,X}, y::X)::X = something(x, y)
+#> f(nothing, S())
+#> f(M(), S())
+## a dictionary of the trait's values, a default | right
+f(d::Dict{String,X}, k::String, x::X)::X = get(d, k, x)
+#> f(Dict{String,X}(), "a", S())
+## a dictionary of the trait's values, filled | right
+f(d::Dict{String,X}, k::String, x::X)::X = get!(d, k, x)
+#> f(Dict{String,X}(), "a", S())
+## a print of both | right
+f(x::X, y::X)::String = string(x, " and ", y)
+#> f(M(), S())
+## a literal list of a trait's values with a later push | wrong, an easy slip
+f(x::X, y::X)::Int = (v = [x]; push!(v, y); length(v))
+#> f(M(), M())
+#> f(M(), S())
+## a copy of a value replaced in a loop | right
+function f(x::X, n::Int)::X
+    cur = x
+    for i in 1:n
+        cur = i == 1 ? S() : cur
+    end
+    return cur
+end
+#> f(M(), 2)
+## a pipeline of a trait's values | right
+@trait Step begin
+ apply(s::Step, v::Vector{Float64})::Vector{Float64}
+end
+struct Scale; a::Float64; end
+struct Shift; b::Float64; end
+apply(s::Scale, v::Vector{Float64})::Vector{Float64} = s.a .* v
+apply(s::Shift, v::Vector{Float64})::Vector{Float64} = v .+ s.b
+@implement Step Scale
+@implement Step Shift
+struct Then; first::Step; second::Step; end
+apply(s::Then, v::Vector{Float64})::Vector{Float64} = apply(s.second, apply(s.first, v))
+@implement Step Then
+export Step, Scale, Shift, Then, apply
+Base.:∘(a::Step, b::Step)::Then = Then(b, a)
+f(a::Step, b::Step, v::Vector{Float64})::Vector{Float64} = apply(a ∘ b, v)
+#> f(Scale(2.0), Shift(1.0), [1.0])
+## a fold over steps | right
+@trait Step begin
+ apply(s::Step, v::Vector{Float64})::Vector{Float64}
+end
+struct Scale; a::Float64; end
+apply(s::Scale, v::Vector{Float64})::Vector{Float64} = s.a .* v
+@implement Step Scale
+export Step, Scale, apply
+f(steps::Vector{Step}, v::Vector{Float64})::Vector{Float64} = foldl((w, s) -> apply(s, w), steps; init = v)
+#> f(Step[Scale(2.0), Scale(3.0)], [1.0])
+## a table of callbacks | right
+struct Hooks; before::Vector{Callable{Tuple{Int},Int}}; end
+f(h::Hooks, n::Int)::Int = (for g in h.before; n = g(n); end; n)
+#> f(Hooks(Callable{Tuple{Int},Int}[x -> x + 1, x -> 2x]), 3)
+## a table of callbacks by name | right
+f(h::Dict{Symbol,Callable{Tuple{Int},Int}}, k::Symbol, n::Int)::Int = haskey(h, k) ? h[k](n) : n
+#> f(Dict{Symbol,Callable{Tuple{Int},Int}}(:a => x -> x + 1), :a, 3)
+## two callbacks composed | right
+f(g::Callable{Tuple{Int},Int}, h::Callable{Tuple{Int},Int}, n::Int)::Int = h(g(n))
+#> f(x -> x + 1, x -> 2x, 3)
+## two callbacks in a list | right
+f(g::Callable{Tuple{Int},Int}, h::Callable{Tuple{Int},Int}, n::Int)::Int = (for k in (g, h); n = k(n); end; n)
+#> f(x -> x + 1, x -> 2x, 3)
+## a callback kept in a struct of its type | right
+struct Solver{F<:Callable{Tuple{Float64},Float64}}; f::F; end
+f(g::Callable{Tuple{Float64},Float64})::Float64 = Solver(g).f(1.0)
+#> f(x -> 2x)
+## a union's variable with a default result | right
+function f(v::Vector{T})::T where {T<:Union{Int,Float64}}; isempty(v) ? zero(T) : sum(v); end
+#> f([1, 2])
+#> f(Float64[])
+## a union's variable, the mean | right
+function f(v::Vector{T})::Float64 where {T<:Union{Int,Float64}}; isempty(v) ? 0.0 : sum(v) / length(v); end
+#> f([1, 2])
+#> f([1.5])
+## a union's variable, a table by kind | right
+function f(v::Vector{T})::String where {T<:Union{Int,Float64,String}}; T === String ? "text" : T === Int ? "whole" : "number"; end
+#> f([1, 2])
+#> f(["a"])

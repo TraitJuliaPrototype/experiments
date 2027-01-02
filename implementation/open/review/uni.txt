@@ -1,0 +1,190 @@
+## pigeonhole: a method wherever two of three are of one type
+function g(a::T, b::T, c)::M where {T}; M(); end
+function g(a::T, b, c::T)::M where {T}; M(); end
+function g(a, b::T, c::T)::M where {T}; M(); end
+function g(a::T, b::T, c::T)::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; g(v[1], v[2], v[3]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## the same written at one variable a value, by loops
+function g(a::T, b::T, c)::M where {T}; M(); end
+function g(a::T, b, c::T)::M where {T}; M(); end
+function g(a, b::T, c::T)::M where {T}; M(); end
+function g(a::T, b::T, c::T)::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; r = M(); for a in v, b in v, c in v; r = g(a, b, c); end; r; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## pigeonhole under a trait
+function g(a::T, b::T, c)::M where {T<:X}; M(); end
+function g(a::T, b, c::T)::M where {T<:X}; M(); end
+function g(a, b::T, c::T)::M where {T<:X}; M(); end
+function g(a::T, b::T, c::T)::M where {T<:X}; M(); end
+function f(v::Vector{T})::M where {T<:X}; g(v[1], v[2], v[3]); end
+#> f(Union{M,S}[M(), S(), M()])
+#> f(Union{M,S,N}[M(), S(), N(1)])
+## pigeonhole by a tuple type
+function g(t::Union{Tuple{T,T,Any},Tuple{T,Any,T},Tuple{Any,T,T}})::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; g((v[1], v[2], v[3])); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## pigeonhole by two containers
+struct C2{T}; a::T; b::T; end
+function g3(a::T, b::T, c)::M where {T}; M(); end
+function g3(a::T, b, c::T)::M where {T}; M(); end
+function g3(a, b::T, c::T)::M where {T}; M(); end
+function g3(a::T, b::T, c::T)::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; for x in v, y in v, z in v; g3(x, y, z); end; M(); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## same() of two items
+function f(v::Vector{T})::M where {T}; same(v[1], v[2]); end
+#> f(Union{Int,String}[1, "a", 2])
+## two values by name of T
+function f(v::Vector{T})::Symbol where {T}; nameof(T); end
+#> f(Union{Int,String}[1, "a", 2])
+## fieldcount(T)
+function f(v::Vector{T})::Int where {T}; fieldcount(T); end
+#> f(Union{Int,String}[1, "a", 2])
+## sizeof(T)
+function f(v::Vector{T})::Int where {T}; sizeof(T); end
+#> f(Union{Int,String}[1, "a", 2])
+## T.name
+function f(v::Vector{T})::Bool where {T}; T.name === Int.name; end
+#> f(Union{Int,String}[1, "a", 2])
+## T isa DataType guard
+function f(v::Vector{T})::Symbol where {T}; T isa DataType ? nameof(T) : :none; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f([1])
+## a new container
+function f(v::Vector{T})::Vector{T} where {T}; w = T[]; for x in v; push!(w, x); end; w; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## a container of one item, returned as Vector{T}
+function f(v::Vector{T})::Vector{T} where {T}; [v[1]]; end
+#> f(Union{Int,String}[1, "a", 2])
+## fill
+function f(v::Vector{T})::Vector{T} where {T}; fill(v[1], 2); end
+#> f(Union{Int,String}[1, "a", 2])
+## a struct by its outer constructor
+struct W{T}; a::T; end
+function f(v::Vector{T})::W{T} where {T}; W(v[1]); end
+#> f(Union{Int,String}[1, "a", 2])
+## a struct by its type
+struct W{T}; a::T; end
+function f(v::Vector{T})::W{T} where {T}; W{T}(v[1]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## Dict of keys
+function f(v::Vector{T})::Dict{T,Int} where {T}; d = Dict{T,Int}(); for x in v; d[x] = 1; end; d; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## value and vector
+function f(x::T, v::Vector{T})::Vector{T} where {T}; w = copy(v); push!(w, x); w; end
+#> f(1, Union{Int,String}[1, "a", 2])
+#> f(2.0, Union{Int,String,Float64}[1, "a", 2.0])
+## value and vector, same
+function f(x::T, v::Vector{T})::M where {T}; same(x, v[1]); end
+#> f(1, Union{Int,String}["a", 1])
+## two containers of one variable
+function f(v::Vector{T}, w::Vector{T})::M where {T}; same(v, w); end
+#> f(Union{Int,String}[1, "a", 2], Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0], Union{Int,String,Float64}[1, "a", 2.0])
+## methods at one type each: fallback and one exact
+function g(a::Int)::Int; 1; end
+function g(a::String)::M; M(); end
+function g(a)::Any; 2; end
+function f(v::Vector{T})::Any where {T}; g(v[1]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## results kept: one of two of a union result
+function f(v::Vector{T})::Vector{M} where {T<:X}; r = M[]; for x in v; push!(r, op(x)); end; r; end
+#> f(Union{M,S}[M(), S()])
+#> f(Union{M,S,N}[M(), S(), N(1)])
+## map over a vector of a union
+function f(v::Vector{T})::Vector{M} where {T<:X}; map(op, v); end
+#> f(Union{M,S}[M(), S()])
+#> f(Union{M,S,N}[M(), S(), N(1)])
+## identity by a comprehension
+function f(v::Vector{T})::Vector{T} where {T}; [x for x in v]; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+#> f(Union{Int,String}[1, 2])
+## identity by a typed comprehension
+function f(v::Vector{T})::Vector{T} where {T}; T[x for x in v]; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String}[1, 2])
+## map identity as Vector{T}
+function f(v::Vector{T})::Vector{T} where {T}; map(identity, v); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String}[1, 2])
+## filter
+function f(v::Vector{T})::Vector{T} where {T}; filter(x -> x === v[1], v); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## sort by length of show
+function f(v::Vector{T})::Vector{T} where {T}; sort(v; by = x -> hash(x)); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## Ref{T} swap
+function f(v::Vector{T})::T where {T}; r = Ref{T}(v[1]); r[] = v[2]; r[]; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## a let-bound closure result
+function f(v::Vector{T})::Vector{T} where {T}; g() = v[1]; T[g(), g()]; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## two variables, same of the two
+function f(a::Vector{T}, b::Vector{U})::M where {T,U}; pig3(a[1], b[1], a[2]); end
+function pig3(a::T, b, c::T)::M where {T}; M(); end
+function pig3(a, b, c)::M; M(); end
+#> f(Union{Int,String}[1, "a", 2], Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0], Union{Int,String,Float64}[1, "a", 2.0])
+## iterate by two at a time
+function f(v::Vector{T})::Int where {T}; n = 0; for i in 1:length(v)-1; v[i] == v[i+1] && (n += 1); end; n; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## isequal to a given one
+function f(x::T, v::Vector{T})::Int where {T}; n = 0; for y in v; isequal(x, y) && (n += 1); end; n; end
+#> f(1, Union{Int,String}[1, "a", 2])
+#> f(1, Union{Int,String,Float64}[1, "a", 2.0])
+## tuple (T,T) from two items
+function f(v::Vector{T})::Tuple{T,T} where {T}; (v[1], v[2]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## NTuple{2} method
+function h(t::NTuple{2,T})::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; h((v[1], v[2])); end
+#> f(Union{Int,String}[1, "a", 2])
+## Pair{T,T}
+function f(v::Vector{T})::Pair{T,T} where {T}; v[1] => v[2]; end
+#> f(Union{Int,String}[1, "a", 2])
+## Pair{T,T} by its type
+function f(v::Vector{T})::Pair{T,T} where {T}; Pair{T,T}(v[1], v[2]); end
+#> f(Union{Int,String}[1, "a", 2])
+## a method for Type{T} with T a DataType
+function h(t::DataType)::M; M(); end
+function f(v::Vector{T})::M where {T}; h(T); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f([1])
+## four values, two types: three of a kind
+function g4(a::T, b::T, c, d)::M where {T}; M(); end
+function g4(a::T, b, c::T, d)::M where {T}; M(); end
+function g4(a::T, b, c, d::T)::M where {T}; M(); end
+function g4(a, b::T, c::T, d)::M where {T}; M(); end
+function g4(a, b::T, c, d::T)::M where {T}; M(); end
+function g4(a, b, c::T, d::T)::M where {T}; M(); end
+function f(v::Vector{T})::M where {T}; g4(v[1], v[2], v[3], v[1]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f(Union{Int,String,Float64}[1, "a", 2.0])
+## the trait's operation by two parts
+function f(v::Vector{T})::M where {T<:X}; x = v[1]; for y in v; x = y; end; op(x); end
+#> f(Union{M,S}[M(), S()])
+#> f(Union{M,S,N}[M(), S(), N(1)])
+## closed union of a bound
+function f(v::Vector{T})::Int where {T<:Union{Int,String}}; n = 0; for x in v; n += x isa Int ? x : length(x); end; n; end
+#> f(Union{Int,String}[1, "a", 2])
+#> f([1])
+## closed union of a bound, same
+function f(v::Vector{T})::M where {T<:Union{Int,String}}; same(v[1], v[2]); end
+#> f(Union{Int,String}[1, "a", 2])
+#> f([1, 2])

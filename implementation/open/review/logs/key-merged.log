@@ -1,0 +1,52 @@
+node csp14c04, 2027-01-02T06:10:11+01:00, merged: julia c871c0bf98, TraitWorld ec2d7dd
+## A2 control: the same by an own function | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (P4.jl:31)
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## C a default for nothing | right
+   check: PASSES
+   f(nothing, [1])  gives 1
+   f(2, [1])  gives 2
+   = ok
+## A1 tie of own methods of +, one with an open value | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 13 methods f: undeclared: nothing states what `+(::Main.P1.M, ::<:Main.P1.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P1.jl:31)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: +(::Main.Q1.M, ::Main.Q1.M) is ambiguous. Candidates: +(x::Main.Q1.M, y::Main.Q1.X) @ Main.Q1 Q1.jl:29 +(x::Main.Q1.X, y::Main.Q1.M) @ Main.Q1 Q1.jl:30 
+   = refused, rightly
+## A3 the same with its result written | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 13 methods f: undeclared: nothing states what `+(::<:Main.P5.X, ::<:Main.P5.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P5.jl:31)
+   f(M(), M())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is 
+   = refused, rightly
+## D a conversion of the package's own, to a box | right
+   check: PASSES
+   f(1)  gives Dynamic{X}(Num(1))
+   = ok
+## A1 control: the same by an own function | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P2.var"#plus", Main.P2.M, <:Main.P2.X} (P2.jl:31) f: dispatch: at Tuple{Main.P2.var"#plus", Main.P2.M, Main.P2.M} dispatch does not choose Tuple{Main.P2.var"#plus", arg 2, Main.P2.M} (an ambiguity or another method) (P2.jl:31)
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: plus(::Main.Q2.M, ::Main.Q2.M) is ambiguous. Candidates: plus(x::Main.Q2.X, y::Main.Q2.M) @ Main.Q2 Q2.jl:30 plus(x::Main.Q2.M, y::Main.Q2.X) @ Main.Q2 Q2.jl:29 
+   = refused, rightly
+## B a struct that is no member, made of an open value | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P6.var"#op", Main.P6.Vec{arg 1}} (P6.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q6.Vec{Main.Q6.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q6.N) 
+   = refused, rightly
+## E a function at Callable, one variable for two | wrong
+   check: PASSES
+   f(g1, g1)  gives M()
+   f(g1, g2)  RAISES METHOD: MethodError: no method matching same(::Main.P10.var"#g1", ::Main.P10.var"#g2") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+   = WRONG PASS
+## A2 a member's own length with another result, in the same module | wrong
+   check: PASSES
+   f(S())  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+## B control: at the closed type M | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P7.var"#op", Main.P7.Vec{Main.P7.X}} (P7.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q7.Vec{Main.Q7.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q7.N) 
+   = refused, rightly
+## F the trait's own == | right
+   check: PASSES
+   f(M(), S())  gives true
+   = ok
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;
+wrong passes: 2, programs: 11

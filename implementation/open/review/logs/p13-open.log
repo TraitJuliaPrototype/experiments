@@ -1,0 +1,16 @@
+node csp14c02, 2027-01-02T06:21:12+01:00, open: julia c871c0bf98, TraitWorld a4800b6
+## one of two, kept at the trait first | right
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: notyet: not yet: a method of the module's own, no entry of its check, run by another owner's code (call it from the module's own code, a loop in place of `map`): Tuple{Main.P3.var"#f##0#f##1"}, at Tuple{Main.P3.var"#f##0#f##1"{<:Main.P3.X}} (P3.jl:29)
+   f(M(), S(), 1)  gives M()
+   = REFUSED, RUNS
+## one of two values of the trait, the operation | right
+   check: PASSES
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  gives M()
+   = ok
+## one of two, a closure over it, given on | right
+   check: PASSES
+   f(M(), S(), 1)  gives [M(), M()]
+   = ok
+exits: 0 exit 0;1 exit 0;2 exit 0;
+wrong passes: 0, programs: 3

@@ -1,0 +1,65 @@
+node csp14c03, 2027-01-02T06:15:46+01:00, fix: julia c871c0bf98, TraitWorld +dirty
+## exported mk, a field of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 13 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P4.X}, <:Main.P4.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P4.jl:32)
+   f(H(M()), H(S()))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q4.S to an object of type Main.Q4.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## exported mk, Ref | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 12 methods f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Base.RefValue{Main.P8.S}, Main.P8.M}: Tuple{typeof(setindex!), Union{Base.RefValue{Main.P8.M}, Base.RefValue{Main.P8.S}}, Union{Main.P8.M, Main.P8.S}} (P8.jl:31) f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setindex!), Base.RefValue{Main.P8.M}, Main.P8.S}: Tuple{typeof(setindex!), Union{Base.RefValue{Main.P8.M}, Base.RefValue{Main.P8.S}}, Union{Main.P8.M, Main.P8.S}} (P8.jl:31)
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q8.S to an object of type Main.Q8.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## five kinds of value | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 12 methods f: undeclared: nothing states what `push!(::Vector{E} where E<:Union{Main.P12.M, Main.P12.S, Main.P12.N, Main.P12.X}, ::<:Main.P12.X)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P12.jl:31)
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q12.S to an object of type Main.Q12.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## internal mk, two members | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P1.S to an object of type Main.P1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## internal mk, a field of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Main.P5.X}, <:Main.P5.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P5.jl:32)
+   f(H(M()), H(S()))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q5.S to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## exported mk, a barrier | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 12 methods f: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Main.P9.M}, Main.P9.S} (P9.jl:31) f: nomethod: every run raises a MethodError (no method takes a call inside it): Tuple{typeof(push!), Vector{Main.P9.S}, Main.P9.M} (P9.jl:31)
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q9.S to an object of type Main.Q9.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = refused, rightly
+## a union with no trait near | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+## exported mk, two members | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P2.S to an object of type Main.P2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## exported mk, same | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P6.var"#same", Union{Main.P6.M, Main.P6.S}, Union{Main.P6.M, Main.P6.S}} (one method that covers each split of its unions settles it) (P6.jl:31) f: nomethod: no method takes the call: Tuple{Main.P6.var"#same", Main.P6.S, Main.P6.M} (P6.jl:31) f: nomethod: no method takes the call: Tuple{Main.P6.var"#same", Main.P6.M, Main.P6.S} (P6.jl:31)
+   f(1, 2)  RAISES METHOD: MethodError: no method matching same(::Main.Q6.M, ::Main.Q6.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## the same over Base's types: a number or a text | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+## arguments at a union, no trait | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: dispatch: `push!(::Vector{T} where T<:Union{Int64, String}, ::Union{Int64, String})` does not build: convert( :($(Expr(:static_parameter, 1)))::Type{T} where T<:Union{Int64, String}, item::Union{Int64, String} )::Any in push! at array.jl:1344 (P14.jl:29)
+   f(1, 2)  gives M()
+   f(1, "a")  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## exported mk, no written result | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P3.S to an object of type Main.P3.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## exported mk, a vector's item set | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P7.S to an object of type Main.P7.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+## three members, one of them by a call | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P11.S to an object of type Main.P11.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   f(1, 3)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P11.N to an object of type Main.P11.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+## arguments at a union of the members | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: dispatch: `push!(::Vector{T} where T<:Union{Main.P15.M, Main.P15.S}, ::Union{Main.P15.M, Main.P15.S})` does not build: convert( :($(Expr(:static_parameter, 1)))::Type{T} where T<:Union{Main.P15.M, Main.P15.S}, item::Union{Main.P15.M, Main.P15.S} )::Union{Main.P15.M, Main.P15.S} in push! at array.jl:1344 (P15.jl:29)
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q15.S to an object of type Main.Q15.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;
+wrong passes: 7, programs: 15

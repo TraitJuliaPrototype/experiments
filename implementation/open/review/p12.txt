@@ -1,0 +1,68 @@
+## an operation at a struct of the trait that is no member (seed 11, 950), the trait with members | wrong
+struct K end
+function f(x::T)::K where {T<:X}; op(Vec{X}(x, x)); end
+#> f(M())
+## the same, its result right | wrong
+function f(x::T)::M where {T<:X}; op(Vec{X}(x, x)); end
+#> f(M())
+## the same at a value of the trait | wrong
+f(x::X)::M = op(Vec{X}(x, x))
+#> f(M())
+## the same at a closed value | wrong
+f(x::M)::M = op(Vec{X}(x, x))
+#> f(M())
+## the same at a closed struct of a member | wrong
+f(x::M)::M = op(Vec{M}(x, x))
+#> f(M())
+## the same at a vector of the trait | wrong
+f(x::X)::M = op(X[x])
+#> f(M())
+## the same at a type of no kind with the trait | wrong
+f(x::X)::M = op("a")
+#> f(M())
+## an internal function at a struct of the trait | wrong
+g2(v::Vec{M})::M = M()
+f(x::X)::M = g2(Vec{X}(x, x))
+#> f(M())
+## an internal function at a struct of Any | wrong
+g2(v::Vec{M})::M = M()
+f(x::X)::M = g2(Vec{Any}(x, x))
+#> f(M())
+## an internal function at a struct that holds the value in a field of the trait | wrong
+struct H; a::X; end
+g2(v::Int)::M = M()
+f(x::X)::M = g2(H(x))
+#> f(M())
+## an internal function at a struct of Any, a named variable with no bound | wrong
+g2(v::Vec{M})::M = M()
+function f(x::T)::M where {T}; g2(Vec{Any}(x, x)); end
+#> f(1)
+## an operation at a struct of Any, a named variable with no bound | wrong
+function f(x::T)::M where {T}; op(Vec{Any}(x, x)); end
+#> f(1)
+## an operation at a struct of Any, a closed value | wrong
+f(x::M)::M = op(Vec{Any}(x, x))
+#> f(M())
+## an operation at a struct with a field of the trait | wrong
+struct H; a::X; end
+f(x::X)::M = op(H(x))
+#> f(M())
+## an operation at a struct with a field of Any | wrong
+struct H; a::Any; n::Int; end
+function f(x::T)::M where {T}; op(H(x, 1)); end
+#> f(1)
+## an operation at a reference to the trait's value | wrong
+f(x::X)::M = op(Ref{X}(x))
+#> f(M())
+## an operation at a pair of the trait | wrong
+f(x::X)::M = op(Pair{X,X}(x, x))
+#> f(M())
+## another trait's operation at a wrapper of this one's value, an easy slip | wrong
+struct Wrap; inner::X; end
+@trait Draw begin
+ draw(d::Draw)::M
+end
+draw(d::M)::M = d
+@implement Draw M
+f(x::X)::M = draw(Wrap(x))
+#> f(M())

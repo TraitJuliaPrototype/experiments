@@ -1,0 +1,228 @@
+## one call in a loop, two rounds | wrong
+function f(x::X, y::X)::Int
+    prev = nothing
+    n = 0
+    for i in 1:2
+        cur = pick(x, y, i)
+        if prev !== nothing
+            same(prev, cur); n += 1
+        end
+        prev = cur
+    end
+    return n
+end
+#> f(M(), M())
+#> f(M(), S())
+## a field read in a loop, two rounds | wrong
+mutable struct Holder; a::X; end
+function f(h::Holder, y::X)::M
+    prev = nothing
+    for i in 1:2
+        cur = h.a
+        prev === nothing || return same(prev, cur)
+        prev = cur
+        h.a = y
+    end
+    return M()
+end
+#> f(Holder(M()), S())
+## a while loop, the first value before it | wrong
+function f(x::X, y::X)::M
+    cur = pick(x, y, 1)
+    i = 2
+    while i < 4
+        nxt = pick(x, y, i)
+        i == 2 && return same(cur, nxt)
+        cur = nxt
+        i += 1
+    end
+    return M()
+end
+#> f(M(), S())
+## a loop whose value is carried in a tuple | wrong
+function f(x::X, y::X)::M
+    st = (0, nothing)
+    for i in 1:2
+        cur = pick(x, y, i)
+        p = st[2]
+        p === nothing || return same(p, cur)
+        st = (i, cur)
+    end
+    return M()
+end
+#> f(M(), S())
+## a comprehension of one call | wrong
+function f(x::X, y::X)::M
+    v = [pick(x, y, i) for i in 1:2]
+    return same(v[1], v[2])
+end
+#> f(M(), S())
+## ntuple of one call | wrong
+f(x::X, y::X)::M = (t = ntuple(i -> pick(x, y, i), 2); same(t[1], t[2]))
+#> f(M(), S())
+## map of one call | wrong
+f(x::X, y::X)::M = (v = map(i -> pick(x, y, i), 1:2); same(v[1], v[2]))
+#> f(M(), S())
+## map over a tuple | wrong
+f(x::X, y::X)::M = (v = map(i -> pick(x, y, i), (1, 2)); same(v[1], v[2]))
+#> f(M(), S())
+## a helper with no written result, called twice | wrong
+mutable struct Holder; a::X; end
+geta(h) = h.a
+f(h::Holder, y::X)::M = (p = geta(h); h.a = y; same(p, geta(h)))
+#> f(Holder(M()), S())
+## a closure called twice | wrong
+mutable struct Holder; a::X; end
+f(h::Holder, y::X)::M = (g = () -> h.a; p = g(); h.a = y; same(p, g()))
+#> f(Holder(M()), S())
+## two items of a vector of the trait | wrong
+f(v::Vector{X})::M = same(v[1], v[2])
+#> f(X[M(), S()])
+## items of a vector of the trait, in a loop | wrong
+function f(v::Vector{X})::M
+    prev = nothing
+    for x in v
+        prev === nothing || return same(prev, x)
+        prev = x
+    end
+    return M()
+end
+#> f(X[M(), S()])
+## two places of a dictionary | wrong
+f(d::Dict{Symbol,X})::M = same(d[:a], d[:b])
+#> f(Dict{Symbol,X}(:a => M(), :b => S()))
+## a reference read twice | wrong
+f(r::Base.RefValue{X}, y::X)::M = (p = r[]; r[] = y; same(p, r[]))
+#> f(Ref{X}(M()), S())
+## a tuple of two | wrong
+f(t::Tuple{X,X})::M = same(t[1], t[2])
+#> f((M(), S()))
+## a tuple of any number | wrong
+f(t::Tuple{Vararg{X}})::M = length(t) == 2 ? same(t[1], t[2]) : M()
+#> f((M(), S()))
+## varargs, two | wrong
+f(xs::X...)::M = length(xs) == 2 ? same(xs[1], xs[2]) : M()
+#> f(M(), S())
+## varargs, three of three types, a method for each pair | wrong
+g(a::T, b::T, c::Any) where {T} = M()
+g(a::T, b::Any, c::T) where {T} = M()
+g(a::Any, b::T, c::T) where {T} = M()
+g(a::T, b::T, c::T) where {T} = M()
+f(xs::X...)::M = length(xs) == 3 ? g(xs[1], xs[2], xs[3]) : M()
+#> f(M(), M(), M())
+#> f(M(), M(), S())
+#> f(M(), S(), N(1))
+## a splat of varargs, three of three types | wrong
+function g(a::T, b::T, c::Any)::M where {T}; M(); end
+function g(a::T, b::Any, c::T)::M where {T}; M(); end
+function g(a::Any, b::T, c::T)::M where {T}; M(); end
+function g(a::T, b::T, c::T)::M where {T}; M(); end
+f(a::X, b::X, c::X)::M = g(a, b, c)
+#> f(M(), S(), N(1))
+## keywords | wrong
+f(; x::X, y::X)::M = same(x, y)
+#> f(; x = M(), y = S())
+## a captured variable assigned again | wrong
+function f(x::X, y::X)::M
+    p = x
+    g = () -> same(p, x)
+    p = y
+    return g()
+end
+#> f(M(), S())
+## foldl over a vector of the trait | wrong
+f(v::Vector{X})::X = foldl((a, b) -> (same(a, b); b), v)
+#> f(X[M(), S()])
+## a global of the trait | wrong
+const G = Ref{X}(M())
+f(y::X)::M = (p = G[]; G[] = y; same(p, G[]))
+#> f(S())
+## x === y guards a fault | wrong
+f(x::X, y::X)::M = x === y ? only(x) : M()
+#> f(M(), S())
+#> f(M(), M())
+## typeof(x) === typeof(y) guards a fault | wrong
+f(x::X, y::X)::M = typeof(x) === typeof(y) ? only(x) : M()
+#> f(M(), S())
+#> f(M(), M())
+## typeof(x) == typeof(y) guards a fault | wrong
+f(x::X, y::X)::M = typeof(x) == typeof(y) ? only(x) : M()
+#> f(M(), M())
+## x isa typeof(y) guards a fault | wrong
+f(x::X, y::X)::M = x isa typeof(y) ? only(x) : M()
+#> f(M(), M())
+## typeof(x) <: typeof(y) guards a fault | wrong
+f(x::X, y::X)::M = typeof(x) <: typeof(y) ? only(x) : M()
+#> f(M(), M())
+## two named variables, T === U guards a fault | wrong
+function f(x::T, y::U)::M where {T<:X,U<:X}; T === U ? only(x) : M(); end
+#> f(M(), M())
+## two named variables, T <: U guards a fault | wrong
+function f(x::T, y::U)::M where {T<:X,U<:X}; T <: U ? only(x) : M(); end
+#> f(M(), M())
+## two named variables, a vector of one is a vector of the other | wrong
+function f(v::Vector{T}, w::Vector{U})::M where {T<:X,U<:X}; v isa Vector{U} ? only(v) : M(); end
+#> f([M()], [M()])
+## [x] is a Vector{typeof(y)} | wrong
+f(x::X, y::X)::M = [x] isa Vector{typeof(y)} ? only(x) : M()
+#> f(M(), M())
+## two fields, === guards a fault | wrong
+struct Two; a::X; b::X; end
+f(t::Two)::M = t.a === t.b ? only(t) : M()
+#> f(Two(M(), M()))
+## ismutable | wrong
+f(x::X)::M = ismutable(x) ? M() : only(x)
+#> f(M())
+## isbitstype | wrong
+f(x::X)::M = isbitstype(typeof(x)) ? only(x) : M()
+#> f(M())
+## isbits | wrong
+f(x::X)::M = isbits(x) ? only(x) : M()
+#> f(M())
+## Base.issingletontype | wrong
+f(x::X)::M = Base.issingletontype(typeof(x)) ? only(x) : M()
+#> f(M())
+## fieldcount | wrong
+f(x::X)::M = fieldcount(typeof(x)) > 0 ? only(x) : M()
+#> f(N(1))
+## hasproperty | wrong
+f(x::X)::M = hasproperty(x, :n) ? only(x) : M()
+#> f(N(1))
+## isdefined | wrong
+f(x::X)::M = isdefined(x, :n) ? only(x) : M()
+#> f(N(1))
+## nameof the type | wrong
+f(x::X)::M = nameof(typeof(x)) === :M ? only(x) : M()
+#> f(M())
+## a box is a value of the trait: isa Dynamic | wrong
+f(x::X)::M = x isa Dynamic ? only(x) : M()
+#> f(Dynamic{X}(M()))
+## a method for the box beside the trait's, another result | wrong
+g(x::X)::M = M()
+g(x::Dynamic{X})::Int = 1
+f(x::X)::M = g(x)
+#> f(Dynamic{X}(M()))
+## a test for another trait guards a fault | wrong
+f(x::X)::M = x isa Y ? only(x) : M()
+#> f(M())
+## a test for the type parameter of a family | wrong
+function f(v::Vector{T})::M where {T<:X}; v isa Vector{M} ? only(v) : M(); end
+#> f([M()])
+## two methods at two traits, a value of both | wrong
+g(x::X)::M = M()
+g(y::Y)::M = M()
+f(x::X)::M = g(x)
+#> f(S())
+#> f(M())
+## one value known by either trait, a method at each | wrong
+g(x::X)::M = M()
+g(y::Y)::M = M()
+f(x::Union{X,Y})::M = g(x)
+#> f(S())
+#> f(M())
+## a variable bounded by either trait, a method at each | wrong
+g(x::X)::M = M()
+g(y::Y)::M = M()
+function f(x::T)::M where {T<:Union{X,Y}}; g(x); end
+#> f(S())
+#> f(M())

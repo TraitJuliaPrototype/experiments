@@ -1,0 +1,188 @@
+## push into [x] | wrong
+f(x::X, y::X)::M = (v = [x]; push!(v, y); M())
+#> f(M(), S())
+## set into fill(x) | wrong
+f(x::X, y::X)::M = (v = fill(x, 2); v[1] = y; M())
+#> f(M(), S())
+## Vec(x, y) | wrong
+f(x::X, y::X)::M = (Vec(x, y); M())
+#> f(M(), S())
+## Vec{typeof(x)}(x, y) | wrong
+f(x::X, y::X)::M = (Vec{typeof(x)}(x, y); M())
+#> f(M(), S())
+## Ref(x) set to y | wrong
+f(x::X, y::X)::M = (r = Ref(x); r[] = y; M())
+#> f(M(), S())
+## convert to typeof(x) | wrong
+f(x::X, y::X)::M = (convert(typeof(x), y); M())
+#> f(M(), S())
+## y::typeof(x) | wrong
+f(x::X, y::X)::M = (y::typeof(x); M())
+#> f(M(), S())
+## typeof(x)[y] | wrong
+f(x::X, y::X)::M = (T = typeof(x); T[y]; M())
+#> f(M(), S())
+## append | wrong
+f(x::X, y::X)::M = (append!([x], [y]); M())
+#> f(M(), S())
+## a dictionary made of x, set at y | wrong
+f(x::X, y::X)::M = (d = Dict(:a => x); d[:a] = y; M())
+#> f(M(), S())
+## a set made of x, y pushed | wrong
+f(x::X, y::X)::M = (s = Set([x]); push!(s, y); M())
+#> f(M(), S())
+## ifelse, then same | wrong
+f(x::X, y::X)::M = same(ifelse(length("a") == 2, x, y), x)
+#> f(M(), S())
+## min | wrong
+f(x::X, y::X)::M = (min(x, y); M())
+#> f(M(), S())
+## two variables of one union | wrong
+function f(x::T, y::U)::M where {T<:Union{Int,Float64},U<:Union{Int,Float64}}; same(x, y); end
+#> f(1, 1)
+#> f(1, 1.0)
+## a struct at a union, two fields of two structs | wrong
+struct W{T<:Union{Int,Float64}}; a::T; end
+f(w::W, u::W)::M = same(w.a, u.a)
+#> f(W(1), W(1.0))
+## a struct at a union, one variable | right
+struct W{T<:Union{Int,Float64}}; a::T; end
+function f(w::W{T}, u::W{T})::M where {T}; same(w.a, u.a); end
+#> f(W(1), W(1))
+#> f(W(1.5), W(1.0))
+## a struct at a union, its variable under no bound in the method | wrong
+struct W{T<:Union{Int,Float64}}; a::T; end
+function f(w::W{T})::M where {T}; only(w.a); end
+#> f(W(1))
+#> f(W(1.0))
+## a vector of a union's part, bare, twice | wrong
+f(v::Vector{<:Union{Int,String}}, w::Vector{<:Union{Int,String}})::M = same(v[1], w[1])
+#> f([1], ["a"])
+## an abstract vector of a union's part | wrong
+g(v::AbstractVector{Int})::M = M()
+function f(a::A)::M where {T<:Union{Int,Float64},A<:AbstractVector{T}}; g(a); end
+#> f([1])
+#> f([1.0])
+## a variable below a union's variable | wrong
+function f(v::Vector{T}, w::Vector{U})::M where {T<:Union{M,S},U<:T}; same(v[1], w[1]); end
+#> f([M()], [M()])
+## a union of two abstract types, a method at a member of one | wrong
+g(x::Int)::M = M()
+g(x::AbstractFloat)::M = M()
+function f(x::T)::M where {T<:Union{Integer,AbstractFloat}}; g(x); end
+#> f(1)
+#> f(1.0)
+#> f(true)
+## a union of two abstract types, a method at each | right
+g(x::Integer)::M = M()
+g(x::AbstractFloat)::M = M()
+function f(x::T)::M where {T<:Union{Integer,AbstractFloat}}; g(x); end
+#> f(1)
+#> f(1.0)
+#> f(true)
+## a union of a type and a trait | right
+g(x::Int)::M = M()
+g(x::X)::M = M()
+function f(x::T)::M where {T<:Union{Int,X}}; g(x); end
+#> f(1)
+#> f(S())
+## a union of nothing and a trait, twice | wrong
+function f(x::T, y::U)::M where {T<:Union{Nothing,X},U<:Union{Nothing,X}}; same(x, y); end
+#> f(nothing, nothing)
+#> f(nothing, M())
+## the type as an argument, under a union | wrong at the union itself (the count's question)
+function f(::Type{T})::T where {T<:Union{Int,Float64}}; zero(T); end
+#> f(Int)
+#> f(Float64)
+## a variable under a union whose part holds a variable | right
+function f(x::T, v::Vector{U})::M where {U,T<:Union{Nothing,U}}; x === nothing ? M() : same(x, v[1]); end
+#> f(1, [2])
+#> f(nothing, [2])
+## the same, at a vector of an abstract type | wrong
+function f(x::T, v::Vector{U})::M where {U,T<:Union{Nothing,U}}; x === nothing ? M() : same(x, v[1]); end
+#> f(1, Any["a"])
+## a plain variable below another | wrong
+function f(x::T, v::Vector{U})::M where {U,T<:U}; same(x, v[1]); end
+#> f(1, [2])
+#> f(1, Any["a"])
+## a tuple of a union's part, any number | right
+function f(t::Tuple{Vararg{T}})::M where {T<:Union{M,S}}; length(t) == 2 ? same(t[1], t[2]) : M(); end
+#> f((M(), M()))
+## a tuple of unions, any number | wrong
+f(t::Tuple{Vararg{Union{M,S}}})::M = length(t) == 2 ? same(t[1], t[2]) : M()
+#> f((M(), M()))
+#> f((M(), S()))
+## two values of a union with no variable | wrong
+f(x::Union{M,S}, y::Union{M,S})::M = same(x, y)
+#> f(M(), S())
+## keywords of a union's variable | wrong
+function f(; x::T, y::U)::M where {T<:Union{M,S},U<:Union{M,S}}; same(x, y); end
+#> f(; x = M(), y = S())
+## a default argument at one part | wrong
+function f(x::T, y::Int = 1)::M where {T<:Union{Int,Float64}}; same(x, y); end
+#> f(1)
+#> f(1.0)
+## the variable tested, each part right | right
+function f(v::Vector{T})::Int where {T<:Union{Int,String}}; T === Int ? sum(v) : sum(length, v); end
+#> f([1, 2])
+#> f(["a", "bc"])
+## a local function at the part | right
+function f(v::Vector{T})::Vector{T} where {T<:Union{Int,Float64}}; map(x -> x + one(T), v); end
+#> f([1])
+#> f([1.5])
+## a union of vectors | wrong
+function f(v::V)::M where {V<:Union{Vector{Int},Vector{Float64}}}; only(v[1]); end
+#> f([1])
+#> f([1.0])
+## a box of a value known by another trait | wrong
+f(y::Y)::Dynamic{X} = Dynamic{X}(y)
+#> f(M())
+#> f(O(1))
+## a box made by the written result | wrong
+f(y::Y)::Dynamic{X} = y
+#> f(O(1))
+## a box made by a field | wrong
+struct H; d::Dynamic{X}; end
+f(y::Y)::H = H(y)
+#> f(O(1))
+## a box made by a store | wrong
+f(v::Vector{Dynamic{X}}, y::Y)::M = (push!(v, y); M())
+#> f(Dynamic{X}[], O(1))
+## a box made by a store at a place | wrong
+f(v::Vector{Dynamic{X}}, y::Y)::M = (v[1] = y; M())
+#> f(Dynamic{X}[M()], O(1))
+## a box made by fill! | wrong
+f(v::Vector{Dynamic{X}}, y::Y)::M = (fill!(v, y); M())
+#> f(Dynamic{X}[M()], O(1))
+## boxes made by a conversion of a vector | wrong
+f(v::Vector{Y})::Vector{Dynamic{X}} = convert(Vector{Dynamic{X}}, v)
+#> f(Y[O(1)])
+## boxes made by a typed comprehension | wrong
+f(v::Vector{Y})::Vector{Dynamic{X}} = Dynamic{X}[y for y in v]
+#> f(Y[O(1)])
+## a field of the trait set to another trait's value | wrong
+mutable struct Holder; a::X; end
+f(h::Holder, y::Y)::M = (h.a = y; M())
+#> f(Holder(M()), O(1))
+## a vector of the trait, another trait's value pushed | wrong
+f(v::Vector{X}, y::Y)::M = (push!(v, y); M())
+#> f(X[], O(1))
+## the result is the trait, the value another trait's | wrong
+f(y::Y)::X = y
+#> f(O(1))
+## a box of the value known by either trait | wrong
+f(y::Union{X,Y})::Dynamic{X} = Dynamic{X}(y)
+#> f(M())
+#> f(O(1))
+## a box of a box of another trait | wrong
+f(y::Dynamic{Y})::Dynamic{X} = Dynamic{X}(y)
+#> f(Dynamic{Y}(O(1)))
+## a box unwrapped | wrong
+f(d::Dynamic{X})::M = only(unwrap(d))
+#> f(Dynamic{X}(M()))
+## a box unwrapped twice, two boxes | wrong
+f(d::Dynamic{X}, e::Dynamic{X})::M = same(unwrap(d), unwrap(e))
+#> f(Dynamic{X}(M()), Dynamic{X}(S()))
+## two boxes of one trait | right
+f(d::Dynamic{X}, e::Dynamic{X})::M = same(d, e)
+#> f(Dynamic{X}(M()), Dynamic{X}(S()))

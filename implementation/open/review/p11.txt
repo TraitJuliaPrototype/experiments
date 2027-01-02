@@ -1,0 +1,89 @@
+## two functions of one type | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::M = same(g, h)
+#> f(x -> x, x -> x + 1)
+## a list of one function, another pushed | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = (v = [g]; push!(v, h); length(v))
+#> f(x -> x, x -> x + 1)
+## a list of two functions | right
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = (n = 0; for k in F1[g, h]; n += k(1); end; n)
+#> f(x -> x, x -> x + 1)
+## a literal list of two functions | right
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = (n = 0; for k in [g, h]; n += k(1); end; n)
+#> f(x -> x, x -> x + 1)
+## a reference to a function, set to another | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = (r = Ref(g); r[] = h; r[](1))
+#> f(x -> x, x -> x + 1)
+## a struct with a function's type, another set | wrong
+const F1 = Callable{Tuple{Int},Int}
+mutable struct Hk{F<:F1}; f::F; end
+f(g::F1, h::F1)::Int = (r = Hk(g); r.f = h; r.f(1))
+#> f(x -> x, x -> x + 1)
+## a dictionary made of one function, another set | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = (d = Dict(:a => g); d[:b] = h; d[:b](1))
+#> f(x -> x, x -> x + 1)
+## a pair of one type | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::Int = Vec(g, h).b(1)
+#> f(x -> x, x -> x + 1)
+## a method for the box | wrong
+const F1 = Callable{Tuple{Int},Int}
+g2(g::Dynamic{F1})::Int = g(1)
+f(g::F1)::Int = g2(g)
+#> f(x -> x)
+## a method for the wrapper | wrong
+const F1 = Callable{Tuple{Int},Int}
+g2(g::Compiled)::Int = 1
+g2(g::F1)::Int = g(1)
+f(g::F1)::Int = g2(g)
+#> f(x -> x)
+## a function asked for its box | right
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1)::Int = g isa Dynamic ? 1 : g(1)
+#> f(x -> x)
+## a test for a plain function guards a fault | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1)::M = g isa Function ? only(g) : M()
+#> f(x -> x)
+## are they the same function, a fault behind it | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::M = g === h ? only(g) : M()
+#> f(sin ∘ abs, cos)
+#> f(identity, identity)
+## are they of one kind, a fault behind it not | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::M = typeof(g) === typeof(h) ? M() : only(g)
+#> f(x -> x, x -> x + 1)
+## a function in a field, two structs | wrong
+const F1 = Callable{Tuple{Int},Int}
+struct Hk; f::F1; end
+f(a::Hk, b::Hk)::M = same(a.f, b.f)
+#> f(Hk(x -> x), Hk(x -> x + 1))
+## items of a vector of functions | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(v::Vector{F1})::M = same(v[1], v[2])
+#> f(F1[x -> x, x -> x + 1])
+## one named type for two functions | right
+const F1 = Callable{Tuple{Int},Int}
+function f(g::F, h::F)::M where {F<:F1}; same(g, h); end
+#> f(identity, identity)
+## a named type under the function's trait, two of them | wrong
+const F1 = Callable{Tuple{Int},Int}
+function f(g::F, h::G)::M where {F<:F1,G<:F1}; same(g, h); end
+#> f(identity, abs)
+## a conversion to the function's type | wrong
+const F1 = Callable{Tuple{Int},Int}
+f(g::F1, h::F1)::M = (convert(typeof(g), h); M())
+#> f(identity, abs)
+## a method of the module's at a function, a later one at the box | wrong
+const F1 = Callable{Tuple{Int},Int}
+g2(g::F1)::Int = 1
+g2(g::Dynamic{F1})::String = "a"
+f(g::F1)::Int = g2(g)
+#> f(identity)
+#> f(Dynamic{F1}(identity))

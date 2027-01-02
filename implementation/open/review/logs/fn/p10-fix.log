@@ -1,0 +1,210 @@
+node csp14c05, 2027-01-02T05:57:21+01:00, fix: julia c871c0bf98, TraitWorld +dirty
+## are they of one kind | right
+   check: PASSES
+   f(M(), M())  gives true
+   f(M(), S())  gives false
+   = ok
+## the order of a trait of its own, sorted | right
+   check: PASSES
+   f(Ranked[S(), M()])  gives Ranked[M(), S()]
+   = ok
+## a literal list, a loop | right
+   check: PASSES
+   f(M(), S())  gives 2
+   = ok
+## a pipeline of a trait's values | right
+   check: PASSES
+   f(Scale(2.0), Shift(1.0), [1.0])  gives [4.0]
+   = ok
+## a conversion to the trait's box, by the module | right
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 12 methods f: nomethod: a box of Main.P1.X made of a value that is not known to be one: Int64 (P1.jl:30)
+   f(1)  gives Dynamic{X}(N(1))
+   = REFUSED, RUNS
+## are they of one kind, and then together | right
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P11.var"#same", arg 1, arg 2} (P11.jl:29) f: notyet: not yet: the variables of a method at Tuple{Main.P11.var"#same", arg 1, arg 2} (same) (P11.jl:29)
+   f(M(), M())  gives M()
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+## the order of a trait of its own, the greatest | right
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 14 methods f: dispatch: `maximum(::Vector{Main.P21.Ranked})` does not build: (op::typeof(max))( mapreduce_impl(f::typeof(identity), op::typeof(max), A::Vector{Main.P21.Ranked}, ifirst::Int64, (…)::Int64, blksize::Int64)::Union{Main.P21.M, Main.P21.S, Main.P21.Ranked}, mapreduc in mapreduce_impl at reduce.jl:272 (P21.jl:37)
+   f(Ranked[S(), M()])  gives S()
+   = REFUSED, RUNS
+## a literal list as a local, its items asked | right
+   check: PASSES
+   f(M(), S())  gives M()
+   = ok
+## a fold over steps | right
+   check: PASSES
+   f(Step[Scale(2.0), Scale(3.0)], [1.0])  gives [6.0]
+   = ok
+## a field of the trait's box, a value translated | right
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 12 methods f: nomethod: a box of Main.P2.X made of a value that is not known to be one: Int64 (P2.jl:30)
+   f(1)  gives Style(Dynamic{X}(N(1)))
+   = REFUSED, RUNS
+## are they of one kind, by the type of the other | right
+   check: PASSES
+   f(M(), M())  gives M()
+   f(M(), S())  gives M()
+   = ok
+## the sum of a trait's own values | right
+   check: PASSES
+   f(S(), M())  gives 3
+   = ok
+## a cache of the last value | right
+   check: PASSES
+   f(Cache(nothing), S())  gives false
+   = ok
+## a table of callbacks | right
+   check: PASSES
+   f(Hooks(Callable{Tuple{Int},Int}[x -> x + 1, x -> 2x]), 3)  gives 8
+   = ok
+## a vector of boxes, a value translated | right
+   check: PASSES
+   f(Dynamic{X}[], 1)  gives Dynamic{X}[Dynamic{X}(N(1))]
+   = ok
+## find an item | right
+   check: PASSES
+   f(X[M(), S()], S())  gives true
+   = ok
+## equality of a trait of its own | right
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 14 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P23.jl:37)
+   f(M(), S())  gives false
+   = REFUSED, RUNS
+## a value or a default | right
+   check: PASSES
+   f(nothing)  gives M()
+   f(S())  gives M()
+   = ok
+## a table of callbacks by name | right
+   check: PASSES
+   f(Dict{Symbol,Callable{Tuple{Int},Int}}(:a => x -> x + 1), :a, 3)  gives 4
+   = ok
+## a field of the trait, a value translated | right
+   check: PASSES
+   f(1)  gives Style(N(1))
+   = ok
+## an item in a vector | right
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P14.jl:29)
+   f(X[M(), S()], S())  gives true
+   = REFUSED, RUNS
+## a default body that compares | right
+   check: PASSES
+   f(M(), S())  gives false
+   = ok
+## the first that is something | right
+   check: refused: PackageCheckError: the check of Main.P34 refused 1 of 11 methods f: undeclared: nothing states what `something(::Nothing, ::arg 2)` returns (a value of an open type may be a `Some`, or `nothing`, itself: `x === nothing ? y : x` is the first that is given); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P34.jl:29) f: undeclared: nothing states what `something(::arg 1, ::arg 2)` returns (a value of an open type may be a `Some`, or `nothing`, itself: `x === nothing ? y : x` is the first that is given); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P34.jl:2
+   f(nothing, S())  gives S()
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+## two callbacks composed | right
+   check: PASSES
+   f(x -> x + 1, x -> 2x, 3)  gives 8
+   = ok
+## a struct of two fields of a trait | right
+   check: PASSES
+   f(M(), S())  gives Pair2(M(), S())
+   = ok
+## count by kind | right
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: dispatch: `setindex!(::Dict{DataType, Int64}, ::Int64, ::Type{<:Main.P15.X})` does not build: convert( DataType::Type{DataType}, key0::Type{<:Main.P15.X} )::Type{<:Main.P15.X} in setindex! at dict.jl:348 (P15.jl:32)
+   f(X[M(), S(), M()])  gives Dict{DataType, Int64}(M => 2, S => 1)
+   = REFUSED, RUNS
+## a default body that returns one of the two | right
+   check: PASSES
+   f(M(), S())  gives "mm"
+   = ok
+## a dictionary of the trait's values, a default | right
+   check: PASSES
+   f(Dict{String,X}(), "a", S())  gives S()
+   = ok
+## two callbacks in a list | right
+   check: refused: PackageCheckError: the check of Main.P45 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: more than 60 methods): Tuple{Union{arg 1, arg 2}, Int64} (P45.jl:29)
+   f(x -> x + 1, x -> 2x, 3)  gives 8
+   = REFUSED, RUNS
+## swap the two fields | right
+   check: PASSES
+   f(Pair2(M(), S()))  gives Pair2(S(), M())
+   = ok
+## sort by a key of the operation | right
+   check: PASSES
+   f(X[S(), M()])  gives X[M(), S()]
+   = ok
+## the last of a loop kept | right
+   check: PASSES
+   f(X[M(), S()])  gives S()
+   = ok
+## a dictionary of the trait's values, filled | right
+   check: PASSES
+   f(Dict{String,X}(), "a", S())  gives S()
+   = ok
+## a callback kept in a struct of its type | right
+   check: PASSES
+   f(x -> 2x)  gives 2.0
+   = ok
+## a struct of two fields of one parameter, from two values of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Type{Main.P7.Seg}, arg 1, arg 2} (P7.jl:30) f: notyet: not yet: the variables of a method at Tuple{Type{Main.P7.Seg}, arg 1, arg 2} (Seg) (P7.jl:30)
+   f(M(), M())  gives Seg{M}(M(), M())
+   f(M(), S())  RAISES METHOD: MethodError: no method matching Main.Q7.Seg(::Main.Q7.M, ::Main.Q7.S) The type `Main.Q7.Seg` exists, but no method is defined for this combination of argument types when trying to construct it. Closes
+   = refused, rightly
+## the least by a key | right
+   check: PASSES
+   f(S(), M())  gives M()
+   = ok
+## a stack | right
+   check: PASSES
+   f(Stack(X[]), S())  gives S()
+   = ok
+## a print of both | right
+   check: PASSES
+   f(M(), S())  gives "M() and S()"
+   = ok
+## a union's variable with a default result | right
+   check: PASSES
+   f([1, 2])  gives 3
+   f(Float64[])  gives 0.0
+   = ok
+## equal by value | right
+   check: PASSES
+   f(M(), S())  gives false
+   = ok
+## the least of a vector by a key | right
+   check: PASSES
+   f(X[S(), M()])  gives M()
+   = ok
+## a small list of two, mapped | right
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 11 methods f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P28.jl:29)
+   f(M(), S())  gives [M(), M()]
+   = REFUSED, RUNS
+## a literal list of a trait's values with a later push | wrong, an easy slip
+   check: refused: PackageCheckError: the check of Main.P38 refused 1 of 11 methods f: undeclared: nothing states what `push!(::Vector{E} where E<:arg 1, ::arg 2)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P38.jl:29)
+   f(M(), M())  gives 2
+   f(M(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q38.S to an object of type Main.Q38.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## a union's variable, the mean | right
+   check: PASSES
+   f([1, 2])  gives 1.5
+   f([1.5])  gives 1.5
+   = ok
+## are they the same object | right
+   check: PASSES
+   f(M(), M())  gives true
+   f(M(), S())  gives false
+   = ok
+## the order of a trait of its own | right
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 14 methods f: undeclared: nothing states what `min(::arg 1, ::arg 2)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P19.jl:37)
+   f(S(), M())  gives M()
+   = REFUSED, RUNS
+## a literal list returned | right
+   check: refused: PackageCheckError: the check of Main.P29 refused 1 of 11 methods f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P29.jl:29)
+   f(M(), S())  gives X[M(), S()]
+   = REFUSED, RUNS
+## a copy of a value replaced in a loop | right
+   check: PASSES
+   f(M(), 2)  gives S()
+   = ok
+## a union's variable, a table by kind | right
+   check: PASSES
+   f([1, 2])  gives "whole"
+   f(["a"])  gives "text"
+   = ok
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;
+wrong passes: 0, programs: 49

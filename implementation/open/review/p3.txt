@@ -1,0 +1,259 @@
+## a tie of two places, both of the trait | wrong
+g(x::X, y)::M = M()
+g(x, y::X)::M = M()
+f(x::X, y::X)::M = g(x, y)
+#> f(M(), M())
+## a tie at members | wrong
+g(x::M, y::X)::M = M()
+g(x::X, y::M)::M = M()
+f(x::X, y::X)::M = op(x) === op(y) ? g(x, y) : M()
+#> f(M(), M())
+#> f(S(), M())
+## a tie in a keyword call | wrong
+function g(x::M, y::T; k::Int = 1)::M where {T}; M(); end
+function g(x::T, y::M; k::Int = 1)::M where {T}; M(); end
+function f(x::M, y::T)::M where {T}; g(x, y; k = 2); end
+#> f(M(), 1)
+#> f(M(), M())
+## a tie of constructors | wrong
+struct W; n::Int; W(x::M, y::T) where {T} = new(1); W(x::T, y::M) where {T} = new(2); end
+function f(x::M, y::T)::W where {T}; W(x, y); end
+#> f(M(), 1)
+#> f(M(), M())
+## a tie of a callable struct | wrong
+struct C end
+(c::C)(x::M, y::T) where {T} = M()
+(c::C)(x::T, y::M) where {T} = M()
+function f(c::C, x::M, y::T)::M where {T}; c(x, y); end
+#> f(C(), M(), 1)
+#> f(C(), M(), M())
+## a tie of the module's methods of Base's function | wrong
+Base.:+(x::M, y::X)::M = M()
+Base.:+(x::X, y::M)::M = M()
+f(x::M, y::X)::M = x + y
+#> f(M(), S())
+#> f(M(), M())
+## a tie with Base's own method, ==(::Any, ::Missing) | wrong
+Base.:(==)(x::N, y::Any)::Bool = false
+function f(x::N, y::T)::Bool where {T}; x == y; end
+#> f(N(1), 1)
+#> f(N(1), missing)
+## a tie in a closure's call | wrong
+function g(x::M, y::T)::M where {T}; M(); end
+function g(x::T, y::M)::M where {T}; M(); end
+function f(x::M, v::Vector{T})::Vector{M} where {T}; map(y -> g(x, y), v); end
+#> f(M(), [1])
+#> f(M(), [M()])
+## a tie of varargs | wrong
+g(x::M, ys::Any...)::M = M()
+function g(x::T, y::M)::M where {T}; M(); end
+function f(x::M, y::T)::M where {T}; g(x, y); end
+#> f(M(), 1)
+#> f(M(), M())
+## a tie settled by a third | right
+function g(x::M, y::T)::M where {T}; M(); end
+function g(x::T, y::M)::M where {T}; M(); end
+g(x::M, y::M)::M = M()
+function f(x::M, y::T)::M where {T}; g(x, y); end
+#> f(M(), 1)
+#> f(M(), M())
+## a tie at three places, two thirds settle a part each | wrong
+function g(x::M, y::T, z::U)::M where {T,U}; M(); end
+function g(x::T, y::M, z::U)::M where {T,U}; M(); end
+g(x::M, y::M, z::M)::M = M()
+function f(x::M, y::T, z::U)::M where {T,U}; g(x, y, z); end
+#> f(M(), 1, 1)
+#> f(M(), M(), M())
+#> f(M(), M(), 1)
+## a tie settled by two that share the meeting | right
+function g(x::M, y::T, z::U)::M where {T,U<:Union{M,S}}; M(); end
+function g(x::T, y::M, z::U)::M where {T,U<:Union{M,S}}; M(); end
+g(x::M, y::M, z::M)::M = M()
+g(x::M, y::M, z::S)::M = M()
+function f(x::M, y::T, z::U)::M where {T,U<:Union{M,S}}; g(x, y, z); end
+#> f(M(), M(), M())
+#> f(M(), M(), S())
+## a tie that no value of the bound meets | right
+function g(x::M, y::T)::M where {T}; M(); end
+function g(x::T, y::O)::M where {T}; M(); end
+f(x::X, y::X)::M = g(M(), y)
+#> f(M(), M())
+#> f(M(), N(1))
+## a narrower method of two values, another result | wrong
+function g(x::T, y::T)::T where {T}; x; end
+g(x::M, y::M)::Int = 1
+function f(x::T)::T where {T}; g(x, x); end
+#> f(1)
+#> f(M())
+## a narrower method on a container, another result | wrong
+function g(v::Vector{T})::T where {T}; v[1]; end
+g(v::Vector{M})::Int = 1
+function f(v::Vector{T})::T where {T}; g(v); end
+#> f([1])
+#> f([M()])
+## a narrower method with a keyword, another result | wrong
+function g(x::T; k::Int = 1)::T where {T}; x; end
+g(x::M; k::Int = 1)::Int = 1
+function f(x::T)::T where {T}; g(x; k = 2); end
+#> f(1)
+#> f(M())
+## a narrower method, another result, no result written | wrong
+g(x) = x
+g(x::M) = 1
+function f(x::T)::T where {T}; g(x); end
+#> f(1)
+#> f(M())
+## a narrower method for a union of a family | wrong
+function g(v::Vector{T})::Vector{T} where {T}; v; end
+g(v::Union{Vector{M},Vector{S}})::Vector{M} = M[]
+function f(v::Vector{T})::Vector{T} where {T}; g(v); end
+#> f([1])
+#> f([S()])
+## the member's own operation beside the trait's default, at two traits | wrong
+@trait Z begin
+ oz(z::Z, x::X)::M = M()
+end
+oz(z::O, x::N)::M = M()
+oz(z::Z, x::M)::M = M()
+@implement Z O
+@implement Z M
+f(z::Z, x::X)::M = oz(z, x)
+#> f(O(1), M())
+#> f(O(1), N(1))
+#> f(M(), N(1))
+## a trait with a parameter left open, two values | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+f(a::Coll, b::Coll)::M = same(fst(a), fst(b))
+#> f([1], [2])
+#> f([1], ["a"])
+## a trait with a parameter under a trait, two values | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+f(a::Coll{<:X}, b::Coll{<:X})::M = same(fst(a), fst(b))
+#> f([M()], [S()])
+## a trait at a union | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+function f(a::Coll{T})::M where {T<:Union{Int,Float64}}; only(fst(a)); end
+#> f([1])
+#> f([1.0])
+## one trait value, its parameter read twice | right
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+f(a::Coll)::M = same(fst(a), fst(a))
+#> f([1])
+## a vector of collections, each opened | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+f(v::Vector{Coll})::M = same(fst(v[1]), fst(v[2]))
+#> f(Coll[[1], ["a"]])
+## a loop over collections, one call, two rounds | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+function f(v::Vector{Coll})::M
+    prev = nothing
+    for c in v
+        cur = fst(c)
+        prev === nothing || return same(prev, cur)
+        prev = cur
+    end
+    return M()
+end
+#> f(Coll[[1], ["a"]])
+## the default body of an operation, two values of the trait | wrong
+@trait Z begin
+ o1(z::Z)::M
+ o2(z::Z, w::Z)::M = same(z, w)
+end
+o1(z::M)::M = z
+o1(z::S)::M = M()
+@implement Z M
+@implement Z S
+f(z::Z, w::Z)::M = o2(z, w)
+#> f(M(), S())
+## the default body of an operation, Self and the trait | wrong
+@trait Z begin
+ o1(z::Z)::M
+ o2(z::Z, w::Self)::M = same(z, w)
+end
+o1(z::M)::M = z
+o1(z::S)::M = M()
+@implement Z M
+@implement Z S
+function f(z::T, w::T)::M where {T<:Z}; o2(z, w); end
+#> f(M(), M())
+#> f(S(), S())
+## Self at two values of the trait | wrong
+@trait Z begin
+ o2(z::Z, w::Self)::M
+end
+o2(z::M, w::M)::M = z
+o2(z::S, w::S)::M = M()
+@implement Z M
+@implement Z S
+f(z::Z, w::Z)::M = o2(z, w)
+#> f(M(), M())
+#> f(M(), S())
+## Self given back, added to another | wrong
+@trait Z begin
+ o2(z::Z, w::Self)::M
+ o3(z::Z)::Self
+end
+o2(z::M, w::M)::M = z
+o2(z::S, w::S)::M = M()
+o3(z::M)::M = z
+o3(z::S)::S = z
+@implement Z M
+@implement Z S
+f(z::Z, w::Z)::M = o2(z, o3(w))
+#> f(M(), S())
+## Self given back, with itself | right
+@trait Z begin
+ o2(z::Z, w::Self)::M
+ o3(z::Z)::Self
+end
+o2(z::M, w::M)::M = z
+o2(z::S, w::S)::M = M()
+o3(z::M)::M = z
+o3(z::S)::S = z
+@implement Z M
+@implement Z S
+f(z::Z)::M = o2(z, o3(z))
+#> f(M())
+#> f(S())
+#> f(Dynamic{Z}(S()))
+## a member that comes later, two methods at two traits | wrong
+g(x::X)::M = M()
+g(y::Y)::M = M()
+f(x::X)::M = g(x)
+#+ struct L end
+#+ op(x::L)::M = M()
+#+ oy(x::L)::M = M()
+#+ @implement X L
+#+ @implement Y L
+#> f(After.L())
+## a later member, a test for it cannot be known | right
+f(x::X)::M = x isa M ? x : op(x)
+#+ struct L end
+#+ op(x::L)::M = M()
+#+ @implement X L
+#> f(After.L())

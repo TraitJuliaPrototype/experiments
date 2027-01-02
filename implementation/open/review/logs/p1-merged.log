@@ -1,0 +1,203 @@
+node csp14c05, 2027-01-02T05:44:49+01:00, merged: julia c871c0bf98, TraitWorld ec2d7dd
+## map over a tuple | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P8.M, ::Main.P8.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## a tuple of any number | wrong
+   check: PASSES
+   f((M(), S()))  RAISES METHOD: MethodError: no method matching same(::Main.P16.M, ::Main.P16.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = WRONG PASS
+## x === y guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P24 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P24.var"#only", Dynamic{arg 1}} (P24.jl:29)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q24.var"#only")(::Main.Q24.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q24.v
+   = refused, rightly
+## [x] is a Vector{typeof(y)} | wrong
+   check: refused: PackageCheckError: the check of Main.P32 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P32.var"#only", Dynamic{arg 1}} (P32.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q32.var"#only")(::Main.Q32.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q32.v
+   = refused, rightly
+## isdefined | wrong
+   check: PASSES
+   f(N(1))  RAISES METHOD: MethodError: no method matching (::Main.P40.var"#only")(::Main.P40.N) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.P40.v
+   = WRONG PASS
+## a variable bounded by either trait, a method at each | wrong
+   check: refused: PackageCheckError: the check of Main.P48 refused 1 of 11 methods f: dispatch: an ambiguity for a member of the traits: Tuple{Main.P48.var"#g", Union{Dynamic{T}, Dynamic{T}}} (P48.jl:31)
+   f(S())  gives M()
+   f(M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q48.M) is ambiguous. Candidates: g(y::Main.Q48.Y) @ Main.Q48 Q48.jl:30 g(x::Main.Q48.X) @ Main.Q48 Q48.jl:29 Possible fix, define g(::All{Main.Q48.X, Main.Q48.Y}) 
+   = refused, rightly
+## one call in a loop, two rounds | wrong
+   check: PASSES
+   f(M(), M())  gives 1
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P1.M, ::Main.P1.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## a helper with no written result, called twice | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P9.var"#same", arg 2, arg 2} (P9.jl:31)
+   f(Holder(M()), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q9.M, ::Main.Q9.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## varargs, two | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P17.M, ::Main.P17.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = WRONG PASS
+## typeof(x) === typeof(y) guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P25 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P25.var"#only", Dynamic{arg 1}} (P25.jl:29)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q25.var"#only")(::Main.Q25.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q25.v
+   = refused, rightly
+## two fields, === guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P33 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P33.var"#only", Main.P33.Two} (P33.jl:30)
+   f(Two(M(), M()))  RAISES METHOD: MethodError: no method matching (::Main.Q33.var"#only")(::Main.Q33.Two) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q33
+   = refused, rightly
+## nameof the type | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.P41.var"#only")(::Main.P41.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.P41.v
+   = WRONG PASS
+## a field read in a loop, two rounds | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P2.var"#same", arg 2, arg 2} (P2.jl:34)
+   f(Holder(M()), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q2.M, ::Main.Q2.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a closure called twice | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P10.var"#same", arg 2, arg 2} (P10.jl:30)
+   f(Holder(M()), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q10.M, ::Main.Q10.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## varargs, three of three types, a method for each pair | wrong
+   check: PASSES
+   f(M(), M(), M())  gives M()
+   f(M(), M(), S())  gives M()
+   f(M(), S(), N(1))  RAISES METHOD: MethodError: no method matching g(::Main.P18.M, ::Main.P18.S, ::Main.P18.N) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Any, :
+   = WRONG PASS
+## typeof(x) == typeof(y) guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P26 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P26.var"#only", Dynamic{arg 1}} (P26.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q26.var"#only")(::Main.Q26.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q26.v
+   = refused, rightly
+## ismutable | wrong
+   check: refused: PackageCheckError: the check of Main.P34 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P34.var"#only", Dynamic{arg 1}} (P34.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q34.var"#only")(::Main.Q34.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q34.v
+   = refused, rightly
+## a box is a value of the trait: isa Dynamic | wrong
+   check: refused: PackageCheckError: the check of Main.P42 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P42.var"#only", Dynamic{arg 1}} (P42.jl:29)
+   f(Dynamic{X}(M()))  RAISES METHOD: MethodError: no method matching (::Main.Q42.var"#only")(::Dynamic{Main.Q42.X}) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::M
+   = refused, rightly
+## a while loop, the first value before it | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P3.M, ::Main.P3.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## two items of a vector of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P11.var"#same", Main.P11.X, Main.P11.X} (P11.jl:29)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q11.M, ::Main.Q11.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a splat of varargs, three of three types | wrong
+   check: PASSES
+   f(M(), S(), N(1))  RAISES METHOD: MethodError: no method matching g(::Main.P19.M, ::Main.P19.S, ::Main.P19.N) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Any, :
+   = WRONG PASS
+## x isa typeof(y) guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P27 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P27.var"#only", Dynamic{arg 1}} (P27.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q27.var"#only")(::Main.Q27.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q27.v
+   = refused, rightly
+## isbitstype | wrong
+   check: refused: PackageCheckError: the check of Main.P35 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P35.var"#only", Dynamic{arg 1}} (P35.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q35.var"#only")(::Main.Q35.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q35.v
+   = refused, rightly
+## a method for the box beside the trait's, another result | wrong
+   check: refused: PackageCheckError: the check of Main.P43 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Main.P43.M}, Int64} (P43.jl:31)
+   f(Dynamic{X}(M()))  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q43.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## a loop whose value is carried in a tuple | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P4.M, ::Main.P4.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## items of a vector of the trait, in a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P12.var"#same", Main.P12.X, Main.P12.X} (P12.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q12.M, ::Main.Q12.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## keywords | wrong
+   check: PASSES
+   f(; x = M(), y = S())  RAISES METHOD: MethodError: no method matching same(::Main.P20.M, ::Main.P20.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = WRONG PASS
+## typeof(x) <: typeof(y) guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P28.var"#only", Dynamic{arg 1}} (P28.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q28.var"#only")(::Main.Q28.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q28.v
+   = refused, rightly
+## isbits | wrong
+   check: refused: PackageCheckError: the check of Main.P36 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P36.var"#only", Dynamic{arg 1}} (P36.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q36.var"#only")(::Main.Q36.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q36.v
+   = refused, rightly
+## a test for another trait guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P44 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P44.var"#only", Dynamic{All{arg 1, Main.P44.Y}}} (P44.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.Q44.var"#only")(::Main.Q44.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q44.v
+   = refused, rightly
+## a comprehension of one call | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P5.M, ::Main.P5.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## two places of a dictionary | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P13.var"#same", Main.P13.X, Main.P13.X} (P13.jl:29)
+   f(Dict{Symbol,X}(:a => M(), :b => S()))  RAISES METHOD: MethodError: no method matching same(::Main.Q13.M, ::Main.Q13.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a captured variable assigned again | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P21.var"#same", Any, Dynamic{arg 1}} (P21.jl:31)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q21.S, ::Main.Q21.M) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## two named variables, T === U guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P29 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P29.var"#only", T} (P29.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q29.var"#only")(::Main.Q29.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q29.v
+   = refused, rightly
+## Base.issingletontype | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching (::Main.P37.var"#only")(::Main.P37.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.P37.v
+   = WRONG PASS
+## a test for the type parameter of a family | wrong
+   check: refused: PackageCheckError: the check of Main.P45 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P45.var"#only", Vector{Main.P45.M}} (P45.jl:29)
+   f([M()])  RAISES METHOD: MethodError: no method matching (::Main.Q45.var"#only")(::Vector{Main.Q45.M}) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Ma
+   = refused, rightly
+## ntuple of one call | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P6.M, ::Main.P6.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## a reference read twice | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Base.RefValue{arg 2}, ::<:Main.P14.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P14.jl:29) f: nomethod: no method for some type of the call: Tuple{Main.P14.var"#same", arg 2, arg 2} (P14.jl:29)
+   f(Ref{X}(M()), S())  RAISES METHOD: MethodError: no method matching same(::Main.Q14.M, ::Main.Q14.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## foldl over a vector of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Main.P22.X}, Base._InitialValue} (P22.jl:29) f: nomethod: no method for some type of the call: Tuple{Main.P22.var"#same", Main.P22.X, Main.P22.X} (P22.jl:29)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q22.M, ::Main.Q22.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## two named variables, T <: U guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P30 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P30.var"#only", T} (P30.jl:29)
+   f(M(), M())  RAISES METHOD: MethodError: no method matching (::Main.Q30.var"#only")(::Main.Q30.M) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q30.v
+   = refused, rightly
+## fieldcount | wrong
+   check: refused: PackageCheckError: the check of Main.P38 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P38.var"#only", Dynamic{arg 1}} (P38.jl:29)
+   f(N(1))  RAISES METHOD: MethodError: no method matching (::Main.Q38.var"#only")(::Main.Q38.N) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q38.v
+   = refused, rightly
+## two methods at two traits, a value of both | wrong
+   check: refused: PackageCheckError: the check of Main.P46 refused 1 of 11 methods f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P46.var"#g", <:Main.P46.X} (P46.jl:31) f: dispatch: at Tuple{Main.P46.var"#g", Dynamic{All{arg 1, Main.P46.Y}}} dispatch does not choose Tuple{Main.P46.var"#g", Main.P46.Y} (an ambiguity or another method) (P46.jl:31)
+   f(S())  gives M()
+   f(M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q46.M) is ambiguous. Candidates: g(y::Main.Q46.Y) @ Main.Q46 Q46.jl:30 g(x::Main.Q46.X) @ Main.Q46 Q46.jl:29 Possible fix, define g(::All{Main.Q46.X, Main.Q46.Y}) 
+   = refused, rightly
+## map of one call | wrong
+   check: PASSES
+   f(M(), S())  RAISES METHOD: MethodError: no method matching same(::Main.P7.M, ::Main.P7.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = WRONG PASS
+## a tuple of two | wrong
+   check: PASSES
+   f((M(), S()))  RAISES METHOD: MethodError: no method matching same(::Main.P15.M, ::Main.P15.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = WRONG PASS
+## a global of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Base.RefValue{arg 1}, ::<:Main.P23.X)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P23.jl:30) f: nomethod: no method for some type of the call: Tuple{Main.P23.var"#same", arg 1, arg 1} (P23.jl:30)
+   f(S())  RAISES METHOD: MethodError: no method matching same(::Main.Q23.M, ::Main.Q23.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## two named variables, a vector of one is a vector of the other | wrong
+   check: refused: PackageCheckError: the check of Main.P31 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P31.var"#only", Vector{U}} (P31.jl:29)
+   f([M()], [M()])  RAISES METHOD: MethodError: no method matching (::Main.Q31.var"#only")(::Vector{Main.Q31.M}) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Ma
+   = refused, rightly
+## hasproperty | wrong
+   check: refused: PackageCheckError: the check of Main.P39 refused 1 of 11 methods f: undeclared: nothing states what `hasproperty(::<:Main.P39.X, ::Symbol)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P39.jl:29) f: nomethod: no method for some type of the call: Tuple{Main.P39.var"#only", Dynamic{arg 1}} (P39.jl:29)
+   f(N(1))  RAISES METHOD: MethodError: no method matching (::Main.Q39.var"#only")(::Main.Q39.N) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q39.v
+   = refused, rightly
+## one value known by either trait, a method at each | wrong
+   check: refused: PackageCheckError: the check of Main.P47 refused 1 of 11 methods f: dispatch: an ambiguity for a member of the traits: Tuple{Main.P47.var"#g", Union{Dynamic{arg 1}, Dynamic{arg 1}}} (P47.jl:31)
+   f(S())  gives M()
+   f(M())  RAISES AMBIGUOUS: MethodError: g(::Main.Q47.M) is ambiguous. Candidates: g(y::Main.Q47.Y) @ Main.Q47 Q47.jl:30 g(x::Main.Q47.X) @ Main.Q47 Q47.jl:29 Possible fix, define g(::All{Main.Q47.X, Main.Q47.Y}) 
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;
+wrong passes: 16, programs: 48

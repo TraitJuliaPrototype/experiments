@@ -1,0 +1,59 @@
+twelve modules                   all        one  93, takes 184:  34 %   (alone 15, refused 22)
+twelve modules                   number     one  70, takes  28:  71 %   (alone 9, refused 8)
+twelve modules                   no number  one  23, takes 156:  13 %   (alone 6, refused 14)
+without Uncertain                all        one  47, takes 174:  21 %   (alone 9, refused 22)
+without Uncertain                number     one  24, takes  18:  57 %   (alone 3, refused 8)
+without Uncertain                no number  one  23, takes 156:  13 %   (alone 6, refused 14)
+without Uncertain, Numerics      all        one  26, takes 164:  14 %   (alone 7, refused 22)
+without Uncertain, Numerics      number     one   4, takes  11:  27 %   (alone 1, refused 8)
+without Uncertain, Numerics      no number  one  22, takes 153:  13 %   (alone 6, refused 14)
+without ODECore                  all        one  71, takes  69:  51 %   (alone 9, refused 3)
+without ODECore                  number     one  66, takes  17:  80 %   (alone 9, refused 0)
+without ODECore                  no number  one   5, takes  52:   9 %   (alone 0, refused 3)
+ODECore                          all        one  22, takes 115:  16 %   (alone 6, refused 19)
+ODECore                          number     one   4, takes  11:  27 %   (alone 0, refused 8)
+ODECore                          no number  one  18, takes 104:  15 %   (alone 6, refused 11)
+one type, no number bound:
+    Numerics Numerics.jl:249 march U
+    CSVCore CSVCore.jl:39 parsecell! T<:CSVCell
+    CSVCore CSVCore.jl:44 parsecell! T<:CSVCell
+    ODECore core.jl:565 jacobian! T, P, F, J
+    ODECore core.jl:640 core_jacobian! T, F, J
+    ODECore core.jl:664 core_problem T, P
+    ODECore core.jl:863 ParamIntegrator U, T, P
+    ODECore core.jl:1041 at T, P
+    ODECore core.jl:1342 step_interp! T
+    ODECore core.jl:1348 advance! T, M
+    ODECore core.jl:1378 tsit5_step! T
+    ODECore core.jl:1409 initdt T
+    ODECore core.jl:1457 interpolate T
+    ODECore core.jl:1483 _all_callbacks U, T, P
+    ODECore core.jl:1504 solve_ode T, P
+    ODECore core.jl:1506 solve_ode T, P
+    ODECore core.jl:1525 init_ode T, P
+    ODECore core.jl:1527 init_ode T, P
+    ODECore core.jl:1604 tsit5_init T
+    ODECore core.jl:1750 tsit5_advance! T
+    ODECore frontend.jl:147 _promoted D<:ODECore.DualNumber
+    TraitArrayTools TraitArrayTools.jl:63 linear_at E<:TraitArrayTools.Interpolable
+    TraitArrayTools TraitArrayTools.jl:121 at E<:TraitArrayTools.Interpolable
+ODECore	core.jl:1021	ODESolution	exported	T<:ODECore.StateNumber, P	T,P	T,P	takes	Tuple{Type{ODESolution}, Vector{Float64}, Array{Vector{T}, 1}, Symbol, Int64, Int64, Int64, ODEProblemTrait{T, P}, Any, Union{Nothing, Dynamic{IndexProvider{Symbol}}}, Vector{Float64}, Vector{P}, Union{Nothing, ODECore.Interpolant{Vector{T}, Float64}}} where {T<:ODECore.StateNumber, P}
+ODECore	core.jl:1038	times	exported	T, P	T,P	T,P	takes	Tuple{typeof(TraitArrayTools.times), ODESolution{T, P}} where {T, P}
+ODECore	core.jl:1104	parameter_values	exported	T, P	T,P	T,P	takes	Tuple{typeof(TraitIndexing.parameter_values), ODESolution{T, P}} where {T, P}
+ODECore	core.jl:1114	getseries	exported	T, U<:Indexable{T}	T,U	T,U	takes	Tuple{typeof(getseries), All{Trajectory{U, Float64}, IndexProvider{Symbol}}, Symbol} where {T, U<:Indexable{T}}
+ODECore	core.jl:1537	attach!	internal	U, T, P	U,T,P	U,T,P	takes	Tuple{typeof(ODECore.attach!), ODECore.ParamIntegrator{U, T, P}, ODECore.CoreIntegrator{U, T}, Any} where {U, T, P}
+ODECore	core.jl:221	EnteredCallbacks	exported	U, T, P	U,T,P	U,T,P	takes	Tuple{Type{ODECore.EnteredCallbacks}, Array{Callback{U, T, P}, 1}, Array{EventCallback{U, T, P}, 1}, Array{VectorEventCallback{U, T, P}, 1}} where {U, T, P}
+ODECore	core.jl:353	push_step!	exported	T	T	T	takes	Tuple{typeof(ODECore.push_step!), ODECore.Tsit5Steps{T}, Float64, Float64, Float64, Vector{T}, NTuple{7, Vector{T}}} where T
+ODECore	core.jl:633	core_rhs!	internal	T	T	T	takes	Tuple{typeof(ODECore.core_rhs!), ODECore.CoreProblem{T, F, J} where {F<:Callable{Tuple{Vector{T}, Vector{T}, Float64}, Nothing}, J<:Callable{Tuple{Matrix{T}, Vector{T}, Float64}, Nothing}}, Vector{T}, Vector{T}, Float64} where T
+ODECore	core.jl:754	event_initialize!	exported	U, T, P	U,T,P	U,T,P	takes	Tuple{typeof(ODECore.event_initialize!), ODECore.FunctionEventCallback{U, T, P, C, A, N, I} where {C<:Callable{Tuple{U, T, Dynamic{IntegratorView{U, T, P}}}, Float64}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, N<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}}, Nothing}, I<:Cal
+ODECore	core.jl:769	vector_event_condition!	exported	U, T, P	U,T,P	U,T,P	takes	Tuple{typeof(vector_event_condition!), ODECore.FunctionVectorEventCallback{U, T, P, C, A, I} where {C<:Callable{Tuple{Vector{Float64}, U, T, Dynamic{IntegratorView{U, T, P}}}, Nothing}, A<:Callable{Tuple{Dynamic{IntegratorView{U, T, P}}, Vector{Int8}}, Nothing}, I<:Callable{Tuple{U, T, Dynamic{Integ
+ODECore	core.jl:815	_enter_callback!	internal	U, T, P	U,T,P	U,T,P	takes	Tuple{typeof(ODECore._enter_callback!), ODECore.EnteredCallbacks{U, T, P}, ContinuousCallback} where {U, T, P}
+ODECore	core.jl:877	add_tstop!	exported	U, T	U,T	U,T	takes	Tuple{typeof(add_tstop!), ODECore.ParamIntegrator{U, T}, T} where {U, T}
+ODECore	frontend.jl:115	_jacobian_box	internal	T<:ODECore.StateNumber, P	T	T	takes	Tuple{typeof(ODECore._jacobian_box), Any, P, Vector{T}} where {T<:ODECore.StateNumber, P}
+ODECore	frontend.jl:162	_remade	internal	T<:ODECore.StateNumber, P	T	T	takes	Tuple{typeof(ODECore._remade), ODEProblem, Vector{T}, Tuple{Float64, Float64}, P, Any} where {T<:ODECore.StateNumber, P}
+ODECore	frontend.jl:40	mass_matrix	exported	F, TJ, TMM	F,TJ,TMM	F,TJ,TMM	takes	Tuple{typeof(ODECore.mass_matrix), ODEFunction{F, TJ, TMM}} where {F, TJ, TMM}
+PlotCore	PlotCore.jl:50	npoints	exported	P<:AbstractVector{<:Floatable}	P	P	takes	Tuple{typeof(npoints), AbstractVector{P}} where P<:(AbstractVector{<:Floatable})
+SortedMaps	SortedMaps.jl:106	between	exported	K, V	K,V	K,V	takes	Tuple{typeof(SortedMaps.between), SortedMaps.SortedMap{K, V}, Any, Any} where {K, V}
+SortedMaps	SortedMaps.jl:92	first	exported	K, V	K,V	K,V	takes	Tuple{typeof(first), SortedMaps.SortedMap{K, V}} where {K, V}
+TableCore	TableCore.jl:220	othersummary	internal	E	E	E	takes	Tuple{typeof(TraitTables.TableCore.othersummary), Column{E}, String, Int64, Int64, String} where E
+TraitArrayTools	TraitArrayTools.jl:90	DiffEqArray	exported	E<:TraitArrayTools.Interpolable	E	E	takes	Tuple{Type{DiffEqArray}, Indexable{<:Indexable{E}}, Indexable{<:Floatable}} where E<:TraitArrayTools.Interpolable

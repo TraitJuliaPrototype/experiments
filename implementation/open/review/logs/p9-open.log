@@ -1,0 +1,119 @@
+node csp14c02, 2027-01-02T05:51:18+01:00, open: julia c871c0bf98, TraitWorld a4800b6
+## Base's function of the module at a trait: the result not written, two kinds | wrong
+   check: PASSES
+   f(M(), S())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Main.P10.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candidate
+   = WRONG PASS
+## the trait's function in its own module at keywords, another result at a member | wrong
+   check: PASSES
+   f(M())  gives 1
+   f(N(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+## a part that is another variable, two vectors | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Main.P1.X (P1.jl:31) f: notyet: not yet: the pass raised StackOverflowError: at the entry's declared result, at T = <:Main.P1.X (P1.jl:31)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q1.M}, ::Vector{Main.Q1.X}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched
+   = refused, rightly
+## three values added, a method of the module | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 13 methods f: undeclared: nothing states what `+(::Main.P11.M, ::arg 2, ::Main.P11.M)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P11.jl:31)
+   f(M(), S(), S())  RAISES AMBIGUOUS: MethodError: +(::Main.Q11.M, ::Main.Q11.M) is ambiguous. Candidates: +(x::Main.Q11.M, y::Main.Q11.X) @ Main.Q11 Q11.jl:29 +(x::Main.Q11.X, y::Main.Q11.M) @ Main.Q11 Q11.jl:30 
+   f(M(), M(), S())  RAISES AMBIGUOUS: MethodError: +(::Main.Q11.M, ::Main.Q11.M) is ambiguous. Candidates: +(x::Main.Q11.M, y::Main.Q11.X) @ Main.Q11 Q11.jl:29 +(x::Main.Q11.X, y::Main.Q11.M) @ Main.Q11 Q11.jl:30 
+   = refused, rightly
+## a closure over a value that is one of two | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P21.var"#f##0#f##1"{arg 1}, Main.P21.var"#f##0#f##1"{arg 2}}, arg 1} (P21.jl:32)
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  RAISES METHOD: MethodError: no method matching same(::Main.Q21.M, ::Main.Q21.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a part that is another variable, one method | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Main.P2.X (P2.jl:30) f: notyet: not yet: the pass raised StackOverflowError: at the entry's declared result, at T = <:Main.P2.X (P2.jl:30)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q2.X}, ::Vector{Main.Q2.M}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Vector
+   = refused, rightly
+## a method of the module for Base's function at three places, tie | wrong
+   check: PASSES
+   f(M(), S(), S())  gives M()
+   f(M(), M(), S())  RAISES AMBIGUOUS: MethodError: clamp(::Main.P12.M, ::Main.P12.M, ::Main.P12.S) is ambiguous. Candidates: clamp(x::Main.P12.X, y::Main.P12.M, z::Main.P12.X) @ Main.P12 P12.jl:30 clamp(x::Main.P12.M, y::Main.P12.X, z::Ma
+   = WRONG PASS
+## a closure over a value that is one of two, right | right
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P22.var"#f##0#f##1"{arg 1}, Main.P22.var"#f##0#f##1"{arg 2}}} (P22.jl:32)
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  gives M()
+   = REFUSED, RUNS
+## the same with a plain bound | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P3.var"#g", Vector{Union{U, T}}, Vector{T}} (P3.jl:30)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q3.X}, ::Vector{Main.Q3.M}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Vector
+   = refused, rightly
+## a method of the module for Base's function at a variable and a member, tie | wrong
+   check: PASSES
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: mod(::Main.P13.M, ::Main.P13.M) is ambiguous. Candidates: mod(x::Main.P13.M, y::T) where T<:Main.P13.X @ Main.P13 P13.jl:29 mod(x::T, y::Main.P13.M) where T<:Main.P13.X @ Main.P13 P13.jl:
+   = WRONG PASS
+## a closure over a value that is a member or a trait's, called | wrong
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P23.var"#f##0#f##1"{Int64}, Main.P23.var"#f##0#f##1"{arg 1}}} (P23.jl:32)
+   f(M(), 1)  gives M()
+   f(M(), 2)  RAISES METHOD: MethodError: no method matching op(::Int64) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q23.N) @ Main.Q23 Q23.j
+   = refused, rightly
+## a part that is another variable, pushed | right
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Main.P4.X (P4.jl:29) f: notyet: not yet: the pass raised StackOverflowError: at the entry's declared result, at T = <:Main.P4.X (P4.jl:29)
+   f([M()], M())  gives [M(), M()]
+   f(X[M()], S())  gives X[M(), S()]
+   f(X[M()], nothing)  gives X[M()]
+   = REFUSED, RUNS
+## a method of the module for Base's function, a tie with no open value | right
+   check: PASSES
+   f(M(), S())  gives M()
+   f(M(), M())  gives M()
+   = ok
+## get with a default of the value's type or nothing | right
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at D = <:Any (P5.jl:29)
+   f(Dict(1 => 2), 1, nothing)  gives 2
+   f(Dict(1 => 2), 2, 5)  gives 5
+   = REFUSED, RUNS
+## the module's order of two kinds of its trait's values, a tie | wrong
+   check: PASSES
+   f(X[], M(), S())  gives true
+   f(X[], M(), M())  RAISES AMBIGUOUS: MethodError: isless(::Main.P15.M, ::Main.P15.M) is ambiguous. Candidates: isless(x::Main.P15.M, y::Main.P15.X) @ Main.P15 P15.jl:29 isless(x::Main.P15.X, y::Main.P15.M) @ Main.P15 P15.jl:30 
+   = WRONG PASS
+## replace nothing by a default | right
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Any (P6.jl:29)
+   f(nothing, 1)  gives 1
+   f(2, 1)  gives 2
+   = REFUSED, RUNS
+## the module's conversion to its trait's box | right
+   check: refused: DeclarationError: the method convert(::Type{Dynamic{Main.P16.X}}, n::Int64) @ Main.P16 P16.jl:32 at P16.jl:32 (Main.P16), defined after the end of Main.P6, changes what Main.P6's checked entries run (traits §14.3, §12.2): Main.P16 answers for it, not Main.P6: PackageCheckError: the check of Main.P6 refused 1 of 1 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Any (P6.jl:29)
+   f(1)  gives Dynamic{X}(Wrapped(1))
+   = REFUSED, RUNS
+## replace missing by a default | right
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Main.P7.X (P7.jl:29) f: notyet: not yet: the pass raised StackOverflowError: at the entry's declared result, at T = <:Main.P7.X (P7.jl:29)
+   f(missing, M())  gives M()
+   f(S(), S())  gives S()
+   = REFUSED, RUNS
+## the module's getindex at a trait and a narrower index | wrong
+   check: PASSES
+   f(M(), "a")  gives M()
+   f(M(), 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.P17.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = WRONG PASS
+## a column that may hold missing | right
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Any (P8.jl:29)
+   f([1, 2], 1)  gives [1, 2]
+   f([missing], 1)  gives [1]
+   f([1, missing], 1)  gives [1, 1]
+   = REFUSED, RUNS
+## the module's getindex at a member and any index, tie | wrong
+   check: PASSES
+   f(M())  gives M()
+   f(N(1))  RAISES AMBIGUOUS: MethodError: getindex(::Main.P18.N, ::Int64) is ambiguous. Candidates: getindex(x::Main.P18.N, i::T) where T @ Main.P18 P18.jl:30 getindex(x::Main.P18.X, i::Int64) @ Main.P18 P18.jl:29 
+   = WRONG PASS
+## Base's function of the module at a trait: the result of + written otherwise at a member | wrong
+   check: PASSES
+   f(M(), S())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.P9.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is 
+   = WRONG PASS
+## the module's push! at a trait, and at a member of another result | wrong
+   check: PASSES
+   f(M())  gives M()
+   f(N(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P19.N to an object of type Main.P19.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;9 exit 0;
+wrong passes: 9, programs: 23

@@ -1,0 +1,201 @@
+## a vector of a family at a union, an item each | wrong
+struct W{T<:Union{Int,Float64}}; a::T; end
+f(v::Vector{W})::M = same(v[1].a, v[2].a)
+#> f(W[W(1), W(1.0)])
+## a vector of a family at a union, a method at one part | wrong
+struct W{T<:Union{Int,Float64}}; a::T; end
+g(w::W{Int})::M = M()
+f(v::Vector{W})::M = g(v[1])
+#> f(W[W(1)])
+#> f(W[W(1.0)])
+## a vector of a family at a union, a method at each part | right
+struct W{T<:Union{Int,Float64}}; a::T; end
+g(w::W{Int})::M = M()
+g(w::W{Float64})::M = M()
+f(v::Vector{W})::M = g(v[1])
+#> f(W[W(1)])
+#> f(W[W(1.0)])
+## a vector of vectors at a union | wrong
+f(v::Vector{Vector{<:Union{Int,String}}})::M = same(v[1][1], v[2][1])
+#> f(Vector{<:Union{Int,String}}[[1], ["a"]])
+## a pair of vectors at a union | wrong
+f(t::Tuple{Vector{<:Union{Int,String}},Vector{<:Union{Int,String}}})::M = same(t[1][1], t[2][1])
+#> f(([1], ["a"]))
+## a variable under a vector of a union's variable | wrong
+function f(v::V)::M where {U<:Union{Int,String},V<:Vector{U}}; only(v[1]); end
+#> f([1])
+#> f(["a"])
+## a trait's parameter bounded by a union | wrong
+@trait Coll{T<:Union{Int,String}} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T<:Union{Int,String}}; v[1]; end
+@implement Coll{T} Vector{T} where {T<:Union{Int,String}}
+f(c::Coll)::M = only(fst(c))
+#> f([1])
+#> f(["a"])
+## a trait's parameter bounded by a union, two values | wrong
+@trait Coll{T<:Union{Int,String}} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T<:Union{Int,String}}; v[1]; end
+@implement Coll{T} Vector{T} where {T<:Union{Int,String}}
+f(c::Coll, d::Coll)::M = same(fst(c), fst(d))
+#> f([1], [2])
+#> f([1], ["a"])
+## a vector of collections at a union | wrong
+@trait Coll{T<:Union{Int,String}} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T<:Union{Int,String}}; v[1]; end
+@implement Coll{T} Vector{T} where {T<:Union{Int,String}}
+f(v::Vector{Coll})::M = only(fst(v[1]))
+#> f(Coll[[1]])
+#> f(Coll[["a"]])
+## an exported method at each part, asked at a union's value | wrong
+export h
+function h(x::T)::T where {T<:Union{M,S}}; x; end
+g(x::M)::M = x
+f(x::Union{M,S})::M = g(h(x))
+#> f(M())
+#> f(S())
+## a default body with a variable at a union | wrong
+@trait Z begin
+ o1(z::Z)::M
+ o2(z::Z, v::Vector{T})::M where {T<:Union{Int,Float64}} = only(v[1])
+end
+o1(z::M)::M = z
+@implement Z M
+f(z::Z)::M = o2(z, [1.5])
+#> f(M())
+## a member's operation with a variable at a union | wrong
+@trait Z begin
+ o2(z::Z, v::Vector{T})::M where {T<:Union{Int,Float64}}
+end
+function o2(z::M, v::Vector{T})::M where {T<:Union{Int,Float64}}; only(v[1]); end
+@implement Z M
+f(z::Z)::M = o2(z, [1.5])
+#> f(M())
+## a member's operation at one part only | wrong
+@trait Z begin
+ o2(z::Z, v::Vector{T})::M where {T<:Union{Int,Float64}}
+end
+o2(z::M, v::Vector{Int})::M = M()
+@implement Z M
+f(z::Z)::M = o2(z, [1.5])
+#> f(M())
+## a declared function with a variable at a union, a method at one part | wrong
+@declare h(x::T)::M where {T<:Union{M,S}}
+h(x::M)::M = M()
+function f(x::T)::M where {T<:Union{M,S}}; h(x); end
+#> f(M())
+#> f(S())
+## a result converted at one part only | wrong
+function f(x::T)::T where {T<:Union{Int,String}}; "a"; end
+#> f("b")
+#> f(1)
+## a union of a type and a family | wrong
+g(x::Int)::M = M()
+g(x::Vector{Int})::M = M()
+function f(x::T)::M where {T<:Union{Int,Vector}}; g(x); end
+#> f([1])
+#> f(["a"])
+## a union of a trait and a type not in it, tested | right
+function f(x::T)::M where {T<:Union{Nothing,X}}; x === nothing ? M() : op(x); end
+#> f(nothing)
+#> f(S())
+## a union of a trait and one of its members | right
+function f(x::T)::M where {T<:Union{M,X}}; op(x); end
+#> f(M())
+#> f(S())
+## three variables of three parts each | wrong
+function f(x::T, y::U, z::V)::M where {T<:Union{M,S,N},U<:Union{M,S,N},V<:Union{M,S,N}}; x isa M ? (y isa S ? (z isa N ? only(x) : M()) : M()) : M(); end
+#> f(M(), M(), M())
+#> f(M(), S(), N(1))
+## nine variables of two parts | right, past the limit
+function f(a::A, b::B, c::C, d::D, e::E, g::G, h::H, i::I, j::J)::M where {A<:Union{M,S},B<:Union{M,S},C<:Union{M,S},D<:Union{M,S},E<:Union{M,S},G<:Union{M,S},H<:Union{M,S},I<:Union{M,S},J<:Union{M,S}}; op(a); end
+#> f(M(), M(), M(), M(), M(), M(), M(), M(), M())
+## a method that takes a vector of the union itself, at a part | wrong
+g(v::Vector{Union{M,S}})::M = M()
+function f(v::Vector{T})::M where {T<:Union{M,S}}; g(v); end
+#> f(Union{M,S}[M()])
+#> f([M()])
+## the union itself asked | right at the union
+g(v::Vector{Union{M,S}})::M = M()
+function f(v::Vector{T})::M where {T<:Union{M,S}}; T === M ? M() : T === S ? M() : g(v); end
+#> f(Union{M,S}[M()])
+#> f([M()])
+## the union itself guards a fault | wrong at the union
+function f(v::Vector{T})::M where {T<:Union{M,S}}; T === M ? M() : T === S ? M() : only(v); end
+#> f(Union{M,S}[M()])
+## an empty vector of no type | wrong at it
+function f(v::Vector{T})::T where {T<:Union{Int,Float64}}; isempty(v) ? zero(T) : v[1]; end
+#> f([1])
+#> f(Union{}[])
+## a test for a part in the signature's own words | right
+function f(x::T)::Int where {T<:Union{Int,Vector{Int}}}; x isa Int ? x : sum(x); end
+#> f(1)
+#> f([1, 2])
+## a part that lies under a trait, a method at the trait and at the part | right
+g(x::X)::M = M()
+g(x::M)::M = x
+function f(x::T)::M where {T<:Union{M,S}}; g(x); end
+#> f(M())
+#> f(S())
+## a keyword at a union, one part wrong | wrong
+function f(; x::T = 1)::M where {T<:Union{Int,String}}; only(x); end
+#> f()
+#> f(; x = "a")
+## a vararg of a union's variable | wrong
+function f(xs::T...)::M where {T<:Union{Int,String}}; isempty(xs) ? M() : only(xs[1]); end
+#> f(1)
+#> f("a")
+## Ref of a part | wrong
+function f(r::Base.RefValue{T})::M where {T<:Union{Int,Float64}}; r[] = 1.5; M(); end
+#> f(Ref(1.0))
+#> f(Ref(1))
+## a container made for the variable | right
+function f(v::Vector{T})::Dict{T,Int} where {T<:Union{Int,String}}; d = Dict{T,Int}(); for x in v; d[x] = get(d, x, 0) + 1; end; d; end
+#> f([1, 1])
+#> f(["a"])
+## the box of a part's value, one part no member | wrong
+function f(x::T)::Dynamic{X} where {T<:Union{M,O}}; Dynamic{X}(x); end
+#> f(M())
+#> f(O(1))
+## a box of a collection whose parameter is not the box's | wrong
+@trait Coll{T} begin
+ fst(c::Coll{T})::T
+end
+function fst(v::Vector{T})::T where {T}; v[1]; end
+@implement Coll{T} Vector{T} where {T}
+f(c::Coll)::Dynamic{Coll{Int}} = Dynamic{Coll{Int}}(c)
+#> f([1])
+#> f(["a"])
+## a box of a subtrait's value | right
+@trait X2 <: X begin
+ o2(x::X2)::M
+end
+o2(x::M)::M = x
+@implement X2 M
+f(x::X2)::Dynamic{X} = Dynamic{X}(x)
+#> f(M())
+## a box of a supertrait's value at the subtrait | wrong
+@trait X2 <: X begin
+ o2(x::X2)::M
+end
+o2(x::M)::M = x
+@implement X2 M
+f(x::X)::Dynamic{X2} = Dynamic{X2}(x)
+#> f(M())
+#> f(S())
+## a box of a value tested | right
+f(x::Y)::Dynamic{X} = x isa X ? Dynamic{X}(x) : Dynamic{X}(M())
+#> f(O(1))
+#> f(M())
+## a box of what a box holds | right
+f(d::Dynamic{X})::Dynamic{X} = Dynamic{X}(unwrap(d))
+#> f(Dynamic{X}(M()))
+## a box made in a helper of no types | wrong
+bx(y) = Dynamic{X}(y)
+f(y::Y)::Dynamic{X} = bx(y)
+#> f(O(1))

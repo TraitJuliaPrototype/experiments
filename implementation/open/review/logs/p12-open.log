@@ -1,0 +1,75 @@
+node csp14c04, 2027-01-02T05:58:06+01:00, open: julia c871c0bf98, TraitWorld a4800b6
+## an internal function at a struct of Any | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P9.var"#g2", Main.P9.Vec{Any}} (P9.jl:30)
+   f(M())  RAISES METHOD: MethodError: no method matching g2(::Main.Q9.Vec{Any}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Main.Q9.Vec{Main.
+   = refused, rightly
+## another trait's operation at a wrapper of this one's value, an easy slip | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 12 methods f: nomethod: no method takes the call: Tuple{Main.P18.var"#draw", Main.P18.Wrap} (P18.jl:35)
+   f(M())  RAISES METHOD: MethodError: no method matching draw(::Main.Q18.Wrap) The function `draw` exists, but no method is defined for this combination of argument types. Closest candidates are: draw(!Matched::Main.Q18.M) @ 
+   = refused, rightly
+## an operation at a struct of the trait that is no member (seed 11, 950), the trait with members | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.P1.Vec{Main.P1.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.P1.N) 
+   = WRONG PASS
+## an internal function at a struct that holds the value in a field of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P10.var"#g2", Main.P10.H} (P10.jl:31)
+   f(M())  RAISES METHOD: MethodError: no method matching g2(::Main.Q10.H) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Int64) @ Main.Q10 Q10.j
+   = refused, rightly
+## the same, its result right | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.P2.Vec{Main.P2.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.P2.N) 
+   = WRONG PASS
+## an internal function at a struct of Any, a named variable with no bound | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P11.var"#g2", Main.P11.Vec{Any}} (P11.jl:30)
+   f(1)  RAISES METHOD: MethodError: no method matching g2(::Main.Q11.Vec{Any}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Main.Q11.Vec{Mai
+   = refused, rightly
+## the same at a value of the trait | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.P3.Vec{Main.P3.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.P3.N) 
+   = WRONG PASS
+## an operation at a struct of Any, a named variable with no bound | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P12.var"#op", Main.P12.Vec{Any}} (P12.jl:29)
+   f(1)  RAISES METHOD: MethodError: no method matching op(::Main.Q12.Vec{Any}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q12.N) @ Ma
+   = refused, rightly
+## the same at a closed value | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P4.var"#op", Main.P4.Vec{Main.P4.X}} (P4.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q4.Vec{Main.Q4.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q4.N) 
+   = refused, rightly
+## an operation at a struct of Any, a closed value | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P13.var"#op", Main.P13.Vec{Any}} (P13.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q13.Vec{Any}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q13.N) @ Ma
+   = refused, rightly
+## the same at a closed struct of a member | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P5.var"#op", Main.P5.Vec{Main.P5.M}} (P5.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q5.Vec{Main.Q5.M}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q5.N) 
+   = refused, rightly
+## an operation at a struct with a field of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P14.var"#op", Main.P14.H} (P14.jl:30)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q14.H) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q14.N) @ Main.Q14 
+   = refused, rightly
+## the same at a vector of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P6.var"#op", Vector{Main.P6.X}} (P6.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Vector{Main.Q6.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q6.N) @ Mai
+   = refused, rightly
+## an operation at a struct with a field of Any | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P15.var"#op", Main.P15.H} (P15.jl:30)
+   f(1)  RAISES METHOD: MethodError: no method matching op(::Main.Q15.H) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q15.N) @ Main.Q15 
+   = refused, rightly
+## the same at a type of no kind with the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method takes the call: Tuple{Main.P7.var"#op", String} (P7.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::String) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q7.N) @ Main.Q7 Q7.jl:
+   = refused, rightly
+## an operation at a reference to the trait's value | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P16.var"#op", Base.RefValue{Main.P16.X}} (P16.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Base.RefValue{Main.Q16.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q16
+   = refused, rightly
+## an internal function at a struct of the trait | wrong
+   check: PASSES
+   f(M())  RAISES METHOD: MethodError: no method matching g2(::Main.P8.Vec{Main.P8.X}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Main.P8.Vec
+   = WRONG PASS
+## an operation at a pair of the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P17.var"#op", Pair{Main.P17.X, Main.P17.X}} (P17.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Pair{Main.Q17.X, Main.Q17.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.
+   = refused, rightly
+exits: 0 exit 0;1 exit 0;2 exit 0;3 exit 0;4 exit 0;5 exit 0;6 exit 0;7 exit 0;8 exit 0;
+wrong passes: 4, programs: 18

@@ -1,0 +1,244 @@
+## closed: a vector of M given an S | wrong, and no open value
+f()::M = (a = [M()]; push!(a, S()); M())
+#> f()
+## closed: a vector of M, one place set to an S | wrong, and no open value
+f()::M = (a = [M()]; a[1] = S(); M())
+#> f()
+## closed: a union pushed into a vector of a union's part | wrong, and no open value
+f(c::Union{M,S}, d::Union{M,S})::M = (a = [c]; push!(a, d); M())
+#> f(M(), M())
+#> f(M(), S())
+## an operation's results, [c] and push! | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+f(z::Z)::M = (a = [mk(z, 1)]; push!(a, mk(z, 2)); M())
+#> f(O(1))
+## an operation's results, a loop that pushes | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    a = nothing
+    for i in 1:2
+        c = mk(z, i)
+        a === nothing ? (a = [c]) : push!(a, c)
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a loop that sets a place | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    local a
+    for i in 1:2
+        c = mk(z, i)
+        i == 1 && (a = Ref(c))
+        a[] = c
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a loop that keeps a pair | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    p = nothing
+    for i in 1:2
+        c = mk(z, i)
+        p === nothing ? (p = (c, c)) : same(p[1], c)
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a loop, a struct of one type | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    p = nothing
+    for i in 1:2
+        c = mk(z, i)
+        p === nothing ? (p = Vec(c, c)) : Vec(p.a, c)
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a loop, the type kept | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    T = nothing
+    for i in 1:2
+        c = mk(z, i)
+        T === nothing ? (T = typeof(c)) : convert(T, c)
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a loop, a closure kept | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+function f(z::Z)::M
+    g = nothing
+    for i in 1:2
+        c = mk(z, i)
+        g === nothing ? (g = w -> same(w, c)) : g(c)
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results through an internal method that names the type, a loop | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::X
+end
+mk(z::O, i::Int)::X = i == 1 ? M() : S()
+@implement Z O
+st(a::Vector{T}, c::T) where {T} = (push!(a, c); a)
+st(a::Nothing, c::T) where {T} = T[c]
+function f(z::Z)::M
+    a = nothing
+    for i in 1:2
+        a = st(a, mk(z, i))
+    end
+    return M()
+end
+#> f(O(1))
+## an operation's results, a value with a variable inside, a loop | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::Vector{<:X}
+end
+function f(z::Z)::M
+    p = nothing
+    for i in 1:2
+        c = mk(z, i)
+        p === nothing ? (p = c) : append!(p, c)
+    end
+    return M()
+end
+mk(z::O, i::Int)::Vector{<:X} = i == 1 ? [M()] : [S()]
+@implement Z O
+#> f(O(1))
+## a family's items by an operation, each round a vector of its own | wrong
+@trait Z begin
+ mk(z::Z, i::Int)::Vector{<:X}
+end
+mk(z::O, i::Int)::Vector{<:X} = i == 1 ? [M()] : [S()]
+@implement Z O
+f(z::Z)::M = same(mk(z, 1)[1], mk(z, 2)[1])
+#> f(O(1))
+## a family's two items, one vector | right
+@trait Z begin
+ mk(z::Z, i::Int)::Vector{<:X}
+end
+mk(z::O, i::Int)::Vector{<:X} = i == 1 ? [M()] : [S()]
+@implement Z O
+f(z::Z)::M = (v = mk(z, 1); same(v[1], v[1]))
+#> f(O(1))
+## a list of vectors of a family, two rounds | wrong
+function f(vs::Vector{Vector{<:X}})::M
+    p = nothing
+    for v in vs
+        c = v[1]
+        p === nothing ? (p = [c]) : push!(p, c)
+    end
+    return M()
+end
+#> f(Vector{<:X}[[M()], [S()]])
+## a list of vectors of a family, the last kept | wrong
+function f(vs::Vector{Vector{<:X}})::M
+    p = nothing
+    for v in vs
+        p === nothing || push!(p, v[1])
+        p = v
+    end
+    return M()
+end
+#> f(Vector{<:X}[[M()], [S()]])
+## a list of vectors of a family, a method of one type | wrong
+ap(v::Vector{T}, w::Vector{T}) where {T} = M()
+function f(vs::Vector{Vector{<:X}})::M
+    p = nothing
+    for v in vs
+        p === nothing || ap(p, v)
+        p = v
+    end
+    return M()
+end
+#> f(Vector{<:X}[[M()], [S()]])
+## a struct's family in a list, two rounds | wrong
+struct Cell{T<:X}; v::T; end
+ap(v::Cell{T}, w::Cell{T}) where {T} = M()
+function f(vs::Vector{Cell})::M
+    p = nothing
+    for v in vs
+        p === nothing || ap(p, v)
+        p = v
+    end
+    return M()
+end
+#> f(Cell[Cell(M()), Cell(S())])
+## a recursion on a struct's own family | wrong
+struct Node{T<:X}; v::T; next::Union{Nothing,Node}; end
+function f(n::Node)::M
+    m = n.next
+    m === nothing && return M()
+    return same(n.v, m.v)
+end
+#> f(Node(M(), Node(S(), nothing)))
+## a walk over a struct's own family | wrong
+struct Node{T<:X}; v::T; next::Union{Nothing,Node}; end
+function f(n::Node)::M
+    last = n
+    m = n.next
+    while m !== nothing
+        same(last.v, m.v)
+        last = m
+        m = m.next
+    end
+    return M()
+end
+#> f(Node(M(), Node(M(), Node(S(), nothing))))
+## a walk over a struct's own family, the list of values | wrong
+struct Node{T<:X}; v::T; next::Union{Nothing,Node}; end
+function f(n::Node)::M
+    a = [n.v]
+    m = n.next
+    while m !== nothing
+        push!(a, m.v)
+        m = m.next
+    end
+    return M()
+end
+#> f(Node(M(), Node(M(), Node(S(), nothing))))
+## a walk over a struct's own family, the list of values of the trait | right
+struct Node{T<:X}; v::T; next::Union{Nothing,Node}; end
+function f(n::Node)::Int
+    a = X[n.v]
+    m = n.next
+    while m !== nothing
+        push!(a, m.v)
+        m = m.next
+    end
+    return length(a)
+end
+#> f(Node(M(), Node(M(), Node(S(), nothing))))
