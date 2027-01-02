@@ -1,41 +1,41 @@
-node csp14c05, load 40.87 46.54 48.94, 2027-01-02T00:44:07+01:00, julia 296fe8f1d9, TraitWorld 4183862, tool cc3d19b41
-seed 1, traits: 919 worlds (23 refused), 14267263 questions in 55 s; 124 of 428 violations made small in 42 s; 111 s in all
+node csp14c11, load 19.83 35.46 37.54, 2027-01-02T01:03:38+01:00, julia b34c0e1739, TraitWorld 4183862, tool f5a53f31f+dirty
+seed 1, traits: 791 worlds (18 refused), 12348103 questions in 55 s; 80 of 424 violations made small in 44 s; 113 s in all
 law             worlds    times  first  looked at plain's  ours neither  what it says
 L1.contains          0        0      -          0       0     0       0  what holds by declared types holds
-L1.meet              6       28     22          8       8     0       0  a value in A and in B is in typeintersect(A, B)
+L1.meet              5       20     22          5       5     0       0  a value in A and in B is in typeintersect(A, B)
 L1.refl              0        0      -          0       0     0       0  A <: A
 L1.refl0             0        0      -          0       0     0       0  A is under A, by declared types
-L1.trans            21      100     59          8       7     1       0  A <: B and B <: C give A <: C
-L1.trans0           18      125     59          8       6     2       0  A under B and B under C give A under C, by declared types
+L1.trans            23       88     23          5       3     2       0  A <: B and B <: C give A <: C
+L1.trans0           15       95     59          5       5     0       0  A under B and B under C give A under C, by declared types
 L1.typeof            0        0      -          0       0     0       0  typeof(v) <: A and v isa A agree
-L1.value             4       54    235          8       5     3       0  v isa A and A <: B give v isa B
-L2.above             4       19    106          8       2     6       0  two spellings lie above the same types
-L2.above0            4       36    106          8       1     7       0  two spellings lie above the same types, by declared types
-L2.holds             2        3    439          3       0     3       0  two spellings hold the same values
+L1.value             5       56    235          5       1     4       0  v isa A and A <: B give v isa B
+L2.above            10       37     23          5       1     4       0  two spellings lie above the same types
+L2.above0            4       36    106          5       1     4       0  two spellings lie above the same types, by declared types
+L2.holds             3        5    439          5       0     5       0  two spellings hold the same values
 L2.same              2        2     62          2       1     1       0  two spellings are one type
-L2.under            12       49     59          8       7     1       0  two spellings lie under the same types
-L2.under0           12       58     59          8       7     1       0  two spellings lie under the same types, by declared types
+L2.under            10       43     59          5       5     0       0  two spellings lie under the same types
+L2.under0           10       52     59          5       5     0       0  two spellings lie under the same types, by declared types
 L3.back              0        0      -          0       0     0       0  memberships taken back give the answers from before
 L3.grow              0        0      -          0       0     0       0  a membership added turns no yes into no
-L4.old              71       83     21          8       0     8       0  code compiled earlier answers as the question in a fresh session with the same memberships
-L4.ref              13       18     45          8       0     5       3  the answer is a fresh session's with the same memberships
+L4.old              68       82     21          5       0     5       0  code compiled earlier answers as the question in a fresh session with the same memberships
+L4.ref               6        8     45          5       0     4       1  the answer is a fresh session's with the same memberships
 L5.under             1        1    568          1       0     1       0  an application lies under its wrapper
 L5.under0            1        2    568          2       0     2       0  an application lies under its wrapper, by declared types
-L6.eq              178      536      5          8       1     7       0  ==, isequal, Type{T} and a type parameter agree
-L6.hash            111      421      1          7       7     0       0  types that are one have one hash and are one key
+L6.eq              154      480      5          4       1     3       0  ==, isequal, Type{T} and a type parameter agree
+L6.hash             94      353      1          4       4     0       0  types that are one have one hash and are one key
 L6.method            0        0      -          0       0     0       0  a method at Type{A} takes B where B isa Type{A}
-L7.join            319     4895      2          7       7     0       0  typejoin is above both
-L7.join0           328     5475      2          7       7     0       0  typejoin is above both, by declared types
+L7.join            273     4015      2          4       4     0       0  typejoin is above both
+L7.join0           279     4492      2          4       4     0       0  typejoin is above both, by declared types
 L7.map               0        0      -          0       0     0       0  the element type that map works out holds both
 L7.promote           0        0      -          0       0     0       0  promote_typejoin is above both
 L7.tmerge            0        0      -          0       0     0       0  inference's join is above both
 L7.world             0        0      -          0       0     0       0  typejoin does not depend on the memberships
-answers             16       25      4          7       0     6       1  every question at types that can be made ends, raises nothing and ends no session
-seconds: histories 107.8 for 306, worlds 184.5 for 613
+answers             17       25      4          4       0     4       0  every question at types that can be made ends, raises nothing and ends no session
+seconds: histories 92.1 for 263, worlds 153.8 for 528
 
 ====================================================================================================
-expected, 1227: == of types asks the memberships; isa Type{T}, a parameter and hash do not   1 smallest programs, from 7 violations
--- L6.eq (==, isequal, Type{T} and a type parameter agree)  seed 1 worlds 25 242 775 95 142 719 118
+expected, 1227: == of types asks the memberships; isa Type{T}, a parameter and hash do not   1 smallest programs, from 3 violations
+-- L6.eq (==, isequal, Type{T} and a type parameter agree)  seed 1 worlds 25 242 775
 using TraitWorld
 @trait X
 @implement X Int
@@ -46,13 +46,37 @@ println(Union{X, Int} isa Type{X})   # false
 println(Vector{X} == Vector{Union{X, Int}})   # false
 
 ====================================================================================================
+expected, 1248: a variable between X and X admits Union{X,S}, the parameter X does not   5 smallest programs, from 9 violations
+-- L1.trans (A <: B and B <: C give A <: C)  seed 1 worlds 382 23
+using TraitWorld
+@trait X
+@implement X Int
+println(Vector{Union{X, Int}} <: (Vector{T} where X <: T <: X))   # true
+println((Vector{T} where X <: T <: X) <: Vector{X})   # true
+println(Vector{Union{X, Int}} <: Vector{X})   # false
+-- L2.above (two spellings lie above the same types)  seed 1 worlds 382 23 499
+using TraitWorld
+@trait X
+@implement X Int
+println(Base.same_type(Vector{X}, Vector{T} where X <: T <: X))   # true
+println(Vector{Union{X, Int}} <: Vector{X})   # false
+println(Vector{Union{X, Int}} <: (Vector{T} where X <: T <: X))   # true
+-- L1.value (v isa A and A <: B give v isa B)  seed 1 worlds 499
+using TraitWorld
+@trait X
+@trait Y <: X
+println(Vector{Union{X, Y}}() isa (Vector{T} where X <: T <: X))   # true
+println((Vector{T} where X <: T <: X) <: Vector{X})   # true
+println(Vector{Union{X, Y}}() isa Vector{X})   # false
+
+====================================================================================================
 expected, 1252: an intersection of traits with a variable or a bare wrapper in it: ==, <: and isa do not fit together   1 smallest programs, from 1 violations
 -- L2.same (two spellings are one type)  seed 1 worlds 62
 using TraitWorld
 println(Base.same_type(Tuple{Any, Vararg{All{T, Int}}} where T, (Tuple{Q, Vararg{All{T, Int}}} where Q) where T))   # false
 
 ====================================================================================================
-expected, 1254: a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin   5 smallest programs, from 6 violations
+expected, 1254: a type whose bound no longer holds, or never did, raises as a parameter once a variable stands in it, or in typejoin   4 smallest programs, from 4 violations
 -- answers (every question at types that can be made ends, raises nothing and ends no session)  seed 1 worlds 565
 using TraitWorld
 @trait X
@@ -74,7 +98,7 @@ t1 = W{T} where A <: T <: A
 println(try Vector{t1} catch e; "raises $(nameof(typeof(e)))" end)   # raises TypeError
 
 ====================================================================================================
-expected, 1273: what a type gives by being made is given at its own wrapper only: not at the wrapper's supertype, and not to another spelling of the type   14 smallest programs, from 27 violations
+expected, 1273: what a type gives by being made is given at its own wrapper only: not at the wrapper's supertype, and not to another spelling of the type   9 smallest programs, from 13 violations
 -- L5.under0 (an application lies under its wrapper, by declared types)  seed 1 worlds 568
 using TraitWorld
 @trait X
@@ -100,7 +124,7 @@ delete_membership(X, Int)
 println(t1 <: t2)   # false
 
 ====================================================================================================
-expected, 442: after a removal, convert(X, v) and a method with a diagonal variable answer as before it   6 smallest programs, from 11 violations
+expected, 442: after a removal, convert(X, v) and a method with a diagonal variable answer as before it   3 smallest programs, from 6 violations
 -- L4.old (code compiled earlier answers as the question in a fresh session with the same memberships)  seed 1 worlds 492
 using TraitWorld
 @trait X
@@ -126,7 +150,7 @@ println(typeof(convert(X, 1)))   # Int64
 using TraitWorld
 @trait X
 println(try typeof(convert(X, 1)) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
--- L4.old (code compiled earlier answers as the question in a fresh session with the same memberships)  seed 1 worlds 105 69 336 321 21 444
+-- L4.old (code compiled earlier answers as the question in a fresh session with the same memberships)  seed 1 worlds 105 69 336 399
 using TraitWorld
 @trait X
 struct S end
@@ -143,24 +167,8 @@ struct S end
 println(try typeof(convert(X, S())) catch e; "raises $(nameof(typeof(e)))" end)   # raises MethodError
 
 ====================================================================================================
-expected, 934: after a removal, a method that relates two arguments by a variable answers as before it   2 smallest programs, from 2 violations
--- L4.ref (the answer is a fresh session's with the same memberships)  seed 1 worlds 243
-using TraitWorld
-@trait X
-g(::Type{T}, ::T) where {T} = 1
-g(::Any, ::Any) = 0
-println(g(X, 1))   # 0
-@implement X Int
-println(g(X, 1))   # 1
-delete_membership(X, Int)
-println(g(X, 1))   # 1
-# and in a fresh session:
-using TraitWorld
-@trait X
-g(::Type{T}, ::T) where {T} = 1
-g(::Any, ::Any) = 0
-println(g(X, 1))   # 0
--- L4.ref (the answer is a fresh session's with the same memberships)  seed 1 worlds 420
+expected, 934: after a removal, a method that relates two arguments by a variable answers as before it   2 smallest programs, from 3 violations
+-- L4.ref (the answer is a fresh session's with the same memberships)  seed 1 worlds 420 645
 using TraitWorld
 @trait X
 struct S end
@@ -178,28 +186,43 @@ struct S end
 g(::Type{T}, ::T) where {T} = 1
 g(::Any, ::Any) = 0
 println(g(X, S()))   # 0
+-- L4.ref (the answer is a fresh session's with the same memberships)  seed 1 worlds 45
+using TraitWorld
+@trait X
+g(::Vector{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(Vector{X}(), Int))   # 0
+@implement X Type{Int}
+println(g(Vector{X}(), Int))   # 1
+delete_membership(X, Type{Int})
+println(g(Vector{X}(), Int))   # 1
+# and in a fresh session:
+using TraitWorld
+@trait X
+g(::Vector{T}, ::T) where {T} = 1
+g(::Any, ::Any) = 0
+println(g(Vector{X}(), Int))   # 0
 
 ====================================================================================================
-plain Julia's (v1.13.2 breaks it too), 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind   3 smallest programs, from 3 violations
+plain Julia's (v1.13.2 breaks it too), 1236: Type{T} lies under the kind of T, and holds a spelling of T that is of another kind   4 smallest programs, from 4 violations
 -- L1.meet (a value in A and in B is in typeintersect(A, B))  seed 1 worlds 85
 using TraitWorld
 println(Int isa DataType)   # true
 println(Int isa (Type{Union{T, Int}} where T))   # true
 println(Int isa typeintersect(DataType, Type{Union{T, Int}} where T))   # false
+-- L1.trans (A <: B and B <: C give A <: C)  seed 1 worlds 208
+using TraitWorld
+println(Type{Tuple{Int, Int}} <: Type{Tuple{T, Int} where T <: Int})   # true
+println(Type{Tuple{T, Int} where T <: Int} <: UnionAll)   # true
+println(Type{Tuple{Int, Int}} <: UnionAll)   # false
 -- L2.under (two spellings lie under the same types)  seed 1 worlds 208
 using TraitWorld
 println(Base.same_type(Type{Tuple{Int, Int}}, Type{Tuple{T, Int} where T <: Int}))   # true
 println(Type{Tuple{Int, Int}} <: UnionAll)   # false
 println(Type{Tuple{T, Int} where T <: Int} <: UnionAll)   # true
--- L1.meet (a value in A and in B is in typeintersect(A, B))  seed 1 worlds 509
-using TraitWorld
-abstract type A end
-println((Vector{T} where A <: T <: A) isa UnionAll)   # true
-println((Vector{T} where A <: T <: A) isa Type{Vector{A}})   # true
-println((Vector{T} where A <: T <: A) isa typeintersect(UnionAll, Type{Vector{A}}))   # false
 
 ====================================================================================================
-plain Julia's (v1.13.2 breaks it too), Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under   1 smallest programs, from 2 violations
+plain Julia's (v1.13.2 breaks it too), Type: Type{T} for a T with a variable of its own is under Type{T'} and not under what that is under   1 smallest programs, from 1 violations
 -- L1.value (v isa A and A <: B give v isa B)  seed 1 worlds 235
 using TraitWorld
 println(Type{<:Int} isa Type{<:Type})   # true
@@ -216,24 +239,24 @@ println(haskey(Dict{Any, Int}((Union{T, Int} where T) => 1), Any))   # false
 
 ====================================================================================================
 plain Julia's (v1.13.2 breaks it too), join: typejoin gives the bare wrapper and does not ask its bounds   4 smallest programs, from 4 violations
--- L7.join (typejoin is above both)  seed 1 worlds 797
+-- L7.join (typejoin is above both)  seed 1 worlds 701
 using TraitWorld
-struct W{T <: Int} end
-println(W <: typejoin(W, W{<:Float64}))   # true
-println(W{<:Float64} <: typejoin(W, W{<:Float64}))   # false
--- L7.join0 (typejoin is above both, by declared types)  seed 1 worlds 797
-using TraitWorld
-struct W{T <: Int} end
-println(Base.subtype_declared(W, typejoin(W, W{<:Float64})))   # true
-println(Base.subtype_declared(W{<:Float64}, typejoin(W, W{<:Float64})))   # false
+struct W{T, Q <: T} end
+println(W <: typejoin(W, W{<:Int, Int}))   # true
+println(W{<:Int, Int} <: typejoin(W, W{<:Int, Int}))   # false
 -- L7.join (typejoin is above both)  seed 1 worlds 407
 using TraitWorld
 struct W{T <: Int, Q} end
 println(W <: typejoin(W, W{T, Int} where T))   # true
 println((W{T, Int} where T) <: typejoin(W, W{T, Int} where T))   # false
+-- L7.join0 (typejoin is above both, by declared types)  seed 1 worlds 407
+using TraitWorld
+struct W{T <: Int, Q} end
+println(Base.subtype_declared(W, typejoin(W, W{T, Int} where T)))   # true
+println(Base.subtype_declared(W{T, Int} where T, typejoin(W, W{T, Int} where T)))   # false
 
 ====================================================================================================
-plain Julia's (v1.13.2 breaks it too), range: a variable with a lower bound that is not under its upper bound, or equal to it   10 smallest programs, from 11 violations
+plain Julia's (v1.13.2 breaks it too), range: a variable with a lower bound that is not under its upper bound, or equal to it   9 smallest programs, from 9 violations
 -- L2.same (two spellings are one type)  seed 1 worlds 530
 using TraitWorld
 struct S end
@@ -259,7 +282,7 @@ println(Vector{<:Tuple{T} where T} isa Type{Vector{<:Tuple{Union{T, Int}} where 
 println(Vector{<:Tuple{Union{T, Int}} where T} isa Type{Vector{<:Tuple{T} where T}})   # true
 println(Vector{Vector{<:Tuple{T} where T}} == Vector{Vector{<:Tuple{Union{T, Int}} where T}})   # false
 
-notes: 22
+notes: 17
   world 80: a removal is refused: delete_membership(X, D): ImplementError: Main.C.D cannot be a member of Main.C.X   - D is a member of X by its definition: only a new definition of D changes its supertype
   world 85: a removal is refused: delete_membership(X, Y): ImplementError: Main.C.Y cannot be a member of Main.C.X   - a trait's membership in its supertrait is its declaration and is not taken back alone
   world 148: a removal is refused: delete_membership(X, D): ImplementError: Main.C.D cannot be a member of Main.C.X   - D is a member of X by its definition: only a new definition of D changes its supertype
@@ -287,7 +310,7 @@ finding 1273: stands
 finding 1236: stands
 finding 1250: gone: its witness in expected.jl answers otherwise
 finding plain range: stands
-finding 1248: gone: its witness in expected.jl answers otherwise
+finding 1248: stands
 finding 1252: stands
 finding 1251: stands
 finding 1255: stands

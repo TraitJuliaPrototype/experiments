@@ -1,5 +1,4 @@
-# project: TraitWorld
-# Gate (compiler §4.5; E-1032, finding 1248): a variable between X and X stands for X alone. `Vector{T} where X<:T<:X` is `Vector{X}`: what is under, above and in the one is
+# Finding 1248, not repaired: a gate for the day it is (it passes on julia `rel-rest`, as n445 there, and fails here and on the base). A variable between X and X stands for X alone. `Vector{T} where X<:T<:X` is `Vector{X}`: what is under, above and in the one is
 # so for the other, and a type between X and X by memberships (`Union{X,S}`, with S in X) is not X in an invariant position.
 using TraitWorld
 @trait X begin; end
@@ -32,4 +31,4 @@ end
 @assert !(Vector{Union{X,Int}} <: (Vector{T} where X<:T<:X)) && Tuple{Int} <: (Tuple{T} where X<:T<:X) && Vector{Union{X,Int}} <: (Vector{T} where T<:X)
 g(::Vector{T}) where {X<:T<:X} = T; g(::Any) = :other
 @assert g(X[]) === X && g(Union{X,Int}[]) === :other
-println("n445_a_variable_between_a_set_and_itself: OK")
+println("between: OK")

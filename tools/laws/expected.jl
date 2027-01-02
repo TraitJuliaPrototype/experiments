@@ -90,7 +90,7 @@ const PLAINS = [
     Rule("union", "a union with a variable in it", (c, a) -> openunion(c) || any(d -> any(p -> p.ub isa Expr && p.ub.args[1] === :Union, d.pars), decs(c)), "", ""),
 ]
 "Findings repaired on `next`. Their rules stay, to name the fault on an older build; where a witness shows the fault again, the run fails."
-const REPAIRED = ["1164", "1228", "1247", "1248", "1249", "1250", "1253 added", "1253 taken back", "1256"]
+const REPAIRED = ["1164", "1228", "1247", "1249", "1250", "1253 added", "1253 taken back", "1256"]
 state(id, stands, listed = 0) = stands ? (id in REPAIRED ? "BACK: it is repaired on next, and its witness shows it again" : "stands") : "gone: its witness in expected.jl answers otherwise" * (listed > 0 ? "; $listed programs of its shape are listed as new" : "")
 "The rule that takes a case: the first whose fault this build has (`stands`); else the first whose fault is gone."
 function classify(c, a, rules = RULES, stands = STANDS)

@@ -1,141 +1,8 @@
-
-== base new.jl
-node csp14c02, load 89.00 95.65 96.36, 2027-01-02T00:41:42+01:00, base: julia ad32c3a416, TraitWorld eee5c84, sources cc3d19b41
-1247  typeintersect(Tuple{Any}, A1), (1,) isa A1                                    (Union{}, true)
-1247  the method for (1,): compiled behind ::Tuple{Any}, and by itself              (:other, :member)
-1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (true, false)
-1248  the same by declared types                                                    (false, true)
-1249  B3 <: A3, W3{B3}                                                              (true, W3{B3})
-1249  after @implement A3 B3 and delete_membership(A3, B3)                          (false, :TypeError)
-1250  Int isa B4, B4 <: All{A4,B4}, Int isa All{A4,B4}                              (true, true, false)
-1251  S5 <: A5, A5 <: B5{Float64}, S5 <: B5{Float64}                                (true, true, false)
-1251  the method at B5{Float64} for S5(): compiled behind ::A5, and by itself       (:float, :other)
-1251  W5{Any} <: W5, W5 <: (C5{T} where T), W5{Any} <: (C5{T} where T)              (true, true, false)
-1252  Vector{All{A6,W6{Int}}} <: Vector{All{A6,W6}}, a value of it isa that         (true, false)
-1252  (1,) isa Tuple{All{T,Int}} where T; tmerge above both                         (true, false)
-1253  W7{Type{Any}} after the membership is taken back: old code, and fresh         (W7{Type{Any}}, :TypeError)
-1254  Vector{W8{T} where Int<:T<:Int}; with a plain bound, Vector{P8{T} where String<:T<:String}(:TypeError, Vector{P8{T} where String<:T<:String})
-1254  types made before the removal, as a parameter: V8{Int}, and Tuple{V8{Int},T} where T(Vector{V8{Int64}}, :TypeError)
-1256  typejoin(BA{T} where T>:Int, SA)                                              BA
-1256  the same after @implement AA Int                                              BA{T} where T>:Int64
-1256  by declared types: SA, and its supertype BA{AA}, under BA{T} where T>:Int     (true, false)
+node csp14c11, load 15.32 31.56 36.09, 2027-01-02T01:04:34+01:00, rel: julia b34c0e1739, TraitWorld 4183862, sources f5a53f31f
 Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
-1255  typeintersect(W9, W9{Type{T},Type{Union{T,A9}}} where T<:B9)                  StackOverflowError
-
-== rel new.jl
-node csp14c02, load 89.00 95.65 96.36, 2027-01-02T00:41:46+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
 1247  typeintersect(Tuple{Any}, A1), (1,) isa A1                                    (Tuple{Any}, true)
 1247  the method for (1,): compiled behind ::Tuple{Any}, and by itself              (:member, :member)
-1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (false, false)
-1248  the same by declared types                                                    (false, true)
-1249  B3 <: A3, W3{B3}                                                              (true, W3{B3})
-ERROR: LoadError: ImplementError: B3 cannot be a member of A3
-  - a trait's membership in its supertrait is its declaration and is not taken back alone
-Stacktrace:
- [1] delete_membership(X::Any, S::Any; by::Nothing)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rel-tw/src/delete.jl:39
- [2] delete_membership(X::Any, S::Any)
-   @ TraitWorld /p/projects/coen/julia-trait-bound/wt/rel-tw/src/delete.jl:21
- [3] top-level scope
-   @ /p/projects/coen/julia-trait-bound/wt/rel-exp/implementation/laws/probes/new.jl:18
- [4] include(mod::Module, _path::String)
-   @ Base ./Base.jl:323
- [5] exec_options(opts::Base.JLOptions)
-   @ Base ./client.jl:344
- [6] _start()
-   @ Base ./client.jl:577
-in expression starting at /p/projects/coen/julia-trait-bound/wt/rel-exp/implementation/laws/probes/new.jl:18
-
-== base crash.jl
-node csp14c02, load 91.79 95.27 96.19, 2027-01-02T00:42:40+01:00, base: julia ad32c3a416, TraitWorld eee5c84, sources cc3d19b41
-before: (:TypeError, false), the edges of f's code: svec()
-after:  g false, asked fresh true
-Unreachable reached at 0x7fea1ba16cf2
-
-[687727] signal 4 (2): Illegal instruction
-in expression starting at /p/projects/coen/julia-trait-bound/wt/rel-exp/implementation/laws/probes/crash.jl:10
-f at /p/projects/coen/julia-trait-bound/wt/rel-exp/implementation/laws/probes/crash.jl:5
-r at /p/projects/coen/julia-trait-bound/wt/rel-exp/implementation/laws/probes/crash.jl:4
-unknown function (ip: 0x7fea1ba16e5f) at (unknown file)
-do_call at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:130
-eval_value at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:251
-eval_stmt_value at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:202 [inlined]
-eval_body at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:695
-jl_interpret_toplevel_thunk at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/interpreter.c:907
-jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:777
-jl_eval_toplevel_stmts at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:603
-jl_toplevel_eval_flex at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:701
-ijl_toplevel_eval at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:789
-ijl_toplevel_eval_in at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/toplevel.c:834
-eval at ./boot.jl:573
-include_string at ./loading.jl:3071
-_include at ./loading.jl:3131
-include at ./Base.jl:323
-exec_options at ./client.jl:344
-_start at ./client.jl:577
-jfptr__start_53617 at /p/projects/coen/julia-trait-bound/wt/wrap-julia/usr/lib/julia/sys.so (unknown line)
-jl_apply at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/julia.h:2405 [inlined]
-true_main at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/jlapi.c:985
-jl_repl_entrypoint at /p/projects/coen/julia-trait-bound/wt/wrap-julia/src/jlapi.c:1152
-main at /p/projects/coen/julia-trait-bound/wt/tjoin-julia/cli/loader_exe.c:58
-__libc_start_call_main at /lib64/libc.so.6 (unknown line)
-__libc_start_main at /lib64/libc.so.6 (unknown line)
-_start at /p/projects/coen/julia-trait-bound/wt/wrap-julia/julia (unknown line)
-Allocations: 687651 (Pool: 687598; Big: 53); GC: 1
-
-== rel crash.jl
-node csp14c02, load 92.13 95.28 96.19, 2027-01-02T00:42:43+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
-before: (:TypeError, false), the edges of f's code: svec()
-after:  g true, asked fresh true
-        f W{Type{Type{X}}}
-
-== base supers.jl
-node csp14c02, load 92.13 95.28 96.19, 2027-01-02T00:42:45+01:00, base: julia ad32c3a416, TraitWorld eee5c84, sources cc3d19b41
-before                                                          (false, :other, :other, false)  (false, :other, false)
-Circle in Shape: compiled, asked fresh                          (false, :other, :other, true)  (false, :other, true)  (true, true)
-the union of ShapeBox and Box{>:Circle} is one type with it     true  Box{T} where T>:Circle
-after the removal: compiled, asked fresh                        (false, :other, :other, false)  (false, false)
-
-== rel supers.jl
-node csp14c02, load 92.68 95.35 96.20, 2027-01-02T00:42:48+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
-before                                                          (false, :other, :other, false)  (false, :other, false)
-Circle in Shape: compiled, asked fresh                          (true, :fits, :fits, true)  (true, :fits, true)  (true, true)
-the union of ShapeBox and Box{>:Circle} is one type with it     false  Union{ShapeBox, Box{T} where T>:Circle}
-after the removal: compiled, asked fresh                        (false, :fits, :fits, false)  (false, false)
-
-== base changed.jl
-node csp14c02, load 92.68 95.35 96.20, 2027-01-02T00:42:51+01:00, base: julia ad32c3a416, TraitWorld eee5c84, sources cc3d19b41
-X and not Int in X: (true, false, true, false)
-All{X,Union{S,Int}} and Int: (Union{}, All{Int64, X}, true, true)
-Tuple{X} and X, Tuple{Real} in X: Union{} Union{}
-typeintersect(W{T,Type{Type{Z}}} where T, W): TypeError: in W, in Q, expected Q<:Z, got Type{Type{Type{Z}}}
-
-== rel changed.jl
-node csp14c02, load 93.03 95.37 96.20, 2027-01-02T00:42:54+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
-X and not Int in X: (true, true, true, false)
-All{X,Union{S,Int}} and Int: (All{Int64, X}, All{Int64, X}, true, true)
-Tuple{X} and X, Tuple{Real} in X: Tuple{X} Union{}
-typeintersect(W{T,Type{Type{Z}}} where T, W): W{T, Type{Type{Z}}} where T<:Int64
-
-== base diagonal.jl
-node csp14c02, load 93.03 95.37 96.20, 2027-01-02T00:42:57+01:00, base: julia ad32c3a416, TraitWorld eee5c84, sources cc3d19b41
-(1, 2) (true, true, true, true) UndefVarError: `T` not defined in static parameter matching
-
-(1, 2.0) (true, false, true, false) UndefVarError: `T` not defined in static parameter matching
-
-
-== rel diagonal.jl
-node csp14c02, load 93.66 95.47 96.23, 2027-01-02T00:42:59+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
-(1, 2) (true, true, true, true) UndefVarError: `T` not defined in static parameter matching
-
-(1, 2.0) (true, false, true, false) UndefVarError: `T` not defined in static parameter matching
-
-
-== rel new.jl, again
-node csp14c02, load 98.62 96.82 96.61, 2027-01-02T00:46:10+01:00, rel: julia 296fe8f1d9, TraitWorld 4183862, sources cc3d19b41
-1247  typeintersect(Tuple{Any}, A1), (1,) isa A1                                    (Tuple{Any}, true)
-1247  the method for (1,): compiled behind ::Tuple{Any}, and by itself              (:member, :member)
-1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (false, false)
+1248  Vector{Union{A2,Int}} <: (Vector{T} where A2<:T<:A2), and <: Vector{A2}       (true, false)
 1248  the same by declared types                                                    (false, true)
 1249  B3 <: A3, W3{B3}                                                              (true, W3{B3})
 1249  after @implement A3 B3 and delete_membership(A3, B3)                          (true, W3{B3})
@@ -151,5 +18,8 @@ node csp14c02, load 98.62 96.82 96.61, 2027-01-02T00:46:10+01:00, rel: julia 296
 1256  typejoin(BA{T} where T>:Int, SA)                                              BA
 1256  the same after @implement AA Int                                              BA
 1256  by declared types: SA, and its supertype BA{AA}, under BA{T} where T>:Int     (false, false)
-Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
 1255  typeintersect(W9, W9{Type{T},Type{Union{T,A9}}} where T<:B9)                  StackOverflowError
+node csp14c11, load 15.32 31.56 36.09, 2027-01-02T01:04:37+01:00, rel: julia b34c0e1739, TraitWorld 4183862, sources f5a53f31f
+before: (:TypeError, false), the edges of f's code: svec()
+after:  g true, asked fresh true
+        f W{Type{Type{X}}}
