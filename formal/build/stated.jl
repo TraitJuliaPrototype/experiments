@@ -34,6 +34,7 @@ isin(x::S, v::Vec{S})::Int = 2
 @implement In M; @implement In S
 $def
 end""")
+    n == "hasX" && unions(getfield(Main, Symbol("I", n)))
 end
 tr("has(Vec{U}(M(), S()))", () -> Ihas.has(v)); tr("hasT(Vec{M}(M(), M()))", () -> IhasT.hasT(vm)); tr("hasT(Vec{U}(M(), S()))", () -> IhasT.hasT(v)); tr("hasX(Vec{In}(M(), S()))", () -> IhasX.hasX(Vec{IhasX.In}(M(), S())))
 println("--- a trait grows: a box at a variable under the trait, before and after the trait has an operation on two `Self` (traits §10.6)")
