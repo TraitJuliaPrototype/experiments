@@ -1,0 +1,129 @@
+node csp14c02, load 70.08 71.50 73.02, 2027-01-02T06:53:49+01:00, open: julia c871c0bf98, TraitWorld b9028bb, sources 54bf4337a
+┌ Warning: the method convert(::Type{Dynamic{Main.Q16.X}}, n::Int64) @ Main.Q16 Q16.jl:32 at Q16.jl:32 (Main.Q16), defined after the end of Main.P7, changes what Main.P7's checked entries run (traits §14.3, §12.2): Main.Q16 answers for it, not Main.P7:
+│ PackageCheckError: the check of Main.P7 refused 1 of 1 methods
+│   f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{U, T}, T}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P7.jl:29)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/bounds.jl:6635
+┌ Warning: the method convert(::Type{Dynamic{Main.Q16.X}}, n::Int64) @ Main.Q16 Q16.jl:32 at Q16.jl:32 (Main.Q16), defined after the end of Main.P8, changes what Main.P8's checked entries run (traits §14.3, §12.2): Main.Q16 answers for it, not Main.P8:
+│ PackageCheckError: the check of Main.P8 refused 1 of 1 methods
+│   f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::U, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29)
+│   f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::T, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29)
+│   f: undeclared: nothing states what `convert(::Type{Vector{U}} where U<:Union{T, U}, ::Vector{U} where U<:Union{T, U})` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/bounds.jl:6635
+## a part that is another variable, two vectors | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P1.var"#g", Vector{T}, Vector{Union{U, T}}} (P1.jl:31)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q1.M}, ::Vector{Main.Q1.X}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched
+   = refused, rightly
+## a part that is another variable, one method | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P2.var"#g", Vector{Union{U, T}}, Vector{T}} (P2.jl:30)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q2.X}, ::Vector{Main.Q2.M}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Vector
+   = refused, rightly
+## the same with a plain bound | wrong at a vector of the trait
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P3.var"#g", Vector{Union{U, T}}, Vector{T}} (P3.jl:30)
+   f([M()], [M()])  gives M()
+   f([M()], X[S()])  RAISES METHOD: MethodError: no method matching g(::Vector{Main.Q3.X}, ::Vector{Main.Q3.M}) The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(::Vector
+   = refused, rightly
+## a part that is another variable, pushed | right
+   check: PASSES
+   f([M()], M())  gives [M(), M()]
+   f(X[M()], S())  gives X[M(), S()]
+   f(X[M()], nothing)  gives X[M()]
+   = ok
+## get with a default of the value's type or nothing | right
+   check: PASSES
+   f(Dict(1 => 2), 1, nothing)  gives 2
+   f(Dict(1 => 2), 2, 5)  gives 5
+   = ok
+## replace nothing by a default | right
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, T}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29)
+   f(nothing, 1)  gives 1
+   f(2, 1)  gives 2
+   = REFUSED, RUNS
+## replace missing by a default | right
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{U, T}, T}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P7.jl:29)
+   f(missing, M())  gives M()
+   f(S(), S())  gives S()
+   = REFUSED, RUNS
+## a column that may hold missing | right
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::U, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29) f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::T, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that state
+   f([1, 2], 1)  gives [1, 2]
+   f([missing], 1)  gives [1]
+   f([1, missing], 1)  gives [1, 1]
+   = REFUSED, RUNS
+## Base's function of the module at a trait: the result of + written otherwise at a member | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 13 methods +: result: returns Int64 at a type of the trait of Main.P9, whose own method (P9.jl:29) its callers read: outside Main.P9.M (P9.jl:30)
+   f(M(), S())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q9.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is 
+   = refused, rightly
+## Base's function of the module at a trait: the result not written, two kinds | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 13 methods +: result: returns String at a type of the trait of Main.P10, whose own method (P10.jl:29) its callers read: outside Main.P10.M (P10.jl:30)
+   f(M(), S())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Main.Q10.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candidate
+   = refused, rightly
+## three values added, a method of the module | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 13 methods, and 1 of its surface's declarations rule 17: +(::X, ::M) (P11.jl:30): ambiguous with +(::M, ::X) (P11.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M) f: undeclared: nothing states what `+(::Main.P11.M, ::arg 2, ::Main.P11.M)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P11.jl:31)
+   f(M(), S(), S())  RAISES AMBIGUOUS: MethodError: +(::Main.Q11.M, ::Main.Q11.M) is ambiguous. Candidates: +(x::Main.Q11.M, y::Main.Q11.X) @ Main.Q11 Q11.jl:29 +(x::Main.Q11.X, y::Main.Q11.M) @ Main.Q11 Q11.jl:30 
+   f(M(), M(), S())  RAISES AMBIGUOUS: MethodError: +(::Main.Q11.M, ::Main.Q11.M) is ambiguous. Candidates: +(x::Main.Q11.M, y::Main.Q11.X) @ Main.Q11 Q11.jl:29 +(x::Main.Q11.X, y::Main.Q11.M) @ Main.Q11 Q11.jl:30 
+   = refused, rightly
+## a method of the module for Base's function at three places, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: clamp(::X, ::M, ::X) (P12.jl:30): ambiguous with clamp(::M, ::X, ::X) (P12.jl:29) at clamp(::M, ::M, ::X): neither is narrower, and no method settles it write a method clamp(::M, ::M, ::X)
+   f(M(), S(), S())  gives M()
+   f(M(), M(), S())  RAISES AMBIGUOUS: MethodError: clamp(::Main.Q12.M, ::Main.Q12.M, ::Main.Q12.S) is ambiguous. Candidates: clamp(x::Main.Q12.M, y::Main.Q12.X, z::Main.Q12.X) @ Main.Q12 Q12.jl:29 clamp(x::Main.Q12.X, y::Main.Q12.M, z::Ma
+   = refused, rightly
+## a method of the module for Base's function at a variable and a member, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: mod(::T<:X, ::M) where {T<:Main.P13.X} (P13.jl:30): ambiguous with mod(::M, ::T<:X) where {T<:Main.P13.X} (P13.jl:29) at mod(::M, ::M): neither is narrower, and no method settles it write a method mod(::M, ::M)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: mod(::Main.Q13.M, ::Main.Q13.M) is ambiguous. Candidates: mod(x::Main.Q13.M, y::T) where T<:Main.Q13.X @ Main.Q13 Q13.jl:29 mod(x::T, y::Main.Q13.M) where T<:Main.Q13.X @ Main.Q13 Q13.jl:
+   = refused, rightly
+## a method of the module for Base's function, a tie with no open value | right
+   check: PASSES
+   f(M(), S())  gives M()
+   f(M(), M())  gives M()
+   = ok
+## the module's order of two kinds of its trait's values, a tie | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: isless(::X, ::M) (P15.jl:30): ambiguous with isless(::M, ::X) (P15.jl:29) at isless(::M, ::M): neither is narrower, and no method settles it write a method isless(::M, ::M)
+   f(X[], M(), S())  gives true
+   f(X[], M(), M())  RAISES AMBIGUOUS: MethodError: isless(::Main.Q15.M, ::Main.Q15.M) is ambiguous. Candidates: isless(x::Main.Q15.M, y::Main.Q15.X) @ Main.Q15 Q15.jl:29 isless(x::Main.Q15.X, y::Main.Q15.M) @ Main.Q15 Q15.jl:30 
+   = refused, rightly
+## the module's conversion to its trait's box | right
+   check: refused: DeclarationError: the method convert(::Type{Dynamic{Main.P16.X}}, n::Int64) @ Main.P16 P16.jl:32 at P16.jl:32 (Main.P16), defined after the end of Main.P6, changes what Main.P6's checked entries run (traits §14.3, §12.2): Main.P16 answers for it, not Main.P6: PackageCheckError: the check of Main.P6 refused 1 of 1 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, T}; no declaration states this conversion: 
+   f(1)  gives Dynamic{X}(Wrapped(1))
+   = REFUSED, RUNS
+## the module's getindex at a trait and a narrower index | wrong
+   check: refused: PackageCheckError: the check of Main.P17 refused 1 of 13 methods getindex: result: returns Int64 at a type of the trait of Main.P17, whose own method (P17.jl:29) its callers read: outside Main.P17.M (P17.jl:30)
+   f(M(), "a")  gives M()
+   f(M(), 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q17.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## the module's getindex at a member and any index, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: getindex(::N, ::T) where {T} (P18.jl:30): ambiguous with getindex(::X, ::Int64) (P18.jl:29) at getindex(::N, ::Int64): neither is narrower, and no method settles it write a method getindex(::N, ::Int64)
+   f(M())  gives M()
+   f(N(1))  RAISES AMBIGUOUS: MethodError: getindex(::Main.Q18.N, ::Int64) is ambiguous. Candidates: getindex(x::Main.Q18.N, i::T) where T @ Main.Q18 Q18.jl:30 getindex(x::Main.Q18.X, i::Int64) @ Main.Q18 Q18.jl:29 
+   = refused, rightly
+## the module's push! at a trait, and at a member of another result | wrong
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 13 methods push!: result: returns Main.P19.N at a type of the trait of Main.P19, whose own method (P19.jl:29) its callers read: outside Main.P19.M (P19.jl:30)
+   f(M())  gives M()
+   f(N(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q19.N to an object of type Main.Q19.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## the trait's function in its own module at keywords, another result at a member | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 15 methods sum: result: returns String at a type of the trait of Main.P20, whose own method (P20.jl:29) its callers read: outside Int64 (P20.jl:30)
+   f(M())  gives 1
+   f(N(1))  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## a closure over a value that is one of two | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P21.var"#f##0#f##1"{arg 1}, Main.P21.var"#f##0#f##1"{arg 2}}, arg 1} (P21.jl:32)
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  RAISES METHOD: MethodError: no method matching same(::Main.Q21.M, ::Main.Q21.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a closure over a value that is one of two, right | right
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P22.var"#f##0#f##1"{arg 1}, Main.P22.var"#f##0#f##1"{arg 2}}} (P22.jl:32)
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  gives M()
+   = REFUSED, RUNS
+## a closure over a value that is a member or a trait's, called | wrong
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P23.var"#f##0#f##1"{Int64}, Main.P23.var"#f##0#f##1"{arg 1}}} (P23.jl:32)
+   f(M(), 1)  gives M()
+   f(M(), 2)  RAISES METHOD: MethodError: no method matching op(::Int64) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q23.N) @ Main.Q23 Q23.j
+   = refused, rightly
+exits: 0 exit 0;
+wrong passes: 0, programs: 23

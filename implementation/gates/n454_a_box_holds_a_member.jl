@@ -1,6 +1,6 @@
 # project: TraitWorld
 # Gate (traits §7.1, §14.1; E-1034, finding 1312): a box of `X` is made of a value known to be in `X`; of any other the check says so. Before, the
-# conversion was answered by its own declaration, and the program ended in a `TypeError`.
+# conversion was answered by its own declaration, and the program ended in a `TypeError`. A package's own conversion to the box counts (traits §8.1; finding 1352).
 using TraitWorld
 fails = 0; ok(c, what) = (c || (global fails += 1; println("WRONG ", what)); c)
 const P = "struct M end\nstruct S end\nstruct Vec{T}; a::T; b::T; end\n"
@@ -29,4 +29,9 @@ struct C; d::Dynamic{X}; end
 made(x::X)::C = C(x)
 function asked(x::T)::Dynamic{X} where {T}; x isa X ? Dynamic{X}(x) : Dynamic{X}(N()); end
 """, "members, and a value tested"; pre = X * "export C, made, asked\n")
+const C = X * "struct Num; n::Int; end\nop(x::Num)::M = M()\n@implement X Num\nexport Num\n"
+const OWN = "Base.convert(::Type{Dynamic{X}}, n::Int)::Dynamic{X} = Dynamic{X}(Num(n))\n"
+passes(OWN * "f(n::Int)::Dynamic{X} = n\nstruct D; d::Dynamic{X}; end\nexport D\ng(n::Int)::D = D(n)\nh(n::Union{Int,N})::Dynamic{X} = n", "the package's own conversion"; pre = C)
+refused(OWN * "f(s::String)::Dynamic{X} = s", W, "a type it does not take"; pre = C)
+refused(OWN * "f(s::Union{Int,String})::Dynamic{X} = s", W, "a union with a part it does not take"; pre = C)
 println(fails == 0 ? "n454_a_box_holds_a_member: OK" : "n454_a_box_holds_a_member: FAILED: $fails"); fails == 0 || exit(1)

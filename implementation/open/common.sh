@@ -1,7 +1,7 @@
 # open (E-1034): the trees and the setting. A=merged: the heads before (`next` c871c0bf98, TraitWorld ec2d7dd; read only). A=open: the stage (branch `open`; the same Julia).
 # Depots and scratch are in /p/tmp (not backed up). SNAP=<a root made by snap.sh>: the stage at a commit, for a long run beside the work.
 H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); R=/p/projects/coen/julia-trait-bound; W=$R/wt; I=$H/..; source $R/env.sh > /dev/null 2>&1; ulimit -c 0
-S=/p/tmp/$USER/tw/open; export A=${A:-open} JULIA_PKG_OFFLINE=true TMPDIR=$S/tmp; mkdir -p $TMPDIR $H/logs
+S=/p/tmp/$USER/tw/openfix; export A=${A:-open} JULIA_PKG_OFFLINE=true TMPDIR=$S/tmp; mkdir -p $TMPDIR $H/logs
 JT=$W/result-julia; case $A in merged) ROOT=$W/result-root ;; open) ROOT=${SNAP:-$W/noread-root} ;; esac; export JT ROOT TW_ROOT=$ROOT LIB=$ROOT/TraitWorld WORK=$ROOT/work
 export JULIA_DEPOT_PATH=${DEPOT:-$S/depot-$A}:$R/.julia-depot:; mkdir -p ${JULIA_DEPOT_PATH%%:*}
 export JULIA_LOAD_PATH="@:@stdlib"

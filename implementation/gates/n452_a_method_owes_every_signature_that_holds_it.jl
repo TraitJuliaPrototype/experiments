@@ -1,6 +1,7 @@
 # project: TraitWorld
 # Gate (traits §5.5, §14.1; E-1034, finding 1314): a caller reads the result of the widest signature that holds its call. So a narrower method's result
-# is asked of every declared signature of the module's that holds it, at each part of that signature's unions.
+# is asked of every declared signature of the module's that holds it, at each part of that signature's unions; and, where the function is another's, of
+# the module's wider methods, which its callers read (finding 1349).
 using TraitWorld
 fails = 0; ok(c, what) = (c || (global fails += 1; println("WRONG ", what)); c)
 const P = "struct M end\nstruct S end\nstruct Vec{T}; a::T; b::T; end\n"
@@ -22,4 +23,11 @@ const X = P * "@trait X begin\n    op(x::X)::M\nend\nexport X, op\n"
 const IN = "\nop(x::M)::M = M()\n@implement X M"
 refused("f(x::M)::S = S()\nf(x::X)::X = x\ng(x::X)::X = f(x)" * IN, "outside", "a member's method that leaves the trait"; pre = X)
 passes("struct N end\nop(x::N)::M = M()\n@implement X N\nf(x::M)::N = N()\nf(x::X)::X = x\ng(x::X)::X = f(x)" * IN, "a member's method that stays in the trait"; pre = X * "export N\n")
+# the module's methods of Julia's function
+const TWO = X * "op(x::M)::M = M()\nop(x::S)::M = M()\n@implement X M\n@implement X S\n"
+refused("Base.length(x::X)::Int = 1\nBase.length(x::M) = \"a\"\nf(x::X)::Int = length(x)", "outside", "a member's method of `length`"; pre = TWO)
+refused("Base.length(x::M)::String = \"a\"\nBase.length(x::X)::Int = 1", "outside", "the narrower one first, and no caller"; pre = TWO)
+refused("Base.:+(x::X, y::X)::M = M()\nBase.:+(x::S, y::S)::Int = 1\nf(x::X, y::X)::M = x + y", "outside", "a member's `+`"; pre = TWO)
+refused("Base.length(v::Vec)::Int = 2\nBase.length(v::Vec{Int})::String = \"a\"\nf(v::Vec{T})::Int where {T} = length(v)", "outside", "a struct's method at one parameter"; pre = TWO)
+passes("Base.length(x::X)::Int = 1\nBase.length(x::M)::Int = 2\nBase.:+(x::X, y::X)::X = x\nBase.:+(x::S, y::S)::S = y\nBase.length(v::Vec)::Int = 2\nBase.length(v::Vec{Int})::Int = 3\nf(x::X)::Int = length(x + x)", "narrower methods within the wider"; pre = TWO)
 println(fails == 0 ? "n452_a_method_owes_every_signature_that_holds_it: OK" : "n452_a_method_owes_every_signature_that_holds_it: FAILED: $fails"); fails == 0 || exit(1)

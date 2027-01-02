@@ -1,0 +1,367 @@
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/key.log E a function at Callable, one variable for two | wrong
+   check: PASSES
+   f(g1, g1)  gives M()
+   f(g1, g2)  RAISES METHOD: MethodError: no method matching same(::Main.P10.var"#g1", ::Main.P10.var"#g2") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/key.log F the trait's own == | right
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P11.jl:30)
+   f(M(), S())  gives true
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/key.log {'refused, rightly': 7, 'ok': 2, 'WRONG PASS': 1, 'REFUSED, RUNS': 1}
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p1.log {'refused, rightly': 48}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log are they of one kind, and then together | right
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P11.var"#same", arg 1, arg 2} (P11.jl:29) f: notyet: not yet: the variables of a method at Tuple{Main.P11.var"#same", arg 1, arg 2} (same) (P11.jl:29)
+   f(M(), M())  gives M()
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log an item in a vector | right
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P14.jl:29)
+   f(X[M(), S()], S())  gives true
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log count by kind | right
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: dispatch: `setindex!(::Dict{DataType, Int64}, ::Int64, ::Type{<:Main.P15.X})` does not build: convert( DataType::Type{DataType}, key0::Type{<:Main.P15.X} )::Type{<:Main.P15.X} in setindex! at dict.jl:348 (P15.jl:32)
+   f(X[M(), S(), M()])  gives Dict{DataType, Int64}(S => 1, M => 2)
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log the order of a trait of its own | right
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 14 methods f: undeclared: nothing states what `min(::arg 1, ::arg 2)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P19.jl:37)
+   f(S(), M())  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log the order of a trait of its own, the greatest | right
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 14 methods f: dispatch: `maximum(::Vector{Main.P21.Ranked})` does not build: (op::typeof(max))( mapreduce_impl(f::typeof(identity), op::typeof(max), A::Vector{Main.P21.Ranked}, ifirst::Int64, (…)::Int64, blksize::Int64)::Union{Main.P21.M, Main.P21.S, Main.P21.Ranked}, mapreduc in mapreduce_impl at reduce.jl:272 (P21.jl:37)
+   f(Ranked[S(), M()])  gives S()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log equality of a trait of its own | right
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 14 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P23.jl:37)
+   f(M(), S())  gives false
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log a small list of two, mapped | right
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 11 methods f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P28.jl:29)
+   f(M(), S())  gives [M(), M()]
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log a literal list returned | right
+   check: refused: PackageCheckError: the check of Main.P29 refused 1 of 11 methods f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P29.jl:29)
+   f(M(), S())  gives X[M(), S()]
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log the first that is something | right
+   check: refused: PackageCheckError: the check of Main.P34 refused 1 of 11 methods f: undeclared: nothing states what `something(::Nothing, ::arg 2)` returns (a value of an open type may be a `Some`, or `nothing`, itself: `x === nothing ? y : x` is the first that is given); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P34.jl:29) f: undeclared: nothing states what `something(::arg 1, ::arg 2)` returns (a value of an open type may be a `Some`, or `nothing`, itself: `x === nothing ? y : x` is the first that is given); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P34.jl:2
+   f(nothing, S())  gives S()
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p10.log {'ok': 38, 'refused, rightly': 2, 'REFUSED, RUNS': 9}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log two functions of one type | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: no method matching same(::Main.P1.var"#3#4", ::Main.P1.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a literal list of two functions | right
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: given: nothing states at which types `vect(::<:Callable{Tuple{Int64}, Int64}, ::<:Callable{Tuple{Int64}, Int64})` calls <:Callable{Tuple{Int64}, Int64}; write its loop, or a function of your own that takes the function at a stated signature, `f::Callable{Tuple{A}, R}` (P4.jl:30)
+   f(x -> x, x -> x + 1)  gives 3
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a struct with a function's type, another set | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P6.var"#5#6" to an object of type Main.P6.var"#3#4" The function `convert` exists, but no method is defined for this combination of argument types.
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a pair of one type | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: no method matching Main.P8.Vec(::Main.P8.var"#3#4", ::Main.P8.var"#5#6") The type `Main.P8.Vec` exists, but no method is defined for this combination of argument types when trying to cons
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a method for the box | wrong
+   check: PASSES
+   f(x -> x)  RAISES METHOD: MethodError: no method matching g2(::Main.P9.var"#2#3") The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Dynamic{Callable
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a method for the wrapper | wrong
+   check: PASSES
+   f(x -> x)  gives 1
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a named type under the function's trait, two of them | wrong
+   check: PASSES
+   f(identity, abs)  RAISES METHOD: MethodError: no method matching same(::typeof(identity), ::typeof(abs)) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log a conversion to the function's type | wrong
+   check: PASSES
+   f(identity, abs)  RAISES METHOD: MethodError: Cannot `convert` an object of type typeof(abs) to an object of type typeof(identity) The function `convert` exists, but no method is defined for this combination of argument types. Closes
+   = WRONG PASS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p11.log {'WRONG PASS': 6, 'refused, rightly': 9, 'ok': 4, 'REFUSED, RUNS': 1}
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p12.log {'refused, rightly': 18}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log y::typeof(x) | wrong
+   check: PASSES
+   f(M(), S())  RAISES TYPE: TypeError: in typeassert, expected Main.P7.M, got a value of type Main.P7.S
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log a variable below a union's variable | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P20.var"#same", Union{Main.P20.M, Main.P20.S}, Main.P20.S} (one method that covers each split of its unions settles it), at T = Main.P20.M, U = Main.P20.S (P20.jl:29) f: nomethod: no method takes the call: Tuple{Main.P20.var"#same", Main.P20.M, Main.P20.S}, at T = Main.P20.M, U = Main.P20.S (P20.jl:29) f: dispatch: left to dispatch at the module's own function: Tuple{Main.P20.var"#same", Union{Main.P20.M, Main.P20.S}, Main.P20.M} (one method that covers each split of its unions settles it), at T = Main.P20.S, U = Main.P20.M (P20.jl:29) f: nomethod: no method
+   f([M()], [M()])  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log a union of two abstract types, a method at each | right
+   check: refused: DeclarationError: f(::T<:Union{AbstractFloat, Integer}) where {T<:Union{AbstractFloat, Integer}}::Main.P22.M at P22.jl:31 in `@enforce_fully_typed`: its declared signature is not built from concrete types, traits, types with a contract and `where` variables (rule 6): the variable T <: Union{AbstractFloat, Integer} is bounded by a type that is no trait
+   f(1)  gives M()
+   f(1.0)  gives M()
+   f(true)  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log the type as an argument, under a union | wrong at the union itself (the count's question)
+   check: PASSES
+   f(Int)  gives 0
+   f(Float64)  gives 0.0
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log a variable under a union whose part holds a variable | right
+   check: refused: PackageCheckError: the check of Main.P26 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P26.var"#same", T, U} (P26.jl:29) f: notyet: not yet: the variables of a method at Tuple{Main.P26.var"#same", T, U} (same) (P26.jl:29)
+   f(1, [2])  gives M()
+   f(nothing, [2])  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p2.log {'refused, rightly': 41, 'WRONG PASS': 1, 'ok': 7, 'REFUSED, RUNS': 3}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p3.log a tie that no value of the bound meets | right
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods, and 1 of its surface's declarations rule 17: g(::T, ::O) where {T} (P13.jl:30): ambiguous with g(::M, ::T) where {T} (P13.jl:29) at g(::M, ::O): neither is narrower, and no method settles it write a method g(::M, ::O) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P13.var"#g", Main.P13.M, arg 2} (P13.jl:31)
+   f(M(), M())  gives M()
+   f(M(), N(1))  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p3.log a narrower method for a union of a family | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Vector{T}}, Vector{Main.P18.M}} converts each item, Tuple{typeof(convert), Type{T}, Main.P18.M}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P18.jl:31)
+   f([1])  gives [1]
+   f([S()])  gives S[]
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p3.log the member's own operation beside the trait's default, at two traits | wrong
+   check: PASSES
+   f(O(1), M())  gives M()
+   f(O(1), N(1))  gives M()
+   f(M(), N(1))  gives M()
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p3.log the default body of an operation, Self and the trait | wrong
+   check: refused: PackageCheckError: the check of Main.P27 refused 1 of 14 methods o2: nomethod: no method for some type under the bound: Tuple{Main.P27.var"#same", arg 1, Main.P27.Z} (P27.jl:31)
+   f(M(), M())  gives M()
+   f(S(), S())  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p3.log {'refused, rightly': 23, 'ok': 6, 'REFUSED, RUNS': 3}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log items of an iterable of some type under the trait, in a loop | right at one type
+   check: PASSES
+   f([S(), S()])  gives M()
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log the last value kept in an array made in the loop | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P16.S to an object of type Main.P16.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log the same with push! in a loop | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P17.S to an object of type Main.P17.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log a method of Base's function at the trait, a member of Base with its own | wrong
+   check: refused: OwnershipError: uppercase(::X) in Main.P26 is a pirate, and the scope declares `no_pirates`: `uppercase` is an owner-only function of Base.Unicode (neither exported nor declared `public`): only Julia adds methods to it, whatever types they are for. To let other modules add methods, Base.Unicode declares it `public` or exports it, or Julia names Main.P26 a joint owner (`@joint_owners`). Otherwise define a function of your own
+   not loaded without the check: OwnershipError: uppercase(::X) in Main.Q26 is a pirate, and the scope declares `no_pirates`: `uppercase` is an owner-only function of Base.Unicode (neither exported nor declared `public`): only Julia adds methods to it, whatever types they are for. To let other modules add methods, Base.Unicode decl
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log a method of Base's function at the trait, a later member with its own | wrong
+   check: PASSES
+   f(M())  gives 1
+   f(After.L())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log a method of Base's function at the trait, for one value | wrong
+   check: refused: PackageCheckError: the check of Main.P36 refused 1 of 12 methods f: nomethod: no method for some type under the bound: Tuple{Main.P36.var"#same", arg 1, Main.P36.X} (P36.jl:30)
+   f(M())  gives M()
+   f(S())  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log getproperty at the trait, a member with a field | wrong
+   check: refused: PackageCheckError: the check of Main.P38 refused 1 of 12 methods f: nomethod: the field `n` is no declared field of Main.P38.X (P38.jl:30)
+   f(M())  gives 1
+   f(N(3))  gives 1
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log Base's order at the trait, the smaller | right
+   check: refused: PackageCheckError: the check of Main.P40 refused 1 of 12 methods f: undeclared: nothing states what `min(::arg 1, ::arg 2)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P40.jl:30)
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p4.log {'refused, rightly': 29, 'ok': 4, 'WRONG PASS': 3, 'NOT LOADED': 1, 'REFUSED, RUNS': 3}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log a vector of a family at a union, a method at each part | right
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P3.var"#g", Main.P3.W} (one method that covers each split of its unions settles it) (P3.jl:32)
+   f(W[W(1)])  gives M()
+   f(W[W(1.0)])  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log a member's operation at one part only | wrong
+   check: refused: ImplementError: Main.P13.M cannot be a member of Main.P13.Z - no method serves o2(z::Z, v::Vector{T})::M at Main.P13.M; its methods there: o2(z::Main.P13.M, v::Vector{Int64}) @ Main.P13 P13.jl:32
+   not loaded without the check: ImplementError: Main.Q13.M cannot be a member of Main.Q13.Z - no method serves o2(z::Z, v::Vector{T})::M at Main.Q13.M; its methods there: o2(z::Main.Q13.M, v::Vector{Int64}) @ Main.Q13 Q13.jl:32
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log nine variables of two parts | right, past the limit
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: notyet: not yet: a check signature (more than 256 parts of the unions its variables are bounded by) (P20.jl:29)
+   f(M(), M(), M(), M(), M(), M(), M(), M(), M())  gives M()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log the union itself asked | right at the union
+   check: PASSES
+   f(Union{M,S}[M()])  gives M()
+   f([M()])  gives M()
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log the union itself guards a fault | wrong at the union
+   check: PASSES
+   f(Union{M,S}[M()])  RAISES METHOD: MethodError: no method matching (::Main.P23.var"#only")(::Vector{Union{Main.P23.M, Main.P23.S}}) The function `only` exists, but no method is defined for this combination of argument types. Closest ca
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log an empty vector of no type | wrong at it
+   check: PASSES
+   f([1])  gives 1
+   f(Union{}[])  RAISES ArgumentError: ArgumentError: cannot construct a value of type Union{} for return result
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log Ref of a part | wrong
+   check: PASSES
+   f(Ref(1.0))  gives M()
+   f(Ref(1))  RAISES InexactError: InexactError: Int64(1.5)
+   = ok
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p5.log {'refused, rightly': 22, 'REFUSED, RUNS': 2, 'NOT LOADED': 1, 'ok': 11, 'WRONG PASS': 1}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log minimal 1: [c] and a[1] = d, two calls, no loop | wrong
+   check: PASSES
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P1.S to an object of type Main.P1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log minimal 2: [c] and push!, two calls, no loop | wrong
+   check: PASSES
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P2.S to an object of type Main.P2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log minimal 3: a loop, the container before it | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P3.S to an object of type Main.P3.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log minimal 4: one call, one statement, two rounds | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P4.S to an object of type Main.P4.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log a later member in an enforced package, Base's function | wrong
+   check: PASSES
+   the second package: DeclarationError: `op(x::Main.A19.L)` at A19.jl:7 (Main.A19) lies in no declared signature of `op` (`op(::Main.P19.M)::Main.P19.M`; `op(::Main.P19.S)::Main.P19.M`; `op(::Main.P19.N)::Main.P19.M`): only Main.P19, its owner, adds a form of call (traits §6.8)
+   f(After.L())  RAISES UndefVarError: UndefVarError: `After` not defined in `Main.P19` Suggestion: check for spelling errors or missing imports.
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log a later method of this package's function at a member | wrong
+   check: PASSES
+   the second package: UndefVarError: `P` not defined in `Main` Suggestion: check for spelling errors or missing imports.
+   f(M())  gives 1
+   f(After.L())  RAISES UndefVarError: UndefVarError: `After` not defined in `Main.P20` Suggestion: check for spelling errors or missing imports.
+   = ok
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log Base's function at two traits, each its entry, no caller | right
+   check: refused: PackageCheckError: the check of Main.P25 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: length(::Y) (P25.jl:30): ambiguous with length(::X) (P25.jl:29) at length(::All{X, Y}): neither is narrower, and no method settles it write a method length(::All{X, Y})
+   f(S())  gives 1
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p6.log {'WRONG PASS': 4, 'refused, rightly': 23, 'ok': 3, 'REFUSED, RUNS': 1}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p7.log a family's two items, one vector | right
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P14.var"#same", Main.P14.X, Main.P14.X} (P14.jl:34)
+   f(O(1))  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p7.log {'refused, rightly': 20, 'REFUSED, RUNS': 1, 'ok': 1}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log internal mk, two members | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P1.S to an object of type Main.P1.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log exported mk, two members | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P2.S to an object of type Main.P2.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log exported mk, no written result | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P3.S to an object of type Main.P3.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log exported mk, a vector's item set | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P7.S to an object of type Main.P7.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candida
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log the same over Base's types: a number or a text | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log three members, one of them by a call | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P11.S to an object of type Main.P11.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   f(1, 3)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P11.N to an object of type Main.P11.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log a union with no trait near | wrong
+   check: PASSES
+   f(1, 2)  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p8.log {'WRONG PASS': 7, 'refused, rightly': 8}
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log replace nothing by a default | right
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, T}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29)
+   f(nothing, 1)  gives 1
+   f(2, 1)  gives 2
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log replace missing by a default | right
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{U, T}, T}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P7.jl:29)
+   f(missing, M())  gives M()
+   f(S(), S())  gives S()
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log a column that may hold missing | right
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::U, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P8.jl:29) f: undeclared: nothing states what `setindex!(::Vector{U} where U<:Union{T, U}, ::T, ::Int64)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that state
+   f([1, 2], 1)  gives [1, 2]
+   f([missing], 1)  gives [1]
+   f([1, missing], 1)  gives [1, 1]
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log the module's conversion to its trait's box | right
+   check: refused: DeclarationError: the method convert(::Type{Dynamic{Main.P16.X}}, n::Int64) @ Main.P16 P16.jl:32 at P16.jl:32 (Main.P16), defined after the end of Main.P6, changes what Main.P6's checked entries run (traits §14.3, §12.2): Main.P16 answers for it, not Main.P6: PackageCheckError: the check of Main.P6 refused 1 of 1 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P6.jl:29) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, T}; no declaration states this conversion: 
+   f(1)  gives Dynamic{X}(Wrapped(1))
+   = REFUSED, RUNS
+
+## /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log a closure over a value that is one of two, right | right
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: openvalue: a callee that holds a stand-in has no known owner (under the bound: the module's own methods (not yet read so)): Tuple{Union{Main.P22.var"#f##0#f##1"{arg 1}, Main.P22.var"#f##0#f##1"{arg 2}}} (P22.jl:32)
+   f(M(), S(), 1)  gives M()
+   f(M(), S(), 2)  gives M()
+   = REFUSED, RUNS
+
+==== /p/projects/coen/julia-trait-bound/wt/noread-exp/implementation/open/logs/cases-open/p9.log {'refused, rightly': 15, 'ok': 3, 'REFUSED, RUNS': 5}

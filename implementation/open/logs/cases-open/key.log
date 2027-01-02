@@ -1,0 +1,52 @@
+node csp14c02, load 70.08 71.50 73.02, 2027-01-02T06:53:49+01:00, open: julia c871c0bf98, TraitWorld b9028bb, sources 54bf4337a
+## A1 tie of own methods of +, one with an open value | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: +(::X, ::M) (P1.jl:30): ambiguous with +(::M, ::X) (P1.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: +(::Main.Q1.M, ::Main.Q1.M) is ambiguous. Candidates: +(x::Main.Q1.M, y::Main.Q1.X) @ Main.Q1 Q1.jl:29 +(x::Main.Q1.X, y::Main.Q1.M) @ Main.Q1 Q1.jl:30 
+   = refused, rightly
+## A1 control: the same by an own function | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods, and 1 of its surface's declarations rule 17: plus(::X, ::M) (P2.jl:30): ambiguous with plus(::M, ::X) (P2.jl:29) at plus(::M, ::M): neither is narrower, and no method settles it write a method plus(::M, ::M) f: dispatch: an ambiguity for some type under the bound: Tuple{Main.P2.var"#plus", Main.P2.M, arg 2} (P2.jl:31) f: dispatch: at Tuple{Main.P2.var"#plus", Main.P2.M, Main.P2.M} dispatch does not choose Tuple{Main.P2.var"#plus", Main.P2.X, Main.P2.M} (an ambiguity or another method) (P2.jl:31)
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: plus(::Main.Q2.M, ::Main.Q2.M) is ambiguous. Candidates: plus(x::Main.Q2.X, y::Main.Q2.M) @ Main.Q2 Q2.jl:30 plus(x::Main.Q2.M, y::Main.Q2.X) @ Main.Q2 Q2.jl:29 
+   = refused, rightly
+## A2 a member's own length with another result, in the same module | wrong
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P3, whose own method (P3.jl:29) its callers read: outside Int64 (P3.jl:30)
+   f(S())  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## A2 control: the same by an own function | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (P4.jl:31)
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## A3 the same with its result written | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 13 methods +: result: returns Int64 at a type of the trait of Main.P5, whose own method (P5.jl:29) its callers read: outside Main.P5.M (P5.jl:30)
+   f(M(), M())  gives M()
+   f(S(), S())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q5.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is 
+   = refused, rightly
+## B a struct that is no member, made of an open value | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P6.var"#op", Main.P6.Vec{Main.P6.X}} (P6.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q6.Vec{Main.Q6.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q6.N) 
+   = refused, rightly
+## B control: at the closed type M | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P7.var"#op", Main.P7.Vec{Main.P7.X}} (P7.jl:29)
+   f(M())  RAISES METHOD: MethodError: no method matching op(::Main.Q7.Vec{Main.Q7.X}) The function `op` exists, but no method is defined for this combination of argument types. Closest candidates are: op(!Matched::Main.Q7.N) 
+   = refused, rightly
+## C a default for nothing | right
+   check: PASSES
+   f(nothing, [1])  gives 1
+   f(2, [1])  gives 2
+   = ok
+## D a conversion of the package's own, to a box | right
+   check: PASSES
+   f(1)  gives Dynamic{X}(Num(1))
+   = ok
+## E a function at Callable, one variable for two | wrong
+   check: PASSES
+   f(g1, g1)  gives M()
+   f(g1, g2)  RAISES METHOD: MethodError: no method matching same(::Main.P10.var"#g1", ::Main.P10.var"#g2") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+   = WRONG PASS
+## F the trait's own == | right
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P11.jl:30)
+   f(M(), S())  gives true
+   = REFUSED, RUNS
+exits: 0 exit 0;
+wrong passes: 1, programs: 11

@@ -1,0 +1,85 @@
+node csp14c02, load 70.08 71.50 73.02, 2027-01-02T06:53:49+01:00, open: julia c871c0bf98, TraitWorld b9028bb, sources 54bf4337a
+## two functions of one type | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: no method matching same(::Main.P1.var"#3#4", ::Main.P1.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+   = WRONG PASS
+## a list of one function, another pushed | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Callable{Tuple{Int64}, Int64}}, <:Callable{Tuple{Int64}, Int64}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P2.jl:30)
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q2.var"#5#6" to an object of type Main.Q2.var"#3#4" The function `convert` exists, but no method is defined for this combination of argument types.
+   = refused, rightly
+## a list of two functions | right
+   check: PASSES
+   f(x -> x, x -> x + 1)  gives 3
+   = ok
+## a literal list of two functions | right
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: given: nothing states at which types `vect(::<:Callable{Tuple{Int64}, Int64}, ::<:Callable{Tuple{Int64}, Int64})` calls <:Callable{Tuple{Int64}, Int64}; write its loop, or a function of your own that takes the function at a stated signature, `f::Callable{Tuple{A}, R}` (P4.jl:30)
+   f(x -> x, x -> x + 1)  gives 3
+   = REFUSED, RUNS
+## a reference to a function, set to another | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: given: nothing states at which types `setindex!(::Base.RefValue{<:Callable{Tuple{Int64}, Int64}}, ::<:Callable{Tuple{Int64}, Int64})` calls <:Callable{Tuple{Int64}, Int64}; write its loop, or a function of your own that takes the function at a stated signature, `f::Callable{Tuple{A}, R}` (P5.jl:30)
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q5.var"#5#6" to an object of type Main.Q5.var"#3#4" The function `convert` exists, but no method is defined for this combination of argument types.
+   = refused, rightly
+## a struct with a function's type, another set | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P6.var"#5#6" to an object of type Main.P6.var"#3#4" The function `convert` exists, but no method is defined for this combination of argument types.
+   = WRONG PASS
+## a dictionary made of one function, another set | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{<:Callable{Tuple{Int64}, Int64}}, <:Callable{Tuple{Int64}, Int64}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (P7.jl:30)
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q7.var"#5#6" to an object of type Main.Q7.var"#3#4" The function `convert` exists, but no method is defined for this combination of argument types.
+   = refused, rightly
+## a pair of one type | wrong
+   check: PASSES
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: no method matching Main.P8.Vec(::Main.P8.var"#3#4", ::Main.P8.var"#5#6") The type `Main.P8.Vec` exists, but no method is defined for this combination of argument types when trying to cons
+   = WRONG PASS
+## a method for the box | wrong
+   check: PASSES
+   f(x -> x)  RAISES METHOD: MethodError: no method matching g2(::Main.P9.var"#2#3") The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Dynamic{Callable
+   = WRONG PASS
+## a method for the wrapper | wrong
+   check: PASSES
+   f(x -> x)  gives 1
+   = ok
+## a function asked for its box | right
+   check: PASSES
+   f(x -> x)  gives 1
+   = ok
+## a test for a plain function guards a fault | wrong
+   check: refused: PackageCheckError: the check of Main.P12 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P12.var"#only", <:Function} (P12.jl:30) f: notyet: not yet: a statement typed outside the engine's rules (the tripwire): call at statement 7 (P12.jl:30)
+   f(x -> x)  RAISES METHOD: MethodError: no method matching (::Main.Q12.var"#only")(::Main.Q12.var"#2#3") The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Ma
+   = refused, rightly
+## are they the same function, a fault behind it | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P13.var"#only", arg 1} (P13.jl:30)
+   f(sin ∘ abs, cos)  RAISES TYPE: TypeError: in Callable, in the result of the function at Tuple{Int64} infers as Float64, expected Int64, got a value of type ComposedFunction{typeof(sin), typeof(abs)}
+   f(identity, identity)  RAISES METHOD: MethodError: no method matching (::Main.Q13.var"#only")(::typeof(identity)) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main
+   = refused, rightly
+## are they of one kind, a fault behind it not | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P14.var"#only", arg 1} (P14.jl:30)
+   f(x -> x, x -> x + 1)  RAISES METHOD: MethodError: no method matching (::Main.Q14.var"#only")(::Main.Q14.var"#3#4") The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Ma
+   = refused, rightly
+## a function in a field, two structs | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P15.var"#same", Callable{Tuple{Int64}, Int64}, Callable{Tuple{Int64}, Int64}} (P15.jl:31)
+   f(Hk(x -> x), Hk(x -> x + 1))  RAISES METHOD: MethodError: no method matching same(::Main.Q15.var"#3#4", ::Main.Q15.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: sa
+   = refused, rightly
+## items of a vector of functions | wrong
+   check: refused: PackageCheckError: the check of Main.P16 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P16.var"#same", Callable{Tuple{Int64}, Int64}, Callable{Tuple{Int64}, Int64}} (P16.jl:30)
+   f(F1[x -> x, x -> x + 1])  RAISES METHOD: MethodError: no method matching same(::Main.Q16.var"#3#4", ::Main.Q16.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: sa
+   = refused, rightly
+## one named type for two functions | right
+   check: PASSES
+   f(identity, identity)  gives M()
+   = ok
+## a named type under the function's trait, two of them | wrong
+   check: PASSES
+   f(identity, abs)  RAISES METHOD: MethodError: no method matching same(::typeof(identity), ::typeof(abs)) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !
+   = WRONG PASS
+## a conversion to the function's type | wrong
+   check: PASSES
+   f(identity, abs)  RAISES METHOD: MethodError: Cannot `convert` an object of type typeof(abs) to an object of type typeof(identity) The function `convert` exists, but no method is defined for this combination of argument types. Closes
+   = WRONG PASS
+## a method of the module's at a function, a later one at the box | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: nomethod: no method: Tuple{typeof(convert), Type{Int64}, String} (P20.jl:32)
+   f(identity)  gives 1
+   f(Dynamic{F1}(identity))  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+exits: 0 exit 0;
+wrong passes: 6, programs: 20

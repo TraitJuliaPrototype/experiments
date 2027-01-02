@@ -1,6 +1,6 @@
 #!/bin/bash
 # the check's time a package, the head before and the stage by turns on one node, three rounds (passes.sh): logs/times.log      tools-local/onnode.sh -c 14 -m 60G -t 1:30:00 -- bash <this>
-H=$(cd "$(dirname "$0")" && pwd); export T=$(mktemp -d /p/tmp/$USER/tw/open/times.XXXX)
+H=$(cd "$(dirname "$0")" && pwd); export T=$(mktemp -d /p/tmp/$USER/tw/openfix/times.XXXX)
 for a in merged open; do A=$a PRE= bash $H/prep.sh > /dev/null 2>&1; done
 for i in 1 2 3; do for a in merged open; do A=$a PRE= OUT=$T/$a-$i bash $H/passes.sh > /dev/null 2>&1; done; done
 { cat $T/merged-1/head $T/open-1/head; python3 -I - $T <<'P'

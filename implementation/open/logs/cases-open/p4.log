@@ -1,0 +1,189 @@
+node csp14c02, load 70.08 71.50 73.02, 2027-01-02T06:53:49+01:00, open: julia c871c0bf98, TraitWorld b9028bb, sources 54bf4337a
+┌ Warning: an ambiguity between two packages (rule 17): method ==(::X, ::Any) of Main.P34 (P34.jl:29) is ambiguous with ==(::Any, ::Missing) of Base (missing.jl:76) at ==(::M, ::Missing); a method at ==(::M, ::Missing) would resolve it
+│   method ==(::X, ::Any) of Main.P34 (P34.jl:29) is ambiguous with ==(::Any, ::WeakRef) of Base (gcutils.jl:36) at ==(::M, ::WeakRef); a method at ==(::M, ::WeakRef) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/composing.jl:199
+┌ Warning: an ambiguity between two packages (rule 17): method ==(::X, ::Any) of Main.Q34 (Q34.jl:29) is ambiguous with ==(::Any, ::Missing) of Base (missing.jl:76) at ==(::M, ::Missing); a method at ==(::M, ::Missing) would resolve it
+│   method ==(::X, ::Any) of Main.Q34 (Q34.jl:29) is ambiguous with ==(::Any, ::WeakRef) of Base (gcutils.jl:36) at ==(::M, ::WeakRef); a method at ==(::M, ::WeakRef) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/composing.jl:199
+┌ Warning: an ambiguity between two packages (rule 17): method ==(::X, ::Any) of Main.P35 (P35.jl:29) is ambiguous with ==(::Any, ::Missing) of Base (missing.jl:76) at ==(::M, ::Missing); a method at ==(::M, ::Missing) would resolve it
+│   method ==(::X, ::Any) of Main.P35 (P35.jl:29) is ambiguous with ==(::Any, ::WeakRef) of Base (gcutils.jl:36) at ==(::M, ::WeakRef); a method at ==(::M, ::WeakRef) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/composing.jl:199
+┌ Warning: an ambiguity between two packages (rule 17): method ==(::X, ::Any) of Main.Q35 (Q35.jl:29) is ambiguous with ==(::Any, ::Missing) of Base (missing.jl:76) at ==(::M, ::Missing); a method at ==(::M, ::Missing) would resolve it
+│   method ==(::X, ::Any) of Main.Q35 (Q35.jl:29) is ambiguous with ==(::Any, ::WeakRef) of Base (gcutils.jl:36) at ==(::M, ::WeakRef); a method at ==(::M, ::WeakRef) would resolve it
+│   Any module that loads both may define that method, a script or a package of your own: it takes only calls that are ambiguous without it, so it is no pirate's (traits §12.2).
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/composing.jl:199
+## an operation's result at the trait, in a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P1 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P1.var"#same", Main.P1.X, Main.P1.X} (P1.jl:38)
+   f(O(1))  RAISES METHOD: MethodError: no method matching same(::Main.Q1.M, ::Main.Q1.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## an operation's result at the trait, twice | wrong
+   check: refused: PackageCheckError: the check of Main.P2 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P2.var"#same", Main.P2.X, Main.P2.X} (P2.jl:34)
+   f(O(1))  RAISES METHOD: MethodError: no method matching same(::Main.Q2.M, ::Main.Q2.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a declared function's result at the trait, in a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P3 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P3.var"#same", Union{Main.P3.M, Main.P3.S}, Union{Main.P3.M, Main.P3.S}} (one method that covers each split of its unions settles it) (P3.jl:35) f: nomethod: no method takes the call: Tuple{Main.P3.var"#same", Main.P3.S, Main.P3.M} (P3.jl:35) f: nomethod: no method takes the call: Tuple{Main.P3.var"#same", Main.P3.M, Main.P3.S} (P3.jl:35)
+   f(2)  RAISES METHOD: MethodError: no method matching same(::Main.Q3.M, ::Main.Q3.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a declared function's result, in a loop, the first before it | wrong
+   check: refused: PackageCheckError: the check of Main.P4 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P4.var"#same", Union{Main.P4.M, Main.P4.S}, Union{Main.P4.M, Main.P4.S}} (one method that covers each split of its unions settles it) (P4.jl:35) f: nomethod: no method takes the call: Tuple{Main.P4.var"#same", Main.P4.S, Main.P4.M} (P4.jl:35) f: nomethod: no method takes the call: Tuple{Main.P4.var"#same", Main.P4.M, Main.P4.S} (P4.jl:35)
+   f(2)  RAISES METHOD: MethodError: no method matching same(::Main.Q4.M, ::Main.Q4.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a declared function's results in a comprehension | wrong
+   check: refused: PackageCheckError: the check of Main.P5 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P5.var"#same", Any, Any} (one method that covers each split of its unions settles it) (P5.jl:31)
+   f(2)  RAISES METHOD: MethodError: no method matching same(::Main.Q5.M, ::Main.Q5.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a declared function's results in an ntuple | wrong
+   check: refused: PackageCheckError: the check of Main.P6 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P6.var"#same", Union{Main.P6.M, Main.P6.S}, Union{Main.P6.M, Main.P6.S}} (one method that covers each split of its unions settles it) (P6.jl:31) f: nomethod: no method takes the call: Tuple{Main.P6.var"#same", Main.P6.S, Main.P6.M} (P6.jl:31) f: nomethod: no method takes the call: Tuple{Main.P6.var"#same", Main.P6.M, Main.P6.S} (P6.jl:31)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q6.M, ::Main.Q6.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a declared function's results by broadcast | wrong
+   check: refused: PackageCheckError: the check of Main.P7 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P7.var"#same", Any, Any} (one method that covers each split of its unions settles it) (P7.jl:31)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q7.M, ::Main.Q7.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a closure that gives a declared function's result, twice | wrong
+   check: refused: PackageCheckError: the check of Main.P8 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P8.var"#same", Union{Main.P8.M, Main.P8.S}, Union{Main.P8.M, Main.P8.S}} (one method that covers each split of its unions settles it) (P8.jl:31) f: nomethod: no method takes the call: Tuple{Main.P8.var"#same", Main.P8.S, Main.P8.M} (P8.jl:31) f: nomethod: no method takes the call: Tuple{Main.P8.var"#same", Main.P8.M, Main.P8.S} (P8.jl:31)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q8.M, ::Main.Q8.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a helper with no written result over a declared function, twice | wrong
+   check: refused: PackageCheckError: the check of Main.P9 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P9.var"#same", Union{Main.P9.M, Main.P9.S}, Union{Main.P9.M, Main.P9.S}} (one method that covers each split of its unions settles it) (P9.jl:32) f: nomethod: no method takes the call: Tuple{Main.P9.var"#same", Main.P9.S, Main.P9.M} (P9.jl:32) f: nomethod: no method takes the call: Tuple{Main.P9.var"#same", Main.P9.M, Main.P9.S} (P9.jl:32)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q9.M, ::Main.Q9.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched::
+   = refused, rightly
+## a helper that gives a pair of one thing | wrong
+   check: refused: PackageCheckError: the check of Main.P10 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P10.var"#same", Union{Main.P10.M, Main.P10.S}, Union{Main.P10.M, Main.P10.S}} (one method that covers each split of its unions settles it) (P10.jl:32) f: nomethod: no method takes the call: Tuple{Main.P10.var"#same", Main.P10.S, Main.P10.M} (P10.jl:32) f: nomethod: no method takes the call: Tuple{Main.P10.var"#same", Main.P10.M, Main.P10.S} (P10.jl:32)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q10.M, ::Main.Q10.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## items of an iterable of the trait, in a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P11 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P11.var"#same", Main.P11.X, Main.P11.X} (P11.jl:32)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q11.M, ::Main.Q11.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## items of an iterable of some type under the trait, in a loop | right at one type
+   check: PASSES
+   f([S(), S()])  gives M()
+   = ok
+## a recursion that carries the last value | wrong
+   check: refused: PackageCheckError: the check of Main.P13 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P13.var"#same", Main.P13.S, Union{Main.P13.M, Main.P13.S}} (one method that covers each split of its unions settles it) (P13.jl:31) f: nomethod: no method takes the call: Tuple{Main.P13.var"#same", Main.P13.S, Main.P13.M} (P13.jl:31) f: dispatch: left to dispatch at the module's own function: Tuple{Main.P13.var"#same", Main.P13.M, Union{Main.P13.M, Main.P13.S}} (one method that covers each split of its unions settles it) (P13.jl:31) f: nomethod: no method takes the call: Tuple{Main.P13.var"#same", Main.P13.M, Main.P13.S} (P13.jl:31)
+   f()  RAISES METHOD: MethodError: no method matching same(::Main.Q13.M, ::Main.Q13.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a field in a vector of structs, in a loop | wrong
+   check: refused: PackageCheckError: the check of Main.P14 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P14.var"#same", Main.P14.X, Main.P14.X} (P14.jl:34)
+   f([H(M()), H(S())])  RAISES METHOD: MethodError: no method matching same(::Main.Q14.M, ::Main.Q14.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## the last value kept in a mutable struct | wrong
+   check: refused: PackageCheckError: the check of Main.P15 refused 1 of 12 methods f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.P15.Last{Main.P15.S}, Symbol, Main.P15.M} at :v: Tuple{typeof(setproperty!), Union{Main.P15.Last{Main.P15.M}, Main.P15.Last{Main.P15.S}}, Symbol, Union{Main.P15.M, Main.P15.S}} (P15.jl:32) f: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(setproperty!), Main.P15.Last{Main.P15.M}, Symbol, Main.P15.S} at :v: Tuple{typeof(setproperty!), Union{Main.P15.Last{Main.P15.M}, Main.P15.Last{Main.P15.S}}, Symbol, Union{Main.P15.M, Main.P15.S
+   f()  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.Q15.S to an object of type Main.Q15.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = refused, rightly
+## the last value kept in an array made in the loop | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P16.S to an object of type Main.P16.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+## the same with push! in a loop | wrong
+   check: PASSES
+   f(2)  RAISES METHOD: MethodError: Cannot `convert` an object of type Main.P17.S to an object of type Main.P17.M The function `convert` exists, but no method is defined for this combination of argument types. Closest candi
+   = WRONG PASS
+## a comparison of this round's value with the last, by type | wrong
+   check: refused: PackageCheckError: the check of Main.P18 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P18.var"#only", Union{Main.P18.M, Main.P18.S}} (one method that covers each split of its unions settles it) (P18.jl:35) f: nomethod: no method takes the call: Tuple{Main.P18.var"#only", Main.P18.M} (P18.jl:35) f: nomethod: no method takes the call: Tuple{Main.P18.var"#only", Main.P18.S} (P18.jl:35)
+   f(2)  RAISES METHOD: MethodError: no method matching (::Main.Q18.var"#only")(::Main.Q18.S) The function `only` exists, but no method is defined for this combination of argument types. Closest candidates are: (::Main.Q18.v
+   = refused, rightly
+## a tuple of two handed to a tuple of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P19 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P19.var"#g2", Tuple{arg 1, arg 2}} (P19.jl:30) f: notyet: not yet: the variables of a method at Tuple{Main.P19.var"#g2", Tuple{arg 1, arg 2}} (g2) (P19.jl:30)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching g2(::Tuple{Main.Q19.M, Main.Q19.S}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Tupl
+   = refused, rightly
+## a named tuple of two | wrong
+   check: refused: PackageCheckError: the check of Main.P20 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P20.var"#g2", @NamedTuple{a::arg 1, b::arg 2}} (P20.jl:30)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching g2(::@NamedTuple{a::Main.Q20.M, b::Main.Q20.S}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!M
+   = refused, rightly
+## two values to varargs of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P21 refused 1 of 11 methods f: nomethod: no method for some type under the bound: Tuple{Main.P21.var"#g2", arg 1, arg 2} (P21.jl:30) f: notyet: not yet: the variables of a method at Tuple{Main.P21.var"#g2", arg 1, arg 2} (g2) (P21.jl:30)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching g2(::Main.Q21.M, ::Main.Q21.S) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::T...) whe
+   = refused, rightly
+## a literal vector of both to an internal method of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P22 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P22.var"#same", Main.P22.X, Main.P22.X} (P22.jl:29) f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P22.jl:30)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching g2(::Vector{Any}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Vector{T}) where T<:Ma
+   = refused, rightly
+## a literal vector of both to an exported method of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P23 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P23.var"#same", Main.P23.X, Main.P23.X} (P23.jl:30) f: undeclared: nothing states what `vect(::arg 1, ::arg 2)` returns (items of several types: `X[x, y]` names the type they are kept at); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P23.jl:31)
+   f(M(), S())  RAISES METHOD: MethodError: no method matching g2(::Vector{Any}) The function `g2` exists, but no method is defined for this combination of argument types. Closest candidates are: g2(!Matched::Vector{T}) where T<:Ma
+   = refused, rightly
+## a vector of the trait to an exported method of one type | wrong
+   check: refused: PackageCheckError: the check of Main.P24 refused 1 of 12 methods f: nomethod: no method for some type of the call: Tuple{Main.P24.var"#same", Main.P24.X, Main.P24.X} (P24.jl:30)
+   f(X[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q24.M, ::Main.Q24.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a vector of a union to an exported method at each part | wrong
+   check: refused: PackageCheckError: the check of Main.P25 refused 1 of 12 methods f: dispatch: left to dispatch at the module's own function: Tuple{Main.P25.var"#same", Union{Main.P25.M, Main.P25.S}, Union{Main.P25.M, Main.P25.S}} (one method that covers each split of its unions settles it) (P25.jl:30) f: nomethod: no method takes the call: Tuple{Main.P25.var"#same", Main.P25.S, Main.P25.M} (P25.jl:30) f: nomethod: no method takes the call: Tuple{Main.P25.var"#same", Main.P25.M, Main.P25.S} (P25.jl:30)
+   f(Union{M,S}[M(), S()])  RAISES METHOD: MethodError: no method matching same(::Main.Q25.M, ::Main.Q25.S) The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same(::T, !Matched
+   = refused, rightly
+## a method of Base's function at the trait, a member of Base with its own | wrong
+   check: refused: OwnershipError: uppercase(::X) in Main.P26 is a pirate, and the scope declares `no_pirates`: `uppercase` is an owner-only function of Base.Unicode (neither exported nor declared `public`): only Julia adds methods to it, whatever types they are for. To let other modules add methods, Base.Unicode declares it `public` or exports it, or Julia names Main.P26 a joint owner (`@joint_owners`). Otherwise define a function of your own
+   not loaded without the check: OwnershipError: uppercase(::X) in Main.Q26 is a pirate, and the scope declares `no_pirates`: `uppercase` is an owner-only function of Base.Unicode (neither exported nor declared `public`): only Julia adds methods to it, whatever types they are for. To let other modules add methods, Base.Unicode decl
+## a method of Base's function at the trait, a member under a type of Base | wrong
+   check: refused: ImplementError: Main.P27.V cannot be a member of Reiterable - iterate at Main.P27.V can only raise: a method it calls is missing - `V <: AbstractVector{Int64}`, and code at any `AbstractVector{Int64}` reads it by `Reiterable{Int64}`: define what is missing (such a type's own are `size(v)` and `getindex(v, i::Int)`), or give it another supertype
+   f(M())  gives M()
+   f(V())  RAISES METHOD: MethodError: Cannot `convert` an object of type Int64 to an object of type Main.Q27.M The function `convert` exists, but no method is defined for this combination of argument types. Hint: `convert` is
+   = refused, rightly
+## a method of Base's function at the trait and another at a member, another result | wrong
+   check: refused: PackageCheckError: the check of Main.P28 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P28, whose own method (P28.jl:29) its callers read: outside Int64 (P28.jl:30)
+   f(S())  gives 1
+   f(M())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = refused, rightly
+## a method of Base's function at the trait, a later member with its own | wrong
+   check: PASSES
+   f(M())  gives 1
+   f(After.L())  RAISES METHOD: MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+   = WRONG PASS
+## a method of Base's function at the trait, its own result not written | right
+   check: PASSES
+   f(M())  gives 1
+   = ok
+## a method of Base's function at two variables, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P31 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: +(::T<:X, ::M) where {T<:Main.P31.X} (P31.jl:30): ambiguous with +(::M, ::T<:X) where {T<:Main.P31.X} (P31.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: +(::Main.Q31.M, ::Main.Q31.M) is ambiguous. Candidates: +(x::Main.Q31.M, y::T) where T<:Main.Q31.X @ Main.Q31 Q31.jl:29 +(x::T, y::Main.Q31.M) where T<:Main.Q31.X @ Main.Q31 Q31.jl:30 
+   = refused, rightly
+## a method of Base's function at two traits, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P32 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: length(::Y) (P32.jl:30): ambiguous with length(::X) (P32.jl:29) at length(::All{X, Y}): neither is narrower, and no method settles it write a method length(::All{X, Y})
+   f(S())  gives 1
+   f(M())  RAISES AMBIGUOUS: MethodError: length(::Main.Q32.M) is ambiguous. Candidates: length(x::Main.Q32.Y) @ Main.Q32 Q32.jl:30 length(x::Main.Q32.X) @ Main.Q32 Q32.jl:29 Possible fix, define length(::All{Main.Q32.X, Main.Q32
+   = refused, rightly
+## a method of Base's function at the trait, a keyword, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P33 refused 0 of 15 methods, and 1 of its surface's declarations rule 17: sum(::X, ::M) (P33.jl:30): ambiguous with sum(::M, ::X) (P33.jl:29) at sum(::M, ::M): neither is narrower, and no method settles it write a method sum(::M, ::M)
+   f(M(), S())  gives M()
+   f(M(), M())  RAISES AMBIGUOUS: MethodError: kwcall(::@NamedTuple{k::Int64}, ::typeof(sum), ::Main.Q33.M, ::Main.Q33.M) is ambiguous. Candidates: kwcall(::NamedTuple, ::typeof(sum), x::Main.Q33.M, y::Main.Q33.X) @ Main.Q33 Q33.jl:29
+   = refused, rightly
+## a method of Base's function beside Base's untyped one, tie | wrong
+   check: refused: PackageCheckError: the check of Main.P34 refused 1 of 12 methods, and 2 of its surface's declarations rule 17: ==(::X, ::Any) (P34.jl:29): ambiguous with ==(::Any, ::Missing) (missing.jl:76) at ==(::X, ::Missing): neither is narrower, and no method settles it write a method ==(::X, ::Missing) rule 17: ==(::X, ::Any) (P34.jl:29): ambiguous with ==(::Any, ::WeakRef) (gcutils.jl:36) at ==(::X, ::WeakRef): neither is narrower, and no method settles it write a method ==(::X, ::WeakRef) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P34.jl:30)
+   f(M(), 1)  gives true
+   f(M(), missing)  RAISES AMBIGUOUS: MethodError: ==(::Main.Q34.M, ::Missing) is ambiguous. Candidates: ==(x::Main.Q34.X, y) @ Main.Q34 Q34.jl:29 ==(::Any, ::Missing) @ Base missing.jl:76 Possible fix, define ==(::Main.Q34.X, ::Missing) 
+   = refused, rightly
+## a method of Base's function beside Base's untyped one, a variable | wrong
+   check: refused: PackageCheckError: the check of Main.P35 refused 1 of 12 methods, and 2 of its surface's declarations rule 17: ==(::X, ::Any) (P35.jl:29): ambiguous with ==(::Any, ::Missing) (missing.jl:76) at ==(::X, ::Missing): neither is narrower, and no method settles it write a method ==(::X, ::Missing) rule 17: ==(::X, ::Any) (P35.jl:29): ambiguous with ==(::Any, ::WeakRef) (gcutils.jl:36) at ==(::X, ::WeakRef): neither is narrower, and no method settles it write a method ==(::X, ::WeakRef) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{Bool}, <:Base.BoolLike}; `==` and `in` return a `Bool` at a type bounded by `Base.Equatable`, `isequal` at any (P35.jl:30)
+   f(M(), 1)  gives true
+   f(M(), missing)  RAISES AMBIGUOUS: MethodError: ==(::Main.Q35.M, ::Missing) is ambiguous. Candidates: ==(x::Main.Q35.X, y) @ Main.Q35 Q35.jl:29 ==(::Any, ::Missing) @ Base missing.jl:76 Possible fix, define ==(::Main.Q35.X, ::Missing) 
+   = refused, rightly
+## a method of Base's function at the trait, for one value | wrong
+   check: refused: PackageCheckError: the check of Main.P36 refused 1 of 12 methods f: nomethod: no method for some type under the bound: Tuple{Main.P36.var"#same", arg 1, Main.P36.X} (P36.jl:30)
+   f(M())  gives M()
+   f(S())  gives M()
+   = REFUSED, RUNS
+## a method of Base's function at a variable | right
+   check: PASSES
+   f(M())  gives M()
+   f(S())  gives M()
+   = ok
+## getproperty at the trait, a member with a field | wrong
+   check: refused: PackageCheckError: the check of Main.P38 refused 1 of 12 methods f: nomethod: the field `n` is no declared field of Main.P38.X (P38.jl:30)
+   f(M())  gives 1
+   f(N(3))  gives 1
+   = REFUSED, RUNS
+## Base's order at the trait, a vector sorted | right
+   check: PASSES
+   f(M(), S())  gives X[M(), S()]
+   = ok
+## Base's order at the trait, the smaller | right
+   check: refused: PackageCheckError: the check of Main.P40 refused 1 of 12 methods f: undeclared: nothing states what `min(::arg 1, ::arg 2)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (P40.jl:30)
+   f(M(), S())  gives M()
+   = REFUSED, RUNS
+exits: 0 exit 0;
+wrong passes: 3, programs: 40

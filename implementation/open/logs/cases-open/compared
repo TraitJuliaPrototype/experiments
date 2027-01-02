@@ -1,0 +1,125 @@
+key: A1 tie of own methods of +, one with an open value | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P1 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: +(::X, ::M) (P1.jl:30): ambiguous with +(::M, ::X) (P1.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M)
+key: A2 a member's own length with another result, in the same module | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P3 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P3, whose own method (P3.jl:29) its callers read: outside Int64 (P3.jl:30)
+key: A3 the same with its result written | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P5 refused 1 of 13 methods +: result: returns Int64 at a type of the trait of Main.P5, whose own method (P5.jl:29) its callers read: outside Main.P5.M (P5.jl:30)
+key: B a struct that is no member, made of an open value | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P6 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P6.var"#op", Main.P6.Vec{Main.P6.X}} (P6.jl:29)
+key: C a default for nothing | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Any (P8.jl:29)
+key: D a conversion of the package's own, to a box | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P9 refused 1 of 13 methods f: nomethod: a box of Main.P9.X made of a value that is not known to be one: Int64 (P9.jl:33)
+p3: a tie of the module's methods of Base's function | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P6 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: +(::X, ::M) (P6.jl:30): ambiguous with +(::M, ::X) (P6.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M)
+p4: a method of Base's function at the trait and another at a member, another result | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P28 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P28, whose own method (P28.jl:29) its callers read: outside Int64 (P28.jl:30)
+p4: a method of Base's function at the trait, a keyword, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P33 refused 0 of 15 methods, and 1 of its surface's declarations rule 17: sum(::X, ::M) (P33.jl:30): ambiguous with sum(::M, ::X) (P33.jl:29) at sum(::M, ::M): neither is narrower, and no method settles it write a method sum(::M, ::M)
+p4: a method of Base's function at two traits, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P32 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: length(::Y) (P32.jl:30): ambiguous with length(::X) (P32.jl:29) at length(::All{X, Y}): neither is narrower, and no method settles it write a method length(::All{X, Y})
+p4: a method of Base's function at two variables, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P31 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: +(::T<:X, ::M) where {T<:Main.P31.X} (P31.jl:30): ambiguous with +(::M, ::T<:X) where {T<:Main.P31.X} (P31.jl:29) at +(::M, ::M): neither is narrower, and no method settles it write a method +(::M, ::M)
+p6: Base's function at a trait, one argument more | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P26 refused 1 of 13 methods getindex: result: returns Int64 at a type of the trait of Main.P26, whose own method (P26.jl:29) its callers read: outside Main.P26.M (P26.jl:30)
+p6: Base's function at two traits, each its entry, no caller | right
+    ok -> REFUSED, RUNS
+    refused: PackageCheckError: the check of Main.P25 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: length(::Y) (P25.jl:30): ambiguous with length(::X) (P25.jl:29) at length(::All{X, Y}): neither is narrower, and no method settles it write a method length(::All{X, Y})
+p6: the module's method of Base's function at a member, its result written | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P21 refused 1 of 13 methods length: result: returns String at a type of the trait of Main.P21, whose own method (P21.jl:29) its callers read: outside Int64 (P21.jl:30)
+p6: ties of isless at two members | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P31 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: isless(::X, ::M) (P31.jl:30): ambiguous with isless(::M, ::X) (P31.jl:29) at isless(::M, ::M): neither is narrower, and no method settles it write a method isless(::M, ::M)
+p6: ties of show at two traits | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P29 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: show(::IO, ::Y) (P29.jl:30): ambiguous with show(::IO, ::X) (P29.jl:29) at show(::IO, ::All{X, Y}): neither is narrower, and no method settles it write a method show(::IO, ::All{X, Y})
+p9: Base's function of the module at a trait: the result not written, two kinds | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P10 refused 1 of 13 methods +: result: returns String at a type of the trait of Main.P10, whose own method (P10.jl:29) its callers read: outside Main.P10.M (P10.jl:30)
+p9: Base's function of the module at a trait: the result of + written otherwise at a member | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P9 refused 1 of 13 methods +: result: returns Int64 at a type of the trait of Main.P9, whose own method (P9.jl:29) its callers read: outside Main.P9.M (P9.jl:30)
+p9: a method of the module for Base's function at a variable and a member, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P13 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: mod(::T<:X, ::M) where {T<:Main.P13.X} (P13.jl:30): ambiguous with mod(::M, ::T<:X) where {T<:Main.P13.X} (P13.jl:29) at mod(::M, ::M): neither is narrower, and no method settles it write a method mod(::M, ::M)
+p9: a method of the module for Base's function at three places, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P12 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: clamp(::X, ::M, ::X) (P12.jl:30): ambiguous with clamp(::M, ::X, ::X) (P12.jl:29) at clamp(::M, ::M, ::X): neither is narrower, and no method settles it write a method clamp(::M, ::M, ::X)
+p9: a part that is another variable, pushed | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P4 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at T = <:Main.P4.X (P4.jl:29) f: notyet: not yet: the pass raised StackOverflowError: at the entry's declared result, at T = <:Main.P4.X (P4.jl:29)
+p9: get with a default of the value's type or nothing | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P5 refused 1 of 11 methods f: notyet: not yet: the pass raised StackOverflowError:, at D = <:Any (P5.jl:29)
+p9: the module's getindex at a member and any index, tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P18 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: getindex(::N, ::T) where {T} (P18.jl:30): ambiguous with getindex(::X, ::Int64) (P18.jl:29) at getindex(::N, ::Int64): neither is narrower, and no method settles it write a method getindex(::N, ::Int64)
+p9: the module's getindex at a trait and a narrower index | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P17 refused 1 of 13 methods getindex: result: returns Int64 at a type of the trait of Main.P17, whose own method (P17.jl:29) its callers read: outside Main.P17.M (P17.jl:30)
+p9: the module's order of two kinds of its trait's values, a tie | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P15 refused 0 of 13 methods, and 1 of its surface's declarations rule 17: isless(::X, ::M) (P15.jl:30): ambiguous with isless(::M, ::X) (P15.jl:29) at isless(::M, ::M): neither is narrower, and no method settles it write a method isless(::M, ::M)
+p9: the module's push! at a trait, and at a member of another result | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P19 refused 1 of 13 methods push!: result: returns Main.P19.N at a type of the trait of Main.P19, whose own method (P19.jl:29) its callers read: outside Main.P19.M (P19.jl:30)
+p9: the trait's function in its own module at keywords, another result at a member | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P20 refused 1 of 15 methods sum: result: returns String at a type of the trait of Main.P20, whose own method (P20.jl:29) its callers read: outside Int64 (P20.jl:30)
+p10: a conversion to the trait's box, by the module | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P1 refused 1 of 12 methods f: nomethod: a box of Main.P1.X made of a value that is not known to be one: Int64 (P1.jl:30)
+p10: a field of the trait's box, a value translated | right
+    REFUSED, RUNS -> ok
+    refused: PackageCheckError: the check of Main.P2 refused 1 of 12 methods f: nomethod: a box of Main.P2.X made of a value that is not known to be one: Int64 (P2.jl:30)
+p12: an internal function at a struct of the trait | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P8 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P8.var"#g2", Main.P8.Vec{Main.P8.X}} (P8.jl:30)
+p12: an operation at a struct of the trait that is no member (seed 11, 950), the trait with members | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P1 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P1.var"#op", Main.P1.Vec{Main.P1.X}} (P1.jl:30)
+p12: the same at a value of the trait | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P3 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P3.var"#op", Main.P3.Vec{Main.P3.X}} (P3.jl:29)
+p12: the same, its result right | wrong
+    WRONG PASS -> refused, rightly
+    refused: PackageCheckError: the check of Main.P2 refused 1 of 11 methods f: nomethod: no method for some type of the call: Tuple{Main.P2.var"#op", Main.P2.Vec{Main.P2.X}} (P2.jl:29)
+
+the same verdict: 365
+wrong passes that stay: 23
+    key: E a function at Callable, one variable for two | wrong
+    p2: y::typeof(x) | wrong
+    p4: a method of Base's function at the trait, a later member with its own | wrong
+    p4: the last value kept in an array made in the loop | wrong
+    p4: the same with push! in a loop | wrong
+    p5: the union itself guards a fault | wrong at the union
+    p6: minimal 1: [c] and a[1] = d, two calls, no loop | wrong
+    p6: minimal 2: [c] and push!, two calls, no loop | wrong
+    p6: minimal 3: a loop, the container before it | wrong
+    p6: minimal 4: one call, one statement, two rounds | wrong
+    p8: a union with no trait near | wrong
+    p8: exported mk, a vector's item set | wrong
+    p8: exported mk, no written result | wrong
+    p8: exported mk, two members | wrong
+    p8: internal mk, two members | wrong
+    p8: the same over Base's types: a number or a text | wrong
+    p8: three members, one of them by a call | wrong
+    p11: a conversion to the function's type | wrong
+    p11: a method for the box | wrong
+    p11: a named type under the function's trait, two of them | wrong
+    p11: a pair of one type | wrong
+    p11: a struct with a function's type, another set | wrong
+    p11: two functions of one type | wrong
