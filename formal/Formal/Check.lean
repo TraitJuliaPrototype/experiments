@@ -42,7 +42,7 @@ def World.atBox (w : World) (σ : Solution) : Solution :=
 (E-1035). A stand-in is no box where the trait's own box is not in it, or where its variable shuts boxes out. -/
 def World.isOneAt (w : World) (trait : String) (s : Solved) : Bool :=
   s.exact && w.isConcrete s.type && !isBox s.type && (!w.isStandin s.type || !w.boxIn trait ||
-    match s.type with | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin && w.rule.noBox && w.isTrait d.super | _ => false)
+    match s.type with | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin && w.rule.noBox && (w.rule.noBoxEver || w.isTrait d.super) | _ => false)
 
 /-- What a call of the operation gives by the trait's own declaration, with `Self` as found. Under `atOneType` an operation with a second
 `Self` is none at an open type, a union or a box; and a result that holds `Self` is not known there. -/

@@ -1,0 +1,841 @@
+2027-01-02T09:02:31+01:00 csp14c02 stated 2 1 0 annotate family helper in 400 parts, source 27a777d3f
+parts done: 400 of 400; programs made before the later definitions: 1204609
+
+             accepted  wrong, union  wrong, box  right, kept         not defined  not called  two fit  result  in plain  no end  unstable
+A             1204609        432762      501820     19822199 100.0%            0           0        0  442334         0       0         0
+S'-            589429             0           0      9364193  47.2%     10458006           0        0       0         0       0         0
+S'-g           524620             0           0      8124495  41.0%     11697704           0        0       0         0       0         0
+S'-op          461891             0           0      4025140  20.3%     12522858     3274201        0       0         0       0         0
+S'+            794014             0           0      6882294  34.7%      6518933     6420972        0       0         0       0         0
+S'+g           816055             0           0      6719250  33.9%      6424253     6678696        0       0         0       0         0
+S'+op          725425             0           0      4508816  22.7%      7755976     7557407        0       0         0       0         0
+O'             771155             0           0      7122731  35.9%      6818887     5880581        0       0         0       0         0
+O'g            780228             0           0      6854005  34.6%      6851569     6116625        0       0         0       0         0
+O'op           698277             0           0      4517714  22.8%      8115399     7189086        0       0         0       0         0
+Si-           1020109             0           0     16493367  83.2%      3328832           0        0       0         0       0         0
+Si-g           807077             0           0     12933735  65.2%      6888464           0        0       0         0       0         0
+Si-op          873653             0           0      8018036  40.4%      5711491     6092672        0       0         0       0         0
+
+programs:                 both take first alone second alone |  calls: same    refused  not taken other value   raise  only now    in new    no box
+S'->S'-g                     427399      162030        97221 |      6647100    2718057          0           0       0         0   1477575   2549146
+S'->S'-op                    461891      127538            0 |      3912026    2064956    3274697      113478       0         0         0   2977601
+S'+>S'+g                     715256       78758       100799 |      5893484     988845          0           0       0         0    825801   1315570
+S'+>S'+op                    725425       68589            0 |      4490863    1051548    1321941       17977       0         0         0   1712930
+O'>O'g                       681588       89567        98640 |      5979780    1142982          0           0       0         0    874256   1418062
+O'>O'op                      698277       72878            0 |      4492329    1125126    1479901       25406       0         0         0   1814207
+Si->Si-g                     784049      236060        23028 |     12611066    3892503          0           0       0         0    327853   2407058
+Si->Si-op                    873653      146456            0 |      7763583    2382763    6099496      257727       0         0         0   4690561
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.a, x); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.b, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.a); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.b); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+S'->S'-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+S'->S'-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+S'->S'-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x, x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+S'->S'-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y, y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+S'->S'-g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'->S'-g|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'->S'-g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+S'->S'-g|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+S'->S'-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+S'->S'-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+S'->S'-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+S'->S'-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+S'->S'-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'->S'-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'->S'-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'->S'-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'->S'-op|other, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+S'->S'-op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+S'->S'-op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; y; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+S'->S'-op|other, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (v isa X ? x : v); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives Vec{Union{M, S}}(M(), S())
+
+S'->S'-op|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+S'->S'-op|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (v isa X ? x : v); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Vec{X}(M(), S())
+
+S'->S'-op|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+S'->S'-op|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; y; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+S'->S'-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'->S'-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'->S'-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{X})::Vec{X}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+S'->S'-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'+>S'+g|gained, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'+>S'+g|gained, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'+>S'+g|gained, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T}; Vec(x, x); end
+      function f(v::Vec{<:X})::Any; g(v); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'+>S'+g|gained, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T}; Vec(x, x); end
+      function f(v::Vec{<:Any})::Any; g(v); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'+>S'+g|lost, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(v::Vec{T})::Vec{T} where {@enforce_concrete_only T}; v; end
+      function f(v::Vec{X})::Vec{X}; g(v); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+S'+>S'+g|lost, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(v::Vec{T})::Vec{T} where {@enforce_concrete_only T}; v; end
+      function f(v::Vec{<:X})::Any; g(v); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'+>S'+g|lost, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(v::Vec{T})::Vec{T} where {@enforce_concrete_only T}; v; end
+      function f(v::Vec{<:Any})::Any; g(v); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'+>S'+g|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function g(v::Vec{T})::Vec{T} where {@enforce_concrete_only T}; v; end
+      function f(v::Vec{X})::Vec{X}; g(v); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+S'+>S'+op|nottaken, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+S'+>S'+op|nottaken, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+S'+>S'+op|nottaken, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+S'+>S'+op|nottaken, size 0
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+S'+>S'+op|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{X})::Vec{X}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+S'+>S'+op|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'+>S'+op|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+S'+>S'+op|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T})::Vec{T} where {T}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#T" []]]
+
+S'+>S'+op|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'+>S'+op|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'+>S'+op|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::Dynamic{X}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'+>S'+op|nottaken,box, size 0
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+S'+>S'+op|other, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other, size 1
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other, size 1
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other, size 2
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::Any where {T}; (x isa X ? Vec{Any}(x, x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+O'>O'g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+O'>O'g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x, x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+O'>O'g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y, y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+O'>O'g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+O'>O'g|lost, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+O'>O'g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+O'>O'g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T, y::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+O'>O'op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+O'>O'op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+O'>O'op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T})::Vec{T} where {T}; v; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+O'>O'op|nottaken, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+O'>O'op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{X})::Vec{X}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+O'>O'op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+O'>O'op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+O'>O'op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T})::Vec{T} where {T}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#T" []]]
+
+O'>O'op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+O'>O'op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+O'>O'op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::Dynamic{X}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+O'>O'op|nottaken,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+O'>O'op|other, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(M(), S()), Vec{Union{M, S}}(M(), S())), Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::Any where {T}; (x isa X ? Vec{Any}(x, x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other,box, size 2
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other,box, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other,box, size 2
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::Union{Dynamic{X}, T} where {T}; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+O'>O'op|other,box, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function op(x::Vec{T})::Vec{Vec{T}} where {@enforce_concrete_only T <: X}; Vec(x, x); end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Si->Si-g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Si->Si-g|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Si->Si-g|lost, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+Si->Si-g|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {@enforce_concrete_only T <: X}; x; end
+      function f(x::T)::T where {T <: X}; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "#T" []]
+
+Si->Si-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+Si->Si-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+Si->Si-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{M}; g(x, x); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+Si->Si-g|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Vec{T} where {@enforce_concrete_only T <: X}; op(x); end
+      function f(x::M, y::S)::Vec{S}; g(y, y); end
+      # refused by the first: TraitBound.Fault.result "g" (TraitBound.Ty.any)
+
+Si->Si-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Si->Si-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+Si->Si-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Si->Si-op|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::T)::T where {T}; x; end
+      f(Vec{X}(Vec{Union{M, S}}(M(), S()), M()))   # no longer taken
+
+Si->Si-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+Si->Si-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+Si->Si-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::T where {T}; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+Si->Si-op|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(x::Any)::Any; x; end
+      f(Dynamic{X}(Vec{Union{M, S}}(M(), S())))   # no longer taken
+
+Si->Si-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+Si->Si-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{<:Any})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+Si->Si-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{X})::Vec{X}; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "X" []]]
+
+Si->Si-op|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{<:X})::Any; op(v); end
+      # refused: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "#_1" []]]
+
+Si->Si-op|other, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+Si->Si-op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+Si->Si-op|other, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; y; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives M()
+
+Si->Si-op|other, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (v isa X ? x : v); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # gives Vec{Union{M, S}}(M(), S())
+
+Si->Si-op|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Si->Si-op|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (v isa X ? x : v); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Vec{X}(M(), S())
+
+Si->Si-op|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Si->Si-op|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T <: X}; y; end
+      @implement X Vec{T} where {T <: X}
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (v isa X ? v : x); end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+S'+>S'+op|other,box, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other,box, size 2
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; y; end
+      @implement X Vec{T} where {T}
+      function f(x::Any)::Any; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other,box, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::Union{Dynamic{X}, T} where {T}; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())
+
+S'+>S'+op|other,box, size 2
+      @trait X begin one type; op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {@enforce_concrete_only T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::T)::Union{Dynamic{X}, T} where {T}; (x isa X ? Dynamic{X}(x) : x); end
+      f(Vec{Union{M, S}}(M(), S()))   # gives Vec{Union{M, S}}(M(), S())

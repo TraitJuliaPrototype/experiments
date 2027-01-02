@@ -1,0 +1,109 @@
+2027-01-02T09:03:54+01:00 csp14c04 stated 2 1 0 mix family helper in 400 parts, source 27a777d3f
+parts done: 400 of 400; programs made before the later definitions: 1204609
+
+             accepted  wrong, union  wrong, box  right, kept         not defined  not called  two fit  result  in plain  no end  unstable
+A             1204609        432762      501820     19822199 100.0%            0           0        0  442334         0       0         0
+S'-f           951806             0           0      8318838  42.0%      3927593     7575768        0       0         0       0         0
+S'-g           524620             0           0      8124495  41.0%     11697704           0        0       0         0       0         0
+S'-op          461891             0           0      4025140  20.3%     12522858     3274201        0       0         0       0         0
+S'-fg         1077759             0           0      9833062  49.6%      1340635     8648502        0       0         0       0         0
+S'-fop         871588             0           0      5088173  25.7%      4643179    10090847        0       0         0       0         0
+S'-gop         398293             0           0      3376495  17.0%     13860966     2584738        0       0         0       0         0
+S'-all        1012000             0           0      6033773  30.4%      1809938    11978488        0       0         0       0         0
+S'+f           965098             0           0      6942377  35.0%      3039855     9839967        0       0         0       0         0
+S'+g           816055             0           0      6719250  33.9%      6424253     6678696        0       0         0       0         0
+S'+op          725425             0           0      4508816  22.7%      7755976     7557407        0       0         0       0         0
+S'+fg         1065290             0           0      7962136  40.2%      1091768    10768295        0       0         0       0         0
+S'+fop         917285             0           0      5359878  27.0%      3534212    10928109        0       0         0       0         0
+S'+gop         755873             0           0      4420170  22.3%      7505954     7896075        0       0         0       0         0
+S'+all        1026748             0           0      6223598  31.4%      1414310    12184291        0       0         0       0         0
+O'f            965354             0           0      7051351  35.6%      3092048     9678800        0       0         0       0         0
+O'g            780228             0           0      6854005  34.6%      6851569     6116625        0       0         0       0         0
+O'op           698277             0           0      4517714  22.8%      8115399     7189086        0       0         0       0         0
+O'fg          1065334             0           0      8086184  40.8%      1124566    10611449        0       0         0       0         0
+O'fop          915054             0           0      5344992  27.0%      3603914    10873293        0       0         0       0         0
+O'gop          715487             0           0      4365617  22.0%      8008585     7447997        0       0         0       0         0
+O'all         1024897             0           0      6200569  31.3%      1457729    12163901        0       0         0       0         0
+Si-f          1137403             0           0     10161366  51.3%       866137     8794696        0       0         0       0         0
+Si-g           807077             0           0     12933735  65.2%      6888464           0        0       0         0       0         0
+Si-op          873653             0           0      8018036  40.4%      5711491     6092672        0       0         0       0         0
+Si-fg         1077759             0           0      9833062  49.6%      1340635     8648502        0       0         0       0         0
+Si-fop        1049296             0           0      6252395  31.5%      1625131    11944673        0       0         0       0         0
+Si-gop         680304             0           0      6347814  32.0%      9057912     4416473        0       0         0       0         0
+Si-all        1012000             0           0      6033773  30.4%      1809938    11978488        0       0         0       0         0
+Si+f          1111181             0           0      8178635  41.3%       551483    11092081        0       0         0       0         0
+Si+g           989362             0           0      9372498  47.3%      3348312     7101389        0       0         0       0         0
+Si+op          984873             0           0      7228158  36.5%      3316255     9277786        0       0         0       0         0
+Si+fg         1065290             0           0      7962136  40.2%      1091768    10768295        0       0         0       0         0
+Si+fop        1061672             0           0      6357566  32.1%      1054320    12410313        0       0         0       0         0
+Si+gop         929860             0           0      6652891  33.6%      4417909     8751399        0       0         0       0         0
+Si+all        1026748             0           0      6223598  31.4%      1414310    12184291        0       0         0       0         0
+Oif           1115652             0           0      8336004  42.1%       554738    10931457        0       0         0       0         0
+Oig            967844             0           0      9690919  48.9%      3624473     6506807        0       0         0       0         0
+Oiop           978493             0           0      7379218  37.2%      3455175     8987806        0       0         0       0         0
+Oifg          1065334             0           0      8086184  40.8%      1124566    10611449        0       0         0       0         0
+Oifop         1063241             0           0      6359769  32.1%      1077514    12384916        0       0         0       0         0
+Oigop          903661             0           0      6672936  33.7%      4771375     8377888        0       0         0       0         0
+Oiall         1024897             0           0      6200569  31.3%      1457729    12163901        0       0         0       0         0
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.a, x); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.b, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.a); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 2
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.b); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op

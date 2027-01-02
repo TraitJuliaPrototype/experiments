@@ -189,6 +189,8 @@ structure Rule where
   holdsNone : Bool := false
   /-- a one-type variable bounded by a trait stands for no box -/
   noBox : Bool := false
+  /-- and with any other bound too, or none -/
+  noBoxEver : Bool := false
   /-- a value of which only a trait, `Any` or an open variable is known goes to a one-type variable only if it cannot be one of the types
   that the two lines above shut out -/
   askKnown : Bool := false

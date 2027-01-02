@@ -83,10 +83,10 @@ def World.mayBeBox (w : World) : Nat → Ty → Bool
 /-- Does a variable that stands for one type only shut this out (E-1035)? No union, no trait, no `Any`; and by the rule's choices no type
 that holds one, and no box under a trait. Of a value that is not known to be of one certain type, `askKnown` asks the same. -/
 def World.shutsOut (w : World) (n : Nat) (v : Var) (s : Solved) : Bool :=
-  let boxes := w.rule.noBox && w.isTrait v.bound
+  let boxes := w.rule.noBox && (w.rule.noBoxEver || w.isTrait v.bound)
   -- a one-type variable with no trait for its bound may be a box, and a test may have shown it to be in this one's trait
   let mayBe := match s.type, v.bound with
-    | .app c [], .app b [] => (w.typeDef? c).any fun d => d.kind == .standin && !w.isTrait d.super && w.boxIn b
+    | .app c [], .app b [] => (w.typeDef? c).any fun d => d.kind == .standin && !w.rule.noBoxEver && !w.isTrait d.super && w.boxIn b
     | _, _ => false
   if s.exact && !w.isOwn s.type then
     !w.isConcrete s.type || (w.rule.deep && w.mixed n s.type) || (w.rule.holdsNone && w.holdsMixed n s.type) || (boxes && (isBox s.type || (w.rule.askKnown && mayBe)))

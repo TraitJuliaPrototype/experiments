@@ -17,8 +17,8 @@ for i in range(parts):
 print(open(f"{d}/head").read().strip()); print(f"parts done: {done} of {parts}; programs made before the later definitions: {made}")
 for s in sorted(starts): print(s)
 today = next(iter(count.values()))["kept"]
-print(f"\n{'':10}{'accepted':>11}{'wrong, union':>14}{'wrong, box':>12}{"right, kept":>13}{"":>7}{'not defined':>13}{'not called':>12}{'two fit':>9}{'result':>8}{'in plain':>10}{'no end':>8}{'unstable':>10}")
-for o, c in count.items(): print(f"{o:10}{c['accepted']:>11}{c['wrong']:>14}{c['wrongbox']:>12}{c['kept']:>13}{100*c["kept"]/today if today else 0:>6.1f}%{c['notdefined']:>13}{c['notcalled']:>12}{c['tied']:>9}{c['result']:>8}{c['inplain']:>10}{c['other']:>8}{c['unstable']:>10}")
+print(f"\n{'':10}{'accepted':>11}{'wrong, union':>14}{'wrong, box':>12}{'right, kept':>13}{'':>7}{'not defined':>13}{'not called':>12}{'two fit':>9}{'result':>8}{'in plain':>10}{'no end':>8}{'unstable':>10}")
+for o, c in count.items(): print(f"{o:10}{c['accepted']:>11}{c['wrong']:>14}{c['wrongbox']:>12}{c['kept']:>13}{100*c['kept']/today if today else 0:>6.1f}%{c['notdefined']:>13}{c['notcalled']:>12}{c['tied']:>9}{c['result']:>8}{c['inplain']:>10}{c['other']:>8}{c['unstable']:>10}")
 if pair:
     print(f"\n{'programs:':24}{'both take':>11}{'first alone':>12}{'second alone':>13} |{'calls: same':>13}{'refused':>11}{'not taken':>11}{'other value':>12}{'raise':>8}{'only now':>10}{'in new':>10}{'no box':>10}")
     for o, c in pair.items(): print(f"{o:24}{c['both']:>11}{c['lost']:>12}{c['gained']:>13} |{c['same']:>13}{c['refused']:>11}{c['nottaken']:>11}{c['other']:>12}{c['wrong']:>8}{c['now']:>10}{c['nowmore']:>10}{c['nobox']:>10}")

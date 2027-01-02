@@ -15,6 +15,7 @@ and with `Self` inside another argument. It prints for the part's programs
 - `AGAINST`: the smallest programs of each sort.
 -/
 open TraitBound Generate
+open TraitBound.Known (tool Anow)
 
 /-! ## Changes of a program -/
 
@@ -70,12 +71,9 @@ structure Opt where
   change : Change := same
 deriving Inhabited
 
-def tool (r : Rule) : Rule := { r with inferred := .always }
 def inside (r : Rule) : Rule := { r with readOpen := .inside }
 /-- The boxes by the unions note's §8: a box is in its trait only where `Self` is alone. -/
 def byUse (r : Rule) : Rule := { r with boxes := .asRule, boxIsMember := false }
-/-- Today, and no variable under a trait with an operation on two `Self` is bound to a box (traits §10.6). -/
-def Anow : Rule := { A with oneType := .annotated, boxedNever := true }
 
 /-- S with the trait's statement and without, O; each as written and with the annotations written by a tool. -/
 def forms (s o : Rule) (mark : String) : List Opt := [
@@ -87,12 +85,16 @@ def sets (set : String) : List Opt × List (String × String) :=
   let today : Opt := ⟨"A", A, same⟩
   let old : List Opt := [today, ⟨"C'", C', same⟩, ⟨"Cf", Cf, same⟩, ⟨"Ck", Ck, same⟩, ⟨"Ci", Ci, same⟩]
   match set with
+  -- does the column `unstable` see anything? Under B without its repair a later method breaks an earlier verdict (1266)
+  | "control" => ([today, ⟨"B", B, same⟩, ⟨"B'", B', same⟩, ⟨"S'-t", tool S', same⟩], [])
   | "worded" => ([today] ++ forms S₀ O₀ "0", [])
   -- beside the options of `Search.lean`; `i`: only a variable inside another type is read open
   | "table" => (old ++ forms S' O' "'" ++ forms (inside S') (inside O') "i", [("Ci", "S'-t"), ("Ci", "Si-t"), ("Ci", "S'+t"), ("Ci", "O't"), ("S'-", "S'-t"), ("S'-t", "Si-t")])
+  -- `x`: a one-type variable is no box, whatever its bound; `1`: the options of C with the rule for a second `Self`
   -- `h`: a one-type variable holds no union; `u`: the boxes by the unions note's §8; `n`: an operation with the result `Self` gives no box; `a`: O by the arguments alone
   | "others" => ([today, ⟨"Ci", Ci, same⟩] ++ forms Sh Oh "h" ++ forms (byUse S') (byUse O') "u" ++ forms { S' with boxesAgain := false } { O' with boxesAgain := false } "n"
-      ++ [⟨"Oa", { O' with says := .arguments }, same⟩, ⟨"Oat", tool { O' with says := .arguments }, same⟩, ⟨"Oan", { O' with says := .arguments, boxesAgain := false }, same⟩], [("Ci", "Su-t"), ("Ci", "Sh-t")])
+      ++ [⟨"Oa", { O' with says := .arguments }, same⟩, ⟨"Oat", tool { O' with says := .arguments }, same⟩, ⟨"Oan", { O' with says := .arguments, boxesAgain := false }, same⟩]
+      ++ forms { S' with noBoxEver := true } { O' with noBoxEver := true } "x" ++ [⟨"C'1", { C' with atOneType := true }, same⟩, ⟨"Cf1", { Cf with atOneType := true }, same⟩, ⟨"Ck1", { Ck with atOneType := true }, same⟩, ⟨"Ci1", { Ci with atOneType := true }, same⟩], [("Ci", "Su-t"), ("Ci", "Sh-t")])
   | "mix" => ([today] ++ [("S'-", S', same), ("S'+", S', saying), ("O'", O', same), ("Si-", inside S', same), ("Si+", inside S', saying), ("Oi", inside O', same)].flatMap fun (n, r, c) =>
       subsets.map fun (a, fns) => ⟨s!"{n}{a}", r, Change.then c (annotating fns)⟩, [])
   | "annotate" => ([today] ++ [("S'-", S', same), ("S'+", S', saying), ("O'", O', same), ("Si-", inside S', same)].flatMap fun (n, r, c) =>
