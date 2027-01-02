@@ -1,9 +1,11 @@
 import Formal.Options
 import Formal.Show
+import Formal.Families
 /-!
 # The comparison with the build: random programs, and what the model says of them (E-1031)
 
     compare gen <seed> <from> <to>            programs of the seed, with the model's answers
+    compare open <seed> <from> <to>           the same, and after each what option `Ci` says of its methods
     compare step <seed> <n> <path…>           all programs one step smaller than program n after the steps of the path
 
 Every line is `<tag> <fields, separated by tabs>`. `build/compare.jl` reads them, asks the build the same, and makes a
@@ -333,6 +335,16 @@ def Prog.text (p : Prog) (id : String) : String := Id.run do
     l := l ++ [tab ["SUB", if w.sub a b then "1" else "0", if w.sub₀ a b then "1" else "0", a.julia, b.julia]]
   return "\n".intercalate (l ++ ["END"])
 
+/-- What option `Ci` ("C by need") says of each method: its line, and the variables that take a union there, each beside those before it (E-1034,
+`implementation/open/agree.jl`). A membership that today's rule refuses is left out. -/
+def Prog.openings (p : Prog) : String := Id.run do
+  let (_, verdicts) := p.judge
+  let w := (p.items.zip verdicts).foldl (init := World.start Ci) fun w (i, r) => if i matches .implement _ && r.isSome then w else w.add i
+  let mut l := []
+  for (i, k) in p.items.zipIdx do
+    if let .method m := i then l := l ++ [tab ["OPEN", toString (k + 1), ",".intercalate (((w.decideMethod m).vars.filter fun v => v.named && !v.one).map (·.name))]]
+  return "\n".intercalate (l ++ ["ENDOPEN"])
+
 /-! ## One step smaller -/
 
 partial def Ty.smaller : Ty → List Ty
@@ -416,6 +428,9 @@ def main (argv : List String) : IO Unit := do
   | "gen" :: rest =>
     let [seed, a, b] := rest.map String.toNat! | throw <| IO.userError "gen <seed> <from> <to>"
     for n in List.range' a (b - a) do IO.println ((program seed n).text s!"{seed}.{n}")
+  | "open" :: rest =>
+    let [seed, a, b] := rest.map String.toNat! | throw <| IO.userError "open <seed> <from> <to>"
+    for n in List.range' a (b - a) do IO.println ((program seed n).text s!"{seed}.{n}" ++ "\n" ++ (program seed n).openings)
   | "step" :: seed :: n :: path =>
     let mut p := program seed.toNat! n.toNat!
     for k in path do p := p.smaller[k.toNat!]?.getD default

@@ -1,0 +1,143 @@
+node csp14c05, load 37.25 24.60 21.18, 2027-01-02T04:01:39+01:00, open: julia c871c0bf98, TraitWorld c2f3690+dirty, sources e8d5c2e98
+seed 8, 48 parts of 60 programs; parts done: 48
+7	calls at a union: the check says it takes one, the run gives StackOverflowError
+2041	calls at a union: the check says it takes one, the run gives a value
+28	calls at a union: the check says one type, the run gives MethodError
+1	calls at a union: the check says one type, the run gives a value
+1747	calls at one type
+593	programs refused as shipped
+1528	programs taken whole
+1	tool: ImplementError: Main.P15.Vec{Main.P15.Y} cannot be a member of Main.P15.Y |   - no method serves yop0(x0::Y, x1::Self)::
+1	tool: ImplementError: Main.P18.Vec{Main.P18.M} cannot be a member of Main.P18.X |   - no method serves xop0(x0::X)::Vec{Self} 
+1	tool: ImplementError: Main.P18.Vec{Main.P18.M} cannot be a member of Main.P18.X |   - no method serves xop0(x0::X, x1::Self)::
+1	tool: ImplementError: Main.P18.Vec{Main.P18.S} cannot be a member of Main.P18.X |   - no method serves xop0(x0::X)::M at Main.
+1	tool: ImplementError: Main.P19.Vec{Union{Main.P19.M, Main.P19.S}} cannot be a member of Main.P19.Y |   - no method serves yop0
+1	tool: ImplementError: Main.P2.Vec{Union{Main.P2.M, Main.P2.S}} cannot be a member of Main.P2.Y |   - no method serves yop0(x0:
+1	tool: ImplementError: Main.P20.Vec{Main.P20.S} cannot be a member of Main.P20.X |   - no method serves xop1(x0::X, x1::M)::Sel
+1	tool: ImplementError: Main.P25.Vec{Main.P25.M} cannot be a member of Main.P25.Y |   - no method serves yop0(x0::Y)::Self at Ma
+1	tool: ImplementError: Main.P27.Vec{Main.P27.M} cannot be a member of Main.P27.X |   - no method serves xop0(x0::X)::M at Main.
+1	tool: ImplementError: Main.P3.Vec{Union{Main.P3.M, Main.P3.S}} cannot be a member of Main.P3.Y |   - no method serves yop1(x0:
+1	tool: ImplementError: Main.P32.Vec{Main.P32.X} cannot be a member of Main.P32.X |   - no method serves xop0(x0::X, x1::Self)::
+1	tool: ImplementError: Main.P37.One{Main.P37.M} cannot be a member of Main.P37.X |   - no method serves xop0(x0::X)::Vec{Self} 
+1	tool: ImplementError: Main.P37.One{Main.P37.X} cannot be a member of Main.P37.X |   - no method serves xop0(x0::X, x1::Self)::
+1	tool: ImplementError: Main.P8.Vec{Main.P8.Y} cannot be a member of Main.P8.X |   - no method serves xop0(x0::X, x1::M)::Self a
+24	variables: model one type, build one type
+15	variables: model one type, build takes a union
+2932	variables: model takes a union, build takes a union
+SHOW	variables: model one type, build takes a union	8.4
+   h at line 6, T: 
+   1  struct M;  end
+   2  struct S;  end
+   3  struct Vec{T}; a::T; b::T end
+   4  @trait X begin xop0(x0::X, x1::Self)::Self end
+   5  function h(x::Q, y::Q)::Q where {Q}; x; end    # the model: open Q
+   6  function h(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; h(y, x); end    # the model: open 
+   7  function xop0(x::Vec{Union{M, S}}, y::Vec{Union{M, S}})::Vec{Union{M, S}}; x; end    # the model: open 
+   8  @implement X Vec{Union{M, S}}
+   9  function xop0(x::S, y::S)::S; x; end    # the model: open 
+   10  @implement X S
+   11  function xop0(x::M, y::M)::M; (y isa X ? x : h(x, x)); end    # the model: open 
+   12  @implement X M
+   14  function f(x::Vec{Vec{S}})::Vec{Vec{S}}; Vec(x, x).b; end    # the model: open 
+   15  function g(x::T)::T where {T}; h(x, x); end    # the model: open 
+END
+SHOW	variables: model one type, build takes a union	8.89
+   f at line 16, T: 
+   1  abstract type Ab end
+   2  struct M;  end
+   3  struct S <: Ab;  end
+   4  struct K <: Ab;  end
+   5  struct Vec{T}; a::T; b::T end
+   6  @trait X begin xop0(x0::X)::M end
+   7  @trait Y begin yop0(x0::Y, x1::M)::M end
+   8  function yop0(x::M, y::M)::M; M(); end    # the model: open 
+   9  @implement Y M
+   10  function xop0(x::S)::M; M(); end    # the model: open 
+   11  @implement X S
+   12  function xop0(x::Vec{Union{M, S}})::M; M(); end    # the model: open 
+   13  @implement X Vec{Union{M, S}}
+   14  function f(x::Vec{T}, y::Union{M, S})::Vec{T} where {T}; x; end    # the model: open T
+   15  function f(x::T, y::T)::T where {T}; y; end    # the model: open T
+   16  function f(x::Dynamic{X}, y::Vec{T})::K where {T}; f(x, y); end    # the model: open 
+END
+SHOW	variables: model one type, build takes a union	8.645
+   f at line 13, T: 
+   1  struct M;  end
+   2  struct S;  end
+   3  struct Vec{T}; a::T; b::T end
+   4  @trait X begin xop0(x0::X, x1::Self)::M end
+   5  @trait Y begin yop0(x0::Y, x1::Self)::Self; yop1(x0::Y, x1::M)::Self end
+   6  function xop0(x::Vec{T}, y::Vec{T})::M where {T}; M(); end    # the model: open T
+   7  @implement X Vec{T} where {T}
+   8  function yop1(x::S, y::M)::S; x; end    # the model: open 
+   9  function yop0(x::S, y::S)::S; Vec(x, x).b; end    # the model: open 
+   10  @implement Y S
+   11  function f(x::S)::S; x; end    # the model: open 
+   12  function f(x::Vec{T})::Vec{T} where {T}; x; end    # the model: open T
+   13  function f(x::Vec{T})::Vec{T} where {T <: Union{M, S}}; f(f(x)); end    # the model: open 
+END
+SHOW	variables: model one type, build takes a union	8.785
+   h at line 8, T: 
+   1  abstract type Ab end
+   2  struct M;  end
+   3  struct S;  end
+   4  struct K <: Ab;  end
+   5  struct Vec{T}; a::T; b::T end
+   6  struct One{T}; a::T end
+   7  @trait X begin xop0(x0::X, x1::Self)::M; xop1(x0::X)::Vec{Self} end
+   8  function h(x::T, y::T, z::Vec{T})::Dynamic{X} where {T <: X}; Dynamic{X}(Dynamic{X}(y)); end    # the model: open 
+   9  function xop1(x::M)::Vec{M}; Vec{M}(x, x); end    # the model: open 
+   10  function xop0(x::M, y::M)::M; M(); end    # the model: open 
+   11  @implement X M
+   12  function xop1(x::One{T})::Vec{One{T}} where {T <: X}; Vec{One{T}}(x, x); end    # the model: open T
+   13  function xop0(x::One{T}, y::One{T})::M where {T <: X}; M(); end    # the model: open T
+   14  @implement X One{T} where {T <: X}
+   15  function f(x::Vec{T})::Vec{T} where {T <: X}; (x isa X ? x : (x isa One{M} ? x : x)); end    # the model: open T
+   16  function f(x::X)::X; x; end    # the model: open 
+   17  function g(x::One{Q}, y::One{M})::One{M} where {Q <: X}; (x isa Dynamic{X} ? y : y); end    # the model: open Q
+   18  function g(x::Vec{T}, y::Q)::Q where {T <: X, Q}; y; end    # the model: open T,Q
+END
+SHOW	variables: model one type, build takes a union	8.998
+   f at line 12, T: 
+   1  struct M;  end
+   2  struct S;  end
+   3  struct Vec{T}; a::T; b::T end
+   4  @trait X begin xop0(x0::X, x1::Self)::Self end
+   5  @trait Y begin yop0(x0::Y, x1::Self)::Self; yop1(x0::Y)::Vec{Self} end
+   6  function xop0(x::S, y::S)::S; y; end    # the model: open 
+   7  @implement X S
+   8  function f(x::T)::T where {T}; x; end    # the model: open T
+   9  function yop1(x::M)::Vec{M}; Vec(x, x); end    # the model: open 
+   10  function yop0(x::M, y::M)::M; x; end    # the model: open 
+   11  @implement Y M
+   12  function f(x::Vec{T})::Vec{T} where {T <: X}; f(x); end    # the model: open 
+END
+SHOW	variables: model one type, build takes a union	8.1181
+   f at line 11, T: 
+   1  abstract type Ab end
+   2  struct M;  end
+   3  struct S;  end
+   4  struct K <: Ab;  end
+   5  struct Vec{T}; a::T; b::T end
+   6  @trait X begin xop0(x0::X, x1::Self)::Self end
+   7  function xop0(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; y; end    # the model: open T
+   8  @implement X Vec{T} where {T}
+   9  function xop0(x::S, y::S)::S; y; end    # the model: open 
+   10  @implement X S
+   11  function f(x::Vec{T})::Dynamic{X} where {T <: X}; Dynamic{X}(Dynamic{X}(x)); end    # the model: open 
+   12  function f(x::S)::Union{M, S}; x; end    # the model: open 
+END
+SHOW	calls at a union: the check says one type, the run gives a value	8.249
+   g(M(), S(), Vec{Vec{Union{M, S}}}(Vec{Union{M, S}}(S(), S()), Vec{Union{M, S}}(S(), S()))): a value. The check: no method for some type under the bound: Tuple{Type{Main.P9.Vec}, TraitWorld.Opaque{60001}, TraitWorld.Opaque{40001}} (prog:11)
+   1  struct M;  end
+   2  struct S;  end
+   3  struct Vec{T}; a::T; b::T end
+   4  @trait X begin xop0(x0::X)::Vec{Self}; xop1(x0::X)::Self end
+   5  @trait Y begin yop0(x0::Y)::Self end
+   6  function yop0(x::M)::M; (x isa Vec{Vec{M}} ? Vec(x, x) : x); end    # the model: open 
+   7  @implement Y M
+   8  function yop0(x::Vec{M})::Vec{M}; x; end    # the model: open 
+   9  @implement Y Vec{M}
+   10  function f(x::Vec{Dynamic{X}})::Vec{Vec{Dynamic{X}}}; Vec(x, x); end    # the model: open 
+   11  function g(x::T, y::T, z::Vec{Vec{T}})::T where {T}; Vec(y, y).b; end    # the model: open 
+END
