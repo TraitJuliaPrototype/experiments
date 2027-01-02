@@ -28,7 +28,7 @@ function compare!(ws)
     for q in ASKS, off in (false, true); n = get(DIFF, (q, off), nothing); n === nothing || println(rpad(SAYS2[q], 26), rpad(off ? "taken back" : "in force", 13), lpad(n[1], 12), lpad(n[2], 11), lpad(n[3], 11), lpad(n[4], 12)); end
     for e in (2, 4, 3); v = sort!([x for x in values(small) if x[1][1] == e]; by = x -> (size_(x[2]), key(x[2]))); isempty(v) && continue
         println("\n", "="^100, "\n", ("", "YES on the first build, NO on the second", "no on the first build, yes on the second", "one of the two raises, or does not end")[e], "   $(length(v)) smallest programs")
-        for (_, c, a, is) in first(v, 12); println("-- worlds ", join(sort(is), " ")); print(replace(program(c; ans = [[a[1]]]), "# $(a[1])\n" => "# first: $(a[1]), second: $(a[2])\n")); end; end
+        for (_, c, a, is) in first(v, parse(Int, opt("show", "12"))); println("-- worlds ", join(sort(is), " ")); print(replace(program(c; ans = [[a[1]]]), "# $(a[1])\n" => "# first: $(a[1]), second: $(a[2])\n")); end; end
     isempty(NOTES) || (println("\nnotes: $(length(NOTES))"); foreach(n -> println("  ", first(n, 700)), first(unique(NOTES), 12)))
     exit(0)
 end

@@ -15,7 +15,7 @@ p(1248, "the same by declared types", (Base.subtype_declared(Vector{Union{A2,Int
 @trait A3; @trait B3 <: A3; struct W3{T<:A3} end
 p(1249, "B3 <: A3, W3{B3}", (B3 <: A3, W3{B3}))
 @implement A3 B3
-delete_membership(A3, B3)
+r(() -> delete_membership(A3, B3))      # (refused since stage rel)
 p(1249, "after @implement A3 B3 and delete_membership(A3, B3)", (B3 <: A3, r(() -> W3{B3})))
 
 @trait A4; @trait B4 <: A4; @implement B4 Type{Int}
