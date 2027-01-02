@@ -1,4 +1,4 @@
-node csp14c02, load 88.67 85.48 71.09, 2027-01-02T09:20:24+01:00, julia c871c0bf98, TraitWorld e790344
+node csp14c02, load 62.22 82.07 85.52, 2027-01-02T09:52:42+01:00, julia c871c0bf98, TraitWorld e790344
    module Base0                                        => passes the check
           13 entries; every method read: 33, refused 2
             Vec (line 7) refused: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
@@ -102,3 +102,22 @@ To make this warning an error, and hence obtain a stack trace, use `julia --depw
    run    T2.hand2(M())                                => 1
    run    T2.hand2(box)                                => RAISES MethodError: MethodError: no method matching op2(::M, ::Dynamic{Main.T2.X}) | The function `op2` exists, but no method is defined for this combination of argument types. | Hint: `op2` is declared `op2(x::X, y::Self)::Int` by X |  | Closest candidates are: |   op2(::M, !Matched::M) |    @ Main.T2 none:8 |   op2(!Matched::Compiled{<:Main.T2.X}
    run    T2.twice(box)                                => RAISES MethodError: MethodError: no method matching op2(::M, ::Dynamic{Main.T2.X}) | The function `op2` exists, but no method is defined for this combination of argument types. | Hint: `op2` is declared `op2(x::X, y::Self)::Int` by X |  | Closest candidates are: |   op2(::M, !Matched::M) |    @ Main.T2 none:8 |   op2(!Matched::Compiled{<:Main.T2.X}
+--- a caller that is read after a narrower method came, and before
+   module L1                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.L1 refused 1 of 5 methods |   f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, <:Main.L1.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (none:11)
+WARNING: Detected access to binding `Main.L1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    L1.f(M())                                    => M()
+   run    L1.h(Vec{X}(M(), S()))                       => Vec{Main.L1.X}(M(), S())
+   module L2                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.L2 refused 1 of 6 methods |   f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, <:Main.L2.X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (none:11)
+WARNING: Detected access to binding `Main.L2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    L2.f(M())                                    => M()
+   run    L2.h(Vec{X}(M(), S()))                       => Vec{Main.L2.X}(M(), S())

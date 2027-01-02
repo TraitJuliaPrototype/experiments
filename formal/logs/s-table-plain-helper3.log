@@ -1,0 +1,791 @@
+2027-01-02T09:11:32+01:00 csp14c03 stated 1 3 0 table helper plain in 800 parts, source 27a777d3f+dirty
+parts done: 800 of 800; programs made before the later definitions: 3972262
+
+             accepted  wrong, union  wrong, box  right, kept         not defined  not called  two fit  result  in plain  no end  unstable
+A             3972262         10204       90728     26554880 100.0%            0           0        0  491274     40239       0         0
+C'            3927838             0           0     17312247  65.2%        73546     9163373        0       0      6210       0         0
+Cf            3927838             0           0     17312247  65.2%        73546     9163373        0       0      6210       0         0
+Ck            3927838             0           0     17312247  65.2%        73546     9163373        0       0      6210       0         0
+Ci            3935663             0           0     22334612  84.1%        49200     4164428        0       0     34448       0         0
+S'-           1624417             0           0      9270199  34.9%     17283785           0        0       0     38193       0         0
+S'-t          3929209             0           0     22325052  84.1%       217778     4009606        0       0     48000       0         0
+S'+           2523378             0           0      8537402  32.2%     13893833     4115794        0       0     24768       0         0
+S'+t          3901662             0           0     19563736  73.7%        95495     6887038        0       0     25528       0         0
+O'            2089532             0           0      8925144  33.6%     15555596     2068742        0       0     30028       0         0
+O't           3923131             0           0     20981254  79.0%       100465     5467227        0       0     31887       0         0
+Si-           3577532             0           0     22302809  84.0%      4249775           0        0       0     63711       0         0
+Si-t          3935095             0           0     23231828  87.5%       211572     3109036        0       0     66221       0         0
+Si+           3752640             0           0     18854202  71.0%      2785966     4906181        0       0     25448       0         0
+Si+t          3901662             0           0     19563736  73.7%        95495     6887038        0       0     25528       0         0
+Oi            3681842             0           0     20629422  77.7%      3446782     2472798        0       0     33380       0         0
+Oit           3925979             0           0     21435492  80.7%        97377     5016077        0       0     33818       0         0
+
+programs:                 both take first alone second alone |  calls: same    refused  not taken other value   raise  only now    in new    no box
+Ci>S'-t                     3900804       34859        28405 |     21347791     182418     656928      165008   10073    780338     34919    130852
+Ci>Si-t                     3904006       31657        31089 |     21813593     178826     194718      165008   10073   1221052     38583    129834
+Ci>S'+t                     3900626       35037         1036 |     19409369      48886    2728060      172148    3755      1212      3203   1230742
+Ci>O't                      3909111       26552        14020 |     20423126      65979    1700530      168476    4107    388579     19850    649875
+S'->S'-t                    1624417           0      2304792 |      9271107          0          0           0       0         0  13056949   8783899
+S'-t>Si-t                   3929209           0         5886 |     22328056          0          0           0       0    903788      6392      1018
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Any}(Vec{Union{M, S}}(M(), S()), M()), Vec{Vec{M}}(Vec{M}(M(), M()), Vec{M}(M(), M())))   # TraitBound.End.wrongResult
+  "f"
+  (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]])
+
+A|union, size 3
+      @trait X begin op(x0::X)::M end
+      function g(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.a, x); end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; g(v, x); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 3
+      @trait X begin op(x0::X)::M end
+      function g(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(v.b, x); end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; g(v, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|union, size 3
+      @trait X begin op(x0::X)::M end
+      function g(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.a); end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; g(v, x); end
+      f(Vec{Union{M, S}}(M(), S()), S())   # no method of Vec
+
+A|union, size 3
+      @trait X begin op(x0::X)::M end
+      function g(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, v.b); end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; g(v, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no method of Vec
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+Ci>S'-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>S'-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>S'-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>S'-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>S'-t|lost, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>S'-t|lost, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>S'-t|lost, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {T <: X}; op(x); end
+      function f(x::X)::Any; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>S'-t|lost, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>S'-t|nottaken, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::T where {T <: X}; op(x, x); end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>S'-t|nottaken, size 3
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; Vec(x, x).a; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>S'-t|nottaken, size 3
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; Vec(x, x).b; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>S'-t|nottaken, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; Vec(x, x).a; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>S'-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>S'-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>S'-t|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::T where {T}; x; end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # taken only now
+
+Ci>S'-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # taken only now
+
+Ci>S'-t|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>S'-t|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>S'-t|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>S'-t|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>S'-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Any; op(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused by the first: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'-t|gained, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused by the first: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::X)::X; x; end
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>Si-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # no longer taken
+
+Ci>Si-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # no longer taken
+
+Ci>Si-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T, y::T)::T where {T}; x; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # no longer taken
+
+Ci>Si-t|nottaken,box, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T, y::T)::T where {T}; y; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x, x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # no longer taken
+
+Ci>Si-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>Si-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>Si-t|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::T where {T}; x; end
+      f(Vec{X}(M(), S()), Dynamic{X}(M()))   # taken only now
+
+Ci>Si-t|now,box, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # taken only now
+
+Ci>Si-t|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>Si-t|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>Si-t|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>Si-t|other,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>Si-t|lost, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {T <: X}; op(x); end
+      function f(x::X)::Any; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>Si-t|lost, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::T where {T <: X}; op(x, x); end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>Si-t|lost, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::T where {T <: X}; op(x).a; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>Si-t|lost, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::T where {T <: X}; op(x).b; end
+      function f(x::X)::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+Ci>Si-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Any; op(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>Si-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused by the first: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>Si-t|gained, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused by the first: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>Si-t|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::X)::X; x; end
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>S'+t|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(x::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>S'+t|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(x::T, y::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>S'+t|nottaken,box, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(x::T, y::T)::T where {T <: X}; y; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>S'+t|nottaken, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Ci>S'+t|nottaken, size 0
+      @trait X begin one type; op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Ci>S'+t|nottaken, size 0
+      @trait X begin one type; op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>S'+t|nottaken, size 0
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Ci>S'+t|other,box, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>S'+t|other,box, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>S'+t|other,box, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>S'+t|other,box, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>S'+t|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function f(x::Dynamic{X})::X; op(x); end
+      # refused: TraitBound.Fault.result "f" (TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []])
+
+Ci>S'+t|lost, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|lost, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|lost, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::X)::X; x; end
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>O't|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()))   # no longer taken
+
+Ci>O't|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>O't|nottaken,box, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(x::T, y::T)::T where {T <: X}; y; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no longer taken
+
+Ci>O't|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(x::Dynamic{X})::X; op(x); end
+      # refused: TraitBound.Fault.result "f" (TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []])
+
+Ci>O't|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::X)::X; x; end
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|lost, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::X)::X; x; end   # plain
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Ci>O't|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; x; end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>O't|nottaken, size 0
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(v::Vec{T})::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()))   # no longer taken
+
+Ci>O't|nottaken, size 0
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; v; end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>O't|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>O't|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Dynamic{X}(M())
+
+Ci>O't|other,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Union{T, Vec{T}} where {T}; (x isa X ? x : v); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>O't|other,box, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(v::Vec{T}, x::T)::Union{Vec{T}, T} where {T}; (x isa X ? v : x); end
+      f(Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S())), Dynamic{X}(M()))   # gives Vec{Dynamic{X}}(Dynamic{X}(M()), Dynamic{X}(S()))
+
+Ci>O't|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::X)::X; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>O't|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>O't|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::T where {T <: X}; x; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # taken only now
+
+Ci>O't|now,box, size 0
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::T, y::T)::T where {T <: X}; y; end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # taken only now
+
+Ci>O't|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Any; op(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end
+      # refused by the first: TraitBound.Fault.unanswered "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::X)::X; x; end
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|gained, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::X)::X; x; end   # plain
+      function f(x::Dynamic{X})::X; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+S'->S'-t|gained, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T)::Vec{T} where {T}; Vec(x, x); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'->S'-t|gained, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T}; Vec(x, x); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'->S'-t|gained, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T}; Vec(x, y); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'->S'-t|gained, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T}; Vec(y, x); end
+      # refused by the first: TraitBound.Fault.unanswered "Vec" [TraitBound.Ty.app "#T" [], TraitBound.Ty.app "#T" []]
+
+S'-t>Si-t|now,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()))   # taken only now
+
+S'-t>Si-t|now,box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()))   # taken only now
+
+S'-t>Si-t|now,box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()))   # taken only now
+
+S'-t>Si-t|now,box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T, y::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # taken only now
+
+S'-t>Si-t|gained, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'-t>Si-t|gained, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'-t>Si-t|gained, size 2
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'-t>Si-t|gained, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "g" [TraitBound.Ty.app "X" []]
+
+S'-t>Si-t|now, size 3
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; Vec(x, x).a; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # taken only now
+
+S'-t>Si-t|now, size 3
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; Vec(x, x).b; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # taken only now
+
+S'-t>Si-t|now, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; Vec(x, x).a; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # taken only now
+
+S'-t>Si-t|now, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; Vec(x, x).b; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # taken only now
+
+Ci>S'-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::Any)::Any; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>S'-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>S'-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x, x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>S'-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : y); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x, x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>Si-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::Any)::Any; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>Si-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>Si-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : x); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x, x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>Si-t|wrong,box, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T, y::T)::Union{Vec{T}, T} where {T}; (x isa X ? op(x) : y); end   # plain
+      function f(x::T)::Union{Vec{T}, T} where {T}; g(x, x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]
+
+Ci>S'+t|wrong,box, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::Dynamic{X})::X; op(x); end   # plain
+      function f(x::Dynamic{X})::X; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|wrong,box, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end   # plain
+      function f(x::Dynamic{X})::Dynamic{X}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|wrong,box, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end   # plain
+      function f(x::Dynamic{X})::Dynamic{X}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|wrong,box, size 3
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::X)::X; op(Dynamic{X}(x)); end   # plain
+      function f(x::X)::X; g(x); end
+      f(M())   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|now,box, size 2
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::Dynamic{X})::Any; op(x); end   # plain
+      function f(x::Dynamic{X})::Any; g(x); end
+      f(Dynamic{X}(M()))   # taken only now
+
+Ci>S'+t|now,box, size 3
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::X)::Any; op(Dynamic{X}(x)); end   # plain
+      function f(x::X)::Any; g(x); end
+      f(M())   # taken only now
+
+Ci>S'+t|now,box, size 3
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::X)::Any; op(Dynamic{X}(x)); end   # plain
+      function f(x::Union{M, S})::Any; g(x); end
+      f(M())   # taken only now
+
+Ci>S'+t|now,box, size 3
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::X)::Any; op(Dynamic{X}(x)); end   # plain
+      function f(x::M, y::S)::Any; g(x); end
+      f(M(), S())   # taken only now
+
+Ci>S'+t|gained, size 1
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function f(x::Dynamic{X})::Any; op(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|gained, size 2
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::Dynamic{X})::Any; op(x); end
+      function f(x::Dynamic{X})::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|gained, size 3
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::X)::Any; op(Dynamic{X}(x)); end
+      function f(x::X)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>S'+t|gained, size 3
+      @trait X begin one type; op(x0::X)::Vec{Self} end
+      function g(x::X)::Any; op(Dynamic{X}(x)); end
+      function f(x::M, y::S)::Any; g(x); end
+      # refused by the first: TraitBound.Fault.unanswered "op" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|wrong,box, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::Dynamic{X})::X; op(x); end   # plain
+      function f(x::Dynamic{X})::X; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|wrong,box, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::Dynamic{X})::Dynamic{X}; Dynamic{X}(x); end   # plain
+      function f(x::Dynamic{X})::Dynamic{X}; g(x); end
+      f(Dynamic{X}(M()))   # TraitBound.End.inPlain "convert" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|wrong,box, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(x::X)::X; op(Dynamic{X}(x)); end   # plain
+      function f(x::X)::X; g(x); end
+      f(M())   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>O't|wrong,box, size 3
+      @trait X begin op(x0::X)::Self end
+      function g(x::X)::X; op(Dynamic{X}(x)); end   # plain
+      function f(x::Union{M, S})::X; g(x); end
+      f(M())   # TraitBound.End.inPlain "g" [TraitBound.Ty.app "Dynamic" [TraitBound.Ty.app "X" []]]
+
+Ci>Si-t|nottaken, size 2
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::T where {T <: X}; op(x, x); end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>Si-t|nottaken, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::T where {T <: X}; op(x).a; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>Si-t|nottaken, size 3
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::T)::T where {T <: X}; op(x).b; end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken
+
+Ci>Si-t|nottaken, size 3
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::T)::T where {T <: X}; op(op(x, x), x); end
+      function f(v::Vec{T}, x::T)::T where {T <: X}; g(x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # no longer taken

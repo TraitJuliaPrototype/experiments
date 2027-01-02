@@ -95,6 +95,8 @@ def sets (set : String) : List Opt × List (String × String) :=
   | "others" => ([today, ⟨"Ci", Ci, same⟩] ++ forms Sh Oh "h" ++ forms (byUse S') (byUse O') "u" ++ forms { S' with boxesAgain := false } { O' with boxesAgain := false } "n"
       ++ [⟨"Oa", { O' with says := .arguments }, same⟩, ⟨"Oat", tool { O' with says := .arguments }, same⟩, ⟨"Oan", { O' with says := .arguments, boxesAgain := false }, same⟩]
       ++ forms { S' with noBoxEver := true } { O' with noBoxEver := true } "x" ++ [⟨"C'1", { C' with atOneType := true }, same⟩, ⟨"Cf1", { Cf with atOneType := true }, same⟩, ⟨"Ck1", { Ck with atOneType := true }, same⟩, ⟨"Ci1", { Ci with atOneType := true }, same⟩], [("Ci", "Su-t"), ("Ci", "Sh-t")])
+  -- the other repaired options of §3, for the traits that their searches did not have; D with each variable of `f` annotated, as there
+  | "repaired" => ([today] ++ [("B'", B', same), ("Cu", Cu, same), ("D'", D', annotating ["f"])].flatMap fun (n, r, c) => [⟨n, r, c⟩, ⟨n ++ "1", { r with atOneType := true }, c⟩], [("B'", "B'1")])
   -- C by need beside S with the annotations written by a tool: with the same boxes, and with a one-type variable that may be a box (`b`)
   | "tool" => ([today, ⟨"Ci", Ci, same⟩, ⟨"Ci1", { Ci with atOneType := true }, same⟩, ⟨"Su-t", tool (byUse S'), same⟩, ⟨"Sb-t", tool { byUse S' with noBox := false, askKnown := false }, same⟩, ⟨"S'-t", tool S', same⟩],
       [("Ci", "Ci1"), ("Ci1", "Sb-t"), ("Ci1", "Su-t"), ("Su-t", "S'-t")])
@@ -210,7 +212,8 @@ def judge (s : Setting) (ts : Array Tally × Array PairTally) (st : State) (size
       let out : Out := match w with
         | .error _ => .refused
         | .ok (w, _) => match w.pick f.fn (args.map Val.type) with
-          | .one m σ => if args.all (w.canMake depth) then .ended (if i == 0 then today else w.runMethod 60 m σ.types args) else .notTaken
+          -- under B' and D' a call stands where its own line passes the check; else the caller is refused there
+          | .one m σ => if !args.all (w.canMake depth) then .notTaken else if !w.standsFor m args then .refused else .ended (if i == 0 then today else w.runMethod 60 m σ.types args)
           | _ => .notTaken
       row := row.push out
       let boxed := hasBox items args

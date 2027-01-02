@@ -63,3 +63,23 @@ end""")
         tr("T$k.hand2(M())", () -> G.hand2(M())); tr("T$k.hand2(box)", () -> G.hand2(b(M()))); tr("T$k.twice(box)", () -> G.twice(b(M())))
     end
 end
+println("--- a caller that is read after a narrower method came, and before")
+for (n, both) in (("L1", false), ("L2", true))
+    mod("""module $n
+using TraitWorld, ..Base0
+@enforce_fully_typed @trait_module
+export X, op, g, f, h
+@trait X begin op(x::X)::Int end
+op(x::M)::Int = 1
+op(x::S)::Int = 2
+@implement X M; @implement X S
+function g(x::T)::T where {T}; x; end
+$(both ? "function g(x::T)::T where {T <: X}; x; end" : "")
+function f(x::T)::T where {T}; x isa X ? g(x) : x; end
+function h(v::Vec{X})::Vec{X}; v isa X ? k(v) : v; end
+function k(x::T)::T where {T <: X}; x; end
+$(both ? "function k(v::Vec{<:X})::Any; v; end" : "")
+end""")
+    G = getfield(Main, Symbol(n))
+    tr("$n.f(M())", () -> G.f(M())); tr("$n.h(Vec{X}(M(), S()))", () -> G.h(Vec{G.X}(M(), S())))
+end

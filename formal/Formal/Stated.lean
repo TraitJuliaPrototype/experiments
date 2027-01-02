@@ -229,8 +229,26 @@ def zeroOf (vs : List Var) : Item := me "zeroof" vs [("v", vec T)] T (f "zero" [
 /-- `isin(x, v::Vec{Self})`, and a method with no variable at all: `has(v::Vec{Union{M,S}}) = isin(v.a, v)` -/
 def isin : List Item := [.trait "In" [("isin", [Self, vec Self], int)]] ++ members "In" fun t => [me "isin" [] [("x", t), ("v", vec t)] int (.new int [])]
 def has : Item := me "has" [] [("v", vec U)] int (f "isin" [v "a", .arg "v"])
-#guard [A, C', Cf, Ck, Ci].all fun r => lacks (isin ++ [has]) "has" [mixed] "isin" r
-#guard [{ C' with atOneType := true }, { Ci with atOneType := true }, S', O'].all fun r => refused (isin ++ [has]) r
+/-- the same with the trait for the element's type -/
+def hasX : Item := me "hasx" [] [("v", vec (.con "In"))] int (f "isin" [v "a", .arg "v"])
+#guard [A, B', C', Cu, Cf, Ck, Ci, D'].all fun r => fails r (isin ++ [has]) "has" [mixed] && fails r (isin ++ [hasX]) "hasx" [pair (.con "In") m s]
+#guard [C', Cu, Cf, Ck, Ci, B', D'].all fun r => refused (isin ++ [has]) { r with atOneType := true } && refused (isin ++ [hasX]) { r with atOneType := true }
+#guard [S', O'].all fun r => refused (isin ++ [has]) r && refused (isin ++ [hasX]) r
+-- B', and D' where nothing is annotated, take `zeroof` at a union too. There the one rule also refuses it at one type: the repair would have to read the call.
+#guard [B', D'].all fun r => fails r (zeros ++ [zeroOf (under "Zero")]) "zeroof" [mixed] && fate { r with atOneType := true } (zeros ++ [zeroOf (under "Zero")]) "zeroof" [pair M m m] == .refused
+
+/-! ## A definition read before a later one, and after it
+
+No later definition makes a verdict false: what is accepted beside an earlier method has a result within that one's wherever both take a call.
+But read again, a body can be refused. The branch below is dead, since no `Vec` is in `Num`; and the later `handle` has a wider result. -/
+
+def handle : Item := me "handle" (under "Num") [("x", T)] T (.arg "x")
+def handleVec : Item := me "handle" [{ name := "#1", bound := .con "Num", named := false }] [("v", vec (.var "#1"))] .any (.arg "v")
+def dead : Item := me "dead" [] [("v", vec (.con "Num"))] (vec (.con "Num")) (.test "v" (.con "Num") (f "handle" [.arg "v"]) (.arg "v"))
+#guard [A, C', Cf, Ci, S', O'].all fun r => fate r (num false ++ [handle, dead, handleVec]) "dead" [pair (.con "Num") m s] == .right && refused (num false ++ [handle, handleVec, dead]) r
+-- what would make the branch live is refused, whoever writes it: the two results disagree at a `Vec` in `Num`
+def joins : List Item := [me "add" one [("v", vec T), ("w", vec T)] (vec T) (.arg "v"), fam "Num"]
+#guard [A, C', Cf, Ci, S', O'].all fun r => !refused (num false ++ [handle, dead] ++ joins) r && refused (num false ++ [handle, dead, handleVec] ++ joins) r
 
 /-! ## S with the annotations written by a tool, and C by need -/
 
