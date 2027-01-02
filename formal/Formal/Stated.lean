@@ -176,8 +176,11 @@ def boxKept : Item := me "asked" [] [("x", .con "X")] .any (.test "x" (.box "X")
 #guard fate O' (grown none ++ [first2]) "first2" [mixed] == .right && fate O' (grown (some onTwo) ++ [first2]) "first2" [mixed] == .noSuchMethod
 -- a checked caller in another package, right before, is refused under O
 #guard !refused (grown none ++ [first2, caller "first2" (vec U)]) O' && refused (grown (some onTwo) ++ [first2, caller "first2" (vec U)]) O'
--- **for the boxes today** (traits §10.6), and under C' and C by need. Today a checked caller that only knows `x::X` passes, and raises afterwards.
+-- **for the boxes** under C' and C by need; and where traits §10.6 ("never bound at a kept form") is a rule of dispatch, `Anow`: there a checked
+-- caller that only knows `x::X` passes, and raises afterwards. The build does that in the check of a closed program alone. A package's check and
+-- a call at the prompt bind the box, as `A` does, and nothing changes (`build/logs/stated.log`).
 def Anow : Rule := { A with oneType := .annotated, boxedNever := true }
+#guard [none, some onTwo].all fun o => fate A (grown o ++ [first2]) "first2" [boxes2 "X"] == .right && fate A (grown o ++ handTo "X" (under "X")) "hand" [box "X" m] == .right
 #guard [Anow, C', Ci].all fun r => fate r (grown none ++ [first2]) "first2" [boxes2 "X"] == .right && fate r (grown (some onTwo) ++ [first2]) "first2" [boxes2 "X"] == .noSuchMethod
 #guard fate Anow (grown none ++ handTo "X" (under "X")) "hand" [box "X" m] == .right && fate Anow (grown (some onTwo) ++ handTo "X" (under "X")) "hand" [box "X" m] == .lacksMethod
 -- **S with "no type that holds a union":** a default that needs one type takes `Vec{Union{M,S}}` out of the trait

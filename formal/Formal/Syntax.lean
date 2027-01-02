@@ -200,7 +200,8 @@ structure Rule where
   byStruct : Bool := false
   /-- a struct's parameter under a trait that says "one type" is one type: there is no `Steps{Union{M,S}}` -/
   structsOne : Bool := false
-  /-- today's rule for a variable (traits §10.6): where its trait has an operation with `Self` at two places or at the type, it is no box -/
+  /-- traits §10.6 as a rule of dispatch: where the bound of a variable has an operation with `Self` at two places or at the type, it is no box.
+  (The build does this in the check of a closed program alone.) -/
   boxedNever : Bool := false
 deriving Repr, BEq, Inhabited
 

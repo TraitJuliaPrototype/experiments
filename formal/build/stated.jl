@@ -23,38 +23,42 @@ end""")
 unions(Z)
 tr("zeroof(Vec{M}(M(), M()))", () -> Z.zeroof(vm)); tr("zeroof(Vec{U}(M(), S()))", () -> Z.zeroof(v)); tr("zeroat(Union{M,S})", () -> Z.zeroat(U))
 println("--- an operation with `Self` inside another argument, `isin(x, v::Vec{Self})`")
-mod("""module I
+for (n, def) in (("has", "function has(v::Vec{Union{M,S}})::Int; isin(v.a, v); end"), ("hasT", "function hasT(v::Vec{T})::Int where {T <: In}; isin(v.a, v); end"), ("hasX", "function hasX(v::Vec{In})::Int; isin(v.a, v); end"))
+    mod("""module I$n
 using TraitWorld, ..Base0
 @enforce_fully_typed @trait_module
-export In, isin, has, hasT, hasX
+export In, isin, $n
 @trait In begin isin(x::In, v::Vec{Self})::Int end
 isin(x::M, v::Vec{M})::Int = 1
 isin(x::S, v::Vec{S})::Int = 2
 @implement In M; @implement In S
-function has(v::Vec{Union{M,S}})::Int; isin(v.a, v); end
-function hasT(v::Vec{T})::Int where {T <: In}; isin(v.a, v); end
-function hasX(v::Vec{In})::Int; isin(v.a, v); end
+$def
 end""")
-if isdefined(Main, :I)
-    unions(I)
-    tr("has(Vec{U}(M(), S()))", () -> I.has(v)); tr("hasT(Vec{M}(M(), M()))", () -> I.hasT(vm)); tr("hasT(Vec{U}(M(), S()))", () -> I.hasT(v)); tr("hasX(Vec{In}(M(), S()))", () -> I.hasX(Vec{I.In}(M(), S())))
 end
-println("--- a trait grows: a checked caller that knows `x::X` alone, and a box (traits §10.6)")
-for second in ("", "op2(x::X, y::Self)::Int")
-    n = isempty(second) ? "G1" : "G2"
-    mod("""module $n
+tr("has(Vec{U}(M(), S()))", () -> Ihas.has(v)); tr("hasT(Vec{M}(M(), M()))", () -> IhasT.hasT(vm)); tr("hasT(Vec{U}(M(), S()))", () -> IhasT.hasT(v)); tr("hasX(Vec{In}(M(), S()))", () -> IhasX.hasX(Vec{IhasX.In}(M(), S())))
+println("--- a trait grows: a box at a variable under the trait, before and after the trait has an operation on two `Self` (traits §10.6)")
+for (k, second) in enumerate(("", "op2(x::X, y::Self)::Int")), (n, more) in (("G", ""), ("B", "function boxed(x::Dynamic{X})::Dynamic{X}; keep1(x); end"), ("T", k == 1 ? "" : "function twice(x::T)::Int where {T <: X}; op2(x, x); end\nfunction hand2(x::X)::Int; twice(x); end"))
+    n == "T" && k == 1 && continue
+    mod("""module $n$k
 using TraitWorld, ..Base0
 @enforce_fully_typed @trait_module
-export X, op, keep1, hand, first2$(isempty(second) ? "" : ", op2")
+export X, op, keep1, hand, first2$(k == 1 ? "" : ", op2")$(n == "B" ? ", boxed" : n == "T" ? ", twice, hand2" : "")
 @trait X begin op(x::X)::Int; $second end
 op(x::M)::Int = 1
 op(x::S)::Int = 2
-$(isempty(second) ? "" : "op2(x::M, y::M)::Int = 1\nop2(x::S, y::S)::Int = 2")
+$(k == 1 ? "" : "op2(x::M, y::M)::Int = 1\nop2(x::S, y::S)::Int = 2")
 @implement X M; @implement X S
 function keep1(x::T)::T where {T <: X}; x; end
 function hand(x::X)::X; keep1(x); end
 function first2(v::Vec{T})::T where {T <: X}; v.a; end
+$more
 end""")
-    G = getfield(Main, Symbol(n)); b(x) = Dynamic{G.X}(x)
-    tr("$n.hand(box)", () -> G.hand(b(M()))); tr("$n.first2(Vec of boxes)", () -> G.first2(Vec{Dynamic{G.X}}(b(M()), b(S())))); tr("$n.first2(Vec{U})", () -> G.first2(v))
+    G = getfield(Main, Symbol(n, k)); b(x) = Dynamic{G.X}(x)
+    if n == "G"
+        tr("G$k.hand(box)", () -> G.hand(b(M()))); tr("G$k.first2(Vec of boxes)", () -> G.first2(Vec{Dynamic{G.X}}(b(M()), b(S())))); tr("G$k.first2(Vec{U})", () -> G.first2(v))
+    elseif n == "B"
+        tr("B$k.boxed(box)", () -> G.boxed(b(M())))
+    else
+        tr("T$k.hand2(M())", () -> G.hand2(M())); tr("T$k.hand2(box)", () -> G.hand2(b(M()))); tr("T$k.twice(box)", () -> G.twice(b(M())))
+    end
 end

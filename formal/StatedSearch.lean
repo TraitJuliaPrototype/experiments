@@ -95,6 +95,9 @@ def sets (set : String) : List Opt × List (String × String) :=
   | "others" => ([today, ⟨"Ci", Ci, same⟩] ++ forms Sh Oh "h" ++ forms (byUse S') (byUse O') "u" ++ forms { S' with boxesAgain := false } { O' with boxesAgain := false } "n"
       ++ [⟨"Oa", { O' with says := .arguments }, same⟩, ⟨"Oat", tool { O' with says := .arguments }, same⟩, ⟨"Oan", { O' with says := .arguments, boxesAgain := false }, same⟩]
       ++ forms { S' with noBoxEver := true } { O' with noBoxEver := true } "x" ++ [⟨"C'1", { C' with atOneType := true }, same⟩, ⟨"Cf1", { Cf with atOneType := true }, same⟩, ⟨"Ck1", { Ck with atOneType := true }, same⟩, ⟨"Ci1", { Ci with atOneType := true }, same⟩], [("Ci", "Su-t"), ("Ci", "Sh-t")])
+  -- C by need beside S with the annotations written by a tool: with the same boxes, and with a one-type variable that may be a box (`b`)
+  | "tool" => ([today, ⟨"Ci", Ci, same⟩, ⟨"Ci1", { Ci with atOneType := true }, same⟩, ⟨"Su-t", tool (byUse S'), same⟩, ⟨"Sb-t", tool { byUse S' with noBox := false, askKnown := false }, same⟩, ⟨"S'-t", tool S', same⟩],
+      [("Ci", "Ci1"), ("Ci1", "Sb-t"), ("Ci1", "Su-t"), ("Su-t", "S'-t")])
   | "mix" => ([today] ++ [("S'-", S', same), ("S'+", S', saying), ("O'", O', same), ("Si-", inside S', same), ("Si+", inside S', saying), ("Oi", inside O', same)].flatMap fun (n, r, c) =>
       subsets.map fun (a, fns) => ⟨s!"{n}{a}", r, Change.then c (annotating fns)⟩, [])
   | "annotate" => ([today] ++ [("S'-", S', same), ("S'+", S', saying), ("O'", O', same), ("Si-", inside S', same)].flatMap fun (n, r, c) =>
@@ -102,7 +105,7 @@ def sets (set : String) : List Opt × List (String × String) :=
       ["S'-", "S'+", "O'", "Si-"].flatMap fun n => [(n, n ++ "g"), (n, n ++ "op")])
   | "statement" => ([today] ++ forms S' O' "'" ++ forms (inside S') (inside O') "i", [("S'-", "S'+"), ("S'-t", "S'+t"), ("Si-", "Si+"), ("Si-t", "Si+t")])
   | "grow" =>
-    let rules : List (String × Rule × Change) := [("An", Anow, same), ("C'", C', same), ("Ci", Ci, same), ("S'-t", tool S', same), ("S'+t", tool S', saying), ("Si-t", tool (inside S'), same), ("Sh-t", tool Sh, same), ("Su-t", tool (byUse S'), same), ("O't", tool O', same)]
+    let rules : List (String × Rule × Change) := [("Ab", A, same), ("An", Anow, same), ("B'", B', same), ("C'", C', same), ("Ci", Ci, same), ("S'-t", tool S', same), ("S'+t", tool S', saying), ("Si-t", tool (inside S'), same), ("Sh-t", tool Sh, same), ("Su-t", tool (byUse S'), same), ("O't", tool O', same)]
     (today :: rules.flatMap fun (n, r, c) => ⟨n, r, c⟩ :: growths.map fun g => ⟨n ++ ":" ++ g.name, r, (Change.then c withType).then (growing g)⟩,
      rules.flatMap fun (n, _, _) => growths.map fun g => (n, n ++ ":" ++ g.name))
   | _ => ([], [])

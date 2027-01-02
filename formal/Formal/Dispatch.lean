@@ -164,7 +164,7 @@ def World.solve (w : World) : Nat → OneType → List Var → Notes → Solutio
       | none, s :: ps => if w.isConcrete s then (ps.foldl (fun (r : Ans Unit) p => r.andThen fun _ => w.equal n p s) (.yes ())).andThen fun _ => .yes ⟨s, true⟩ else .no
     ).andThen fun s =>
       if one.restricts v && w.shutsOut n v s then .no else
-      -- today's rule for a variable and a box (traits §10.6)
+      -- traits §10.6, as a rule of dispatch
       if w.rule.boxedNever && one != .nobody && isBox s.type && (match v.bound with | .app c [] => w.operations.any fun o => w.isAbove o.trait c && sameType o.args o.result | _ => false) then .no else
         (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n one vs β ((v.name, s) :: σ)
 end

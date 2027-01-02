@@ -1,4 +1,4 @@
-node csp14c02, load 85.74 70.51 57.03, 2027-01-02T09:11:16+01:00, julia c871c0bf98, TraitWorld e790344
+node csp14c02, load 86.49 83.19 67.44, 2027-01-02T09:17:27+01:00, julia c871c0bf98, TraitWorld e790344
    module Base0                                        => passes the check
           13 entries; every method read: 33, refused 2
             Vec (line 7) refused: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
@@ -10,20 +10,22 @@ node csp14c02, load 85.74 70.51 57.03, 2027-01-02T09:11:16+01:00, julia c871c0bf
    run    zeroof(Vec{M}(M(), M()))                     => M()
    run    zeroof(Vec{U}(M(), S()))                     => RAISES MethodError: MethodError: no method matching zero1(::Type{Union{M, S}}) | The function `zero1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   zero1(!Matched::Type{S}) |    @ Main.Z none:7 |   zero1(!Matched::Type{M}) |    @ Main.Z none:6 | 
    run    zeroat(Union{M,S})                           => RAISES MethodError: MethodError: no method matching zero1(::Type{Union{M, S}}) | The function `zero1` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   zero1(!Matched::Type{S}) |    @ Main.Z none:7 |   zero1(!Matched::Type{M}) |    @ Main.Z none:6 | 
-WARNING: Detected access to binding `I.In` in a world prior to its definition world.
+--- an operation with `Self` inside another argument, `isin(x, v::Vec{Self})`
+   module Ihas                                         => REFUSED PackageCheckError: PackageCheckError: the check of Main.Ihas refused 1 of 3 methods |   has: dispatch: left to dispatch at the module's own function: Tuple{Main.Ihas.var"#isin", Union{M, S}, Vec{Union{M, S}}} (one method that covers each split of its unions settles it) (none:9) |   has: nomethod: no method takes the call: Tuple{Main.Ihas.var"#isin
+WARNING: Detected access to binding `IhasT.In` in a world prior to its definition world.
   Julia 1.12 has introduced more strict world age semantics for global bindings.
   !!! This code may malfunction under Revise.
   !!! This code will error in future versions of Julia.
 Hint: Add an appropriate `invokelatest` around the access to this binding.
 To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
---- an operation with `Self` inside another argument, `isin(x, v::Vec{Self})`
-   module I                                            => REFUSED PackageCheckError: PackageCheckError: the check of Main.I refused 2 of 5 methods |   has: dispatch: left to dispatch at the module's own function: Tuple{Main.I.var"#isin", Union{M, S}, Vec{Union{M, S}}} (one method that covers each split of its unions settles it) (none:9) |   has: nomethod: no method takes the call: Tuple{Main.I.var"#isin", M, Vec
-          with `unions = true`: check_fully_typed, mode enforce: the check of Main.I refused 2 of 5 methods |   has: dispatch: left to dispatch at the module's own function: Tuple{typeof(Main.I.isin), Union{M, S}, Vec{Union{M, S}}} (one method that covers each split of its unions settles it) (none:9) |   has: nomethod: no method takes the call: Tuple{typeof(Main.I.isin), M, Vec{Union{M, S}}} (none:9) |   has: nomethod: no method takes the call: Tuple{typeof(Main.I.isin), S, Vec{Union{M, S}}} (none:9) |   hasT: nomethod: no method for some type under the bound: Tuple{typeof(Main.I.isin), <:Main.I.In, Vec{Dynamic{<:Main.I.In}}} (a bound by `Main.I.In` states it) (none:5) |   hasT: nomethod: no method for some type under the bound: Tuple{typeof(Main.I.isin), <:Main.I.In, Vec{Compiled{<:Main.I.In}}} (a bound by `Main.I.In` states it) (none:5) |   hasT: nomethod: no method for some type under the bound: Tuple{typeof(Main.I.
-   run    has(Vec{U}(M(), S()))                        => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Union{M, S}}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.I none:6 |   isin(!Matched::Compil
+   module IhasT                                        => REFUSED PackageCheckError: PackageCheckError: the check of Main.IhasT refused 1 of 3 methods |   hasT: nomethod: no method for some type under the bound: Tuple{Main.IhasT.var"#isin", <:Main.IhasT.In, Vec{Dynamic{<:Main.IhasT.In}}} (a bound by `Main.IhasT.In` states it) (none:5) |   hasT: nomethod: no method for some type under the bound: Tuple{Main.IhasT.
+   module IhasX                                        => passes the check
+          3 entries; every method read: 7, refused 0
+   run    has(Vec{U}(M(), S()))                        => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Union{M, S}}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.Ihas none:6 |   isin(!Matched::Com
    run    hasT(Vec{M}(M(), M()))                       => 1
-   run    hasT(Vec{U}(M(), S()))                       => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Union{M, S}}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.I none:6 |   isin(!Matched::Compil
-   run    hasX(Vec{In}(M(), S()))                      => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Main.I.In}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.I none:6 |   isin(!Matched::Compiled
---- a trait grows: a checked caller that knows `x::X` alone, and a box (traits §10.6)
+   run    hasT(Vec{U}(M(), S()))                       => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Union{M, S}}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.IhasT none:6 |   isin(!Matched::Co
+   run    hasX(Vec{In}(M(), S()))                      => RAISES MethodError: MethodError: no method matching isin(::M, ::Vec{Main.IhasX.In}) | The function `isin` exists, but no method is defined for this combination of argument types. | Hint: `isin` is declared `isin(x::In, v::Vec{Self})::Int` by In |  | Closest candidates are: |   isin(::M, !Matched::Vec{M}) |    @ Main.IhasX none:6 |   isin(!Matched::
+--- a trait grows: a box at a variable under the trait, before and after the trait has an operation on two `Self` (traits §10.6)
    module G1                                           => passes the check
           5 entries; every method read: 9, refused 0
 WARNING: Detected access to binding `Main.G1` in a world prior to its definition world.
@@ -35,6 +37,15 @@ To make this warning an error, and hence obtain a stack trace, use `julia --depw
    run    G1.hand(box)                                 => Dynamic{Main.G1.X}(M())
    run    G1.first2(Vec of boxes)                      => Dynamic{Main.G1.X}(M())
    run    G1.first2(Vec{U})                            => M()
+   module B1                                           => passes the check
+          6 entries; every method read: 10, refused 0
+WARNING: Detected access to binding `Main.B1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    B1.boxed(box)                                => Dynamic{Main.B1.X}(M())
    module G2                                           => passes the check
           7 entries; every method read: 11, refused 0
 WARNING: Detected access to binding `Main.G2` in a world prior to its definition world.
@@ -46,3 +57,23 @@ To make this warning an error, and hence obtain a stack trace, use `julia --depw
    run    G2.hand(box)                                 => Dynamic{Main.G2.X}(M())
    run    G2.first2(Vec of boxes)                      => Dynamic{Main.G2.X}(M())
    run    G2.first2(Vec{U})                            => M()
+   module B2                                           => passes the check
+          8 entries; every method read: 12, refused 0
+WARNING: Detected access to binding `Main.B2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    B2.boxed(box)                                => Dynamic{Main.B2.X}(M())
+   module T2                                           => passes the check
+          9 entries; every method read: 13, refused 0
+WARNING: Detected access to binding `Main.T2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    T2.hand2(M())                                => 1
+   run    T2.hand2(box)                                => RAISES MethodError: MethodError: no method matching op2(::M, ::Dynamic{Main.T2.X}) | The function `op2` exists, but no method is defined for this combination of argument types. | Hint: `op2` is declared `op2(x::X, y::Self)::Int` by X |  | Closest candidates are: |   op2(::M, !Matched::M) |    @ Main.T2 none:8 |   op2(!Matched::Compiled{<:Main.T2.X}
+   run    T2.twice(box)                                => RAISES MethodError: MethodError: no method matching op2(::M, ::Dynamic{Main.T2.X}) | The function `op2` exists, but no method is defined for this combination of argument types. | Hint: `op2` is declared `op2(x::X, y::Self)::Int` by X |  | Closest candidates are: |   op2(::M, !Matched::M) |    @ Main.T2 none:8 |   op2(!Matched::Compiled{<:Main.T2.X}
