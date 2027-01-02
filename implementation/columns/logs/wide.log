@@ -1,0 +1,11 @@
+node csp14c02, load 43.21 47.95 53.36, 2027-01-02T10:30:37+01:00, julia c871c0bf98, TraitWorld e790344, sources 8d898c8d5
+W1  export P, less, f; @trait P begin less(a::P, b::Any)::Bool end; less(a::Int, b::Int)::Bool = a < b; @implement P Int; function f(x::P)::Bool; less(x, "a"); end
+      loads, enforced
+      f(1): MethodError: no method matching less(::Int64, ::String)
+The 
+W3  export P; @trait P begin Base.isless(a::P, b::P)::Bool end; @implement P Int
+      LoadError: ImplementError: Int64 cannot be a member of Main.W3.P - no method serves isless(a::P, b::P)::Bool at Int64; its methods there: isless(a::Integer, b::Base.CoreLogging.LogLevel) @ Base.CoreLogging logging/logging.jl:137; isless(x::Real, y::AbstractFlo
+W6  export P, less; @trait P begin less(a::P, b::P)::Bool end; less(a::Int, b::Int)::Bool = a < b; @implement P Int
+      LoadError: ImplementError: Int64 cannot be a member of Main.W6.P - no method serves less(a::P, b::P)::Bool at Int64; its methods there: less(a::Int64, b::Int64) @ Main.W6 W6.jl:6 in expression starting at W6.jl:1
+W7  export P, less; @trait P begin less(a::P, b::Real)::Bool end; less(a::Int, b::Int)::Bool = a < b; @implement P Int
+      loads, enforced

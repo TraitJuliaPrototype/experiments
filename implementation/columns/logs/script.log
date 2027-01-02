@@ -1,0 +1,21 @@
+node csp14c02, load 48.33 48.95 55.27, 2027-01-02T10:25:59+01:00, julia c871c0bf98, TraitWorld e790344, sources 8d898c8d5
+Union{Int,Float64}       sorted   sorted(v("Union{Int,Float64}"))                                                as v1.13.2: [1.5, 2, 3, 3, 3.0]
+Union{Int,Float64}       sorted   sorted(Float64.(v("Union{Int,Float64}")))                                      another value: [1.5, 2.0, 3.0, 3.0, 3.0]   (v1.13.2: [1.5, 2, 3, 3, 3.0])
+Union{Int,Float64}       order    order(Float64.(v("Union{Int,Float64}")))                                       as v1.13.2: [2, 3, 1, 4, 5]
+Union{Missing,Float64}   sorted   sorted(v("Union{Missing,Float64}"))                                            RAISES: MethodError: no method matching sorted(::Vector{Union{Missing, Float64}}) The function `sorted` exists, but no method is defined for this combination of argument types. Closest candidates are: sorted(
+Union{Missing,Float64}   sorted   sorted(convert(Vector{Base.Option{Float64}}, v("Union{Missing,Float64}")))     as v1.13.2: [1.0, 2.5, 2.5, missing, missing]
+Union{Missing,Float64}   sorted   sorted(collect(skipmissing(v("Union{Missing,Float64}"))))                      another value: [1.0, 2.5, 2.5]   (v1.13.2: [1.0, 2.5, 2.5, missing, missing])
+Union{Missing,Float64}   mean     mean(collect(skipmissing(v("Union{Missing,Float64}"))))                        another value: 2.0   (v1.13.2: missing)
+Union{Int,String}        sorted   sorted(string.(v("Union{Int,String}")))                                        another value: ["2", "3", "a", "a"]   (v1.13.2: MethodError: MethodError: no method matching isless(::String, ::Int64) The function `isless` exists, but no method is defined for this combination of argument types. Closest)
+Any, one type            sorted   sorted(identity.(v("Any, one type")))                                          as v1.13.2: [1, 2, 3, 3]
+Any, two numbers         sorted   sorted(Float64.(v("Any, two numbers")))                                        another value: [1.5, 2.0, 3.0, 3.0]   (v1.13.2: [1.5, 2, 3, 3])
+Real                     sorted   sorted(Float64.(v("Real")))                                                    another value: [1.5, 2.0, 3.0, 3.0]   (v1.13.2: [1.5, 2, 3, 3])
+Real                     mean     mean(Float64.(v("Real")))                                                      as v1.13.2: 2.375
+boxes of Comparable      sorted   sorted([getfield(x, :object)::Float64 for x in v("boxes of Comparable")])      as v1.13.2: [1.5, 2.0, 3.0, 3.0]
+Date                     sorted   sorted(v("Date"))                                                              RAISES: MethodError: no method matching sorted(::Vector{Date}) The function `sorted` exists, but no method is defined for this combination of argument types. Closest candidates are: sorted(!Matched::Vector{T}
+┌ Warning: @implement Comparable Date in Main: Main owns neither the trait (owned by Julia) nor the type (owned by Julia): a pirate's membership. It is followed; code that relied on its absence is compiled again. The trait's owner or the type's owner declares it, a foreign pair in the trait owner's package extension
+└ @ TraitWorld /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/ownership.jl:806
+Date                     sorted   (@implement Base.Comparable Date; Base.invokelatest(sorted, v("Date")))        as v1.13.2: [Date("2025-01-01"), Date("2026-03-01"), Date("2026-03-01")]
+Date                     extent   Base.invokelatest(extent, v("Date"))                                           as v1.13.2: (Date("2025-01-01"), Date("2026-03-01"))
+Option{Float64}          extent   extent(v("Option{Float64}"))                                                   RAISES: MethodError: no method matching min(::Option{Float64}, ::Option{Float64}) This error has been manually thrown, explicitly, so the method may exist but be intentionally marked as unimplemented. An `Opt
+Union{Nothing,Int}       counts   counts(v("Union{Nothing,Int}"))                                                as v1.13.2: {1 => 1, 3 => 2, nothing => 1}
