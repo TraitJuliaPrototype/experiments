@@ -36,7 +36,7 @@ g(x::Dynamic{X})::M = M();  f(x::X)::M = g(x)      # the same: a member is no bo
 
 Now each `x::X` is a value of a type of its own under the trait: a stand-in, as a named `T <: X` already was. Two arguments, two fields, two reads of a place are two stand-ins. Gate n451.
 - What names a box is read at one: `x::Dynamic{X}`, `Dynamic{X}(x)`.
-- A function (`f::Callable{A,R}`) stays at its box (1338). An intersection (`x::All{X,Y}`) is read at the set itself, as no stand-in stands under two traits (1339, T-200).
+- **A function (`f::Callable{A,R}`) stays at its box,** as the library does keep functions in their boxes or wrappers, and code may ask for that. **So 1311 stays for functions:** with `Callable{A,R}` for `X` both programs above still pass, and raise (1338). An intersection (`x::All{X,Y}`) is read at the set itself, as no stand-in stands under two traits (1339, T-200).
 - The trait's own module may define another's function at the trait: `Base.copy(x::X)::Int`. Its result answers at a stand-in too. A member's own method is held to it already (892).
 
 **What fell to the same two rules:**
@@ -61,7 +61,7 @@ All on TraitWorld a4800b6 and julia c871c0bf98, unless the log's first line says
 |---|---|---|
 | The twelve modules: 651 of 657 entries | **Met.** 651 of 657, the same entries as before: none lost, none gained | `logs/passes-merged/`, `logs/passes-open/`; `entries.py` |
 | The usual programs: no right one lost without a line | **Met.** At any `T` 435 of 547 pass, 436 before. At `T <: Shape` 256 of 321, as before. The one lost is wrong: see "What is refused now" | `logs/programs.log`, `logs/lost.log` |
-| The model against the check: the wrong passes of 1310 and 1311 are gone | **Met.** 2880 random programs, seed 8. Methods that the model refuses and the check passes: 31 before, 7 now. Of these "a result at a box" 23 before, 1 now | `logs/formal-merged/seed8.log`, `logs/formal-open/seed8.log`, `logs/formal-diff.log` |
+| The model against the check: the wrong passes of 1310 and 1311 are gone | **Met.** 2880 random programs, seed 8. Methods that the model refuses and the check passes: 31 before, 7 now. Of these "a result at a box" 23 before, 1 now. The model has no functions as values: for those 1311 is not gone (1338) | `logs/formal-merged/seed8.log`, `logs/formal-open/seed8.log`, `logs/formal-diff.log` |
 | No new kind of wrong pass | **Met.** The 7 left: a method that calls itself without end, and a test `x isa S` with `S` not in the trait now, which is asked again when `S` joins. One of the 7 was not there before (8.782), and is of the second sort. Beside the methods: 3 pairs of methods, 5 before, and one membership, 1313's | the same; `logs/formal-*/differ.log` has the cases by hand |
 | The check's time within a tenth | **Met in all:** 68.1 s, 68.6 s before (least of three rounds, by turns on one node). **One package is over:** RingBuffers 1.8 s for 1.6 s | `logs/times.log` |
 | The nine oracles | **No failure that the stage brings.** corpus 479 of 484 (the 5 known), lib 29 of 29, gates 377 of 379, `suites`, `base` and `scan` 2 known each, `sagc` and `mbuilds` clean, `record` 488 known, the same lines as merge6. Of the gates, n130 is known. n155 failed once: see 1347 | `../oracle-runs/open/` |
@@ -164,9 +164,9 @@ Gates changed: n82 and n395 (the stand-in and a message of the new rule), n86 (t
 | ODECore `at` | calls `interpolate` | yes |
 
 - All ten need one type by what their bound states: `+`, `*` and the order are stated for two values of one type. The check is too careful at none of them.
-- At machine floats each would still give a value, as Julia promotes `Float64 + Float32`. The bound does not say so, and `T <: FloatLike` holds for types of packages too.
+- Julia promotes `Float64 + Float32`, so a sum or an order alone gives a value at machine floats all the same. The bound does not say so, and `T <: FloatLike` holds for types of packages too. `zero(T)` raises at a union even there (gate n455).
 
-**What this stage does not say.** Which of the options the user should take. Two facts may matter to it: the methods that need one type are of few kinds, and nearly all over numbers; and a third of them show it only in what they call.
+**What this stage does not say.** Which of the options the user should take. Two facts may matter to it: three of four methods that need one type are over numbers (70 of 93); and more than a third of them show it only in what they call.
 
 # To run
 
@@ -186,8 +186,8 @@ Gates changed: n82 and n395 (the stand-in and a message of the new rule), n86 (t
 
 | ID | What | State |
 |---|---|---|
-| 1338 | Two functions `f, g::Callable{A,R}` are still read at one type, the box: `same(f, g)` with `same(::T, ::T)` passes and raises | open |
-| 1339 | `x::All{X,Y}` and `T <: All{X,Y}` are read at the set itself (T-200). `same(x, x)` is refused there, and right | open |
+| 1338 | A function `f::Callable{A,R}` is still read at its box: `same(f, g)` with `same(::T, ::T)`, and `g(f)` with `g(::Dynamic{Callable{A,R}})`, pass and raise | open |
+| 1339 | `x::All{X,Y}` and `T <: All{X,Y}` are read at the set itself (T-200). `same(x, x)` at `x::All{X,Y}` is refused there, and right; at a named `T` it passes | open |
 | 1340 | `sort(v)`, `maximum(v)` at `Vector{Tuple{T,Union{Int,String}}}` passed and raise | repaired, n456 |
 | 1341 | At a value known by its trait nothing states `isempty` (`Iterable`), `last`, `xs[end]` (`Indexable`), `Dynamic{X}[x]` | open; one `@assume` in Uncertain |
 | 1342 | A test of a box for a member, `x::Dynamic{X}`, `x isa M`, is read as if it could be true | open |
@@ -201,13 +201,13 @@ Gates changed: n82 and n395 (the stand-in and a message of the new rule), n86 (t
 
 **The rule in five lines** (for traits §14.1):
 1. A method is checked at values that stand for all its callers' values: at each open place a type of its own that is known only by the bound.
-2. A variable `T <: X`, a family `Vector{<:X}` and a value written `x::X` are each such a type. One variable is one type; two places written `X` are two.
+2. A variable `T <: X`, a family `Vector{<:X}` and a value written `x::X` are each such a type. One variable is one type; two places written `X` are two. (Not yet so: a function at `Callable`, and an intersection.)
 3. A bound that is a union of closed types is no open place: the method is checked once for each part.
 4. A box is read only where the signature or the code names it. A box of `X` is made only of a value known to be in `X`.
 5. A call is right if it is right at every type under the bound: what the trait states answers, a method narrower than the bound owes every wider signature's result, and no two methods tie.
 
 **What would show it wrong:**
-- A program that passes, has no `@assume`, and raises a `MethodError`, `TypeError` or an ambiguity at values of its declared types. `formal.sh compare` with a new seed looks for one. The seven left at seed 8 are a method that never returns, and a test `x isa S` with `S` not in the trait now, which is asked again when `S` joins.
+- A program that passes, has no `@assume` and no function among its values (1338), and raises a `MethodError`, `TypeError` or an ambiguity at values of its declared types. `formal.sh compare` with a new seed looks for one. The seven left at seed 8 are a method that never returns, and a test `x isa S` with `S` not in the trait now, which is asked again when `S` joins.
 - A right program of a port that it refuses, and whose author cannot say which member it would fail for.
 - For rule 3: a package with a bound of many parts, or several such variables. The readings multiply (two variables, four types each: 16), and past 256 the method is refused with these words. No module here comes near: see the times.
 
