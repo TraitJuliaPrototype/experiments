@@ -36,6 +36,7 @@ const COLUMNS = [
     "Union{Missing,Float64}" => [2.5, missing, 1.0, 2.5, missing],                    # `[2.5, missing]` in a script, or a CSV column with a gap
     "Union{Nothing,Int}" => [3, nothing, 1, 3],                                        # what `indexin`, `findfirst.(…)`, `tryparse.(Int, …)` give
     "Union{Int,Float64}" => Union{Int,Float64}[3, 1.5, 2, 3, 3.0],                      # CSV's or a JSON's numbers; `[3, 1.5]` is a `Vector{Float64}`
+    "Union{Float32,Float64}" => Union{Float32,Float64}[3f0, 1.5, 2f0, 3.0],            # two measurements' columns put into one (added after the first run, for `mean`)
     "Union{Int,String}" => Union{Int,String}[3, "a", 2, "a"],                           # ids
     "Real" => Real[3, 1.5, 2, 3],                                                      # `[x isa Int ? x : x / 2 for x in …]`
     "Any, one type" => Any[3, 1, 2, 3],                                                # a comprehension whose type Julia did not find

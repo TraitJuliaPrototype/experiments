@@ -186,6 +186,22 @@ function binds(m::Method, @nospecialize tt)
     return [names[i] => env[i] for i in eachindex(names)]
 end
 one_type(@nospecialize b) = !(b isa Type) || isconcretetype(b) || Base.Compiler.isType(b) || b === Union{}
+function parts(@nospecialize(x), out = Any[])        # the types a call's types are made of
+    x isa Union ? (parts(x.a, out); parts(x.b, out)) : x isa DataType && (isconcretetype(x) && push!(out, x); foreach(p -> parts(p, out), x.parameters))
+    return out
+end
+function some_one_type(m::Method, n::Symbol, @nospecialize tt)
+    vs = TypeVar[]; s = m.sig
+    while s isa UnionAll; push!(vs, s.var); s = s.body; end
+    i = findfirst(v -> v.name === n, vs)
+    for c in parts(tt)
+        c <: vs[i].ub || continue
+        t = (UnionAll(vs[i], s)){c}
+        for v in reverse(vs); v === vs[i] || (t = UnionAll(v, t)); end
+        tt <: t && return true
+    end
+    return false
+end
 isbox(@nospecialize b) = b isa DataType && b <: Dynamic
 box_of(@nospecialize b) = b.parameters[1]
 box_in(D, @nospecialize b) = D.rule.boxes === :all || (D.rule.boxes === :selfalone ? self_alone(box_of(b)) : !says_one(D, box_of(b)))
@@ -215,7 +231,11 @@ function takes(D::Decision, m::Method, @nospecialize(tt), root, depth = 0)
     vars = Dict{Symbol,Any}(); s = m.sig
     while s isa UnionAll; vars[s.var.name] = s.var; s = s.body; end
     for (n, b) in binds(m, tt)
-        b isa TypeVar && (b = b.lb)          # (`Vector{<:Union{Missing,T}}`: what `T` has to hold at least)
+        if b isa TypeVar                     # (`Vector{<:Union{Missing,T}}`: Julia's matching leaves `T` open; is there one type that lets the call in?)
+            w = get(D.closed[m], n, nothing)
+            w !== nothing && !some_one_type(m, n, tt) && return false, "`$n` is one type ($w), and none takes the call"
+            continue
+        end
         b isa Type || continue
         w = get(D.closed[m], n, nothing)
         X = bound_trait(vars[n])

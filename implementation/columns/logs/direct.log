@@ -1,0 +1,27 @@
+node csp14c02, load 55.73 54.29 53.37, 2027-01-02T10:50:17+01:00, julia c871c0bf98, TraitWorld e790344, sources cc9a4e014
+┌ Warning: PackageCheckError: the check of Main.Caller refused 4 of 7 methods
+│   c3: nomethod: no method: `srt` calls `isless(::Int64, ::String)`, `isless(::String, ::Int64)` (own.jl:18)
+│   c4: nomethod: no method: `pair` calls `isless(::String, ::Int64)`, `isless(::Int64, ::String)` (own.jl:19)
+│   d1: nomethod: no method for a part of the call's type, Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}} (own.jl:20)
+│   d1: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}} (own.jl:20)
+│   d1: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(isless), Int64, String}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}} (own.jl:20)
+│   d4: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(max), String, Int64}: Tuple{typeof(max), Union{Int64, String}, Union{Int64, String}} (own.jl:22)
+│   d4: nomethod: every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(max), Int64, String}: Tuple{typeof(max), Union{Int64, String}, Union{Int64, String}} (own.jl:22)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/noread-root/TraitWorld/src/bounds.jl:6605
+less1: line 3 no method for a part of the call's type, Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}}   fully_typed: FullyTypedReport(fully typed)
+least: line 3 no method for a part of the call's type, Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}}   fully_typed: FullyTypedReport(fully typed)
+srt: line 0    fully_typed: FullyTypedReport(fully typed, 2 counted elsewhere)
+pair: line 2 every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(max), String, Int64}: Tuple{typeof(max), Union{Int64, String}, Union{Int64, String}}   fully_typed: FullyTypedReport(fully typed, 2 counted elsewhere)
+c1 pass 
+c2 pass 
+c3 refused no method: `srt` calls `isless(::Int64, ::String)`, `isless(::String, ::Int64)`
+c4 refused no method: `pair` calls `isless(::String, ::Int64)`, `isless(::Int64, ::String)`
+d1 refused no method for a part of the call's type, Tuple{typeof(isless), String, Int64}: Tuple{typeof(isless), Union{Int64, String}, Union{Int64, String}}
+d3 pass 
+d4 refused every run of a split raises a MethodError (no method takes a call inside it) at its split Tuple{typeof(max), String, Int64}: Tuple{typeof(max), Union{Int64, String}, Union{Int64, String}}
+c1 runs: MethodError: no method matching isless(::Int64, ::String)
+Th
+c2 runs: MethodError: no method matching isless(::String, ::Int64)
+Th
+d3 runs: MethodError: no method matching isless(::String, ::Int64)
+Th

@@ -26,8 +26,15 @@ function at_numbers(s)
     part = replace(s[i:j-1], "T<:Ord" => "T<:Real", "\"The" => "\"At numbers: the")
     return s[1:j-1] * part * s[j:end]
 end
+# the missing values outside the variable, in one signature: `T` is one type, and the column may have gaps (the result's type is then no more than a `Vector`)
+gaps(s) = replace(s, "function sorted(v::Vector{T}; rev::Bool = false)::Vector{T} where" => "function sorted(v::Vector{<:Union{Missing,T}}; rev::Bool = false)::Vector where",
+    "function order(v::Vector{T};" => "function order(v::Vector{<:Union{Missing,T}};", "function ranks(v::Vector{T})" => "function ranks(v::Vector{<:Union{Missing,T}})",
+    "function topk(v::Vector{T}, k::Int)::Vector{T} where" => "function topk(v::Vector{<:Union{Missing,T}}, k::Int)::Vector where",
+    "function extent(v::Vector{T})::Tuple{T,T} where" => "function extent(v::Vector{<:Union{Missing,T}})::Tuple where",
+    "function locate(v::Vector{T}, x::T)" => "function locate(v::Vector{<:Union{Missing,T}}, x::Union{Missing,T})")
 const VARIANT = Dict(
     "first" => identity,
+    "gaps" => gaps,
     "hash_narrow" => s -> at_head(keyed(s), hash_trait("Self")),                 # isequal(a, b::Self)
     "hash_wide" => s -> at_head(keyed(s), hash_trait("Any")),                    # isequal(a, b)
     "ord_stated" => s -> at_head(ordered(s), ord_trait("Ord", "Self", "$NUMBERS, $OTHERS")),
