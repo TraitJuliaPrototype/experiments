@@ -1,18 +1,18 @@
-node csp14c06, load 6.96 9.62 16.08, 2027-01-02T07:22:22+01:00, julia c871c0bf98, TraitWorld 701c1b8
-seed 21, 48 parts of 60 programs; source b170211d7
+node csp14c02, load 19.49 25.58 35.40, 2027-01-02T07:51:30+01:00, julia c871c0bf98, TraitWorld e790344
+seed 21, 48 parts of 60 programs; source 5b1b20c28
 48 of 48 parts done
       373  a checked module, the method is entered and the run lacks a method, on both
-       53  at the end: surface rule 17
-      779  calls asked in a checked module
-     2101  calls asked in a plain module
+       52  at the end: surface rule 17
+      780  calls asked in a checked module
+     2100  calls asked in a plain module
     28107  declared subtype: model 0, build 0
      4969  declared subtype: model 1, build 1
       255  member: model refused, build refused
      5513  member: model taken, build taken
      1008  method: model refused, build refused
         7  method: model refused, build taken
-      397  method: model taken, build refused
-     9233  method: model taken, build taken
+      396  method: model taken, build refused
+     9234  method: model taken, build taken
      2144  programs full
       736  programs plain
      2548  run: model convert, build the same
@@ -60,7 +60,14 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
    function f(x::T, y::T)::T where {T}; x; end
    function f(x::Vec{<:Union{M, S}}, y::Vec{T})::M where {T <: X}; x; end      # model: refused, result of f: Vec{#_0}
 
-== 46  method: model taken, build refused result, a function
+== 45  method: model taken, build refused nomethod, a conversion
+   -- program 21.301, smallest, steps 0 0 0 0 0 0 1 1 2 2 3 3 4 4 4 6 6 8 0 0 0 0 0
+   # build: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_100008_under_MainP57X}; no declaration states this conversion: convert the value where both types are known, or take a value of the typ
+   struct M;  end
+   @trait X begin xop1(x0::X, x1::M)::M end
+   function f(x::T)::T where {T}; (x isa X ? x : x); end
+
+== 45  method: model taken, build refused result, a function
    -- program 21.720, smallest, steps 0 0 0 1 1 2 2 5 6 7 7 0 0 0 0
    # build: returns TraitWorld.StandIns.Opaque_3_under_MainP112X at Tuple{Main.P112.var"#f", TraitWorld.StandIns.Opaque_3_under_MainP112X, Main.P112.Vec{TraitWorld.Opaque{2}}}, a part of the declared `f(::T, ::Vec) where {T}`: outside its result Main.P112.Vec{Tr
    struct Vec{T}; a::T; b::T end
@@ -68,13 +75,6 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
    @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T})
    function f(x::T, y::Vec{<:Any})::Vec{T} where {T}; x; end      # model: refused, result of f: #T
    function f(x::X, y::Q)::X where {Q}; x; end
-
-== 45  method: model taken, build refused nomethod, a conversion
-   -- program 21.301, smallest, steps 0 0 0 0 0 0 1 1 2 2 3 3 4 4 4 6 6 8 0 0 0 0 0
-   # build: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_100008_under_MainP57X}; no declaration states this conversion: convert the value where both types are known, or take a value of the typ
-   struct M;  end
-   @trait X begin xop1(x0::X, x1::M)::M end
-   function f(x::T)::T where {T}; (x isa X ? x : x); end
 
 == 15  method: model taken, build refused undeclared
    -- program 21.540, smallest, steps 0 0 3 3 8 8 0 0
