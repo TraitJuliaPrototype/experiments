@@ -14,7 +14,7 @@ for k in sorted(set(kb) | set(kn)): print(f'{kb[k]:6} {kn[k]:6}  {k}')
 pb, pn = ({k[:3]: k[3] for k in r if not k[3].startswith('tool')} for r in (b, n))
 c = collections.Counter((pb.get(k, 'agree'), pn.get(k, 'agree')) for k in set(pb) | set(pn) if pb.get(k) != pn.get(k))
 print('\nchanged at one definition:')
-for (x, y), m in c.most_common(): print(f'{m:6}  {x}  ->  {y}')
+for (x, y), m in sorted(c.items(), key=lambda t: (-t[1], t[0])): print(f'{m:6}  {x}  ->  {y}')
 print('\nwhere the two agreed before:')
 for k in sorted(pn):
     if (word in pn[k] if word else k not in pb): print(f'  {k[0]}, {pn[k]}\n     ', *n[(*k, pn[k])][:1], '\n      build:', n[(*k, pn[k])][1][:260])

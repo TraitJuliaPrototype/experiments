@@ -1,0 +1,14 @@
+node csp14c05, load 15.62 14.02 15.27, 2027-01-02T05:08:12+01:00, open: julia c871c0bf98, TraitWorld a4800b6, sources 653249961
+The library's own trait code, BaseTraits (unions.sh, KIND=lib): methods that name a variable, each asked by itself
+      5 made by @trait or @implement: refused
+     87 made by @trait or @implement: takes
+      3 written: refused
+      2 written: takes
+not ended after 6 minutes, and stopped: retain! (BaseTraits.jl:350). Read by itself it takes 1.3 s; what does not end is the body of a Callable box's call, which is read only where the library is the module asked.
+
+The written ones:
+BaseTraits.jl:339	asvector	T	takes
+BaseTraits.jl:259	apply!	T	refused
+BaseTraits.jl:280	textbound	T<:Union{Int128, Int16, Int32, Int64, Int8, UInt128, UInt16, UInt32, UInt64, UInt8}	takes
+BaseTraits.jl:288	textbound	T	refused
+BaseTraits.jl:292	textbound	T	refused

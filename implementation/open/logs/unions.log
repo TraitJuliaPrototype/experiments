@@ -1,0 +1,163 @@
+node csp14c05, load 13.22 13.16 15.06, 2027-01-02T05:07:23+01:00, open: julia c871c0bf98, TraitWorld a4800b6, sources 653249961
+unions.sh (KIND='port comp programs'), then unions.py <dir> 1034 10. The lines it counts: unions.tsv.gz
+
+| Where | Methods that name a variable | no call gives a union | read at its callers only | take a union | need one type | share |
+|---|---|---|---|---|---|---|
+| TableCore | 7 | 0 | 0 | 7 | 0 | 0 % |
+| CSVCore | 4 | 0 | 0 | 2 | 2 | 50 % |
+| PlotCore | 5 | 0 | 0 | 5 | 0 | 0 % |
+| Backend | 0 | 0 | 0 | 0 | 0 |  |
+| TraitArrayTools | 8 | 0 | 0 | 6 | 2 | 25 % |
+| ODECore | 162 | 6 | 19 | 115 | 22 | 16 % |
+| Uncertain | 62 | 6 | 0 | 10 | 46 | 82 % |
+| RingBuffers | 7 | 0 | 0 | 7 | 0 | 0 % |
+| SortedMaps | 20 | 0 | 2 | 18 | 0 | 0 % |
+| Numerics | 33 | 2 | 0 | 10 | 21 | 68 % |
+| TextTables | 6 | 1 | 1 | 4 | 0 | 0 % |
+| Lab | 0 | 0 | 0 | 0 | 0 |  |
+| **twelve modules** | 314 | 15 | 22 | 184 | 93 | 34 % |
+| - exported | 224 | 8 | 3 | 133 | 80 | 38 % |
+| - internal | 90 | 7 | 19 | 51 | 13 | 20 % |
+| - with a number bound | 115 | 9 | 8 | 28 | 70 | 71 % |
+| - with no number bound | 199 | 6 | 14 | 156 | 23 | 13 % |
+| programs, any T | 438 | 62 | 0 | 319 | 57 | 15 % |
+| - with a number bound | 23 | 6 | 0 | 2 | 15 | 88 % |
+| - with no number bound | 415 | 56 | 0 | 317 | 42 | 12 % |
+| programs, T <: Shape | 296 | 20 | 0 | 263 | 13 | 5 % |
+
+177 programs are refused as shipped.
+
+| Kind of line | twelve modules: exported | internal | programs, any T | programs, T <: Shape | one example |
+|---|---|---|---|---|---|
+| an operation of the bound takes two values of one type | 29 | 5 | 34 | 0 | Numerics `predict`: Numerics.jl:106  (predict(fit::LineFit{T}, x::T)::T) where {T<:FloatLike} = fit.intercept + fit.slope * x |
+| the type `T` itself is asked | 14 | 4 | 1 | 0 | CSVCore `parsecell!`: CSVCore.jl:39  parsecell!(c, s, a, b) = (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true)) |
+| a method or constructor with one variable is given two values | 4 | 0 | 0 | 0 | ODECore `solve_ode`: core.jl:1515  return with_problem(solve_core(alg, m, adapt_callbacks!(pi, cbs), opts), prob, sys, names, pi.pt, pi.pu) |
+| a container made from one value, where one of `T` is wanted | 0 | 0 | 2 | 0 | any122 `f`: any122.jl:6  function f(m::Matrix{T})::Vector{T} where {T<:FloatLike}\n return [sum(c) for c in eachcol(m)]\nend |
+| calls a method that needs one type | 32 | 2 | 1 | 0 | Numerics `linefit`: Numerics.jl:28  average(items::Iterable{T}) where {T<:FloatLike} = mean(identity, items)::T # F: called where the package calls `mean`   (mean.T at Nu |
+| nothing is stated at a union | 0 | 1 | 18 | 13 | Numerics `march`: Numerics.jl:261  push!(out.u, u)    nothing states what `push!(::Vector{E} where E<:Union{Opaque{40001}, Opaque{60001}}, ::Opaque{40001})` returns (`[ |
+| not read by the check | 1 | 1 | 1 | 0 | ODECore `_all_callbacks`: core.jl:1485  return isempty(e) ? given : enter_callbacks!(e, given)    not yet: the variables of a method at Tuple{typeof(ODECore.enter_callbacks!),  |
+
+Each program called at a union of two types under its bound (both orders), beside what the check says:
+
+- one, raises: 26
+- one, value: 44
+- takes, no sample: 19
+- takes, other: 9
+- takes, value: 464
+
+Needs one type by the check, and gives a value there, by kind of line:
+
+- an operation of the bound takes two values of one type: 10
+- a container made from one value, where one of `T` is wanted: 2
+- calls a method that needs one type: 1
+- nothing is stated at a union: 30
+- not read by the check: 1
+
+All that need one type, of the twelve modules:
+
+- CSVCore CSVCore.jl:39 `parsecell!` (exported; T<:CSVCell): the type `T` itself is asked: CSVCore.jl:39  parsecell!(c, s, a, b) = (x = tryparse(T, cellat(s, a, b)); x === nothing ? false : (push!(c, x); true))
+- CSVCore CSVCore.jl:44 `parsecell!` (exported; T<:CSVCell): the type `T` itself is asked: CSVCore.jl:44  parsecell!(c, s, a, b) = b < a ? (push!(c, missing); true) :
+- Numerics Numerics.jl:106 `predict` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:106  (predict(fit::LineFit{T}, x::T)::T) where {T<:FloatLike} = fit.intercept + fit.slope * x
+- Numerics Numerics.jl:107 `predict` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:107  (predict(fit::LineFit{T}, x::Float64)::T) where {T<:FloatLike} = fit.intercept + fit.slope * oftype(fit.slope, x) # (by the method above it never ends at T = Float64; the check passes that)
+- Numerics Numerics.jl:110 `linefit` (exported; T<:FloatLike): calls a method that needs one type: Numerics.jl:28  average(items::Iterable{T}) where {T<:FloatLike} = mean(identity, items)::T # F: called where the package calls `mean`   (mean.T at Numerics.jl:31)
+- Numerics Numerics.jl:111 `linefit` (exported; T<:FloatLike): the type `T` itself is asked: Numerics.jl:111  (linefit(xs::Indexable{Float64}, ys::Indexable{T})::LineFit{T}) where {T<:FloatLike} = fitted(T[oftype(zero(T), x) for x in vector(xs)], vector(ys))
+- Numerics Numerics.jl:113 `fitted` (internal; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:117  sxx = sum(x -> abs2(x - mx), xs)
+- Numerics Numerics.jl:156 `trapezoid` (exported; T<:FloatLike): calls a method that needs one type: reads none:0  
+- Numerics Numerics.jl:162 `trapezoid` (exported; T<:FloatLike): calls a method that needs one type: reads Numerics.jl:169  total += oftype(y, xs[i+1] - xs[i]) * (y + z) / oftype(y, 2)
+- Numerics Numerics.jl:185 `bisect` (exported; T<:FloatLike, R<:FloatLike): calls a method that needs one type: reads Numerics.jl:188  samesign(fa, f(b)) && throw(ArgumentError("no change of sign between $a and $b"))
+- Numerics Numerics.jl:206 `rk4step` (exported; T<:FloatLike): calls a method that needs one type: Numerics.jl:206  (rk4step(f::Callable{Tuple{T,Float64},T}, u::T, t::Float64, dt::Float64)::T) where {T<:FloatLike} = rk4number(f, u, t, dt)   (rk4number.T at Numerics.jl:208)
+- Numerics Numerics.jl:207 `rk4step` (exported; T<:FloatLike): calls a method that needs one type: Numerics.jl:207  (rk4step(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u::Vector{T}, t::Float64, dt::Float64)::Vector{T}) where {T<:FloatLike} = rk4vector(f, u, t, dt)   (rk4vector.T at Numerics.jl:216)
+- Numerics Numerics.jl:208 `rk4number` (internal; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:211  k2 = f(u + half * k1, t + dt / 2)
+- Numerics Numerics.jl:216 `rk4vector` (internal; T<:FloatLike): the type `T` itself is asked: Numerics.jl:217  half, two, step, sixth = oftype(zero(T), dt / 2), oftype(zero(T), 2), oftype(zero(T), dt), oftype(zero(T), dt / 6)
+- Numerics Numerics.jl:241 `integrate` (exported; T<:FloatLike): calls a method that needs one type: Numerics.jl:243  return march((u, t, dt) -> rk4number(f, u, t, dt), u0, tspan, steps, saveat, stop)   (rk4number.T at Numerics.jl:208)
+- Numerics Numerics.jl:245 `integrate` (exported; T<:FloatLike): calls a method that needs one type: Numerics.jl:247  return march((u, t, dt) -> rk4vector(f, u, t, dt), u0, tspan, steps, saveat, stop)   (rk4vector.T at Numerics.jl:216)
+- Numerics Numerics.jl:249 `march` (internal; U): nothing is stated at a union: Numerics.jl:261  push!(out.u, u)    nothing states what `push!(::Vector{E} where E<:Union{Opaque{40001}, Opaque{60001}}, ::Opaque{40001})` returns (`[x]` holds items of `x`'s own type, w
+- Numerics Numerics.jl:31 `mean` (exported; X, T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:39  total += f(x)
+- Numerics Numerics.jl:49 `var` (exported; T<:FloatLike): the type `T` itself is asked: Numerics.jl:49  (var(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = variance(items, corrected)
+- Numerics Numerics.jl:50 `variance` (internal; T<:FloatLike): the type `T` itself is asked: Numerics.jl:52  m = s = zero(T) # F: zero(eltype(items)) / 1
+- Numerics Numerics.jl:64 `std` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:64  (std(items::Iterable{T}; corrected::Bool = true)::T) where {T<:FloatLike} = sqrt(variance(items, corrected)) # F: std(items; kws...) = sqrt(var(items; kws...))
+- Numerics Numerics.jl:71 `quantile` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:73  v = sort(vector(items))
+- Numerics Numerics.jl:85 `standardize!` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Numerics.jl:89  v[i] = (v[i] - m) / s
+- ODECore core.jl:1041 `at` (exported; T, P): calls a method that needs one type: core.jl:1048  return interpolate(ip, τ)::Vector{E} # asserted: a run-time site's result is `Any` under facts (open issue 157)   (interpolate.T at core.jl:1457)
+- ODECore core.jl:1342 `step_interp!` (exported; T): calls a method that needs one type: core.jl:1342  step_interp!(i::Tsit5Integrator{T}, out::Vector{T}, τ::Float64) where {T} =   (tsit5_interp!.T at core.jl:1440)
+- ODECore core.jl:1348 `advance!` (exported; T, M): calls a method that needs one type: core.jl:1761  i.dtnext = initdt(m, i, 1.0, opts)   (initdt.T at core.jl:1409)
+- ODECore core.jl:1378 `tsit5_step!` (internal; T): an operation of the bound takes two values of one type: core.jl:1381  @inbounds for j in eachindex(u); tmp[j] = u[j] + dt * a21 * k1[j]; end
+- ODECore core.jl:1409 `initdt` (internal; T): an operation of the bound takes two values of one type: core.jl:1417  @inbounds for j in eachindex(u); tmp[j] = u[j] + h0 * f0[j]; end
+- ODECore core.jl:1440 `tsit5_interp!` (internal; T<:ODECore.StateNumber): an operation of the bound takes two values of one type: core.jl:1451  out[j] = u0[j] + dt * (k1[j] * b1 + k2[j] * b2 + k3[j] * b3 + k4[j] * b4 + k5[j] * b5 + k6[j] * b6 + k7[j] * b7)
+- ODECore core.jl:1457 `interpolate` (exported; T): calls a method that needs one type: core.jl:1458  tsit5_interp!(similar(d.u0[k]), (τ - d.t0[k]) / d.dt[k], d.dt[k], d.u0[k], d.k[k]))   (tsit5_interp!.T at core.jl:1440)
+- ODECore core.jl:1483 `_all_callbacks` (internal; U, T, P): not read by the check: core.jl:1485  return isempty(e) ? given : enter_callbacks!(e, given)    not yet: the variables of a method at Tuple{typeof(ODECore.enter_callbacks!), ODECore.EnteredCallbacks{Union{Opaque{40001}, Opaque{60001}}, Float64,
+- ODECore core.jl:1504 `solve_ode` (exported; T, P): calls a method that needs one type: core.jl:1504  @unbounded solve_ode(prob::ODEProblemTrait{T,P}, alg::ODEAlgorithm, callbacks, opts::SolverOptions) where {T,P} =   (solve_ode.T at core.jl:1506)
+- ODECore core.jl:1506 `solve_ode` (exported; T, P): a method or constructor with one variable is given two values: core.jl:1515  return with_problem(solve_core(alg, m, adapt_callbacks!(pi, cbs), opts), prob, sys, names, pi.pt, pi.pu)
+- ODECore core.jl:1525 `init_ode` (exported; T, P): calls a method that needs one type: core.jl:1525  @unbounded init_ode(prob::ODEProblemTrait{T,P}, alg::ODEStepper, callbacks, opts::SolverOptions) where {T,P} =   (init_ode.T at core.jl:1527)
+- ODECore core.jl:1527 `init_ode` (exported; T, P): a method or constructor with one variable is given two values: core.jl:1533  core = init_core(alg, m, isempty(cbs) ? StepCallbacks{Vector{T},Float64}() : adapt_callbacks!(pi, cbs), opts)
+- ODECore core.jl:1553 `step!` (exported; U, T<:FloatLike): the type `T` itself is asked: core.jl:1555  τ = i.t + convert(T, dt)
+- ODECore core.jl:1591 `solve_core` (exported; T<:ODECore.StateNumber): calls a method that needs one type: core.jl:1201  while advance!(i)   (advance!.T at core.jl:1348)
+- ODECore core.jl:1593 `init_core` (exported; T<:ODECore.StateNumber): calls a method that needs one type: core.jl:1625  i.dtnext = initdt(m, i, 1.0, opts)   (initdt.T at core.jl:1409)
+- ODECore core.jl:1604 `tsit5_init` (internal; T): the type `T` itself is asked: core.jl:1610  z() = zeros(T, n)
+- ODECore core.jl:1750 `tsit5_advance!` (internal; T): calls a method that needs one type: core.jl:1655  out = similar(i.u); step_interp!(i, out, τ); push!(i.us, out)   (step_interp!.T at core.jl:1342)
+- ODECore core.jl:565 `jacobian!` (exported; T, P, F, J): calls a method that needs one type: reads core.jl:121  f0 = zeros(T, n); f1 = zeros(T, n); up = copy(u)
+- ODECore core.jl:640 `core_jacobian!` (internal; T, F, J): calls a method that needs one type: reads core.jl:121  f0 = zeros(T, n); f1 = zeros(T, n); up = copy(u)
+- ODECore core.jl:664 `core_problem` (exported; T, P): calls a method that needs one type: reads core.jl:121  f0 = zeros(T, n); f1 = zeros(T, n); up = copy(u)
+- ODECore core.jl:863 `ParamIntegrator` (exported; U, T, P): not read by the check: core.jl:863  u::U    a new of Type{ODECore.ParamIntegrator{_A, _B, Union{Opaque{40003}, Opaque{60003}}}} where {_A, _B}: a type that holds a stand-in and is no known struc
+- ODECore frontend.jl:147 `_promoted` (internal; D<:ODECore.DualNumber): the type `T` itself is asked: frontend.jl:147  _promoted(u::Vector{Float64}, p::AbstractArray{D}) where {D <: DualNumber} = Vector{D}(u)
+- TraitArrayTools TraitArrayTools.jl:121 `at` (exported; E<:TraitArrayTools.Interpolable): calls a method that needs one type: TraitArrayTools.jl:121  at(s, τ) = linear_at(s.t, s.u, τ)   (linear_at.E at TraitArrayTools.jl:63)
+- TraitArrayTools TraitArrayTools.jl:63 `linear_at` (exported; E<:TraitArrayTools.Interpolable): the type `T` itself is asked: TraitArrayTools.jl:69  w0, w1 = convert(E, 1.0 - θ), convert(E, θ)
+- Uncertain Uncertain.jl:104 `<` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:104  Base.:<(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = a.val < b.val
+- Uncertain Uncertain.jl:105 `<=` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:105  Base.:<=(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = a.val <= b.val
+- Uncertain Uncertain.jl:107 `isless` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:107  Base.isless(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = isless((a.val, a.err), (b.val, b.err))
+- Uncertain Uncertain.jl:115 `compatible` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:116  d = a - b   (-.T at Uncertain.jl:61)
+- Uncertain Uncertain.jl:119 `compatible` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:119  (compatible(a::Measurement{T}, b::T; sigmas::Union{Int,Float64} = 2)::Bool) where {T<:FloatLike} = compatible(a, Measurement{T}(b, zero(T)); sigmas)
+- Uncertain Uncertain.jl:126 `weightedmean` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:135  m += value(x) / abs2(uncertainty(x))
+- Uncertain Uncertain.jl:147 `show` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:148  if a.err == zero(T) || !isfinite(a) # F: iszero(a.err)
+- Uncertain Uncertain.jl:156 `tryparse` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:156  function Base.tryparse(::Type{Measurement{T}}, s::AbstractString)::Union{Nothing,Measurement{T}} where {T<:FloatLike}
+- Uncertain Uncertain.jl:166 `parse` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:167  x = tryparse(Measurement{T}, s)   (tryparse.T at Uncertain.jl:156)
+- Uncertain Uncertain.jl:22 `Measurement` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:23  err < zero(T) && throw(DomainError(err, "an uncertainty cannot be negative"))
+- Uncertain Uncertain.jl:32 `Measurement` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:32  Measurement{T}(x::Int) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))
+- Uncertain Uncertain.jl:33 `Measurement` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))
+- Uncertain Uncertain.jl:47 `relative` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:47  (relative(x::Measurement{T})::T) where {T<:FloatLike} = abs(x.err / x.val)
+- Uncertain Uncertain.jl:60 `+` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:60  Base.:+(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = Measurement(a.val + b.val, quadsum(a.err, b.err))
+- Uncertain Uncertain.jl:61 `-` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:61  Base.:-(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = Measurement(a.val - b.val, quadsum(a.err, b.err))
+- Uncertain Uncertain.jl:62 `-` (exported; T<:FloatLike): a method or constructor with one variable is given two values: Uncertain.jl:62  Base.:-(a::Measurement{T}) where {T<:FloatLike} = Measurement((@assume (-a.val)::T), a.err)
+- Uncertain Uncertain.jl:63 `*` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:64  return Measurement(a.val * b.val, quadsum(a.err * b.val, a.val * b.err))
+- Uncertain Uncertain.jl:66 `/` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:67  q = a.val / b.val
+- Uncertain Uncertain.jl:70 `inv` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:27  Measurement(val::T, err::T) where {T<:FloatLike} = Measurement{T}(val, err)   (Measurement.T at Uncertain.jl:22)
+- Uncertain Uncertain.jl:71 `^` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:74  return Measurement(a.val^n, abs(oftype(a.val, n) * a.val^(n - 1)) * a.err)
+- Uncertain Uncertain.jl:77 `abs` (exported; T<:FloatLike): a method or constructor with one variable is given two values: Uncertain.jl:77  Base.abs(a::Measurement{T}) where {T<:FloatLike} = Measurement(abs(a.val), a.err)
+- Uncertain Uncertain.jl:78 `abs2` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:72  n == 0 && return one(a)   (one.T at Uncertain.jl:82)
+- Uncertain Uncertain.jl:79 `zero` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:79  Base.zero(::Type{Measurement{T}}) where {T<:FloatLike} = Measurement(zero(T), zero(T))
+- Uncertain Uncertain.jl:80 `one` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:80  Base.one(::Type{Measurement{T}}) where {T<:FloatLike} = Measurement(one(zero(T)), zero(T)) # F: Measurement(one(T), zero(T))
+- Uncertain Uncertain.jl:81 `zero` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:27  Measurement(val::T, err::T) where {T<:FloatLike} = Measurement{T}(val, err)   (Measurement.T at Uncertain.jl:22)
+- Uncertain Uncertain.jl:82 `one` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:27  Measurement(val::T, err::T) where {T<:FloatLike} = Measurement{T}(val, err)   (Measurement.T at Uncertain.jl:22)
+- Uncertain Uncertain.jl:83 `eps` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:83  Base.eps(::Type{Measurement{T}}) where {T<:FloatLike} = Measurement{T}(eps(one(zero(T))), zero(T)) # F: Measurement(eps(T))
+- Uncertain Uncertain.jl:84 `eps` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:84  Base.eps(a::Measurement{T}) where {T<:FloatLike} = Measurement{T}(eps(a.val), zero(T))
+- Uncertain Uncertain.jl:85 `typemax` (exported; T<:FloatLike): the type `T` itself is asked: Uncertain.jl:85  Base.typemax(::Type{Measurement{T}}) where {T<:FloatLike} = Measurement{T}(typemax(zero(T)), zero(T)) # F: Measurement(typemax(T))
+- Uncertain Uncertain.jl:87 `sqrt` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:89  return Measurement(r, a.err == zero(T) ? a.err : a.err / (r + r)) # F: iszero(a.err) ? a.err : a.err / 2r
+- Uncertain Uncertain.jl:95 `cos` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Uncertain Uncertain.jl:95 `exp` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Uncertain Uncertain.jl:95 `log` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Uncertain Uncertain.jl:95 `sin` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Uncertain Uncertain.jl:95 `tanh` (exported; T<:FloatLike): an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Uncertain derive.jl:227 `*` (exported; T<:FloatLike): an operation of the bound takes two values of one type: derive.jl:227  Core.eval(mod, Expr(:function, sig, Expr(:block, LineNumberNode(@__LINE__, _DERIVE_FILE), body)))
+- Uncertain derive.jl:227 `+` (exported; T<:FloatLike): an operation of the bound takes two values of one type: derive.jl:227  Core.eval(mod, Expr(:function, sig, Expr(:block, LineNumberNode(@__LINE__, _DERIVE_FILE), body)))
+- Uncertain derive.jl:227 `-` (exported; T<:FloatLike): an operation of the bound takes two values of one type: derive.jl:227  Core.eval(mod, Expr(:function, sig, Expr(:block, LineNumberNode(@__LINE__, _DERIVE_FILE), body)))
+- Uncertain derive.jl:227 `/` (exported; T<:FloatLike): an operation of the bound takes two values of one type: derive.jl:227  Core.eval(mod, Expr(:function, sig, Expr(:block, LineNumberNode(@__LINE__, _DERIVE_FILE), body)))
+- Uncertain derive.jl:227 `<` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))   (Measurement.T at Uncertain.jl:22)
+- Uncertain derive.jl:227 `<=` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))   (Measurement.T at Uncertain.jl:22)
+- Uncertain derive.jl:227 `==` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))   (Measurement.T at Uncertain.jl:22)
+- Uncertain derive.jl:227 `hypot` (exported; T<:FloatLike): calls a method that needs one type: derive.jl:78  p = abs(a)   (abs.T at Uncertain.jl:77)
+- Uncertain derive.jl:227 `max` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))   (Measurement.T at Uncertain.jl:22)
+- Uncertain derive.jl:227 `min` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:33  Measurement{T}(x::Float64) where {T<:FloatLike} = Measurement{T}(oftype(zero(T), x), zero(T))   (Measurement.T at Uncertain.jl:22)
+- Uncertain derive.jl:227 `sign` (exported; T<:FloatLike): calls a method that needs one type: Uncertain.jl:82  (Base.one(a::Measurement{T})::Measurement{T}) where {T<:FloatLike} = one(typeof(a))   (one.T at Uncertain.jl:80)
+
+Drawn at random (seed 1034):
+
+- Numerics Numerics.jl:110 `linefit`: calls a method that needs one type: Numerics.jl:28  average(items::Iterable{T}) where {T<:FloatLike} = mean(identity, items)::T # F: called where the package calls `mean`   (mean.T at Numerics.jl:31)
+- Uncertain Uncertain.jl:95 `sin`: an operation of the bound takes two values of one type: Uncertain.jl:97  return Measurement((@assume $f(v)::T), abs($df) * a.err)
+- Numerics Numerics.jl:207 `rk4step`: calls a method that needs one type: Numerics.jl:207  (rk4step(f::Callable{Tuple{Vector{T},Float64},Vector{T}}, u::Vector{T}, t::Float64, dt::Float64)::Vector{T}) where {T<:FloatLike} = rk4vector(f, u, t, dt)   (rk4vector.T at Numerics.jl:216)
+- Numerics Numerics.jl:206 `rk4step`: calls a method that needs one type: Numerics.jl:206  (rk4step(f::Callable{Tuple{T,Float64},T}, u::T, t::Float64, dt::Float64)::T) where {T<:FloatLike} = rk4number(f, u, t, dt)   (rk4number.T at Numerics.jl:208)
+- Numerics Numerics.jl:208 `rk4number`: an operation of the bound takes two values of one type: Numerics.jl:211  k2 = f(u + half * k1, t + dt / 2)
+- Uncertain Uncertain.jl:107 `isless`: an operation of the bound takes two values of one type: Uncertain.jl:107  Base.isless(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = isless((a.val, a.err), (b.val, b.err))
+- Numerics Numerics.jl:185 `bisect`: calls a method that needs one type: reads Numerics.jl:188  samesign(fa, f(b)) && throw(ArgumentError("no change of sign between $a and $b"))
+- ODECore core.jl:1457 `interpolate`: calls a method that needs one type: core.jl:1458  tsit5_interp!(similar(d.u0[k]), (τ - d.t0[k]) / d.dt[k], d.dt[k], d.u0[k], d.k[k]))   (tsit5_interp!.T at core.jl:1440)
+- Uncertain Uncertain.jl:105 `<=`: an operation of the bound takes two values of one type: Uncertain.jl:105  Base.:<=(a::Measurement{T}, b::Measurement{T}) where {T<:FloatLike} = a.val <= b.val
+- ODECore core.jl:1041 `at`: calls a method that needs one type: core.jl:1048  return interpolate(ip, τ)::Vector{E} # asserted: a run-time site's result is `Any` under facts (open issue 157)   (interpolate.T at core.jl:1457)
