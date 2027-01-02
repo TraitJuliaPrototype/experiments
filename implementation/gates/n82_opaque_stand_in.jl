@@ -89,7 +89,9 @@ const RG = check_fully_typed(G)
 entry(name) = only(v for v in RG.check.verdicts if v.method.name === name)
 text(name) = join((string(x.kind, ": ", x.what) for x in entry(name).faults), "; ")
 for v in RG.check.verdicts; println(rpad(v.method.name, 10), v.verdict, "  ", first(text(v.method.name), 200)); end
-@test entry(:total2).sig == Tuple{typeof(G.total2), Dynamic{G.Col2{Opaque{1}}}}
+# (a value written `c::Col2` is read at a stand-in of its own under the trait: gate n451)
+S2 = entry(:total2).sig.parameters[2]
+@test TW.is_standin(S2) && supertype(S2) === G.Col2{Opaque{1}}
 @test entry(:total2).verdict !== :pass && occursin("+", text(:total2))
 for name in (:mymap, :swap!, :same); @test entry(name).verdict === :pass; end
 @test entry(:dn).verdict !== :pass && occursin("+", text(:dn))

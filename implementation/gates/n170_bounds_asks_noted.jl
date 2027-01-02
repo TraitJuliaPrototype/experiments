@@ -9,7 +9,7 @@
 const ASKS = Set(split("lookup typeintersect jl_type_intersection jl_type_intersection_with_env jl_types_equal jl_type_morespecific _methods_by_ftype " *
     "findall _findsup matches_of declared_function_result declared_call_result declared_operation_result declared_entries_trusted declared_typename operation_entries! " *
     "callable_result callable_args passed discharged residuals_of read_by_check check_signature_of _served_check_signature _serves_operation _is_operation_fn " *
-    "check_signature package_entries _member_instance_at getglobal isdefinedglobal isdefined_global isconst methods which hasmethod applicable return_type return_types " *
+    "check_signature check_signatures package_entries _member_instance_at getglobal isdefinedglobal isdefined_global isconst methods which hasmethod applicable return_type return_types " *
     "typeinf_ext typeinf_frame typeinf_edge infer_effects abstract_eval_partition_load ispublic typejoin promote_typejoin issubtype apply_type is_member ismember"))
 const NOTERS = Set(split("ask_lookup ask_below ask_meet asked! lookup answer_of invoke_answer global_answer"))
 const TABLES = Set([:PASSED, :READ, :RESIDUALS])

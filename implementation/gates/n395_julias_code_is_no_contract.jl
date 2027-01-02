@@ -59,7 +59,7 @@ end
         @test said("using Main.PK\nfunction f(x::T, n::$(occursin("nothing", call) ? "Union{Int, Nothing}" : "Int"))::Int where {T <: Sized}\n    return $call\nend") == ""
     end
     @test occursin("a keyword outside its declared type", said("using Main.PK\nfunction f(x::Sized)::Int\n    return grown(x; by = \"a\")\nend"))
-    @test occursin("nothing states what `grown(::T; by::String)` returns", said("using Main.PK\nfunction f(x::T)::Int where {T <: Sized}\n    return grown(x; by = \"a\")\nend"))
+    @test occursin("a keyword outside its declared type", said("using Main.PK\nfunction f(x::T)::Int where {T <: Sized}\n    return grown(x; by = \"a\")\nend"))
 end
 @testset "what follows from a result nobody states is not said again" begin
     s = said("function f(v::Vector{T})::Int where {T}\n    return length(collect(enumerate(diff(v))))\nend")
