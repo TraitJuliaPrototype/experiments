@@ -3,18 +3,17 @@
 # types, or a tuple that holds one. Base's row states the result, and not what the items owe.
 using TraitWorld
 fails = 0; ok(c, what) = (c || (global fails += 1; println("WRONG ", what)); c)
-const P = ""
 # what the check says of a module of the lines: `nothing`, or its words
 # (`f(x::T)::R where {T} = e` is no method in Julia's syntax: such a line is written out)
 long(l) = occursin(r"^[a-z]\w*\(.*where.* = ", l) ? (i = findfirst(" = ", l); "function $(l[1:first(i)-1]); $(l[last(i)+1:end]); end") : l
 n = 0
-function load(body; pre = P)
+function load(body)
     global n += 1; body = join(map(long, split(body, '\n')), '\n')
-    try Core.eval(Main, Meta.parse("module P$n\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport f\n$pre$body\nend")); nothing
+    try Core.eval(Main, Meta.parse("module P$n\nusing TraitWorld\n@enforce_fully_typed @trait_module\nexport f\n$body\nend")); nothing
     catch e; while e isa LoadError; e = e.error; end; sprint(showerror, e) end
 end
-passes(body, what; kw...) = (e = load(body; kw...); ok(e === nothing, "$what is refused: $(something(e, ""))"))
-refused(body, words, what; kw...) = (e = load(body; kw...); ok(e !== nothing && occursin(words, e), "$what: $(something(e, "passes"))"))
+passes(body, what) = (e = load(body); ok(e === nothing, "$what is refused: $(something(e, ""))"))
+refused(body, words, what) = (e = load(body); ok(e !== nothing && occursin(words, e), "$what: $(something(e, "passes"))"))
 const TIS = "Tuple{T,Union{Int,String}}"
 refused("f(v::Vector{$TIS})::Vector{$TIS} where {T<:Comparable} = sort(v)", "isless", "sort at tuples that hold an Int or a String")
 refused("f(v::Vector{$TIS})::$TIS where {T<:Comparable} = maximum(v)", "isless", "maximum at them")

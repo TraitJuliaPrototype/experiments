@@ -6,6 +6,7 @@ const TW = TraitWorld
 const BIN, SEED, FROM, TO = ARGS[1], ARGS[2], parse(Int, ARGS[3]), parse(Int, ARGS[4])
 const KEEP = parse(Int, get(ENV, "KEEP", "1"))             # how many of a kind are made small, by all processes of a run together
 const CLAIMS = get(ENV, "CLAIMS", mktempdir())              # where they say which
+const DETAIL = haskey(ENV, "DETAIL")                       # a line for each disagreement, to compare two builds by
 claim(kind) = any(i -> try mkdir(joinpath(CLAIMS, string(hash(kind), "-", i))); true catch; false end, 1:KEEP)
 
 struct Def; tag::String; verdict::String; why::String; src::String; end
@@ -226,6 +227,7 @@ end
 for p in read_programs(IOBuffer(read(`$BIN gen $SEED $FROM $TO`)))
     for d in safe(p, true)
         count!("DIS " * d.kind, true)
+        DETAIL && println(join(("DETAIL", p.id, d.what, d.at, d.kind, d.at > 0 && d.what === :def ? p.defs[d.at].src : "", d.says), '\t'))
         claim(d.kind) && show_small(p, d)
     end
 end
