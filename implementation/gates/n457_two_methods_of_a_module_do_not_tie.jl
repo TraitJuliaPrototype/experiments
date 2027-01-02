@@ -3,6 +3,7 @@
 # later one's line, where no third settles them: whosever function it is (the module's own, Julia's, a trait's), and whether or not a call reaches it.
 # So are one of the module's and one of Julia's.
 #   - what settles a tie: one narrower method, or one at each part of the unions where the two meet;
+#   - Julia's untyped default constructor is asked at its callers, and a call of no arguments where it is written;
 #   - at a type that two traits would share and none does there is no tie; the membership that makes one is told;
 #   - a method defined after the module's end is asked beside the others, and refused alone.
 using TraitWorld
@@ -32,6 +33,11 @@ passes("g(x::M, y, z::Union{M,S})::M = M()\ng(x, y::M, z::Union{M,S})::M = M()\n
 passes("g(x::M, y::X)::M = M()\ng(x::S, y::M)::M = M()\ng(x::X, y::X, z::Int)::M = M()", "no type in common"; pre = X)
 refused("Base.isless(x::M, y)::Bool = true", W, "one of Julia's: `isless(M(), missing)`"; pre = X)
 passes("Base.isless(x::M, y)::Bool = true\nBase.isless(x::M, y::Missing)::Bool = true\nBase.isless(x::X, y::S)::Bool = true\nBase.isless(x::M, y::S)::Bool = true", "a third that settles it"; pre = X)
+refused("g(x::X, ys::Int...)::M = M()\ng(x::X, ys::String...)::M = M()", W, "two with a tail each, where neither has one"; pre = X)
+# what nobody wrote, and a call that is the same at every caller
+passes("struct R <: Real; v::Int; end\nexport R\nf(x::Int)::R = R(x)", "Julia's own constructor of a number type beside its `T(x::T)`"; pre = X)
+passes("g(ys::Int...)::M = M()\ng(ys::String...)::M = M()\nf(x::Int)::M = g(x)", "a call of no arguments"; pre = X)
+refused("g(ys::Int...)::M = M()\ng(ys::String...)::M = M()\nf()::M = g()", "no method takes the call", "that call, where it is written"; pre = X)
 # two traits: a type of both, and none
 const Y = "struct O end\n@trait Y begin\n    oy(y::Y)::M\nend\noy(y::O)::M = M()\n@implement Y O\nexport Y, oy, O\ng(x::X)::M = M()\ng(y::Y)::M = M()\n"
 refused(Y * "oy(y::M)::M = M()\n@implement Y M", W, "two traits with a member in common"; pre = X)
