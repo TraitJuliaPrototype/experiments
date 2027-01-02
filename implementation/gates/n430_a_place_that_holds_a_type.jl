@@ -88,15 +88,23 @@ nm(::Type{Int}) = "Int"; @implement Ty Type{Int}
 @trait Src begin
     got(x::Src)::Union{Nothing,Tuple{T,Int} where T<:Ty}
     both(x::Src)::(Tuple{T,Union{Nothing,Tuple{S,T} where S<:Ty}} where T<:Ty)
+    vec_(x::Src)::(Vector{T} where T<:Real)
+    with(x::Src, y::S)::(Tuple{T,S} where T<:Real) where S
 end
-struct A; v::Any; end; got(x::A) = x.v; both(x::A) = x.v; @implement Src A
+struct A; v::Any; end; got(x::A) = x.v; both(x::A) = x.v; vec_(x::A) = x.v; with(x::A, y) = x.v; @implement Src A
 f(x::A) = got(x); g(x::A) = both(x); vf(x::Src) = got(x); vg(x::Src) = both(x)
 bf(r) = vf(r[]); bg(r) = vg(r[])
+h(x::A) = vec_(x); k(x::A) = with(x, 1); bh(r) = vec_(r[]::Src); bk(r) = with(r[]::Src, 1)
 end
 for (known, boxed, v, right) in ((H.f, H.bf, nothing, true), (H.f, H.bf, (Int, 1), true), (H.f, H.bf, (Float64, 1), false), (H.g, H.bg, (Int, (Int, Int)), true),
-                                 (H.g, H.bg, (Int, nothing), true), (H.g, H.bg, (Int, (Float64, Int)), false), (H.g, H.bg, (Int, (Int, Float64)), false))
+                                 (H.g, H.bg, (Int, nothing), true), (H.g, H.bg, (Int, (Float64, Int)), false), (H.g, H.bg, (Int, (Int, Float64)), false),
+                                 (H.h, H.bh, [1.0], true), (H.h, H.bh, ["a"], false), (H.k, H.bk, (1.0, 2), true), (H.k, H.bk, (1.0, 2.0), false))
     for (w, x) in (("known", ans(known, H.A(v))), ("from a box", ans(boxed, Ref{Any}(H.A(v)))))
         ok(right ? x === v : bad(x), "a union with a `where` inside, $w, at $v: $x")
     end
 end
+# the variable of such a result is its own: no entry of a trait holds a loose one
+loose(t, vs = ()) = t isa TypeVar ? !any(v -> v === t, vs) : t isa UnionAll ? loose(t.body, (vs..., t.var)) : t isa Union ? loose(t.a, vs) || loose(t.b, vs) : t isa DataType && any(p -> loose(p, vs), t.parameters)
+bound(t, vs = ()) = t isa UnionAll ? bound(t.body, (vs..., t.var)) : vs
+ok(all(e -> !loose(e[3], bound(e[2])), Base.unwrap_unionall(H.Src).name.operations), "a loose variable in a declared result")
 println(fails == 0 ? "n430_a_place_that_holds_a_type: OK" : "n430_a_place_that_holds_a_type: FAILED: $fails"); fails == 0 || exit(1)

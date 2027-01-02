@@ -1,6 +1,6 @@
 # project: TraitWorld
 # Gate (compiler §4.8; E-1032, finding 1256): `S <: Box{X}` names the set X by its supertype. The declared relation asks no membership on the way up to it, and code and
-# dispatch that asked about S are ended by a membership of X, as where the question names X itself.
+# dispatch that asked about S are ended by a membership of X, as where the question names X itself. Also where S names itself in its supertype (`S <: Two{S,X}`).
 using TraitWorld
 abstract type Box{T} end
 abstract type Mid{T} <: Box{Vector{T}} end
@@ -10,9 +10,16 @@ struct SB <: Box{Shape} end                                         # the set in
 struct SP{T} <: Box{Shape} end                                      # beside a parameter of its own
 struct SM <: Mid{Shape} end                                         # two steps up, below a parameter
 struct SR <: Box{Tuple{Vararg{Shape}}} end
+abstract type Two{A,B} end
+struct SN <: Two{SN,Shape} end                                      # names itself there, beside the set
+struct SW{T} <: Two{Vector{SW{T}},Shape} end
+abstract type Ch{T} <: Two{Ch{T},Shape} end
+struct SC{T} <: Ch{SC{T}} end                                       # two names that lead to each other
 struct PB <: Box{Int} end                                           # names no set
 const cases = ((SB(), Box{Shape}, Box{T} where T>:Circle), (SP{Int}(), Box{Shape}, Box{T} where T>:Circle), (SM(), Mid{Shape}, Mid{T} where T>:Circle),
-    (SM(), Box{Vector{Shape}}, Box{Vector{T}} where T>:Circle), (SR(), Box{Tuple{Vararg{Shape}}}, Box{T} where T>:Tuple{Circle}))
+    (SM(), Box{Vector{Shape}}, Box{Vector{T}} where T>:Circle), (SR(), Box{Tuple{Vararg{Shape}}}, Box{T} where T>:Tuple{Circle}),
+    (SN(), Two{SN,Shape}, Two{SN,T} where T>:Circle), (SW{Int}(), Two{Vector{SW{Int}},Shape}, Two{Vector{SW{Int}},T} where T>:Circle),
+    (SC{Int}(), Two{Ch{SC{Int}},Shape}, Two{Ch{SC{Int}},T} where T>:Circle))
 for (k, (_, _, B)) in enumerate(cases)
     @eval $(Symbol(:is, k))(x) = x isa $B
     @eval $(Symbol(:me, k))(x::$B) = :fits
