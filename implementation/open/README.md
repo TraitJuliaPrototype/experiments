@@ -184,6 +184,8 @@ Gates changed: n82 and n395 (the stand-in and a message of the new rule), n86 (t
 
 # Findings
 
+Each with its program: `findings.jl`, `logs/findings.log` (1338, 1339, 1341, 1342, 1345, 1346).
+
 | ID | What | State |
 |---|---|---|
 | 1338 | A function `f::Callable{A,R}` is still read at its box: `same(f, g)` with `same(::T, ::T)`, and `g(f)` with `g(::Dynamic{Callable{A,R}})`, pass and raise | open |

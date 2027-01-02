@@ -1,0 +1,21 @@
+node csp14c02, load 77.66 77.79 78.14, 2027-01-02T05:37:24+01:00, open: julia c871c0bf98, TraitWorld a4800b6, sources 472cf41b0
+1338 two functions: passes
+   run: RAISES MethodError: no method matching same(::Main.P1.var"#3#4", ::Main.P1.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
+1338 a method for the box: passes
+   run: RAISES MethodError: no method matching g(::Main.P2.var"#2#3") The function `g` exists, but no method is defined for this combination of argument types. Closest candidates are: g(!Matched::Dynamic{Callable{Tu
+1339 one value under two traits: PackageCheckError: the check of Main.P3 refused 1 of 8 methods f: nomethod: no method for some type of the call: Tuple{Main.P3.var"#same", arg 1, arg 1} (none:23)
+1339 two values: PackageCheckError: the check of Main.P4 refused 1 of 8 methods f: nomethod: no method for some type of the call: Tuple{Main.P4.var"#same", arg 1, arg 1} (none:23)
+1339 a named variable: passes
+   run: Main.P5.M()
+1341 isempty(::Iterable): PackageCheckError: the check of Main.P6 refused 1 of 8 methods f: undeclared: nothing states what `isempty(::arg 1)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:22)
+1341 isempty(::Reiterable): PackageCheckError: the check of Main.P7 refused 1 of 8 methods f: undeclared: nothing states what `isempty(::arg 1)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:22)
+1341 last(::Indexable): PackageCheckError: the check of Main.P8 refused 1 of 8 methods f: undeclared: nothing states what `last(::arg 1)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:22)
+1341 x[end]: PackageCheckError: the check of Main.P9 refused 1 of 8 methods f: nomethod: no method for some type of the call: Tuple{typeof(lastindex), arg 1} (none:22)
+1341 a vector of boxes: PackageCheckError: the check of Main.P10 refused 1 of 8 methods f: undeclared: nothing states what `getindex(::Type{Dynamic{Main.P10.X}}, ::arg 1)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:22)
+1342 a box tested for a member: PackageCheckError: the check of Main.P11 refused 1 of 8 methods f: nomethod: a box of Main.P11.X made of a value that is not known to be one: Main.P11.Vec{Any} (none:22)
+1345 [x]: PackageCheckError: the check of Main.P12 refused 1 of 8 methods f: undeclared: nothing states what `push!(::Vector{E} where E<:T, ::T)` returns (`[x]` holds items of `x`'s own type, which may be below the variable's: `T[x]` holds any `T`); write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:22)
+1345 T[x]: passes
+   run: [Main.P13.M(), Main.P13.M()]
+1346 a family with no method: passes
+   run: RAISES ImplementError: Main.P14.Vec{Main.P14.M} cannot be a member of Main.P14.X - no method serves op(x::X)::M at Main.P14.Vec{Main.P14.M}
+exit 0
