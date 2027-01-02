@@ -37,8 +37,10 @@ mutable struct Decision
     U::B.UnionCheck
 end
 const STATED = Any[Base.Additive, Base.Comparable, Base.Bounded]
-Decision(rule::Rule; stated = STATED, bystruct = false, annotated = written_annotation) =
-    Decision(rule, stated, bystruct, annotated, IdDict{Method,Vector{Pair{Symbol,Any}}}(), IdDict{Method,Dict{Symbol,Symbol}}(), IdDict{Method,Vector{Symbol}}(), Method[], Dict{Tuple{Method,Vector{Symbol}},B.UnionReading}(), B.UnionCheck())
+# `share`: another decision, whose readings of the methods are taken over (what the check finds in a method read at given open variables is no matter of the rule)
+Decision(rule::Rule; stated = STATED, bystruct = false, annotated = written_annotation, share = nothing) =
+    Decision(rule, stated, bystruct, annotated, share === nothing ? IdDict{Method,Vector{Pair{Symbol,Any}}}() : share.vars, IdDict{Method,Dict{Symbol,Symbol}}(), IdDict{Method,Vector{Symbol}}(), Method[],
+             share === nothing ? Dict{Tuple{Method,Vector{Symbol}},B.UnionReading}() : share.readings, share === nothing ? B.UnionCheck() : share.U)
 
 # --- what a trait says ------------------------------------------------------------------------------------------------
 istrait(@nospecialize X) = X isa Type && (u = Base.unwrap_unionall(X); u isa DataType && (TW._is_all(X) || ccall(:jl_is_open_set, Cint, (Any,), u) != 0))
