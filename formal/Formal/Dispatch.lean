@@ -72,7 +72,13 @@ def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → A
     | .any, _ => .yes β
     | .var x, _ => .yes (β.set x { β.at x with plain := s :: (β.at x).plain })
     | _, .union a b => (w.under members n a t β).andThen (w.under members n b t ·)
-    | .union a b, _ => (w.under members n s a β).orElse (w.under members n s b β)
+    | .union a b, _ => ((w.under members n s a β).orElse (w.under members n s b β)).orElse <|
+        -- a stand-in under a union: `#T` with the bound `Union{M,S}`
+        match s with
+        | .app c as => match w.typeDef? c with
+          | some ⟨_, ps, _, .union p q, _⟩ => w.under members n ((Ty.union p q).subst (ps.zip as)) t β
+          | _ => .no
+        | _ => .no
     | .app d bs, .app c as =>
       if c == d then w.sameParams n as bs β else
         -- one step up: the supertype that the type's definition declares, then the memberships
@@ -167,13 +173,73 @@ def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
   if m.params.length == ts.length then w.fits depth (if m.plain then .nobody else w.rule.oneType) m.vars (ts.zip m.argTypes) else .no
 
-/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? The order is that of the signatures as
-they are written. Where two are written the same and one takes unions, the one that does not is the narrower: so a checked
-`op(v::Vec{T})` stands beside the plain one and does not take its place. -/
+/-- Is the type a trait? -/
+def World.isTrait (w : World) : Ty → Bool
+  | .app c [] => (w.typeDef? c).any (·.kind == .trait)
+  | _ => false
+/-- Is the type closed: not a trait, not `Any`, and no stand-in of a variable that only such a one bounds? -/
+def World.isClosed (w : World) (t : Ty) : Bool :=
+  t != .any && !w.isTrait t && !(w.isStandin t && match t with
+    | .app c _ => (w.typeDef? c).any fun d => d.super == .any || w.isTrait d.super
+    | _ => false)
+
+/-- Is `a` at least as specific as `b`: does `b` apply at `a`'s signature, read at stand-ins? **A closed type other than `Any` is
+more specific than a trait** (traits §6.2), whether it is in the trait or not. The reference says it of each argument; the build
+holds to it inside a parameter too (`Vec{Vec{T}}` before `Vec{T} where T<:X`, E-1031). -/
+def World.within (w : World) (a b : Method) : Bool :=
+  let (w', σ) := w.withStandins a.vars (asOne := true)
+  a.params.length == b.params.length &&
+  let pairs := ((a.argTypes.map (·.subst σ)).zip b.argTypes).filter fun (s, t) => !(w.isTrait t && w'.isClosed s)
+  let met := b.vars.filter fun v => pairs.any fun (_, t) => t.subst [(v.name, .any)] != t
+  match w'.fits depth (if b.plain then .nobody else w.rule.oneType) (met.map fun v => if w.isTrait v.bound then { v with bound := .any } else v) pairs with
+  | .yes τ => met.all fun v => !w.isTrait v.bound || match τ.lookup v.name with
+      | some s => w'.isClosed s.type || (w'.under true depth s.type v.bound []).isYes
+      | none => false
+  | _ => false
+
+/-- The method with one of its arguments alone. -/
+def Method.only (m : Method) (i : Nat) : Method :=
+  let ps := (m.params.drop i).take 1
+  { m with params := ps, vars := m.vars.filter fun v => ps.any fun (_, t) => t.subst [(v.name, .any)] != t }
+
+/-- A union as an argument comes before a type that takes one of its parts, if that type comes before none of them: `Union{M,S}` before
+an abstract type above `S` (`build/plain.jl`, the same in v1.13.2); so does a variable bounded by the union. Both methods have one argument. -/
+def World.partWithin (w : World) (a b : Method) : Bool :=
+  let known := fun (m : Method) (t : Ty) => match m.vars.find? (fun v => t == .var v.name) with
+    | some v => if (v.bound matches .union ..) then v.bound else t
+    | none => t
+  let split := fun (m : Method) => m.params.flatMap fun (x, t) => (known m t).parts.map fun p => ({ m with params := [(x, p)] } : Method).only 0
+  let parts := split a
+  parts.length > 1 && parts.any (w.within · b) && !(split b).any fun q => parts.any (w.within q ·)
+
+/-- Is a type with the name `d` among the declared supertypes of `t`, whatever its parameters? -/
+def World.reaches (w : World) : Nat → Ty → String → Bool
+  | n+1, .app c _, d => match w.typeDef? c with
+    | some { super := .app e ts, .. } => e == d || w.reaches n (.app e ts) d
+    | _ => false
+  | _, _, _ => false
+
+/-- A type comes before an abstract type that it is declared under, at other parameters too: with `Vec{T} <: Am{T}`, `Vec{T}` before
+`Am{X}` (`build/plain.jl`, the same in v1.13.2). Both methods have one argument. -/
+def World.declaredUnder (w : World) (a b : Method) : Bool := match a.argTypes, b.argTypes with
+  | [s], [.app d (_ :: _)] => w.reaches depth s d
+  | _, _ => false
+
+/-- **The order of two signatures as they are written,** as Julia decides it: the signature as a whole, or else argument by argument,
+each narrower or the same. So `f(x::T, y::X)` comes before `f(x::T, y::T)`, though neither signature holds the other. `T <: X` and `X`
+are the same there; `Any` comes after a variable (`build/plain.jl`, the same in v1.13.2). -/
+def World.written (w : World) (a b : Method) : Bool :=
+  w.within a b || (a.params.length == b.params.length && !w.within b a &&
+    (List.range a.params.length).all fun i =>
+      let (a, b) := (a.only i, b.only i)
+      (w.within a b && !(a.argTypes == [.any] && b.argTypes != [.any] && w.within b a)) || w.partWithin a b || w.declaredUnder a b)
+
+/-- **Which of two methods is narrower.** The order is that of the signatures as they are written. Where two are written the same and one
+takes unions, the one that does not is the narrower: so a checked `op(v::Vec{T})` stands beside the plain one and does not take its
+place. -/
 def World.narrower (w : World) (a b : Method) : Bool :=
-  let written := fun (a b : Method) => let (w', σ) := w.withStandins a.vars (asOne := true); (w'.applies b (a.argTypes.map (·.subst σ))).isYes
   let covered := fun (a b : Method) => let (w', σ) := w.atSignature a; (w'.applies b (a.argTypes.map (·.subst σ))).isYes
-  written a b && (!written b a || covered a b)
+  w.written a b && (!w.written b a || covered a b)
 
 /-- The outcome of looking up a method. -/
 inductive Pick where

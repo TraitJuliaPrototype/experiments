@@ -1,0 +1,423 @@
+node csp14c03, load 96.84 99.63 101.22, 2027-01-02T00:14:50+01:00, julia ad32c3a416, TraitWorld eee5c84
+seed 8, 48 parts of 60 programs; source e50273ed2+dirty
+48 of 48 parts done
+      427  a checked module, the method is entered and the run lacks a method, on both
+      751  calls asked in a checked module
+     2128  calls asked in a plain module
+    28147  declared subtype: model 0, build 0
+     4968  declared subtype: model 1, build 1
+      216  member: model refused, build refused
+        1  member: model refused, build taken
+     5555  member: model taken, build taken
+      962  method: model refused, build refused
+       61  method: model refused, build taken
+      531  method: model taken, build refused
+     9146  method: model taken, build taken
+     2121  programs full
+      759  programs plain
+        1  programs whose definitions differ: no calls asked
+     2478  run: model convert, build the same
+      143  run: model nofield, build the same
+    32767  run: model nomethod, build the same
+      106  run: model tied, build the same
+        1  run: model tied, build value
+        1  run: model value, build ImplementError
+    22575  run: model value, build the same
+       84  run: not asked, the model ran out of fuel
+    27009  subtype: model 0, build 0
+     6106  subtype: model 1, build 1
+      122  two methods' results, neither narrower: model taken, build refused
+       43  two methods' results, one narrower: model taken, build refused
+       52  two methods' results: model refused, build refused
+        5  two methods' results: model refused, build taken
+     4098  which: model box, build the same
+    23007  which: model method, build the same
+    30946  which: model none, build the same
+        1  which: model tied, build method
+      103  which: model tied, build the same
+
+DISAGREEMENTS, by kind: how often, then the smallest programs
+
+== 264  method: model taken, build refused nomethod, a constructor
+   -- program 8.243, smallest, steps 0 0 0 0 1 1 2 3 4 0 0 0 0 0
+   # build: no method for some type under the bound: Tuple{Type{Main.P104.Vec}, Main.P104.Vec{TraitWorld.Opaque{1}}, Main.P104.Vec{TraitWorld.Opaque{1}}}
+   struct Vec{T}; a::T; b::T end
+   function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec(x, x); end
+   -- program 8.241, smallest, steps 0 1 1 2 2 2 2 2 2 2 2 0 0
+   # build: no method for some type under the bound: Tuple{Type{Main.P45.Vec}, Main.P45.Vec{Main.P45.Vec{TraitWorld.Opaque{1}}}, Main.P45.Vec{Main.P45.Vec{TraitWorld.Opaque{1}}}}
+   struct Vec{T}; a::T; b::T end
+   function h(x::Vec{Vec{T}})::Vec{Vec{Vec{T}}} where {T}; Vec(x, x); end
+
+== 122  pair, neither narrower: model taken, build refused
+   -- program 8.420, smallest, steps 0 0 0 0 0 0 0 0 2 3 3 3 3 4 6 7 0 0
+   # build: DeclarationError: @declare f(::T, ::Main.P49.Vec{<:Union{Main.P49.M, Main.P49.S}})::T where {T}: it overlaps f(::Main.P49.M, ::Main.P49.Vec)::Main.P49.S (Main.P49, prog:4), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Main.P49.S, or a signature that does not overlap
+   struct M;  end
+   struct S;  end
+   struct Vec{T}; a::T; b::T end
+   function f(x::M, y::Vec{<:Any})::S; x; end      # model: refused, result of f: M
+   function f(x::T, y::Vec{<:Union{M, S}})::T where {T}; x; end
+   -- program 8.125, smallest, steps 0 0 0 0 0 1 1 2 4 5 7 7 0 0
+   # build: DeclarationError: @declare f(::Main.P47.X, ::Main.P47.Vec{Main.P47.M})::Main.P47.M: it overlaps f(::Main.P47.Vec{T}, ::Q)::Q where {T, Q} (Main.P47, prog:5), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Q, or a signature that does not overlap
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::Self)::M end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T}, Vec{#T})
+   function f(x::Vec{T}, y::Q)::Q where {T, Q}; y; end
+   function f(x::X, y::Vec{M})::M; y; end      # model: refused, result of f: Vec{M}
+
+== 98  method: model taken, build refused dispatch, a conversion
+   -- program 8.661, smallest, steps 0 0 0 0 0 0 0 0 0 1 2 0 0
+   # build: left to dispatch: Tuple{typeof(convert), Type{T} where T<:Union{Main.P31.M, Main.P31.S}, Union{Main.P31.M, Main.P31.S}}
+   struct M;  end
+   struct S;  end
+   function f(x::T)::T where {T <: Union{M, S}}; x; end
+   -- program 8.65, smallest, steps 0 0 0 0 0 0 0 0 0 0 1 1 3 0
+   # build: left to dispatch: Tuple{typeof(convert), Type{T} where T<:Union{Main.P89.M, Main.P89.S}, Union{Main.P89.M, Main.P89.S}}
+   struct M;  end
+   struct S;  end
+   function f(x::T)::T where {T <: Union{M, S}}; x; end
+
+== 68  method: model taken, build refused result, a function
+   -- program 8.610, smallest, steps 0 1 2 5 5 6 7 7 9 10 10 12 12 14 14 18 0 0 0 0 8
+   # build: returns Main.P104.X at Tuple{Main.P104.var"#f", Main.P104.Vec{Main.P104.X}, Main.P104.Vec{Main.P104.X}, Main.P104.Vec{Main.P104.X}}, a part of the declared `f(::T, ::Vec, ::T) where {T}`: outside its result Main.P104.Vec{Main.P104.X}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::M end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T}, M)
+   function f(x::Vec{X}, y::T, z::T)::X where {T}; x.a; end
+   function f(x::T, y::Vec{<:Any}, z::T)::T where {T}; x; end
+   -- program 8.189, smallest, steps 0 2 2 2 2 2 6 6 6 11 11 0 4
+   # build: returns Main.P65.Vec{TraitWorld.Opaque{1}} at Tuple{Main.P65.var"#f", Main.P65.Vec{TraitWorld.Opaque{1}}}, a part of the declared `f(::T<:X) where {T<:Main.P65.X}`: outside its result Main.P65.X
+   struct M;  end
+   struct S;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::M end
+   function xop0(x::Vec{Union{M, S}}, y::M)::M; x; end      # model: refused, result of xop0: Vec{Union{M, S}}
+   @implement X Vec{Union{M, S}}
+   function f(x::T)::T where {T <: X}; x; end
+   function f(x::Vec{T})::Vec{T} where {T}; x; end
+
+== 47  method: model refused (result at a box), build taken
+   -- program 8.0, smallest, steps 0 1 1 1 1 1 1 1 1 1 1 1 2 2 2 3 0 0
+   # build: 
+   struct M;  end
+   @trait Y begin yop1(x0::Y, x1::M)::M end
+   function h(x::M)::Dynamic{Y}; x; end      # model: refused, result of h: M
+   -- program 8.313, smallest, steps 0 0 0 0 0 0 0 1 2 2 6 6 6 6 7 0 0 0 0 1
+   # build: 
+   struct M;  end
+   @trait Y begin yop0(x0::Y, x1::Self)::M end
+   function f(x::M, y::M)::Dynamic{Y}; y; end      # model: refused, result of f: M
+
+== 43  pair, one narrower: model taken, build refused
+   -- program 8.3, smallest, steps 0 0 1 1 1 4 5 6 6 6 6 0 0 0
+   # build: DeclarationError: @declare f(::T)::T<:Main.P78.X where {T <: Main.P78.X}: it overlaps f(::Main.P78.Vec{T})::T where {T} (Main.P78, prog:5), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within T, or a signature that does not overlap
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X)::M end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T})
+   function f(x::Vec{T})::T where {T}; x; end      # model: refused, result of f: Vec{#T}
+   function f(x::T)::T where {T <: X}; x; end
+   -- program 8.366, smallest, steps 0 0 0 0 0 0 1 2 4 4 5 5 6 6 0
+   # build: DeclarationError: @declare g(::T)::Main.P46.M where {T <: Main.P46.X}: it overlaps g(::Main.P46.Vec{T})::T where {T} (Main.P46, prog:5), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within T, or a signature that does not overlap
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X)::M end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T})
+   function g(x::Vec{T})::T where {T}; x; end      # model: refused, result of g: Vec{#T}
+   function g(x::T)::M where {T <: X}; x; end      # model: refused, result of g: #T
+
+== 29  method: model taken, build refused nomethod, a conversion
+   -- program 8.483, smallest, steps 0 0 0 0 0 0 2 3 3 6 6 7 8 0 0 0 0 2
+   # build: no method: Tuple{typeof(convert), Type{Main.P59.K}, Main.P59.M}
+   struct M;  end
+   struct K;  end
+   function f(x::M)::K; x; end      # model: refused, result of f: M
+   function g(x::M, y::M)::K; f(x); end
+   -- program 8.64, smallest, steps 0 0 0 0 0 1 2 3 3 6 8 8 0 0 0
+   # build: no method for some type of the call: Tuple{typeof(convert), Type{Main.P48.Vec{Dynamic{Main.P48.Y}}}, Main.P48.Vec{Self} where Self<:Main.P48.Y}; no declaration states this conversion: convert the value where both types are known, or take a value of t
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait Y begin yop0(x0::Y)::Vec{Self} end
+   function f(x::M, y::T)::Vec{T} where {T <: Y}; yop0(y); end
+
+== 20  method: model taken, build refused dispatch, a constructor
+   -- program 8.513, smallest, steps 0 0 1 1 1 1 1 1 1 2 3 3 4 5 5 0 0 0 0
+   # build: left to dispatch at the module's own function: Tuple{Type{Main.P214.Vec}, Union{Main.P214.M, Main.P214.S}, Union{Main.P214.M, Main.P214.S}} (one method that covers each split of its unions settles it) || no method takes the call: Tuple{Type{Main.P214.Vec}, Main.P214.S, Main.P214.M} || no method takes the call: Tuple{Type{Main.P214.Vec}, Main.P214.M, Main.P214.S} || left to dispatch: Tuple{typeof(convert), Type{Main.P214.Vec{T}} where T<:Union{Main.P214.M, Main.P214.S}, Union{Main.P214.Vec{Main.P214.M}, Main.P214.Vec{Main.P214.S}}}
+   struct M;  end
+   struct S;  end
+   struct Vec{T}; a::T; b::T end
+   function h(x::T)::Vec{T} where {T <: Union{M, S}}; Vec(x, x); end
+   -- program 8.32, smallest, steps 0 0 1 1 1 1 1 1 1 2 2 2 3 3 4 4 4 8 8 8 0 0 0 0
+   # build: left to dispatch at the module's own function: Tuple{Type{Main.P289.Vec}, Union{Main.P289.M, Main.P289.S}, Union{Main.P289.M, Main.P289.S}} (one method that covers each split of its unions settles it) || no method takes the call: Tuple{Type{Main.P289.Vec}, Main.P289.S, Main.P289.M} || no method takes the call: Tuple{Type{Main.P289.Vec}, Main.P289.M, Main.P289.S} || left to dispatch: Tuple{typeof(convert), Type{Main.P289.Vec{Q}} where Q<:Union{Main.P289.M, Main.P289.S}, Union{Main.P289.Vec{Main.P289.M}, Main.P289.Vec{Main.P289.S}}}
+   struct M;  end
+   struct S;  end
+   struct Vec{T}; a::T; b::T end
+   function h(x::Q, y::M)::Vec{Q} where {Q <: Union{M, S}}; Vec(x, x); end
+
+== 15  method: model taken, build notyet nomethod, a conversion
+   -- program 8.1036, smallest, steps 0 0 0 0 0 0 0 0 0 0 0 1 1
+   # build: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_100013_under_MainP54X}; no declaration states this conversion: convert the value where both types are known, or take a value of the typ || not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+   struct M;  end
+   @trait X begin xop1(x0::X)::M end
+   function g(x::T)::T where {T}; (x isa X ? x : x); end
+   -- program 8.271, smallest, steps 0 0 0 0 0 0 0 0 0 0 0 0 1
+   # build: no method for some type of the call: Tuple{typeof(convert), Type{TraitWorld.Opaque{1}}, TraitWorld.StandIns.Opaque_100013_under_MainP183Y}; no declaration states this conversion: convert the value where both types are known, or take a value of the ty || not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+   struct M;  end
+   @trait Y begin yop0(x0::Y, x1::M)::M end
+   function g(x::T)::T where {T}; (x isa Y ? x : x); end
+
+== 11  method: model taken, build refused dispatch, a function
+   -- program 8.292, smallest, steps 0 0 3 4 5 7 8 0 0 1
+   # build: left to dispatch at the module's own function: Tuple{Main.P259.var"#xop1", Any, TraitWorld.StandIns.Opaque_100025_under_MainP259X} (a method takes a part of Any) || no method for some type under the bound: Tuple{Main.P259.var"#xop1", Any, TraitWorld.StandIns.Opaque_100025_under_MainP259X} || no method for some type under the bound: Tuple{Main.P259.var"#xop1", Main.P259.X, TraitWorld.StandIns.Opaque_100025_under_MainP259X}
+   struct M;  end
+   struct S;  end
+   @trait X begin xop1(x0::X, x1::Self)::M end
+   function xop1(x::S, y::S)::M; M(); end
+   @implement X S
+   function f(x::Dynamic{X})::M; xop1(x, x); end
+   -- program 8.441, smallest, steps 0 1 3 3 3 3 4 5 6 10 10 10 0 0 0
+   # build: left to dispatch at the module's own function: Tuple{Main.P218.var"#yop0", Any, TraitWorld.StandIns.Opaque_100057_under_MainP218Y} (a method takes a part of Any) || no method for some type under the bound: Tuple{Main.P218.var"#yop0", Any, TraitWorld.StandIns.Opaque_100057_under_MainP218Y} || no method for some type under the bound: Tuple{Main.P218.var"#yop0", Main.P218.Y, TraitWorld.StandIns.Opaque_100057_under_MainP218Y}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait Y begin yop0(x0::Y, x1::Self)::Self end
+   function h(x::Dynamic{Y})::Y; yop0(x, x); end
+   function yop0(x::Vec{M}, y::Vec{M})::M; y; end      # model: refused, result of yop0: Vec{M}
+   @implement Y Vec{M}      # model: refused, result of yop0: M
+
+== 11  method: model taken, build notyet dispatch, a conversion
+   -- program 8.693, smallest, steps 0 0 0 0 3 3 6 8 0 0 0 0
+   # build: left to dispatch: Tuple{typeof(convert), Type{Main.P120.X}, Any} || no method for some type under the bound: Tuple{Main.P120.var"#xop0", Main.P120.X, TraitWorld.StandIns.Opaque_100033_under_MainP120X} || not yet: a call of the module's own that inference did not read: Tuple{Main.P120.var"#xop0", Main.P120.X, TraitWorld.StandIns.Opaque_100033_under_MainP120X}
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::Self)::Self end
+   function xop0(x::Vec{T}, y::Vec{T})::T where {T}; x; end      # model: refused, result of xop0: Vec{#T}
+   @implement X Vec{T} where {T}      # model: refused, result of xop0: #T
+   function f(x::Dynamic{X})::X; xop0(x, x); end
+   -- program 8.622, smallest, steps 0 0 0 2 3 4 4 0 0
+   # build: left to dispatch: Tuple{typeof(convert), Type{Main.P214.M}, Any} || no method for some type under the bound: Tuple{Main.P214.var"#xop0", Main.P214.X, TraitWorld.StandIns.Opaque_100023_under_MainP214X} || not yet: a call of the module's own that inference did not read: Tuple{Main.P214.var"#xop0", Main.P214.X, TraitWorld.StandIns.Opaque_100023_under_MainP214X}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::Self)::M end
+   function xop0(x::Vec{T}, y::Vec{T})::M where {T}; M(); end
+   @implement X Vec{T} where {T}
+   function f(x::Dynamic{X})::M; xop0(x, x); end
+
+== 7  method: model refused (result at a trait), build taken
+   -- program 8.1399, smallest, steps 0 0 1 1 1 1 1 2 3 3 3 3 3 3 5 5 0 0 0
+   # build: 
+   struct M;  end
+   @trait X begin xop1(x0::X)::M end
+   function f(x::T)::X where {T <: X}; (x isa M ? x : x); end      # model: refused, result of f: Union{M, #T}
+   -- program 8.794, smallest, steps 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 0
+   # build: 
+   struct M;  end
+   @trait X begin xop1(x0::X, x1::Self)::M end
+   @trait Y begin yop0(x0::Y, x1::Self)::M end
+   function g(x::T)::Y where {T <: X}; x; end      # model: refused, result of g: #T
+
+== 6  method: model taken, build refused nomethod, a function
+   -- program 8.536, time is up, steps 0 1 1 1 1 5 6 7 8 8 16 0 0 0 0 4 9 13
+   # build: no method for some type under the bound: Tuple{Main.P363.var"#xop0", Main.P363.X, Main.P363.Vec{TraitWorld.Opaque{1}}} || left to dispatch at the module's own function: Tuple{Main.P363.var"#xop0", Any, Main.P363.Vec{TraitWorld.Opaque{1}}} (a method takes a part of Any) || no method for some type under the bound: Tuple{Main.P363.var"#xop0", Any, Main.P363.Vec{TraitWorld.Opaque{1}}}
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::Self)::Self end
+   function xop0(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
+   @implement X Vec{T} where {T}
+   function f(x::Vec{T}, y::T)::X where {T}; (y isa Dynamic{X} ? xop0(y, x) : x); end
+   -- program 8.422, smallest, steps 0 0 0 0 0 0 5 9 0
+   # build: no method for some type under the bound: Tuple{Main.P109.var"#f", TraitWorld.StandIns.Opaque_100025_under_MainP109X, Dynamic{Main.P109.X}}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::Self end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T}, M)
+   function f(x::Vec{T}, y::Q)::Q where {T, Q <: X}; y; end
+   function f(x::Dynamic{X}, y::Q)::Vec{Q} where {Q <: X}; y; end      # model: refused, result of f: #Q
+   function g(x::Dynamic{X})::Vec{Dynamic{X}}; f(x, x); end
+
+== 5  pair: model refused, build taken
+   -- program 8.132, smallest, steps 0 0 0 0 0 0 0 4 4 5 5 5 0 0 0 0
+   # build: result of f: Vec{M}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   function f(x::T)::T where {T}; x; end
+   function f(x::M)::Vec{M}; f(x); end
+      # model: the results of 4 and 3 do not fit: result of f: Vec{M}
+   -- program 8.592, smallest, steps 0 0 2 2 2 2 2 2 5 5 6 13 13 16 18 18 18 20 20 20 0 3 11 0
+   # build: result of h: X
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop1(x0::X)::Self end
+   function h(x::Vec{T}, y::Vec{<:Any})::T where {T <: X}; x.a; end
+   function h(x::Vec{Vec{T}}, y::Vec{X})::X where {T}; y; end
+   function xop1(x::Vec{T})::Vec{T} where {T}; x; end
+   @implement X Vec{T} where {T <: X}
+      # model: the results of 4 and 3 do not fit: result of h: X
+
+== 3  method: model taken, build notyet notyet, a function
+   -- program 8.726, smallest, steps 0 0 0 3 3 4 9 0 0 0
+   # build: not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at :b: Tuple{typeof(getproperty), Main.P48.M, Symbol}
+   struct M;  end
+   struct K;  end
+   @trait X begin xop0(x0::X)::M end
+   function xop0(x::K)::M; x; end      # model: refused, result of xop0: K
+   @implement X K
+   function f(x::M, y::Dynamic{X})::Dynamic{X}; (y isa K ? x.b : y); end
+   -- program 8.615, smallest, steps 0 0 0 0 1 1 2 2 0
+   # build: not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Main.P155.M, Symbol} at :b: Tuple{typeof(getproperty), Un || not yet: every run of a split raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at its split Tuple{typeof(getproperty), Main.P155.S, Symbol} at :b: Tuple{typeof(getproperty), Un || not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at :b: Tuple{typeof(getproperty), Union{Main.P155.M, Main.P155.S}, Symbol} || left to dispatch: Tuple{typeof(convert), Type{T} where T<:Union{Main.P155.M, Main.P155.S}, Union{Main.P155.M, Main.P155.S}}
+   struct M;  end
+   struct S;  end
+   @trait X begin xop0(x0::X, x1::Self)::M end
+   @trait Y begin yop0(x0::Y)::M end
+   function f(x::T, y::Dynamic{Y})::T where {T <: Union{M, S}}; (y isa X ? x.b : x); end
+
+== 3  method: model refused (no, a conversion), build taken
+   -- program 8.1912, smallest, steps 0 0 0 0 0 0 0 1 4 6 0 0
+   # build: 
+   struct M;  end
+   struct S;  end
+   function f(x::T)::M where {T <: Union{M, S}}; T(x, f(x)); end      # model: refused, no method: convert(#T, M)
+   -- program 8.2741, smallest, steps 0 1 2 2 3 3 3 6 6 6 8 0 0 0
+   # build: 
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait Y begin yop0(x0::Y, x1::Self)::M end
+   function f(x::M, y::M)::Dynamic{Y}; Vec{Dynamic{Y}}(y, x); end      # model: refused, no method: convert(M, M)
+
+== 3  method: model taken, build refused nomethod
+   -- program 8.1048, smallest, steps 0 0 1 1 2 2 2 2 2 2 0 0
+   # build: no method for some type of the call: a value of type Main.P108.Y converted to the variable's type, a member of Main.P108.Y, which states no such conversion; no declaration states this conversion: convert the value where both types are known, or take 
+   struct Vec{T}; a::T; b::T end
+   @trait Y begin yop0(x0::Y)::Vec{Self} end
+   function h(x::T)::T where {T <: Y}; yop0(x).b; end
+   -- program 8.1061, smallest, steps 0 0 2 3 4 7 8 10 0 0
+   # build: no method for some type of the call: a value of type Main.P165.Vec{Main.P165.M} converted to the variable's type, a member of Main.P165.X, which states no such conversion; no declaration states this conversion: convert the value where both types are 
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::M end
+   function xop0(x::T, y::M)::M where {T}; M(); end
+   @implement X Vec{T} where {T}
+   function g(x::T, y::M)::Dynamic{X} where {T <: X}; (x isa Vec{M} ? x : x); end
+
+== 2  method: model refused (result at a type), build taken
+   -- program 8.474, smallest, steps 0 0 0 0 0 0 0 1 1 1 2 3 6 0 0
+   # build: 
+   struct M;  end
+   struct S;  end
+   @trait X begin xop0(x0::X)::M end
+   function f(x::T)::M where {T <: X}; (x isa S ? x : f(x)); end      # model: refused, result of f: Union{S, M}
+   -- program 8.1186, smallest, steps 0 1 1 1 4 4 6 6 0 0 0
+   # build: 
+   struct M;  end
+   struct S;  end
+   @trait X begin xop0(x0::X, x1::M)::Self end
+   function h(x::M, y::X)::X; y; end
+   function xop0(x::S, y::M)::S; h(y, x); end      # model: refused, result of xop0: X
+   @implement X S
+
+== 1  tool: ImplementError: Main.P14.Vec{Main.P14.Y} cannot be a member of Main.P14.X |   - xop0's method at Main.P14.Vec{Main.P14.Y
+   -- program 8.1210, smallest, steps 0
+   # build: 
+   struct M;  end
+   struct S;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::Self end
+   @trait Y begin yop0(x0::Y, x1::M)::M end
+   function h(x::T, y::Vec{M})::Vec{M} where {T}; y; end
+   function h(x::Q, y::S)::S where {Q}; y; end
+   function yop0(x::Vec{Union{M, S}}, y::M)::M; y; end
+   @implement Y Vec{Union{M, S}}
+   function yop0(x::M, y::M)::M; y; end
+   @implement Y M
+   function xop0(x::Vec{T}, y::M)::Vec{T} where {T <: Y}; Vec(y, y); end      # model: refused, result of xop0: Vec{M}
+   @implement X Vec{T} where {T <: Y}
+   function f(x::M)::Vec{M}; Vec{M}(x, x); end
+   function g(x::M, y::Vec{T})::M where {T <: X}; x; end
+
+== 1  method: model refused (no), build taken
+   -- program 8.2427, smallest, steps 0 0 0 0 0 0 0 0 0 1 2 3 4 5 0 0
+   # build: 
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   function f(x::Vec{M})::M; f(f(x)); end      # model: refused, no method: f(M)
+
+== 1  method: model taken, build notyet nomethod, a function
+   -- program 8.2445, smallest, steps 0 2 2 2 2 2 2 3 3 6 6 8 9 12 0 0 0
+   # build: no method takes the call: Tuple{Main.P154.var"#xop0", Main.P154.S} || not yet: every run raises, and neither Julia's exception type Any nor its inference of the callee tells a no-method raise from one on purpose at :a: Tuple{typeof(getproperty), Main.P154.M, Symbol}
+   struct M;  end
+   struct S;  end
+   struct K;  end
+   function h(x::T)::K where {T}; xop0(x).a; end      # model: refused, no method: xop0(#T)
+   function xop0(x::M)::M; M(); end
+   function f(x::T, y::M)::K where {T <: Union{M, S}}; h(x); end
+
+== 1  method: model taken, build notyet dispatch, a constructor
+   -- program 8.1417, smallest, steps 0 0 2 2 2 3 5 7 14 0 0
+   # build: left to dispatch: Tuple{Type{Dynamic{Main.P177.X}}, Any} || left to dispatch: Tuple{typeof(convert), Type{Dynamic{Main.P177.X}}, Any} || no method for some type under the bound: Tuple{Main.P177.var"#xop0", Main.P177.X, TraitWorld.StandIns.Opaque_100035_under_MainP177X} || not yet: a call of the module's own that inference did not read: Tuple{Main.P177.var"#xop0", Main.P177.X, TraitWorld.StandIns.Opaque_100035_under_MainP177X}
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::Self)::Self end
+   function xop0(x::Vec{T}, y::Vec{T})::T where {T}; x; end      # model: refused, result of xop0: Vec{#T}
+   @implement X Vec{T} where {T}      # model: refused, result of xop0: #T
+   function f(x::M, y::Dynamic{X})::Dynamic{X}; Dynamic{X}(xop0(y, y)); end
+
+== 1  which: model tied, build method
+   -- program 8.1402, smallest, steps 3 1 1 1 1 1 1 1 3 1
+   # build: tied and 6
+   abstract type Ab end
+   struct M;  end
+   struct S <: Ab;  end
+   struct K <: Ab;  end
+   function f(x::Ab, y::Ab)::Ab; y; end
+   function f(x::Ab, y::T)::T where {T <: Union{M, S}}; y; end
+   f(K(), S())      # model: method tied, tied f
+
+== 1  method: model refused (result at a type with parameters), build taken
+   -- program 8.1187, smallest, steps 0 4 4 4 4 4 4 5 5 9 0 0 0 2 3 0
+   # build: 
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   function h(x::T)::T where {T}; xop0(x, x); end      # model: refused, no method: xop0(#T, #T)
+   function xop0(x::Vec{M}, y::Vec{M})::Vec{M}; h(x).b; end      # model: refused, result of xop0: M
+
+== 1  tool: ImplementError: Main.P95.Vec{Main.P95.X} cannot be a member of Main.P95.X |   - xop0's method at Main.P95.Vec{Main.P95.X
+   -- program 8.502, smallest, steps 0
+   # build: 
+   abstract type Ab end
+   struct M;  end
+   struct S;  end
+   struct K <: Ab;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X)::Vec{Self} end
+   function xop0(x::K)::Vec{K}; Vec{K}(x, x); end
+   @implement X K
+   function xop0(x::Vec{T})::Vec{Vec{T}} where {T}; Vec{T}(x, x); end      # model: refused, no method: convert(Vec{#T}, Vec{#T})
+   @implement X Vec{T} where {T}
+   function f(x::Vec{T}, y::Vec{T}, z::X)::Dynamic{X} where {T}; Dynamic{X}(z); end
+   function g(x::T, y::Union{M, S})::T where {T <: X}; x; end
+
+== 1  run: model value, build ImplementError
+   -- program 8.7, smallest, steps 2 3 3 8 10 15 15 19 19 19 19 1 1 1
+   # build: value Dynamic{X}(Vec{X}(K(), K())) and ImplementError ImplementError: Main.P159.Vec{Main.P159.X} cannot be a member of Main.P159.X |   - xop0's method at Main.P159.Vec{Main.P159.X} infers its result as Main.P159.Vec{Main.P159.X}, outside the declared Vec{Self} = Main.P159.Vec{Main.P159.Vec{Main.P159.X}}
+   struct K;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X)::Vec{Self} end
+   function xop0(x::K)::Vec{K}; x; end      # model: refused, result of xop0: K
+   @implement X K
+   function xop0(x::Vec{T})::Vec{Vec{T}} where {T}; x; end      # model: refused, result of xop0: Vec{#T}
+   @implement X Vec{T} where {T}
+   function f(x::Vec{<:Any})::Dynamic{X}; x; end
+   f(Vec{X}(K(), K()))      # model: method 8, value Dynamic{X}(Vec{X}(K(), K()))
+
+== 1  member: model refused (no), build taken
+   -- program 8.471, smallest, steps 0 0 0 0 0 0 1 2 3 3 0 0
+   # build: 
+   struct M;  end
+   struct Vec{T}; a::T; b::T end
+   @trait X begin xop0(x0::X, x1::M)::M end
+   @implement X Vec{T} where {T}      # model: refused, no method: xop0(Vec{#T}, M)
+
+== 1  method: model taken, build refused result
+   -- program 8.453, smallest, steps 0 0 0 0 0 0 0 0 0 0 0 1 2 0
+   # build: returns Union{Dynamic{All{Main.P290.X, Main.P290.Y}}, Dynamic{Main.P290.X}}, outside the declared Dynamic{Main.P290.X}
+   struct M;  end
+   @trait X begin xop0(x0::X, x1::M)::M end
+   @trait Y begin yop0(x0::Y, x1::M)::M end
+   function g(x::Dynamic{X})::Dynamic{X}; (x isa Y ? x : x); end

@@ -1,0 +1,1001 @@
+node login03, load 1.18 1.78 1.70, 2027-01-01T23:47:32+01:00, julia ad32c3a416, TraitWorld eee5c84
+== a box made of a value that is not in the trait
+   module A1                                           => passes the check
+WARNING: Detected access to binding `Main.A1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::Dynamic{X}; x; end         => RAISES TypeError: TypeError: in new, expected Main.A1.X, got a value of type Main.A1.M
+   module A2                                           => passes the check
+WARNING: Detected access to binding `Main.A2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::Dynamic{X}; Dynamic{X}(x); end => RAISES TypeError: TypeError: in new, expected Main.A2.X, got a value of type Main.A2.M
+   module A3                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A3 refused 1 of 6 methods |   f: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, a method takes the call at Compiled, a type no stand-in stands under: its arm cannot be read (Dynamic) (
+WARNING: Detected access to binding `Main.A3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::Dynamic{X} where {T}; x; end => RAISES TypeError: TypeError: in new, expected Main.A3.X, got a value of type Main.A3.M
+   module A4                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A4 refused 1 of 6 methods |   f: narrow: a method takes the call at Compiled, a type no stand-in stands under: its arm cannot be read (Dynamic) (none:12) |   f: narrow: a method takes the call at Dynamic, a type no stand-in stands under: its arm cannot be read (Dynamic) (none:12)
+WARNING: Detected access to binding `Main.A4` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::Dynamic{X} where {T}; Dynamic{X}(x); end => RAISES TypeError: TypeError: in new, expected Main.A4.X, got a value of type Main.A4.M
+   module A5                                           => passes the check
+WARNING: Detected access to binding `Main.A5` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    struct C; d::Dynamic{X}; end
+function f(x::M)::C; C(x); end => RAISES TypeError: TypeError: in new, expected Main.A5.X, got a value of type Main.A5.M
+   module A6                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A6 refused 1 of 6 methods |   f: nomethod: no method: Tuple{typeof(convert), Type{Main.A6.X}, Main.A6.M} (none:12)
+WARNING: Detected access to binding `Main.A6` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::X; x; end                  => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.A6.M to an object of type Main.A6.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module A7                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A7 refused 1 of 6 methods |   f: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms); read, a method takes the call at Compiled, a type no stand-in stands under: its arm cannot be read (Dynamic) (
+WARNING: Detected access to binding `Main.A7` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::Dynamic{X} where {T}; x.a; end => RAISES TypeError: TypeError: in new, expected Main.A7.X, got a value of type Main.A7.M
+   module A8                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A8 refused 1 of 7 methods |   f: nomethod: no method takes the call: Tuple{Main.A8.var"#g", Main.A8.M} (none:13)
+WARNING: Detected access to binding `Main.A8` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `A8.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::Dynamic{X})::M; op(x); end
+function f(x::M)::M; g(x); end => RAISES MethodError: MethodError: no method matching g(::Main.A8.M) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(!Matched::Dynamic{Main.A8.X}) |    @ Main.A8 none:12 | 
+== a variable bounded by a union
+   module A11                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.A11 refused 1 of 6 methods |   f: dispatch: left to dispatch: Tuple{typeof(convert), Type{T} where T<:T, T} (none:12)
+WARNING: Detected access to binding `Main.A11` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::T where {T <: Union{M,S}}; x; end => Main.A11.M()
+   module A12                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.A12 refused 1 of 6 methods |   f: dispatch: left to dispatch at the module's own function: Tuple{Type{Main.A12.Vec}, T, T} (one method that covers each split of its unions settles it) (none:12) |   f: nomethod: no method takes the call: Tuple{Type{Main.A12.Vec}, Main.A12.S, Main.A12.M} (none:
+WARNING: Detected access to binding `Main.A12` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::Vec{T} where {T <: Union{M,S}}; Vec(x, x); end => Main.A12.Vec{Main.A12.M}(Main.A12.M(), Main.A12.M())
+   module A13                                          => passes the check
+WARNING: Detected access to binding `Main.A13` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::T where {T <: Union{M,S}}; x.a; end => Main.A13.M()
+   module A14                                          => passes the check
+WARNING: Detected access to binding `Main.A14` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T, y::T)::Union{M,S} where {T <: Union{M,S}}; x; end => Main.A14.M()
+   module A15                                          => passes the check
+WARNING: Detected access to binding `Main.A15` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::Vec{Union{M,S}} where {T <: Union{M,S}}; x; end => RAISES MethodError: MethodError: Cannot `convert` an object of type  |   Main.A15.Vec{Main.A15.M} to an object of type  |   Main.A15.Vec{Union{Main.A15.M, Main.A15.S}} | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   (::Type{Main.A15.Vec{T}} where T)(::Any, !Matched::
+   module A16                                          => passes the check
+WARNING: Detected access to binding `Main.A16` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `A16.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::Vec{Union{M,S}})::M; M(); end
+function f(x::Vec{T})::M where {T <: Union{M,S}}; g(x); end => RAISES MethodError: MethodError: no method matching g(::Main.A16.Vec{Main.A16.M}) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(!Matched::Main.A16.Vec{Union{Main.A16.M, Main.A16.S}}) |    @ Main.A16 none:12 | 
+   module A17                                          => passes the check
+WARNING: Detected access to binding `Main.A17` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `A17.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::Vec{T}, y::T)::M where {T}; M(); end
+function f(x::Vec{T}, y::S)::M where {T <: Union{M,S}}; g(x, y); end => RAISES MethodError: MethodError: no method matching g(::Main.A17.Vec{Main.A17.M}, ::Main.A17.S) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(::Main.A17.Vec{T}, !Matched::T) where T |    @ Main.A17 none:12 | 
+   module A18                                          => passes the check
+WARNING: Detected access to binding `Main.A18` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    struct C; a::Vec{Union{M,S}}; end
+function f(x::Vec{T})::C where {T <: Union{M,S}}; C(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type  |   Main.A18.Vec{Main.A18.M} to an object of type  |   Main.A18.Vec{Union{Main.A18.M, Main.A18.S}} | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   (::Type{Main.A18.Vec{T}} where T)(::Any, !Matched::
+   module A19                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.A19 refused 1 of 6 methods |   f: nomethod: no method: Tuple{typeof(convert), Type{Main.A19.M}, Main.A19.S} (none:12)
+WARNING: Detected access to binding `Main.A19` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::M where {T <: Union{M,S}}; x; end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.A19.S to an object of type Main.A19.M | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+== a struct made of values of a type with a variable in it
+   module A21                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.A21 refused 1 of 6 methods |   f: nomethod: no method for some type under the bound: Tuple{Type{Main.A21.Vec}, Main.A21.Vec{T}, Main.A21.Vec{T}} (none:12)
+WARNING: Detected access to binding `Main.A21` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec(x, x); end => Main.A21.Vec{Main.A21.Vec{Main.A21.M}}(Main.A21.Vec{Main.A21.M}(Main.A21.M(), Main.A21.M()), Main.A21.Vec{Main.A21.M}(Main.A21.M(), Main.A21.M()))
+   module A22                                          => passes the check
+WARNING: Detected access to binding `Main.A22` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T, y::T)::T where {T}; x; end
+function f(x::Vec{T})::Vec{T} where {T}; g(x, x); end => Main.A22.Vec{Main.A22.M}(Main.A22.M(), Main.A22.M())
+   module A23                                          => passes the check
+WARNING: Detected access to binding `Main.A23` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    struct One{T}; a::T; end
+function f(x::Vec{T})::One{Vec{T}} where {T}; One(x); end => Main.A23.One{Main.A23.Vec{Main.A23.M}}(Main.A23.Vec{Main.A23.M}(Main.A23.M(), Main.A23.M()))
+   module A24                                          => passes the check
+WARNING: Detected access to binding `Main.A24` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec{Vec{T}}(x, x); end => Main.A24.Vec{Main.A24.Vec{Main.A24.M}}(Main.A24.Vec{Main.A24.M}(Main.A24.M(), Main.A24.M()), Main.A24.Vec{Main.A24.M}(Main.A24.M(), Main.A24.M()))
+== the operation's own name as an argument's
+   module E1                                           => passes the check
+   run    op(Dynamic{X}(M()))                          => RAISES MethodError: MethodError: objects of type Dynamic{Main.E1.X} are not callable. | In case you did not try calling it explicitly, check if a Dynamic{Main.E1.X} has been passed as an argument to a method that expects a callable instead. | The object of type `Dynamic{Main.E1.X}` exists, but no method is defined for this combination of argument t
+== a narrower method with another result, defined after and before
+   module B11                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B11 refused 1 of 10 methods |   f: result: returns Main.B11.M, outside the declared Main.B11.Vec{Main.B11.M} (none:18)
+WARNING: Detected access to binding `Main.B11` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::T where {T}; x; end
+function f(x::Vec{M})::M; x.a; end
+function g(x::T)::T where {T}; f(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B11.M to an object of type Main.B11.Vec{Main.B11.M} | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   (::Type{Main.B11.Vec{T}} where T)(::Any, !Matched::Any) |    @ Main.B11 none:8 |   convert(::T
+   module B12                                          => REFUSED DeclarationError: DeclarationError: @declare f(::T)::T where {T}: it overlaps f(::Main.B12.Vec{Main.B12.M})::Main.B12.M (Main.B12, none:17), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Main.B12.M, or a signature that does not overlap
+WARNING: Detected access to binding `Main.B12` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{M})::M; x.a; end
+function f(x::T)::T where {T}; x; end
+function g(x::T)::T where {T}; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B12` | Suggestion: check for spelling errors or missing imports.
+   module B13                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B13 refused 1 of 10 methods |   f: result: returns Main.B13.S, outside the declared Main.B13.M (none:18)
+WARNING: Detected access to binding `Main.B13` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::M where {T<:X}; op(x); end
+function f(x::N)::S; S(); end
+function g(x::T)::M where {T<:X}; f(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B13.S to an object of type Main.B13.M | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+== a narrower method at a trait or a union: its result at each value, and not at the signature alone; N and S are in Y
+   module B81                                          => passes the check
+WARNING: Detected access to binding `Main.B81` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T)::T where {T}; x; end
+function f(x::T)::T where {T}; g(x); end
+function g(x::Y)::Dynamic{Y}; Dynamic{Y}(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Dynamic{Main.B81.Y} to an object of type Main.B81.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B82                                          => passes the check
+WARNING: Detected access to binding `Main.B82` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T)::T where {T}; x; end
+function f(x::T)::T where {T}; g(x); end
+function g(x::Union{M,S})::Union{M,S}; M(); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B82.M to an object of type Main.B82.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B83                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B83 refused 1 of 10 methods |   g: result: returns Main.B83.N, outside the declared Dynamic{arg 1} (none:19)
+WARNING: Detected access to binding `Main.B83` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T)::T where {T}; x; end
+function f(x::T)::T where {T}; g(x); end
+function g(x::Y)::Y; N(); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B83.N to an object of type Main.B83.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B84                                          => passes the check
+WARNING: Detected access to binding `Main.B84` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T)::T where {T}; x; end
+function f(x::T)::T where {T}; g(x); end
+function g(x::Union{M,S})::Union{M,S}; x; end => Main.B84.S()
+   module B85                                          => passes the check
+WARNING: Detected access to binding `Main.B85` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function g(x::T)::T where {T}; x; end
+function f(x::T)::T where {T}; g(x); end
+function g(x::Y)::Y; x; end => Main.B85.S()
+== an exported helper that passes only because nothing is asked of the membership
+   module B21                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B21 refused 1 of 8 methods |   f: nomethod: no method for some type under the bound: Tuple{Main.B21.var"#oy", Main.B21.Vec{T}} (none:18)
+WARNING: Detected access to binding `Main.B21` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B21.oy` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    @implement Y Vec{T} where {T}
+function f(x::Vec{T})::M where {T}; oy(x); end => RAISES MethodError: MethodError: no method matching oy(::Main.B21.Vec{Main.B21.M}) | The function `oy` exists, but no method is defined for this combination of argument types. | Hint: `oy` is declared `oy(x::Y)::M` by Y |  | Closest candidates are: |   oy(!Matched::Main.B21.N) |    @ Main.B21 none:15 |   oy(!Matched::Main.B21.S) |    @ Main.B21 non
+   module B22                                          => passes the check
+WARNING: Detected access to binding `Main.B22` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    @implement Y Vec{T} where {T}
+function f(x::Vec{T})::M where {T}; g(x); end
+function g(x::T)::M where {T<:Y}; oy(x); end => RAISES ImplementError: ImplementError: Main.B22.Vec{Main.B22.M} cannot be a member of Main.B22.Y |   - no method serves oy(x::Y)::M at Main.B22.Vec{Main.B22.M}
+== a membership that comes after two methods, and brings their results into conflict
+   module B31                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B31 refused 1 of 11 methods |   f: result: returns Main.B31.S, outside the declared Union{} (none:17)
+WARNING: Detected access to binding `Main.B31` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::S; S(); end
+function f(x::T)::T where {T<:X}; x; end
+function g(x::T)::T where {T<:X}; f(x); end
+op(x::M)::M = x
+@implement X M => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B31.S to an object of type Main.B31.M | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B32                                          => REFUSED DeclarationError: DeclarationError: @declare f(::T)::T<:Main.B32.X where {T <: Main.B32.X}: it overlaps f(::Main.B32.M)::Main.B32.S (Main.B32, none:19), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Main.B32.S, or a signature that does not overlap
+WARNING: Detected access to binding `Main.B32` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    op(x::M)::M = x
+@implement X M
+function f(x::M)::S; S(); end
+function f(x::T)::T where {T<:X}; x; end
+function g(x::T)::T where {T<:X}; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B32` | Suggestion: check for spelling errors or missing imports.
+   module B33                                          => passes the check
+WARNING: Detected access to binding `Main.B33` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::S; S(); end
+function f(x::X)::X; x; end
+function g(x::X)::X; f(x); end
+op(x::M)::M = x
+@implement X M => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B33.S to an object of type Main.B33.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B34                                          => passes the check
+WARNING: Detected access to binding `Main.B34` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::S; S(); end
+function f(x::X)::X; x; end
+function g(x::T)::X where {T<:X}; f(x); end
+op(x::M)::M = x
+@implement X M => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B34.S to an object of type Main.B34.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+   module B35                                          => REFUSED DeclarationError: DeclarationError: @declare f(::Main.B35.X)::Main.B35.X: it overlaps f(::Main.B35.M)::Main.B35.S (Main.B35, none:19), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Main.B35.S, or a signature that does not overlap
+WARNING: Detected access to binding `Main.B35` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    op(x::M)::M = x
+@implement X M
+function f(x::M)::S; S(); end
+function f(x::X)::X; x; end
+function g(x::X)::X; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B35` | Suggestion: check for spelling errors or missing imports.
+   module B36                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B36 refused 1 of 11 methods |   f: result: returns Main.B36.S, outside the declared Main.B36.X (none:20)
+WARNING: Detected access to binding `Main.B36` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    op(x::M)::M = x
+@implement X M
+function f(x::X)::X; x; end
+function f(x::M)::S; S(); end
+function g(x::X)::X; f(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B36.S to an object of type Main.B36.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
+== two right methods, in both orders
+   module B41                                          => REFUSED DeclarationError: DeclarationError: @declare f(::T)::T where {T}: it overlaps f(::Main.B41.Vec{T})::Main.B41.Vec{T} where {T} (Main.B41, none:17), and their results do not nest where both apply: the narrower signature's result lies within the wider one's (rule 22). Declare a result within Main.B41.Vec{T}, or a signature that does not overlap
+WARNING: Detected access to binding `Main.B41` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T})::Vec{T} where {T}; x; end
+function f(x::T)::T where {T}; x; end => Main.B41.M()
+   module B42                                          => passes the check
+WARNING: Detected access to binding `Main.B42` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::T where {T}; x; end
+function f(x::Vec{T})::Vec{T} where {T}; x; end => Main.B42.M()
+== a method replaced by one with another result
+   module B51                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B51 refused 1 of 8 methods |   f: result: returns Main.B51.M, outside the declared Main.B51.S (none:18)
+WARNING: Detected access to binding `Main.B51` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M)::S; S(); end
+function f(x::M)::M; x; end => Main.B51.M()
+== two methods of the module that tie
+   module B71                                          => passes the check
+WARNING: Detected access to binding `Main.B71` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B71.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T}, y::Q)::M where {T,Q}; M(); end
+function f(x::T, y::Vec{Q})::M where {T,Q}; M(); end
+function g(x::Vec{T})::M where {T}; f(x, x); end => RAISES MethodError: MethodError: f(::Main.B71.Vec{Main.B71.M}, ::Main.B71.Vec{Main.B71.M}) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B71.Vec{Q}) where {T, Q} |     @ Main.B71 none:18 |   f(x::Main.B71.Vec{T}, y::Q) where {T, Q} |     @ Main.B71 none:17 |  | Possible fix, define |   f(::T, ::Union{Q, Q}) where {T, Q, Q<:Main.B71.Vec{Q}, T<:
+   module B72                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B72 refused 1 of 10 methods |   g: nomethod: no method takes the call: Tuple{Main.B72.var"#f", Main.B72.Vec{Main.B72.M}, Main.B72.Vec{Main.B72.M}} (none:19)
+WARNING: Detected access to binding `Main.B72` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B72.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::Vec{T}, y::Q)::M where {T,Q}; M(); end
+function f(x::T, y::Vec{Q})::M where {T,Q}; M(); end
+function g(x::Vec{M})::M; f(x, x); end => RAISES MethodError: MethodError: f(::Main.B72.Vec{Main.B72.M}, ::Main.B72.Vec{Main.B72.M}) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B72.Vec{Q}) where {T, Q} |     @ Main.B72 none:18 |   f(x::Main.B72.Vec{T}, y::Q) where {T, Q} |     @ Main.B72 none:17 |  | Possible fix, define |   f(::T, ::Union{Q, Q}) where {T, Q, Q<:Main.B72.Vec{Q}, T<:
+   module B73                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B73 refused 1 of 10 methods |   g: nomethod: no method takes the call: Tuple{Main.B73.var"#f", Main.B73.M, Main.B73.M} (none:19)
+WARNING: Detected access to binding `Main.B73` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B73.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M, y::T)::M where {T}; M(); end
+function f(x::T, y::M)::M where {T}; M(); end
+function g(x::M)::M; f(x, x); end => RAISES MethodError: MethodError: f(::Main.B73.M, ::Main.B73.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B73.M) where T |     @ Main.B73 none:18 |   f(x::Main.B73.M, y::T) where T |     @ Main.B73 none:17 |  | Possible fix, define |   f(::Main.B73.M, ::Main.B73.M) | 
+   module B74                                          => passes the check
+WARNING: Detected access to binding `Main.B74` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B74.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M, y::T)::M where {T}; M(); end
+function f(x::T, y::M)::M where {T}; M(); end
+function g(x::T, y::M)::M where {T}; f(x, y); end => RAISES MethodError: MethodError: f(::Main.B74.M, ::Main.B74.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B74.M) where T |     @ Main.B74 none:18 |   f(x::Main.B74.M, y::T) where T |     @ Main.B74 none:17 |  | Possible fix, define |   f(::Main.B74.M, ::Main.B74.M) | 
+   module B75                                          => passes the check
+WARNING: Detected access to binding `Main.B75` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B75.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M, y::T)::M where {T}; M(); end
+function f(x::T, y::M)::M where {T}; M(); end
+function g(x::T, y::T)::M where {T}; f(M(), x); end => RAISES MethodError: MethodError: f(::Main.B75.M, ::Main.B75.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B75.M) where T |     @ Main.B75 none:18 |   f(x::Main.B75.M, y::T) where T |     @ Main.B75 none:17 |  | Possible fix, define |   f(::Main.B75.M, ::Main.B75.M) | 
+WARNING: method f at f(B76.M, B76.X) is ambiguous for B76.M, a member of B76.X, with the method at f(B76.X, B76.M); a method at f(B76.M, B76.M) would resolve it
+   module B76                                          => passes the check
+WARNING: Detected access to binding `Main.B76` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `B76.f` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::M, y::X)::M; M(); end
+function f(x::X, y::M)::M; M(); end
+function g(x::T, y::M)::M where {T<:X}; f(x, y); end
+op(x::M)::M = x
+@implement X M => RAISES MethodError: MethodError: f(::Main.B76.M, ::Main.B76.M) is ambiguous. |  | Candidates: |   f(x::Main.B76.X, y::Main.B76.M) |     @ Main.B76 none:18 |   f(x::Main.B76.M, y::Main.B76.X) |     @ Main.B76 none:17 | 
+== x isa X, and then the value as its own type
+   module B61                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B61 refused 1 of 8 methods |   f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{T}, TraitWorld.StandIns.Opaque_100007_under_MainB61X}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (none:17) |   f:
+WARNING: Detected access to binding `Main.B61` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+   run    function f(x::T)::T where {T}; x isa X ? x : x; end => Main.B61.M()
+== who adds a member: P and Q, each fully typed
+-- P:    Q: oy(x::S)::M = M(); @implement Y S
+   module Pq1                                          => passes the check
+   module Qq1                                          => passes the check
+-- P: oy(x::N)::M = M(); @implement Y N   Q: oy(x::S)::M = M(); @implement Y S
+   module Pq2                                          => passes the check
+   module Qq2                                          => REFUSED DeclarationError: DeclarationError: `oy(x::Main.Qq2.S)` at none:7 (Main.Qq2) lies in no declared signature of `oy` (`oy(::Main.Pq2.N)::Main.Pq2.M`): only Main.Pq2, its owner, adds a form of call (traits §6.8)
+-- P: oy(x::N) = M(); @implement Y N   Q: oy(x::S)::M = M(); @implement Y S
+   module Pq3                                          => passes the check
+   module Qq3                                          => passes the check
+-- P: oy(x::N)::M = M(); @implement Y N   Q: oy(x::S) = M(); @implement Y S
+   module Pq4                                          => passes the check
+   module Qq4                                          => REFUSED DeclarationError: DeclarationError: `oy(x::Main.Qq4.S)` at none:7 (Main.Qq4) lies in no declared signature of `oy` (`oy(::Main.Pq4.N)::Main.Pq4.M`): only Main.Pq4, its owner, adds a form of call (traits §6.8)
+-- P: oy(x::N)::M = M(); @implement Y N   Q: @implement Y S; oy(x::S)::M = M()
+   module Pq5                                          => passes the check
+   module Qq5                                          => REFUSED ImplementError: ImplementError: Main.Qq5.S cannot be a member of Main.Pq5.Y |   - no method serves oy(x::Y)::M at Main.Qq5.S
+WARNING: Detected access to binding `Main.Pc1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc4` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc5` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc6` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc7` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc8` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc9` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc10` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc11` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc12` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc13` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc14` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc15` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc16` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc17` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc18` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc19` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc20` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc21` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc22` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc23` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc24` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc25` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc26` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc27` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc28` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc29` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc30` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc31` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc32` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc33` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc34` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc35` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.Pc36` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+== a value known by Y where X is asked; N is in Y and not in X
+oy(x::Y, y::Self)::M    result ::X          PASSES    f(N()): MethodError
+oy(x::Y, y::Self)::M    field ::X           PASSES    f(N()): MethodError
+oy(x::Y, y::Self)::M    Vec{X}(x, x)        PASSES    f(N()): MethodError
+oy(x::Y, y::Self)::M    argument ::X        refused   f(N()): MethodError
+oy(x::Y, y::Self)::M    argument T<:X       refused   f(N()): MethodError
+oy(x::Y, y::Self)::M    box of X            refused   f(N()): TypeError
+oy(x::Y, y::Self)::M    value known as Y    refused   f(N()): MethodError
+oy(x::Y, y::Self)::M    no bound            refused   f(N()): MethodError
+oy(x::Y, y::Self)::M    no bound, box       refused   f(N()): TypeError
+oy(x::Y)::Self          result ::X          PASSES    f(N()): MethodError
+oy(x::Y)::Self          field ::X           PASSES    f(N()): MethodError
+oy(x::Y)::Self          Vec{X}(x, x)        PASSES    f(N()): MethodError
+oy(x::Y)::Self          argument ::X        refused   f(N()): MethodError
+oy(x::Y)::Self          argument T<:X       refused   f(N()): MethodError
+oy(x::Y)::Self          box of X            refused   f(N()): TypeError
+oy(x::Y)::Self          value known as Y    refused   f(N()): MethodError
+oy(x::Y)::Self          no bound            refused   f(N()): MethodError
+oy(x::Y)::Self          no bound, box       refused   f(N()): TypeError
+oy(x::Y)::Vec{Self}     result ::X          refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     field ::X           PASSES    f(N()): MethodError
+oy(x::Y)::Vec{Self}     Vec{X}(x, x)        refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     argument ::X        refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     argument T<:X       refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     box of X            refused   f(N()): TypeError
+oy(x::Y)::Vec{Self}     value known as Y    refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     no bound            refused   f(N()): MethodError
+oy(x::Y)::Vec{Self}     no bound, box       refused   f(N()): TypeError
+oy(x::Y)::M             result ::X          refused   f(N()): MethodError
+oy(x::Y)::M             field ::X           PASSES    f(N()): MethodError
+oy(x::Y)::M             Vec{X}(x, x)        refused   f(N()): MethodError
+oy(x::Y)::M             argument ::X        refused   f(N()): MethodError
+oy(x::Y)::M             argument T<:X       refused   f(N()): MethodError
+oy(x::Y)::M             box of X            refused   f(N()): TypeError
+oy(x::Y)::M             value known as Y    refused   f(N()): MethodError
+oy(x::Y)::M             no bound            refused   f(N()): MethodError
+oy(x::Y)::M             no bound, box       refused   f(N()): TypeError
+== an operation with `Self` twice, at a box that the code names (1263): in the trait's module with a member there, without one, in another module
+   module D1                                           => passes the check
+   module D2                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.D2 refused 1 of 3 methods |   f: dispatch: left to dispatch at the module's own function: Tuple{Main.D2.var"#op", Any, TraitWorld.StandIns.Opaque_100018_under_MainD2X} (a method takes a part of Any) (none:6) |   f: nomethod: no method for some type under the bound: Tuple{Main.D2.var"#op", Any
+   run    f(box) in D2                                 => RAISES MethodError: MethodError: no method matching op(::Main.D2.M, ::Dynamic{Main.D2.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D2.M, !Matched::Main.D2.M) |    @ Main.D2 none:7 |   op(!Matched::Compi
+   module D3                                           => passes the check
+   module D4                                           => passes the check
+   run    f(box) in D4                                 => RAISES MethodError: MethodError: no method matching op(::Main.D3.M, ::Dynamic{Main.D3.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D3.M, !Matched::Main.D3.M) |    @ Main.D3 none:7 |   op(!Matched::Compi
+   module D5                                           => passes the check
+   run    f(box) in D5, by a variable                  => RAISES MethodError: MethodError: no method matching op(::Main.D5.M, ::Dynamic{Main.D5.X}) | The function `op` exists, but no method is defined for this combination of argument types. | Hint: `op` is declared `op(x::X, y::Self)::M` by X |  | Closest candidates are: |   op(::Main.D5.M, !Matched::Main.D5.M) |    @ Main.D5 none:7 |   op(!Matched::Compi
+== a variable bounded by a union, with Julia's own vectors
+   module V1                                           => passes the check
+   run    f([1.5])                                     => RAISES MethodError: MethodError: no method matching g(::Vector{Float64}, ::Int64) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(::Vector{T}, !Matched::T) where T |    @ Main.V1 none:5 | 
+   module V2                                           => passes the check
+   run    f([1])                                       => RAISES MethodError: MethodError: no method matching g(::Vector{Int64}) | The function `g` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   g(!Matched::Vector{Union{Float64, Int64}}) |    @ Main.V2 none:5 | 
+WARNING: Detected access to binding `Main.W1` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W1.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W2` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W2.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W3` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W3.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W4` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W4.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W5` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W5.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W6` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W6.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W7` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W7.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W8` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W8.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W9` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W10` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W11` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W12` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W13` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W13.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W14` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W14.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W15` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W16` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W17` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W17.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.W18` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `W18.g` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+== a value known by its trait, read at its box; M and S in X, no box among the values
+g(::Dynamic{X}) at x::X                   op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching g(::Main.W1.M) | The function `g` exists, but no method is define
+g(::Dynamic{X}) at x::X                   op(x::X, y::Self)::M  PASSES   the run: MethodError: MethodError: no method matching g(::Main.W2.M) | The function `g` exists, but no method is define
+g(::Dynamic{X}) at T<:X                   op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching g(::Main.W3.M) | The function `g` exists, but no method is define
+g(::Dynamic{X}) at T<:X                   op(x::X, y::Self)::M  refused  the run: MethodError: MethodError: no method matching g(::Main.W4.M) | The function `g` exists, but no method is define
+g(::T, ::T) at x::X, y::X                 op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching g(::Main.W5.M, ::Main.W5.S) | The function `g` exists, but no met
+g(::T, ::T) at x::X, y::X                 op(x::X, y::Self)::M  PASSES   the run: MethodError: MethodError: no method matching g(::Main.W6.M, ::Main.W6.S) | The function `g` exists, but no met
+g(::T, ::T) at T<:X, Q<:X                 op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching g(::Main.W7.M, ::Main.W7.S) | The function `g` exists, but no met
+g(::T, ::T) at T<:X, Q<:X                 op(x::X, y::Self)::M  refused  the run: MethodError: MethodError: no method matching g(::Main.W8.M, ::Main.W8.S) | The function `g` exists, but no met
+Vec(x, y) at x::X, y::X                   op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching Main.W9.Vec(::Main.W9.M, ::Main.W9.S) | The type `Main.W9.Vec` ex
+Vec(x, y) at x::X, y::X                   op(x::X, y::Self)::M  PASSES   the run: MethodError: MethodError: no method matching Main.W10.Vec(::Main.W10.M, ::Main.W10.S) | The type `Main.W10.Vec
+Vec(x, y)::Vec{Dynamic{X}} at x::X, y::X  op(x::X)::M           PASSES   the run: MethodError: MethodError: no method matching Main.W11.Vec(::Main.W11.M, ::Main.W11.S) | The type `Main.W11.Vec
+Vec(x, y)::Vec{Dynamic{X}} at x::X, y::X  op(x::X, y::Self)::M  PASSES   the run: MethodError: MethodError: no method matching Main.W12.Vec(::Main.W12.M, ::Main.W12.S) | The type `Main.W12.Vec
+two fields typed X at g(T,T)              op(x::X)::M           refused  the run: MethodError: MethodError: no method matching g(::Main.W13.M, ::Main.W13.S) | The function `g` exists, but no m
+two fields typed X at g(T,T)              op(x::X, y::Self)::M  refused  the run: MethodError: MethodError: no method matching g(::Main.W14.M, ::Main.W14.S) | The function `g` exists, but no m
+Vec{T}(x, x)::Vec{Dynamic{X}} at T<:X     op(x::X)::M           PASSES   the run: MethodError: MethodError: Cannot `convert` an object of type  |   Main.W15.Vec{Main.W15.M} to an object of typ
+Vec{T}(x, x)::Vec{Dynamic{X}} at T<:X     op(x::X, y::Self)::M  refused  the run: MethodError: MethodError: Cannot `convert` an object of type  |   Main.W16.Vec{Main.W16.M} to an object of typ
+Vec{T} to Vec{Dynamic{X}}                 op(x::X)::M           refused  the run: MethodError: MethodError: no method matching g(::Main.W17.Vec{Main.W17.M}) | The function `g` exists, but no m
+Vec{T} to Vec{Dynamic{X}}                 op(x::X, y::Self)::M  refused  the run: MethodError: MethodError: no method matching g(::Main.W18.Vec{Main.W18.M}) | The function `g` exists, but no m

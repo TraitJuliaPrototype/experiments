@@ -1,34 +1,49 @@
-node csp14c02, load 97.87 97.65 98.09, 2027-01-01T22:18:05+01:00, julia f8d7124bbc, TraitWorld eee5c84
+node csp14c03, load 95.32 96.18 97.95, 2027-01-01T22:50:40+01:00, julia ad32c3a416, TraitWorld eee5c84
    module Base0                                        => passes the check
+          13 entries; every method read: 33, refused 2
+            Vec (line 7) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            Vec (line 7) notyet: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
+            Vec (line 7) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{2}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            OneOf (line 8) notyet: nomethod: no method for some type of the call: Tuple{typeof(convert), Type, TraitWorld.Opaque{1}}; no declaration states this conversion: convert the value where both types are known, or take a value of the type
+            OneOf (line 8) notyet: notyet: not yet: Julia's undeclared typeof(convert) at an open value, its result at the bound Any (no declaration states it in the variable's terms)
 --- against A: the smallest that the search found
    module P0                                           => passes the check
+          0 entries; every method read: 2, refused 0
    run    beside(Vec{M}(M(), M()), M())                => Vec{M}(M(), M())
    run    beside(Vec{U}(M(), S()), S())                => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
    run    double(M())                                  => M()
    run    double(Dynamic{Adds}(M()))                   => RAISES MethodError: MethodError: no method matching plus(::M, ::Dynamic{Adds}) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(::M, !Matched::M) |    @ Main.Base0 none:13 |   plus(!Matched::Compiled{
 --- against B, C and D: an operation with the plain result `Self`, at a box
    module P1                                           => passes the check
+          0 entries; every method read: 2, refused 1
+            direct (line 5) refused: nomethod: no method for some type of the call: Tuple{Type{Vec}, Again, Dynamic{Again}}
    run    selfres(M())                                 => Vec{M}(M(), M())
    run    selfres(Dynamic{Again}(M()))                 => RAISES MethodError: MethodError: no method matching Vec(::M, ::Dynamic{Again}) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
    run    direct(Dynamic{Again}(M())): no variable     => RAISES MethodError: MethodError: no method matching Vec(::M, ::Dynamic{Again}) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
 --- against B without judging again: a narrower method comes later
    module P2                                           => passes the check
+          2 entries; every method read: 2, refused 0
    run    f(M(), S()), before                          => M()
    module P2later                                      => passes the check
+          3 entries; every method read: 7, refused 0
    run    f(M(), S()), after                           => RAISES MethodError: MethodError: no method matching both2(::M, ::S) | The function `both2` exists, but no method is defined for this combination of argument types. | Hint: `both2` is declared `both2(x::Mine, y::Self)::Self` by Mine |  | Closest candidates are: |   both2(!Matched::S, ::S) |    @ Main.P2later none:7 |   both2(::M, !Matched::M) |    @
 --- against C: the variable without a name and without a bound
    module P3                                           => passes the check
+          0 entries; every method read: 1, refused 0
    run    pairup(Vec{U}(M(), S()))                     => RAISES MethodError: MethodError: no method matching Vec(::M, ::S) | The type `Vec` exists, but no method is defined for this combination of argument types when trying to construct it. |  | Closest candidates are: |   Vec(::T, !Matched::T) where T |    @ Main.Base0 none:7 | 
    run    pairup(Vec{M}(M(), M()))                     => M()
    module P3b                                          => passes the check
+          0 entries; every method read: 2, refused 0
    run    handon(Vec{U}(M(), S())): right today        => M()
 --- against D: the annotation, and a union one level down
    module P4                                           => passes the check
+          2 entries; every method read: 4, refused 0
    run    ann(Vec{M}(M(), M()))                        => true
    run    ann(Vec{U}(M(), S()))                        => RAISES MethodError: MethodError: no method matching yes(::M, ::S) | The function `yes` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   yes(::T, !Matched::T) where T |    @ Main.P4 none:6 | 
    run    addc(Vec{M}(M(), M()))                       => M()
    run    addc(Vec{U}(M(), S()))                       => RAISES MethodError: MethodError: no method matching plus(::M, ::S) | The function `plus` exists, but no method is defined for this combination of argument types. | Hint: `plus` is declared `plus(x::Adds, y::Self)::Self` by Adds |  | Closest candidates are: |   plus(!Matched::S, ::S) |    @ Main.Base0 none:14 |   plus(::M, !Matched::M) |    @ Main.B
 --- a value's type forgotten at a field that is not typed
    module P5                                           => passes the check
+          0 entries; every method read: 4, refused 0
    run    through(Vec{U}(M(), S()))                    => RAISES MethodError: MethodError: no method matching yes(::M, ::S) | The function `yes` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   yes(::T, !Matched::T) where T |    @ Main.P4 none:6 | 
    run    through(Vec{U}(M(), M()))                    => true

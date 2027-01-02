@@ -92,7 +92,7 @@ def handon : List Item := [.method { fn := "same2", vars := [{ name := "T" }], p
 /-- The smallest that the search found against A: `beside(v::Vec{T}, x::T)::Vec{T} = Vec(v.a, x)`, and `double(x::T)::T where {T<:Adds} = plus(x, x)`. -/
 def beside : List Item := [.method { fn := "beside", vars := [{ name := "T" }], params := [("v", vec T), ("x", T)], result := vec T, body := f "Vec" [v "a", .arg "x"] }]
 def double : List Item := [.method { fn := "double", vars := [{ name := "T", bound := .con "Adds" }], params := [("x", T)], result := T, body := f "plus" [.arg "x", .arg "x"] }]
-/-- the same as `selfres`, at a box that the code names -/
+/-- the same as `selfres`, at a box that the code names: the check sees an `Again` and a box, and refuses it -/
 def direct : List Item := [.method { fn := "direct", params := [("x", .box "Again")], result := vec (.box "Again"), body := f "Vec" [f "again" [.arg "x"], .arg "x"] }]
 /-- `pairup(v::Vec{<:Adds})::Adds = Vec(v.a, v.b).a` -/
 def pairup : List Item := [.method { fn := "pairup", vars := [{ name := "_1", bound := .con "Adds", named := false }], params := [("v", vec (.var "_1"))], result := .con "Adds", body := .field (f "Vec" [v "a", v "b"]) "a" }]
@@ -127,7 +127,6 @@ def gives (items : List Item) (fn : String) (args : List Val) (x : Val) (rule : 
 #guard lacks beside "beside" [mixed, s] "Vec"
 #guard lacks double "double" [box "Adds" m] "plus"
 #guard lacks selfres "selfres" [box "Again" m] "Vec"                      -- 1264: a plain result `Self`, at a box
-#guard lacks direct "direct" [box "Again" m] "Vec"                        -- the same, and no variable
 #guard lacks pairup "pairup" [mixed] "Vec"                                -- 1206, and no operation
 #guard lacks ann "ann" [mixed] "same1"                                    -- 1181, at a variable
 #guard lacks narrowerLater "callg" [m, s] "plus"                          -- 1266: a narrower method that comes later
@@ -184,6 +183,40 @@ def ft : Val := .obj (.con "Ft") []
 #guard gives ([add] ++ later) "add" [pair (.con "Ft") ft ft] ft
 #guard gives ([toint, nar] ++ later) "nar" [ft] (.obj int [])
 
+/-! ## What the comparison with the build corrected (E-1031): `build/differ.jl`, `build/plain.jl`
+
+Each rule of dispatch, by two methods `p` and `q` that both take the call: which one is narrower, or neither. -/
+
+def sig (vars : List Var) (params : List Ty) : Method := { fn := "p", vars, params := ["x", "y", "z"].zip params, body := .arg "x" }
+def w0 : World := (load A (base ++ col)).toOption.getD {}
+def order (p q : Method) : Bool × Bool := (w0.narrower p q, w0.narrower q p)
+def tv : List Var := [{ name := "T" }]
+def tx : List Var := [{ name := "T", bound := .con "Adds" }]
+#guard order (sig tv [vec T]) (sig tx [T]) == (true, false)             -- a closed type comes before a trait, whether it is in it or not (traits §6.2)
+#guard order (sig tv [vec (vec T)]) (sig tx [vec T]) == (true, false)   -- inside a parameter too
+#guard order (sig tv [T, .con "Adds"]) (sig tv [T, T]) == (true, false)   -- argument by argument, from here on as in v1.13.2
+#guard order (sig tv [M, M, T]) (sig tv [M, T, T]) == (true, false)
+#guard order (sig tx [.con "Adds", M]) (sig tx [T, T]) == (true, false)
+#guard order (sig tv [M, .any]) (sig tv [T, T]) == (false, false)
+#guard order (sig tx [M, .any]) (sig tx [T, T]) == (false, false)
+-- a union that holds a part of an abstract type comes before it; of two unions that share a part, neither
+def w1 : World := (load A [.abstract "Ab", .struct "M", .struct "S" [] [] (.con "Ab"), .struct "N"]).toOption.getD {}
+def order1 (p q : List Ty) : Bool × Bool := (w1.narrower (sig [] p) (sig [] q), w1.narrower (sig [] q) (sig [] p))
+#guard order1 [U] [.con "Ab"] == (true, false)
+#guard (w1.narrower (sig [{ name := "T", bound := U }] [T]) (sig [] [.con "Ab"]), w1.narrower (sig [] [.con "Ab"]) (sig [{ name := "T", bound := U }] [T])) == (true, false)   -- a variable bounded by it too
+#guard order1 [U] [.union (.con "N") S] == (false, false)
+#guard order1 [.union (.con "N") S] [.union M (.con "Ab")] == (true, false)
+#guard order1 [U, .any] [.con "Ab", M] == (false, false)
+-- a type comes before an abstract type that it is declared under, at other parameters too
+def w2 : World := (load A [.struct "M", .struct "N", .abstract "Am" ["T"], .struct "Va" ["T"] [("a", T)] (.app "Am" [T])]).toOption.getD {}
+def order2 (p q : List Ty) : Bool × Bool := (w2.narrower (sig tv p) (sig tv q), w2.narrower (sig tv q) (sig tv p))
+#guard order2 [.app "Va" [T]] [.app "Am" [M]] == (true, false)
+#guard order2 [.app "Va" [T], .any] [.app "Am" [M], .con "N"] == (false, false)
+#guard w2.narrower (sig tv [.app "Va" [T]]) (sig tv [.app "Am" [T]])
+-- a box takes an operation's other `Self` only where the trait takes it: no method of `plus` at `(box, Vec{M})`
+#guard w0.pick "plus" [.box "Adds", vec M] matches .none
+#guard w0.pick "plus" [.box "Adds", M] matches .one ..
+
 /-! ## Wrong, and refused by the check -/
 
 def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] rule).isNone
@@ -191,6 +224,32 @@ def refused (items : List Item) (rule : Rule := A) : Bool := (run items "" [] ru
 #guard refused [.method { fn := "bad", vars := [{ name := "T" }], params := [("v", vec T)], body := f "plus" [v "a", v "b"] }]
 -- the union is written, and the pair without a method is seen
 #guard refused [.method { fn := "bad", params := [("v", vec U)], body := f "plus" [v "a", v "b"] }]
+#guard refused direct
+-- `tst(x::Vec{T}, y::M)::Vec{T} where {T} = x isa Vec{M} ? y : x`: the branch is taken where `T` is `M` (E-1031)
+#guard refused [.method { fn := "tst", vars := [{ name := "T" }], params := [("x", vec T), ("y", M)], result := vec T, body := .test "x" (vec M) (.arg "y") (.arg "x") }]
+-- `g(x::T)::T where {T} = x`, then `g(x::Adds)::Dynamic{Adds}`: a caller that knows its `T` gets a box. The build takes it (1314)
+def idg : Item := .method { fn := "g", vars := [{ name := "T" }], params := [("x", T)], result := T, body := .arg "x" }
+#guard refused [idg, .method { fn := "g", params := [("x", .con "Adds")], result := Ty.box "Adds", body := .new (Ty.box "Adds") [.arg "x"] }]
+-- `g(x::Col)::Col = x`, then `g(x::Vec{T})::Any where {T}`: they overlap at a `Vec` that is in the trait
+#guard refused (col ++ [.method { fn := "g", params := [("x", .con "Col")], result := .con "Col", body := .arg "x" },
+  .method { fn := "g", vars := [{ name := "T" }], params := [("x", vec T)], result := .any, body := .arg "x" }])
+-- `g(x::T, y::T)::T where {T} = x`, then `g(x::T, y::Adds)::Adds`: at two values of one type
+#guard refused [.method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", T)], result := T, body := .arg "x" },
+  .method { fn := "g", vars := [{ name := "T" }], params := [("x", T), ("y", .con "Adds")], result := .con "Adds", body := .arg "y" }]
+-- `g(x::T)::T where {T} = x`, then `g(x::Union{M,S})::Union{M,S}`: a caller with an `M` may get an `S`
+#guard refused [idg, .method { fn := "g", params := [("x", U)], result := U, body := .arg "x" }]
+-- the same with an abstract type: `g(x::Ab)::Ab`, where a caller with a `K` may get an `L`
+#guard refused [.abstract "Ab", .struct "K" [] [] (.con "Ab"), .struct "L" [] [] (.con "Ab"), idg, .method { fn := "g", params := [("x", .con "Ab")], result := .con "Ab", body := f "L" [] }]
+-- and where a variable stands for a trait: `g(x::Vec{<:Adds}, y::T)::T`, then `g(x::Vec{T}, y::T)::T = x.a`, at a `Vec{Adds}` with an `S` and an `M`
+def addsT : Var := { name := "T", bound := .con "Adds" }
+#guard refused [.method { fn := "g", vars := [{ name := "_1", bound := .con "Adds", named := false }, addsT], params := [("x", vec (.var "_1")), ("y", T)], result := T, body := .arg "y" },
+  .method { fn := "g", vars := [addsT], params := [("v", vec T), ("y", T)], result := T, body := v "a" }]
+-- two methods that tie at every call, and two that tie at `M` alone: the check asks for a method at the stand-in, and `S4` is silent on a tie (E-1031)
+def tq : Ty := .var "Q"
+def tie (fn : String) (ps : List Ty) (body : Ex) : Item :=
+  .method { fn, vars := ["T", "Q"].filterMap fun n => if ps.any (fun p => p == .var n || p == vec (.var n)) then some { name := n } else none, params := ["x", "y"].zip ps, result := M, body }
+#guard refused [tie "p" [vec T, tq] (f "M" []), tie "p" [T, vec tq] (f "M" []), tie "q" [vec T, M] (f "p" [.arg "x", .arg "x"])]
+#guard run [tie "p" [M, T] (f "M" []), tie "p" [T, M] (f "M" []), tie "q" [T, M] (f "p" [.arg "x", .arg "y"])] "q" [m, m] == some (.tied "p" [M, M])
 -- a membership without its method
 #guard refused [.struct "Ft", .implement { trait := "Adds", member := .con "Ft" }]
 
