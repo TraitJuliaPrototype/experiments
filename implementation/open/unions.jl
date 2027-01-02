@@ -1,6 +1,6 @@
 # The count that the decision on unions waits for: of the methods that name a type variable, which are right where a call binds it to a union
 # (`check_fully_typed(M; unions = true)`), and of each other one the lines that need one type. Lines for unions.py, which counts them.
-#     julia --project=<..> unions.jl port <module> | comp <package> | lib | programs <shard> <of>
+#     julia --project=<..> unions.jl port <module> | comp <package> | lib <shard> <of> | programs <shard> <of>
 #   M <module> <file:line> <name> <exported|internal> <all named variables> <those a call may bind to a union> <those that take one> <takes|one|alone|refused>
 #     (alone: no named variable that a call may bind to a union; refused: does not pass the check as shipped, not asked)
 #   F <the same first three> <own: the line is in the method's own text|in: in a method it calls> <kind> <file:line> <the message> <the source line>
@@ -25,10 +25,10 @@ function last_line(m::Method)
     end
     return l
 end
-function report(name, M, src = nothing; kinds = (:public, :foreign, :internal), pairs = nothing)
+naming(M, kinds) = [(m, k) for (m, k) in TW._package_methods(M) if k in kinds && m.sig isa UnionAll && !isempty(named(m))]
+function report(name, M, src = nothing; pairs = nothing, ms = naming(M, (:public, :foreign, :internal)), U = B.UnionCheck())
     text(f, l) = src === nothing ? line(string(f), l) : src
-    ms = [(m, k) for (m, k) in TW._package_methods(M) if k in kinds && m.sig isa UnionAll && !isempty(named(m))]
-    U = B.UnionCheck(); by = IdDict{Method,Any}(v.method => v for v in B.check_unions(Method[m for (m, _) in ms]; U))
+    by = IdDict{Method,Any}(v.method => v for v in B.check_unions(Method[m for (m, _) in ms]; U))
     for (m, k) in ms
         v = get(by, m, nothing); w = at(m.file, m.line)
         state = v !== nothing ? (B.takes_unions(v) ? "takes" : "one") : !B.passes_alone(U, m) ? "refused" : "alone"
@@ -95,8 +95,11 @@ elseif KIND == "comp"
     Base.invokelatest(report, ARGS[2], Base.require(Main, Symbol(ARGS[2])))
 elseif KIND == "lib"
     # the library has no module in a fully typed mode, and a check takes its own methods for machinery. `BaseTraits`, the traits of Base and their
-    # methods, is the part written as trait code: asked here as a package's
-    Base.invokelatest(report, "BaseTraits", TW.BaseTraits; kinds = (:machinery,))
+    # methods, is the part written as trait code: asked here as a package's, method by method (a reading that does not end loses the rest of its part)
+    Base.invokelatest() do
+        ms = sort!(naming(TW.BaseTraits, (:machinery,)); by = x -> (string(x[1].file), x[1].line, string(x[1].sig))); U = B.UnionCheck(); sh, of = parse(Int, ARGS[2]), parse(Int, ARGS[3])
+        for (i, mk) in enumerate(ms); i % of == sh || continue; println("L\t", i, "\t", length(ms), "\t", mk[1].name, "\t", at(mk[1].file, mk[1].line)); flush(stdout); report("BaseTraits", TW.BaseTraits; ms = [mk], U); end
+    end
 else
     const SH, OF = parse(Int, ARGS[2]), parse(Int, ARGS[3])
     for (i, l) in enumerate(eachline(joinpath(@__DIR__, "..", "noread", "programs.txt")))

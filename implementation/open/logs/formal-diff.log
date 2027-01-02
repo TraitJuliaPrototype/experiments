@@ -1,0 +1,73 @@
+before  stage  kind
+     1      1  member: model refused (no), build taken
+     1      1  method: model refused (no), build taken
+     2      1  method: model refused (no, a conversion), build taken
+    23      1  method: model refused (result at a box), build taken
+     2      1  method: model refused (result at a trait), build taken
+     1      1  method: model refused (result at a type with parameters), build taken
+     2      2  method: model refused (result at a type), build taken
+    12     11  method: model taken, build notyet nomethod, a function
+     3      2  method: model taken, build notyet notyet, a function
+     0      1  method: model taken, build refused builtin, a constructor
+    20      2  method: model taken, build refused dispatch, a constructor
+    89      0  method: model taken, build refused dispatch, a conversion
+    11      8  method: model taken, build refused dispatch, a function
+     1      8  method: model taken, build refused nomethod
+   263    262  method: model taken, build refused nomethod, a constructor
+    42     30  method: model taken, build refused nomethod, a conversion
+     6      8  method: model taken, build refused nomethod, a function
+     1      0  method: model taken, build refused result
+    68     69  method: model taken, build refused result, a function
+    37     24  method: model taken, build refused undeclared
+   122    122  pair, neither narrower: model taken, build refused
+    43     43  pair, one narrower: model taken, build refused
+     5      3  pair: model refused, build taken
+     1      1  run: model value, build ImplementError
+
+changed at one definition:
+    89  method: model taken, build refused dispatch, a conversion  ->  agree
+    23  method: model refused (result at a box), build taken  ->  agree
+    18  method: model taken, build refused dispatch, a constructor  ->  agree
+    13  method: model taken, build refused undeclared  ->  agree
+    12  method: model taken, build refused nomethod, a conversion  ->  agree
+     7  agree  ->  method: model taken, build refused nomethod
+     3  method: model taken, build refused dispatch, a function  ->  agree
+     2  pair: model refused, build taken  ->  agree
+     1  method: model refused (no, a conversion), build taken  ->  agree
+     1  agree  ->  method: model taken, build refused dispatch, a function
+     1  method: model taken, build notyet nomethod, a function  ->  method: model taken, build refused nomethod, a function
+     1  method: model taken, build refused nomethod, a constructor  ->  method: model taken, build refused builtin, a constructor
+     1  method: model taken, build refused result  ->  method: model taken, build refused result, a function
+     1  method: model taken, build refused dispatch, a function  ->  method: model taken, build refused nomethod, a function
+     1  agree  ->  method: model refused (result at a box), build taken
+     1  method: model refused (result at a trait), build taken  ->  agree
+     1  method: model taken, build notyet notyet, a function  ->  agree
+
+where the two agreed before:
+  8.2000, method: model taken, build refused nomethod
+      function f(x::Dynamic{X})::Dynamic{X}; (x isa Vec{M} ? x.b : x); end 
+      build: a box of Main.P27.X made of a value that is not known to be one: Main.P27.M
+  8.2008, method: model taken, build refused nomethod
+      function f(x::Dynamic{X})::Dynamic{X}; (x isa M ? Vec{Any}(x, x) : x); end 
+      build: a box of Main.P40.X made of a value that is not known to be one: Main.P40.Vec{Any}
+  8.2133, method: model taken, build refused dispatch, a function
+      function f(x::Vec{T}, y::T)::Y where {T}; f(x, y); end 
+      build: an ambiguity for some type under the bound: Tuple{Main.P55.var"#f", Main.P55.Vec{TraitWorld.Opaque{1}}, TraitWorld.Opaque{1}}, of f at prog:16 and f at prog:15
+  8.2255, method: model taken, build refused nomethod
+      function h(x::Dynamic{X}, y::Union{M, S})::Dynamic{X}; (x isa Dynamic{Y} ? (x isa Union{M, S} ? y : y) : x); end 
+      build: a box of Main.P53.X made of a value that is not known to be one: Union{Main.P53.M, Main.P53.S}
+  8.2259, method: model taken, build refused nomethod
+      function f(x::Union{M, S}, y::Dynamic{X})::Dynamic{X}; (y isa Dynamic{Y} ? x : y); end 
+      build: a box of Main.P60.X made of a value that is not known to be one: Union{Main.P60.M, Main.P60.S}
+  8.231, method: model taken, build refused nomethod
+      function f(x::Dynamic{X})::Dynamic{X}; (x isa S ? Vec(x, x) : x); end 
+      build: a box of Main.P73.X made of a value that is not known to be one: Main.P73.Vec{Main.P73.S}
+  8.272, method: model taken, build refused nomethod
+      function g(x::Vec{<:Union{M, S}}, y::One{T})::Dynamic{X} where {T <: X}; (y isa Vec{M} ? y : h(x)); end 
+      build: a box of Main.P50.X made of a value that is not known to be one: Main.P50.Vec{Main.P50.S}
+  8.782, method: model refused (result at a box), build taken
+      function g(x::Vec{T}, y::T)::Dynamic{Y} where {T <: Y}; (y isa Union{M, S} ? x : x.a); end 
+      build: 
+  8.916, method: model taken, build refused nomethod
+      function f(x::Dynamic{X})::Dynamic{X}; (x isa Union{M, S} ? Vec{X}(x, x) : x); end 
+      build: a box of Main.P22.X made of a value that is not known to be one: Main.P22.Vec{Main.P22.X}

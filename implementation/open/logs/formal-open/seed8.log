@@ -1,5 +1,5 @@
-node csp14c11, load 44.97 43.33 42.74, 2027-01-02T03:04:17+01:00, julia c871c0bf98, TraitWorld b978695
-seed 8, 48 parts of 60 programs; source ffd8cf589
+node csp14c12, load 54.43 47.32 43.89, 2027-01-02T04:16:36+01:00, julia c871c0bf98, TraitWorld ca163f0
+seed 8, 48 parts of 60 programs; source f72b3e170
 48 of 48 parts done
       445  a checked module, the method is entered and the run lacks a method, on both
       781  calls asked in a checked module
@@ -37,11 +37,10 @@ seed 8, 48 parts of 60 programs; source ffd8cf589
 DISAGREEMENTS, by kind: how often, then the smallest programs
 
 == 262  method: model taken, build refused nomethod, a constructor
-   -- program 8.780, smallest, steps 0 0 0 0 0 1 1 1 1 1 1 2 3 3 3 3 7 0 0
-   # build: no method for some type under the bound: Tuple{Type{Main.P50.Vec}, Main.P50.Vec{TraitWorld.Opaque{1}}, Main.P50.Vec{TraitWorld.Opaque{1}}}
-   struct M;  end
+   -- program 8.1140, smallest, steps 0 0 0 0 0 0 0 0 0 0 0
+   # build: no method for some type under the bound: Tuple{Type{Main.P21.Vec}, Main.P21.Vec{TraitWorld.Opaque{1}}, Main.P21.Vec{TraitWorld.Opaque{1}}}
    struct Vec{T}; a::T; b::T end
-   function h(x::M, y::Vec{Q})::Vec{Q} where {Q}; Vec(y, y).b; end
+   function f(x::Vec{T})::Vec{Vec{T}} where {T}; Vec(x, x); end
 
 == 122  pair, neither narrower: model taken, build refused
    -- program 8.420, smallest, steps 0 0 0 0 0 0 0 0 2 3 3 3 3 4 6 7 0 0
@@ -53,16 +52,16 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
    function f(x::T, y::Vec{<:Union{M, S}})::T where {T}; x; end
 
 == 69  method: model taken, build refused result, a function
-   -- program 8.189, smallest, steps 0 2 2 2 2 2 6 6 6 11 11 0 4
-   # build: returns Main.P65.Vec{TraitWorld.Opaque{1}} at Tuple{Main.P65.var"#f", Main.P65.Vec{TraitWorld.Opaque{1}}}, a part of the declared `f(::T<:X) where {T<:Main.P65.X}`: outside its result Main.P65.X
+   -- program 8.1267, smallest, steps 0 0 2 2 5 5 5 5 5 5 5 5 13 13 3
+   # build: returns TraitWorld.StandIns.Opaque_1_under_MainP68X at Tuple{Main.P68.var"#h", Main.P68.Vec{TraitWorld.StandIns.Opaque_1_under_MainP68X}}, a part of the declared `h(::X)`: outside its result Dynamic{Main.P68.X}
    struct M;  end
    struct S;  end
    struct Vec{T}; a::T; b::T end
-   @trait X begin xop0(x0::X, x1::M)::M end
-   function xop0(x::Vec{Union{M, S}}, y::M)::M; x; end      # model: refused, result of xop0: Vec{Union{M, S}}
+   @trait X begin xop1(x0::X)::M end
+   function h(x::X)::Dynamic{X}; x; end
+   function h(x::Vec{T})::T where {T <: X}; x.a; end
+   function xop1(x::Vec{Union{M, S}})::M; M(); end
    @implement X Vec{Union{M, S}}
-   function f(x::T)::T where {T <: X}; x; end
-   function f(x::Vec{T})::Vec{T} where {T}; x; end
 
 == 43  pair, one narrower: model taken, build refused
    -- program 8.3, smallest, steps 0 0 1 1 1 4 5 6 6 6 6 0 0 0
@@ -94,7 +93,7 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
 
 == 11  method: model taken, build notyet nomethod, a function
    -- program 8.783, smallest, steps 0 0 0 0 0 0 0 0 0 2 3 5 5 10 12 13 0 0
-   # build: no method for some type under the bound: Tuple{Main.P240.var"#xop0", Main.P240.X, TraitWorld.StandIns.Opaque_100067_under_MainP240X} (a bound by `Main.P240.X` states it) || not yet: a call of the module's own that inference did not read: Tuple{Main.P240.var"#xop0", Main.P240.X, TraitWorld.StandIns.Opaque_100067_under_MainP240X}
+   # build: no method for some type under the bound: Tuple{Main.P180.var"#xop0", Main.P180.X, TraitWorld.StandIns.Opaque_100067_under_MainP180X} (a bound by `Main.P180.X` states it) || not yet: a call of the module's own that inference did not read: Tuple{Main.P180.var"#xop0", Main.P180.X, TraitWorld.StandIns.Opaque_100067_under_MainP180X}
    struct Vec{T}; a::T; b::T end
    @trait X begin xop0(x0::X, x1::Self)::Self end
    function xop0(x::Vec{T}, y::Vec{T})::T where {T}; x; end      # model: refused, result of xop0: Vec{#T}
@@ -103,7 +102,7 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
 
 == 8  method: model taken, build refused dispatch, a function
    -- program 8.782, smallest, steps 0 0 0 0 0 3 3 3 4 4 9 10 0 0 0
-   # build: left to dispatch at the module's own function: Tuple{Main.P111.var"#yop0", Any, TraitWorld.StandIns.Opaque_100018_under_MainP111Y} (a method takes a part of Any) || no method for some type under the bound: Tuple{Main.P111.var"#yop0", Any, TraitWorld.StandIns.Opaque_100018_under_MainP111Y} (a bound by `Main.P111.Y` states it) || no method for some type under the bound: Tuple{Main.P111.var"#yop0", Main.P111.Y, TraitWorld.StandIns.Opaque_100018_under_MainP111Y} (a bound by `Main.P111.Y` states it)
+   # build: left to dispatch at the module's own function: Tuple{Main.P51.var"#yop0", Any, TraitWorld.StandIns.Opaque_100018_under_MainP51Y} (a method takes a part of Any) || no method for some type under the bound: Tuple{Main.P51.var"#yop0", Any, TraitWorld.StandIns.Opaque_100018_under_MainP51Y} (a bound by `Main.P51.Y` states it) || no method for some type under the bound: Tuple{Main.P51.var"#yop0", Main.P51.Y, TraitWorld.StandIns.Opaque_100018_under_MainP51Y} (a bound by `Main.P51.Y` states it)
    struct M;  end
    struct K;  end
    @trait Y begin yop0(x0::Y, x1::Self)::M end
@@ -160,12 +159,14 @@ DISAGREEMENTS, by kind: how often, then the smallest programs
    function f(x::Union{M, S})::Union{M, S}; (x isa Vec{M} ? x : Vec(x, x).b); end
 
 == 2  method: model refused (result at a type), build taken
-   -- program 8.474, smallest, steps 0 0 0 0 0 0 0 1 1 1 2 3 6 0 0
+   -- program 8.1186, smallest, steps 0 1 1 1 4 4 6 6 0 0 0
    # build: 
    struct M;  end
    struct S;  end
-   @trait X begin xop0(x0::X)::M end
-   function f(x::T)::M where {T <: X}; (x isa S ? x : f(x)); end      # model: refused, result of f: Union{S, M}
+   @trait X begin xop0(x0::X, x1::M)::Self end
+   function h(x::M, y::X)::X; y; end
+   function xop0(x::S, y::M)::S; h(y, x); end      # model: refused, result of xop0: X
+   @implement X S
 
 == 1  tool: ImplementError: Main.P14.Vec{Main.P14.Y} cannot be a member of Main.P14.X |   - xop0's method at Main.P14.Vec{Main.P14.Y
    -- program 8.1210, smallest, steps 0
