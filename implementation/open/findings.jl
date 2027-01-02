@@ -1,4 +1,4 @@
-# the programs of findings 1338, 1339, 1341, 1342, 1345 and 1346: what the check says, and where it passes, the run.   A=open tools-local/onnode.sh -c 8 -m 40G -- bash one.sh findings.jl > logs/findings.log
+# the programs of findings 1338, 1339, 1341, 1342, 1345, 1346 and, after the repairs, 1358 to 1363: what the check says, and where it passes, the run.   A=open tools-local/onnode.sh -c 8 -m 40G -- bash one.sh findings.jl > logs/findings.log
 using TraitWorld
 const N = Ref(0)
 function load(what, body)
@@ -29,3 +29,17 @@ run(load("1342 a box tested for a member", "f(x::Dynamic{X})::Dynamic{X} = x isa
 run(load("1345 [x]", "function f(x::T, y::T)::Vector{T} where {T}; push!([x], y); end"), "f(M(), M())")
 run(load("1345 T[x]", "function f(x::T, y::T)::Vector{T} where {T}; push!(T[x], y); end"), "f(M(), M())")
 run(load("1346 a family with no method", "function f(x::T)::M where {T<:X}; op(x); end\n@implement X Vec{T} where {T}"), "f(Vec(M(), M()))")
+# (X and Y have the members M and S both; U and V below have none in common)
+later(M, def) = M === nothing || println("   later: ", def, ": ", try Core.eval(M, Meta.parse(def)); "taken" catch e; "REFUSED " * first(replace(sprint(showerror, e), r"\s+" => " "), 200) end)
+m = load("1358 a wider method after the module's end", "Base.length(x::M)::String = \"a\"")
+later(m, "Base.length(x::X)::Int = 1"); later(m, "f(x::X)::Int = length(x)"); run(m, "f(M())")
+run(load("1358 the same in the module", "Base.length(x::M)::String = \"a\"\nBase.length(x::X)::Int = 1"), "1")
+run(load("1359 a parameter under another one", "struct N2{T,S<:Union{Nothing,T}}; a::T; b::S; end\nexport N2\nfunction f(x::N2{T,S})::M where {T,S<:Union{Nothing,T}}; M(); end"), "f(N2(1, nothing))")
+const UV = "struct O end\n@trait U begin\n ou(x::U)::M\nend\n@trait V begin\n ov(x::V)::M\nend\nexport O, U, V, ou, ov\nou(x::M)::M = x\n@implement U M\nov(x::O)::M = M()\n@implement V O\n"
+run(load("1360 a family in two traits", UV * "function ou(x::Vec{T})::M where {T}; M(); end\n@implement U Vec{T} where {T}\nfunction ov(x::Vec{T})::M where {T}; M(); end\n@implement V Vec{T} where {T}\nf(x::U)::M = M()\nf(x::V)::M = M()"), "f(Vec(1, 2))")
+run(load("1361 a variable that no argument fixes", "function f(x::T, z::U)::U where {U, T<:Union{Nothing,U}}; x === nothing ? z : x; end"), "f(2.0, 1)")
+run(load("1361 written at the argument", "function f(x::Union{Nothing,U}, z::U)::U where {U}; x === nothing ? z : x; end"), "f(nothing, 1)")
+run(load("1362 `==` at any second value", "Base.:(==)(x::M, y)::Bool = y isa M"), "M() == missing")
+run(load("1362 a conversion of any value", "Base.convert(::Type{M}, x)::M = M()"), "convert(M, M())")
+m = load("1363 two traits with no type in common", UV * "f(x::U)::M = M()\nf(x::V)::M = M()"); run(m, "f(M())")
+later(m, "begin; ov(x::M)::M = x; @implement V M; end"); run(m, "f(M())")

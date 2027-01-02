@@ -1,4 +1,4 @@
-node csp14c02, load 77.66 77.79 78.14, 2027-01-02T05:37:24+01:00, open: julia c871c0bf98, TraitWorld a4800b6, sources 472cf41b0
+node csp14c02, load 21.61 25.92 35.46, 2027-01-02T07:51:34+01:00, open: julia c871c0bf98, TraitWorld e790344, sources 5b1b20c28
 1338 two functions: passes
    run: RAISES MethodError: no method matching same(::Main.P1.var"#3#4", ::Main.P1.var"#5#6") The function `same` exists, but no method is defined for this combination of argument types. Closest candidates are: same
 1338 a method for the box: passes
@@ -18,4 +18,21 @@ node csp14c02, load 77.66 77.79 78.14, 2027-01-02T05:37:24+01:00, open: julia c8
    run: [Main.P13.M(), Main.P13.M()]
 1346 a family with no method: passes
    run: RAISES ImplementError: Main.P14.Vec{Main.P14.M} cannot be a member of Main.P14.X - no method serves op(x::X)::M at Main.P14.Vec{Main.P14.M}
+1358 a wider method after the module's end: passes
+   later: Base.length(x::X)::Int = 1: taken
+   later: f(x::X)::Int = length(x): taken
+   run: RAISES MethodError: Cannot `convert` an object of type String to an object of type Int64 The function `convert` exists, but no method is defined for this combination of argument types. Closest candidates are
+1358 the same in the module: PackageCheckError: the check of Main.P16 refused 1 of 9 methods length: result: returns String at a type of the trait of Main.P16, whose own method (none:23) its callers read: outside Int64 (none:22)
+1359 a parameter under another one: PackageCheckError: the check of Main.P17 refused 1 of 9 methods N2: builtin: a new of Type{Main.P17.N2{T, S}} where T<:Union{T, S}: a type that holds a stand-in and is no known struct (default deny) (none:22)
+1360 a family in two traits: PackageCheckError: the check of Main.P18 refused 0 of 14 methods, and 1 of its surface's declarations rule 17: f(::V) (none:39): ambiguous with f(::U) (none:38) at f(::All{U, V}): neither is narrower, and no method settles it write a method f(::All{U, V})
+1361 a variable that no argument fixes: PackageCheckError: the check of Main.P19 refused 1 of 8 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no declaration states this conversion: convert the value where both types are known, or take a value of the type (none:22) f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, T}; no declaration stat
+1361 written at the argument: passes
+   run: 1
+1362 `==` at any second value: PackageCheckError: the check of Main.P21 refused 0 of 8 methods, and 2 of its surface's declarations rule 17: ==(::M, ::Any) (none:22): ambiguous with ==(::Any, ::Missing) (missing.jl:76) at ==(::M, ::Missing): neither is narrower, and no method settles it write a method ==(::M, ::Missing) rule 17: ==(::M, ::Any) (none:22): ambiguous with ==(::Any, ::WeakRef) (gcutils.jl:36) at ==(::M, ::WeakRef): neither is narrower
+1362 a conversion of any value: DeclarationError: the method convert(::Type{Main.P22.M}, x) @ Main.P22 none:22 at none:22 (Main.P22), defined after the end of Main.P19, changes what Main.P19's checked entries run (traits §14.3, §12.2): Main.P22 answers for it, not Main.P19: PackageCheckError: the check of Main.P19 refused 1 of 1 methods f: nomethod: no method for some type of the call: Tuple{typeof(convert), Type{U} where U<:Union{T, U}, U}; no dec
+1363 two traits with no type in common: passes
+   run: Main.P23.M()
+WARNING: method f at f(P23.V) is ambiguous for P23.M, a member of P23.V, with the method at f(P23.U); a method at f(All{P23.U, P23.V}) would resolve it
+   later: begin; ov(x::M)::M = x; @implement V M; end: taken
+   run: RAISES MethodError: f(::Main.P23.M) is ambiguous. Candidates: f(x::Main.P23.V) @ Main.P23 none:35 f(x::Main.P23.U) @ Main.P23 none:34 Possible fix, define f(::All{Main.P23.U, Main.P23.V}) 
 exit 0

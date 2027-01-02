@@ -239,3 +239,25 @@ For each: programs and logs in `experiments/implementation/open/review/`, this f
 | 1355 | **No open value at hand:** `mk(i::Int)::Union{Int,String}`, `a = [mk(i)]; push!(a, mk(j))` (or `a[1] = mk(j)`) passes and raises in `convert`. On ec2d7dd too. 13 of the review's 44 wrong passes. | open; the container made from one value of a union is read at the union |
 | 1356 | On 1338: functions read at a stand-in take two changed lines. The 6 wrong passes of the review's 20 programs over functions are gone. Cost: 7 entries of the twelve modules (TextTables `sort!`; ODECore `jacobian!`, `rhs_function`, four of `ODEProblem`). Wanted for it: rows for `unwrap`, `default_dynamic` and `by =`, and a callee that is one of two. One of the 6 is new with the stage: `r = Hook(g); r.f = h`. | open; a small stage of its own |
 | 1357 | The option `unions = true` reads two types, and a call that compares three values needs three: `g(t::Union{Tuple{T,T,Any},Tuple{T,Any,T},Tuple{Any,T,T}})` at `(v[1], v[2], v[3])` "takes a union" and raises at `Union{Int,String,Float64}`. No natural program is known. 20 of the 184, drawn at random, run at unions of two and three types. | open; the option's limit, to be written down |
+
+# Addendum, 2027-01-02: what was done with each finding
+
+By the builder, after the review. Heads: TraitWorld e790344 on `open` (the review read a4800b6). The rules as they are now, the numbers and the logs: [README.md](README.md), "The repairs after the review".
+
+| Finding | What was done | Where |
+|---|---|---|
+| 1348 | **Repaired, by the proposal and not by the trial.** The methods of one function are asked in pairs, once, at the module's end: the module's own among themselves, and each with Julia's. `own_tie` at the calls is gone, and its cap with it. All 18 programs of kind A are refused, the five that the trial left among them | `tie_faults` (`bounds.jl`), gate n457 |
+| 1349 | **Repaired.** A narrower method of another's function gives the result of the package's own wider one too | `_trait_entries` (`declared.jl`), gate n452 |
+| 1350 | **Repaired, by the shorter form:** such a call does not count as open | `call_rule` (`bounds.jl`), gate n459 |
+| 1351 | **Repaired, by the second form:** a part that is another variable is a type of its own under it, narrowed after `=== nothing` as `T <: U` is. `key.txt` C and two of `p9.txt` pass again. Two more of `p9.txt` stay refused that the review counts as right (a default for `nothing` given as `z::U`, a column with `missing`): they leave `U` undefined at two types (README, 1361) | `_check_signature` (`standin.jl`), gate n458 |
+| 1352 | **Repaired** | `by_a_package` (`bounds.jl`), gate n454 |
+| 1353, 1354, 1355 | Left open, as the brief of the repairs says | the findings list |
+| 1338 and 1356 | Left open. The README's rule says now that functions are at their box still, and what that lets through | README, "The rule, for the reviewer" |
+| 1357 | Left open. The README names the option's limit of two types | the same |
+| §6, the option in the main path | **Moved.** The twins stand in `bounds_unions.jl`, behind one switch that the option alone sets | `TWO` |
+| §6, the cap of 60 in `own_tie` | Gone, with it | |
+| §5, the table's percentages | The numbers stand. The review's own sentence says it better, and is taken over below the table | README, "What it found" |
+| n86 in the review's runs | 1337. It depends on the run: README, under the findings | |
+| "What I did not get to": the oracles on the repairs | Run on e790344 | `../oracle-runs/openfix/README.md` |
+
+Found at the repairs: 1358 to 1363, in the README. One of them, 1360, is a fault of the stage's base that the pairs made visible (a family that two traits share was not counted), and is repaired.
