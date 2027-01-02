@@ -23,7 +23,7 @@ None of the rules is built. `rules.jl` answers for each: which variables it clos
 
 | | Today | B' | C' | Ci | S | O |
 |---|---|---|---|---|---|---|
-| **A script with the package `Groups`** (221 calls: 13 functions, 17 columns; part 1) | | | | | | |
+| **A script with the package `Groups`** (221 calls: 13 calls at each of 17 columns; part 1) | | | | | | |
 | right calls taken | 146 | 146 | 73 | 127 | 127 | 127 |
 | right calls lost by the rule | 0 | 0 | **73**; 19 with a word at 6 methods | 19 | 19 | 19 |
 | calls taken that raise | **6** | **6** from a script; 0 in a checked caller | 0 | 0 | 0 | 0 |
@@ -38,7 +38,7 @@ None of the rules is built. `rules.jl` answers for each: which variables it clos
 | **Adding an operation to a trait can close others' methods** (part 4) | no | no | no | no | no | **yes**; once in 45 additions so far |
 | **The same call can be refused after the called body changes** | – | yes | no | **yes** | no | no |
 
-38 more right calls of `Groups` are refused **under every rule, today too**, because `Comparable` has no `Missing`, `Date`, `Real` or `Any` among its members. That is twice what S, O or Ci lose. So for a script with gaps or dates in its columns the members of `Comparable` matter more than this decision.
+38 more right calls of `Groups` are refused **under every rule, today too**, by the bound itself: 31 because `Comparable` has no `Missing`, `Nothing`, `Date`, `Real` or `Any` among its members, 7 by `mean`'s `FloatLike`. That is twice what S, O or Ci lose. So for a script with gaps or dates in its columns the members of `Comparable` matter more than this decision.
 
 ## The strongest case against each rule
 
@@ -53,7 +53,7 @@ None of the rules is built. `rules.jl` answers for each: which variables it clos
 
 ## Part 1: a package that sorts and groups
 
-`first/src/Groups.jl`: 13 exported functions, 16 methods, written and committed before any check was run (8d898c8d5). The six functions that order values have `T<:Comparable`, the means `T<:FloatLike` and `Int`, the keys no bound.
+`first/src/Groups.jl`: 12 exported functions and a struct, 15 methods, written and committed before any check was run (8d898c8d5). The six functions that order values have `T<:Comparable`, the means `T<:FloatLike` and `Int`, the keys no bound.
 
 **It passes the shipped check as written,** 19 of 19 entries (`logs/check-first.txt`). It needs no changed line under any rule. The reason is its bounds: where the body compares, the author had written `Comparable` already.
 
@@ -127,14 +127,15 @@ Fifteen drawn at random (seed 1036, `logs/count.txt`):
 
 | Drawn | The body | The message, cut | Would its author understand it? | What they write |
 |---|---|---|---|---|
-| any215, any254, Shape254 | `Dict{K,String}(k => string(v) for (k, v) in d)`, `Dict{T,Int}(y => i for …)` | nothing states at which types `Dict{Union{Opaque{40001}, Opaque{60001}}, Int64}(::Base.Generator{…})` calls `#f##0#f##1`; write its loop | not why: they wrote no union. The advice helps | the loop, 3 lines; or the annotation |
+| any215, any254, Shape254 | `Dict{K,String}(k => string(v) for (k, v) in d)`, `Dict{T,Int}(y => i for …)` | nothing states at which types `Dict{Union{Opaque{40001}, Opaque{60001}}, Int64}(::Base.Generator{…})` calls `#f##0#f##1`; write its loop | not why: they wrote no union. The advice helps | the loop, 4 lines; or the annotation |
 | any289, any316, any347, Shape347 | `Dict(x => y for (x, y) in zip(v, w))`, `Dict(x => 1 for x in b)` | the same | the same | the same |
 | Shape271, Shape272, Shape278 | `[(x, y) for x in v for y in w]`, `sum(1 for x in v for y in w)` | nothing states at which types `collect(::Flatten{…})` calls … | no | two loops |
 | any507 | `any(z -> z == x, map(identity, v))` | nothing states at which types `any(…)` calls … | no | the loop |
-| any39, Shape39 | `return (a = v[1], b = length(v))` | nothing states what `convert(::Type{@NamedTuple{a::Union{…}, b::Int64}}, …)` returns; write `@assume` | no: they wrote no `convert` | the annotation |
-| any338 | `return Some(v[1])` | nothing states what `convert(::Type{Some{Union{…}}}, …)` returns | no | `Some{T}(v[1])` (not run), or the annotation |
-| any336 | `replace(v, x => y)` | nothing states what `replace(::Vector{Union{…}}, ::Pair{…})` returns | partly | the annotation |
+| any39, Shape39 | `return (a = v[1], b = length(v))` | nothing states what `convert(::Type{@NamedTuple{a::Union{…}, b::Int64}}, …)` returns; write `@assume` | no: they wrote no `convert` | `NamedTuple{(:a, :b),Tuple{T,Int}}((v[1], length(v)))`, or the annotation |
+| any338 | `return Some(v[1])` | nothing states what `convert(::Type{Some{Union{…}}}, …)` returns | no | `Some{T}(v[1])`, or the annotation |
+| any336 | `replace(v, x => y)` | nothing states what `replace(::Vector{Union{…}}, ::Pair{…})` returns | partly | `T[isequal(z, x) ? y : z for z in v]`, or the annotation |
 
+- **Each kind has a spelling that passes with `T` open:** the loop into `Dict{T,Int}()`, `Some{T}(…)`, the typed named tuple, the comprehension in place of `replace`; each was asked again (`logs/rewritten.log`). So the annotation is not the only way out, and not the better one: it would lose right calls.
 - **Could a declaration in Base's rows let it pass?** For 8 of the 30 yes, tried: one row each for `convert` to `Some`, `convert` to the named tuple, `replace` with a pair below `T`, `vcat` of a vector below `T` (`rows.jl`, `logs/rows.log`).
 - For the other 22 no row of today's kind helps. They hand Base a generator or a function, and a row says what a call returns, not at which types it calls what it is given. That needs a new kind of statement, or the check reading Base's loop at two types as it does at one.
 
@@ -150,8 +151,8 @@ Each commit against its parent, in the histories of TraitWorld, Base's `declared
 | Base | 53 | 9 | 14 | 3 |
 | The four ports | 165 | 41 | 28 | 0 |
 
-- **Once in 45 additions a trait got its first such operation:** `Bounded`, 2026-12-24 (`typemin(::Type{Self})`). Under O it would have closed every open `T<:Bounded` that day. No method of the ports or of the library's packages is bounded by it alone. (`typemin(a)::Self` was there before, and the model's O counts a plain result `Self`; then it is none of 45.)
-- Every other trait that got one (`IntegerLike`, `FloatLike`, `Additive`, `Arithmetic`) had one from its first day.
+- **Once in 45 additions a trait got its first such operation:** `Bounded`, 2026-12-24 (`typemin(::Type{Self})`). Under O it would have closed every open `T<:Bounded` that day. At today's heads no method of the library or the ports has a variable bounded by it. (`typemin(a)::Self` was there before, and the model's O counts a plain result `Self`; then it is none of 45.)
+- Every other trait that got one (`IntegerLike`, `FloatLike`, `Additive`, `Arithmetic`) had one already.
 - So in these histories S's extra line protected nobody. **The evidence is weak:** eight weeks, one project, number traits written with their operators at once. It does not show how a trait of a package with users grows.
 
 ## Part 5: what a script's author sees
@@ -222,4 +223,4 @@ By reading the first lines of each (`implementation/ucount/logs/sample_pkg.txt`)
 
 ## To run
 
-`tools-local/onnode.sh -c 16 -m 64G -- bash prep.sh` once. Then, each through `onnode.sh`: `cases.sh`; `PLAINRUN=1 one.sh plain.jl`; `one.sh table.jl first/src/Groups.jl logs/plain.log [variant]` and `python3 -I table.py <log> full`; `one.sh check1.jl <file> [variant]`; `one.sh script.jl | messages.jl | wide.jl | direct.jl | rows.jl`; `PLAINRUN=1 one.sh refused.jl`; `count.sh` and `python3 -I count.py <dir> 1036 15`; `times.sh` after `count.sh`; `growth.py`.
+`tools-local/onnode.sh -c 16 -m 64G -- bash prep.sh` once. Then, each through `onnode.sh`: `cases.sh`; `PLAINRUN=1 one.sh plain.jl`; `one.sh table.jl first/src/Groups.jl logs/plain.log [variant]` and `python3 -I table.py <log> full`; `one.sh check1.jl <file> [variant]`; `one.sh script.jl | messages.jl | wide.jl | direct.jl | rows.jl | rewritten.jl`; `PLAINRUN=1 one.sh refused.jl`; `count.sh` and `python3 -I count.py <dir> 1036 15`; `times.sh` after `count.sh`; `growth.py`.
