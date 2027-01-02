@@ -1,0 +1,84 @@
+2027-01-02T09:53:42+01:00 csp14c02 stated 1 1 1 control family helper later in 1000 parts, source 4390d71ac
+parts done: 1000 of 1000; programs made before the later definitions: 59722
+
+             accepted  wrong, union  wrong, box  right, kept         not defined  not called  two fit  result  in plain  no end  unstable
+A             1759033             0      177111     23426047 100.0%            0           0        0  834393         0       0         0
+B             1708790             0           0     14353712  61.3%      2031511     7040824        0       0         0       0     21546
+B'            1705111             0           0     21311424  91.0%      2114623           0        0       0         0       0         0
+S'-t          1710195             0           0     19665200  83.9%       307993     3452854        0       0         0       0         0
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+B|unstable, size 1
+      @trait X begin op(x0::X)::Vec{Self} end
+      function g(x::Any)::Any; x; end
+      function f(x::Dynamic{X})::Any; g(x); end
+      function g(x::X)::X; x; end
+      # function f(x::Dynamic{X})::Any; g(x); end
+
+B|unstable, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function g(x::Any)::Any; x; end
+      function f(x::Dynamic{X})::Any; g(x); end
+      function g(x::X)::X; x; end
+      # function f(x::Dynamic{X})::Any; g(x); end
+
+B|unstable, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function g(x::Any)::Any; x; end
+      function f(v::Vec{X})::Any; g(v); end
+      function g(x::X)::X; x; end
+      # function f(v::Vec{X})::Any; g(v); end
+
+B|unstable, size 1
+      @trait X begin op(x0::X)::Self end
+      function op(x::Vec{T})::Vec{T} where {T <: X}; x; end
+      @implement X Vec{T} where {T <: X}
+      function g(x::Any)::Any; x; end
+      function f(v::Vec{X})::Any; g(v); end
+      function g(x::X)::X; x; end
+      # function f(v::Vec{X})::Any; g(v); end
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, x); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function f(x::T, y::T)::T where {T <: X}; op(x, y); end
+      f(Dynamic{X}(M()), Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X, x1::Self)::Self end
+      function op(x::Vec{T}, y::Vec{T})::Vec{T} where {T}; x; end
+      @implement X Vec{T} where {T}
+      function f(x::Dynamic{X})::X; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op

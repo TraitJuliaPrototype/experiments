@@ -1,15 +1,16 @@
-# formal (E-1027, E-1031): a model of a small core, in Lean, held to the build
+# formal (E-1027, E-1031, E-1033, E-1035): a model of a small core, in Lean, held to the build
 
 The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The question: **does a generic method that passes its check ever lack a method?** That is the plan's S4, asked of each option of `writeup/plans/2026-12-26-unions.md` §4.
 
 **In short**
 - The model is about 1,000 lines, longer than the plan's "some hundred"; the known cases, the families and the proofs are 550 more. It agrees with the build on all 50 calls written by hand, 21 wrong and 29 right, and on every call and subtype test of the random programs (§8). Where the two differ is the package check: the build's passes some wrong programs, and refuses some right ones (§8).
 - **S4 is false under each of A, B, C and D as the notes word them.** Each has a small program, checked by Lean's kernel (`Formal/Options.lean`) and run on today's build (`build/found.jl`).
-- Each of B, C and D can be repaired. For the repaired options the search found no counterexample (§3).
+- Each of B, C and D can be repaired. For the repaired options the search of §5 found no counterexample (§3). §10 has one, with a trait that this search did not have.
 - **The boxes are a question of their own.** They break all four options in the same way, and the same two rules close them whatever is chosen for unions (§4).
 - **Only C gives a pass that no later definition breaks,** as far as the search goes. B and D have to judge the earlier callers again, and refuse the later package for a fault in an earlier one (§4).
 - **C and the memberships of Base's containers (E-1033): §9.** The rule "a membership covers a union where its methods do" holds in the search. It is not enough for the ports: a checked `Column{T} Vector{T}` would lose the column with a missing cell. C **by need** (`Ci`) keeps it.
 - **The two stages are one model.** It has E-1031's order of methods and its comparison of results, and E-1033's unions for memberships. Every example of both builds with it, and so do the nine refutations. The searches were run again. One verdict changed: C by need took a later definition that gives a checked caller a wrong value. It is repaired (§9, "Found on the way").
+- **The trait says that its `T` is one type (E-1035): §10.** As worded the rule fails, in the form where the trait states it and in the form where its operations say it. Repaired, the search found no counterexample to either. With the statement a trait can gain operations and no caller changes; by the operations it cannot. And every repaired option of §3 and §9 has a hole that their searches did not reach. For the forms of C one rule closes it.
 
 ## 1. What is where
 
@@ -23,10 +24,13 @@ The plan: `writeup/plans/2027-01-01-formal-semantics.md` (W-200), step 1. The qu
 | `Formal/Known.lean` | the known cases, wrong and right |
 | `Formal/Options.lean` | the proofs that S4 is false, and what each repair needs and costs |
 | `Formal/Families.lean` | option C with families: the candidate rule and its repairs (§9) |
+| `Formal/Stated.lean` | the trait says that its `T` is one type: both forms, the cases by hand, what each part is for (§10) |
 | `Formal/Show.lean` | a program of the model as Julia source |
+| `Formal/Generate.lean` | the programs of the searches |
 | `Search.lean`, `search.sh`, `collect.py` | the search |
+| `StatedSearch.lean`, `stated.sh`, `collect-stated.py` | the search of §10: two options call by call, a trait that grows, annotations, the trait's statement |
 | `Compare.lean`, `compare.sh`, `collect-compare.py` | random programs and what the model says of them; the comparison with the build (§8) |
-| `build/` | the same programs on the build: `known.jl`, `found.jl`, `families.jl`, `surface.jl`; the other reader of a random program, `compare.jl`; the cases that the comparison brought, by hand, `differ.jl`; the smallest of them as precompiled packages, `packages.sh`; the order of two methods in v1.13.2 and the build, `plain.jl` |
+| `build/` | the same programs on the build: `known.jl`, `found.jl`, `families.jl`, `surface.jl`; the other reader of a random program, `compare.jl`; the cases that the comparison brought, by hand, `differ.jl`; the smallest of them as precompiled packages, `packages.sh`; the programs of §10, `stated.jl`; the order of two methods in v1.13.2 and the build, `plain.jl` |
 
 To run: `source env.sh; lake build Formal` (20 seconds; it fails if an example fails). The build: `tools-local/onnode.sh -c 4 -- build/run.sh known`. The search: the head of `search.sh`; all eight shapes take about 25 minutes on 30 cores.
 
@@ -64,6 +68,8 @@ Of the right calls that today's rule takes, these are kept (`logs/family.log`, `
 |---|---|---|---|---|---|---|---|
 | `family` 2 1 | 1,321,716 | 61 % | 91 % | 36 % | 36 % | 43 % | 21 % |
 | `helper` 2 1 | 1,114,634 | 97 % | 97 % | 62 % | 61 % | 69 % | 43 % |
+
+**Each repaired option has a counterexample after all,** where a trait has an operation at the type, or with `Self` inside another argument. The searches of this section and of §9 had neither (§10).
 
 **What the repaired options are** (`B'`, `C'`, `D'` in `Formal/Program.lean`). No part can be left out: `Options.lean` has a counterexample for each part taken away.
 
@@ -370,7 +376,7 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 | `family helper later plain`, 1 1 1 | 13,476,098 | 12,425,378 | 12,986,472 | 13,096,840 |
 
 - **These counts are of the model of both stages** (§8). They differ from those of E-1033 alone: an equal signature replaces, and the order of two methods follows Julia's, so `later` has more programs.
-- **No call of C', Cf, Cg, Ck or Ci ended in "no method" in checked code, in any row,** nor in an ambiguity or a result outside the declared one. The same holds for `Cu`, B' and D' in the rows without `plain`. This is a search, not a proof.
+- **No call of C', Cf, Cg, Ck or Ci ended in "no method" in checked code, in any row,** nor in an ambiguity or a result outside the declared one. The same holds for `Cu`, B' and D' in the rows without `plain`. This is a search, not a proof. It had no operation at the type and none with `Self` inside another argument; there these options fail (§10).
 - Not finished: `helper later` 1 1 3 and `family helper plain` 1 2 with the new options; I stopped them.
 - `plain`: each method before `f` is tried checked and plain; a membership's method also with an unnamed variable; `later` after a membership is one more method of the operation.
 - **Not in the model:** a trait's parameter (`Indexable{T}`). `f(xs::Indexable{T}) where {T}` has a named variable, so I expect C to refuse it at a union and `Ci` to take it where the body allows; the search says nothing on it. Nor are fields of traits, default methods, and patterns such as `Vec{Union{Missing,T}}`.
@@ -379,9 +385,308 @@ Right calls kept, of those that run today (`logs/<name>.log`; the values are cho
 
 **Chosen here (mine):** the order of two variables; the order of methods as written, with one type as the tie-break; a result compared at a type below a trait, which refuses `keep(x::Adds)::Adds = x` beside `keep(x::T)::T` though its body is right (the build reads the body).
 
-## 10. Next
+## 10. The trait says that its `T` is one type (E-1035)
 
-- The user's decision on unions (§3). It can rest on the model: where the model and the build differ, no refutation and no repaired option is touched.
+**The question.** The unions note, §11, has a new rule for the type variables of checked methods. A trait may say that a `T` under it is one type; every other `T` may be a union. Does S4 hold with it, and what does it cost? Two forms were asked for:
+- **S (stated):** the trait says it in a line of its own.
+- **O (by the operations):** a trait says it as soon as one of its operations has `Self` at two places or at the type, as `a + b`, `one(a)::Self`, `zero(T)`.
+
+**The answer**
+- **As worded, both forms fail.** The smallest programs have two lines (below). The causes are two words of the rule, "no type that holds one in its place" and "no box of the trait". Each is read at the method, and a caller that only knows `x::X` is not asked.
+- **Repaired, the search found no counterexample to either form,** in the shapes and sizes of §9 and in new ones: no call of checked code ended in "no method", in an ambiguity or in a result outside the declared one. This is a search and no proof.
+- **Under S a trait can gain an operation with a default and no caller changes.** Under O the first operation on two `Self` takes the unions and the boxes away from each `T` under the trait.
+- **No later definition makes a verdict false,** under either form, as far as the search goes.
+- **The price of S is the annotation.** Where the trait is silent, 14 to 58 % of today's small programs are refused until the author writes one. It falls to 7 to 15 % if the check does not ask at a `T` that stands at arguments alone. Once it is written, 79 to 95 % of today's right calls are kept. (The shapes of §9. With an operation at the type: up to 60 %, up to 32 %, and 69 to 93 %.)
+- **Every repaired option of §3 and §9 fails too,** B', C', D' and C by need, where a trait has an operation at the type or one with `Self` inside another argument. Their searches had no such trait. For the forms of C one rule closes it.
+- **S with its annotations written by a tool is C by need,** but for the boxes. The search shows it call by call.
+
+### The rule, exactly
+
+`S'` and `O'` in `Formal/Stated.lean`. The differences from the words of the note are marked "repaired".
+
+**A variable of a checked method**
+- It is **one type** if its bound is a trait that says so, or a trait under one that does, or if the author wrote `@enforce_concrete_only T`.
+- Every other named variable is **open**.
+- A variable without a name (`Vec{<:X}`) is read at its bound, as under C'.
+
+**What one type takes.** Each concrete type of Julia: no union, no trait, no `Any`.
+- **Repaired:** `Vec{Union{M,S}}` is taken. It holds a union, and it is one type. As worded it was not.
+- No box, where the variable's bound is a trait.
+- **Repaired:** a value of which only a trait is known (`x::X`) goes to a one-type variable only where it cannot be a box. Else the caller is refused, at its line.
+
+**What the check reads**
+- Once, at the definition: a one-type variable at a stand-in that is one type, an open one at a stand-in that may be a union.
+- A body that needs one type of an open `T` is refused.
+- **An operation with a second `Self`,** or with `Self` at the type or inside another argument, is no operation of an open `T`, of a union, or of a box. So `a + b` at an open `T` is refused, even where the operation has a default that would take the two.
+
+**A membership's variable** (`@implement X Vec{T} where {T}`). It follows the methods, as under `Cf` (§9). Where a method's variable is open, the membership covers the union; where it is one type, it does not. Decided once, where the membership is stated.
+- So under S a plain method, or a checked one with no annotation, gives the union. Under C' a checked one with a name never does.
+- An operation on two `Self` is not asked at the union, since no open `T` can call it.
+
+**The boxes**
+- **Repaired:** the box of a trait is in the trait, unless the trait says "one type".
+- It has the operations with `Self` alone. Where the result is a plain `Self`, it gives a box again.
+
+### As worded, both forms fail
+
+`logs/s-worded.log`, `family helper` 2 1, 1,204,609 programs of today; `logs/s-worded-types.log`. "With a tool": the annotations that the check asks for are written, as an author would.
+
+| | programs taken | wrong, with a union | wrong, with a box | a wrong result |
+|---|---|---|---|---|
+| S, the trait silent | 594,453 | 0 | 18,900 | 292 |
+| the same, with a tool | 1,166,188 | 48,840 | 47,258 | 310 |
+| S, the trait says it | 767,701 | 3,787 | 10,998 | 0 |
+| the same, with a tool | 1,097,805 | 21,916 | 58,950 | 14 |
+| O | 746,884 | 3,498 | 10,330 | 0 |
+| O, with a tool | 1,104,271 | 23,564 | 55,443 | 14 |
+
+The smallest programs, each a `#guard` in `Formal/Stated.lean`:
+
+1. **A type that holds a union, at a caller that knows only the trait.** `Vec{Union{M,S}}` is in `X`, and the caller passes its check.
+   ```julia
+   keep1(x::T)::T where {@enforce_concrete_only T <: X} = x     # or X says "one type"
+   hand(x::X)::X = keep1(x)
+   hand(Vec{Union{M,S}}(M(), S()))        # no method of keep1
+   ```
+   Two repairs: take such a type (S'), or refuse the caller (`Sh`). `Sh` keeps less (69 % of the right calls against 87 %, `logs/s-others.log`) and breaks the promise on growing traits (below).
+2. **A box at the same place:** `hand(Dynamic{X}(M()))`. The caller has to be refused. That is the price: `hand` is right at every value but a box.
+3. **A box that the code names:** `f(x::Dynamic{X}) = op(x, x)`. This is 1263, and no part of the question on unions.
+4. **A wrong result:** `op(x::X)::Self` at a box gives the object, not a box (1264).
+
+### What the search found
+
+The programs that are taken, of those that today's check takes. "Annotated": with the annotations that the check asks for, written by a tool. **No call of S and O, repaired, ended in "no method" in checked code, in "two methods fit" or in a result outside the declared one, in any row and any column.**
+
+| Shape (sizes of `f`, before, after) | accepted today | S, trait silent | the same, annotated | S, trait says it | the same, annotated | O | O, annotated |
+|---|---|---|---|---|---|---|---|
+| `f` alone, 3 | 165,079 | 113,139 | 163,160 | 123,361 | 163,635 | 119,401 | 163,734 |
+| `family`, 2 1 | 69,172 | 51,064 | 68,120 | 55,706 | 67,165 | 55,289 | 67,263 |
+| `helper`, 2 1 | 146,869 | 72,596 | 144,876 | 97,975 | 141,193 | 86,488 | 143,023 |
+| `family helper later`, 1 1 1 | 1,759,033 | 881,758 | 1,710,195 | 1,186,010 | 1,607,560 | 1,140,914 | 1,618,113 |
+| `family plain`, 2 1 | 128,933 | 94,865 | 126,879 | 104,294 | 125,675 | 103,618 | 125,798 |
+| `family plain`, 1 3 | 474,760 | 403,357 | 472,143 | 429,900 | 465,876 | 428,712 | 466,088 |
+| `helper plain`, 2 1 | 284,327 | 150,063 | 282,169 | 204,981 | 276,078 | 179,881 | 279,066 |
+| `helper plain`, 1 3 | 3,972,262 | 1,624,417 | 3,929,209 | 2,523,378 | 3,901,662 | 2,089,532 | 3,923,131 |
+| `later plain`, 2 0 1 | 133,695 | 99,407 | 132,041 | 110,096 | 131,921 | 109,370 | 131,962 |
+| `family helper plain`, 1 1 | 214,564 | 139,078 | 213,628 | 171,640 | 203,616 | 168,222 | 204,526 |
+| `family later plain`, 2 1 1 | 4,519,141 | 3,274,969 | 4,432,675 | 3,636,867 | 4,389,536 | 3,631,165 | 4,390,849 |
+| `helper later plain`, 2 1 1 | 15,972,973 | 6,155,693 | 14,236,229 | 9,496,449 | 13,955,218 | 8,318,472 | 14,059,240 |
+| `family helper later plain`, 1 1 1 | 13,476,098 | 8,081,759 | 13,338,790 | 10,351,093 | 12,650,971 | 10,189,023 | 12,686,516 |
+| `f` alone with `types`, 3 | 116,548 | 78,829 | 115,081 | 86,195 | 115,248 | 86,195 | 115,248 |
+| `family helper types`, 2 1 | 148,938 | 56,256 | 145,159 | 98,134 | 142,024 | 98,134 | 142,024 |
+| `family helper later plain types`, 1 1 1 | 786,670 | 311,066 | 713,035 | 551,517 | 696,316 | 551,517 | 696,316 |
+
+- Each row is a log `logs/s-table-*.log`. The same holds for `Si` and `Oi`, where a `T` at arguments alone is not asked (below).
+- The counts of C', Cf, Ck and Ci in these logs are those of §9. Theirs are 0 too, but for the rows with `types`.
+- **Annotations by hand.** `logs/s-mix.log`, `s-mix-types.log`, `s-mix-plain-laterfamily.log` (13,476,098 programs): the annotation on each choice of `f`, `g` and `op`, so also where the check does not ask for one. 0 wrong. It found a hole in my first check, which is closed: an annotated `T` with no bound may hold a box, and a test `x isa X` then shows it (`shownByTest`).
+- **The search can see a fault.** The same programs give thousands of wrong calls under today's rule, and under S and O as worded.
+
+### What is kept, and how many annotations
+
+Right calls kept, of those that run today. The values are chosen to be hard, so the shares compare the options and say nothing about real code. S and O are given with the annotations that the check asks for. B' is from the logs of §9.
+
+| Shape | today | B' | C' | Cf | Ck | Ci | S, trait silent | S, trait says it | O |
+|---|---|---|---|---|---|---|---|---|---|
+| `f` alone, 3 | 1,836,684 | 97 % | 65 % | 65 % | 65 % | 91 % | 92 % | 84 % | 88 % |
+| `family`, 2 1 | 1,321,716 | 91 % | 36 % | 36 % | 54 % | 83 % | 93 % | 60 % | 63 % |
+| `helper`, 2 1 | 1,114,634 | 97 % | 62 % | 62 % | 62 % | 87 % | 88 % | 76 % | 82 % |
+| `family helper later`, 1 1 1 | 23,426,047 | 91 % | 34 % | 34 % | 52 % | 75 % | 84 % | 52 % | 55 % |
+| `family plain`, 2 1 | 2,552,552 | not run | 36 % | 45 % | 54 % | 83 % | 93 % | 66 % | 68 % |
+| `family plain`, 1 3 | 7,998,522 | not run | 33 % | 41 % | 49 % | 82 % | 95 % | 63 % | 64 % |
+| `helper plain`, 2 1 | 2,138,388 | not run | 63 % | 63 % | 63 % | 87 % | 89 % | 77 % | 83 % |
+| `helper plain`, 1 3 | 26,554,880 | not run | 65 % | 65 % | 65 % | 84 % | 84 % | 74 % | 79 % |
+| `later plain`, 2 0 1 | 2,782,970 | not run | 33 % | 42 % | 50 % | 82 % | 93 % | 64 % | 66 % |
+| `family helper plain`, 1 1 | 2,977,854 | not run | 30 % | 39 % | 48 % | 77 % | 88 % | 56 % | 58 % |
+| `family later plain`, 2 1 1 | 91,465,124 | not run | 33 % | 42 % | 51 % | 80 % | 93 % | 61 % | 62 % |
+| `helper later plain`, 2 1 1 | 166,066,728 | not run | 54 % | 57 % | 61 % | 75 % | 79 % | 63 % | 66 % |
+| `family helper later plain`, 1 1 1 | 188,388,048 | not run | 31 % | 39 % | 48 % | 74 % | 86 % | 54 % | 55 % |
+| `f` alone with `types`, 3 | 1,321,614 | not run | 63 % | 63 % | 63 % | 88 % | 93 % | 84 % | 84 % |
+| `family helper types`, 2 1 | 1,540,300 | not run | 45 % | 45 % | 52 % | 77 % | 69 % | 60 % | 60 % |
+| `family helper later plain types`, 1 1 1 | 7,367,440 | not run | 43 % | 48 % | 53 % | 70 % | 70 % | 55 % | 55 % |
+
+**How many programs need an annotation.** Programs of today that are refused as they stand, and pass once the annotations are written:
+
+| Shape | S, trait silent | S, trait says it | O | S silent, `T` at arguments alone not asked | O, the same |
+|---|---|---|---|---|---|
+| `f` alone, 3 | 30 % | 24 % | 27 % | 8 % | 5 % |
+| `family`, 2 1 | 25 % | 17 % | 17 % | 8 % | 3 % |
+| `helper`, 2 1 | 49 % | 29 % | 38 % | 11 % | 8 % |
+| `family helper later`, 1 1 1 | 47 % | 24 % | 27 % | 13 % | 5 % |
+| `family plain`, 2 1 | 25 % | 17 % | 17 % | 8 % | 3 % |
+| `family plain`, 1 3 | 14 % | 8 % | 8 % | 7 % | 3 % |
+| `helper plain`, 2 1 | 46 % | 25 % | 35 % | 11 % | 7 % |
+| `helper plain`, 1 3 | 58 % | 35 % | 46 % | 9 % | 6 % |
+| `later plain`, 2 0 1 | 24 % | 16 % | 17 % | 9 % | 4 % |
+| `family helper plain`, 1 1 | 35 % | 15 % | 17 % | 7 % | 2 % |
+| `family later plain`, 2 1 1 | 26 % | 17 % | 17 % | 9 % | 3 % |
+| `helper later plain`, 2 1 1 | 51 % | 28 % | 36 % | 15 % | 9 % |
+| `family helper later plain`, 1 1 1 | 39 % | 17 % | 19 % | 10 % | 3 % |
+| `f` alone with `types`, 3 | 31 % | 25 % | 25 % | 8 % | 5 % |
+| `family helper types`, 2 1 | 60 % | 29 % | 29 % | 32 % | 6 % |
+| `family helper later plain types`, 1 1 1 | 51 % | 18 % | 18 % | 28 % | 4 % |
+
+- **By kind of method** (`logs/s-table-one.log`, `f` alone up to size 3, over the four traits):
+
+| Where the variable stands | methods today | need an annotation under S, the trait silent | under O | can not pass at all under S |
+|---|---|---|---|---|
+| inside another type, `Vec{T}`, no bound | 33,475 | 7,290 (22 %) | 7,391 (22 %) | 179 |
+| inside another type, `T <: X` | 21,157 | 2,753 (13 %) | 1,225 (6 %) | 37 |
+| at arguments alone, no bound | 68,447 | 31,475 (46 %) | 32,537 (48 %) | 1,379 |
+| at arguments alone, `T <: X` | 28,563 | 8,503 (30 %) | 3,180 (11 %) | 149 |
+
+- **Most of them are for nothing.** In `f(x::T) where {T}` a `T` is never a union at a call: it is the type of the value. The check can read such a variable as one type, which may be a box or may hold a union. Then the third row falls to 0, and the fourth to 2,870 (10 %) under S and 452 (2 %) under O. The build's option `unions = true` does this already. The search found no counterexample to it (`Si`, `Oi` in the logs).
+- **What is lost once the annotation is there** is each call at a union (and, under a trait, at a box) of a method that needs one type. For `f` alone S with a silent trait turns away the 28,682 calls that go wrong today, and 138,523 that are right, such as `Vec(v.a, x)` where the two values happen to be of one type. Of the right ones it loses 5 to 21 % by shape where the trait is silent. Where it says "one type" it loses 16 to 48 %, O 12 to 45 %: there the methods that would be right at a union close too.
+
+### C by need is S with a tool
+
+`logs/s-tool*.log`. The question was whether `Ci` and S with the annotations written by a tool are one option.
+- **With the same boxes they are.** `Sb` is S with the tool, with the boxes of the unions note §8, and with an annotated `T` that may be a box, as a `T` of C by need may. Beside it `Ci` has the one rule for operations at the type (below). The two take the same programs, and every call ends the same way, with the same value: no difference in 1,204,609 programs and 15.5 million calls of `family helper` 2 1, nor with `types`, with plain methods, or with a later definition.
+- So S and C by need differ in three things, and each difference has one of them for its cause:
+
+| | programs lost, and gained, under S | right calls lost or changed | new right calls | where |
+|---|---|---|---|---|
+| An annotated `T` is no box. `f(x::T) where {T <: X} = Vec(x, x)` at a box; and a caller that only knows `x::X` is refused | 938, 0 | 154,106 | 0 | `Ci1>Su-t`, `s-tool.log` |
+| A box is in its trait unless the trait says "one type" | 5,160, 16,836 | 382,854 | 1,897,135 | `Su-t>S'-t`, `s-tool.log` |
+| An operation at the type, or with `Self` inside another argument, is none of an open `T` | 1,502, 0 | 212,906 | 190 | `Ci>Ci1`, `s-tool-types.log`. It is the repair of a fault |
+
+- In the second row 54,852 of the calls that differ have no box. Where the box is in the trait, a value of which only the trait is known may be one. So `f(v::Vec{T}, x::T) where {T <: X} = g(x)`, with a `g` that needs one type, needs the annotation too, and no longer takes a `Vec{Union{M,S}}`. And a test for the trait does not open an operation on two values (below).
+- What the counts do not show is who is told. C by need closes the method in silence. S refuses it until the author writes the word.
+
+### The boxes: which of the two rules
+
+The unions note, §8, has two rules. Rule 1: a box is in its trait only where `Self` is alone. Rule 2: an operation with the plain result `Self` gives a box again at a box.
+
+| | S | O |
+|---|---|---|
+| Rule 1 | Not needed for S4 in this form. With it S4 holds too (`Su`), but then a trait cannot grow: its first operation on two `Self` takes the boxes out. In its place: a box is in its trait unless the trait says "one type", and it has no operation with a second `Self`. | The same thing: a trait with such an operation says "one type". |
+| Rule 2 | **Needed.** Without it 672 calls are wrong in `logs/s-others.log` (`Sn`). | Not needed, since `again(x)::Self` closes the trait to its box. If O reads the arguments alone, it is needed: again 672 (`Oan`). |
+
+The program for rule 2, right under S with the rule and "no method of `second`" without it:
+```julia
+second(v::Vec{T}, x::T)::T where {T} = x
+chosen(v::Vec{T}, x::T)::T where {T <: Again} = second(v, again(x))      # again(x)::Self
+chosen(Vec(box(M()), box(S())), box(M()))
+```
+
+### When a trait grows
+
+A second operation `op2` is added to the trait, and no other body uses it. Nine ways: with a default, on one `Self`, on two, at the type; or with no default, where the members' authors add the method. `logs/s-grow.log`, `family helper` 1 1, 59,722 programs; S and O with the annotations. "Lost" counts what was right before: programs refused; calls refused, not taken or with another value.
+
+| | right calls before | `op2` has `Self` alone: lost | `op2` has two `Self`, or is at the type: lost | the same with no default, and a family's new method needs one type: lost |
+|---|---|---|---|---|
+| Today's build | 808,780 | 0 | 0 | 0 |
+| Traits §10.6 as a rule of dispatch | 736,582 | 0 | 132 programs, 7,999 calls; **316 of them raise in checked code** | the same |
+| B' | 756,666 | 0 | 244 programs, 17,971 calls, each with a box and refused at its line; none for one at the type | the same |
+| C' | 251,612 | 0 | 250 programs, 10,174 calls, each with a box | the same |
+| C by need | 629,957 | 0 | 250 programs, 24,426 calls, each with a box | 5,225 programs, 294,923 calls |
+| **S, trait silent** | 711,528 | 0 | **0** | 4,975 programs, 350,212 calls |
+| **S, trait says it** | 414,590 | 0 | **0** | 2,549 programs, 112,180 calls |
+| **O** | 440,160 | 0; with the result `Self` as in the next column | **397 programs, 25,754 calls,** 13,397 of them with no box | 2,946 programs, 137,892 calls |
+
+- **S: nothing changes,** no verdict, no call, no value, for each operation with a default. The same holds with plain methods and with a later definition (`s-grow-plain.log`, `s-grow-later.log`).
+- **The exception is the member's own method.** If the new method of a family has a one-type `T`, the family covers the union no longer. The `T` is one type by the annotation, or by the statement of its trait: under a trait that says it, a family of plain methods that gets its first checked one closes so (3,960 programs in `s-grow-plain.log`). Under C by need it happens with no word in sight.
+- **The other repair does not give this.** If one type holds no union, as the note words it (`Sh`), a default that needs one type, `op2(x::T, y::T)::Vec{T}`, takes `Vec{Union{M,S}}` out of the trait: 4,149 programs, 263,693 calls.
+- **With the box rules of the unions note, §8,** S loses boxes as C by need does (`Su`: 220 programs, 18,204 calls).
+- Two of the defaults are refused themselves under today's rule, and one of them under B'. They are left out.
+- **O:** the first operation on two `Self`, or at the type, closes every `T` under the trait. `first2(v::Vec{T}) where {T <: X} = v.a` is right at `Vec{Union{M,S}}` before and has no method there afterwards. A checked caller in another package is refused at its line; a script's call raises.
+- **C' and C by need** lose the boxes, by rule 1. They lose no unions.
+- **Without a default** a member that has no method is refused under every option. Whoever adds such an operation breaks the other packages' members.
+- **The boxes today.** The note says that an operation on two `Self` closes the trait's variables to boxes already (traits §10.6). On the build this holds in the check of a closed program alone (read in the compiler, `closed_drop_kept_bindings`; not run). A package's check and a call at the prompt bind the box, before and after (`build/logs/stated.log`, `boxed`). So today nothing is lost, and a body that does use `op2` raises at a box (`hand2`).
+
+**Adding the statement, or dropping it** (`logs/s-statement.log`; with a tool in both):
+- Added: callers at a union or a box lose the method. Of 1,180,859 programs 66,666 are refused, at the caller's line. 6.3 million of 17.3 million right calls are not taken any more.
+- **353,190 calls give another value, and nobody is told:** where a wider method stands beside, or a test `x isa X` now says "no" for a family at a union. No call of checked code raises.
+- Dropped: a body that needed it is refused at its own line, until the author annotates it.
+
+**Adding an annotation** to a method that others call (`logs/s-annotate.log`):
+- On a helper `g`: 162,030 of 589,429 programs are refused, each at the line that calls `g`. No call changes its value, and none raises.
+- On a method that serves a trait: the family loses the union. 127,538 programs are refused, 3.3 million calls are not taken, and **113,478 give another value in silence,** by the same two ways. The smallest, a `#guard` (`asks`):
+  ```julia
+  asks(v::Vec{Union{M,S}})::Any = v isa X ? v.a : v       # gives v.a; with op's T annotated it gives v
+  ```
+
+### A later definition
+
+- **None makes a verdict false.** No call of checked code goes wrong in any shape with a later definition, and the check reads nothing again.
+- **But a definition read again, after the later one, can be refused.** The logs count it (`unstable`). It is 0 in each shape but one. In `helper later plain` 2 1 1 it is 0.1 to 0.5 % of the programs, under S and O as under C' and C by need. The smallest:
+  ```julia
+  handle(x::T)::T where {T <: Num} = x
+  dead(v::Vec{Num})::Vec{Num} = v isa Num ? handle(v) : v      # passes: no Vec is a Num, and handle gives a T
+  handle(v::Vec{<:Num})::Any = v                               # later. `dead`, read now, is refused: its branch may give an Any
+  ```
+  The runs stay right. Whoever makes the branch live, by `@implement Num Vec{T}`, is refused, since the two results disagree there.
+- So the order of the definitions can decide whether such a body passes. It is so under today's rule too, and has nothing to do with unions. On the build this body, and a second kind (`x isa X ? g(x) : x`), had one verdict in both orders (`build/logs/stated.log`).
+- The count can see a fault: under B without its repair it is 21,546 of 1,708,790 programs, where C', S and B' have none (`logs/s-control.log`, `s-table-later.log`).
+
+### The cases asked for
+
+All are `#guard`s in `Formal/Stated.lean`.
+
+- **`Shape`, `total`, `overlap`.** `total(v::Vec{T}) where {T <: Shape}` takes a vector of several shapes, and one of boxes. Under S it goes on doing so when `overlap(a, b::Self)` comes; under O it does not. A method that calls `overlap(v.a, v.b)` is refused until its author annotates `T` or the trait says "one type".
+- **A trait under two, one of which says it.** A `T` under the lower trait is one type, for the operations of both. A `T` under the silent one is open, though each member of the lower trait is in it. So a caller whose `T` is under the silent trait cannot call a method whose `T` is under the lower one.
+- **Two variables, one of each kind:** each for itself. `twok(v::Vec{T}, w::Vec{R}) where {T <: Num, R}` takes any `w`, and only a `v` of one type.
+- **A trait's own default that calls its operation on two `Self`** (`self(x::T) = overlap(x, x)`). Where the trait is silent, its own author has to annotate the default. That is a sign that the trait should say it, and the check could note it. A box then hands `self` on to the value it holds.
+- **`struct Steps{T <: Num}` and `step(s::Steps{T}) where {T}`.** By the method's own text `T` has no bound. So it is open, and a body that adds two of its values needs the annotation.
+  - Nothing of this is needed for S4. It decides who writes the word: by the note's count 15 of ODECore's methods are of this kind.
+  - The other reading (`byStruct`): the bound that the struct states counts. Then `step` needs nothing. But a method that only hands the struct on no longer takes a `Steps{Union{M,S}}`, and its text does not say so.
+  - A third (`structsOne`): nobody can make a `Steps{Union{M,S}}`. Then both readings agree at each value there is. It refuses a type that Julia allows.
+  - The search has no struct with a bound. These are by hand.
+- **Under S, a test for the trait does not open its operations on two values.** `f(x::T) where {T} = x isa X ? op(x, x) : x` is refused, annotated or not: the value may be a box. Right is a test for a type (`x isa M`), or a trait that says "one type", or the form where an annotated `T` is never a box (`noBoxEver`, `Sx` in `logs/s-others.log`: no counterexample, and 83 % kept against 87 %).
+
+### The other options fail at an operation at the type
+
+Two traits were not in the searches of §5 and §9: `op(::Type{Self})`, and `op(x, v::Vec{Self})`.
+
+```julia
+has(v::Vec{X})::Int = isin(v.a, v)                            # isin(x, v::Vec{Self}); fails under every option of §3 and §9
+zeroof(v::Vec{T})::T where {T <: Zero} = zero1(T)             # zero1(::Type{Self})::Self; fails under B', C by need, and D' where not annotated
+```
+
+- The cause: the trait's declaration settles the call, whatever `Self` is found to be.
+- Wrong calls in `family helper types` 2 1, 148,938 programs (`logs/s-table-types.log`): C' and Cf 32, Ck 2,095, Ci 6,815; S and O 0. With B' 12,877 wrong calls, `Cu` 32, D' 556 (`logs/s-repaired-types.log`).
+- **One rule closes it, and S and O have it:** such an operation is one of one type only. With it the search finds nothing in C', Cf, Ck and Ci either (`C'1` to `Ci1` in `logs/s-others-types.log`).
+  - It changes no count of C by need in `family helper` 2 1 with the traits of §9 (`logs/s-others.log`).
+  - B' and D' need another wording. With this one nothing is wrong either, but B' keeps 51 % of the right calls in place of 90 %: it refuses `zeroof` at one type too, since only a call knows more than that `T` is open.
+- **On the build** (`build/logs/stated.log`) `zeroof`, and `has` at `v::Vec{In}`, pass the package check and raise. With `unions = true` the check names `zeroof`. It passes `has`, which has no type variable. `has` at `Vec{Union{M,S}}` is refused today.
+
+### Beside each other
+
+Each is given repaired. No order of preference is meant.
+
+| | B' | C' | C by need | S | O |
+|---|---|---|---|---|---|
+| Who says that `T` is one type | nobody; each call is read at its types | the variable's name | the body | the trait in a line, or the author at the method | the trait's operations, or the author |
+| Where a reader sees it | nowhere | at the signature | nowhere; a tool can show it | at the trait, and at the annotation | by reading all operations of the trait and of those above it |
+| What an author writes | nothing | nothing | nothing | the annotation, where a body needs one type and the trait is silent | the same, more seldom |
+| A new line in a body that needs one type | the callers are refused | nothing happens | the method closes to unions in silence | refused at the line | refused at the line, or nothing where the trait closes |
+| Right calls kept | 91 to 97 % | 30 to 65 % | 74 to 91 % | trait silent 79 to 95 %, trait says it 52 to 84 % | 55 to 88 % |
+| A trait gains an operation on two `Self`, with a default | a caller with a box can be refused at its line | callers with a box lose the method | the same | nothing | callers with a union or a box lose the method |
+| A later definition | is judged against the earlier callers, and can be refused for them | changes nothing | changes nothing | changes nothing | changes nothing |
+| A word to open a closed `T` | not needed | none | not needed | none | none |
+| Boxes | rule 2 | rules 1 and 2 | rules 1 and 2 | rule 2, and "unless the trait says it" | rule 1 |
+
+- Part of what S keeps over C by need is the rule for boxes, which C by need could have too: with the same boxes the two keep 77 % and 78 % (`Su-t`, `Ci` in `logs/s-others.log`).
+
+### What was searched, and what was not
+
+- The shapes are those of §5 and §9. New are `types` (the two traits above), a trait with its statement, annotations on each method, and a trait with one more operation.
+- The sizes are in the first table. All are finished but these, which I did not start: `f` of size 3 beside anything else, `helper later` 1 1 3, and any shape of §9 at a size above its table.
+- **Not searched:** two traits at once; a trait under two; a struct with a bound; two variables; a trait's parameter (`Indexable{T}`); operations with more than two arguments; unions of three types; two later definitions, one after the other; growth in more than one step. A trait under two, a struct with a bound and two variables have cases by hand.
+- "Needs one type" is the model's check, at its stand-in for an open `T`. How many methods of real packages need the annotation is not in the model. The count over the twelve modules is E-1034's.
+- B' ran with plain methods in `s-grow-plain.log` only. The 4,761 wrong calls that the log counts for it stand in a plain method, which calls `op(x, x)` at a box.
+- On the build only the programs of `build/stated.jl` were run. S and O are not built.
+
+### Chosen here (mine)
+
+- **O reads "two places" as the build's check does** (`_same_type_trait`): a receiver and a plain result `Self` count. But `Self` inside another argument counts here too, and on the build it does not. Read by the arguments alone (`Oa`), O needs rule 2 and keeps 62 % in place of 57 %.
+- A membership's variable follows the methods, and not the trait's statement. The statement speaks of a `T` under the trait, and a family's `T` mostly is not.
+- "One type" takes a type that holds a union. The other way, and its price, is above.
+- An operation on two `Self` is none of an open `T` even where a default would serve it. Otherwise dropping the default would refuse callers.
+- **"With a tool":** each variable of a method starts as one type. In the order written each is opened where the method's check still passes. What stays one type has the annotation.
+
+## 11. Next
+
+- The user's decision on unions (§3, §9, §10). It can rest on the model: where the model and the build differ, no refutation and no repaired option is touched.
 - S4 for C' looks provable first: its check looks at no caller. The statement should also say that a run does not end with a value that does not convert; the search finds none for the repaired options (§5).
 - The faults of the build, 1310 to 1319. 1310 and 1311 first: both are about what the check reads a variable or a value at, and neither needs a union or a box among the values. 1315 before two fully typed packages share a trait.
 - The comparison again after a change of the check: `compare.sh`, 10 minutes on 12 cores for some thousand programs. It finds a changed verdict at once.
