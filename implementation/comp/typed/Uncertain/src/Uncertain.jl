@@ -124,7 +124,7 @@ end
 The mean of measurements of one quantity, each weighted by the inverse square of its uncertainty.
 """
 function weightedmean(xs::Reiterable{Measurement{T}})::Measurement{T} where {T<:FloatLike}
-    isempty(xs) && throw(ArgumentError("the weighted mean of nothing"))
+    (@assume isempty(xs)::Bool) && throw(ArgumentError("the weighted mean of nothing"))
     (@assume any(x -> uncertainty(x) == zero(T), xs)::Bool) && throw(DomainError(xs, "a measurement without uncertainty has no weight"))
     # F: w = sum(x -> inv(abs2(uncertainty(x))), xs)
     #    m = sum(x -> value(x) / abs2(uncertainty(x)), xs)
