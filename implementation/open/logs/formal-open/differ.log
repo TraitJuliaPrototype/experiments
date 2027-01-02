@@ -1,19 +1,19 @@
-node csp14c02, load 102.37 99.05 97.72, 2027-01-02T02:43:01+01:00, julia c871c0bf98, TraitWorld 5332084+dirty
+node csp14c07, load 39.15 38.97 39.55, 2027-01-02T03:21:03+01:00, julia c871c0bf98, TraitWorld c2f3690
 == a box made of a value that is not in the trait
-   module A1                                           => passes the check
+   module A1                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A1 refused 1 of 6 methods |   f: nomethod: a box of Main.A1.X made of a value that is not known to be one: Main.A1.M (none:12)
    run    function f(x::M)::Dynamic{X}; x; end         => RAISES TypeError: TypeError: in new, expected Main.A1.X, got a value of type Main.A1.M
-   module A2                                           => passes the check
+   module A2                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A2 refused 1 of 6 methods |   f: nomethod: a box of Main.A2.X made of a value that is not known to be one: Main.A2.M (none:12)
    run    function f(x::M)::Dynamic{X}; Dynamic{X}(x); end => RAISES TypeError: TypeError: in new, expected Main.A2.X, got a value of type Main.A2.M
-   module A3                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A3 refused 1 of 6 methods |   f: undeclared: nothing states what `convert(::Type{Dynamic{Main.A3.X}}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:12)
+   module A3                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A3 refused 1 of 6 methods |   f: nomethod: a box of Main.A3.X made of a value that is not known to be one: T (none:12)
    run    function f(x::T)::Dynamic{X} where {T}; x; end => RAISES TypeError: TypeError: in new, expected Main.A3.X, got a value of type Main.A3.M
-   module A4                                           => passes the check
+   module A4                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A4 refused 1 of 6 methods |   f: nomethod: a box of Main.A4.X made of a value that is not known to be one: T (none:12)
    run    function f(x::T)::Dynamic{X} where {T}; Dynamic{X}(x); end => RAISES TypeError: TypeError: in new, expected Main.A4.X, got a value of type Main.A4.M
-   module A5                                           => passes the check
+   module A5                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A5 refused 1 of 6 methods |   f: nomethod: a box of Main.A5.X made of a value that is not known to be one: Main.A5.M (none:12)
    run    struct C; d::Dynamic{X}; end
 function f(x::M)::C; C(x); end => RAISES TypeError: TypeError: in new, expected Main.A5.X, got a value of type Main.A5.M
    module A6                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A6 refused 1 of 6 methods |   f: nomethod: no method: Tuple{typeof(convert), Type{Main.A6.X}, Main.A6.M} (none:12)
    run    function f(x::M)::X; x; end                  => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.A6.M to an object of type Main.A6.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
-   module A7                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A7 refused 1 of 6 methods |   f: undeclared: nothing states what `convert(::Type{Dynamic{Main.A7.X}}, ::T)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (none:12)
+   module A7                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A7 refused 1 of 6 methods |   f: nomethod: a box of Main.A7.X made of a value that is not known to be one: T (none:12)
    run    function f(x::Vec{T})::Dynamic{X} where {T}; x.a; end => RAISES TypeError: TypeError: in new, expected Main.A7.X, got a value of type Main.A7.M
    module A8                                           => REFUSED PackageCheckError: PackageCheckError: the check of Main.A8 refused 1 of 7 methods |   f: nomethod: no method takes the call: Tuple{Main.A8.var"#g", Main.A8.M} (none:13)
    run    function g(x::Dynamic{X})::M; op(x); end
@@ -55,7 +55,7 @@ function f(x::Vec{T})::One{Vec{T}} where {T}; One(x); end => Main.A23.One{Main.A
    module E1                                           => passes the check
    run    op(Dynamic{X}(M()))                          => RAISES MethodError: MethodError: objects of type Dynamic{Main.E1.X} are not callable. | In case you did not try calling it explicitly, check if a Dynamic{Main.E1.X} has been passed as an argument to a method that expects a callable instead. | The object of type `Dynamic{Main.E1.X}` exists, but no method is defined for this combination of argument t
 == a narrower method with another result, defined after and before
-   module B11                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B11 refused 1 of 10 methods |   f: result: returns Main.B11.M, outside the declared Main.B11.Vec{Main.B11.M} (none:18)
+   module B11                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B11 refused 1 of 10 methods |   f: result: returns Main.B11.M, outside the declared Main.B11.Vec{Main.B11.M} (none:18) |   f: result: returns Main.B11.M at Tuple{Main.B11.var"#f", Main.B11.Vec{Main.B11.M}}, which the declared `f(::T) where {T}` holds: outside Main.B11.Vec{Main.B11.M} (none:18
    run    function f(x::T)::T where {T}; x; end
 function f(x::Vec{M})::M; x.a; end
 function g(x::T)::T where {T}; f(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B11.M to an object of type Main.B11.Vec{Main.B11.M} | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   (::Type{Main.B11.Vec{T}} where T)(::Any, !Matched::Any) |    @ Main.B11 none:8 |   convert(::T
@@ -63,20 +63,20 @@ function g(x::T)::T where {T}; f(x); end => RAISES MethodError: MethodError: Can
    run    function f(x::Vec{M})::M; x.a; end
 function f(x::T)::T where {T}; x; end
 function g(x::T)::T where {T}; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B12` | Suggestion: check for spelling errors or missing imports.
-   module B13                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B13 refused 1 of 10 methods |   f: result: returns Main.B13.S, outside the declared Main.B13.M (none:18)
+   module B13                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B13 refused 1 of 10 methods |   f: result: returns Main.B13.S, outside the declared Main.B13.M (none:18) |   f: result: returns Main.B13.S at Tuple{Main.B13.var"#f", Main.B13.N}, which the declared `f(::T<:X) where {T<:Main.B13.X}` holds: outside Main.B13.M (none:18)
    run    function f(x::T)::M where {T<:X}; op(x); end
 function f(x::N)::S; S(); end
 function g(x::T)::M where {T<:X}; f(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B13.S to an object of type Main.B13.M | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
 == a narrower method at a trait or a union: its result at each value, and not at the signature alone; N and S are in Y
-   module B81                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B81 refused 1 of 10 methods |   g: result: returns Dynamic{Main.B81.Y}, outside the declared arg 1 (none:19)
+   module B81                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B81 refused 1 of 10 methods |   g: result: returns Dynamic{Main.B81.Y}, outside the declared arg 1 (none:19) |   g: result: returns Dynamic{Main.B81.Y} at Tuple{Main.B81.var"#g", arg 1}, which the declared `g(::T) where {T}` holds: outside arg 1 (none:19)
    run    function g(x::T)::T where {T}; x; end
 function f(x::T)::T where {T}; g(x); end
 function g(x::Y)::Dynamic{Y}; Dynamic{Y}(x); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Dynamic{Main.B81.Y} to an object of type Main.B81.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
-   module B82                                          => passes the check
+   module B82                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B82 refused 1 of 10 methods |   g: result: returns Main.B82.M at Tuple{Main.B82.var"#g", Main.B82.S}, which the declared `g(::T) where {T}` holds: outside Main.B82.S (none:19)
    run    function g(x::T)::T where {T}; x; end
 function f(x::T)::T where {T}; g(x); end
 function g(x::Union{M,S})::Union{M,S}; M(); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B82.M to an object of type Main.B82.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
-   module B83                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B83 refused 1 of 10 methods |   g: result: returns Main.B83.N, outside the declared arg 1 (none:19)
+   module B83                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B83 refused 1 of 10 methods |   g: result: returns Main.B83.N, outside the declared arg 1 (none:19) |   g: result: returns Main.B83.N at Tuple{Main.B83.var"#g", arg 1}, which the declared `g(::T) where {T}` holds: outside arg 1 (none:19)
    run    function g(x::T)::T where {T}; x; end
 function f(x::T)::T where {T}; g(x); end
 function g(x::Y)::Y; N(); end => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B83.N to an object of type Main.B83.S | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
@@ -97,7 +97,7 @@ function f(x::Vec{T})::M where {T}; oy(x); end => RAISES MethodError: MethodErro
 function f(x::Vec{T})::M where {T}; g(x); end
 function g(x::T)::M where {T<:Y}; oy(x); end => RAISES ImplementError: ImplementError: Main.B22.Vec{Main.B22.M} cannot be a member of Main.B22.Y |   - no method serves oy(x::Y)::M at Main.B22.Vec{Main.B22.M}
 == a membership that comes after two methods, and brings their results into conflict
-   module B31                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B31 refused 1 of 11 methods |   f: result: returns Main.B31.S, outside the declared Union{} (none:17)
+   module B31                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B31 refused 1 of 11 methods |   f: result: returns Main.B31.S, outside the declared Union{} (none:17) |   f: result: returns Main.B31.S at Tuple{Main.B31.var"#f", Main.B31.M}, which the declared `f(::T<:X) where {T<:Main.B31.X}` holds: outside Main.B31.M (none:17)
    run    function f(x::M)::S; S(); end
 function f(x::T)::T where {T<:X}; x; end
 function g(x::T)::T where {T<:X}; f(x); end
@@ -109,13 +109,13 @@ op(x::M)::M = x
 function f(x::M)::S; S(); end
 function f(x::T)::T where {T<:X}; x; end
 function g(x::T)::T where {T<:X}; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B32` | Suggestion: check for spelling errors or missing imports.
-   module B33                                          => passes the check
+   module B33                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B33 refused 1 of 11 methods |   f: result: returns Main.B33.S at Tuple{Main.B33.var"#f", Main.B33.M}, which the declared `f(::X)` holds: outside Main.B33.X (none:17)
    run    function f(x::M)::S; S(); end
 function f(x::X)::X; x; end
 function g(x::X)::X; f(x); end
 op(x::M)::M = x
 @implement X M => RAISES MethodError: MethodError: Cannot `convert` an object of type Main.B33.S to an object of type Main.B33.X | The function `convert` exists, but no method is defined for this combination of argument types. |  | Closest candidates are: |   convert(::Type{T}, !Matched::T) where T |    @ Base Base_compiler.jl:141 | 
-   module B34                                          => passes the check
+   module B34                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B34 refused 1 of 11 methods |   f: result: returns Main.B34.S at Tuple{Main.B34.var"#f", Main.B34.M}, which the declared `f(::X)` holds: outside Main.B34.X (none:17)
    run    function f(x::M)::S; S(); end
 function f(x::X)::X; x; end
 function g(x::T)::X where {T<:X}; f(x); end
@@ -127,7 +127,7 @@ op(x::M)::M = x
 function f(x::M)::S; S(); end
 function f(x::X)::X; x; end
 function g(x::X)::X; f(x); end => RAISES UndefVarError: UndefVarError: `g` not defined in `Main.B35` | Suggestion: check for spelling errors or missing imports.
-   module B36                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B36 refused 1 of 11 methods |   f: result: returns Main.B36.S, outside the declared Main.B36.X (none:20)
+   module B36                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B36 refused 1 of 11 methods |   f: result: returns Main.B36.S, outside the declared Main.B36.X (none:20) |   f: result: returns Main.B36.S at Tuple{Main.B36.var"#f", Main.B36.M}, which the declared `f(::X)` holds: outside Main.B36.X (none:20)
    run    op(x::M)::M = x
 @implement X M
 function f(x::X)::X; x; end
@@ -141,11 +141,11 @@ function f(x::T)::T where {T}; x; end => Main.B41.M()
    run    function f(x::T)::T where {T}; x; end
 function f(x::Vec{T})::Vec{T} where {T}; x; end => Main.B42.M()
 == a method replaced by one with another result
-   module B51                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B51 refused 1 of 8 methods |   f: result: returns Main.B51.M, outside the declared Main.B51.S (none:18)
+   module B51                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B51 refused 1 of 8 methods |   f: result: returns Main.B51.M, outside the declared Main.B51.S (none:18) |   f: result: returns Main.B51.M at Tuple{Main.B51.var"#f", Main.B51.M}, which the declared `f(::M)` holds: outside Main.B51.S (none:18)
    run    function f(x::M)::S; S(); end
 function f(x::M)::M; x; end => Main.B51.M()
 == two methods of the module that tie
-   module B71                                          => passes the check
+   module B71                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B71 refused 1 of 10 methods |   g: dispatch: an ambiguity for some type under the bound: Tuple{Main.B71.var"#f", Main.B71.Vec{T}, Main.B71.Vec{T}}, of f at none:18 and f at none:17 (none:19)
    run    function f(x::Vec{T}, y::Q)::M where {T,Q}; M(); end
 function f(x::T, y::Vec{Q})::M where {T,Q}; M(); end
 function g(x::Vec{T})::M where {T}; f(x, x); end => RAISES MethodError: MethodError: f(::Main.B71.Vec{Main.B71.M}, ::Main.B71.Vec{Main.B71.M}) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B71.Vec{Q}) where {T, Q} |     @ Main.B71 none:18 |   f(x::Main.B71.Vec{T}, y::Q) where {T, Q} |     @ Main.B71 none:17 |  | Possible fix, define |   f(::T, ::Union{Q, Q}) where {T, Q, Q<:Main.B71.Vec{Q}, T<:
@@ -157,15 +157,15 @@ function g(x::Vec{M})::M; f(x, x); end => RAISES MethodError: MethodError: f(::M
    run    function f(x::M, y::T)::M where {T}; M(); end
 function f(x::T, y::M)::M where {T}; M(); end
 function g(x::M)::M; f(x, x); end => RAISES MethodError: MethodError: f(::Main.B73.M, ::Main.B73.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B73.M) where T |     @ Main.B73 none:18 |   f(x::Main.B73.M, y::T) where T |     @ Main.B73 none:17 |  | Possible fix, define |   f(::Main.B73.M, ::Main.B73.M) | 
-   module B74                                          => passes the check
+   module B74                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B74 refused 1 of 10 methods |   g: dispatch: an ambiguity for some type under the bound: Tuple{Main.B74.var"#f", T, Main.B74.M}, of f at none:17 and f at none:18 (none:19)
    run    function f(x::M, y::T)::M where {T}; M(); end
 function f(x::T, y::M)::M where {T}; M(); end
 function g(x::T, y::M)::M where {T}; f(x, y); end => RAISES MethodError: MethodError: f(::Main.B74.M, ::Main.B74.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B74.M) where T |     @ Main.B74 none:18 |   f(x::Main.B74.M, y::T) where T |     @ Main.B74 none:17 |  | Possible fix, define |   f(::Main.B74.M, ::Main.B74.M) | 
-   module B75                                          => passes the check
+   module B75                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B75 refused 1 of 10 methods |   g: dispatch: an ambiguity for some type under the bound: Tuple{Main.B75.var"#f", Main.B75.M, T}, of f at none:18 and f at none:17 (none:19)
    run    function f(x::M, y::T)::M where {T}; M(); end
 function f(x::T, y::M)::M where {T}; M(); end
 function g(x::T, y::T)::M where {T}; f(M(), x); end => RAISES MethodError: MethodError: f(::Main.B75.M, ::Main.B75.M) is ambiguous. |  | Candidates: |   f(x::T, y::Main.B75.M) where T |     @ Main.B75 none:18 |   f(x::Main.B75.M, y::T) where T |     @ Main.B75 none:17 |  | Possible fix, define |   f(::Main.B75.M, ::Main.B75.M) | 
-   module B76                                          => passes the check
+   module B76                                          => REFUSED PackageCheckError: PackageCheckError: the check of Main.B76 refused 1 of 11 methods |   g: dispatch: an ambiguity for some type under the bound: Tuple{Main.B76.var"#f", T, Main.B76.M}, of f at none:17 and f at none:18 (none:19)
    run    function f(x::M, y::X)::M; M(); end
 function f(x::X, y::M)::M; M(); end
 function g(x::T, y::M)::M where {T<:X}; f(x, y); end
