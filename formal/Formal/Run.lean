@@ -57,6 +57,7 @@ def World.eval (w : World) : Nat → Env Val → Ex → End
       | r => r
     | .new t es => w.evalArgs n env es fun vs =>
       let t := t.subst env.vars
+      if !w.inBounds t then .noMethod "TypeError" [t] else
       -- a value that is not in its field's type: Julia looks for a `convert`, and there is none
       match w.placeAll vs ((w.fieldsOf t).map (·.2)) with
         | .yes vs => .value (.obj t vs)

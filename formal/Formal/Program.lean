@@ -6,10 +6,11 @@ namespace TraitBound
 
 /-- A definition at the top level. -/
 inductive Item where
-  | struct (name : String) (params : List String := []) (fields : List (String × Ty) := []) (super : Ty := .any)
+  | struct (name : String) (params : List String := []) (fields : List (String × Ty) := []) (super : Ty := .any) (bounds : List (String × Ty) := [])
   | abstract (name : String) (params : List String := []) (super : Ty := .any)
-  /-- a trait and its operations; each has the receiver, typed `Self`, first -/
-  | trait (name : String) (operations : List (String × List Ty × Ty))
+  /-- a trait and its operations; each has the receiver, typed `Self`, first, or the type itself. `oneType`: the trait states that a `T`
+  under it is one type (E-1035) -/
+  | trait (name : String) (operations : List (String × List Ty × Ty)) (oneType : Bool := false) (supers : List String := [])
   | method (m : Method)
   | implement (m : Membership)
 deriving Repr, BEq, Inhabited
@@ -22,18 +23,19 @@ def World.sameSignature (w : World) (a b : Method) : Bool :=
 /-- What Julia and the library define beside a definition: the constructor `Vec(a::T, b::T) where T`, and for a trait its
 box, which hands each operation to the value it holds. Only the receiver is unwrapped, as on the build. -/
 def World.add (w : World) : Item → World
-  | .struct name params fields super =>
+  | .struct name params fields super bounds =>
     let T := Ty.app name (params.map Ty.var)
-    let maker : Method := { fn := name, vars := params.map fun p => { name := p }, params := fields, result := T, body := .new T (fields.map fun p => .arg p.1) }
+    let maker : Method := { fn := name, vars := params.map fun p => { name := p, bound := (bounds.lookup p).getD .any }, params := fields, result := T, body := .new T (fields.map fun p => .arg p.1) }
     let found := params.all fun p => fields.any fun (_, t) => t.subst [(p, .any)] != t
-    let d : TypeDef := { name, params, super, fields }
+    let d : TypeDef := { name, params, super, fields, bounds }
     { w with types := d :: w.types, methods := if found then maker :: w.methods else w.methods }
   | .abstract name params super => { w with types := { name, params, super, kind := .abstract } :: w.types }
-  | .trait name ops =>
+  | .trait name ops oneType supers =>
     let box := Ty.box name
-    let d : TypeDef := { name, kind := .trait }
+    let d : TypeDef := { name, kind := .trait, oneType, super := (supers.head?.map Ty.con).getD .any, also := supers.drop 1 }
     let stated : List Operation := ops.map fun (fn, args, result) => { fn, trait := name, args, result }
     let w := { w with types := d :: w.types, operations := stated ++ w.operations }
+    let ops := ops ++ (w.operations.filter fun o => o.trait != name && w.isAbove o.trait name).map fun o => (o.fn, o.args, o.result)
     let forward : String × List Ty × Ty → Method := fun (fn, args, result) =>
       let names := (List.range args.length).map fun i => s!"x{i}"
       -- of the object behind the box only the trait is known: a plain `Self` in the result is some member, and a `Vec{Self}` is not known at all
@@ -42,8 +44,10 @@ def World.add (w : World) : Item → World
       { fn, params := names.zip (box :: args.tail.map fun (t : Ty) => if t == Ty.var "Self" then .con name else if t.hasVar then Ty.any else t), result := seen
         body := .call fn (.field (.arg "x0") "held" :: names.tail.map Ex.arg) }
     { w with
-      methods := (ops.filter fun (_, args, result) => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
-      members := if w.rule.boxIsMember || w.selfAlone name then { trait := name, member := box } :: w.members else w.members }
+      methods := (ops.filter fun (_, args, result) => args.head? == some (.var "Self") && match w.rule.boxes with
+        | .unlessOne => argsAlone args
+        | .asRule => w.rule.boxIsMember || selfAloneIn args result).map forward ++ w.methods
+      members := if w.boxIn name then { trait := name, member := box } :: w.members else w.members }
   -- a method with the same signature takes the earlier one's place, as in Julia
   | .method m =>
     let m := w.decideMethod m
@@ -54,10 +58,12 @@ def World.add (w : World) : Item → World
 def World.accept (w : World) (i : Item) (written : List Item) : Checked World := do
   let w' := if w.rule.families == .again then (w.add i).decideAll else w.add i
   let judge := fun (i : Item) => match i with
-    | .method m => w'.checkMethod m
+    | .method m => w'.checkMethod (w'.mark m)
     | .implement m => w'.checkMember m
     | _ => pure ()
-  judge i
+  match i, w'.methods with
+    | .method _, m :: _ => if w.rule.readOpen == .no then judge i else w'.checkMethod m     -- as decided
+    | _, _ => judge i
   match i with
   | .method _ =>   -- the method that is replaced counts too: callers were read with its result
     let all := { w' with methods := w'.methods.take 1 ++ w.methods }
@@ -107,7 +113,7 @@ def D' : Rule := { B' with oneType := .annotated, deep := true }
 where a type is forgotten, the line that makes the value is checked too. -/
 def World.canMake (w : World) : Nat → Val → Bool
   | 0, _ => false
-  | n+1, .obj t vs => w.isConcrete t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft && (w.enter reading v.type ft) matches .ok _
+  | n+1, .obj t vs => w.isConcrete t && w.inBounds t && (w.fieldsOf t).length == vs.length && vs.all (w.canMake n) && (vs.zip (w.fieldsOf t)).all fun (v, _, ft) => w.sub v.type ft && (w.enter reading v.type ft) matches .ok _
 
 /-- Is a pass final for this method, whatever it is called with? Under A and C for every method. Under B for none. Under D
 (types as sets, §5) where each variable is annotated or bounded by a trait with `Self` alone, and each trait that types an

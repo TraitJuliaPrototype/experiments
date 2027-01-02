@@ -63,6 +63,35 @@ def World.mixed (w : World) : Nat → Ty → Bool
   | n+1, .app _ ts => ts.any fun t => !w.isConcrete t || w.mixed n t
   | _, _ => false
 
+/-- Is the type a trait? -/
+def World.isTrait (w : World) : Ty → Bool
+  | .app c [] => (w.typeDef? c).any (·.kind == .trait)
+  | _ => false
+/-- Is it a stand-in of a variable at arguments alone, one type that may be a box or hold a union? -/
+def World.isOwn (w : World) : Ty → Bool | .app c [] => (w.typeDef? c).any (·.kind == .own) | _ => false
+/-- Does the type hold a union, a trait or `Any` as a parameter, at any depth, or may it? A box is not looked into. -/
+def World.holdsMixed (w : World) : Nat → Ty → Bool
+  | n+1, .app c ts => c != "Dynamic" && ts.any fun t => !w.isConcrete t || w.isOwn t || w.holdsMixed n t
+  | _, _ => false
+/-- May a value of which this is known be a box? Of a trait: if the trait's box is in it. -/
+def World.mayBeBox (w : World) : Nat → Ty → Bool
+  | n+1, .app c ts => c == "Dynamic" || match w.typeDef? c with
+    | some d => if d.kind == .trait then w.boxIn c else (d.kind == .own || d.kind == .openStandin) && w.mayBeBox n d.super
+    | none => ts.length == 0
+  | n+1, .union a b => w.mayBeBox n a || w.mayBeBox n b
+  | _, _ => true
+/-- Does a variable that stands for one type only shut this out (E-1035)? No union, no trait, no `Any`; and by the rule's choices no type
+that holds one, and no box under a trait. Of a value that is not known to be of one certain type, `askKnown` asks the same. -/
+def World.shutsOut (w : World) (n : Nat) (v : Var) (s : Solved) : Bool :=
+  let boxes := w.rule.noBox && w.isTrait v.bound
+  -- a one-type variable with no trait for its bound may be a box, and a test may have shown it to be in this one's trait
+  let mayBe := match s.type, v.bound with
+    | .app c [], .app b [] => (w.typeDef? c).any fun d => d.kind == .standin && !w.isTrait d.super && w.boxIn b
+    | _, _ => false
+  if s.exact && !w.isOwn s.type then
+    !w.isConcrete s.type || (w.rule.deep && w.mixed n s.type) || (w.rule.holdsNone && w.holdsMixed n s.type) || (boxes && (isBox s.type || (w.rule.askKnown && mayBe)))
+  else w.rule.askKnown && (w.rule.holdsNone || (boxes && w.mayBeBox n s.type))
+
 mutual
 /-- `s ≤ t`, where `t` may hold variables. -/
 def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → Ans Notes
@@ -76,14 +105,16 @@ def World.under (w : World) (members : Bool) : Nat → Ty → Ty → Notes → A
         -- a stand-in under a union: `#T` with the bound `Union{M,S}`
         match s with
         | .app c as => match w.typeDef? c with
-          | some ⟨_, ps, _, .union p q, _⟩ => w.under members n ((Ty.union p q).subst (ps.zip as)) t β
+          | some { params := ps, super := .union p q, .. } => w.under members n ((Ty.union p q).subst (ps.zip as)) t β
           | _ => .no
         | _ => .no
     | .app d bs, .app c as =>
       if c == d then w.sameParams n as bs β else
         -- one step up: the supertype that the type's definition declares, then the memberships
         let up : Ans Notes := match w.typeDef? c with
-          | some ⟨_, ps, _, super, _⟩ => if super == Ty.any then .no else w.under members n (super.subst (ps.zip as)) t β
+          | some { params := ps, super, also, .. } =>
+            (if super == Ty.any then .no else w.under members n (super.subst (ps.zip as)) t β).orElse <|
+              also.foldl (fun r c => r.orElse (w.under members n (.app c []) t β)) .no
           | none => .no
         up.orElse <| if members && bs.isEmpty then w.isMember n s d w.members |>.andThen fun _ => .yes β else .no
     | .app .., _ => .no
@@ -132,7 +163,9 @@ def World.solve (w : World) : Nat → OneType → List Var → Notes → Solutio
       | none, [s] => .yes ⟨s, w.isConcrete s⟩
       | none, s :: ps => if w.isConcrete s then (ps.foldl (fun (r : Ans Unit) p => r.andThen fun _ => w.equal n p s) (.yes ())).andThen fun _ => .yes ⟨s, true⟩ else .no
     ).andThen fun s =>
-      if one.restricts v && s.exact && (!w.isConcrete s.type || (w.rule.deep && w.mixed n s.type)) then .no else
+      if one.restricts v && w.shutsOut n v s then .no else
+      -- today's rule for a variable and a box (traits §10.6)
+      if w.rule.boxedNever && one != .nobody && isBox s.type && (match v.bound with | .app c [] => w.operations.any fun o => w.isAbove o.trait c && sameType o.args o.result | _ => false) then .no else
         (w.under true n s.type (v.bound.subst σ.types) []).andThen fun _ => w.solve n one vs β ((v.name, s) :: σ)
 end
 
@@ -148,13 +181,24 @@ def World.sub₀ (w : World) (s t : Ty) : Bool := (w.under false depth s t []).i
 def World.goesTo (w : World) (s t : Ty) : Bool :=
   w.sub s t || match t with | .app "Dynamic" [x] => w.sub s x | _ => false
 
+/-- Are the parameters of the struct within their bounds, `struct Steps{T <: Num}`? -/
+def World.inBounds (w : World) : Ty → Bool
+  | .app c ts => match w.typeDef? c with
+    | some d => d.bounds.all fun (x, b) => match (d.params.zip ts).lookup x with
+      | some t => w.sub t b && (!w.rule.structsOne || !(match b with | .app c [] => w.saysOne c | _ => false) || w.isConcrete t)
+      | none => true
+    | none => true
+  | _ => true
+
 /-! ## Which method a call takes -/
 
 /-- The world with a fresh stand-in `#T` under its bound for each variable, and what each variable is then. -/
-def World.withStandins (w : World) (vars : List Var) (asOne : Bool := false) : World × List (String × Ty) :=
+def World.withStandins (w : World) (vars : List Var) (asOne : Bool := false) (kinds : Option (Var → Kind) := none) : World × List (String × Ty) :=
   vars.foldl (fun (w, σ) v =>
     let name := "#" ++ v.name
-    let kind := if w.rule.openUnnamed && !v.named && !asOne then .openStandin else .standin
+    let kind := match kinds with
+      | some k => k v
+      | none => if w.rule.openUnnamed && !v.named && !asOne then .openStandin else .standin
     ({ w with types := { name, kind, super := v.bound.subst σ } :: w.types }, (v.name, .con name) :: σ)) (w, [])
 
 def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
@@ -163,8 +207,13 @@ def Method.argTypes (m : Method) : List Ty := m.params.map (·.2)
 def Method.diagonal (m : Method) (x : String) : Bool :=
   (m.argTypes.filter (· == .var x)).length > 1 && m.argTypes.all fun t => t == .var x || t.subst [(x, .any)] == t
 
+/-- Does `x` stand at plain places and no other? Then a call binds it to its value's own type, and never to a union. -/
+def Method.atArguments (m : Method) (x : String) : Bool := m.argTypes.contains (.var x) && m.argTypes.all fun t => t == .var x || t.subst [(x, .any)] == t
+
 /-- A method's signature read at stand-ins, where a variable that takes unions stands for more than one type. -/
 def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
+  if w.rule.readOpen != .no && !m.plain then
+    w.withStandins m.vars (kinds := some fun v => if v.one then .standin else if m.diagonal v.name || (w.rule.readOpen == .inside && m.atArguments v.name) then .own else .openStandin) else
   let wide := fun (v : Var) => (m.plain || (w.rule.families != .asRule && !w.rule.oneType.restricts v)) && !m.diagonal v.name
   if m.vars.any wide then ({ w with rule := { w.rule with openUnnamed := true } } : World).withStandins (m.vars.map fun v => { v with named := !wide v })
   else w.withStandins m.vars (asOne := true)
@@ -173,10 +222,6 @@ def World.atSignature (w : World) (m : Method) : World × List (String × Ty) :=
 def World.applies (w : World) (m : Method) (ts : List Ty) : Ans Solution :=
   if m.params.length == ts.length then w.fits depth (if m.plain then .nobody else w.rule.oneType) m.vars (ts.zip m.argTypes) else .no
 
-/-- Is the type a trait? -/
-def World.isTrait (w : World) : Ty → Bool
-  | .app c [] => (w.typeDef? c).any (·.kind == .trait)
-  | _ => false
 /-- Is the type closed: not a trait, not `Any`, and no stand-in of a variable that only such a one bounds? -/
 def World.isClosed (w : World) (t : Ty) : Bool :=
   t != .any && !w.isTrait t && !(w.isStandin t && match t with

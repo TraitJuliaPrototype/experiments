@@ -38,6 +38,19 @@ def Solution.result (σ : Solution) (t : Ty) : Ty :=
 def World.atBox (w : World) (σ : Solution) : Solution :=
   if w.rule.boxesAgain then σ else σ.map fun (x, s) => match s.type with | .app "Dynamic" [t] => (x, ⟨t, false⟩) | _ => (x, s)
 
+/-- Is what stands for `Self` of one certain type, and no box? Then an operation of the trait with a second `Self` has a method there
+(E-1035). A stand-in is no box where the trait's own box is not in it, or where its variable shuts boxes out. -/
+def World.isOneAt (w : World) (trait : String) (s : Solved) : Bool :=
+  s.exact && w.isConcrete s.type && !isBox s.type && (!w.isStandin s.type || !w.boxIn trait ||
+    match s.type with | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin && w.rule.noBox && w.isTrait d.super | _ => false)
+
+/-- What a call of the operation gives by the trait's own declaration, with `Self` as found. Under `atOneType` an operation with a second
+`Self` is none at an open type, a union or a box; and a result that holds `Self` is not known there. -/
+def World.stated (w : World) (o : Operation) (σ : Solution) : Option Ty :=
+  if !w.rule.atOneType || σ.all (fun (_, s) => w.isOneAt o.trait s) then some ((w.atBox σ).result o.result)
+  else if !argsAlone o.args then none
+  else some ((w.atBox (σ.map fun (x, s) => (x, { s with exact := false }))).result o.result)
+
 /-- All ways to take one part of each union. -/
 def choices : List Ty → List (List Ty)
   | [] => [[]]
@@ -56,7 +69,7 @@ end
 /-- Has `p`, with a stand-in in it, a declared supertype of `t`'s name: may a value of it be in `t`? -/
 def World.mayLieUnder (w : World) : Nat → Ty → Ty → Bool
   | n+1, p@(.app c as), .app d bs => if p.opened.hasVar && c == d then true else match w.typeDef? c with
-      | some ⟨_, ps, _, super, _⟩ => super != .any && w.mayLieUnder n (super.subst (ps.zip as)) (.app d bs)
+      | some { params := ps, super, .. } => super != .any && w.mayLieUnder n (super.subst (ps.zip as)) (.app d bs)
       | none => false
   | _, _, _ => false
 
@@ -73,7 +86,7 @@ def World.narrow (w : World) (p t : Ty) : Option (World × Ty) :=
   | _ => narrowTo
 where narrowTo :=
   match p with
-  | .app c [] => if w.sub t p || (w.typeDef? c).any (fun d => d.kind == .standin || d.kind == .openStandin) then some (w, t) else none
+  | .app c [] => if w.sub t p || w.isStandin p then some (w, t) else none
   -- a stand-in inside may be what the test asks for: `x isa Vec{M}` at `x::Vec{T}` (E-1031)
   | _ => if w.sub t p || (w.under true depth t p.opened []).isYes then some (w, t) else if w.mayLieUnder depth p t then some (w, p) else none
 
@@ -96,6 +109,7 @@ def World.infer (w : World) : Nat → Env Ty → Ex → Checked Ty
       let t := t.subst env.vars
       let ts ← es.mapM (w.infer n env)
       let fts := (w.fieldsOf t).map (·.2)
+      if !w.inBounds t then throw (.unanswered "TypeError" [t])
       if fts.length != ts.length || !(ts.zip fts).all (fun (s, ft) => s.parts.all (w.goesTo · ft)) then throw (.unanswered "convert" ts)
       for (s, ft) in ts.zip fts do w.enter n s ft
       return t
@@ -124,7 +138,7 @@ def World.answer (w : World) : Nat → String → List Ty → Checked Ty
   | n+1, f, ts => do
     let declared := w.operations.filterMap fun o =>
       if o.fn == f && o.args.length == ts.length then
-        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => some ((w.atBox σ).result o.result) | _ => none
+        match w.fits depth .nobody [{ name := "Self", bound := .con o.trait }] (ts.zip o.args) with | .yes σ => w.stated o σ | _ => none
       else none
     let read := w.rule.atCall && ts.any (w.mixed depth)
     if let (false, r :: _) := (read, declared) then return r
@@ -176,9 +190,26 @@ end
 /-- Enough for the bodies in this project; a reading that goes around in a circle runs out of it, and is refused. -/
 def reading : Nat := 60
 
+/-- The variables with the bound that a struct of the signature states: `T <: Num` in `f(s::Steps{T}) where {T}`. -/
+def World.knownVars (w : World) (m : Method) : List Var := m.vars.map fun v =>
+  if v.bound != .any then v else
+  let stated := m.argTypes.filterMap fun t => match t with
+    | .app c ts => (w.typeDef? c).bind fun d => d.bounds.findSome? fun (x, b) => if (d.params.zip ts).lookup x == some (.var v.name) then some b else none
+    | _ => none
+  { v with bound := stated.headD .any }
+
+/-- **Which variables of a checked method are one type** (E-1035): those that the author annotates, and those bounded by a trait that says so. -/
+def World.mark (w : World) (m : Method) : Method :=
+  if m.plain then m else { m with vars := (m.vars.zip (if w.rule.byStruct then w.knownVars m else m.vars)).map fun (v, known) =>
+    { v with one := v.one || (v.named && match known.bound with | .app c [] => w.isTrait known.bound && w.saysOne c | _ => false) } }
+
+/-- The stand-ins that a method with its variables marked is read at: one type, or open. -/
+def World.openStandins (w : World) (m : Method) : World × List (String × Ty) :=
+  w.withStandins (w.knownVars m) (kinds := some fun v => if v.one then .standin else if w.rule.readOpen == .inside && m.atArguments v.name then .own else .openStandin)
+
 /-- A method, read once: each variable at a fresh stand-in. -/
 def World.checkMethod (w : World) (m : Method) : Checked Unit :=
-  let (w', σ) := w.withStandins m.vars
+  let (w', σ) := if w.rule.readOpen == .no then w.withStandins (w.knownVars m) else w.openStandins m
   w'.readAt reading m σ (m.argTypes.map (·.subst σ))
 
 /-- **A membership covers a union where the member's methods do** (unions note, §9). A variable of the membership takes unions
@@ -188,7 +219,7 @@ is asked in the world that has the membership so: a method at the trait itself s
 count as the trait's own. -/
 def World.decide (w : World) (m : Membership) : Membership :=
   m.vars.foldl (init := { m with vars := m.vars.map fun v => { v with one := v.named } }) fun m v =>
-    if !v.named then m else
+    if !v.named || (v.one && w.rule.readOpen != .no) then m else     -- the author's annotation stays
     let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
     let w := { w with rule := { w.rule with openUnnamed := true }, members := try' :: w.members }
     let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
@@ -203,6 +234,7 @@ def World.decideAll (w : World) : World :=
 if it passes, the variable takes unions. The variables in the order written, as in `decide`; one that the author annotates stays
 one type. A method is read in the world that has it. -/
 def World.decideMethod (w : World) (m : Method) : Method :=
+  let m := if w.rule.readOpen == .no then m else w.mark m
   if w.rule.inferred == .never || m.plain then m else
   let start := { m with vars := m.vars.map fun v => { v with one := v.named } }
   if w.rule.inferred == .inBlocks && !m.inBlock then start else
@@ -210,7 +242,7 @@ def World.decideMethod (w : World) (m : Method) : Method :=
     if !v.named || v.one then m else
     let try' := { m with vars := m.vars.map fun u => if u.name == v.name then { u with one := false } else u }
     let w := { w with rule := { w.rule with openUnnamed := true }, methods := try' :: w.methods }
-    let (w', σ) := w.withStandins (try'.vars.map fun u => { u with named := u.one })
+    let (w', σ) := w.openStandins try'
     if (w'.readAt reading try' σ (try'.argTypes.map (·.subst σ))) matches .ok _ then try' else m
 
 /-- A membership, read once in the same way. -/
@@ -228,7 +260,7 @@ def World.tries (w : World) (a : Method) : List (World × List Ty) :=
   let traits := w.types.filterMap fun d => if d.kind == .trait then some (Ty.con d.name) else none
   let inside : Ty → List Ty := fun | .app _ ts => ts.filter (!·.hasVar) | _ => []
   let known := ((w.types.filterMap fun d => if d.kind == .struct && d.params.isEmpty then some (Ty.con d.name) else none) ++ w.members.flatMap (inside ·.member)).eraseDups
-  let wide := fun (v : Var) => w.rule.families != .asRule && !v.bound.hasVar && (a.plain || !w.rule.oneType.restricts v)   -- it may be its bound itself: `Vec{Any}`
+  let wide := fun (v : Var) => w.rule.families != .asRule && !v.bound.hasVar && (a.plain || (!w.rule.oneType.restricts v && !(w.rule.readOpen == .inside && a.atArguments v.name)))   -- it may be its bound itself: `Vec{Any}`
   let choices : Var → List (Sum Var Ty) := fun v =>
     [.inl v] ++ (if v.bound == .any then traits.map fun t => .inl { v with bound := t } else []) ++ known.map .inr ++ (if wide v then [.inr v.bound] else [])
   let picks := (a.vars ++ own.map (·.2)).foldl (fun acc v => acc.flatMap fun l => (choices v).map fun c => l ++ [(v.name, c)]) [[]]

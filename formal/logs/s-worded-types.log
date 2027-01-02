@@ -1,0 +1,277 @@
+2027-01-02T08:57:06+01:00 csp14c02 stated 2 1 0 worded family helper types in 80 parts, source 2cc58e121+dirty
+parts done: 80 of 80; programs made before the later definitions: 148938
+
+             accepted  wrong, union  wrong, box  right, kept        not defined  not called  two fit  result  in plain  no end  unstable
+A              148938         31115       20283      1540300100.0%            0           0        0   30327         0       0         0
+S0-             56449             0         301       422386 27.4%      1117914           0        0       0         0       0         0
+S0-t           143970          1704        1544       916623 59.5%        20896      600385        0       0         0       0         0
+S0+             98292             0         654       521948 33.9%       615547      402437        0       0         0       0         0
+S0+t           140761          1704        3765       793534 51.5%        27948      713826        0       0         0       0         0
+O0              98292             0         654       521948 33.9%       615547      402437        0       0         0       0         0
+O0t            140761          1704        3765       793534 51.5%        27948      713826        0       0         0       0         0
+
+A|union, size 1
+      @trait X begin op(x0::X)::M end
+      function f(t::Type{T})::M where {T <: X}; op(T); end
+      f(Union{M, S})   # no method of op
+
+A|union, size 1
+      @trait X begin op(x0::X)::M end
+      function f(t::Type{T})::M where {T <: X}; op(t); end
+      f(Union{M, S})   # no method of op
+
+A|union, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(t::Type{T})::T where {T <: X}; op(T); end
+      f(Union{M, S})   # no method of op
+
+A|union, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(t::Type{T})::T where {T <: X}; op(t); end
+      f(Union{M, S})   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(x::T)::M where {T <: X}; op(T); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(t::Type{T})::M where {T <: X}; op(T); end
+      f(Dynamic{X})   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X)::M end
+      function f(t::Type{T})::M where {T <: X}; op(t); end
+      f(Dynamic{X})   # no method of op
+
+A|box, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(x::T)::T where {T <: X}; op(T); end
+      f(Dynamic{X}(M()))   # no method of op
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::Self end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T <: X}; Vec(x, x); end
+      f(Vec{Union{M, S}}(M(), S()), M())   # TraitBound.End.wrongResult "f" (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []])
+
+A|result, size 1
+      @trait X begin op(x0::X)::M end
+      function f(v::Vec{T}, x::T)::Vec{T} where {T}; Vec(x, x); end
+      f(Vec{Any}(Vec{Union{M, S}}(M(), S()), M()), Vec{Vec{M}}(Vec{M}(M(), M()), Vec{M}(M(), M())))   # TraitBound.End.wrongResult
+  "f"
+  (TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "Vec" [TraitBound.Ty.app "M" []]]])
+
+S0-|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0-|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::X)::M; op(Dynamic{X}(x), x); end
+      f(M())   # no method of op
+
+S0-|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x.held); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0-|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::T)::M where {T <: X}; op(Dynamic{X}(x), x); end
+      f(M())   # no method of op
+
+S0-t|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0-t|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::X)::M; op(Dynamic{X}(x), x); end
+      f(M())   # no method of op
+
+S0-t|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x.held); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0-t|box, size 2
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::T)::M where {T <: X}; op(Dynamic{X}(x), x); end
+      f(M())   # no method of op
+
+S0+|box, size 1
+      @trait X begin one type; op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0+|box, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0+|box, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0+|box, size 1
+      @trait X begin one type; op(x0::X, x1::Vec{Self})::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0+t|box, size 1
+      @trait X begin one type; op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+S0+t|box, size 1
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0+t|box, size 1
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0+t|box, size 1
+      @trait X begin one type; op(x0::X, x1::Vec{Self})::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+O0|box, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0|box, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0t|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function f(x::Dynamic{X})::M; op(x, x); end
+      f(Dynamic{X}(M()))   # no method of op
+
+O0t|box, size 1
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0t|box, size 1
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+O0t|box, size 1
+      @trait X begin op(x0::X, x1::Vec{Self})::M end
+      function g(x::T)::T where {T <: X}; x; end
+      function f(x::X)::X; g(x); end
+      f(Dynamic{X}(M()))   # no method of g
+
+S0-t|union, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0-t|union, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0-t|union, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0-t|union, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0+t|union, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0+t|union, size 2
+      @trait X begin one type; op(x0::X)::M end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0+t|union, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+S0+t|union, size 2
+      @trait X begin one type; op(x0::X)::Self end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+O0t|union, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+O0t|union, size 2
+      @trait X begin op(x0::X)::M end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+O0t|union, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::Vec{T} where {T}; Vec(x, x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g
+
+O0t|union, size 2
+      @trait X begin op(x0::X)::Self end
+      function g(x::T)::T where {T}; (x isa X ? x : x); end
+      function f(x::Any)::Any; g(x); end
+      f(Vec{Union{M, S}}(M(), S()))   # no method of g

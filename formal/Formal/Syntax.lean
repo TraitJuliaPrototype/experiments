@@ -81,18 +81,22 @@ structure Method where
 deriving Repr, BEq, Inhabited
 
 /-- What a type's name stands for. A stand-in is the fresh type that the check puts in a variable's place; it is `open`
-where the check must not take it for one type. -/
+where the check must not take it for one type; and `own` where it is one type, and that type may be a box. -/
 inductive Kind where
-  | struct | abstract | trait | standin | openStandin
+  | struct | abstract | trait | standin | openStandin | own
 deriving Repr, BEq, Inhabited
 
-/-- `struct Vec{T} <: super; a::T; b::T; end`, or an abstract type, or a trait. -/
+/-- `struct Vec{T} <: super; a::T; b::T; end`, or an abstract type, or a trait. `oneType`: the trait states that a `T` under it is one
+type (E-1035). `also`: a trait's supertraits after the first. `bounds`: those of a struct's parameters, `struct Steps{T <: Num}`. -/
 structure TypeDef where
   name : String
   params : List String := []
   kind : Kind := .struct
   super : Ty := .any
   fields : List (String × Ty) := []
+  oneType : Bool := false
+  also : List String := []
+  bounds : List (String × Ty) := []
 deriving Repr, BEq, Inhabited
 
 /-- An operation that a trait states: `plus(x::Adds, y::Self)::Self`. The receiver is written `Self` too. -/
@@ -138,6 +142,24 @@ inductive Inferred where
   | never | inBlocks | always
 deriving Repr, BEq, Inhabited
 
+/-- Which traits say that a `T` under them is one type (E-1035): none; those that state it, `S`; or those with an operation that has
+`Self` at two places or at the type, `O`. With `arguments` a plain result `Self` beside the receiver is no second place. -/
+inductive Says where
+  | nobody | stated | operations | arguments
+deriving Repr, BEq, Inhabited
+
+/-- Whether the check reads a checked method's variable open, unless it is one type by its trait or by the annotation: no; all such
+variables; or only those that stand inside another type, which are the ones that a call can bind to a union. -/
+inductive ReadOpen where
+  | no | all | inside
+deriving Repr, BEq, Inhabited
+
+/-- Which boxes are in their own trait: as `boxIsMember` says, or those of each trait that does not say "one type". A box hands on the
+operations with `Self` alone among the arguments, and no other is an operation of a box. -/
+inductive Boxes where
+  | asRule | unlessOne
+deriving Repr, BEq, Inhabited
+
 /-- The choices that the options A to D make. The default is today's rule, A. -/
 structure Rule where
   oneType : OneType := .nobody
@@ -160,6 +182,24 @@ structure Rule where
   inferred : Inferred := .never
   /-- a value read at an open variable's type is known as one of the variable's, and not only by the bound -/
   keepOpen : Bool := false
+  says : Says := .nobody
+  readOpen : ReadOpen := .no
+  boxes : Boxes := .asRule
+  /-- a one-type variable stands for no type that holds a union, `Any` or a trait as a parameter -/
+  holdsNone : Bool := false
+  /-- a one-type variable bounded by a trait stands for no box -/
+  noBox : Bool := false
+  /-- a value of which only a trait, `Any` or an open variable is known goes to a one-type variable only if it cannot be one of the types
+  that the two lines above shut out -/
+  askKnown : Bool := false
+  /-- an operation with `Self` at more places than the receiver is an operation of one type only: not of an open variable, a union or a box -/
+  atOneType : Bool := false
+  /-- the bound that only a struct states counts for a method's variable: in `f(s::Steps{T}) where {T}`, with `struct Steps{T <: Num}` -/
+  byStruct : Bool := false
+  /-- a struct's parameter under a trait that says "one type" is one type: there is no `Steps{Union{M,S}}` -/
+  structsOne : Bool := false
+  /-- today's rule for a variable (traits §10.6): where its trait has an operation with `Self` at two places or at the type, it is no box -/
+  boxedNever : Bool := false
 deriving Repr, BEq, Inhabited
 
 /-- A world: all that has been defined so far, and the rule it was accepted under. -/
@@ -217,22 +257,45 @@ def World.typeDef? (w : World) (name : String) : Option TypeDef := w.types.find?
 /-- Do values have this very type? Structs, and the stand-in, which is read as one. -/
 def World.isConcrete (w : World) : Ty → Bool
   | .app c _ => match w.typeDef? c with
-    | some d => d.kind == .struct || d.kind == .standin
+    | some d => d.kind == .struct || d.kind == .standin || d.kind == .own
     | none => false
   | _ => false
 
 def World.isStandin (w : World) : Ty → Bool
-  | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin || d.kind == .openStandin
+  | .app c _ => (w.typeDef? c).any fun d => d.kind == .standin || d.kind == .openStandin || d.kind == .own
   | _ => false
 
 /-- **`Self` alone** (types as sets, §5) in one operation: it is the type of one plain argument, or of that and the plain
 result, and appears nowhere else. -/
 def selfAloneIn (args : List Ty) (result : Ty) : Bool :=
   args.filter Ty.hasVar == [.var "Self"] && (result == .var "Self" || !result.hasVar)
-/-- Is it the trait itself or its supertrait? Joining a trait joins its supertrait too, with that one's operations. -/
-def World.isAbove (w : World) (trait sub : String) : Bool := trait == sub || (w.typeDef? sub).any (·.super == .app trait [])
+def World.aboveIn (w : World) : Nat → String → String → Bool
+  | 0, trait, sub => trait == sub
+  | n+1, trait, sub => trait == sub || (w.typeDef? sub).any fun d =>
+    (match d.super with | .app c [] => w.aboveIn n trait c | _ => false) || d.also.any (w.aboveIn n trait ·)
+/-- Is it the trait itself or a supertrait? Joining a trait joins its supertraits too, with their operations. -/
+def World.isAbove (w : World) (trait sub : String) : Bool := w.aboveIn 8 trait sub
 /-- `Self` is alone in every operation of the trait. -/
 def World.selfAlone (w : World) (trait : String) : Bool :=
-  (w.operations.filter (·.trait == trait)).all fun o => selfAloneIn o.args o.result
+  (w.operations.filter (w.isAbove ·.trait trait)).all fun o => selfAloneIn o.args o.result
+
+/-! ## One type, by the trait (E-1035) -/
+
+/-- `Self` is the receiver's type and no other argument's. What the result says of it does not count. -/
+def argsAlone (args : List Ty) : Bool := args.filter Ty.hasVar == [.var "Self"]
+/-- **`Self` at two places or at the type,** as the build reads it (`_same_type_trait`, traits §14.1): two arguments name it, or the
+receiver and the plain result (`one(a)::Self`), or an argument is the type itself (`zero(Self)`). -/
+def sameType (args : List Ty) (result : Ty) : Bool := !argsAlone args || result == .var "Self"
+/-- **Does the trait say that a `T` under it is one type?** Itself, or a trait above it. -/
+def World.saysOne (w : World) (trait : String) : Bool := match w.rule.says with
+  | .nobody => false
+  | .stated => w.types.any fun d => d.oneType && w.isAbove d.name trait
+  | .operations => w.operations.any fun o => sameType o.args o.result && w.isAbove o.trait trait
+  | .arguments => w.operations.any fun o => !argsAlone o.args && w.isAbove o.trait trait
+def isBox : Ty → Bool | .app "Dynamic" _ => true | _ => false
+/-- Is the box of the trait in the trait? -/
+def World.boxIn (w : World) (trait : String) : Bool := match w.rule.boxes with
+  | .unlessOne => !w.saysOne trait
+  | .asRule => w.rule.boxIsMember || w.selfAlone trait
 
 end TraitBound
