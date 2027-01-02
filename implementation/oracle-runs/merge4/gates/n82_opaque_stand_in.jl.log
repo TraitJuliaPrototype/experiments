@@ -1,0 +1,35 @@
+┌ Warning: PackageCheckError: the check of Main.D refused 1 of 2 methods, and 1 of its surface's declarations
+│   rule 5: use(::T) where {T} (n82_opaque_stand_in.jl:110): no declared signature contains it: its result is not written
+│       write `(use(x::T)::String) where {T}` (proposed, not applied; the result, String, names none of the method's variables: a concrete type promised for every one)
+│   describe: undeclared: nothing states what `inferencebarrier(::<:AbstractString)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your own that states it (/p/projects/coen/julia-trait-bound/wt/result-root/experiments/implementation/gates/n82_opaque_stand_in.jl:109)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/result-root/TraitWorld/src/bounds.jl:6517
+┌ Warning: PackageCheckError: the check of Main.F6N refused 2 of 2 methods, and 1 of its surface's declarations
+│   rule 5: smaller(::T, ::T) where {T} (n82_opaque_stand_in.jl:185): no declared signature contains it: its result is not written
+│       write `(smaller(x::T, y::T)::T) where {T}` (proposed, not applied)
+│   counteq: branch: a branch needs a Bool: its condition is Base.BoolLike (statement 16) (/p/projects/coen/julia-trait-bound/wt/result-root/experiments/implementation/gates/n82_opaque_stand_in.jl:178)
+│   smaller: nomethod: no method for some type of the call: Tuple{typeof(isless), T, T} (a bound by `Comparable` states it) (/p/projects/coen/julia-trait-bound/wt/result-root/experiments/implementation/gates/n82_opaque_stand_in.jl:185)
+└ @ TraitWorld.Bounds /p/projects/coen/julia-trait-bound/wt/result-root/TraitWorld/src/bounds.jl:6517
+x === y: folds at a singleton, not at Opaque{1} nor OpaqueBits{1}
+clen2     pass  
+cget2     pass  
+total2    refused  nomethod: no method for some type of the call: Tuple{typeof(+), Opaque{1}, Opaque{1}}
+mymap     pass  
+swap!     pass  
+same      pass  
+dn        refused  nomethod: no method: Tuple{typeof(+), Nothing, Int64}
+dm        pass  
+dnum      refused  undeclared: nothing states what `+(::TraitWorld.StandIns.Opaque_100002_under_Number, ::Int64)` returns; write `@assume` before the call with its result's type, `@assume f(x)::R`, or a function of your
+wider     pass  
+bym       refused  bymethods: a test by methods, typeof(hasmethod), at an open value
+ug        refused  generated: a generated function at an open value: its generator reads the type, gen
+n3        pass  
+get3      pass  
+put3!     pass  
+Tab3      pass  
+mix3!     refused  nomethod: no method for some type of the call: Tuple{typeof(Main.G.put3!), Main.G.Col3, Any}
+a declared function at a stand-in in fully typed code: String; at Int: Any
+F6's package check: fully typed; 8 entries
+countsame's check signature: Tuple{typeof(Main.F6.countsame), Vector{TraitWorld.StandIns.Opaque_1_under_BaseEquatable}, TraitWorld.StandIns.Opaque_1_under_BaseEquatable}
+F6N's package check: not fully typed
+n82_opaque_stand_in: OK
+LIMIT: peak 336 MB, 7 s
