@@ -97,6 +97,7 @@ None of the rules is built. `rules.jl` answers for each: which variables it clos
 | order: `isless(a, b)` wide, at every member | 129 | 1 | 1 | 1 | **6** | passes all six. That is wrong (1373) |
 | order: numbers apart, by Julia's `Real` | 141 | 1 | 1 | 1 | 0 | passes the bodies open, and refuses the surface (1374) |
 
+- **Left aside:** in every wording the check also refuses four forwarding methods for boxes, which `@trait` writes for a package's trait over Base's `isequal`, `hash` or `isless` (`logs/check-*.txt`). Base's own traits have theirs by hand. It is no matter of unions, but it is why a checked caller, and so B', could not be judged here.
 - **`Hashable`: word `isequal` wide.** Then S and O lose the same, and no wrong call is taken. Julia's own `isequal` answers for any two values. Under S the narrow wording does no harm either, as long as its owner does not state "one type".
 - **Keys with a bound lose `Any`, `Real` and boxes,** whatever the rule: 35 right calls of `Groups` more than with no bound. The references want `Dict` and `Set` to bound their keys by `Hashable` in fully typed code.
 - **`Comparable`: state it.** Not stated, each body that compares needs the annotation, 6 in this package, and nothing is won.
