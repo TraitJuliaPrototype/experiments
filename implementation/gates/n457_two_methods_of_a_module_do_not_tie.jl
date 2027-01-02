@@ -42,6 +42,19 @@ refused("g(ys::Int...)::M = M()\ng(ys::String...)::M = M()\nf()::M = g()", "no m
 const Y = "struct O end\n@trait Y begin\n    oy(y::Y)::M\nend\noy(y::O)::M = M()\n@implement Y O\nexport Y, oy, O\ng(x::X)::M = M()\ng(y::Y)::M = M()\n"
 refused(Y * "oy(y::M)::M = M()\n@implement Y M", W, "two traits with a member in common"; pre = X)
 passes(Y, "two traits with none"; pre = X)
+# (a family is a member too: one in both, a family and one type of it, two families with no type in common)
+const F = Y * "function op(x::Vec{T})::M where {T}; M(); end\n@implement X Vec{T} where {T}\n"
+refused(F * "function oy(x::Vec{T})::M where {T<:X}; M(); end\n@implement Y Vec{T} where {T<:X}", W, "two traits with a family in common"; pre = X)
+refused(F * "oy(x::Vec{M})::M = M()\n@implement Y Vec{M}", W, "two traits with a family in the one and a type of it in the other"; pre = X)
+passes(F * "struct One{T}; a::T; end\nfunction oy(x::One{T})::M where {T}; M(); end\n@implement Y One{T} where {T}", "two traits with a family each"; pre = X)
+# (nor at a type built from one that nobody has: a list, a struct's family, a type, a tuple, a tail)
+two(l, r) = Y * "struct One{T}; a::T; end\nexport One\nfunction h(x::$(l("T")))::M where {T<:X}; M(); end\nfunction h(x::$(r("T")))::M where {T<:Y}; M(); end"
+for (w, t) in ("lists" => t -> "Vector{$t}", "a struct's family" => t -> "One{$t}", "types" => t -> "Type{$t}", "tuples" => t -> "Tuple{$t,Int}", "lists of lists" => t -> "Vector{Vector{$t}}")
+    passes(two(t, t), "$w of two traits"; pre = X)
+    refused(two(t, t) * "\noy(y::M)::M = M()\n@implement Y M", W, "$w of two traits with a member in common"; pre = X)
+end
+passes(Y * "h(xs::X...)::M = M()\nh(ys::Y...)::M = M()", "tails of two traits, at no argument"; pre = X)
+refused(Y * "h(n::Int, xs::X...)::M = M()\nh(n::Int, ys::Y...)::M = M()", "at h(::Int64)", "tails of two traits after one argument"; pre = X)
 # after the module's end
 load("g(x::M, y::X)::M = M()\nBase.:+(x::M, y::X)::M = M()"; pre = X); const E = getfield(Main, Symbol("P", n))
 edit(s) = try Core.eval(E, Meta.parse(s)); "taken" catch e; sprint(showerror, e) end
